@@ -6,6 +6,7 @@ import {
   saidLevel,
   summonLine,
   summonPicks,
+  tapLead,
 } from './utils'
 import { summonProfile, summoningSheet } from '@/mocks/sending-stone'
 import { sheetActions } from '@/utils/sheet-actions'
@@ -123,8 +124,8 @@ describe('use-picker utils for summon activities, from module 0.54.0', () => {
   })
 })
 
-// The tick list's lead, which names the level a spell is cast at, and the line beneath it where a
-// spell cast higher takes no more targets in Foundry (v0.55).
+// The tick list's and the tap list's leads, which name the level a spell is cast at, and the line
+// beneath the tick list's where a spell cast higher takes no more targets in Foundry (v0.55).
 describe('use-picker utils for how many a spell takes at the level chosen', () => {
   it.each<[boolean, number, number | null, string]>([
     [false, 3, null, 'Tick who to target. Up to 3.'],
@@ -137,6 +138,16 @@ describe('use-picker utils for how many a spell takes at the level chosen', () =
       expect(leadFor(area, most, level)).toBe(lead)
     },
   )
+
+  it.each<[string, number | null, string]>([
+    ['Cast', null, 'Choose who to cast it at.'],
+    ['Use', null, 'Choose who to use it at.'],
+    ['Cast', 1, 'Choose who to cast it at. Up to 1 at 1st level.'],
+    ['Cast', 2, 'Choose who to cast it at. Up to 1 at 2nd level.'],
+    ['Use', 3, 'Choose who to use it at. Up to 1 at 3rd level.'],
+  ])('leads the one to tap, by %s, at level %s: "%s"', (verb, level, lead) => {
+    expect(tapLead(verb, level)).toBe(lead)
+  })
 
   it.each<[string, number | null, number | null, number | null, number | null]>(
     [

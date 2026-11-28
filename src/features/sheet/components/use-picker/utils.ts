@@ -489,19 +489,35 @@ export function leadFor(
   most: number,
   level: number | null = null,
 ): string {
-  const upTo =
-    level === null
-      ? `Up to ${most}.`
-      : `Up to ${most} at ${ordinal(level)} level.`
+  const said = upToOf(most, level)
   return area
-    ? `Tick who is caught in the area. ${upTo}`
-    : `Tick who to target. ${upTo}`
+    ? `Tick who is caught in the area. ${said}`
+    : `Tick who to target. ${said}`
 }
 
 /**
- * The level the lead names: the level a spell of 1st level or higher is cast at, where it takes a
- * counted number of targets, a spell an item casts and a free casting among them; none for a
- * cantrip, anything but a spell, or a count with no limit.
+ * What to tap, for a use made at one: at the level it's cast at, where that's said, such as
+ * "Choose who to cast it at. Up to 1 at 2nd level.", so a spell cast higher that still takes one
+ * says so, as the tick list does of more.
+ * @param verb - What it's made with, such as "Cast".
+ * @param level - The level said (`saidLevel`); none for a count that hangs on no level.
+ */
+export function tapLead(verb: string, level: number | null): string {
+  const lead = `Choose who to ${verb.toLowerCase()} it at.`
+  return level === null ? lead : `${lead} ${upToOf(1, level)}`
+}
+
+/** How many a lead says it takes: such as "Up to 4.", or "Up to 4 at 2nd level.". */
+function upToOf(most: number, level: number | null): string {
+  return level === null
+    ? `Up to ${most}.`
+    : `Up to ${most} at ${ordinal(level)} level.`
+}
+
+/**
+ * The level a lead names, the tick list's or the tap list's: the level a spell of 1st level or
+ * higher is cast at, where it takes a counted number of targets, a spell an item casts and a free
+ * casting among them; none for a cantrip, anything but a spell, or a count with no limit.
  * @param base - The level it's cast at by default; `castAt` the level chosen.
  */
 export function saidLevel(
@@ -709,8 +725,9 @@ export function whomOf({
 
 /**
  * Whom a use is made at: with no one to pick, at its user where it's made there by default
- * (`selfPick`), else at no one; at one, the one tapped, the default marked; at more, or at an
- * area, at those ticked, as many as it takes at the level chosen.
+ * (`selfPick`), else at no one; at one, the one tapped, the default marked, the lead naming the
+ * level it's cast at as the tick list's does; at more, or at an area, at those ticked, as many as
+ * it takes at the level chosen.
  */
 function whomOfUse(
   action: SheetAction,
@@ -741,7 +758,7 @@ function whomOfUse(
   if (most === 1) {
     return {
       kind: 'tap',
-      lead: `Choose who to ${verb.toLowerCase()} it at.`,
+      lead: tapLead(verb, saidLevel(use.targets, base, castAt)),
       sections: sectionsOf(targets, combat, { helpful }),
       preset: preset?.id,
     }

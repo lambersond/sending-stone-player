@@ -702,6 +702,24 @@ check(requests() === count + 1, 'nothing follows it')
   await close()
 }
 
+// ---- Cure Wounds cast higher, one target at every level (v0.55) ----
+// A spell that takes one names the level it's cast at, as the tick list does of more, and says
+// nothing more of its one target.
+{
+  const leadOf = level => curePicker.getByText(`Choose who to cast it at. Up to 1 at ${level} level.`, { exact: true })
+  await panel.getByRole('button', { name: 'Cure Wounds healing, 2d8 + 3' }).click()
+  await curePicker.waitFor()
+  const first = await leadOf('1st').waitFor({ timeout: 10_000 }).then(() => true, () => false)
+  await curePicker.getByRole('group', { name: 'Cast at' }).getByRole('radio', { name: /^2nd Level/ }).click()
+  const second = await leadOf('2nd').waitFor({ timeout: 10_000 }).then(() => true, () => false)
+  const quiet = await curePicker.getByText(/^In Foundry this spell/).count() === 0
+  await shoot(page, 'phone-cure-second')
+  check(first && second && quiet,
+    'Cure Wounds, one target at every level: the picker says "Choose who to cast it at. Up to 1 at 1st level.", at 2nd "Up to 1 at 2nd level.", and nothing more')
+  await page.keyboard.press('Escape')
+  await curePicker.waitFor({ state: 'hidden' })
+}
+
 // ---- Second Wind, at once ----
 const thorinBefore = hp(thorin)
 ;({ request, made } = await sent(() => panel.getByRole('button', { name: 'Second Wind healing, 1d10 + 5' }).click(), 'Second Wind'))

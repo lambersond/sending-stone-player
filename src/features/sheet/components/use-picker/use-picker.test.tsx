@@ -360,8 +360,13 @@ describe('components/character-sheet/use-picker', () => {
       ['2nd', 'false', false],
       ['3rd', 'false', false],
     ])
-    expect(screen.getByText('Choose who to use it at.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Choose who to use it at. Up to 1 at 1st level.'),
+    ).toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: '2nd Level' }))
+    expect(
+      screen.getByText('Choose who to use it at. Up to 1 at 2nd level.'),
+    ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /^Goblin$/ }))
 
     expect(onPick).toHaveBeenCalledWith({
@@ -379,13 +384,42 @@ describe('components/character-sheet/use-picker', () => {
 
     const dialog = screen.getByRole('dialog', { name: 'Cure Wounds' })
     expect(
-      within(dialog).getByText('Choose who to cast it at.'),
+      within(dialog).getByText(
+        'Choose who to cast it at. Up to 1 at 1st level.',
+      ),
     ).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: /^Vex/ }))
     expect(onPick).toHaveBeenCalledWith({
       targets: [fight.combatants[2]],
       slot: 'spell1',
     })
+  })
+
+  it('names the level a spell at one target is cast at, and says nothing more of its one target (v0.55)', async () => {
+    const user = userEvent.setup()
+    // A count of 1 that Foundry keeps at every level, as the 2014 Hold Person's is.
+    const cure = spell('cure', 'Cure Wounds', 1, {
+      activity: use('heal', { count: 1, perLevel: null, affects: 'ally' }),
+    })
+    renderPicker(using(cure))
+
+    await user.click(
+      screen.getByRole('radio', { name: '3rd Level, 1 slot left' }),
+    )
+    expect(
+      screen.getByText('Choose who to cast it at. Up to 1 at 3rd level.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/^In Foundry this spell/)).not.toBeInTheDocument()
+    cleanup()
+
+    // Anything but a spell names no level.
+    const hands = sheetAction({
+      id: 'hands',
+      name: 'Healing Hands',
+      activity: use('heal', { count: 1, affects: 'ally' }),
+    })
+    renderPicker(using(hands))
+    expect(screen.getByText('Choose who to use it at.')).toBeInTheDocument()
   })
 
   it('casts at those ticked, as many as the slot chosen lets it take', async () => {
@@ -952,8 +986,13 @@ describe('components/character-sheet/use-picker', () => {
         ['1st', 'true', false],
         ['2nd', 'false', false],
       ])
-      expect(screen.getByText('Choose who to use it at.')).toBeInTheDocument()
+      expect(
+        screen.getByText('Choose who to use it at. Up to 1 at 1st level.'),
+      ).toBeInTheDocument()
       await user.click(screen.getByRole('radio', { name: '2nd Level' }))
+      expect(
+        screen.getByText('Choose who to use it at. Up to 1 at 2nd level.'),
+      ).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: /^Goblin$/ }))
       expect(onPick).toHaveBeenCalledWith({
         targets: [fight.combatants[0]],

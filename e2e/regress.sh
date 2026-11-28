@@ -53,10 +53,10 @@ run dice 5 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-dice
 run attacks 84 SHOTS=$O/shots-attacks
 run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # Round 0.42.1: spells prepared from the row menus (§P).
-run uses 154 SHOTS=$O/shots-uses
-run uses 157 MIDI=1 SHOTS=$O/shots-uses
+run uses 155 SHOTS=$O/shots-uses
+run uses 158 MIDI=1 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned down.
-run uses 129 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
+run uses 130 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts
 run prompts 25 MIDI=1 SHOTS=$O/shots-prompts
 run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027
