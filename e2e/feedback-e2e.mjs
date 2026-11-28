@@ -1687,6 +1687,40 @@ if (NEW && !SKEW042) {
       await phone.page.setViewportSize({ width: 390, height: 844 })
       phone.width = 390
     }
+    // F7. At 320 px, where the dots must wrap: every row's dots and count end at its right, a line
+    // of dots they wrap onto too, so the counts stand in one column.
+    {
+      await phone.page.setViewportSize({ width: 320, height: 640 })
+      phone.width = 320
+      await wait(500)
+      await box.scrollIntoViewIfNeeded()
+      const rows = await box.evaluate(region => [...region.querySelectorAll('li')].map(li => {
+        const group = li.querySelector('[role="group"]')
+        const count = group.parentElement.querySelector(':scope > [aria-hidden]')
+        const lines = {}
+        for (const dot of group.querySelectorAll('button')) {
+          const { top, right } = dot.getBoundingClientRect()
+          lines[Math.round(top)] = Math.max(lines[Math.round(top)] ?? 0, right)
+        }
+        return {
+          label: li.firstElementChild.textContent,
+          count: count.getBoundingClientRect().right,
+          ends: Object.values(lines),
+          row: li.getBoundingClientRect().right,
+          card: li.closest('.rounded-2xl').getBoundingClientRect().right,
+        }
+      }))
+      const layout = await boxLayout()
+      const near = (a, b) => Math.abs(a - b) <= 1
+      const first = rows.find(row => row.label === '1st Level')
+      check(rows.length === 3 && first?.ends.length === 2
+        && rows.every(row => near(row.count, rows[0].count) && row.ends.every(end => near(end, row.ends[0])) && row.count <= row.row && row.row <= row.card + 0.5)
+        && layout.sideways <= 0,
+        `at 320 px, Spell slots' nine 1st-level dots wrap onto a second line, and every row's dots, a wrapped line's too, and its count end at the right, the counts in one column, nothing sideways (${JSON.stringify(rows.map(({ label, count, ends }) => [label, Math.round(count), ends.map(Math.round)]))})`)
+      await shoot(phone, 'actions-slots', box)
+      await phone.page.setViewportSize({ width: 390, height: 844 })
+      phone.width = 390
+    }
     // F5. The tab's own 1st Level heading, where Bless is listed: its count in figures, no dots.
     {
       const toggle = phone.panel.getByRole('region', { name: 'Actions', exact: true })

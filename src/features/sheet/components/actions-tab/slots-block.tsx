@@ -53,8 +53,9 @@ export function SlotsBlock({
             >
               <span className='min-w-0 text-sm font-medium'>{pool.label}</span>
               {/* No wider than the row, so that nine dots and their count wrap within it on a
-                  narrow phone rather than running past the card. */}
-              <span className='max-w-full'>
+                  narrow phone rather than running past the card; at its right end, as is every
+                  row's, the dots of a line they wrap onto too, so every count lines up. */}
+              <span className='ml-auto max-w-full [&_[role=group]]:justify-end'>
                 <SpellSlots
                   value={pool.value}
                   max={pool.max}
