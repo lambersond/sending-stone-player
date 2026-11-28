@@ -1281,6 +1281,30 @@ describe('components/character-sheet/spells-tab, spells prepared and unprepared,
     expect(rowOf('Cure Wounds')).toHaveFocus()
   })
 
+  it('under Prepared (v0.55), hands focus on as a spell drawn as an action, by its name, is unprepared from the keyboard and leaves', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem(SHOWN, 'prepared')
+    // Bless, prepared, is an action's row, its menu on its name; it's the last of its level.
+    const { send, redraw } = renderPreparing(preparing({ bless: 1 }))
+    const bless = nameOf('Bless')
+    bless.focus()
+    fireEvent.contextMenu(bless, { button: -1 })
+    within(screen.getByRole('menu', { name: 'Bless' }))
+      .getByRole('menuitem', { name: 'Unprepare' })
+      .focus()
+    await user.keyboard('{Enter}')
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'bless' }),
+      'unprepare',
+    )
+
+    redraw(preparing(), new Map([['use-1', { status: 'done', visible: true }]]))
+    await act(async () => {})
+    expect(screen.queryByText('Bless')).toBeNull()
+    // No row after it: the one before, Cure Wounds, drawn as an action too.
+    expect(nameOf('Cure Wounds')).toHaveFocus()
+  })
+
   it('under Prepared kept from before, with nothing unprepared, offers it again as one is unprepared, and hands focus on as it leaves', async () => {
     const user = userEvent.setup()
     localStorage.setItem(SHOWN, 'prepared')
