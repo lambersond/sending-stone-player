@@ -636,7 +636,7 @@ check(/Cure Wounds healing/.test(await status.textContent()), 'the tray shows th
 await panel.getByRole('button', { name: 'Cast Bless' }).click()
 const blessPicker = page.getByRole('dialog', { name: 'Bless' })
 await blessPicker.waitFor()
-await blessPicker.getByText('Tick who to target. Up to 3.').waitFor()
+await blessPicker.getByText('Tick who to target. Up to 3 at 1st level.').waitFor()
 await blessPicker.getByRole('checkbox', { name: /^Self/ }).click()
 await blessPicker.getByRole('checkbox', { name: /^Vex/ }).click()
 await shoot(page, 'phone-bless-picker')
@@ -654,6 +654,53 @@ if (MIDI) {
 await status.getByText('Cast at the table').waitFor({ timeout: 30_000 })
 await wait(2500)
 check(requests() === count + 1, 'nothing follows it')
+
+// ---- Bless cast higher, its count a plain 3 in Foundry (v0.55) ----
+// The picker names the level it's cast at, and where Foundry has a spell take no more targets
+// higher, says so and that its count can be a formula of its level. dnd5e's own Bless, 3 + @scaling,
+// grows, so it says nothing of it.
+{
+  const bless = thorin.items.get('bless')
+  /** Bless's target count in Foundry, as the Gamemaster writes it, and the sheet sent again. */
+  const countOf = async count => {
+    await bless.updateActivity('blessing', { count })
+    await Hooks.callAll('updateItem', bless, { system: { activities: {} } }, {}, 'gm')
+  }
+  const held = 'In Foundry this spell takes 3 targets at every level. If casting it higher should add targets, your Gamemaster can write its target count as a formula of its level, such as @item.level + 2.'
+  const castAt = blessPicker.getByRole('group', { name: 'Cast at' })
+  /** Opens Cast Bless at 2nd level until its lead reads so, as once the sheet is back it will. */
+  const atSecond = lead => until(async () => {
+    await panel.getByRole('button', { name: 'Cast Bless' }).click()
+    await blessPicker.waitFor()
+    await castAt.getByRole('radio', { name: /^2nd Level/ }).click()
+    if (await blessPicker.getByText(lead, { exact: true }).isVisible()) return true
+    await page.keyboard.press('Escape')
+    await blessPicker.waitFor({ state: 'hidden' })
+    await wait(400)
+    return false
+  }, `Cast Bless at 2nd level to read "${lead}"`, 20_000)
+  const close = async () => {
+    await page.keyboard.press('Escape')
+    await blessPicker.waitFor({ state: 'hidden' })
+  }
+
+  await countOf('3')
+  await atSecond('Tick who to target. Up to 3 at 2nd level.')
+  const said = await blessPicker.getByText(held, { exact: true }).isVisible()
+  await shoot(page, 'phone-bless-held')
+  await castAt.getByRole('radio', { name: /^1st Level/ }).click()
+  const first = await blessPicker.getByText('Tick who to target. Up to 3 at 1st level.', { exact: true }).isVisible()
+  const quiet = await blessPicker.getByText(/^In Foundry this spell/).count() === 0
+  check(said && first && quiet,
+    `with Bless's count a plain 3, at 2nd level the picker says "Up to 3 at 2nd level." and "${held}"; at 1st, "Up to 3 at 1st level." and nothing more`)
+  await close()
+
+  await countOf('3 + @scaling')
+  await atSecond('Tick who to target. Up to 4 at 2nd level.')
+  check(await blessPicker.getByText(/^In Foundry this spell/).count() === 0,
+    'with its count 3 + @scaling again, as dnd5e writes it, at 2nd level it says "Up to 4 at 2nd level." and nothing more')
+  await close()
+}
 
 // ---- Second Wind, at once ----
 const thorinBefore = hp(thorin)
@@ -916,11 +963,11 @@ check(same(mmChips, [
   ['3rd · 3 charges', '3rd Level, 3 charges', 'false', true],
 ]), `it's cast at 1st for a charge, unless 2nd or 3rd is chosen, for a charge more each: ${JSON.stringify(mmChips)}`)
 // Three darts at 1st: a fourth target can't be ticked.
-await mmPicker.getByText('Tick who to target. Up to 3.').waitFor()
+await mmPicker.getByText('Tick who to target. Up to 3 at 1st level.').waitFor()
 for (const name of ['Goblin', 'Hobgoblin', 'Ogre']) await mmPicker.getByRole('checkbox', { name, exact: true }).click()
 check(await mmPicker.getByRole('checkbox', { name: /^Vex/ }).isDisabled(), 'at 1st, its three darts are at three of them, and no more can be ticked')
 await mmLevels.getByRole('radio', { name: '2nd Level, 2 charges' }).click()
-await mmPicker.getByText('Tick who to target. Up to 4.').waitFor()
+await mmPicker.getByText('Tick who to target. Up to 4 at 2nd level.').waitFor()
 await mmPicker.getByRole('checkbox', { name: /^Vex/ }).click()
 const mmBoxes = await mmPicker.getByRole('checkbox').evaluateAll(boxes => boxes.map(b => [b.textContent, b.getAttribute('aria-checked'), b.disabled]))
 // From module 0.22.0 Thorin himself is offered too, as Self, last: with four ticked, none is left for him.

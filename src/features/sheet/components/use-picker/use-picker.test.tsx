@@ -395,7 +395,9 @@ describe('components/character-sheet/use-picker', () => {
     })
     const { onPick } = renderPicker(using(bless))
 
-    expect(screen.getByText('Tick who to target. Up to 3.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Tick who to target. Up to 3 at 1st level.'),
+    ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Cast' })).toBeInTheDocument()
     for (const name of [/^Self/, /^Vex/, /^Goblin$/]) {
       await user.click(screen.getByRole('checkbox', { name }))
@@ -411,7 +413,11 @@ describe('components/character-sheet/use-picker', () => {
     await user.click(
       screen.getByRole('radio', { name: '3rd Level, 1 slot left' }),
     )
-    expect(screen.getByText('Tick who to target. Up to 5.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Tick who to target. Up to 5 at 3rd level.'),
+    ).toBeInTheDocument()
+    // Its count grows with the level, so nothing says it doesn't.
+    expect(screen.queryByText(/^In Foundry this spell/)).not.toBeInTheDocument()
     await user.click(screen.getByRole('checkbox', { name: /^Goblin Boss/ }))
     await user.click(screen.getByRole('checkbox', { name: /^Vex/ }))
     await user.click(screen.getByRole('button', { name: 'Cast at 3 targets' }))
@@ -420,6 +426,58 @@ describe('components/character-sheet/use-picker', () => {
       targets: [fight.combatants[1], fight.combatants[0], fight.combatants[3]],
       slot: 'spell3',
     })
+  })
+
+  it('says, cast higher, where a spell takes no more targets in Foundry, and who can make it take more, at each seat', async () => {
+    const user = userEvent.setup()
+    // The table's Bless, its count a plain 3, which Foundry keeps at every level.
+    const bless = spell('bless', 'Bless', 1, {
+      activity: use('utility', { count: 3, perLevel: null, affects: 'ally' }),
+    })
+    const player =
+      'In Foundry this spell takes 3 targets at every level. If casting it higher should add targets, your Gamemaster can write its target count as a formula of its level, such as @item.level + 2.'
+    renderPicker(using(bless))
+
+    // At its own level, there's nothing to say.
+    expect(
+      screen.getByText('Tick who to target. Up to 3 at 1st level.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/^In Foundry this spell/)).not.toBeInTheDocument()
+    await user.click(
+      screen.getByRole('radio', { name: '3rd Level, 1 slot left' }),
+    )
+    expect(
+      screen.getByText('Tick who to target. Up to 3 at 3rd level.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText(player)).toBeInTheDocument()
+    for (const name of [/^Self/, /^Vex/, /^Goblin$/]) {
+      await user.click(screen.getByRole('checkbox', { name }))
+    }
+    expect(
+      screen.getByRole('checkbox', { name: /^Goblin Boss/ }),
+    ).toBeDisabled()
+    cleanup()
+
+    // At the Gamemaster's seat, it's theirs to write.
+    render(
+      <TableApiContext value={{ role: 'gm', api: '/api/c', key: 'gm' }}>
+        <UsePicker
+          picking={using(bless)}
+          combat={fight}
+          spellbook={spellbook}
+          onPick={jest.fn()}
+          onClose={jest.fn()}
+        />
+      </TableApiContext>,
+    )
+    await user.click(
+      screen.getByRole('radio', { name: '3rd Level, 1 slot left' }),
+    )
+    expect(
+      screen.getByText(
+        'In Foundry this spell takes 3 targets at every level. If casting it higher should add targets, you can write its target count as a formula of its level, such as @item.level + 2.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('casts a spell through its free casting with no slots offered, at its own level, from module 0.21.0', async () => {
@@ -433,7 +491,9 @@ describe('components/character-sheet/use-picker', () => {
 
     expect(screen.queryByRole('radio')).toBeNull()
     expect(screen.queryByRole('group', { name: /Cast at|At level/ })).toBeNull()
-    expect(screen.getByText('Tick who to target. Up to 3.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Tick who to target. Up to 3 at 1st level.'),
+    ).toBeInTheDocument()
     for (const name of [/^Self/, /^Vex/, /^Goblin$/]) {
       await user.click(screen.getByRole('checkbox', { name }))
     }
@@ -546,7 +606,9 @@ describe('components/character-sheet/use-picker', () => {
 
       // Cast with a 3rd-level pact slot, two levels higher: three targets.
       expect(
-        screen.getByText('Tick who is caught in the area. Up to 3.'),
+        screen.getByText(
+          'Tick who is caught in the area. Up to 3 at 3rd level.',
+        ),
       ).toBeInTheDocument()
     })
 
@@ -913,13 +975,13 @@ describe('components/character-sheet/use-picker', () => {
       renderPicker(using(wand), { casts })
 
       expect(
-        screen.getByText('Tick who to target. Up to 3.'),
+        screen.getByText('Tick who to target. Up to 3 at 1st level.'),
       ).toBeInTheDocument()
       await user.click(
         screen.getByRole('radio', { name: '2nd Level, 2 charges' }),
       )
       expect(
-        screen.getByText('Tick who to target. Up to 4.'),
+        screen.getByText('Tick who to target. Up to 4 at 2nd level.'),
       ).toBeInTheDocument()
       for (const name of [/^Goblin$/, /^Vex/, /^Goblin Boss/, /^Wolf/]) {
         await user.click(screen.getByRole('checkbox', { name }))
@@ -1395,7 +1457,9 @@ describe('components/character-sheet/use-picker search', () => {
     await user.click(
       screen.getByRole('radio', { name: '3rd Level, 1 slot left' }),
     )
-    expect(screen.getByText('Tick who to target. Up to 3.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Tick who to target. Up to 3 at 3rd level.'),
+    ).toBeInTheDocument()
     expect(searchbox()).toHaveValue('goblin')
     expect(screen.getAllByRole('checkbox').map(box => box.textContent)).toEqual(
       ['Goblin Archer 2', 'Goblin Archer 3'],
