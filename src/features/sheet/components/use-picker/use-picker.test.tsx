@@ -644,6 +644,81 @@ describe('components/character-sheet/use-picker', () => {
           'Tick who is caught in the area. Up to 3 at 3rd level.',
         ),
       ).toBeInTheDocument()
+      // Its count grows with the level, so nothing says it doesn't.
+      expect(
+        screen.queryByText(/^In Foundry this spell/),
+      ).not.toBeInTheDocument()
+    })
+
+    it('says, cast higher, where an area takes no more in Foundry, and nothing where it takes more (v0.55)', async () => {
+      const user = userEvent.setup()
+      /** A 1st-level cone that catches three, cast with a 1st- or a 3rd-level slot. */
+      const renderCone = (perLevel: number | null) => {
+        const cone = spell('cone', 'Frost Cone', 1, {
+          attackId: 'coneAttack',
+          toHit: 6,
+          attackArea: { count: 3, perLevel, affects: 'creature' },
+        })
+        render(
+          <UsePicker
+            picking={attacking(cone)}
+            combat={fight}
+            spellbook={[
+              {
+                id: 'spell1',
+                label: '1st Level',
+                slots: { value: 2, max: 2, level: 1 },
+                spells: [sheetSpell({ id: 'cone', name: 'Frost Cone' })],
+              },
+              {
+                id: 'spell3',
+                label: '3rd Level',
+                slots: { value: 1, max: 1, level: 3 },
+                spells: [],
+              },
+            ]}
+            areas
+            onPick={jest.fn()}
+            onClose={jest.fn()}
+          />,
+        )
+      }
+      const held =
+        'In Foundry this spell takes 3 targets at every level. If casting it higher should add targets, your Gamemaster can write its target count as a formula of its level, such as @item.level + 2.'
+
+      renderCone(null)
+      expect(
+        screen.getByText(
+          'Tick who is caught in the area. Up to 3 at 1st level.',
+        ),
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByText(/^In Foundry this spell/),
+      ).not.toBeInTheDocument()
+      await user.click(
+        screen.getByRole('radio', { name: '3rd Level, 1 slot left' }),
+      )
+      expect(
+        screen.getByText(
+          'Tick who is caught in the area. Up to 3 at 3rd level.',
+        ),
+      ).toBeInTheDocument()
+      expect(screen.getByText(held)).toBeInTheDocument()
+      cleanup()
+
+      // One that catches one more for each level higher says nothing of it.
+      renderCone(1)
+      await user.click(
+        screen.getByRole('radio', { name: '3rd Level, 1 slot left' }),
+      )
+      expect(
+        screen.getByText(
+          'Tick who is caught in the area. Up to 5 at 3rd level.',
+        ),
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByText(/^In Foundry this spell/),
+      ).not.toBeInTheDocument()
     })
 
     it('ticks no more than the game takes at once, however many an area may catch', async () => {
