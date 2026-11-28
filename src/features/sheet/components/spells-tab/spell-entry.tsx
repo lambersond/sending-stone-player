@@ -1,5 +1,6 @@
 'use client'
 
+import { useRef, type ReactNode } from 'react'
 import clsx from 'clsx'
 import { Wand } from 'lucide-react'
 import { joinParts } from '../../utils/join-parts'
@@ -11,17 +12,19 @@ import { usePrepareChoice } from '../preparing/use-prepare-choice'
 import { SheetEntry } from '../sheet-entry/sheet-entry'
 import { UsesLeft } from '../uses-button/uses-left'
 import { factsOf, fromNote } from './utils'
+import { useFocusHandedOn } from '@/hooks/use-focus-handed-on'
 import { spellAction } from '@/utils/sheet-actions'
 import type { ActionRows } from '../action-entry/types'
 import type { FavoriteTarget } from '@/types/roll'
 import type { SheetSpell } from '@/types/sending-stone'
-import type { ReactNode } from 'react'
 
 /**
  * A spell: when and how it is cast, marked for concentration, ritual or always prepared. One not
  * prepared is muted, and says so. Given the rows actions are in, one that rolls shows what it rolls
  * beside it, as an action does: one not prepared is rolled here only, as the game would have it
- * prepared. From module 0.42.1, its menu prepares it or unprepares it, where the pane offers that.
+ * prepared. From module 0.42.1, its menu prepares it or unprepares it, where the pane offers that;
+ * in a list that then hides it, as the Spells tab's Prepared (v0.55), its row hands focus on as it
+ * goes.
  */
 export function SpellEntry({
   characterId,
@@ -30,6 +33,7 @@ export function SpellEntry({
   favorite,
   open,
   onOpenChange,
+  hides,
 }: Readonly<{
   characterId: string
   spell: SheetSpell
@@ -42,9 +46,16 @@ export function SpellEntry({
    */
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  /**
+   * Whether the list it's in hides it once it's unprepared, as the Spells tab's Prepared does, so
+   * that it hands focus on as it goes.
+   */
+  hides?: boolean
 }>) {
   // Asked whichever it's drawn as, before either is returned; an action's row asks it itself.
   const prepare = usePrepareChoice(spell.id)
+  const row = useRef<HTMLElement>(null)
+  useFocusHandedOn(row, !!hides)
   const unprepared = spell.prepared === 0
   const components = componentsOf(spell)
   // A spell its item can't cast now is listed, but can't be cast, and says why: first, where a
@@ -81,6 +92,7 @@ export function SpellEntry({
             ['Components', components],
           ]),
           muted: unprepared,
+          rowRef: row,
         }}
       />
     )
@@ -102,6 +114,7 @@ export function SpellEntry({
       open={open}
       onOpenChange={onOpenChange}
       prepareChoice={prepare}
+      rowRef={row}
       detail={
         unusable
           ? joinParts(whyNot(unusable), fromNote(unusable), spell.activation)

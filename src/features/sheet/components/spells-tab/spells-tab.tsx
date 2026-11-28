@@ -1,18 +1,29 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useActionRows } from '../action-entry/use-action-rows'
 import { SheetFact } from '../sheet-fact/sheet-fact'
 import { SheetHeading } from '../sheet-heading/sheet-heading'
 import { SpellSlots } from '../spell-slots/spell-slots'
 import { WildShapeNote } from '../wild-shape/wild-shape-note'
+import { ShownPicker } from './shown-picker'
 import { SpellEntry } from './spell-entry'
-import { foundOf, preparedCount } from './utils'
+import {
+  anyUnprepared,
+  emptyLevelOf,
+  emptyOf,
+  foundOf,
+  hiddenOf,
+  listedOf,
+  preparedCount,
+} from './utils'
 import { SearchField } from '@/components/search-field/search-field'
 import { SHEET_TAB_PAGE } from '@/features/sheet/constants'
 import { useSheetId } from '@/features/sheet/hooks/use-sheet-ids'
+import { useStoredChoice } from '@/hooks/use-stored'
 import { formatModifier } from '@/utils/format-modifier'
-import { matchesSearch, searchKey } from '@/utils/search'
+import { searchKey } from '@/utils/search'
+import type { SpellsShown } from './types'
 import type { TableDamage } from '../action-entry/types'
 import type {
   SheetDamageRoll,
@@ -26,13 +37,22 @@ import type { TableSheet } from '@/types/table'
 /** How many spells a character has before their spells can be searched. */
 const SEARCH_FROM = 5
 
+/** Where this browser keeps what the Spells tab shows, after which the character's id. */
+const SHOWN_KEY = 'sending-stone:spells-shown'
+const SHOWN: readonly SpellsShown[] = ['all', 'prepared']
+
 /**
  * The character's spells, as dnd5e's Spells tab shows them to its player: how they cast, then
  * their spellbook in its sections, such as Cantrips and each spell level, with the slots left.
  * Each spell opens to its description. What a spell rolls is beside it, as on the Actions tab: its
  * attack, saving throw and damage or healing, each a button that rolls it, or casts it in the
  * Gamemaster's game while the game takes spells. With more than a few spells, they can be searched
- * by name, word by word, whatever its case or accents.
+ * by name, word by word, whatever its case or accents. Where a spell isn't prepared, Show: Prepared
+ * or All (v0.55) chooses what's listed, All the first time, which this browser remembers for the
+ * character: Prepared hides every spell not prepared and keeps the rest, every level with slots
+ * among them, and All then says how many it hides; a search looks through what's listed, and one
+ * that finds nothing there, though a spell not prepared matches, offers Show all. Under Prepared, a
+ * spell unprepared leaves the list, handing focus to the spell beside it.
  */
 export function SpellsTab({
   characterId,
@@ -69,48 +89,70 @@ export function SpellsTab({
   // Unique on the page, where a companion's pane is mounted beside its character's.
   const sectionId = useSheetId('spells-')
   const [query, setQuery] = useState('')
+  // Prepared or All, kept for the character on this device (v0.55).
+  const [chosen, choose] = useStoredChoice(
+    `${SHOWN_KEY}:${characterId}`,
+    SHOWN,
+    'all',
+  )
+  const allButton = useRef<HTMLButtonElement>(null)
   const count = sheet.spells.reduce(
     (total, section) => total + section.spells.length,
     0,
   )
   const searchable = count >= SEARCH_FROM
   const search = searchable && searchKey(query) !== ''
+  // Offered while a spell isn't prepared, whatever is searched, so that it never goes mid-search.
+  const offered = anyUnprepared(sheet.spells)
+  const prepared = offered && chosen === 'prepared'
   // A spell level with slots shows even with no spells of its own, as they can cast a lower
   // level's; while searching, only those with a spell found.
-  const sections = sheet.spells
-    .map(section =>
-      search
-        ? {
-            ...section,
-            spells: section.spells.filter(spell =>
-              matchesSearch([spell.name], query),
-            ),
-          }
-        : section,
-    )
-    .filter(
-      section =>
-        section.spells.length > 0 || (!search && (section.slots?.max ?? 0) > 0),
-    )
+  const { sections, hidden } = listedOf(sheet.spells, {
+    query: searchable ? query : '',
+    prepared,
+  })
+  // What a screen reader is told: what a search finds, or how many Prepared hides.
+  let said = ''
+  if (search) said = foundOf(sections, prepared ? hidden : 0)
+  else if (prepared) said = hiddenOf(hidden)
+  const empty = emptyOf({ search, query, prepared, hidden })
+  const showAll = () => {
+    choose('all')
+    allButton.current?.focus()
+  }
   return (
     <div className={SHEET_TAB_PAGE}>
       {/* While transformed, as by Wild Shape (module 0.40.0): what the form may cast. */}
       <WildShapeNote tab='spells' />
       {favorites}
       {sheet.spellcasting && <Spellcasting spellcasting={sheet.spellcasting} />}
-      {searchable && (
-        <SearchField
-          value={query}
-          onChange={setQuery}
-          label='Search spells by name'
-          placeholder='Search spells'
-        />
+      {(searchable || offered) && (
+        <div className='flex flex-wrap items-center gap-2'>
+          {searchable && (
+            <div className='min-w-48 flex-1'>
+              <SearchField
+                value={query}
+                onChange={setQuery}
+                label='Search spells by name'
+                placeholder='Search spells'
+              />
+            </div>
+          )}
+          {offered && (
+            <ShownPicker
+              shown={chosen}
+              hidden={hidden}
+              onChange={choose}
+              allRef={allButton}
+            />
+          )}
+        </div>
       )}
-      {/* What a search finds, as a screen reader is told while typing; the tray's is the page's
-          status. */}
-      {searchable && (
+      {/* What a search finds, or how many Prepared hides, as a screen reader is told while typing
+          or as Prepared is pressed; the tray's is the page's status. */}
+      {(searchable || offered) && (
         <p aria-live='polite' className='sr-only'>
-          {search && foundOf(sections)}
+          {said}
         </p>
       )}
 
@@ -144,23 +186,33 @@ export function SpellsTab({
                   characterId={characterId}
                   spell={spell}
                   rows={rows}
+                  // From what's chosen, so that a row that leaves as the choice is offered again
+                  // hands focus on too.
+                  hides={chosen === 'prepared'}
                 />
               ))}
             </ul>
           ) : (
             <p className='text-sm text-text-secondary'>
-              No spells of this level.
+              {emptyLevelOf(section)}
             </p>
           )}
         </section>
       ))}
 
       {sections.length === 0 && (
-        <p className='text-sm text-text-secondary'>
-          {search
-            ? `No spells match “${query.trim()}”.`
-            : 'No spells to show yet.'}
-        </p>
+        <div className='flex flex-wrap items-center gap-x-3'>
+          <p className='text-sm text-text-secondary'>{empty.words}</p>
+          {empty.showAll && (
+            <button
+              type='button'
+              onClick={showAll}
+              className='inline-flex min-h-11 items-center text-sm font-semibold text-primary-text underline-offset-2 hover:underline'
+            >
+              Show all
+            </button>
+          )}
+        </div>
       )}
 
       {dialogs}

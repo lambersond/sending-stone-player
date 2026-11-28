@@ -1334,6 +1334,10 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
     && (item.system.level > 0) && (item.system.prepared === 1) && CONFIG.DND5E.spellcasting[item.system.method]?.prepares).length
   const countIs = n => ({ shown: `${n} / ${PREPARE_MAX}`, said: `Prepared ${n} of ${PREPARE_MAX}` })
   const countReads = async n => same(await preparedFact(), countIs(n))
+  // The Spells tab's Show: Prepared or All (v0.55), offered while a spell isn't prepared.
+  const showGroup = panel.getByRole('group', { name: 'Show spells', exact: true })
+  const showPrepared = showGroup.getByRole('button', { name: 'Prepared', exact: true })
+  const showAll = showGroup.getByRole('button', { name: /^All\b/ })
 
   if (SKEW042) {
     // Module 0.42.0 sends no count of a class's prepared spells, and takes no spell prepared or
@@ -1370,6 +1374,14 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
     }, { kind: 'prepare', prepare: { op: 'prepare', id: 'witch' }, ...PLAIN })
     check(refused.status === 409 && refused.json?.reason === 'unavailable' && requests() === postedBefore && preparedIn('witch') === 0,
       `Witch Bolt's prepare posted anyway is turned down, ${refused.status} ${refused.json?.reason}, nothing kept, and it stays unprepared`)
+    // Module 0.42.0 sends whether a spell is prepared too (v0.55): Prepared hides Witch Bolt.
+    await showPrepared.click()
+    await until(async () => (await anchorOf('Witch Bolt', level1).count()) === 0, 'Prepared to hide Witch Bolt', 10_000).catch(() => {})
+    const hid = await anchorOf('Witch Bolt', level1).count() === 0 && await anchorOf('Bless', level1).count() === 1
+    await showAll.click()
+    await anchorOf('Witch Bolt', level1).waitFor({ timeout: 10_000 }).catch(() => {})
+    check(hid && await anchorOf('Witch Bolt', level1).count() === 1,
+      'with module 0.42.0 too, Show: Prepared hides Witch Bolt, not prepared, keeping Bless, and All shows it again')
     await finish()
   }
 
@@ -1394,6 +1406,8 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
   check(unmarked?.marks === 1 && unmarked.visible && unmarked.width >= 20 && unmarked.opacity === '0.6' && fits.page <= 0 && fits.scroller <= 0 && fits.past <= 0.5,
     `collapsed, Witch Bolt's row says "Not prepared" where it's seen, faded as before, and the tab is no wider than the phone (${JSON.stringify({ unmarked, fits })})`)
   await shoot(page, 'phone-not-prepared')
+  check(await showGroup.isVisible() && await showAll.getAttribute('aria-pressed') === 'true' && await showPrepared.getAttribute('aria-pressed') === 'false',
+    'with Witch Bolt not prepared, the Spells tab offers "Show spells", Prepared or All, All pressed the first time (v0.55)')
 
   // 2. Its name's menu: Add to favorites, then Prepare, which can be chosen.
   const favoritesOn = sql(`select "favoritesEnabled" from campaign where title = 'Ashlands'`)
@@ -1416,6 +1430,8 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
   const raisedCount = await preparedFact()
   check(preparedLook?.marks === 0 && preparedLook.opacity === '1' && same(raisedCount, countIs(6)),
     `with the next sheet, its row has no "Not prepared" and isn't faded, and the count is one more, "6 / 10" (${JSON.stringify({ preparedLook, raisedCount })})`)
+  await until(async () => (await showGroup.count()) === 0, 'Show to go', 10_000).catch(() => {})
+  check(await showGroup.count() === 0, 'with Witch Bolt prepared, no spell of his is unprepared, and Show is gone (v0.55)')
   const slotsBefore = JSON.stringify(thorin.system.spells)
   const hpBefore = hp(thorin)
   const asked = requests()
@@ -1459,6 +1475,88 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
   const loweredCount = await preparedFact()
   check(remarked?.marks === 1 && remarked.visible && remarked.opacity === '0.6' && same(loweredCount, countIs(5)),
     `the Spells tab marks it "Not prepared" again, faded, and the count is back to "5 / 10" (${JSON.stringify({ remarked, loweredCount })})`)
+
+  // 4b. Show: Prepared or All (v0.55), offered again now that Witch Bolt isn't prepared. Prepared
+  //     hides it, kept on this device; a spell unprepared under it leaves, focus going to the next;
+  //     All shows it again, prepared from there. All is left chosen, Chromatic Orb prepared.
+  {
+    // P1. Prepared hides Witch Bolt and keeps the rest, every level with slots among them.
+    await showPrepared.click()
+    await until(async () => (await anchorOf('Witch Bolt', level1).count()) === 0, 'Prepared to hide Witch Bolt', 10_000).catch(() => {})
+    const kept = []
+    for (const name of ['Bless', 'Chromatic Orb', 'Cure Wounds']) kept.push(await anchorOf(name, level1).count())
+    const levelLook = name => panel.getByRole('region', { name, exact: true }).evaluate(section => ({
+      dots: section.querySelectorAll('[role="group"] button').length,
+      empty: [...section.querySelectorAll('p')].map(p => p.textContent).includes('No spells of this level.'),
+    }))
+    const second = await levelLook('2nd Level')
+    const fourth = await levelLook('4th Level')
+    const named = await page.getByRole('button', { name: 'All, 1 hidden', exact: true }).count()
+    // What it shows, but the words only a screen reader has.
+    const shown = await showAll.evaluate(button => [...button.childNodes]
+      .filter(node => !(node.nodeType === 1 && node.classList.contains('sr-only'))).map(node => node.textContent).join(''))
+    const fits = await sideways()
+    check(await anchorOf('Witch Bolt', level1).count() === 0 && same(kept, [1, 1, 1]) && second.dots === 3 && second.empty && fourth.dots === 1 && fourth.empty
+      && named === 1 && shown === 'All · 1 hidden' && fits.page <= 0 && fits.scroller <= 0 && fits.past <= 0.5,
+      `Prepared hides Witch Bolt and keeps Bless, Chromatic Orb and Cure Wounds; 2nd and 4th Level keep their dots and say "No spells of this level."; All shows "All · 1 hidden", read "All, 1 hidden"; nothing sideways at 390 (${JSON.stringify({ kept, second, fourth, named, shown, fits })})`)
+    await shoot(page, 'phone-spells-prepared')
+
+    // P2. Kept after a reload, Witch Bolt never drawn as the tab opens.
+    await page.reload()
+    await page.getByRole('tab', { name: 'Spells' }).waitFor({ timeout: 20_000 })
+    await page.evaluate(() => {
+      globalThis.__sawWitch = false
+      const look = () => {
+        if ([...document.querySelectorAll('[role="tabpanel"] section li')].some(li => li.textContent.includes('Witch Bolt'))) globalThis.__sawWitch = true
+      }
+      new MutationObserver(look).observe(document.body, { childList: true, subtree: true, characterData: true })
+    })
+    await page.getByRole('tab', { name: 'Spells' }).click()
+    await level1.waitFor()
+    await anchorOf('Bless', level1).waitFor({ timeout: 20_000 })
+    const pressedAgain = await showPrepared.getAttribute('aria-pressed')
+    const saw = await page.evaluate(() => globalThis.__sawWitch)
+    check(pressedAgain === 'true' && saw === false && await anchorOf('Witch Bolt', level1).count() === 0,
+      `after a reload, the Spells tab opens on Prepared, kept on this device, and never draws Witch Bolt's row (${JSON.stringify({ pressedAgain, saw })})`)
+
+    // P3. Under Prepared, Chromatic Orb unprepared from the keyboard: its row leaves, focus going on.
+    await paced()
+    const orb = anchorOf('Chromatic Orb', level1)
+    await orb.evaluate(el => el.scrollIntoView({ block: 'center' }))
+    await orb.focus()
+    await page.keyboard.press('Shift+F10')
+    const orbMenu = page.getByRole('menu', { name: 'Chromatic Orb', exact: true })
+    await orbMenu.waitFor({ timeout: 10_000 })
+    await orbMenu.getByRole('menuitem', { name: 'Unprepare', exact: true }).focus()
+    const orbOff = await sent(() => page.keyboard.press('Enter'), 'Chromatic Orb unprepared')
+    await until(async () => (await orb.count()) === 0, 'Chromatic Orb to leave the list', 20_000).catch(() => {})
+    const focus = await page.evaluate(() => ({ body: document.activeElement === document.body, text: document.activeElement?.textContent?.trim().slice(0, 30) }))
+    const onCure = await anchorOf('Cure Wounds', level1).evaluate(el => el === document.activeElement)
+    check(sameJson(orbOff.request.payload.prepare, { op: 'unprepare', id: 'orb' }) && orbOff.made.status === 'done' && preparedIn('orb') === 0
+      && await orb.count() === 0 && onCure && !focus.body,
+      `under Prepared, Shift+F10 on Chromatic Orb's name and Unprepare from the keyboard: the game unprepares it, its row leaves, and focus is on Cure Wounds' name, not the page (${JSON.stringify(focus)})`)
+
+    // P4. All shows it again, not prepared; its menu's Prepare prepares it; All stays chosen.
+    await showAll.click()
+    await orb.waitFor({ timeout: 10_000 })
+    const orbLook = await looksOf(orb)
+    let orbAgain
+    let orbAgainLook
+    await until(async () => {
+      orbAgain = await menuFor(orb, 'Chromatic Orb')
+      orbAgainLook = await menuLook(orbAgain)
+      const at = orbAgainLook.items.indexOf('Prepare')
+      if (at !== -1 && !orbAgainLook.disabled[at]) return true
+      await page.keyboard.press('Escape')
+      await orbAgain.waitFor({ state: 'hidden' }).catch(() => {})
+      return false
+    }, "Chromatic Orb's menu to offer Prepare, enabled", 15_000).catch(() => {})
+    const orbOn = await sent(() => orbAgain.getByRole('menuitem', { name: 'Prepare', exact: true }).click(), 'Chromatic Orb prepared again')
+    await until(() => countReads(5), 'the count back at 5 / 10', 20_000).catch(() => {})
+    check(orbLook?.marks === 1 && sameJson(orbOn.request.payload.prepare, { op: 'prepare', id: 'orb' }) && orbOn.made.status === 'done' && preparedIn('orb') === 1
+      && await countReads(5) && await showAll.getAttribute('aria-pressed') === 'true',
+      `All shows Chromatic Orb again, "Not prepared"; its menu's Prepare prepares it, the count back to "5 / 10", All left chosen (${JSON.stringify(orbLook)})`)
+  }
 
   // 5. Bless: an action's row while prepared, a row of its own once not, and back.
   const bless = anchorOf('Bless', level1)
