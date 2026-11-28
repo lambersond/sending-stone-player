@@ -55,7 +55,7 @@ describe('components/character-sheet/actions-tab/slots-block', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('lists each pool, in the spellbook’s order, its dots spending and restoring where the game takes them', () => {
+  it('lists each pool, in the spellbook’s order, its dots buttons named to spend or restore where the game takes them', () => {
     renderBlock({ charging: { slot: jest.fn() } })
     const box = screen.getByRole('region', { name: 'Spell slots' })
     expect(

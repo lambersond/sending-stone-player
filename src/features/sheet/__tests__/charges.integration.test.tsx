@@ -1670,7 +1670,7 @@ describe('spell slots spent and restored from the dots, from module 0.42.1 (roun
       ])
     })
 
-    it("spends and restores from the Gamemaster's page", async () => {
+    it("spends from the Gamemaster's page, the pool named in what is sent", async () => {
       const user = userEvent.setup()
       const posted = answering()
       render(pane(slotsSheet(), SLOT_KINDS, GM))

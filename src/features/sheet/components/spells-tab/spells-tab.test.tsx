@@ -1605,6 +1605,14 @@ describe('components/character-sheet/spells-tab, Prepared or All (v0.55)', () =>
     expect(screen.queryByRole('group', { name: 'Show spells' })).toBeNull()
     cleanup()
 
+    // Alarm not prepared, among enough spells to search: beside the search, in one row.
+    renderShown()
+    const search = screen.getByRole('searchbox')
+    const group = screen.getByRole('group', { name: 'Show spells' })
+    expect(pressed()).toEqual(['All'])
+    expect(group.closest('.flex-wrap')?.contains(search)).toBe(true)
+    cleanup()
+
     renderShown(
       only({
         id: 'spell1',
