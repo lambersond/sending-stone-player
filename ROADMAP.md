@@ -280,7 +280,8 @@ where a check says so) and Midi-QOL v14.0.x:
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's
 plan of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and
-tweaks needed may change it as it goes. Batches 1 to 6 and 8 to 10 are done; 7 moved to v1.x.
+tweaks needed may change it as it goes. Batches 1 to 6 and 8 to 10 are done; 7 moved to v1.x; 11
+is under way.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -305,6 +306,10 @@ tweaks needed may change it as it goes. Batches 1 to 6 and 8 to 10 are done; 7 m
     favorite's Move up and Move down: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc. Item 81,
     the launch page, closed on 2026-11-27: the owner saw the stone on both phones and nothing needs
     to change.
+11. Items 111 to 115, the session of 2026-11-27's feedback: Midi-QOL's names kept from players,
+    spell slots spent and restored from the Actions tab, prepared or all spells, an upcast Bless's
+    fourth target, and an area under Midi-QOL used only at those picked: begun on 2026-11-28, on
+    the owner's word.
 
 **Found while untangling the module's imports**
 
@@ -609,6 +614,94 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
      never to the row put back. The known limits list one such case, its move refused because
      Foundry's sheet changed meanwhile. Seen in Chromium with Sending Stone not reached. Found
      fixing item 104's review. In no batch yet.
+
+**Asked for on 2026-11-28, after the session of 2026-11-27**
+
+111. **Midi-QOL's "Midi Attack" and "Midi Use" kept from players:** Midi-QOL names an activity that
+     has no name of its own after its kind, "Midi Attack", "Midi Use", "Midi Save" and the like,
+     where dnd5e says "Attack", "Use" or "Save" (Midi's Activity Prefix, on by default). The module
+     passes that name on (`activityName` in `scripts/sheet-rolls.mjs`, and `activity.name` read as
+     it is in `scripts/chat-data.mjs`, `scripts/later-dice.mjs` and `scripts/sheet-favorites.mjs`),
+     so at the table on 2026-11-27 players met it, and were confused by it: in the app's chat on a
+     card used with no rolls ("Spell · Bless · Midi Use", `messageLabel` in
+     `src/utils/table-view.ts`), on an item's other activities and their rolls ("Ice Knife (Midi
+     Save)"), in a dice ask's label, on an activity made a favorite, and in the public line a charge
+     spent posts ("Spends 1 · Staff: Midi Use"), in Foundry and the app's chat alike. On the owner's
+     word, always and with no switch: the module sends dnd5e's own name for the kind wherever an
+     activity's name is only Midi's title for it (no name of its own, its prepared name Midi's
+     localized title, Midi's `metadata.dnd5eTitle` there to read), while a Cast keeps its spell's
+     name and a name the Gamemaster or another module gave stays; and in chat it sends no name for
+     an activity named only by its kind, so that such a card is labeled by its item alone, as a card
+     with rolls already is. The Gamemaster keeps Midi's names in Foundry's item sheets and activity
+     chooser; the dice ask's waiting window and the charge line read dnd5e's names there too. Asked
+     for on 2026-11-28, after the session of 2026-11-27. In batch 11.
+112. **Spell slots spent and restored from the Actions tab:** the Spells tab's dots spend and
+     restore a spell slot, but the Actions tab's spell-level headings show the count only, inside
+     the button that opens and closes the level
+     (`src/features/sheet/components/actions-tab/actions-tab.tsx`), and a level has a heading there
+     only where one of its spells is listed in that section, so the slot an upcast spends may have
+     no heading at all. At the table on 2026-11-27, players who couldn't upcast kept trying to
+     recover a slot from the Actions tab, and took a while to find the Spells tab's dots. On the
+     owner's word: one compact Spell slots block at the top of the Actions tab, a row for each pool,
+     with the Spells tab's own live dots (`SpellSlots` with its `pool`), the same confirm and wait,
+     a filled dot spending and a hollow one restoring, live where they are live on the Spells tab
+     (Send to the table on, the game taking `spellSlot`, the character not transformed, one to nine
+     slots). Nothing changes in the module. Help's line on the dots and the module README's sentence
+     would name both tabs, and the Actions tab's clause of the known limit that its headings show
+     the count only would go. Asked for on 2026-11-28, after the session of 2026-11-27. In batch 11.
+113. **Prepared or all spells on the Spells tab:** a cleric, druid, paladin or artificer keeps their
+     class's whole list on the sheet to prepare from, so the Spells tab lists dozens of spells, most
+     of them faded and marked "Not prepared" (`spell-entry.tsx`), with a search by name its only
+     filter (`spells-tab.tsx`). Two buttons in a named group, Prepared and All, shown only where a
+     spell isn't prepared, would choose what it lists. Prepared hides only the spells the sheet
+     sends as not prepared (`prepared` `0`) and keeps cantrips, spells prepared or always prepared,
+     those cast at will, innately or as rituals only, and those an item casts; a level with slots
+     stays, its dots tappable. On the owner's word, All is shown the first time and a choice is
+     remembered for the character on that device (`useStoredChoice`), All saying how many are
+     hidden. A search looks through what is listed, and one that finds nothing offers All. In the
+     app alone: the module already sends `prepared` for every spell. A wizard's ritual left
+     unprepared, which the rules let them cast from their book, is hidden with the rest, as dnd5e's
+     own Prepared filter hides it. Asked for on 2026-11-28, after the session of 2026-11-27. In
+     batch 11.
+114. **An upcast Bless kept to three targets:** at the table on 2026-11-27 a player cast Bless with
+     a 2nd-level slot to bless a fourth party member and couldn't. The app lets a player tick as
+     many as the spell's count at the level chosen; how many more each level adds is the module's
+     `perLevel`, worked out only from a count written as a formula, as dnd5e's own Bless is
+     (`@item.level + 2` in the 2014 rules, `2 + @item.level` in the 2024, under dnd5e 5.3.3 and
+     6.0.5; `mostTargets` in `src/utils/uses.ts`, `countPerLevel` in `scripts/sheet-rolls.mjs`,
+     `scaledActivity` in `scripts/command-uses.mjs`). So with dnd5e's own Bless a fourth is let at
+     2nd level (read in the code, not tried in Foundry), while a Bless whose count is a plain 3
+     takes three at every level: the picker stops at three saying only "Up to 3", and the module,
+     and Midi-QOL where it requires targets, would refuse a fourth. Such items are common: one added
+     before dnd5e 4.0, whose migration copied the old target value into the count, one typed by
+     hand, or one D&D Beyond Importer made; dnd5e's own 2014 Hold Person, Charm Person and others
+     are written as one target at every level. Which the table's Bless was is still to be read on
+     the item (its Cast activity, Targeting, Count). The picker would say how many the spell takes
+     at the level chosen and, where its count doesn't grow with the slot, that it doesn't and that
+     the Gamemaster can write it as a formula; the module's README and `PROTOCOL.md` would say that
+     `perLevel` comes only from a formula; and harness cases would pin dnd5e's own Bless under both
+     releases. A player also can't tick a party member who isn't in the combat shown, as the picker
+     lists combatants alone, nor upcast a spell from a free-casting row, which casts at its own
+     level. Found at the table on 2026-11-27. In batch 11.
+115. **An area from its user, under Midi-QOL, used at everyone in it, the caster too:** at the table
+     on 2026-11-27 a Bard's area spell cast from the app with one creature ticked had everyone in it
+     save, the caster too. A save or damage use goes through Midi-QOL at the creatures the player
+     ticked, but in two shapes Midi takes its own targets: an emanation from Self (dnd5e's `radius`
+     or `squareRadius` with a range of Self, such as Thunderclap, Earth Tremor, or Spirit Guardians
+     through Magical Secrets), where Midi places its template around the caster and, with its Auto
+     Target on, targets every token inside; and Midi's own "emanation without a template", where it
+     targets every creature in range around the caster whatever its Auto Target says. The caster is
+     among them unless the activity's Special Targeting holds "-self". So the app asks each of their
+     players to save, and Midi applies the damage and effects to them all. The module refuses either
+     shape only for an attack (`midiPicksTargets`, `scripts/command-uses.mjs`), against
+     `PROTOCOL.md`'s promise that an area's targets are those the player picked. By the rules the
+     caster isn't in an area that starts from them unless they choose to be; the app's Self row,
+     unticked and listed last, is that choice. The player's picks would win: for the emanation,
+     Midi's targeting turned off for that one use, as an activity's `autoTargetAction` of "none"
+     does, its template still drawn; for the emanation without a template, the picks put back after
+     Midi's targeting, or the use refused (`"area"`, with a `PROTOCOL.md` entry). The stand-in
+     `test/fvtt/midi-fake.mjs` would learn both shapes, with harness cases under both releases.
+     Which spell it was isn't known. Found at the table on 2026-11-27. In batch 11.
 
 ## v1.0
 
