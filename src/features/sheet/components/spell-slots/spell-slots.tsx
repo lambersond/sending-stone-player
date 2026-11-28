@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, type ReactNode, type SyntheticEvent } from 'react'
+import { useState, type SyntheticEvent } from 'react'
 import clsx from 'clsx'
 import { useCharging } from '../charging/use-charging'
+import { SlotCount } from './slot-count'
 import { slotsName, slotsLive, MAX_PIPS } from './utils'
 import { ConfirmModal } from '@/components/modal/confirm-modal'
 import { slotWords } from '@/features/sheet/utils/slot-words'
@@ -28,31 +29,9 @@ export function SpellSlots({
     return <LiveSlots value={value} max={max} pool={pool} charging={charging} />
   }
   return (
-    <Counted value={value} max={max}>
+    <SlotCount value={value} max={max}>
       <Pips value={value} max={max} />
-    </Counted>
-  )
-}
-
-/** The dots, then how many are left of how many, in figures and in words. */
-function Counted({
-  value,
-  max,
-  children,
-}: Readonly<{ value: number; max: number; children: ReactNode }>) {
-  return (
-    <span className='flex shrink-0 items-center gap-2'>
-      {children}
-      <span
-        aria-hidden
-        className='text-xs font-semibold text-text-secondary tabular-nums'
-      >
-        {value}/{max}
-      </span>
-      <span className='sr-only'>
-        {value} of {max} spell slots left
-      </span>
-    </span>
+    </SlotCount>
   )
 }
 
@@ -96,7 +75,7 @@ function LiveSlots({
   const after = spend ? asked.from - 1 : asked.from + 1
   return (
     <>
-      <Counted value={value} max={max}>
+      <SlotCount value={value} max={max}>
         <SlotDots
           value={value}
           max={max}
@@ -104,7 +83,7 @@ function LiveSlots({
           waiting={waiting}
           onTap={ask}
         />
-      </Counted>
+      </SlotCount>
       <div
         className='contents'
         onPointerDown={stop}
