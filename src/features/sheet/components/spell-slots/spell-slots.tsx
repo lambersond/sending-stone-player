@@ -16,8 +16,9 @@ import type { SpellSlotOp } from '@/types/sending-stone'
  * Spell slots, such as a spell level's: a pip for each, filled for each left, and how many are
  * left of how many. From module 0.42.1, where the game takes it, each a button that asks before
  * spending one, or restoring one: a filled one spends, a hollow one restores.
- * @param pool - Which pool they are, for its dots to spend and restore it; none where they're only
- *   to look at, as on the Actions tab.
+ * @param pool - Which pool they are, for its dots to spend and restore it, as the Spells tab's
+ *   headings, the Actions tab's Spell slots and a spell-slots favorite give it; none for a count
+ *   only to look at.
  */
 export function SpellSlots({
   value,

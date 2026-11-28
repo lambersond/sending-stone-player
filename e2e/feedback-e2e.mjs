@@ -1277,6 +1277,22 @@ const PACT_MAGIC = {
   getLabel: ({ level } = {}) => (level ? `Pact Magic — ${ordinal(level)}` : 'Pact Magic'),
 }
 
+/**
+ * With a module that takes no spell slots from the app, the Actions tab's Spell slots (v0.55) as
+ * the Spells tab: each pool's dots pictures with their count, no button; then the Spells tab again.
+ */
+async function olderBox(version) {
+  await phone.tab('Actions')
+  const box = phone.panel.getByRole('region', { name: 'Spell slots', exact: true })
+  await box.waitFor({ timeout: 20_000 })
+  const rows = await box.getByRole('listitem').evaluateAll(items => items.map(item => item.firstElementChild?.textContent))
+  const look = await picturesOf(box)
+  check(same(rows, ['1st Level', '2nd Level']) && look.buttons === 0 && look.rings === 7 && look.counts.includes('3/4') && look.counts.includes('2/3'),
+    `with module ${version}, the Actions tab's Spell slots lists 1st Level and 2nd Level, their dots pictures with their counts, no button (${JSON.stringify(look)})`)
+  await shoot(phone, 'actions-slots-old-module', box)
+  await phone.tab('Spells')
+}
+
 // 1. The kind, wherever the Gamemaster lets players attack and cast; never a companion's.
 {
   const features = posted.filter(p => p.type === 'bridge.hello').at(-1).data.features
@@ -1598,6 +1614,113 @@ if (NEW && !SKEW042) {
       `on the tablet, 768 px, dark, every dot is 28 × 44 px, as on the phone (${JSON.stringify([...new Set(wide.dots.map(dot => `${Math.round(dot.width)}×${Math.round(dot.height)}`))])}); in the Favorites strip's ${tabletLists} list, the spell-slots row's name at least 48 px wide (${Math.round(tabletName)} px)`)
     await shoot(tablet, 'slots')
     await tablet.tab('Character')
+
+    // The Actions tab's Spell slots (v0.55): every pool, in the Spells tab's order, its dots the
+    // Spells tab's, a level no action is cast with among them; the level headings' count in figures
+    // alone; and its fold, kept on this device.
+    await phone.tab('Actions')
+    const box = phone.panel.getByRole('region', { name: 'Spell slots', exact: true })
+    const boxPact = dotsOf(box, 'Pact Magic slots (3rd level)')
+    const boxFirst = dotsOf(box, '1st-level spell slots')
+    const boxSecond = dotsOf(box, '2nd-level spell slots')
+    /** The box's dots, each one's size, and how far the page or the tab scrolls sideways. */
+    const boxLayout = () => phone.panel.evaluate(panel => {
+      const region = [...panel.querySelectorAll('section[aria-labelledby]')]
+        .find(section => document.getElementById(section.getAttribute('aria-labelledby'))?.textContent === 'Spell slots')
+      const dots = [...region.querySelectorAll('button[aria-label]')]
+        .filter(button => /^(Spend|Restore) a /.test(button.getAttribute('aria-label')))
+        .map(button => { const box = button.getBoundingClientRect(); return { width: box.width, height: box.height } })
+      const root = document.documentElement
+      const scroller = panel.parentElement
+      const sideways = Math.max(root.scrollWidth - root.clientWidth, scroller.scrollWidth - scroller.clientWidth)
+      return { dots, sideways }
+    })
+    // F1. At 390 px: Pact Magic, 1st Level and 2nd Level, which no action on the tab is cast with.
+    {
+      const live = await dotsRead(boxPact, slotNames(PACT, 2, 4)) && await dotsRead(boxFirst, nine) && await dotsRead(boxSecond, slotNames(SPELL2, 2, 3))
+      const rows = await box.getByRole('listitem').evaluateAll(items => items.map(item => item.firstElementChild?.textContent))
+      const noHeading = await phone.panel.getByRole('group', { name: '2nd Level', exact: true }).count() === 0
+      const layout = await boxLayout()
+      check(live && same(rows, ['Pact Magic — 3rd Level', '1st Level', '2nd Level']) && noHeading
+        && layout.dots.length === 16 && layout.dots.every(dot => dot.width >= 28 && dot.height >= 44) && layout.sideways <= 0,
+        `at 390 px, the Actions tab's Spell slots lists ${JSON.stringify(rows)} in the Spells tab's order, 2nd Level though no action there is of it, each row's dots a group named as on the Spells tab, all ${layout.dots.length} at least 28 × 44 px, nothing sideways (${layout.sideways})`)
+      await shoot(phone, 'actions-slots', box)
+    }
+    // F2. A hollow Pact Magic dot in the box restores one, asked first.
+    {
+      await boxPact.getByRole('button', { name: `Restore a ${PACT}, 2 of 4 left`, exact: true }).first().click()
+      const asking = confirmNamed(phone, `Restore a ${PACT}?`)
+      await asking.waitFor()
+      const { request, made } = await sent(() => asking.getByRole('button', { name: 'Restore', exact: true }).click(), 'a pact slot restored from Spell slots')
+      check(sameJson(request.payload.spellSlot, { op: 'restore', id: 'pact', from: 2 }) && made.status === 'done' && thorin.system.spells.pact.value === 3,
+        `in Spell slots, a hollow Pact Magic dot asks "Restore a pact slot (3rd level)?", and Restore has the game restore one: 3 of 4 (${JSON.stringify(request.payload.spellSlot)})`)
+    }
+    // F3. The box's dots and the Spells tab's say the same.
+    {
+      const inBox = await dotsRead(boxPact, slotNames(PACT, 3, 4))
+      await phone.tab('Spells')
+      const onSpells = await dotsRead(pactDots, slotNames(PACT, 3, 4))
+      await phone.tab('Actions')
+      check(inBox && onSpells, 'once the sheet is back, Spell slots and the Spells tab both read Pact Magic 3 of 4')
+    }
+    // F4. At 360 px, the nine dots and their count within the card.
+    {
+      await phone.page.setViewportSize({ width: 360, height: 640 })
+      phone.width = 360
+      await wait(500)
+      const row = boxFirst.locator('xpath=ancestor::li[1]')
+      await row.scrollIntoViewIfNeeded()
+      const look = await row.evaluate(li => {
+        const group = li.querySelector('[role="group"]')
+        const counted = group.parentElement
+        const parts = [counted, ...counted.querySelectorAll(':scope > :not(.sr-only), [role="group"] button')]
+        return {
+          reach: Math.max(...parts.map(part => part.getBoundingClientRect().right)),
+          row: li.getBoundingClientRect().right,
+          card: li.closest('.rounded-2xl').getBoundingClientRect().right,
+        }
+      })
+      const layout = await boxLayout()
+      check(look.reach <= look.row + 0.5 && look.row <= look.card + 0.5 && layout.sideways <= 0,
+        `at 360 px, Spell slots' nine 1st-level dots and their count stay within the row (to ${Math.round(look.reach)} px, the row to ${Math.round(look.row)}, the card to ${Math.round(look.card)}), nothing sideways`)
+      await shoot(phone, 'actions-slots', box)
+      await phone.page.setViewportSize({ width: 390, height: 844 })
+      phone.width = 390
+    }
+    // F5. The tab's own 1st Level heading, where Bless is listed: its count in figures, no dots.
+    {
+      const toggle = phone.panel.getByRole('region', { name: 'Actions', exact: true })
+        .getByRole('group', { name: '1st Level', exact: true }).locator('h3 button')
+      const words = (await toggle.textContent()).replace(/\s+/g, ' ')
+      const rings = await toggle.locator('.rounded-full').count()
+      check(words.includes('9/9') && words.includes('9 of 9 spell slots left') && rings === 0,
+        `the Actions tab's 1st Level heading shows "9/9", "9 of 9 spell slots left" read, and no dots (${rings} rings): "${words}"`)
+    }
+    // F6. Folded, kept after a reload; Tab from its heading goes on to the Actions section; open again.
+    {
+      const heading = box.getByRole('button', { name: 'Spell slots', exact: true })
+      await heading.click()
+      const folded = await heading.getAttribute('aria-expanded') === 'false' && await box.getByRole('listitem').count() === 0
+      await shoot(phone, 'actions-slots-folded', box)
+      await phone.page.reload()
+      await phone.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
+      await phone.tab('Actions')
+      await heading.waitFor({ timeout: 20_000 })
+      const kept = await heading.getAttribute('aria-expanded') === 'false'
+      await heading.focus()
+      await phone.page.keyboard.press('Tab')
+      const next = await phone.page.evaluate(() => {
+        const el = document.activeElement
+        const section = el?.closest('section[aria-labelledby]')
+        const named = section && document.getElementById(section.getAttribute('aria-labelledby'))?.textContent
+        return { named, first: section ? section.querySelector('button') === el : false, name: el?.textContent?.trim() }
+      })
+      await heading.click()
+      const opened = await heading.getAttribute('aria-expanded') === 'true' && await box.getByRole('listitem').count() === 3
+      check(folded && kept && next.named === 'Actions' && next.first && opened,
+        `Spell slots' heading folds it, still folded after a reload; Tab from the heading goes to the Actions section's first control ("${next.name}" in ${next.named}); open again, its three rows`)
+    }
+    await phone.tab('Spells')
   }
   delete CONFIG.DND5E.spellcasting.pact
   delete thorin.system.spells.pact
@@ -1635,6 +1758,7 @@ if (NEW && !SKEW042) {
   const look = await picturesOf(first)
   check(look.buttons === 0 && look.rings === 4 && look.counts.includes('3/4'),
     `with module 0.28.0, 1st Level's dots are pictures, as before: no button for its slots, four rings, "3/4" (${JSON.stringify(look)})`)
+  await olderBox('0.28.0')
 } else if (SKEW042) {
   // 10. Module 0.42.0 lists no such kind either: the dots as before, and nothing says why.
   await phone.character()
@@ -1646,6 +1770,7 @@ if (NEW && !SKEW042) {
   check(look.buttons === 0 && look.rings === 4 && look.counts.includes('3/4') && !/0\.42|version|module/i.test(words),
     `with module 0.42.0, 1st Level's dots are pictures, as before: no button for its slots, four rings, "3/4", and no word why (${JSON.stringify(look)})`)
   await shoot(phone, 'slots-old-module', first)
+  await olderBox('0.42.0')
 }
 
 // =================================================================================================
