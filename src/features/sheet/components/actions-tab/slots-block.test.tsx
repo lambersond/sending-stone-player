@@ -122,6 +122,18 @@ describe('components/character-sheet/actions-tab/slots-block', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
   })
 
+  it('keeps its fold under a key of its own, leaving the Favorites strip’s open', async () => {
+    const user = userEvent.setup()
+    renderBlock()
+    await user.click(screen.getByRole('button', { name: 'Spell slots' }))
+    expect(localStorage.getItem('sending-stone:spell-slots-shown:char-1')).toBe(
+      'closed',
+    )
+    expect(
+      localStorage.getItem('sending-stone:favorites-shown:char-1'),
+    ).toBeNull()
+  })
+
   it('opens again from its heading, and stays open', async () => {
     const user = userEvent.setup()
     renderBlock()
