@@ -7,7 +7,7 @@ import { SlotCount } from './slot-count'
 import { slotsName, slotsLive, MAX_PIPS } from './utils'
 import { ConfirmModal } from '@/components/modal/confirm-modal'
 import { slotWords } from '@/features/sheet/utils/slot-words'
-import type { Asked } from './types'
+import type { Asked, DotsAlign } from './types'
 import type { ChargeActions } from '../charging/types'
 import type { SpellSlotPool } from '@/features/sheet/utils/types'
 import type { SpellSlotOp } from '@/types/sending-stone'
@@ -19,15 +19,31 @@ import type { SpellSlotOp } from '@/types/sending-stone'
  * @param pool - Which pool they are, for its dots to spend and restore it, as the Spells tab's
  *   headings, the Actions tab's Spell slots and a spell-slots favorite give it; none for a count
  *   only to look at.
+ * @param align - Which side the lines of its dots keep to where they wrap: the start unless told,
+ *   or the end, as the Actions tab's Spell slots asks, so that its counts line up (v0.55).
  */
 export function SpellSlots({
   value,
   max,
   pool,
-}: Readonly<{ value: number; max: number; pool?: SpellSlotPool }>) {
+  align = 'start',
+}: Readonly<{
+  value: number
+  max: number
+  pool?: SpellSlotPool
+  align?: DotsAlign
+}>) {
   const charging = useCharging()
   if (pool && slotsLive(pool, max, charging)) {
-    return <LiveSlots value={value} max={max} pool={pool} charging={charging} />
+    return (
+      <LiveSlots
+        value={value}
+        max={max}
+        pool={pool}
+        align={align}
+        charging={charging}
+      />
+    )
   }
   return (
     <SlotCount value={value} max={max}>
@@ -48,11 +64,13 @@ function LiveSlots({
   value,
   max,
   pool,
+  align,
   charging,
 }: Readonly<{
   value: number
   max: number
   pool: SpellSlotPool
+  align: DotsAlign
   charging: ChargeActions
 }>) {
   const [open, setOpen] = useState(false)
@@ -81,6 +99,7 @@ function LiveSlots({
           value={value}
           max={max}
           pool={pool}
+          align={align}
           waiting={waiting}
           onTap={ask}
         />
@@ -118,18 +137,20 @@ function LiveSlots({
  * height, 28 by 44 pixels, on a tablet too (v0.44). Dimmed while what was sent waits for the game,
  * when a tap does nothing. Where there isn't room for them all, as nine beneath a favorite's name
  * on a narrow phone or in a tablet's list, they wrap onto another line, the count beside them,
- * rather than running past the card.
+ * rather than running past the card; each line at the side `align` names.
  */
 function SlotDots({
   value,
   max,
   pool,
+  align,
   waiting,
   onTap,
 }: Readonly<{
   value: number
   max: number
   pool: SpellSlotPool
+  align: DotsAlign
   waiting: boolean
   onTap: (op: SpellSlotOp) => void
 }>) {
@@ -138,7 +159,7 @@ function SlotDots({
       role='group'
       aria-label={slotsName(pool)}
       aria-busy={waiting || undefined}
-      className='flex flex-wrap gap-0'
+      className={clsx('flex flex-wrap gap-0', align === 'end' && 'justify-end')}
     >
       {Array.from({ length: max }, (_, index) => {
         const filled = index < value

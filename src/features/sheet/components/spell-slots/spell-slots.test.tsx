@@ -133,6 +133,28 @@ describe('components/character-sheet/spell-slots', () => {
     expect(container.querySelectorAll('.flex-wrap')).toHaveLength(1)
   })
 
+  it.each([
+    ['at the start unless told', undefined, 'flex flex-wrap gap-0'],
+    ['at the start', 'start', 'flex flex-wrap gap-0'],
+    [
+      'at the end, as the Actions tab’s Spell slots asks (v0.55)',
+      'end',
+      'flex flex-wrap gap-0 justify-end',
+    ],
+  ] as const)(
+    'keeps a wrapped line of its dots %s',
+    (_name, align, classes) => {
+      render(
+        <Charging actions={{ slot: jest.fn() }}>
+          <SpellSlots value={9} max={9} pool={FIRST} align={align} />
+        </Charging>,
+      )
+      expect(
+        screen.getByRole('group', { name: '1st-level spell slots' }).className,
+      ).toBe(classes)
+    },
+  )
+
   it('names pact magic’s as its heading does', () => {
     renderSlots(1, 2, PACT)
 

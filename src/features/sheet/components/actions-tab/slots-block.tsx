@@ -55,11 +55,12 @@ export function SlotsBlock({
               {/* No wider than the row, so that nine dots and their count wrap within it on a
                   narrow phone rather than running past the card; at its right end, as is every
                   row's, the dots of a line they wrap onto too, so every count lines up. */}
-              <span className='ml-auto max-w-full [&_[role=group]]:justify-end'>
+              <span className='ml-auto max-w-full'>
                 <SpellSlots
                   value={pool.value}
                   max={pool.max}
                   pool={{ id: pool.id, level: pool.level }}
+                  align='end'
                 />
               </span>
             </li>

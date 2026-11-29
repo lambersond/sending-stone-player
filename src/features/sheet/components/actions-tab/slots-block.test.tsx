@@ -77,6 +77,18 @@ describe('components/character-sheet/actions-tab/slots-block', () => {
     ])
   })
 
+  it('keeps every row’s dots, a wrapped line of them too, at its right, so the counts line up', () => {
+    renderBlock({ charging: { slot: jest.fn() } })
+    const groups = within(
+      screen.getByRole('region', { name: 'Spell slots' }),
+    ).getAllByRole('group')
+    expect(groups.map(group => group.getAttribute('aria-label'))).toEqual([
+      'Pact Magic slots (3rd level)',
+      '1st-level spell slots',
+    ])
+    for (const group of groups) expect(group).toHaveClass('justify-end')
+  })
+
   it('shows the count only where the game takes no slots from here', () => {
     renderBlock()
     const box = screen.getByRole('region', { name: 'Spell slots' })
