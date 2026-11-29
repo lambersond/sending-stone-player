@@ -3,6 +3,9 @@ import type { SheetSpellSection } from '@/types/sending-stone'
 
 // The pools of slots the Actions tab's Spell slots box lists (v0.55).
 
+// Nothing here is stored, but each test starts with this browser's storage empty all the same.
+afterEach(() => localStorage.clear())
+
 const section = (
   id: string,
   label: string,

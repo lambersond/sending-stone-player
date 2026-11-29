@@ -12,6 +12,9 @@ import type { SheetSpell, SheetSpellSection } from '@/types/sending-stone'
 
 // The Spells tab's Prepared or All (v0.55): what's listed, how many are hidden, and the words.
 
+// Nothing here is stored, but each test starts with this browser's storage empty all the same.
+afterEach(() => localStorage.clear())
+
 const spell = (
   id: string,
   name: string,
