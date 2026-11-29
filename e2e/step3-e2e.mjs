@@ -403,7 +403,7 @@ await panel.getByRole('heading', { name: 'Actions', exact: true }).waitFor()
 let widths = await tabWidths()
 check(widths[1] > 70 && widths.filter((_, index) => index !== 1).every(width => width <= 30), `on a phone the chosen tab, Actions, shows its label; the rest are icons (${widths})`)
 check(await tabs.evaluate(list => list.scrollWidth <= list.clientWidth), 'and all seven fit, without scrolling')
-check(same(await panel.getByRole('heading', { level: 2 }).allTextContents(), ['Actions', 'Bonus Actions', 'Reactions']), 'her actions are in sections by how each is activated')
+check(same(await panel.getByRole('heading', { level: 2 }).allTextContents(), ['Spell slots', 'Actions', 'Bonus Actions', 'Reactions']), 'her actions are in sections by how each is activated, under Spell slots (v0.55)')
 const rowsOf = section => panel.getByRole('region', { name: section, exact: true }).locator('li').evaluateAll(all => all.map(li => li.firstElementChild.textContent))
 const actionRows = await rowsOf('Actions')
 const actionNames = ['Unidentified Weapon', 'Staff of Fire', 'Dagger', 'Potion of Healing', 'Wand of Magic Missiles', 'Fire Bolt', 'Eldritch Blast', 'Fireball', 'Mirror Image']

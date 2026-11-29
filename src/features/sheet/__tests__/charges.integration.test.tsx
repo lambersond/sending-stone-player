@@ -1324,6 +1324,8 @@ const favoredSheet = (first = 3) =>
 
 /** The Spells tab's 1st Level. */
 const firstLevel = () => screen.getByRole('region', { name: '1st Level' })
+/** The Actions tab's Spell slots (v0.55). */
+const box = () => screen.getByRole('region', { name: 'Spell slots' })
 const dotsOf = (scope: HTMLElement, name = '1st-level spell slots') =>
   within(within(scope).getByRole('group', { name })).getAllByRole('button')
 /** A dot's name, as the button that spends or restores one is named. */
@@ -1602,7 +1604,103 @@ describe('spell slots spent and restored from the dots, from module 0.42.1 (roun
     },
   )
 
-  it("makes a spell-slots favorite's dots buttons on the Actions tab, beneath its name in a narrow list, while the Actions tab's own heading keeps its pictures", async () => {
+  // The Actions tab's Spell slots box (v0.55): its dots as the Spells tab's, a pool among them that
+  // no action is cast with.
+  describe('on the Actions tab, in Spell slots', () => {
+    it('restores one once asked, from the count shown', async () => {
+      const user = userEvent.setup()
+      const posted = answering({ 'req-1': DONE })
+      render(pane(slotsSheet(), SLOT_KINDS))
+      await show(user, 'Actions')
+
+      await user.click(dotsOf(box())[3])
+      await user.click(
+        within(
+          screen.getByRole('dialog', {
+            name: 'Restore a 1st-level spell slot?',
+          }),
+        ).getByRole('button', { name: 'Restore' }),
+      )
+      expect(posted).toEqual([
+        {
+          kind: 'spellSlot',
+          spellSlot: { op: 'restore', id: 'spell1', from: 3 },
+          ...PLAIN,
+        },
+      ])
+    })
+
+    it('spends a slot of a level no action is cast with, as an upcast spell spent', async () => {
+      const user = userEvent.setup()
+      const posted = answering({ 'req-1': DONE })
+      const sheet = slotsSheet()
+      render(
+        pane(
+          {
+            ...sheet,
+            spells: [
+              ...sheet.spells,
+              {
+                id: 'spell2',
+                label: '2nd Level',
+                slots: { value: 2, max: 3, level: 2 },
+                spells: [],
+              },
+            ],
+          },
+          SLOT_KINDS,
+        ),
+      )
+      await show(user, 'Actions')
+
+      // No action of 2nd level, so no heading of it among them: its row is in Spell slots alone.
+      expect(screen.queryByRole('group', { name: '2nd Level' })).toBeNull()
+      await user.click(dotsOf(box(), '2nd-level spell slots')[0])
+      await user.click(
+        within(
+          screen.getByRole('dialog', { name: 'Spend a 2nd-level spell slot?' }),
+        ).getByRole('button', { name: 'Spend' }),
+      )
+      expect(posted).toEqual([
+        {
+          kind: 'spellSlot',
+          spellSlot: { op: 'spend', id: 'spell2', from: 2 },
+          ...PLAIN,
+        },
+      ])
+    })
+
+    it("spends from the Gamemaster's page, the pool named in what is sent", async () => {
+      const user = userEvent.setup()
+      const posted = answering()
+      render(pane(slotsSheet(), SLOT_KINDS, GM))
+      await show(user, 'Actions')
+
+      await user.click(dotsOf(box(), 'Pact Magic slots (3rd level)')[0])
+      await user.click(screen.getByRole('button', { name: 'Spend' }))
+      expect(posted).toEqual([
+        {
+          kind: 'spellSlot',
+          spellSlot: { op: 'spend', id: 'pact', from: 1 },
+          ...PLAIN,
+          label: 'Pact slot (3rd level)',
+        },
+      ])
+    })
+
+    it('keeps its dots pictures with Send to the table off on this device', async () => {
+      const user = userEvent.setup()
+      globalThis.localStorage.setItem(SEND_KEY, 'off')
+      answering()
+      render(pane(slotsSheet(), SLOT_KINDS))
+      await show(user, 'Actions')
+
+      noDots()
+      expect(within(box()).getByText('3 of 4 spell slots left')).toBeVisible()
+    })
+  })
+
+  it("makes a spell-slots favorite's dots buttons on the Actions tab, beneath its name in a narrow list, while the Actions tab's own heading keeps its count", async () => {
     const user = userEvent.setup()
     const posted = answering()
     render(pane(favoredSheet(), SLOT_KINDS))

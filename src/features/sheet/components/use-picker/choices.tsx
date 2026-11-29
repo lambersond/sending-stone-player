@@ -12,6 +12,7 @@ import { TargetList } from './target-list'
 import { TickList } from './tick-list'
 import { useChoices } from './use-choices'
 import {
+  heldNote,
   leadFor,
   levelLabel,
   poolLabel,
@@ -19,6 +20,7 @@ import {
   tickedOf,
   tickGo,
 } from './utils'
+import { useTableRole } from '@/hooks/use-table-api'
 import { ordinal, poolName } from '@/utils/action-groups'
 import type { Picked, Picking, Targeting, Whom } from './types'
 import type { Belonging } from '@/features/sheet/types'
@@ -277,11 +279,12 @@ function WhomChoice({
 }
 
 /**
- * Those to tick, as many as a use or an area attack takes at the slot chosen, or the level, then
- * made at those ticked.
+ * Those to tick, as many as a use or an area attack takes at the slot chosen, or the level, named
+ * where it's a spell's; then made at those ticked. Where a spell is cast higher and Foundry has it
+ * take no more for it, a line beneath says so, and who can make it take more, as the seat reads it.
  */
 function TickStep({
-  whom: { targets, area, most: takes, verb, helps },
+  whom: { targets, area, most: takes, level, held, verb, helps },
   targeting: { ticked, setTicked, search, pick },
   combat,
 }: Readonly<{
@@ -289,10 +292,12 @@ function TickStep({
   targeting: Targeting
   combat?: TableCombat
 }>) {
+  const role = useTableRole()
   const { most, chosen } = tickedOf(ticked, targets, takes)
   return (
     <TickList
-      lead={leadFor(area, most)}
+      lead={leadFor(area, most, level)}
+      note={held && heldNote(held, role)}
       sections={sectionsOf(targets, combat, { helpful: helps })}
       {...search}
       ticked={chosen}

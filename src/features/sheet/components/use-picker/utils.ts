@@ -18,7 +18,7 @@ import {
   selfDefault,
 } from '@/utils/uses'
 import { articled } from '@/utils/wild-shape'
-import type { Picked, Picking, Section, Whom } from './types'
+import type { Held, Picked, Picking, Section, Whom } from './types'
 import type { AloneChoice } from '@/features/sheet/utils/types'
 import type { AloneSelection } from '@/types/roll'
 import type { SeatRole } from '@/types/seats'
@@ -30,6 +30,7 @@ import type {
   SheetSpellSection,
   SheetSummon,
   SheetCastLevel,
+  SheetUseTargets,
   SlotPool,
 } from '@/types/sending-stone'
 import type { TableCombatant, TableCombat } from '@/types/table'
@@ -478,13 +479,93 @@ export function spendLabel(
 }
 
 /**
- * What to tick, and how many.
+ * What to tick, and how many: at the level it's cast at, where that's said, such as "Up to 4 at 2nd
+ * level.".
  * @param most - As many as can be ticked: what it takes, as the game takes them (`tickedOf`).
+ * @param level - The level said (`saidLevel`); none for a count that hangs on no level.
  */
-export function leadFor(area: boolean, most: number): string {
+export function leadFor(
+  area: boolean,
+  most: number,
+  level: number | null = null,
+): string {
+  const said = upToOf(most, level)
   return area
-    ? `Tick who is caught in the area. Up to ${most}.`
-    : `Tick who to target. Up to ${most}.`
+    ? `Tick who is caught in the area. ${said}`
+    : `Tick who to target. ${said}`
+}
+
+/**
+ * What to tap, for a use made at one: at the level it's cast at, where that's said, such as
+ * "Choose who to cast it at. Up to 1 at 2nd level.", so a spell cast higher that still takes one
+ * says so, as the tick list does of more.
+ * @param verb - What it's made with, such as "Cast".
+ * @param level - The level said (`saidLevel`); none for a count that hangs on no level.
+ */
+export function tapLead(verb: string, level: number | null): string {
+  const lead = `Choose who to ${verb.toLowerCase()} it at.`
+  return level === null ? lead : `${lead} ${upToOf(1, level)}`
+}
+
+/** How many a lead says it takes: such as "Up to 4.", or "Up to 4 at 2nd level.". */
+function upToOf(most: number, level: number | null): string {
+  return level === null
+    ? `Up to ${most}.`
+    : `Up to ${most} at ${ordinal(level)} level.`
+}
+
+/**
+ * The level a lead names, the tick list's or the tap list's: the level a spell of 1st level or
+ * higher is cast at, where it takes a counted number of targets, a spell an item casts and a free
+ * casting among them; none for a cantrip, anything but a spell, or a count with no limit.
+ * @param base - The level it's cast at by default; `castAt` the level chosen.
+ */
+export function saidLevel(
+  { count }: Pick<SheetUseTargets, 'count'>,
+  base: number | null,
+  castAt: number | null,
+): number | null {
+  return base !== null && base >= 1 && count !== null && castAt !== null
+    ? castAt
+    : null
+}
+
+/**
+ * How many a spell takes where it's cast above the level it's cast at by default and Foundry has
+ * it take no more for it (`perLevel` none), and it takes two or more: the count, at that level.
+ * None for one used on its user alone, a count with no limit, one that takes a single target, one
+ * whose count grows with the level, or one cast at its own level.
+ * @param base - The level it's cast at by default; `castAt` the level chosen.
+ */
+export function heldOf(
+  {
+    self = false,
+    count,
+    perLevel,
+  }: Partial<Pick<SheetUseTargets, 'self'>> &
+    Pick<SheetUseTargets, 'count' | 'perLevel'>,
+  base: number | null,
+  castAt: number | null,
+): Held | undefined {
+  if (self || count === null || count < 2 || perLevel) return undefined
+  if (base === null || base < 1 || castAt === null || castAt <= base) {
+    return undefined
+  }
+  return { count, level: base }
+}
+
+/**
+ * The line beneath the lead for a spell cast higher whose count stays as it is in Foundry
+ * (`heldOf`): that it does, and that its count can be written as a formula of its level, by the
+ * Gamemaster, or at the Gamemaster's seat by them, with a formula that takes as many at its own
+ * level, such as "@item.level + 2" for three at 1st.
+ */
+export function heldNote({ count, level }: Held, role: SeatRole): string {
+  const more = count - level
+  const sign = more > 0 ? '+' : '-'
+  const formula =
+    more === 0 ? '@item.level' : `@item.level ${sign} ${Math.abs(more)}`
+  return `In Foundry this spell takes ${count} targets at every level. If casting it higher should add targets, ${seatWords(role).writesCount} as a formula of its level, such as ${formula}.`
 }
 
 /** A pool of slots, as a screen reader is told: such as "3rd Level, 2 slots left". */
@@ -607,12 +688,15 @@ export function whomOf({
     areas && picking.kind === 'attack' ? action.attackArea : undefined
   if (area) {
     const targets = targetsOf(combat)
+    const held = heldOf(area, use.base, use.castAt)
     return targets.length > 0
       ? {
           kind: 'tick',
           targets,
           area: true,
           most: mostTargets(area, use.base, use.castAt),
+          level: saidLevel(area, use.base, use.castAt),
+          ...(held && { held }),
           verb: 'Attack',
           helps: false,
         }
@@ -641,8 +725,9 @@ export function whomOf({
 
 /**
  * Whom a use is made at: with no one to pick, at its user where it's made there by default
- * (`selfPick`), else at no one; at one, the one tapped, the default marked; at more, or at an
- * area, at those ticked, as many as it takes at the level chosen.
+ * (`selfPick`), else at no one; at one, the one tapped, the default marked, the lead naming the
+ * level it's cast at as the tick list's does; at more, or at an area, at those ticked, as many as
+ * it takes at the level chosen.
  */
 function whomOfUse(
   action: SheetAction,
@@ -673,16 +758,19 @@ function whomOfUse(
   if (most === 1) {
     return {
       kind: 'tap',
-      lead: `Choose who to ${verb.toLowerCase()} it at.`,
+      lead: tapLead(verb, saidLevel(use.targets, base, castAt)),
       sections: sectionsOf(targets, combat, { helpful }),
       preset: preset?.id,
     }
   }
+  const held = heldOf(use.targets, base, castAt)
   return {
     kind: 'tick',
     targets,
     area: use.targets.area,
     most,
+    level: saidLevel(use.targets, base, castAt),
+    ...(held && { held }),
     verb: `${verb} at`,
     helps: helpful,
   }

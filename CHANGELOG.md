@@ -21,6 +21,22 @@ so an item from it is named with its number when it was built, which may since b
 
 ## v0.55.0-rc
 
+### Features
+
+- **Spell slots at the top of the Actions tab.** A Spell slots box lists each pool of slots, Pact
+  Magic and every level you have slots of, with the Spells tab's dots: tap a filled one to spend a
+  slot, a hollow one to get it back, asked first as there. A level with no spell on the Actions tab,
+  such as the 2nd-level slot an upcast Bless spent, has its row too. Its heading folds it away, kept
+  for each character on each device. Where the Spells tab shows the count only, so does the box. The
+  spell-level headings keep their count in figures, without the dots that looked tappable. (app,
+  item 112)
+- **Prepared or All on the Spells tab.** Where a spell isn't prepared, Show: Prepared or All chooses
+  what the tab lists, All the first time, kept for each character on each device. Prepared hides the
+  spells not prepared and keeps the rest, every level with slots included, while All says how many
+  are hidden, as "All · 9 hidden". A search looks through what is listed, and one that finds nothing
+  there, though a spell not prepared matches, offers Show all. Under Prepared, a spell unprepared
+  leaves the list and focus goes to the next spell. (app, item 113)
+
 ### Fixes
 
 - **End turn waits until the turn has been on the screen for 600 ms.** On a slow or busy phone it
@@ -39,6 +55,29 @@ so an item from it is named with its number when it was built, which may since b
   keyboard, focus stays on it; with a mouse or a tap, the list's new order shows the move. A screen
   reader still hears it, it's still among your rolls, and if the order isn't saved its toast shows,
   saying why. Reorder's Save order and every other toast are as they were. (app, item 104)
+- **Midi-QOL's "Midi Attack" and "Midi Use" no longer reach players.** An activity with no name of
+  its own reads as dnd5e names its kind, "Save" where Midi's read "Midi Save", on the sheet, among
+  the favorites, in dice asks and in the charge line, and a free casting named from Midi's word
+  reads as dnd5e names it, as a 2024 Bless a feat casts for free reads "Use (free casting)". In
+  chat, an item with one activity is labeled by the item alone, whatever that activity stores, so
+  dnd5e's Bless reads "Spell · Bless", the 2014 spell's too, whose one activity is stored "Cast"; an
+  item with several keeps a name stored on its activity, as Hex's "Bonus Hex Damage". Any other name
+  stored on the item still shows, and Foundry's item sheets keep Midi's. Needs Sending Stone 0.55.0
+  in Foundry; with an older one, Midi's names show, as before. (module, item 111)
+- **An area around its caster under Midi-QOL is used only at the creatures ticked.** A spell whose
+  area spreads from its caster, such as Thunderclap or Spirit Guardians, or Midi's emanation without
+  a template, is used from the app only at the creatures ticked, at any level and with Midi's Auto
+  Target on or off, the caster only where Self is ticked: only they save and take its damage and
+  effects. Midi still draws its template around the caster where it places one, and an aura acts on
+  later turns as Midi has it set. Needs Sending Stone 0.55.0 in Foundry; with an older one, such a
+  spell is used, with Midi's Auto Target on, at whom Midi targets, which can include the caster;
+  with it off, at those ticked, but, with no damage or healing, at whom Midi targets for its
+  emanation without a template, and, for one Midi places, at no one when upcast under dnd5e 5.
+  (module, item 115)
+- **The picker says how many a spell takes at the level chosen.** "Up to 4 at 2nd level.", and for
+  one target too ("Choose who to cast it at. Up to 1 at 2nd level."); and where a spell that takes
+  two or more targets is cast higher and takes no more in Foundry, it says so, and that the
+  Gamemaster can write its target count as a formula of its level. (app, item 114)
 
 ### Maintenance
 
@@ -66,10 +105,39 @@ so an item from it is named with its number when it was built, which may since b
   while its move's toast is said and not drawn, and still not drawn once the order is saved
   (item 104); and Cast Fireball beneath the Staff of Embers, with no move there and its own row
   still moving it (item 103). So its plain run wants 123 checks and its dnd5e 6 run 89, where they
-  wanted 120 and 86; every other run wants what it did. `e2e/README.md` says what settles each
+  wanted 120 and 86. `midi`, in its Midi-QOL run, turns Midi's Activity Prefix on and checks
+  dnd5e's 2024 Bless, and Shield of Faith, whose one activity is stored "Cast", cast from Thorin's
+  phone with no rolls, reading "Spell · Bless" and "Spell · Shield of Faith", and his Ember Axe's
+  save reading "Save" beneath its attack and "Ember Axe (Save)" in its picker, with no "Midi" in
+  any; it finds a card's item through the module's stand-ins, as dnd5e does (item 111). So that run
+  wants 70 checks, where it wanted 65; `feedback` and `uses` want more, as below; every other run
+  wants what it did. `feedback`, in its part on spell slots spent from the dots, checks Spell slots
+  at the top of Thorin's Actions tab (item 112). At 390 px it lists Pact Magic, 1st Level and 2nd
+  Level, which no action on the tab is cast with, in the Spells tab's order, each row's dots a group
+  named as on the Spells tab, every dot at least 28 × 44 px, nothing sideways. A hollow Pact Magic
+  dot there asks first and restores one, and the box and the Spells tab then both read 3 of 4. At
+  360 px the nine 1st-level dots and their count stay within the card, and at 320 every row's dots
+  end at its right, so the counts stand in one column. The tab's own 1st Level heading reads "9/9"
+  with no dots. The box folds, stays folded after a reload, Tab from its heading goes on to the
+  Actions section, and it opens again. With modules 0.28.0 and 0.42.0 its rows are pictures with
+  their counts. So its runs want 151, 160 under Midi-QOL, 49 with module 0.28.0 and 116 with 0.42.0,
+  where they wanted 144, 153, 48 and 115. `uses` checks the picker naming the level a spell is cast
+  at: Bless, its count a plain 3, says at 2nd level that it takes 3 targets at every level and that
+  the Gamemaster can write it as a formula, and nothing more at 1st or once it is 3 + @scaling
+  again; Cure Wounds' one target names its level and no more (item 114). It also checks the Spells
+  tab's Show: Prepared or All, offered with All pressed while Witch Bolt isn't prepared and gone
+  once it is. Prepared hides it and keeps every level with slots, is kept after a reload without
+  Witch Bolt ever drawn, and a spell unprepared from the keyboard under it leaves with focus on the
+  next spell; All shows that spell again, and it's prepared from there; with module 0.42.0 Prepared
+  hides Witch Bolt too (item 113). So its runs want 155, 158 under Midi-QOL and 130 with
+  module 0.42.0, where they wanted 146, 149 and 126. `organize` and `step3` read Spell slots first
+  among the Actions tab's headings, their wants as they were. `e2e/lanes/lanes.conf` gives
+  `feedback` 526 s and `uses` 489 s, from a serial run. `e2e/README.md` says what settles each
   moment the suites had wrong under load, and that `alone`'s known focus race in part 17 is met in
-  its plain and `MIDI=1` runs too (ROADMAP item 108); it still counts 63 suites and 148 runs. (app,
-  items 79, 80, 86, 90, 95, 103 and 104)
+  its plain and `MIDI=1` runs too (ROADMAP item 108), and that `uses MIDI=1`'s failure at "Midi has
+  the goblins save, and applies the damage" is no race but the check's sum, which wants the goblin's
+  hit points below 0 when Fireball's dice come to 41 or more (ROADMAP item 120); it still counts 63
+  suites and 148 runs. (app, items 79, 80, 86, 90, 95, 103, 104, 111, 112, 113 and 114)
 - **Jest tests.** Tests pin End turn offered 600 ms from the frame after the one that draws the
   turn, and not 1 ms sooner; and a turn shown anew counted from its own frames, a frame into the
   last one's count or with its timer already running, with nothing left of that count
@@ -82,19 +150,86 @@ so an item from it is named with its number when it was built, which may since b
   of the three places while it's said and one once it's drawn, as a toast popping up does
   (`src/features/rolling/utils/roll-toasts.ts` and `roll-toasts.test.tsx`); and Reorder's toast
   drawn as before, through the table's page (`game-table.favorites.integration.test.tsx`, item 104).
-  (app, items 79, 103 and 104)
-- **ROADMAP kept current.** Under "Before v1.0", batches 9 and 10 read as done, and the plan's
-  opening says batches 1 to 6 and 8 to 10 are done: batch 10's seven items are taken out, with a
-  line saying so where each run of them stood, and item 81, what the launch page leaves to the
-  phones, is closed, as the owner saw the stone look fine on an Android phone and an iPhone.
-  Batch 7, offline mode, moved back to v1.x, as its item 3; items 105 to 107, the quick wins, Ably
-  and guest access, were asked for on 2026-11-25; and items 87, 88 and 105, sign-in and database
-  cost, moved to v1.x, as its items 4 to 6. Items 108 to 110, under "Found while building Batch 10",
-  are what batch 10 found: `alone`'s part 17 reading, under load, the focus its picker gave as it
-  opened on a sheet without Thorin's 2nd-level slot (108), a toast over the control that has focus
-  (109), and focus lost when a favorite's move isn't made (110). v0.54's checks at the table name
-  the content they need. ROADMAP.md gains no v0.55 section: this version's work is the app's alone,
-  and none of it rests on how Foundry behaves, so there is nothing to check at the table. (app)
+  Others pin the pools Spell slots lists, in the spellbook's order, a level with no slot left kept
+  and one with none dropped (`actions-tab/utils.test.ts`). Spell slots itself is pinned: nothing for
+  no pools, its rows in order, live dots only where the game takes slots, wrapped dots at their
+  row's right, and its fold, opened again and kept for the character alone, under a key of its own
+  apart from the Favorites strip's (`slots-block.test.tsx`). The Actions tab draws it after the
+  favorites and before the first section in each layout, keeps it folded for that character alone,
+  and shows its level headings' count in figures with no dots (`actions-tab.test.tsx`). A restore
+  and a spend from it, its 2nd-level row with no action, the Gamemaster's page, and pictures with
+  Send to the table off are pinned through the pane (`charges.integration.test.tsx`). `SpellSlots`
+  keeps a wrapped line of dots at the start unless told the end (`spell-slots.test.tsx`) (item 112).
+  Others pin what the Spells tab lists under Prepared or All, how many it hides and what it says
+  with nothing listed (`spells-tab/utils.test.ts`). The tab itself is pinned: Show offered only
+  where a spell isn't prepared, its word "Show" seen but not read, All first and again, kept for the
+  character; Prepared hiding the unprepared, a screen reader told how many with or without a search
+  and told nothing where nothing is unprepared; an emptied level; Show all only where something is
+  hidden; and focus handed on as a spell leaves under Prepared (`spells-tab.test.tsx`, item 113).
+  Others pin the picker's leads at the level chosen, one target included, and the line for a count
+  Foundry holds at both seats, with none for one target or a count that grows
+  (`use-picker/utils.test.ts`, `use-picker.test.tsx`, item 114). (app, items 79, 103, 104, 112, 113
+  and 114)
+- **The module harness.** A new `targets.mjs` runs plain and with `MIDI=1`, under dnd5e 5.3.3
+  and 6.0.5. It pins dnd5e's own Bless, 2014 and 2024, its count on the spell: three and one more a
+  level, said to the app, four taken at a 2nd-level slot and a fifth refused; and a Bless counting a
+  plain "3" taking no more (item 114). Under Midi-QOL it pins a Self radius or squareRadius, and
+  Midi's emanation without a template, used at the creatures picked alone, the caster only where
+  Self is ticked, at its own level and higher, with Midi's Auto Target on or off, where a build
+  keeps the workflow's targets and where Midi targets its template again before confirming them;
+  and a use of the Gamemaster's own, made meanwhile, asking its own target (item 115).
+  `activities.mjs`, `favorites.mjs`, `later-dice.mjs`, `charges.mjs` and `chat-rolls.mjs` check
+  dnd5e's names for an activity's kind, with Midi's Activity Prefix on where Midi-QOL runs: on the
+  sheet, a favorite, a dice ask and the charge line, a free casting's among them; and in chat an
+  item with one activity labeled alone, the 2014 Bless's "Cast" too, and of an item with several, a
+  stored name kept (item 111). The stand-ins learn dnd5e's and Midi-QOL's titles for each kind of
+  activity, Midi's Activity Prefix and an activity named as dnd5e prepares it (`activity5e.mjs`,
+  `enchant5e.mjs`, `transform5e.mjs`, `midi-fake.mjs`); dnd5e's targets taken from the spell, and
+  under dnd5e 6 its card naming them (`activity5e.mjs`); Midi's area around its user, its hooks
+  before each state and its emanation without a template (`midi-fake.mjs`); and dnd5e's
+  `getAssociatedItem`, for a harness that asks (`dice-core.mjs`). `test/README.md` and `CLAUDE.md`
+  count 54 harnesses and 130 runs. (module, items 111, 114 and 115)
+- **Docs for v0.55.** README.md's supported-versions table gains v0.55.0; its Tested line is as it
+  was, as `e2e/skew.conf` is. The module's `PROTOCOL.md` says, since module 0.55.0, that an activity
+  with no name of its own is named as dnd5e names its kind, never as Midi-QOL's Activity Prefix
+  does, on the sheet (`activities` and `activityName`), in an activity favorite's `name`, a dice
+  ask's `label` and the charge line, a free casting's name built from Midi's word given dnd5e's;
+  that a chat message sends no `activity.name` where its item has one activity, or where the
+  activity is named only by its kind; and that under Midi-QOL a spell whose area spreads from its
+  user is used at those picked ("Spells and features"); with its two "Module 0.55.0" entries. Its
+  `README.md` says each, in "Areas are picked, not placed" and a new "Midi-QOL's names"; and both
+  say that a spell takes more targets at a higher slot only where its count is a formula, as dnd5e's
+  own Bless is, a plain number taking that many at every level (`perLevel`, item 114). Its
+  `test/README.md`'s rows for the stand-ins say what they now model, the `dice-core.mjs` row who
+  finds a card's item: `chat-rolls.mjs` alone of the harnesses, and the app's e2e world by a patch
+  of its own. Help's "Spells and features." says a slot is spent or got back from Spell slots at the
+  top of the Actions tab too, and the module's README says the same in its Spell slots bullet
+  (item 112). (app and module, items 111, 112, 114 and 115)
+- **ROADMAP kept current.** ROADMAP.md gains a v0.55 section, the release candidate, listing three
+  checks to make at the table before module v0.55.0 is tagged: Midi-QOL's names, under dnd5e 5.3.3
+  and 6.0.5; an area around its caster under Midi-QOL, Thunderclap, Spirit Guardians cast higher and
+  Midi's emanation without a template, used only at those ticked; and an upcast Bless, its target
+  count in Foundry, what the picker says of it, and whether a party member out of the fight was what
+  kept it from a fourth at the table. Under "Before v1.0", batches 9 to 11 read as done, and the
+  plan's opening says batches 1 to 6 and 8 to 11 are done: batch 10's seven items and batch 11's
+  five are taken out, with a line saying so where each run of them stood, and item 81, what the
+  launch page leaves to the phones, is closed, as the owner saw the stone look fine on an Android
+  phone and an iPhone. Batch 7, offline mode, moved back to v1.x, as its item 3; items 105 to 107,
+  the quick wins, Ably and guest access, were asked for on 2026-11-25; and items 87, 88 and 105,
+  sign-in and database cost, moved to v1.x, as its items 4 to 6. Items 108 to 110, under "Found
+  while building Batch 10", are what batch 10 found: `alone`'s part 17 reading, under load, the
+  focus its picker gave as it opened on a sheet without Thorin's 2nd-level slot (108), a toast over
+  the control that has focus (109), and focus lost when a favorite's move isn't made (110). Items
+  116 to 120, under "Found while building Batch 11", are what batch 11 found: Midi-QOL's Place
+  Template on an area cast from the app (116), Midi-QOL's area damage after the Gamemaster changes
+  scenes (117), the module's stand-ins finding no item for a chat card (118), the picker saying
+  nothing of who can't be ticked (119), and `uses`'s check of Midi-QOL's Fireball wanting the
+  goblin's hit points below 0 (120). v0.54's checks at the table name the content they need. The
+  known limits say what a module before 0.55.0 does with Midi-QOL's names and with an area around
+  its caster, how such an area's aura acts on later turns, whom the picker lists and what it says of
+  a free casting and of a one-target spell cast higher, where a spell slot's dots can be tapped,
+  what the Spells tab's Prepared hides and where focus goes as a spell leaves it, and that Prepared
+  or All and Spell slots' fold are kept on each device. (app)
 
 ## v0.54.0 — 2026-11-24
 

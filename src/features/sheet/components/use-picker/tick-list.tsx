@@ -13,6 +13,7 @@ import type { Section } from './types'
  */
 export function TickList({
   lead,
+  note,
   sections,
   query,
   onQuery,
@@ -23,6 +24,8 @@ export function TickList({
   onGo,
 }: Readonly<{
   lead: string
+  /** A line beneath the lead, such as that a spell takes no more targets at a higher level. */
+  note?: string
   sections: Section[]
   query: string
   onQuery: (query: string) => void
@@ -36,6 +39,7 @@ export function TickList({
   return (
     <div>
       <p className='mb-3 text-sm text-text-secondary'>{lead}</p>
+      {note && <p className='mb-3 text-sm text-text-secondary'>{note}</p>}
       <Sections
         sections={sections}
         query={query}

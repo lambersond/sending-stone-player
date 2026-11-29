@@ -463,7 +463,7 @@ const openActions = async ({ width, height, mobile = false, scheme = 'light', na
 
 // ---- On a phone ----
 let { view, page, sheet, panel, showActions } = await openActions({ width: 390, height: 844, mobile: true, scheme: 'dark', name: 'phone' })
-check(same(await panel.getByRole('heading', { level: 2 }).allTextContents(), ['Actions', 'Bonus Actions', 'Reactions']), 'her actions are in sections by how each is activated, as before')
+check(same(await panel.getByRole('heading', { level: 2 }).allTextContents(), ['Spell slots', 'Actions', 'Bonus Actions', 'Reactions']), 'her actions are in sections by how each is activated, as before, under Spell slots (v0.55)')
 const actionGroups = await groupsOf(panel, 'Actions')
 check(same(actionGroups, [
   ['Weapons', ['Unidentified Weapon', 'Staff of Fire', 'Dagger']],

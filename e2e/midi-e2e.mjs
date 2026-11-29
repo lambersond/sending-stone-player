@@ -17,11 +17,16 @@
 // himself caught in it, asks him for his save while his own spell waits on it. An aborted workflow's
 // prompt goes quietly; a hello while one waits keeps it. With only the Gamemaster's page at his
 // sheet, he isn't open, and Midi rolls at once. The green text this round fixed is measured against
-// what it's drawn on, in both themes. At 390 and 768 pixels.
+// what it's drawn on, in both themes. At 390 and 768 pixels. Under Midi's Activity Prefix, his
+// actions are named as dnd5e names them (module 0.55.0): Bless, and Shield of Faith, whose one
+// activity is stored "Cast", cast from his phone with no rolls, read by their item alone in the
+// chat, and his Ember Axe's save, beneath its attack, reads "Save" in its row and "Ember Axe
+// (Save)" in its picker, with no "Midi" in any.
 // SKEW=026 with MODULE (or MODULE_DIR) set to module 0.26.0: that module asks the app nothing of
 // Midi's saves, whatever the app says is open, and Midi rolls them as ever. Synthetic characters
 // only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots
-// to SHOTS.
+// to SHOTS; with NAMES_SHOTS set to a folder too, the names' card, row and picker at 390 and 1366
+// pixels, dark and light, at twice the pixels, checking nothing more.
 import { mkdirSync } from 'node:fs'
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { JSDOM } from 'jsdom'
@@ -137,7 +142,7 @@ const A = sql(`select id from campaign where title = 'Ashlands'`)
 // ---- Foundry, with dnd5e's dice, actors, concentration and activities, and Midi-QOL ----
 globalThis.document ??= { hidden: false }
 globalThis.DOMParser = new JSDOM('').window.DOMParser
-const { messages } = await import('./fvtt/dice-core.mjs')
+const { messages, associateItems } = await import('./fvtt/dice-core.mjs')
 const { default: BasicDie } = await import(`${DND5E}/basic-die.mjs`)
 const { default: BasicRoll } = await import(`${DND5E}/basic-roll.mjs`)
 const { default: D20Die } = await import(`${DND5E}/d20-die.mjs`)
@@ -193,6 +198,9 @@ globalThis.dnd5e = {
   },
 }
 globalThis.Item = { implementation: class { constructor(data) { Object.assign(this, data); this.system ??= {} } } }
+// dnd5e's ChatMessage5e finds the item a message is of (dice-core.mjs's associateItems), whose name
+// the module sends: since module 0.55.0's names, a card used with no rolls is labeled by it.
+associateItems()
 globalThis.fromUuidSync = uuid => {
   const [type, id, embedded, embeddedId] = String(uuid).split('.')
   if (type !== 'Actor') return null
@@ -207,6 +215,10 @@ game.modules.set('midi-qol', { active: true, version: '13.0.60' })
 const { midiSaves, saveWorkflow, runSaves, saveActivity, itemConcentrationCheck, overTimeTurn, installMidiSaves } = await import('./fvtt/midi-saves.mjs')
 installMidiSaves({ actorClasses: [Actor5e], concentrationClass: Character })
 Object.assign(midi.settings, { autoCheckSaves: 'all', requiresTargets: 'none', gmAutoFastForward: ['save'] })
+// Midi's Activity Prefix, on by Midi's own default, titles an activity with no name of its own "Midi
+// Use" or "Midi Save" (module 0.55.0 sends dnd5e's names): set before Thorin's items are built, as
+// Midi titles its classes as it's set up. Off for module 0.26.0, whose run stays as it was.
+midi.settings.activityNamePrefix = !SKEW
 
 // ---- The world ----
 users.activeGM = user('gm', 'Gamemaster', true)
@@ -222,7 +234,10 @@ const spell = (id, name, level, activity) => ({
   activities: [activity],
 })
 // Thorin, Alice's: Strength +4, Constitution +3 and a +6 save, Athletics +7, Acrobatics +1, and
-// Fireball, which can catch him too.
+// Fireball, which can catch him too. Since module 0.55.0, but for module 0.26.0's run: dnd5e's 2024
+// Bless, its one activity unnamed; Shield of Faith as dnd5e's 2014 spells have it, its one activity
+// stored "Cast"; neither concentrating, as the concentration below counts his; with the 1st-level
+// slots to cast them; and the Ember Axe, its attack and its save each unnamed.
 const thorin = new Character({
   id: 'thorin', name: 'Thorin', owners: ['alice'], mods: { str: 4, dex: 1, con: 3, wis: 2 },
   skills: { ath: { ability: 'str', value: 1 }, acr: { ability: 'dex', value: 0 }, prc: { ability: 'wis', value: 1 } },
@@ -233,12 +248,31 @@ const thorin = new Character({
 Object.defineProperty(thorin, 'concentration', { value: null, writable: true, configurable: true })
 equip(thorin, {
   ac: 18,
-  spells: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map(level => [`spell${level}`, { value: (level === 3) ? 2 : 0, max: (level === 3) ? 2 : 0, level }])),
+  spells: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map(level => {
+    const slots = { 1: SKEW ? 0 : 2, 3: 2 }[level] ?? 0
+    return [`spell${level}`, { value: slots, max: slots, level }]
+  })),
   items: [spell('fireball', 'Fireball', 3, {
     id: 'blast', type: 'save', template: 'sphere', affects: 'creature', save: ['dex'], dc: 15,
     damage: [{ number: 8, denomination: 6, types: ['fire'], scaling: 1 }],
     labels: { damage: [{ formula: '8d6', damageType: 'fire', label: '8d6 Fire' }] },
-  })],
+  }), ...(SKEW ? [] : [
+    spell('bless24', 'Bless', 1, { id: 'blessing', type: 'utility', affects: 'ally', count: '@item.level + 2' }),
+    spell('faith14', 'Shield of Faith', 1, { id: 'faithCast', name: 'Cast', type: 'utility', affects: 'ally', count: 1 }),
+    {
+      id: 'emberAxe', name: 'Ember Axe', type: 'weapon', system: { properties: [], quantity: 1, attackType: 'melee', equipped: true },
+      activities: [
+        {
+          id: 'emberSwing', type: 'attack', attack: { ability: 'str' }, damage: [{ number: 1, denomination: 12, bonus: '@mod', types: ['slashing'] }],
+          labels: { modifier: '+7', damage: [{ formula: '1d12 + 4', damageType: 'slashing', label: '1d12 + 4 Slashing' }] },
+        },
+        {
+          id: 'emberBurst', type: 'save', affects: 'creature', save: ['dex'], dc: 13, damage: [{ number: 2, denomination: 6, types: ['fire'] }],
+          labels: { damage: [{ formula: '2d6', damageType: 'fire', label: '2d6 Fire' }] },
+        },
+      ],
+    },
+  ])],
 })
 delete thorin.concentration
 delete thorin.beginConcentrating
@@ -475,6 +509,119 @@ if (SKEW) {
   await browser.close()
   process.exit(0)
 }
+
+// ---- His actions named as dnd5e names them, under Midi's Activity Prefix (module 0.55.0) ----
+// Midi titles an activity with no name of its own "Midi Use" or "Midi Save"; the module sends
+// dnd5e's names, and a card used with no rolls by its item alone where the item has one activity,
+// whatever that one stores, as Shield of Faith's "Cast".
+/** Show the phone's part of the table its nav names, or on a wide screen the tab of that name. */
+const showPart = async (at, name) => {
+  const nav = at.getByRole('navigation', { name: 'Table' })
+  if (await nav.isVisible()) await nav.getByRole('button', { name: new RegExp(`^${name}`) }).click()
+  else if (name !== 'Character') await at.getByRole('tab', { name: new RegExp(`^${name}`) }).click()
+}
+/** A card's chip and the label beneath it, as the chat shows them, its speaker's name aside. */
+const cardWords = card => card.evaluate(li => {
+  const label = [...li.querySelectorAll('span.font-semibold')].find(span => !span.closest('header'))
+  return { chip: label?.previousElementSibling?.textContent.trim() ?? null, label: label?.textContent ?? null }
+})
+/** The last card in the chat that names it. */
+const cardOf = (at, name) => at.getByRole('list', { name: 'Chat log' }).getByRole('listitem').filter({ hasText: name }).last()
+/** Cast a spell of Thorin's from his phone's Spells tab at himself, as Self: once made, its card's words. */
+async function castAtSelf(name) {
+  await showPart(page, 'Character')
+  await page.getByRole('tab', { name: 'Spells' }).click()
+  await page.getByRole('tabpanel').getByRole('button', { name: `Cast ${name}` }).click()
+  const picking = page.getByRole('dialog', { name })
+  await picking.waitFor()
+  // Ticked among those it takes, or for a spell of one target, tapped.
+  const box = picking.getByRole('checkbox', { name: /^Self/ })
+  const self = picking.getByRole('button', { name: /^Self/ })
+  await box.or(self).first().waitFor()
+  let cast
+  if (await box.count()) {
+    if (!(await box.isChecked())) await box.click()
+    cast = await tap(picking.getByRole('button', { name: 'Cast at 1 target' }), name)
+  } else {
+    cast = await tap(self, name)
+  }
+  await showPart(page, 'Chat')
+  const card = cardOf(page, name)
+  await card.waitFor({ timeout: 15_000 })
+  return { ...cast, words: await cardWords(card) }
+}
+const openTab = await page.getByRole('tab').evaluateAll(tabs => tabs.findIndex(tab => tab.getAttribute('aria-selected') === 'true'))
+const blessed = await castAtSelf('Bless')
+check(blessed.request.payload.item === 'bless24' && blessed.made.status === 'done' && same(blessed.words, { chip: 'Spell', label: 'Bless' }),
+  `dnd5e's 2024 Bless, cast from the phone with no rolls, reads "Bless" under its Spell chip, not as Midi titles its activity (${JSON.stringify(blessed.words)})`)
+await shoot(page, 'phone-names-bless-card')
+const faith = await castAtSelf('Shield of Faith')
+check(faith.request.payload.item === 'faith14' && faith.made.status === 'done' && same(faith.words, { chip: 'Spell', label: 'Shield of Faith' }),
+  `Shield of Faith, its one activity stored "Cast", reads by its item alone (${JSON.stringify(faith.words)})`)
+// The Ember Axe's save, beneath its attack: its row, its chip and its picker.
+await showPart(page, 'Character')
+await page.getByRole('tab', { name: 'Actions' }).click()
+const axePanel = page.getByRole('tabpanel')
+const axeRow = axePanel.locator('button[aria-expanded]').filter({ hasText: 'Ember Axe' }).first()
+if (await axeRow.getAttribute('aria-expanded') !== 'true') await axeRow.click()
+const burstChip = axePanel.getByRole('button', { name: /^Ember Axe \(.*\), DEX saving throw/ })
+await burstChip.waitFor({ timeout: 15_000 })
+const burst = {
+  row: await burstChip.locator('xpath=ancestor::li[1]').locator('span.truncate').first().textContent(),
+  chip: await burstChip.getAttribute('aria-label') ?? await burstChip.textContent(),
+}
+check(burst.row === 'Save' && burst.chip === 'Ember Axe (Save), DEX saving throw DC 13',
+  `the Ember Axe's save, beneath its attack on the Actions tab, reads "Save" in its row and its chip (${JSON.stringify(burst)})`)
+await shoot(page, 'phone-names-axe-row')
+await burstChip.click()
+const burstPicker = page.getByRole('dialog')
+await burstPicker.waitFor()
+const pickerTitle = await burstPicker.getByRole('heading').first().textContent()
+check(pickerTitle === 'Ember Axe (Save)' && await page.getByRole('dialog', { name: 'Ember Axe (Save)', exact: true }).count() === 1,
+  `and its picker reads "Ember Axe (Save)" ("${pickerTitle}")`)
+await shoot(page, 'phone-names-axe-picker')
+await page.keyboard.press('Escape')
+await burstPicker.waitFor({ state: 'hidden' })
+const named = [blessed.words.label, faith.words.label, burst.row, burst.chip, pickerTitle]
+check(named.every(words => !/Midi/.test(words)), `none of them names Midi (${JSON.stringify(named)})`)
+// With NAMES_SHOTS, the card, the row and the picker at 390 and 1366 pixels, in both themes, at twice
+// the pixels; checking nothing.
+if (process.env.NAMES_SHOTS) {
+  mkdirSync(process.env.NAMES_SHOTS, { recursive: true })
+  for (const [width, height] of [[390, 844], [1366, 900]]) {
+    for (const scheme of ['dark', 'light']) {
+      const view = await newContext({ viewport: { width, height }, deviceScaleFactor: 2, isMobile: width < 1024, hasTouch: width < 1024, colorScheme: scheme })
+      await view.addCookies([cookie])
+      await view.route(`${GAME}/**`, route => route.fulfill({ contentType: 'text/html', body: '' }))
+      const look = await view.newPage()
+      const at = name => `${process.env.NAMES_SHOTS}/${name}-${width}-${scheme}.png`
+      await look.goto(`${BASE}/characters/sheet-thorin`)
+      await look.getByRole('region', { name: 'Character' }).getByRole('button', { name: /^Athletics check/ }).first().waitFor({ timeout: 20_000 })
+      await showPart(look, 'Chat')
+      const card = cardOf(look, 'Bless')
+      await card.waitFor({ timeout: 15_000 })
+      await card.scrollIntoViewIfNeeded()
+      await look.waitForTimeout(350)
+      await look.screenshot({ path: at('chat-bless') })
+      await showPart(look, 'Character')
+      await look.getByRole('tab', { name: 'Actions' }).click()
+      const panel = look.getByRole('tabpanel')
+      const row = panel.locator('button[aria-expanded]').filter({ hasText: 'Ember Axe' }).first()
+      if (await row.getAttribute('aria-expanded') !== 'true') await row.click()
+      const chip = panel.getByRole('button', { name: /^Ember Axe \(Save\), DEX saving throw/ })
+      await chip.scrollIntoViewIfNeeded()
+      await look.waitForTimeout(350)
+      await look.screenshot({ path: at('actions-save') })
+      await chip.click()
+      await look.getByRole('dialog').waitFor()
+      await look.waitForTimeout(350)
+      await look.screenshot({ path: at('picker-save') })
+      await view.close()
+    }
+  }
+}
+await showPart(page, 'Character')
+if (openTab >= 0) await page.getByRole('tab').nth(openTab).click()
 
 // ---- The goblin shaman's Hold Person: asked on the phone, Midi waiting ----
 queued = midiSaves.queued.length

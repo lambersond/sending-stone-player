@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -127,6 +128,12 @@ const rolling = (): CharacterSheet => {
 
 const row = (name: string) =>
   screen.getByText(name).closest('summary') as HTMLElement
+
+// Prepared or All is kept in this browser (v0.55): never from one test to the next.
+afterEach(() => localStorage.clear())
+
+/** Where the Spells tab keeps Prepared or All for char-1 (v0.55). */
+const SHOWN = 'sending-stone:spells-shown:char-1'
 
 const rows = (region: HTMLElement) =>
   within(region)
@@ -655,6 +662,8 @@ describe('components/character-sheet/spells-tab', () => {
     await user.clear(search)
     await user.type(search, '  wish ')
     expect(screen.getByText('No spells match “wish”.')).toBeInTheDocument()
+    // Witch Bolt isn't prepared, but All is chosen: nothing is hidden to show.
+    expect(screen.queryByRole('button', { name: 'Show all' })).toBeNull()
     // A screen reader hears what the search found.
     expect(screen.getByText('No spells found')).toHaveAttribute(
       'aria-live',
@@ -871,6 +880,7 @@ describe('components/character-sheet/spells-tab', () => {
 
     expect(screen.getByText('No spells to show yet.')).toBeInTheDocument()
     expect(screen.queryByRole('heading')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Show all' })).toBeNull()
   })
 
   it('stars a favorite, and shows first what it is given, such as the favorites', () => {
@@ -1116,6 +1126,32 @@ const menuOf = async (anchor: HTMLElement, name: string) => {
   return items
 }
 
+/** `preparing`'s sheet with Shield, Alarm and Witch Bolt prepared or not, and Bless prepared. */
+const shielded = (shield: 0 | 1, alarm: 0 | 1 = 0, witch: 0 | 1 = 0) => {
+  const sheet = preparing({ witch, bless: 1 })
+  const of: Record<string, 0 | 1> = { shield, alarm }
+  return {
+    ...sheet,
+    spells: sheet.spells.map(section => ({
+      ...section,
+      spells: section.spells.map(spell =>
+        spell.id in of ? { ...spell, prepared: of[spell.id] } : spell,
+      ),
+    })),
+  }
+}
+
+/** Unprepares Shield from the keyboard, its row's menu opened by Shift+F10. */
+const unprepareShield = async (user: ReturnType<typeof userEvent.setup>) => {
+  const shield = rowOf('Shield')
+  shield.focus()
+  fireEvent.contextMenu(shield, { button: -1 })
+  within(screen.getByRole('menu', { name: 'Shield' }))
+    .getByRole('menuitem', { name: 'Unprepare' })
+    .focus()
+  await user.keyboard('{Enter}')
+}
+
 describe('components/character-sheet/spells-tab, spells prepared and unprepared, from module 0.42.1 (round 0.42.1 §P.4)', () => {
   /** The tab inside a pane that prepares its spells, as the pane does, by the states given. */
   function Preparer({
@@ -1229,6 +1265,71 @@ describe('components/character-sheet/spells-tab, spells prepared and unprepared,
     )
     fireEvent.contextMenu(nameOf('Bless'), { button: 2 })
     expect(screen.getByRole('menuitem', { name: 'Unprepare' })).toBeEnabled()
+  })
+
+  it('under Prepared (v0.55), hands focus to the next spell as one unprepared from the keyboard leaves', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem(SHOWN, 'prepared')
+    const { send, redraw } = renderPreparing(shielded(1))
+    expect(screen.queryByText('Alarm')).toBeNull()
+
+    await unprepareShield(user)
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'shield' }),
+      'unprepare',
+    )
+    redraw(shielded(0), new Map([['use-1', { status: 'done', visible: true }]]))
+    await act(async () => {})
+    expect(screen.queryByText('Shield')).toBeNull()
+    expect(rowOf('Cure Wounds')).toHaveFocus()
+  })
+
+  it('under Prepared (v0.55), hands focus on as a spell drawn as an action, by its name, is unprepared from the keyboard and leaves', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem(SHOWN, 'prepared')
+    // Bless, prepared, is an action's row, its menu on its name; it's the last of its level.
+    const { send, redraw } = renderPreparing(preparing({ bless: 1 }))
+    const bless = nameOf('Bless')
+    bless.focus()
+    fireEvent.contextMenu(bless, { button: -1 })
+    within(screen.getByRole('menu', { name: 'Bless' }))
+      .getByRole('menuitem', { name: 'Unprepare' })
+      .focus()
+    await user.keyboard('{Enter}')
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'bless' }),
+      'unprepare',
+    )
+
+    redraw(preparing(), new Map([['use-1', { status: 'done', visible: true }]]))
+    await act(async () => {})
+    expect(screen.queryByText('Bless')).toBeNull()
+    // No row after it: the one before, Cure Wounds, drawn as an action too.
+    expect(nameOf('Cure Wounds')).toHaveFocus()
+  })
+
+  it('under Prepared kept from before, with nothing unprepared, offers it again as one is unprepared, and hands focus on as it leaves', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem(SHOWN, 'prepared')
+    const { redraw } = renderPreparing(shielded(1, 1, 1))
+    // Nothing not prepared: no Show, and every spell listed.
+    expect(screen.queryByRole('group', { name: 'Show spells' })).toBeNull()
+
+    await unprepareShield(user)
+    redraw(
+      shielded(0, 1, 1),
+      new Map([['use-1', { status: 'done', visible: true }]]),
+    )
+    await act(async () => {})
+    expect(
+      within(screen.getByRole('group', { name: 'Show spells' })).getByRole(
+        'button',
+        { name: 'Prepared' },
+      ),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText('Shield')).toBeNull()
+    // Alarm, prepared here, is the next row.
+    expect(rowOf('Alarm')).toHaveFocus()
   })
 
   it('offers neither outside a pane that prepares spells, the menus as they were', async () => {
@@ -1395,7 +1496,8 @@ describe('components/character-sheet/spells-tab, how many are prepared, from mod
       }),
     )
     expect(castingFacts()).toEqual(['Ability', 'Spell save DC', 'Spell attack'])
-    expect(screen.queryByText(/Prepared/)).toBeNull()
+    // The Spellcasting box's own count; Show's Prepared, beside the search, isn't its (v0.55).
+    expect(castingRegion().queryByText(/Prepared/)).toBeNull()
   })
 
   it('says each class’s own on its row for a character with more than one, and none of its own on top', () => {
@@ -1464,5 +1566,228 @@ describe('components/character-sheet/spells-tab, how many are prepared, from mod
     )
     // A class with none has nothing but its name.
     expect(wizard.children).toHaveLength(1)
+  })
+})
+
+/** Which of Prepared and All is pressed. */
+const pressed = () =>
+  within(screen.getByRole('group', { name: 'Show spells' }))
+    .getAllByRole('button')
+    .filter(button => button.getAttribute('aria-pressed') === 'true')
+    .map(button => button.textContent)
+
+/** Thorin's spellbook with only these spells, one section of each id and its slots. */
+const only = (...sections: CharacterSheet['spells']) =>
+  characterSheet({ spells: sections })
+
+describe('components/character-sheet/spells-tab, Prepared or All (v0.55)', () => {
+  const renderShown = (
+    sheet: CharacterSheet = fullerSheet(),
+    characterId = 'char-1',
+  ) =>
+    render(
+      <SpellsTab
+        characterId={characterId}
+        onRoll={jest.fn()}
+        onRollDamage={jest.fn()}
+        sheet={toTableSheet(sheet, 'https://my-game.forge-vtt.com')}
+      />,
+    )
+
+  it('offers Prepared or All only where a spell is not prepared, All first, beside the search or alone', () => {
+    renderShown(
+      fullerSheet({
+        spells: fullerSheet().spells.map(section => ({
+          ...section,
+          spells: section.spells.map(spell =>
+            spell.id === 'alarm' ? { ...spell, prepared: 1 } : spell,
+          ),
+        })),
+      }),
+    )
+    expect(screen.queryByRole('group', { name: 'Show spells' })).toBeNull()
+    cleanup()
+
+    // Alarm not prepared, among enough spells to search: beside the search, in one row.
+    renderShown()
+    const search = screen.getByRole('searchbox')
+    const group = screen.getByRole('group', { name: 'Show spells' })
+    expect(pressed()).toEqual(['All'])
+    expect(group.closest('.flex-wrap')?.contains(search)).toBe(true)
+    // Show is seen beside it but not read, the group's own name saying it.
+    expect(group.previousElementSibling).toHaveTextContent(/^Show$/)
+    expect(group.previousElementSibling).toHaveAttribute('aria-hidden', 'true')
+    cleanup()
+
+    renderShown(
+      only({
+        id: 'spell1',
+        label: '1st Level',
+        slots: { value: 1, max: 2, level: 1 },
+        spells: [
+          sheetSpell({ id: 'shield', name: 'Shield', prepared: 1 }),
+          sheetSpell({ id: 'alarm', name: 'Alarm', prepared: 0 }),
+        ],
+      }),
+    )
+    expect(screen.queryByRole('searchbox')).toBeNull()
+    expect(pressed()).toEqual(['All'])
+    expect(screen.getByText('Alarm')).toBeInTheDocument()
+  })
+
+  it('hides under Prepared the spells not prepared, saying how many, and keeps the rest', async () => {
+    const user = userEvent.setup()
+    renderShown()
+    expect(screen.queryByText(/spells? hidden/)).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Prepared' }))
+    expect(pressed()).toEqual(['Prepared'])
+    expect(screen.queryByText('Alarm')).toBeNull()
+    expect(screen.getByText('Shield')).toBeInTheDocument()
+    expect(screen.getByText('Cure Wounds')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'All, 1 hidden' }),
+    ).toHaveTextContent('All · 1 hidden')
+    // Told a screen reader as Prepared is pressed.
+    expect(screen.getByText('1 spell hidden')).toHaveAttribute(
+      'aria-live',
+      'polite',
+    )
+
+    await user.click(screen.getByRole('button', { name: 'All, 1 hidden' }))
+    expect(pressed()).toEqual(['All'])
+    expect(screen.getByText('Alarm')).toBeInTheDocument()
+    expect(screen.queryByText(/spells? hidden/)).toBeNull()
+  })
+
+  it('tells a screen reader how many Prepared hides with too few spells to search, Show alone', async () => {
+    const user = userEvent.setup()
+    renderShown(
+      only({
+        id: 'spell1',
+        label: '1st Level',
+        slots: { value: 1, max: 2, level: 1 },
+        spells: [
+          sheetSpell({ id: 'shield', name: 'Shield', prepared: 1 }),
+          sheetSpell({ id: 'alarm', name: 'Alarm', prepared: 0 }),
+        ],
+      }),
+    )
+    expect(screen.queryByRole('searchbox')).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Prepared' }))
+    expect(screen.getByText('1 spell hidden')).toHaveAttribute(
+      'aria-live',
+      'polite',
+    )
+  })
+
+  it('tells a screen reader nothing of what Prepared hides where nothing is unprepared, though it was kept from before', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem(SHOWN, 'prepared')
+    renderShown(
+      fullerSheet({
+        spells: fullerSheet().spells.map(section => ({
+          ...section,
+          spells: section.spells.map(spell =>
+            spell.id === 'alarm' ? { ...spell, prepared: 1 } : spell,
+          ),
+        })),
+      }),
+    )
+    expect(screen.queryByRole('group', { name: 'Show spells' })).toBeNull()
+    expect(screen.queryByText(/spells? hidden/)).toBeNull()
+
+    // A search said, then cleared: the line falls quiet, as with no Show at all.
+    const search = screen.getByRole('searchbox', {
+      name: 'Search spells by name',
+    })
+    await user.type(search, 'shield')
+    expect(screen.getByText('1 spell found')).toHaveAttribute(
+      'aria-live',
+      'polite',
+    )
+    await user.clear(search)
+    expect(screen.queryByText(/spells? (hidden|found)/)).toBeNull()
+  })
+
+  it('keeps the choice for that character on this device, and no other', async () => {
+    const user = userEvent.setup()
+    renderShown()
+    await user.click(screen.getByRole('button', { name: 'Prepared' }))
+    cleanup()
+
+    renderShown()
+    expect(pressed()).toEqual(['Prepared'])
+    expect(screen.queryByText('Alarm')).toBeNull()
+    cleanup()
+
+    renderShown(fullerSheet(), 'char-2')
+    expect(pressed()).toEqual(['All'])
+    expect(screen.getByText('Alarm')).toBeInTheDocument()
+  })
+
+  it('says of a level with slots whose spells it hid that none is prepared', () => {
+    localStorage.setItem(SHOWN, 'prepared')
+    renderShown(
+      only(
+        {
+          id: 'spell1',
+          label: '1st Level',
+          slots: { value: 1, max: 2, level: 1 },
+          spells: [sheetSpell({ id: 'alarm', name: 'Alarm', prepared: 0 })],
+        },
+        {
+          id: 'spell2',
+          label: '2nd Level',
+          slots: { value: 1, max: 1, level: 2 },
+          spells: [],
+        },
+      ),
+    )
+    expect(
+      within(screen.getByRole('region', { name: '1st Level' })).getByText(
+        'No prepared spells of this level.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', { name: '2nd Level' })).getByText(
+        'No spells of this level.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('offers Show all where Prepared hides what a search finds, which chooses All and focuses it', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem(SHOWN, 'prepared')
+    renderShown()
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search spells by name' }),
+      'alarm',
+    )
+    expect(screen.getByText('No prepared spells match “alarm”.')).toBeVisible()
+    expect(screen.getByText('No spells found, 1 hidden')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Show all' }))
+    expect(pressed()).toEqual(['All'])
+    expect(screen.getByRole('button', { name: 'All' })).toHaveFocus()
+    expect(screen.getByText('Alarm')).toBeInTheDocument()
+  })
+
+  it('offers Show all where Prepared leaves nothing to list', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem(SHOWN, 'prepared')
+    renderShown(
+      only({
+        id: 'rituals',
+        label: 'Rituals',
+        slots: null,
+        spells: [sheetSpell({ id: 'alarm', name: 'Alarm', prepared: 0 })],
+      }),
+    )
+    expect(screen.getByText('No prepared spells.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Show all' }))
+    expect(screen.getByText('Alarm')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'All' })).toHaveFocus()
   })
 })

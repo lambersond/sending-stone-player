@@ -276,11 +276,55 @@ where a check says so) and Midi-QOL v14.0.x:
   choice while its form shows dnd5e's defaults, Foundry draws the dialog's parts before that hook,
   and the fix is to draw it again from its render hook.
 
+## v0.55 (release candidate)
+
+Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc entry. These
+checks are made at a real table before module v0.55.0 is tagged. Spell slots on the Actions tab and
+Prepared or All on the Spells tab rest on nothing new in Foundry, and need none.
+
+**To check at the table** (built and tested against stand-ins only), with dnd5e 5.3.3 (and 6.0.5
+where a check says so) and Midi-QOL v14.0.x:
+
+- **Midi-QOL's names kept from players** (what stand-ins prove least: Midi's own titles for each
+  kind of activity, read from its source for dnd5e 5; its activity classes for dnd5e 6, which hold
+  them, weren't on disk), with Midi's Activity Prefix on, as it is by default, under dnd5e 5.3.3 and
+  again under 6.0.5: on a player's sheet in the app, an item with an attack and a save, neither
+  named, lists "Save" beneath its attack, and the save's picker reads the item's name and "(Save)";
+  dnd5e's 2024 Bless, and the 2014 one (Spells (SRD)), whose one activity is stored "Cast", each
+  cast from the app, read "Spell · Bless" in the app's chat; a 2024 Bless a feat casts for free,
+  such as Magic Initiate's, reads "Use (free casting)", and a 2014 one "Cast (free casting)"; and
+  with typing in dice on, a die asked later of an unnamed attack, such as Sneak Attack's after a
+  dagger's hit, is named "Dagger: Attack". None of them says "Midi". In Foundry, the Gamemaster's
+  item sheet still reads "Midi Attack".
+- **An area around its caster under Midi-QOL, used only at those ticked** (what stand-ins prove
+  least: the module puts the player's picks back in Midi's `midi-qol.preAoETargetConfirmation` hook,
+  which counts on that hook being the last before Midi takes an area's targets in the table's build,
+  as it is in the source read; and Midi's helpers for dnd5e 6 were not read): with two or three
+  creatures around the caster, cast Thunderclap from the app at one of them, with Midi's Auto Target
+  on: Midi draws its template around the caster, and only that creature saves and takes the damage,
+  the Gamemaster's targeted tokens the pick alone once the save is asked. Cast Spirit Guardians with
+  a 4th-level slot at one creature, with Auto Target on and then off: only that creature is asked
+  each time, and on a later turn the aura acts as Midi has it set. Use a save whose area is Midi's
+  emanation without a template at one creature: only it is asked, and Foundry's card names only it.
+  The caster is asked only where Self was ticked. Under 6.0.5, Thunderclap and the emanation without
+  a template again, each at one creature: only that creature is asked.
+- **An upcast Bless** (what the table met on 2026-11-27, which no stand-in can show: the count on
+  the table's own Bless): in Foundry, open the Bless the table casts and read the Target count on
+  the Targeting of its one activity (named Cast on the 2014 spell), the spell's own unless the
+  activity overrides it. Then cast it from the app with a 2nd-level slot. Where the count is a
+  formula of its level, as dnd5e's own `@item.level + 2` is, the picker says "Tick who to target. Up
+  to 4 at 2nd level.", and Foundry blesses all four ticked. Where it's a plain 3, it says "Up to 3
+  at 2nd level.", and beneath, "In Foundry this spell takes 3 targets at every level." and that the
+  Gamemaster can write its target count as a formula of its level, such as @item.level + 2. And with
+  a fourth party member who isn't in the fight, see whether the picker leaves them out, so that they
+  can't be ticked and nothing says why (item 119): that may be what kept Bless from a fourth at the
+  table.
+
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's
 plan of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and
-tweaks needed may change it as it goes. Batches 1 to 6 and 8 to 10 are done; 7 moved to v1.x.
+tweaks needed may change it as it goes. Batches 1 to 6 and 8 to 11 are done; 7 moved to v1.x.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -305,6 +349,10 @@ tweaks needed may change it as it goes. Batches 1 to 6 and 8 to 10 are done; 7 m
     favorite's Move up and Move down: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc. Item 81,
     the launch page, closed on 2026-11-27: the owner saw the stone on both phones and nothing needs
     to change.
+11. Items 111 to 115, the session of 2026-11-27's feedback: Midi-QOL's names kept from players,
+    spell slots spent and restored from the Actions tab, prepared or all spells, how many targets an
+    upcast spell takes said in the picker, and an area under Midi-QOL used only at those picked:
+    done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc.
 
 **Found while untangling the module's imports**
 
@@ -610,6 +658,65 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
      Foundry's sheet changed meanwhile. Seen in Chromium with Sending Stone not reached. Found
      fixing item 104's review. In no batch yet.
 
+**Asked for on 2026-11-28, after the session of 2026-11-27**
+
+Items 111 to 115, the session of 2026-11-27's feedback, are done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc.
+
+**Found while building Batch 11**
+
+116. **Midi-QOL's Place Template on an area cast from the app:** a ranged area cast from the app
+     under Midi-QOL, such as Shatter, keeps its card's Place Template button. Where the Gamemaster
+     clicks it before the damage is in, with Midi's Auto Target on, Midi takes the creatures in the
+     template as its targets. It counts them all as having failed their saves and empties its list
+     of who was hit (`setTargets`, `selectAllTemplateTargets`, Midi's Workflow.ts), so who saves and
+     who takes the damage no longer follows the picks. Read from Midi's source, not traced to the
+     damage or tried. Found planning item 115. In no batch yet.
+117. **Midi-QOL's area damage after the Gamemaster changes scenes:** under Midi-QOL with Auto
+     Target off, its default, Midi takes an area's targets from the Gamemaster's as its damage is
+     rolled. This is so for a ranged area such as Shatter, or an emanation without a template
+     (Midi's Workflow.ts, DamageRollStarted). The module holds the picks there by token id, on the
+     scene the Gamemaster is viewing as the player's damage comes in (`midiDamage` and `setTargets`,
+     `scripts/command-uses.mjs`). Where the Gamemaster has moved to another scene since the cast,
+     none of the picks is on it, so no one would be asked to save or take the damage. Read from the
+     code, not traced or tried. Found planning item 115. In no batch yet.
+118. **The module's stand-ins find no item for a chat card:** dnd5e always finds the item a card is
+     of (`getAssociatedItem`, in its `module/documents/chat-message.mjs` under 5.3.3 and 6.0.5),
+     whose name the module sends and the app labels the card by. The module's stand-ins give their
+     messages none unless a harness or suite asks. The module's harnesses find none but
+     `chat-rolls.mjs`, which calls `associateItems()` (`test/fvtt/dice-core.mjs`); the rest read
+     cards with no item name, labeled by their flavor or title as they never are at the table
+     (`chat6.mjs` asserts `name: null`). In the app's e2e, the suites that build their world with
+     `foundryWorld()` (`e2e/world-030.mjs`) find one by its id on the actor, as `damagecard` and
+     `feedback` do by a patch of their own; `gm` and `layout` give their messages one, and `midi`
+     finds one as dnd5e does, through `associateItems()`. Any other suite, such as `rolls`, `uses`
+     or `prompts`, finds none. Putting dnd5e's on every message means rerunning every harness and
+     the whole e2e regress, adjusting any check that reads a card's label from its flavor or its
+     item's name as null, and dropping the e2e's own patches. Found reviewing item 111. In no batch
+     yet.
+119. **The picker says nothing of who can't be ticked:** it lists the combatants of the fight shown
+     and no one else (`targetsOf`, `src/features/sheet/components/use-picker/utils.ts`), so a party
+     member who isn't in it, or anyone at all out of a fight, can't be ticked, with no word why; at
+     the table on 2026-11-27 it may have looked like Bless refusing a fourth. The picker could say
+     that only those in the fight can be targeted, at both seats. Found planning item 114. In no
+     batch yet.
+120. **uses MIDI=1's Fireball check counts below 0 HP:** `e2e/uses-e2e.mjs`'s "Midi has the goblins
+     save, and applies the damage" expects the goblin at its 40 HP (`foe()`) less all of Alice's
+     nine d6 for Fireball at 4th level, with no floor. The Midi-QOL stand-in, like Foundry, stops at
+     0 (`hp.value = Math.max(0, hp.value - amount)`, `WorkflowState_AllRollsComplete` in
+     `test/fvtt/midi-fake.mjs`). So the check fails whenever the dice come to 41 or more, in 3.9% of
+     runs, whatever the load. Batch 11's final pass did so with 41 ([6,5,3,3,5,4,5,5,5]); its rerun
+     threw 34 and passed. `e2e/README.md` had called it a race of the check against the stand-in's
+     damage, but probes at the check found the HP set 278–586 ms before the app marked the damage
+     done, the workflow already ended; module 0.54.0 with the app before batch 11 fails the same way
+     with the dice forced to sixes. The check could expect `Math.max(0, gobBefore - fireTotal)`,
+     and, to keep the amount exact at 0, check that `midi.applied` since the cast is `fireTotal` for
+     `tok-goblin` and half for `tok-hobgoblin`, naming both HPs in its message. `e2e/midi-e2e.mjs`'s
+     "saved with 19 + 1, Thorin takes half…" has the same flaw for its 40-HP goblin shaman, should
+     it fail its save under Fireball's 8d6 at 41 or more. Proof: with Fireball's d6 forced to sixes,
+     the old check fails every time and the new one passes, with RETRY=0 under load; then unforced
+     runs. No product change. Found in batch 11's final e2e pass. In no batch yet.
+
 ## v1.0
 
 The major release of the app and the module, once the work planned before it is done and the
@@ -772,10 +879,26 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 - When typing in dice, two players' attacks awaiting the same Midi-QOL bonus damage at once, such
   as two Hunter's Marks, have it rolled by Foundry for both, until each has rolled its bonus
   damage; a bonus only one of them awaits, such as Sneak Attack, is still asked.
+- With a module before 0.55.0, Midi-QOL's names for an activity's kind, such as "Midi Use", show in
+  the app, as does in chat an item's one activity's stored name, such as the 2014 Bless's "Cast";
+  and a spell whose area spreads from its caster under Midi-QOL is used, with Midi's Auto Target
+  on, at whom Midi targets, which can include the caster; with it off, at those ticked, but, with
+  no damage or healing, at whom Midi targets for its emanation without a template, and, for one
+  Midi places, at no one when upcast under dnd5e 5.
+- Under Midi-QOL, a spell whose area spreads from its caster is cast from the app at the creatures
+  ticked; its aura, such as Spirit Guardians', acts on later turns as Midi has it set.
+- The picker lists only the combatants of the fight shown: a party member who isn't in it can't be
+  ticked, and with no fight a spell is cast at its user or at no one, and nothing says why.
+- A spell cast from a free-casting row, such as a feat's Bless, is cast at its own level, as dnd5e
+  casts a free casting: the picker names that level and offers no slot; cast the spell's own row to
+  use one.
+- A one-target spell cast higher whose targets grow by the rules but not in Foundry, such as dnd5e's
+  own 2014 Hold Person or Charm Person, is cast at one target, the picker saying only "Up to 1" at
+  the level chosen: the Gamemaster writes its target count as a formula of its level in Foundry.
 - Moving several items at once isn't planned unless it's asked for.
 - Under dnd5e 6, in a world that shows a coin's decimals, dnd5e floors each coin to them as it reads
-  the sheet, so a few amounts stored as written read a hundredth low, in Foundry and in the app:
-  4.56 gp reads 4.55.
+  the sheet, so a few amounts stored as written read a hundredth low, in Foundry and in the
+  app: 4.56 gp reads 4.55.
 - A summon activity cast from the app places nothing: the Gamemaster places the creature in Foundry,
   from the Summon button on its card, and it shows as the character's companion once placed.
 - A summoning by Challenge Rating, such as Conjure Animals, is cast from the app at the band the
@@ -839,10 +962,9 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   in order. No plan to change that unless it's asked for.
 - Spell slots are spent and restored from the app one at a time: several are several taps, each
   asked first.
-- A spell slot's dots can be tapped on the Spells tab and on a spell-slots favorite only: the
-  Actions tab's spell-level headings show the count, and a tap there opens or closes the level; a
-  companion's sheet, a pool of more than nine slots and a pool a module adds under a key of its own
-  show the count only.
+- A spell slot's dots can be tapped on the Spells tab, in the Actions tab's Spell slots and on a
+  spell-slots favorite; a companion's sheet, a pool of more than nine slots and a pool a module adds
+  under a key of its own show the count only.
 - Spell slots can't be changed from the app while Send to the table is off on that device, with a
   module before 0.42.1, where the Gamemaster doesn't let players attack and cast from the app, or
   while the character is in Wild Shape: the slots wait, as the Spells tab's note says.
@@ -872,7 +994,15 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 - After Prepare or Unprepare, where the next sheet draws the spell's row anew (a utility spell such
   as Bless, a favorite that turns from a spell's row to an action's, or a spell unprepared on the
   Actions tab, which leaves it), keyboard focus goes to the page, as after Remove from favorites
-  among the favorites.
+  among the favorites; under the Spells tab's Prepared, a spell unprepared leaves the list and focus
+  goes to the next spell's row.
+- Under the Spells tab's Prepared, a wizard's ritual left unprepared, which the rules let them cast
+  from their book, is hidden, as dnd5e's own Prepared filter hides it; one set to Ritual Only in
+  Foundry stays.
+- Under the Spells tab's Prepared, a spell not prepared that has uses of its own left is hidden too,
+  though the Actions tab may list it.
+- The Spells tab's Prepared or All, and whether the Actions tab's Spell slots is folded, are kept
+  for each character on each device: another device starts at All, unfolded.
 - Where the favorites lie in two lists, a favorite with keyboard focus that goes to the other list
   for any reason but its own Move up or Move down leaves focus on the page: its move refused because
   Foundry's sheet changed meanwhile, an order made in Foundry or on another device, a favorite added

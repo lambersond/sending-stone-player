@@ -19,9 +19,17 @@
 // Bolt among his favorites (round 0.42.1 §P). MIDI=1 puts the stand-in Midi-QOL workflow in the
 // world (fvtt/midi-fake.mjs). SKEW=042 with MODULE=module-0.42.0, from before 0.42.1: all of it but
 // the last, the app keeping no spell slots spent nor spells prepared; then no count of his cleric's
-// prepared spells, Witch Bolt's and Bless's menus with no Prepare nor Unprepare and no word why, and
-// one posted anyway turned down. Run with --import ./fvtt/unref-timers.mjs --import
-// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// prepared spells, Witch Bolt's and Bless's menus with no Prepare nor Unprepare and no word why,
+// and one posted anyway turned down. Since v0.55, in every run, the picker names the level a spell
+// is cast at: Bless, its count written a plain 3 in Foundry, says at 2nd level that it takes 3
+// targets at every level and that the Gamemaster can write its count as a formula of its level, and
+// nothing more at 1st nor once its count is 3 + @scaling again; Cure Wounds, one target, names its
+// level and no more. And the Spells tab's Show: Prepared or All, All pressed the first time while
+// Witch Bolt isn't prepared, and gone once it is; Prepared hiding it and keeping every level with
+// slots, kept after a reload with Witch Bolt never drawn, a spell unprepared under it from the
+// keyboard leaving with focus on the next, and All showing it again; with module 0.42.0, which
+// sends whether a spell is prepared too, Prepared hiding Witch Bolt and All showing it. Run with
+// --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
@@ -636,7 +644,7 @@ check(/Cure Wounds healing/.test(await status.textContent()), 'the tray shows th
 await panel.getByRole('button', { name: 'Cast Bless' }).click()
 const blessPicker = page.getByRole('dialog', { name: 'Bless' })
 await blessPicker.waitFor()
-await blessPicker.getByText('Tick who to target. Up to 3.').waitFor()
+await blessPicker.getByText('Tick who to target. Up to 3 at 1st level.').waitFor()
 await blessPicker.getByRole('checkbox', { name: /^Self/ }).click()
 await blessPicker.getByRole('checkbox', { name: /^Vex/ }).click()
 await shoot(page, 'phone-bless-picker')
@@ -654,6 +662,71 @@ if (MIDI) {
 await status.getByText('Cast at the table').waitFor({ timeout: 30_000 })
 await wait(2500)
 check(requests() === count + 1, 'nothing follows it')
+
+// ---- Bless cast higher, its count a plain 3 in Foundry (v0.55) ----
+// The picker names the level it's cast at, and where Foundry has a spell take no more targets
+// higher, says so and that its count can be a formula of its level. dnd5e's own Bless, 3 + @scaling,
+// grows, so it says nothing of it.
+{
+  const bless = thorin.items.get('bless')
+  /** Bless's target count in Foundry, as the Gamemaster writes it, and the sheet sent again. */
+  const countOf = async count => {
+    await bless.updateActivity('blessing', { count })
+    await Hooks.callAll('updateItem', bless, { system: { activities: {} } }, {}, 'gm')
+  }
+  const held = 'In Foundry this spell takes 3 targets at every level. If casting it higher should add targets, your Gamemaster can write its target count as a formula of its level, such as @item.level + 2.'
+  const castAt = blessPicker.getByRole('group', { name: 'Cast at' })
+  /** Opens Cast Bless at 2nd level until its lead reads so, as once the sheet is back it will. */
+  const atSecond = lead => until(async () => {
+    await panel.getByRole('button', { name: 'Cast Bless' }).click()
+    await blessPicker.waitFor()
+    await castAt.getByRole('radio', { name: /^2nd Level/ }).click()
+    if (await blessPicker.getByText(lead, { exact: true }).isVisible()) return true
+    await page.keyboard.press('Escape')
+    await blessPicker.waitFor({ state: 'hidden' })
+    await wait(400)
+    return false
+  }, `Cast Bless at 2nd level to read "${lead}"`, 20_000)
+  const close = async () => {
+    await page.keyboard.press('Escape')
+    await blessPicker.waitFor({ state: 'hidden' })
+  }
+
+  await countOf('3')
+  await atSecond('Tick who to target. Up to 3 at 2nd level.')
+  const said = await blessPicker.getByText(held, { exact: true }).isVisible()
+  await shoot(page, 'phone-bless-held')
+  await castAt.getByRole('radio', { name: /^1st Level/ }).click()
+  const first = await blessPicker.getByText('Tick who to target. Up to 3 at 1st level.', { exact: true }).isVisible()
+  const quiet = await blessPicker.getByText(/^In Foundry this spell/).count() === 0
+  check(said && first && quiet,
+    `with Bless's count a plain 3, at 2nd level the picker says "Up to 3 at 2nd level." and "${held}"; at 1st, "Up to 3 at 1st level." and nothing more`)
+  await close()
+
+  await countOf('3 + @scaling')
+  await atSecond('Tick who to target. Up to 4 at 2nd level.')
+  check(await blessPicker.getByText(/^In Foundry this spell/).count() === 0,
+    'with its count 3 + @scaling again, as dnd5e writes it, at 2nd level it says "Up to 4 at 2nd level." and nothing more')
+  await close()
+}
+
+// ---- Cure Wounds cast higher, one target at every level (v0.55) ----
+// A spell that takes one names the level it's cast at, as the tick list does of more, and says
+// nothing more of its one target.
+{
+  const leadOf = level => curePicker.getByText(`Choose who to cast it at. Up to 1 at ${level} level.`, { exact: true })
+  await panel.getByRole('button', { name: 'Cure Wounds healing, 2d8 + 3' }).click()
+  await curePicker.waitFor()
+  const first = await leadOf('1st').waitFor({ timeout: 10_000 }).then(() => true, () => false)
+  await curePicker.getByRole('group', { name: 'Cast at' }).getByRole('radio', { name: /^2nd Level/ }).click()
+  const second = await leadOf('2nd').waitFor({ timeout: 10_000 }).then(() => true, () => false)
+  const quiet = await curePicker.getByText(/^In Foundry this spell/).count() === 0
+  await shoot(page, 'phone-cure-second')
+  check(first && second && quiet,
+    'Cure Wounds, one target at every level: the picker says "Choose who to cast it at. Up to 1 at 1st level.", at 2nd "Up to 1 at 2nd level.", and nothing more')
+  await page.keyboard.press('Escape')
+  await curePicker.waitFor({ state: 'hidden' })
+}
 
 // ---- Second Wind, at once ----
 const thorinBefore = hp(thorin)
@@ -916,11 +989,11 @@ check(same(mmChips, [
   ['3rd · 3 charges', '3rd Level, 3 charges', 'false', true],
 ]), `it's cast at 1st for a charge, unless 2nd or 3rd is chosen, for a charge more each: ${JSON.stringify(mmChips)}`)
 // Three darts at 1st: a fourth target can't be ticked.
-await mmPicker.getByText('Tick who to target. Up to 3.').waitFor()
+await mmPicker.getByText('Tick who to target. Up to 3 at 1st level.').waitFor()
 for (const name of ['Goblin', 'Hobgoblin', 'Ogre']) await mmPicker.getByRole('checkbox', { name, exact: true }).click()
 check(await mmPicker.getByRole('checkbox', { name: /^Vex/ }).isDisabled(), 'at 1st, its three darts are at three of them, and no more can be ticked')
 await mmLevels.getByRole('radio', { name: '2nd Level, 2 charges' }).click()
-await mmPicker.getByText('Tick who to target. Up to 4.').waitFor()
+await mmPicker.getByText('Tick who to target. Up to 4 at 2nd level.').waitFor()
 await mmPicker.getByRole('checkbox', { name: /^Vex/ }).click()
 const mmBoxes = await mmPicker.getByRole('checkbox').evaluateAll(boxes => boxes.map(b => [b.textContent, b.getAttribute('aria-checked'), b.disabled]))
 // From module 0.22.0 Thorin himself is offered too, as Self, last: with four ticked, none is left for him.
@@ -1287,6 +1360,10 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
     && (item.system.level > 0) && (item.system.prepared === 1) && CONFIG.DND5E.spellcasting[item.system.method]?.prepares).length
   const countIs = n => ({ shown: `${n} / ${PREPARE_MAX}`, said: `Prepared ${n} of ${PREPARE_MAX}` })
   const countReads = async n => same(await preparedFact(), countIs(n))
+  // The Spells tab's Show: Prepared or All (v0.55), offered while a spell isn't prepared.
+  const showGroup = panel.getByRole('group', { name: 'Show spells', exact: true })
+  const showPrepared = showGroup.getByRole('button', { name: 'Prepared', exact: true })
+  const showAll = showGroup.getByRole('button', { name: /^All\b/ })
 
   if (SKEW042) {
     // Module 0.42.0 sends no count of a class's prepared spells, and takes no spell prepared or
@@ -1323,6 +1400,14 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
     }, { kind: 'prepare', prepare: { op: 'prepare', id: 'witch' }, ...PLAIN })
     check(refused.status === 409 && refused.json?.reason === 'unavailable' && requests() === postedBefore && preparedIn('witch') === 0,
       `Witch Bolt's prepare posted anyway is turned down, ${refused.status} ${refused.json?.reason}, nothing kept, and it stays unprepared`)
+    // Module 0.42.0 sends whether a spell is prepared too (v0.55): Prepared hides Witch Bolt.
+    await showPrepared.click()
+    await until(async () => (await anchorOf('Witch Bolt', level1).count()) === 0, 'Prepared to hide Witch Bolt', 10_000).catch(() => {})
+    const hid = await anchorOf('Witch Bolt', level1).count() === 0 && await anchorOf('Bless', level1).count() === 1
+    await showAll.click()
+    await anchorOf('Witch Bolt', level1).waitFor({ timeout: 10_000 }).catch(() => {})
+    check(hid && await anchorOf('Witch Bolt', level1).count() === 1,
+      'with module 0.42.0 too, Show: Prepared hides Witch Bolt, not prepared, keeping Bless, and All shows it again')
     await finish()
   }
 
@@ -1347,6 +1432,8 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
   check(unmarked?.marks === 1 && unmarked.visible && unmarked.width >= 20 && unmarked.opacity === '0.6' && fits.page <= 0 && fits.scroller <= 0 && fits.past <= 0.5,
     `collapsed, Witch Bolt's row says "Not prepared" where it's seen, faded as before, and the tab is no wider than the phone (${JSON.stringify({ unmarked, fits })})`)
   await shoot(page, 'phone-not-prepared')
+  check(await showGroup.isVisible() && await showAll.getAttribute('aria-pressed') === 'true' && await showPrepared.getAttribute('aria-pressed') === 'false',
+    'with Witch Bolt not prepared, the Spells tab offers "Show spells", Prepared or All, All pressed the first time (v0.55)')
 
   // 2. Its name's menu: Add to favorites, then Prepare, which can be chosen.
   const favoritesOn = sql(`select "favoritesEnabled" from campaign where title = 'Ashlands'`)
@@ -1369,6 +1456,8 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
   const raisedCount = await preparedFact()
   check(preparedLook?.marks === 0 && preparedLook.opacity === '1' && same(raisedCount, countIs(6)),
     `with the next sheet, its row has no "Not prepared" and isn't faded, and the count is one more, "6 / 10" (${JSON.stringify({ preparedLook, raisedCount })})`)
+  await until(async () => (await showGroup.count()) === 0, 'Show to go', 10_000).catch(() => {})
+  check(await showGroup.count() === 0, 'with Witch Bolt prepared, no spell of his is unprepared, and Show is gone (v0.55)')
   const slotsBefore = JSON.stringify(thorin.system.spells)
   const hpBefore = hp(thorin)
   const asked = requests()
@@ -1412,6 +1501,88 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
   const loweredCount = await preparedFact()
   check(remarked?.marks === 1 && remarked.visible && remarked.opacity === '0.6' && same(loweredCount, countIs(5)),
     `the Spells tab marks it "Not prepared" again, faded, and the count is back to "5 / 10" (${JSON.stringify({ remarked, loweredCount })})`)
+
+  // 4b. Show: Prepared or All (v0.55), offered again now that Witch Bolt isn't prepared. Prepared
+  //     hides it, kept on this device; a spell unprepared under it leaves, focus going to the next;
+  //     All shows it again, prepared from there. All is left chosen, Chromatic Orb prepared.
+  {
+    // P1. Prepared hides Witch Bolt and keeps the rest, every level with slots among them.
+    await showPrepared.click()
+    await until(async () => (await anchorOf('Witch Bolt', level1).count()) === 0, 'Prepared to hide Witch Bolt', 10_000).catch(() => {})
+    const kept = []
+    for (const name of ['Bless', 'Chromatic Orb', 'Cure Wounds']) kept.push(await anchorOf(name, level1).count())
+    const levelLook = name => panel.getByRole('region', { name, exact: true }).evaluate(section => ({
+      dots: section.querySelectorAll('[role="group"] button').length,
+      empty: [...section.querySelectorAll('p')].map(p => p.textContent).includes('No spells of this level.'),
+    }))
+    const second = await levelLook('2nd Level')
+    const fourth = await levelLook('4th Level')
+    const named = await page.getByRole('button', { name: 'All, 1 hidden', exact: true }).count()
+    // What it shows, but the words only a screen reader has.
+    const shown = await showAll.evaluate(button => [...button.childNodes]
+      .filter(node => !(node.nodeType === 1 && node.classList.contains('sr-only'))).map(node => node.textContent).join(''))
+    const fits = await sideways()
+    check(await anchorOf('Witch Bolt', level1).count() === 0 && same(kept, [1, 1, 1]) && second.dots === 3 && second.empty && fourth.dots === 1 && fourth.empty
+      && named === 1 && shown === 'All · 1 hidden' && fits.page <= 0 && fits.scroller <= 0 && fits.past <= 0.5,
+      `Prepared hides Witch Bolt and keeps Bless, Chromatic Orb and Cure Wounds; 2nd and 4th Level keep their dots and say "No spells of this level."; All shows "All · 1 hidden", read "All, 1 hidden"; nothing sideways at 390 (${JSON.stringify({ kept, second, fourth, named, shown, fits })})`)
+    await shoot(page, 'phone-spells-prepared')
+
+    // P2. Kept after a reload, Witch Bolt never drawn as the tab opens.
+    await page.reload()
+    await page.getByRole('tab', { name: 'Spells' }).waitFor({ timeout: 20_000 })
+    await page.evaluate(() => {
+      globalThis.__sawWitch = false
+      const look = () => {
+        if ([...document.querySelectorAll('[role="tabpanel"] section li')].some(li => li.textContent.includes('Witch Bolt'))) globalThis.__sawWitch = true
+      }
+      new MutationObserver(look).observe(document.body, { childList: true, subtree: true, characterData: true })
+    })
+    await page.getByRole('tab', { name: 'Spells' }).click()
+    await level1.waitFor()
+    await anchorOf('Bless', level1).waitFor({ timeout: 20_000 })
+    const pressedAgain = await showPrepared.getAttribute('aria-pressed')
+    const saw = await page.evaluate(() => globalThis.__sawWitch)
+    check(pressedAgain === 'true' && saw === false && await anchorOf('Witch Bolt', level1).count() === 0,
+      `after a reload, the Spells tab opens on Prepared, kept on this device, and never draws Witch Bolt's row (${JSON.stringify({ pressedAgain, saw })})`)
+
+    // P3. Under Prepared, Chromatic Orb unprepared from the keyboard: its row leaves, focus going on.
+    await paced()
+    const orb = anchorOf('Chromatic Orb', level1)
+    await orb.evaluate(el => el.scrollIntoView({ block: 'center' }))
+    await orb.focus()
+    await page.keyboard.press('Shift+F10')
+    const orbMenu = page.getByRole('menu', { name: 'Chromatic Orb', exact: true })
+    await orbMenu.waitFor({ timeout: 10_000 })
+    await orbMenu.getByRole('menuitem', { name: 'Unprepare', exact: true }).focus()
+    const orbOff = await sent(() => page.keyboard.press('Enter'), 'Chromatic Orb unprepared')
+    await until(async () => (await orb.count()) === 0, 'Chromatic Orb to leave the list', 20_000).catch(() => {})
+    const focus = await page.evaluate(() => ({ body: document.activeElement === document.body, text: document.activeElement?.textContent?.trim().slice(0, 30) }))
+    const onCure = await anchorOf('Cure Wounds', level1).evaluate(el => el === document.activeElement)
+    check(sameJson(orbOff.request.payload.prepare, { op: 'unprepare', id: 'orb' }) && orbOff.made.status === 'done' && preparedIn('orb') === 0
+      && await orb.count() === 0 && onCure && !focus.body,
+      `under Prepared, Shift+F10 on Chromatic Orb's name and Unprepare from the keyboard: the game unprepares it, its row leaves, and focus is on Cure Wounds' name, not the page (${JSON.stringify(focus)})`)
+
+    // P4. All shows it again, not prepared; its menu's Prepare prepares it; All stays chosen.
+    await showAll.click()
+    await orb.waitFor({ timeout: 10_000 })
+    const orbLook = await looksOf(orb)
+    let orbAgain
+    let orbAgainLook
+    await until(async () => {
+      orbAgain = await menuFor(orb, 'Chromatic Orb')
+      orbAgainLook = await menuLook(orbAgain)
+      const at = orbAgainLook.items.indexOf('Prepare')
+      if (at !== -1 && !orbAgainLook.disabled[at]) return true
+      await page.keyboard.press('Escape')
+      await orbAgain.waitFor({ state: 'hidden' }).catch(() => {})
+      return false
+    }, "Chromatic Orb's menu to offer Prepare, enabled", 15_000).catch(() => {})
+    const orbOn = await sent(() => orbAgain.getByRole('menuitem', { name: 'Prepare', exact: true }).click(), 'Chromatic Orb prepared again')
+    await until(() => countReads(5), 'the count back at 5 / 10', 20_000).catch(() => {})
+    check(orbLook?.marks === 1 && sameJson(orbOn.request.payload.prepare, { op: 'prepare', id: 'orb' }) && orbOn.made.status === 'done' && preparedIn('orb') === 1
+      && await countReads(5) && await showAll.getAttribute('aria-pressed') === 'true',
+      `All shows Chromatic Orb again, "Not prepared"; its menu's Prepare prepares it, the count back to "5 / 10", All left chosen (${JSON.stringify(orbLook)})`)
+  }
 
   // 5. Bless: an action's row while prepared, a row of its own once not, and back.
   const bless = anchorOf('Bless', level1)

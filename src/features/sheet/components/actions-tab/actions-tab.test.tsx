@@ -98,6 +98,10 @@ const renderNamed = (sheet: CharacterSheet) => {
 const withActions = (...actions: SheetAction[]) =>
   characterSheet({ actions: [{ id: 'action', label: 'Actions', actions }] })
 
+/** Whether one node comes after another on the page. */
+const follows = (one: Node, other: Node) =>
+  Boolean(one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING)
+
 /** The button that opens an action, named for it. */
 const toggle = (name: string) =>
   screen.getByRole('button', { name: new RegExp(`^${name}`), expanded: false })
@@ -222,6 +226,76 @@ describe('components/character-sheet/actions-tab', () => {
     )
   })
 
+  it.each<Layout>(['list', 'table', 'columns'])(
+    'draws Spell slots after the favorites and before the first section, laid out as a %s',
+    layout => {
+      render(
+        <ActionsTab
+          characterId='char-1'
+          sheet={toTableSheet(fullerSheet(), GAME)}
+          onRoll={jest.fn()}
+          onRollDamage={jest.fn()}
+          favorites={<p>The favorites strip</p>}
+          layout={layout}
+        />,
+      )
+      const favorites = screen.getByText('The favorites strip')
+      const slots = screen.getByRole('region', { name: 'Spell slots' })
+      const first = screen.getByRole('region', { name: 'Actions' })
+      expect([follows(favorites, slots), follows(slots, first)]).toEqual([
+        true,
+        true,
+      ])
+    },
+  )
+
+  it('keeps Spell slots folded for the character it was folded for, and no other', async () => {
+    const user = userEvent.setup()
+    const renderFor = (characterId: string) =>
+      render(
+        <ActionsTab
+          characterId={characterId}
+          sheet={toTableSheet(fullerSheet(), GAME)}
+          onRoll={jest.fn()}
+          onRollDamage={jest.fn()}
+        />,
+      )
+    const name = { name: 'Spell slots' }
+
+    renderFor('char-1')
+    await user.click(screen.getByRole('button', name))
+    expect(screen.getByRole('button', name)).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+    cleanup()
+
+    renderFor('char-1')
+    expect(screen.getByRole('button', name)).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+    cleanup()
+
+    renderFor('char-2')
+    expect(screen.getByRole('button', name)).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+  })
+
+  it('shows how many slots of a spell level are left in its heading, in figures and words, and no dots', () => {
+    renderTab()
+    const heading = within(
+      screen.getByRole('region', { name: 'Reactions' }),
+    ).getByRole('button', { name: /^1st Level/ })
+    expect(heading).toHaveTextContent(
+      '1st Level1, 1 action1/21 of 2 spell slots left',
+    )
+    // The dots are Spell slots' above, where a tap spends one; here a tap folds the group.
+    expect(heading.querySelector('.rounded-full')).toBeNull()
+  })
+
   it('lists actions by how they are activated, with what each rolls', () => {
     renderTab()
 
@@ -229,7 +303,13 @@ describe('components/character-sheet/actions-tab', () => {
       screen
         .getAllByRole('heading', { level: 2 })
         .map(heading => heading.textContent),
-    ).toEqual(['Actions', 'Bonus Actions', 'Reactions', 'Special'])
+    ).toEqual([
+      'Spell slots',
+      'Actions',
+      'Bonus Actions',
+      'Reactions',
+      'Special',
+    ])
     expect(rows(screen.getByRole('region', { name: 'Actions' }))).toEqual([
       'WarhammerAction · reach 5 ft · Bludgeoning+71d8 + 4',
       'HandaxeAction · reach 5 ft or range 20/60 ft · Slashing+71d6 + 4',

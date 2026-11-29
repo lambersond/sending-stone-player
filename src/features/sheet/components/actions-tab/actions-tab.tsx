@@ -33,10 +33,11 @@ import { useFavorite } from '../favorite-mark/use-favorite'
 import { usePressMenu } from '../press-menu/press-menu'
 import { RowName } from '../row-name/row-name'
 import { SheetHeading } from '../sheet-heading/sheet-heading'
-import { SpellSlots } from '../spell-slots/spell-slots'
+import { SlotCount } from '../spell-slots/slot-count'
 import { WildShapeNote } from '../wild-shape/wild-shape-note'
 import { WildShapeRowControls } from '../wild-shape/wild-shape-row-controls'
 import { WildShapeRowLine } from '../wild-shape/wild-shape-row-line'
+import { SlotsBlock } from './slots-block'
 import { Chevron } from '@/components/chevron/chevron'
 import { EntryIcon } from '@/components/entry-icon/entry-icon'
 import { useSheetId } from '@/features/sheet/hooks/use-sheet-ids'
@@ -72,8 +73,9 @@ const CLOSED_KEY = 'sending-stone:actions-closed'
  * activated, with its bonus to hit, the saving throw it calls for, and its damage or healing.
  * Within each section, actions are grouped as Tidy 5e groups a sheet by where things come from:
  * what the character carries, by kind, such as weapons and consumables; spells as the spellbook
- * groups them, such as by level, with their slots; spells cast from an item, under its name; and
- * features. Each group closes, and stays closed for the character. The bonus rolls the attack
+ * groups them, such as by level, with how many slots of their level are left; spells cast from an
+ * item, under its name; and features. Above them, Spell slots, whose dots spend and restore them
+ * (v0.55). Each group closes, and stays closed for the character. The bonus rolls the attack
  * and the damage its damage, as the Character tab rolls checks; a right-click or long-press offers
  * advantage and the like, or a critical hit's damage. Each action opens to its description, and a
  * spell to the slots it can be cast with.
@@ -147,6 +149,8 @@ export function ActionsTab({
       {/* While transformed, as by Wild Shape (module 0.40.0): where the character's gear is. */}
       <WildShapeNote tab='actions' />
       {favorites}
+      {/* Every pool of slots, whatever the layout, above the sections (v0.55). */}
+      <SlotsBlock characterId={characterId} spellbook={sheet.spells} />
       {layout === 'columns' ? <Columns sections={shown} /> : shown}
 
       {sections.length === 0 && (
@@ -297,8 +301,9 @@ function ActionList({
 }
 
 /**
- * A group's name, with how many actions are in it and the spell slots they're cast with, if they
- * use any, as a button that closes the group or opens it again.
+ * A group's name, with how many actions are in it and how many slots of their level are left, in
+ * figures, if they use any, as a button that closes the group or opens it again. The slots' dots
+ * are Spell slots' above (v0.55), where a tap spends one: none here, where a tap folds the group.
  */
 function GroupToggle({
   group,
@@ -343,7 +348,7 @@ function GroupToggle({
       </span>
       {group.slots && (
         <span className='ml-auto pl-2'>
-          <SpellSlots value={group.slots.value} max={group.slots.max} />
+          <SlotCount value={group.slots.value} max={group.slots.max} />
         </span>
       )}
     </button>

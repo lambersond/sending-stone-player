@@ -1,12 +1,13 @@
 'use client'
 
-import { useState, type ReactNode, type SyntheticEvent } from 'react'
+import { useState, type SyntheticEvent } from 'react'
 import clsx from 'clsx'
 import { useCharging } from '../charging/use-charging'
+import { SlotCount } from './slot-count'
 import { slotsName, slotsLive, MAX_PIPS } from './utils'
 import { ConfirmModal } from '@/components/modal/confirm-modal'
 import { slotWords } from '@/features/sheet/utils/slot-words'
-import type { Asked } from './types'
+import type { Asked, DotsAlign } from './types'
 import type { ChargeActions } from '../charging/types'
 import type { SpellSlotPool } from '@/features/sheet/utils/types'
 import type { SpellSlotOp } from '@/types/sending-stone'
@@ -15,44 +16,39 @@ import type { SpellSlotOp } from '@/types/sending-stone'
  * Spell slots, such as a spell level's: a pip for each, filled for each left, and how many are
  * left of how many. From module 0.42.1, where the game takes it, each a button that asks before
  * spending one, or restoring one: a filled one spends, a hollow one restores.
- * @param pool - Which pool they are, for its dots to spend and restore it; none where they're only
- *   to look at, as on the Actions tab.
+ * @param pool - Which pool they are, for its dots to spend and restore it, as the Spells tab's
+ *   headings, the Actions tab's Spell slots and a spell-slots favorite give it; none for a count
+ *   only to look at.
+ * @param align - Which side the lines of its dots keep to where they wrap: the start unless told,
+ *   or the end, as the Actions tab's Spell slots asks, so that its counts line up (v0.55).
  */
 export function SpellSlots({
   value,
   max,
   pool,
-}: Readonly<{ value: number; max: number; pool?: SpellSlotPool }>) {
+  align = 'start',
+}: Readonly<{
+  value: number
+  max: number
+  pool?: SpellSlotPool
+  align?: DotsAlign
+}>) {
   const charging = useCharging()
   if (pool && slotsLive(pool, max, charging)) {
-    return <LiveSlots value={value} max={max} pool={pool} charging={charging} />
+    return (
+      <LiveSlots
+        value={value}
+        max={max}
+        pool={pool}
+        align={align}
+        charging={charging}
+      />
+    )
   }
   return (
-    <Counted value={value} max={max}>
+    <SlotCount value={value} max={max}>
       <Pips value={value} max={max} />
-    </Counted>
-  )
-}
-
-/** The dots, then how many are left of how many, in figures and in words. */
-function Counted({
-  value,
-  max,
-  children,
-}: Readonly<{ value: number; max: number; children: ReactNode }>) {
-  return (
-    <span className='flex shrink-0 items-center gap-2'>
-      {children}
-      <span
-        aria-hidden
-        className='text-xs font-semibold text-text-secondary tabular-nums'
-      >
-        {value}/{max}
-      </span>
-      <span className='sr-only'>
-        {value} of {max} spell slots left
-      </span>
-    </span>
+    </SlotCount>
   )
 }
 
@@ -68,11 +64,13 @@ function LiveSlots({
   value,
   max,
   pool,
+  align,
   charging,
 }: Readonly<{
   value: number
   max: number
   pool: SpellSlotPool
+  align: DotsAlign
   charging: ChargeActions
 }>) {
   const [open, setOpen] = useState(false)
@@ -96,15 +94,16 @@ function LiveSlots({
   const after = spend ? asked.from - 1 : asked.from + 1
   return (
     <>
-      <Counted value={value} max={max}>
+      <SlotCount value={value} max={max}>
         <SlotDots
           value={value}
           max={max}
           pool={pool}
+          align={align}
           waiting={waiting}
           onTap={ask}
         />
-      </Counted>
+      </SlotCount>
       <div
         className='contents'
         onPointerDown={stop}
@@ -138,18 +137,20 @@ function LiveSlots({
  * height, 28 by 44 pixels, on a tablet too (v0.44). Dimmed while what was sent waits for the game,
  * when a tap does nothing. Where there isn't room for them all, as nine beneath a favorite's name
  * on a narrow phone or in a tablet's list, they wrap onto another line, the count beside them,
- * rather than running past the card.
+ * rather than running past the card; each line at the side `align` names.
  */
 function SlotDots({
   value,
   max,
   pool,
+  align,
   waiting,
   onTap,
 }: Readonly<{
   value: number
   max: number
   pool: SpellSlotPool
+  align: DotsAlign
   waiting: boolean
   onTap: (op: SpellSlotOp) => void
 }>) {
@@ -158,7 +159,7 @@ function SlotDots({
       role='group'
       aria-label={slotsName(pool)}
       aria-busy={waiting || undefined}
-      className='flex flex-wrap gap-0'
+      className={clsx('flex flex-wrap gap-0', align === 'end' && 'justify-end')}
     >
       {Array.from({ length: max }, (_, index) => {
         const filled = index < value

@@ -52,14 +52,16 @@ run dice 25 DND5E6=1 SHOTS=$O/shots-dice
 run dice 5 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-dice
 run attacks 84 SHOTS=$O/shots-attacks
 run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
-# Round 0.42.1: spells prepared from the row menus (§P).
-run uses 146 SHOTS=$O/shots-uses
-run uses 149 MIDI=1 SHOTS=$O/shots-uses
+# Round 0.42.1: spells prepared from the row menus (§P). v0.55: the picker naming the level a
+# spell is cast at, and where Foundry holds its count, saying so; the Spells tab's Show: Prepared
+# or All.
+run uses 155 SHOTS=$O/shots-uses
+run uses 158 MIDI=1 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned down.
-run uses 126 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
+run uses 130 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts
 run prompts 25 MIDI=1 SHOTS=$O/shots-prompts
-run midi 65 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027
+run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027
 run midi 10 SKEW=026 MODULE=$O/module-0.26.0 SHOTS=$O/shots-027
 # v0.52.0 (items 64 and 65): part 13, Honor and Sanity, in the plain run; and with module 0.51.0,
 # which sends saves on any ability but checks on the six alone, that part alone, its Sanity save
@@ -117,11 +119,13 @@ run damagecard 42 SKEW=027 MODULE=$O/module-0.27.0 SHOTS=$O/shots-028
 # allies and search in the target picker, the tracker's colours, and hits, misses and saves on chat
 # cards; plain dnd5e, Midi-QOL, and module 0.28.0 (no new controls, no new pills).
 # Round 0.42.1: spell slots spent and restored from the dots (§U), its pictures in shots-029.
-run feedback 144 SHOTS=$O/shots-029
-run feedback 153 MIDI=1 SHOTS=$O/shots-029
-run feedback 48 SKEW=028 MODULE=$O/module-0.28.0 SHOTS=$O/shots-029
+# v0.55: Spell slots at the top of the Actions tab, its dots the Spells tab's, and its fold; with
+# modules 0.28.0 and 0.42.0, its rows pictures.
+run feedback 151 SHOTS=$O/shots-029
+run feedback 160 MIDI=1 SHOTS=$O/shots-029
+run feedback 49 SKEW=028 MODULE=$O/module-0.28.0 SHOTS=$O/shots-029
 # And module 0.42.0: all but the spell slots from the dots, pictures as before.
-run feedback 115 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-029
+run feedback 116 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-029
 # Module 0.30.0: party sheets, full screen, the Foundry settings section and chat results matching
 # Foundry; plain dnd5e, Midi-QOL, dnd5e 6.0.5, and module 0.29.0 (no Party list on Inventory, no settings, 0.29.0 results).
 run party 64 SHOTS=$O/shots-030
