@@ -53,7 +53,9 @@ so an item from it is named with its number when it was built, which may since b
   Target on or off, the caster only where Self is ticked: only they save and take its damage and
   effects. Midi still draws its template around the caster where it places one, and an aura acts on
   later turns as Midi has it set. Needs Sending Stone 0.55.0 in Foundry; with an older one, such a
-  spell is used at whom Midi targets in its area, the caster too. (module, item 115)
+  spell is used, with Midi's Auto Target on, at whom Midi targets, which can include the caster;
+  with it off, at those ticked, but, with no damage or healing, at whom Midi targets for its
+  emanation without a template, and at no one when upcast under dnd5e 5. (module, item 115)
 
 ### Maintenance
 

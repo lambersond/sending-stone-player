@@ -691,13 +691,18 @@ Item 115, an area from its user under Midi-QOL used only at those picked, is don
      code, not traced or tried. Found planning item 115. In no batch yet.
 118. **The module's stand-ins find no item for a chat card:** dnd5e always finds the item a card is
      of (`getAssociatedItem`, in its `module/documents/chat-message.mjs` under 5.3.3 and 6.0.5),
-     whose name the module sends and the app labels the card by. The stand-ins' messages find none
-     unless a harness or suite calls `associateItems()` (`test/fvtt/dice-core.mjs`): only
-     `chat-rolls.mjs` and the `midi` e2e do. So every other harness and suite reads cards with no
-     item name, labeled by their flavor or title as they never are at the table (`chat6.mjs`
-     asserts `name: null`). `damagecard` and `feedback` patch one in themselves. Putting it on every
-     message means rerunning every harness and the whole e2e regress and adjusting any check that
-     read a card's label from its flavor. Found reviewing item 111. In no batch yet.
+     whose name the module sends and the app labels the card by. The module's stand-ins give their
+     messages none unless a harness or suite asks. The module's harnesses find none but
+     `chat-rolls.mjs`, which calls `associateItems()` (`test/fvtt/dice-core.mjs`); the rest read
+     cards with no item name, labeled by their flavor or title as they never are at the table
+     (`chat6.mjs` asserts `name: null`). In the app's e2e, the suites that build their world with
+     `foundryWorld()` (`e2e/world-030.mjs`) find one by its id on the actor, as `damagecard` and
+     `feedback` do by a patch of their own; `gm` and `layout` give their messages one, and `midi`
+     finds one as dnd5e does, through `associateItems()`. A suite that builds its world otherwise,
+     such as `rolls`, `uses` or `prompts`, finds none. Putting dnd5e's on every message means
+     rerunning every harness and the whole e2e regress, adjusting any check that reads a card's
+     label from its flavor or its item's name as null, and dropping the e2e's own patches. Found
+     reviewing item 111. In no batch yet.
 
 ## v1.0
 
@@ -863,8 +868,10 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   damage; a bonus only one of them awaits, such as Sneak Attack, is still asked.
 - With a module before 0.55.0, Midi-QOL's names for an activity's kind, such as "Midi Use", show in
   the app, as does in chat an item's one activity's stored name, such as the 2014 Bless's "Cast";
-  and a spell whose area spreads from its caster under Midi-QOL is used at whom Midi targets in it,
-  not at those ticked.
+  and a spell whose area spreads from its caster under Midi-QOL is used, with Midi's Auto Target
+  on, at whom Midi targets, which can include the caster; with it off, at those ticked, but, with
+  no damage or healing, at whom Midi targets for its emanation without a template, and at no one
+  when upcast under dnd5e 5.
 - Under Midi-QOL, a spell whose area spreads from its caster is cast from the app at the creatures
   ticked; its aura, such as Spirit Guardians', acts on later turns as Midi has it set.
 - Moving several items at once isn't planned unless it's asked for.
