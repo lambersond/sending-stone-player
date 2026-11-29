@@ -286,15 +286,16 @@ Prepared or All on the Spells tab rest on nothing new in Foundry, and need none.
 where a check says so) and Midi-QOL v14.0.x:
 
 - **Midi-QOL's names kept from players** (what stand-ins prove least: Midi's own titles for each
-  kind of activity, read from its source for dnd5e 5, its build for dnd5e 6 not read at all), with
-  Midi's Activity Prefix on, as it is by default, under dnd5e 5.3.3 and again under 6.0.5: on a
-  player's sheet in the app, an item with an attack and a save, neither named, lists "Save" beneath
-  its attack, and the save's picker reads the item's name and "(Save)"; dnd5e's 2024 Bless, and the
-  2014 one (Spells (SRD)), whose one activity is stored "Cast", each cast from the app, read
-  "Spell · Bless" in the app's chat; a Bless a feat casts for free, such as Magic Initiate's, reads
-  "Use (free casting)"; and with typing in dice on, a die asked later of an unnamed attack, such as
-  Sneak Attack's after a dagger's hit, is named "Dagger: Attack". None of them says "Midi". In
-  Foundry, the Gamemaster's item sheet still reads "Midi Attack".
+  kind of activity, read from its source for dnd5e 5; its activity classes for dnd5e 6, which hold
+  them, weren't on disk), with Midi's Activity Prefix on, as it is by default, under dnd5e 5.3.3 and
+  again under 6.0.5: on a player's sheet in the app, an item with an attack and a save, neither
+  named, lists "Save" beneath its attack, and the save's picker reads the item's name and "(Save)";
+  dnd5e's 2024 Bless, and the 2014 one (Spells (SRD)), whose one activity is stored "Cast", each
+  cast from the app, read "Spell · Bless" in the app's chat; a 2024 Bless a feat casts for free,
+  such as Magic Initiate's, reads "Use (free casting)", and a 2014 one "Cast (free casting)"; and
+  with typing in dice on, a die asked later of an unnamed attack, such as Sneak Attack's after a
+  dagger's hit, is named "Dagger: Attack". None of them says "Midi". In Foundry, the Gamemaster's
+  item sheet still reads "Midi Attack".
 - **An area around its caster under Midi-QOL, used only at those ticked** (what stand-ins prove
   least: the module puts the player's picks back in Midi's `midi-qol.preAoETargetConfirmation` hook,
   which counts on that hook being the last before Midi takes an area's targets in the table's build,
@@ -309,14 +310,15 @@ where a check says so) and Midi-QOL v14.0.x:
   a template again, each at one creature: only that creature is asked.
 - **An upcast Bless** (what the table met on 2026-11-27, which no stand-in can show: the count on
   the table's own Bless): in Foundry, open the Bless the table casts and read the Target count on
-  its Cast activity's Targeting (the spell's own, unless the activity overrides it). Then cast it
-  from the app with a 2nd-level slot. Where the count is a formula of its level, as dnd5e's own
-  `@item.level + 2` is, the picker says "Tick who to target. Up to 4 at 2nd level.", and Foundry
-  blesses all four ticked. Where it's a plain 3, it says "Up to 3 at 2nd level.", and beneath, "In
-  Foundry this spell takes 3 targets at every level." and that the Gamemaster can write its target
-  count as a formula of its level, such as @item.level + 2. And with a fourth party member who isn't
-  in the fight, see whether the picker leaves them out, so that they can't be ticked and nothing
-  says why (item 119): that may be what kept Bless from a fourth at the table.
+  the Targeting of its one activity (named Cast on the 2014 spell), the spell's own unless the
+  activity overrides it. Then cast it from the app with a 2nd-level slot. Where the count is a
+  formula of its level, as dnd5e's own `@item.level + 2` is, the picker says "Tick who to target. Up
+  to 4 at 2nd level.", and Foundry blesses all four ticked. Where it's a plain 3, it says "Up to 3
+  at 2nd level.", and beneath, "In Foundry this spell takes 3 targets at every level." and that the
+  Gamemaster can write its target count as a formula of its level, such as @item.level + 2. And with
+  a fourth party member who isn't in the fight, see whether the picker leaves them out, so that they
+  can't be ticked and nothing says why (item 119): that may be what kept Bless from a fourth at the
+  table.
 
 ## Before v1.0
 
