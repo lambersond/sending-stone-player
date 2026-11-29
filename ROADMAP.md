@@ -617,59 +617,7 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
 
 **Asked for on 2026-11-28, after the session of 2026-11-27**
 
-Item 111, Midi-QOL's "Midi Attack" and "Midi Use" kept from players, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc.
-
-112. **Spell slots spent and restored from the Actions tab:** the Spells tab's dots spend and
-     restore a spell slot, but the Actions tab's spell-level headings show the count only, inside
-     the button that opens and closes the level
-     (`src/features/sheet/components/actions-tab/actions-tab.tsx`), and a level has a heading there
-     only where one of its spells is listed in that section, so the slot an upcast spends may have
-     no heading at all. At the table on 2026-11-27, players who couldn't upcast kept trying to
-     recover a slot from the Actions tab, and took a while to find the Spells tab's dots. On the
-     owner's word: one compact Spell slots block at the top of the Actions tab, a row for each pool,
-     with the Spells tab's own live dots (`SpellSlots` with its `pool`), the same confirm and wait,
-     a filled dot spending and a hollow one restoring, live where they are live on the Spells tab
-     (Send to the table on, the game taking `spellSlot`, the character not transformed, one to nine
-     slots). Nothing changes in the module. Help's line on the dots and the module README's sentence
-     would name both tabs, and the Actions tab's clause of the known limit that its headings show
-     the count only would go. Asked for on 2026-11-28, after the session of 2026-11-27. In batch 11.
-113. **Prepared or all spells on the Spells tab:** a cleric, druid, paladin or artificer keeps their
-     class's whole list on the sheet to prepare from, so the Spells tab lists dozens of spells, most
-     of them faded and marked "Not prepared" (`spell-entry.tsx`), with a search by name its only
-     filter (`spells-tab.tsx`). Two buttons in a named group, Prepared and All, shown only where a
-     spell isn't prepared, would choose what it lists. Prepared hides only the spells the sheet
-     sends as not prepared (`prepared` `0`) and keeps cantrips, spells prepared or always prepared,
-     those cast at will, innately or as rituals only, and those an item casts; a level with slots
-     stays, its dots tappable. On the owner's word, All is shown the first time and a choice is
-     remembered for the character on that device (`useStoredChoice`), All saying how many are
-     hidden. A search looks through what is listed, and one that finds nothing offers All. In the
-     app alone: the module already sends `prepared` for every spell. A wizard's ritual left
-     unprepared, which the rules let them cast from their book, is hidden with the rest, as dnd5e's
-     own Prepared filter hides it. Asked for on 2026-11-28, after the session of 2026-11-27. In
-     batch 11.
-114. **An upcast Bless kept to three targets:** at the table on 2026-11-27 a player cast Bless with
-     a 2nd-level slot to bless a fourth party member and couldn't. The app lets a player tick as
-     many as the spell's count at the level chosen; how many more each level adds is the module's
-     `perLevel`, worked out only from a count written as a formula, as dnd5e's own Bless is
-     (`@item.level + 2` in the 2014 rules, `2 + @item.level` in the 2024, under dnd5e 5.3.3 and
-     6.0.5; `mostTargets` in `src/utils/uses.ts`, `countPerLevel` in `scripts/sheet-rolls.mjs`,
-     `scaledActivity` in `scripts/command-uses.mjs`). So with dnd5e's own Bless a fourth is let at
-     2nd level (read in the code, not tried in Foundry), while a Bless whose count is a plain 3
-     takes three at every level: the picker stops at three saying only "Up to 3", and the module,
-     and Midi-QOL where it requires targets, would refuse a fourth. Such items are common: one added
-     before dnd5e 4.0, whose migration copied the old target value into the count, one typed by
-     hand, or one D&D Beyond Importer made; dnd5e's own 2014 Hold Person, Charm Person and others
-     are written as one target at every level. Which the table's Bless was is still to be read on
-     the item (its Cast activity, Targeting, Count). The picker would say how many the spell takes
-     at the level chosen and, where its count doesn't grow with the slot, that it doesn't and that
-     the Gamemaster can write it as a formula; the module's README and `PROTOCOL.md` now say that
-     `perLevel` comes only from a formula, and harness cases pin dnd5e's own Bless and a plain count
-     under both releases (module 0.55.0). A player also can't tick a party member who isn't in the
-     combat shown, as the picker lists combatants alone, nor upcast a spell from a free-casting row,
-     which casts at its own level. Found at the table on 2026-11-27. In batch 11.
-
-Item 115, an area from its user under Midi-QOL used only at those picked, is done, in
+Items 111 to 115, the session of 2026-11-27's feedback, are done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc.
 
 **Found while building Batch 11**
@@ -703,6 +651,12 @@ Item 115, an area from its user under Midi-QOL used only at those picked, is don
      rerunning every harness and the whole e2e regress, adjusting any check that reads a card's
      label from its flavor or its item's name as null, and dropping the e2e's own patches. Found
      reviewing item 111. In no batch yet.
+119. **The picker says nothing of who can't be ticked:** it lists the combatants of the fight shown
+     and no one else (`targetsOf`, `src/features/sheet/components/use-picker/utils.ts`), so a party
+     member who isn't in it, or anyone at all out of a fight, can't be ticked, with no word why; at
+     the table on 2026-11-27 it may have looked like Bless refusing a fourth. The picker could say
+     that only those in the fight can be targeted, at both seats. Found planning item 114. In no
+     batch yet.
 
 ## v1.0
 
@@ -874,6 +828,14 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   when upcast under dnd5e 5.
 - Under Midi-QOL, a spell whose area spreads from its caster is cast from the app at the creatures
   ticked; its aura, such as Spirit Guardians', acts on later turns as Midi has it set.
+- The picker lists only the combatants of the fight shown: a party member who isn't in it can't be
+  ticked, and with no fight a spell is cast at its user or at no one, and nothing says why.
+- A spell cast from a free-casting row, such as a feat's Bless, is cast at its own level, as dnd5e
+  casts a free casting: the picker names that level and offers no slot; cast the spell's own row to
+  use one.
+- A one-target spell cast higher whose targets grow by the rules but not in Foundry, such as dnd5e's
+  own 2014 Hold Person or Charm Person, is cast at one target, the picker saying only "Up to 1" at
+  the level chosen: the Gamemaster writes its target count as a formula of its level in Foundry.
 - Moving several items at once isn't planned unless it's asked for.
 - Under dnd5e 6, in a world that shows a coin's decimals, dnd5e floors each coin to them as it reads
   the sheet, so a few amounts stored as written read a hundredth low, in Foundry and in the app:
@@ -941,10 +903,9 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   in order. No plan to change that unless it's asked for.
 - Spell slots are spent and restored from the app one at a time: several are several taps, each
   asked first.
-- A spell slot's dots can be tapped on the Spells tab and on a spell-slots favorite only: the
-  Actions tab's spell-level headings show the count, and a tap there opens or closes the level; a
-  companion's sheet, a pool of more than nine slots and a pool a module adds under a key of its own
-  show the count only.
+- A spell slot's dots can be tapped on the Spells tab, in the Actions tab's Spell slots and on a
+  spell-slots favorite; a companion's sheet, a pool of more than nine slots and a pool a module adds
+  under a key of its own show the count only.
 - Spell slots can't be changed from the app while Send to the table is off on that device, with a
   module before 0.42.1, where the Gamemaster doesn't let players attack and cast from the app, or
   while the character is in Wild Shape: the slots wait, as the Spells tab's note says.
@@ -974,7 +935,15 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 - After Prepare or Unprepare, where the next sheet draws the spell's row anew (a utility spell such
   as Bless, a favorite that turns from a spell's row to an action's, or a spell unprepared on the
   Actions tab, which leaves it), keyboard focus goes to the page, as after Remove from favorites
-  among the favorites.
+  among the favorites; under the Spells tab's Prepared, a spell unprepared leaves the list and focus
+  goes to the next spell's row.
+- Under the Spells tab's Prepared, a wizard's ritual left unprepared, which the rules let them cast
+  from their book, is hidden, as dnd5e's own Prepared filter hides it; one set to Ritual Only in
+  Foundry stays.
+- Under the Spells tab's Prepared, a spell not prepared that has uses of its own left is hidden too,
+  though the Actions tab may list it.
+- The Spells tab's Prepared or All, and whether the Actions tab's Spell slots is folded, are kept
+  for each character on each device: another device starts at All, unfolded.
 - Where the favorites lie in two lists, a favorite with keyboard focus that goes to the other list
   for any reason but its own Move up or Move down leaves focus on the page: its move refused because
   Foundry's sheet changed meanwhile, an order made in Foundry or on another device, a favorite added

@@ -21,6 +21,22 @@ so an item from it is named with its number when it was built, which may since b
 
 ## v0.55.0-rc
 
+### Features
+
+- **Spell slots at the top of the Actions tab.** A Spell slots box lists each pool of slots, Pact
+  Magic and every level you have slots of, with the Spells tab's dots: tap a filled one to spend a
+  slot, a hollow one to get it back, asked first as there. A level with no spell on the Actions tab,
+  such as the 2nd-level slot an upcast Bless spent, has its row too. Its heading folds it away, kept
+  for each character on each device. Where the Spells tab shows the count only, so does the box. The
+  spell-level headings keep their count in figures, without the dots that looked tappable. (app,
+  item 112)
+- **Prepared or All on the Spells tab.** Where a spell isn't prepared, Show: Prepared or All chooses
+  what the tab lists, All the first time, kept for each character on each device. Prepared hides the
+  spells not prepared and keeps the rest, every level with slots included, while All says how many
+  are hidden, as "All · 9 hidden". A search looks through what is listed, and one that finds nothing
+  there, though a spell not prepared matches, offers Show all. Under Prepared, a spell unprepared
+  leaves the list and focus goes to the next spell. (app, item 113)
+
 ### Fixes
 
 - **End turn waits until the turn has been on the screen for 600 ms.** On a slow or busy phone it
@@ -56,6 +72,10 @@ so an item from it is named with its number when it was built, which may since b
   spell is used, with Midi's Auto Target on, at whom Midi targets, which can include the caster;
   with it off, at those ticked, but, with no damage or healing, at whom Midi targets for its
   emanation without a template, and at no one when upcast under dnd5e 5. (module, item 115)
+- **The picker says how many a spell takes at the level chosen.** "Up to 4 at 2nd level.", and for
+  one target too ("Choose who to cast it at. Up to 1 at 2nd level."); and where a spell that takes
+  two or more targets is cast higher and takes no more in Foundry, it says so, and that the
+  Gamemaster can write its target count as a formula of its level. (app, item 114)
 
 ### Maintenance
 
@@ -88,10 +108,32 @@ so an item from it is named with its number when it was built, which may since b
   phone with no rolls, reading "Spell · Bless" and "Spell · Shield of Faith", and his Ember Axe's
   save reading "Save" beneath its attack and "Ember Axe (Save)" in its picker, with no "Midi" in
   any; it finds a card's item through the module's stand-ins, as dnd5e does (item 111). So that run
-  wants 70 checks, where it wanted 65; every other run wants what it did. `e2e/README.md` says what
-  settles each moment the suites had wrong under load, and that `alone`'s known focus race in
-  part 17 is met in its plain and `MIDI=1` runs too (ROADMAP item 108); it still counts 63 suites
-  and 148 runs. (app, items 79, 80, 86, 90, 95, 103, 104 and 111)
+  wants 70 checks, where it wanted 65; `feedback` and `uses` want more, as below; every other run
+  wants what it did. `feedback`, in its part on spell slots spent from the dots, checks Spell slots
+  at the top of Thorin's Actions tab (item 112). At 390 px it lists Pact Magic, 1st Level and 2nd
+  Level, which no action on the tab is cast with, in the Spells tab's order, each row's dots a group
+  named as on the Spells tab, every dot at least 28 × 44 px, nothing sideways. A hollow Pact Magic
+  dot there asks first and restores one, and the box and the Spells tab then both read 3 of 4. At
+  360 px the nine 1st-level dots and their count stay within the card, and at 320 every row's dots
+  end at its right, so the counts stand in one column. The tab's own 1st Level heading reads "9/9"
+  with no dots. The box folds, stays folded after a reload, Tab from its heading goes on to the
+  Actions section, and it opens again. With modules 0.28.0 and 0.42.0 its rows are pictures with
+  their counts. So its runs want 151, 160 under Midi-QOL, 49 with module 0.28.0 and 116 with 0.42.0,
+  where they wanted 144, 153, 48 and 115. `uses` checks the picker naming the level a spell is cast
+  at: Bless, its count a plain 3, says at 2nd level that it takes 3 targets at every level and that
+  the Gamemaster can write it as a formula, and nothing more at 1st or once it is 3 + @scaling
+  again; Cure Wounds' one target names its level and no more (item 114). It also checks the Spells
+  tab's Show: Prepared or All, offered with All pressed while Witch Bolt isn't prepared and gone
+  once it is. Prepared hides it and keeps every level with slots, is kept after a reload without
+  Witch Bolt ever drawn, and a spell unprepared from the keyboard under it leaves with focus on the
+  next spell; All shows that spell again, and it's prepared from there; with module 0.42.0 Prepared
+  hides Witch Bolt too (item 113). So its runs want 155, 158 under Midi-QOL and 130 with
+  module 0.42.0, where they wanted 146, 149 and 126. `organize` and `step3` read Spell slots first
+  among the Actions tab's headings, their wants as they were. `e2e/lanes/lanes.conf` gives
+  `feedback` 526 s and `uses` 489 s, from a serial run. `e2e/README.md` says what settles each
+  moment the suites had wrong under load, and that `alone`'s known focus race in part 17 is met in
+  its plain and `MIDI=1` runs too (ROADMAP item 108); it still counts 63 suites and 148 runs. (app,
+  items 79, 80, 86, 90, 95, 103, 104, 111, 112, 113 and 114)
 - **Jest tests.** Tests pin End turn offered 600 ms from the frame after the one that draws the
   turn, and not 1 ms sooner; and a turn shown anew counted from its own frames, a frame into the
   last one's count or with its timer already running, with nothing left of that count
@@ -104,7 +146,26 @@ so an item from it is named with its number when it was built, which may since b
   of the three places while it's said and one once it's drawn, as a toast popping up does
   (`src/features/rolling/utils/roll-toasts.ts` and `roll-toasts.test.tsx`); and Reorder's toast
   drawn as before, through the table's page (`game-table.favorites.integration.test.tsx`, item 104).
-  (app, items 79, 103 and 104)
+  Others pin the pools Spell slots lists, in the spellbook's order, a level with no slot left kept
+  and one with none dropped (`actions-tab/utils.test.ts`). Spell slots itself is pinned: nothing for
+  no pools, its rows in order, live dots only where the game takes slots, wrapped dots at their
+  row's right, and its fold, opened again and kept for the character alone, under a key of its own
+  apart from the Favorites strip's (`slots-block.test.tsx`). The Actions tab draws it after the
+  favorites and before the first section in each layout, keeps it folded for that character alone,
+  and shows its level headings' count in figures with no dots (`actions-tab.test.tsx`). A restore
+  and a spend from it, its 2nd-level row with no action, the Gamemaster's page, and pictures with
+  Send to the table off are pinned through the pane (`charges.integration.test.tsx`). `SpellSlots`
+  keeps a wrapped line of dots at the start unless told the end (`spell-slots.test.tsx`) (item 112).
+  Others pin what the Spells tab lists under Prepared or All, how many it hides and what it says
+  with nothing listed (`spells-tab/utils.test.ts`). The tab itself is pinned: Show offered only
+  where a spell isn't prepared, its word "Show" seen but not read, All first and again, kept for the
+  character; Prepared hiding the unprepared, a screen reader told how many with or without a search
+  and told nothing where nothing is unprepared; an emptied level; Show all only where something is
+  hidden; and focus handed on as a spell leaves under Prepared (`spells-tab.test.tsx`, item 113).
+  Others pin the picker's leads at the level chosen, one target included, and the line for a count
+  Foundry holds at both seats, with none for one target or a count that grows
+  (`use-picker/utils.test.ts`, `use-picker.test.tsx`, item 114). (app, items 79, 103, 104, 112, 113
+  and 114)
 - **The module harness.** A new `targets.mjs` runs plain and with `MIDI=1`, under dnd5e 5.3.3
   and 6.0.5. It pins dnd5e's own Bless, 2014 and 2024, its count on the spell: three and one more a
   level, said to the app, four taken at a 2nd-level slot and a fifth refused; and a Bless counting a
@@ -134,7 +195,9 @@ so an item from it is named with its number when it was built, which may since b
   and features"); with its two "Module 0.55.0" entries. Its `README.md` says each, in "Areas are
   picked, not placed" and a new "Midi-QOL's names"; and both say that a spell takes more targets
   at a higher slot only where its count is a formula, as dnd5e's own Bless is, a plain number
-  taking that many at every level (`perLevel`, item 114). (app and module, items 111, 114 and 115)
+  taking that many at every level (`perLevel`, item 114). Help's "Spells and features." says a slot
+  is spent or got back from Spell slots at the top of the Actions tab too, and the module's README
+  says the same in its Spell slots bullet (item 112). (app and module, items 111, 112, 114 and 115)
 - **ROADMAP kept current.** Under "Before v1.0", batches 9 and 10 read as done, and the plan's
   opening says batches 1 to 6 and 8 to 10 are done: batch 10's seven items are taken out, with a
   line saying so where each run of them stood, and item 81, what the launch page leaves to the
