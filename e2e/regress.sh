@@ -52,7 +52,9 @@ run dice 25 DND5E6=1 SHOTS=$O/shots-dice
 run dice 5 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-dice
 run attacks 84 SHOTS=$O/shots-attacks
 run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
-# Round 0.42.1: spells prepared from the row menus (§P).
+# Round 0.42.1: spells prepared from the row menus (§P). v0.55: the picker naming the level a
+# spell is cast at, and where Foundry holds its count, saying so; the Spells tab's Show: Prepared
+# or All.
 run uses 155 SHOTS=$O/shots-uses
 run uses 158 MIDI=1 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned down.
@@ -117,6 +119,8 @@ run damagecard 42 SKEW=027 MODULE=$O/module-0.27.0 SHOTS=$O/shots-028
 # allies and search in the target picker, the tracker's colours, and hits, misses and saves on chat
 # cards; plain dnd5e, Midi-QOL, and module 0.28.0 (no new controls, no new pills).
 # Round 0.42.1: spell slots spent and restored from the dots (§U), its pictures in shots-029.
+# v0.55: Spell slots at the top of the Actions tab, its dots the Spells tab's, and its fold; with
+# modules 0.28.0 and 0.42.0, its rows pictures.
 run feedback 151 SHOTS=$O/shots-029
 run feedback 160 MIDI=1 SHOTS=$O/shots-029
 run feedback 49 SKEW=028 MODULE=$O/module-0.28.0 SHOTS=$O/shots-029

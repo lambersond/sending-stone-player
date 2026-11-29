@@ -19,9 +19,17 @@
 // Bolt among his favorites (round 0.42.1 §P). MIDI=1 puts the stand-in Midi-QOL workflow in the
 // world (fvtt/midi-fake.mjs). SKEW=042 with MODULE=module-0.42.0, from before 0.42.1: all of it but
 // the last, the app keeping no spell slots spent nor spells prepared; then no count of his cleric's
-// prepared spells, Witch Bolt's and Bless's menus with no Prepare nor Unprepare and no word why, and
-// one posted anyway turned down. Run with --import ./fvtt/unref-timers.mjs --import
-// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// prepared spells, Witch Bolt's and Bless's menus with no Prepare nor Unprepare and no word why,
+// and one posted anyway turned down. Since v0.55, in every run, the picker names the level a spell
+// is cast at: Bless, its count written a plain 3 in Foundry, says at 2nd level that it takes 3
+// targets at every level and that the Gamemaster can write its count as a formula of its level, and
+// nothing more at 1st nor once its count is 3 + @scaling again; Cure Wounds, one target, names its
+// level and no more. And the Spells tab's Show: Prepared or All, All pressed the first time while
+// Witch Bolt isn't prepared, and gone once it is; Prepared hiding it and keeping every level with
+// slots, kept after a reload with Witch Bolt never drawn, a spell unprepared under it from the
+// keyboard leaving with focus on the next, and All showing it again; with module 0.42.0, which
+// sends whether a spell is prepared too, Prepared hiding Witch Bolt and All showing it. Run with
+// --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'

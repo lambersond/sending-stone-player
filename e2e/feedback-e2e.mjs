@@ -13,11 +13,18 @@
 // and the app's, and the count moved; more than are left is turned down, by the app and by the
 // game; a feature's charges, Replicate Magic Item's, and an old-style resource, Bardic Inspiration;
 // Lucky's Use greyed at none left. He gains Heroic Inspiration and uses it, each with its line.
-// Since module 0.42.1 (round 0.42.1 §U.1), a tap on one of his spell slots' dots, on the Spells tab
-// or a spell-slots favorite, asks first, then spends one or restores one in Foundry, its line in
-// chat: the app turning down what the count it showed no longer allows, the Gamemaster's page too,
-// her tablet's toast, a desk's keyboard, and the dots on phones in both themes, Pact Magic's and
-// nine of them among them; with Send to the table off, the dots as before. On
+// Since module 0.42.1 (round 0.42.1 §U.1), a tap on one of his spell slots' dots, on the Spells
+// tab, a spell-slots favorite or, since v0.55, the Actions tab's Spell slots, asks first, then
+// spends one or restores one in Foundry, its line in chat: the app turning down what the count it
+// showed no longer allows, the Gamemaster's page too, her tablet's toast, a desk's keyboard, and
+// the dots on phones in both themes, Pact Magic's and nine of them among them; with Send to the
+// table off, the dots as before. Spell slots, at the top of the Actions tab (v0.55), lists every
+// pool in the Spells tab's order, its dots the Spells tab's, 2nd Level among them though no action
+// on the tab is cast with it; a Pact Magic slot restored there reads the same on both tabs; its
+// nine dots keep within the card at 360 px, and at 320 every row's dots end at its right, so the
+// counts stand in one column; the tab's own 1st Level heading says its count in figures alone; and
+// the box folds, kept after a reload, Tab from its heading going on to the Actions section, then
+// opens again. On
 // Vex's sheet as the Gamemaster, Alice spends a Channel Divinity and gains Vex Heroic Inspiration,
 // each line marked GM in Foundry and in the app, and each shown on Bob's page as hers; she finds no
 // End there. Then hits, misses and saves on chat cards: dnd5e's Attack
@@ -29,10 +36,12 @@
 // cards' verdicts, an NPC's withheld under "player" and sent under "all", and a concentration check
 // Midi asks in the app, which ending the concentration from the app leaves as it is.
 // SKEW=028 with MODULE (or MODULE_DIR) set to module 0.28.0: no End, no spending, no inspiration
-// control, no spell-slot dots to tap, no greyed Use, no Neutral pill and no wire pills; the
-// sections, the Ally and You pills, search and the AC fallback, the app's alone, still there.
+// control, no spell-slot dots to tap, the Actions tab's Spell slots pictures with their counts, no
+// greyed Use, no Neutral pill and no wire pills; the sections, the Ally and You pills, search and
+// the AC fallback, the app's alone, still there.
 // SKEW=042 with MODULE=module-0.42.0, from before 0.42.1: all of it but the spell slots from the dots,
-// none listed nor kept, the dots pictures with their count and no word why.
+// none listed nor kept, the dots pictures with their count and no word why, in the Actions tab's
+// Spell slots too.
 // OLDAPP=1 against the app at 1323970,
 // served in this one's place, with module 0.29.0: the new kinds dropped, every new field ignored,
 // everything the module sends taken. Synthetic characters only. Run with --import
