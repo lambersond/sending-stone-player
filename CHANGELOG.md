@@ -56,14 +56,14 @@ so an item from it is named with its number when it was built, which may since b
   reader still hears it, it's still among your rolls, and if the order isn't saved its toast shows,
   saying why. Reorder's Save order and every other toast are as they were. (app, item 104)
 - **Midi-QOL's "Midi Attack" and "Midi Use" no longer reach players.** An activity with no name of
-  its own reads as dnd5e names it on the sheet ("Ice Knife (Save)"), among the favorites, in dice
-  asks and in the charge line, and a free casting named from Midi's word reads as dnd5e names it, as
-  a 2024 Bless a feat casts for free reads "Use (free casting)". In chat, an item with one activity
-  is labeled by the item alone, whatever that activity stores, so dnd5e's Bless reads
-  "Spell · Bless", the 2014 spell's too, whose one activity is stored "Cast"; an item with several
-  keeps a name stored on its activity, as Hex's "Bonus Hex Damage". Any other name stored on the
-  item still shows, and Foundry's item sheets keep Midi's. Needs Sending Stone 0.55.0 in Foundry;
-  with an older one, Midi's names show, as before. (module, item 111)
+  its own reads as dnd5e names its kind, "Save" where Midi's read "Midi Save", on the sheet, among
+  the favorites, in dice asks and in the charge line, and a free casting named from Midi's word
+  reads as dnd5e names it, as a 2024 Bless a feat casts for free reads "Use (free casting)". In
+  chat, an item with one activity is labeled by the item alone, whatever that activity stores, so
+  dnd5e's Bless reads "Spell · Bless", the 2014 spell's too, whose one activity is stored "Cast"; an
+  item with several keeps a name stored on its activity, as Hex's "Bonus Hex Damage". Any other name
+  stored on the item still shows, and Foundry's item sheets keep Midi's. Needs Sending Stone 0.55.0
+  in Foundry; with an older one, Midi's names show, as before. (module, item 111)
 - **An area around its caster under Midi-QOL is used only at the creatures ticked.** A spell whose
   area spreads from its caster, such as Thunderclap or Spirit Guardians, or Midi's emanation without
   a template, is used from the app only at the creatures ticked, at any level and with Midi's Auto
@@ -134,8 +134,10 @@ so an item from it is named with its number when it was built, which may since b
   among the Actions tab's headings, their wants as they were. `e2e/lanes/lanes.conf` gives
   `feedback` 526 s and `uses` 489 s, from a serial run. `e2e/README.md` says what settles each
   moment the suites had wrong under load, and that `alone`'s known focus race in part 17 is met in
-  its plain and `MIDI=1` runs too (ROADMAP item 108); it still counts 63 suites and 148 runs. (app,
-  items 79, 80, 86, 90, 95, 103, 104, 111, 112, 113 and 114)
+  its plain and `MIDI=1` runs too (ROADMAP item 108), and that `uses MIDI=1`'s failure at "Midi has
+  the goblins save, and applies the damage" is no race but the check's sum, which wants the goblin's
+  hit points below 0 when Fireball's dice come to 41 or more (ROADMAP item 120); it still counts 63
+  suites and 148 runs. (app, items 79, 80, 86, 90, 95, 103, 104, 111, 112, 113 and 114)
 - **Jest tests.** Tests pin End turn offered 600 ms from the frame after the one that draws the
   turn, and not 1 ms sooner; and a turn shown anew counted from its own frames, a frame into the
   last one's count or with its timer already running, with nothing left of that count
@@ -218,10 +220,11 @@ so an item from it is named with its number when it was built, which may since b
   while building Batch 10", are what batch 10 found: `alone`'s part 17 reading, under load, the
   focus its picker gave as it opened on a sheet without Thorin's 2nd-level slot (108), a toast over
   the control that has focus (109), and focus lost when a favorite's move isn't made (110). Items
-  116 to 119, under "Found while building Batch 11", are what batch 11 found: Midi-QOL's Place
+  116 to 120, under "Found while building Batch 11", are what batch 11 found: Midi-QOL's Place
   Template on an area cast from the app (116), Midi-QOL's area damage after the Gamemaster changes
-  scenes (117), the module's stand-ins finding no item for a chat card (118), and the picker saying
-  nothing of who can't be ticked (119). v0.54's checks at the table name the content they need. The
+  scenes (117), the module's stand-ins finding no item for a chat card (118), the picker saying
+  nothing of who can't be ticked (119), and `uses`'s check of Midi-QOL's Fireball wanting the
+  goblin's hit points below 0 (120). v0.54's checks at the table name the content they need. The
   known limits say what a module before 0.55.0 does with Midi-QOL's names and with an area around
   its caster, how such an area's aura acts on later turns, whom the picker lists and what it says of
   a free casting and of a one-target spell cast higher, where a spell slot's dots can be tapped,

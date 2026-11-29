@@ -700,7 +700,6 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
      the table on 2026-11-27 it may have looked like Bless refusing a fourth. The picker could say
      that only those in the fight can be targeted, at both seats. Found planning item 114. In no
      batch yet.
-
 120. **uses MIDI=1's Fireball check counts below 0 HP:** `e2e/uses-e2e.mjs`'s "Midi has the goblins
      save, and applies the damage" expects the goblin at its 40 HP (`foe()`) less all of Alice's
      nine d6 for Fireball at 4th level, with no floor. The Midi-QOL stand-in, like Foundry, stops at
