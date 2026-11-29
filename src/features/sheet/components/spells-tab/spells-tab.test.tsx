@@ -662,6 +662,8 @@ describe('components/character-sheet/spells-tab', () => {
     await user.clear(search)
     await user.type(search, '  wish ')
     expect(screen.getByText('No spells match “wish”.')).toBeInTheDocument()
+    // Witch Bolt isn't prepared, but All is chosen: nothing is hidden to show.
+    expect(screen.queryByRole('button', { name: 'Show all' })).toBeNull()
     // A screen reader hears what the search found.
     expect(screen.getByText('No spells found')).toHaveAttribute(
       'aria-live',
@@ -878,6 +880,7 @@ describe('components/character-sheet/spells-tab', () => {
 
     expect(screen.getByText('No spells to show yet.')).toBeInTheDocument()
     expect(screen.queryByRole('heading')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Show all' })).toBeNull()
   })
 
   it('stars a favorite, and shows first what it is given, such as the favorites', () => {
@@ -1647,6 +1650,11 @@ describe('components/character-sheet/spells-tab, Prepared or All (v0.55)', () =>
       'aria-live',
       'polite',
     )
+
+    await user.click(screen.getByRole('button', { name: 'All, 1 hidden' }))
+    expect(pressed()).toEqual(['All'])
+    expect(screen.getByText('Alarm')).toBeInTheDocument()
+    expect(screen.queryByText(/spells? hidden/)).toBeNull()
   })
 
   it('tells a screen reader how many Prepared hides with too few spells to search, Show alone', async () => {

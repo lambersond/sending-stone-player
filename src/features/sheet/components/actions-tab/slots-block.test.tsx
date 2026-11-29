@@ -121,4 +121,20 @@ describe('components/character-sheet/actions-tab/slots-block', () => {
     )
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
   })
+
+  it('opens again from its heading, and stays open', async () => {
+    const user = userEvent.setup()
+    renderBlock()
+    await user.click(screen.getByRole('button', { name: 'Spell slots' }))
+    await user.click(screen.getByRole('button', { name: 'Spell slots' }))
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+
+    cleanup()
+    renderBlock()
+    expect(screen.getByRole('button', { name: 'Spell slots' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  })
 })
