@@ -1649,6 +1649,57 @@ describe('components/character-sheet/spells-tab, Prepared or All (v0.55)', () =>
     )
   })
 
+  it('tells a screen reader how many Prepared hides with too few spells to search, Show alone', async () => {
+    const user = userEvent.setup()
+    renderShown(
+      only({
+        id: 'spell1',
+        label: '1st Level',
+        slots: { value: 1, max: 2, level: 1 },
+        spells: [
+          sheetSpell({ id: 'shield', name: 'Shield', prepared: 1 }),
+          sheetSpell({ id: 'alarm', name: 'Alarm', prepared: 0 }),
+        ],
+      }),
+    )
+    expect(screen.queryByRole('searchbox')).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Prepared' }))
+    expect(screen.getByText('1 spell hidden')).toHaveAttribute(
+      'aria-live',
+      'polite',
+    )
+  })
+
+  it('tells a screen reader nothing of what Prepared hides where nothing is unprepared, though it was kept from before', async () => {
+    const user = userEvent.setup()
+    localStorage.setItem(SHOWN, 'prepared')
+    renderShown(
+      fullerSheet({
+        spells: fullerSheet().spells.map(section => ({
+          ...section,
+          spells: section.spells.map(spell =>
+            spell.id === 'alarm' ? { ...spell, prepared: 1 } : spell,
+          ),
+        })),
+      }),
+    )
+    expect(screen.queryByRole('group', { name: 'Show spells' })).toBeNull()
+    expect(screen.queryByText(/spells? hidden/)).toBeNull()
+
+    // A search said, then cleared: the line falls quiet, as with no Show at all.
+    const search = screen.getByRole('searchbox', {
+      name: 'Search spells by name',
+    })
+    await user.type(search, 'shield')
+    expect(screen.getByText('1 spell found')).toHaveAttribute(
+      'aria-live',
+      'polite',
+    )
+    await user.clear(search)
+    expect(screen.queryByText(/spells? (hidden|found)/)).toBeNull()
+  })
+
   it('keeps the choice for that character on this device, and no other', async () => {
     const user = userEvent.setup()
     renderShown()

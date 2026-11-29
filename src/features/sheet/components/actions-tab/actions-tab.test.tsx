@@ -249,6 +249,41 @@ describe('components/character-sheet/actions-tab', () => {
     },
   )
 
+  it('keeps Spell slots folded for the character it was folded for, and no other', async () => {
+    const user = userEvent.setup()
+    const renderFor = (characterId: string) =>
+      render(
+        <ActionsTab
+          characterId={characterId}
+          sheet={toTableSheet(fullerSheet(), GAME)}
+          onRoll={jest.fn()}
+          onRollDamage={jest.fn()}
+        />,
+      )
+    const name = { name: 'Spell slots' }
+
+    renderFor('char-1')
+    await user.click(screen.getByRole('button', name))
+    expect(screen.getByRole('button', name)).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+    cleanup()
+
+    renderFor('char-1')
+    expect(screen.getByRole('button', name)).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+    cleanup()
+
+    renderFor('char-2')
+    expect(screen.getByRole('button', name)).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+  })
+
   it('shows how many slots of a spell level are left in its heading, in figures and words, and no dots', () => {
     renderTab()
     const heading = within(
