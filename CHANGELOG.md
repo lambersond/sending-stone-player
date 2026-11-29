@@ -39,6 +39,21 @@ so an item from it is named with its number when it was built, which may since b
   keyboard, focus stays on it; with a mouse or a tap, the list's new order shows the move. A screen
   reader still hears it, it's still among your rolls, and if the order isn't saved its toast shows,
   saying why. Reorder's Save order and every other toast are as they were. (app, item 104)
+- **Midi-QOL's "Midi Attack" and "Midi Use" no longer reach players.** An activity with no name of
+  its own reads as dnd5e names it on the sheet ("Ice Knife (Save)"), among the favorites, in dice
+  asks and in the charge line, and a free casting named from Midi's word reads "Use (free casting)".
+  In chat, an item with one activity is labeled by the item alone, whatever that activity stores,
+  so dnd5e's Bless reads "Spell · Bless", the 2014 spell's too, whose one activity is stored "Cast";
+  an item with several keeps a name stored on its activity, as Hex's "Bonus Hex Damage". Any other
+  name stored on the item still shows, and Foundry's item sheets keep Midi's. Needs Sending
+  Stone 0.55.0 in Foundry; with an older one, Midi's names show, as before. (module, item 111)
+- **An area around its caster under Midi-QOL is used only at the creatures ticked.** A spell whose
+  area spreads from its caster, such as Thunderclap or Spirit Guardians, or Midi's emanation without
+  a template, is used from the app only at the creatures ticked, at any level and with Midi's Auto
+  Target on or off, the caster only where Self is ticked: only they save and take its damage and
+  effects. Midi still draws its template around the caster where it places one, and an aura acts on
+  later turns as Midi has it set. Needs Sending Stone 0.55.0 in Foundry; with an older one, such a
+  spell is used at whom Midi targets in its area, the caster too. (module, item 115)
 
 ### Maintenance
 
@@ -66,10 +81,15 @@ so an item from it is named with its number when it was built, which may since b
   while its move's toast is said and not drawn, and still not drawn once the order is saved
   (item 104); and Cast Fireball beneath the Staff of Embers, with no move there and its own row
   still moving it (item 103). So its plain run wants 123 checks and its dnd5e 6 run 89, where they
-  wanted 120 and 86; every other run wants what it did. `e2e/README.md` says what settles each
-  moment the suites had wrong under load, and that `alone`'s known focus race in part 17 is met in
-  its plain and `MIDI=1` runs too (ROADMAP item 108); it still counts 63 suites and 148 runs. (app,
-  items 79, 80, 86, 90, 95, 103 and 104)
+  wanted 120 and 86. `midi`, in its Midi-QOL run, turns Midi's Activity Prefix on and checks
+  dnd5e's 2024 Bless, and Shield of Faith, whose one activity is stored "Cast", cast from Thorin's
+  phone with no rolls, reading "Spell · Bless" and "Spell · Shield of Faith", and his Ember Axe's
+  save reading "Save" beneath its attack and "Ember Axe (Save)" in its picker, with no "Midi" in
+  any; it finds a card's item through the module's stand-ins, as dnd5e does (item 111). So that run
+  wants 70 checks, where it wanted 65; every other run wants what it did. `e2e/README.md` says what
+  settles each moment the suites had wrong under load, and that `alone`'s known focus race in
+  part 17 is met in its plain and `MIDI=1` runs too (ROADMAP item 108); it still counts 63 suites
+  and 148 runs. (app, items 79, 80, 86, 90, 95, 103, 104 and 111)
 - **Jest tests.** Tests pin End turn offered 600 ms from the frame after the one that draws the
   turn, and not 1 ms sooner; and a turn shown anew counted from its own frames, a frame into the
   last one's count or with its timer already running, with nothing left of that count
@@ -83,6 +103,36 @@ so an item from it is named with its number when it was built, which may since b
   (`src/features/rolling/utils/roll-toasts.ts` and `roll-toasts.test.tsx`); and Reorder's toast
   drawn as before, through the table's page (`game-table.favorites.integration.test.tsx`, item 104).
   (app, items 79, 103 and 104)
+- **The module harness.** A new `targets.mjs` runs plain and with `MIDI=1`, under dnd5e 5.3.3
+  and 6.0.5. It pins dnd5e's own Bless, 2014 and 2024, its count on the spell: three and one more a
+  level, said to the app, four taken at a 2nd-level slot and a fifth refused; and a Bless counting a
+  plain "3" taking no more (item 114). Under Midi-QOL it pins a Self radius or squareRadius, and
+  Midi's emanation without a template, used at the creatures picked alone, the caster only where
+  Self is ticked, at its own level and higher, with Midi's Auto Target on or off, where a build
+  keeps the workflow's targets and where Midi targets its template again before confirming them;
+  and a use of the Gamemaster's own, made meanwhile, asking its own target (item 115).
+  `activities.mjs`, `favorites.mjs`, `later-dice.mjs`, `charges.mjs` and `chat-rolls.mjs` check
+  dnd5e's names for an activity's kind, with Midi's Activity Prefix on where Midi-QOL runs: on the
+  sheet, a favorite, a dice ask and the charge line, a free casting's among them; and in chat an
+  item with one activity labeled alone, the 2014 Bless's "Cast" too, and of an item with several, a
+  stored name kept (item 111). The stand-ins learn dnd5e's and Midi-QOL's titles for each kind of
+  activity, Midi's Activity Prefix and an activity named as dnd5e prepares it (`activity5e.mjs`,
+  `enchant5e.mjs`, `transform5e.mjs`, `midi-fake.mjs`); dnd5e's targets taken from the spell, and
+  under dnd5e 6 its card naming them (`activity5e.mjs`); Midi's area around its user, its hooks
+  before each state and its emanation without a template (`midi-fake.mjs`); and dnd5e's
+  `getAssociatedItem`, for a harness that asks (`dice-core.mjs`). `test/README.md` and `CLAUDE.md`
+  count 54 harnesses and 130 runs. (module, items 111, 114 and 115)
+- **Docs for v0.55.** README.md's supported-versions table gains v0.55.0. The module's
+  `PROTOCOL.md` says, since module 0.55.0, that an activity with no name of its own is named as
+  dnd5e names its kind, never as Midi-QOL's Activity Prefix does, on the sheet (`activities` and
+  `activityName`), in an activity favorite's `name`, a dice ask's `label` and the charge line, a
+  free casting's name built from Midi's word given dnd5e's; that a chat message sends no
+  `activity.name` where its item has one activity, or where the activity is named only by its kind;
+  and that under Midi-QOL a spell whose area spreads from its user is used at those picked ("Spells
+  and features"); with its two "Module 0.55.0" entries. Its `README.md` says each, in "Areas are
+  picked, not placed" and a new "Midi-QOL's names"; and both say that a spell takes more targets
+  at a higher slot only where its count is a formula, as dnd5e's own Bless is, a plain number
+  taking that many at every level (`perLevel`, item 114). (app and module, items 111, 114 and 115)
 - **ROADMAP kept current.** Under "Before v1.0", batches 9 and 10 read as done, and the plan's
   opening says batches 1 to 6 and 8 to 10 are done: batch 10's seven items are taken out, with a
   line saying so where each run of them stood, and item 81, what the launch page leaves to the
