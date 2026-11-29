@@ -57,12 +57,13 @@ so an item from it is named with its number when it was built, which may since b
   saying why. Reorder's Save order and every other toast are as they were. (app, item 104)
 - **Midi-QOL's "Midi Attack" and "Midi Use" no longer reach players.** An activity with no name of
   its own reads as dnd5e names it on the sheet ("Ice Knife (Save)"), among the favorites, in dice
-  asks and in the charge line, and a free casting named from Midi's word reads "Use (free casting)".
-  In chat, an item with one activity is labeled by the item alone, whatever that activity stores,
-  so dnd5e's Bless reads "Spell · Bless", the 2014 spell's too, whose one activity is stored "Cast";
-  an item with several keeps a name stored on its activity, as Hex's "Bonus Hex Damage". Any other
-  name stored on the item still shows, and Foundry's item sheets keep Midi's. Needs Sending
-  Stone 0.55.0 in Foundry; with an older one, Midi's names show, as before. (module, item 111)
+  asks and in the charge line, and a free casting named from Midi's word reads as dnd5e names it, as
+  a 2024 Bless a feat casts for free reads "Use (free casting)". In chat, an item with one activity
+  is labeled by the item alone, whatever that activity stores, so dnd5e's Bless reads
+  "Spell · Bless", the 2014 spell's too, whose one activity is stored "Cast"; an item with several
+  keeps a name stored on its activity, as Hex's "Bonus Hex Damage". Any other name stored on the
+  item still shows, and Foundry's item sheets keep Midi's. Needs Sending Stone 0.55.0 in Foundry;
+  with an older one, Midi's names show, as before. (module, item 111)
 - **An area around its caster under Midi-QOL is used only at the creatures ticked.** A spell whose
   area spreads from its caster, such as Thunderclap or Spirit Guardians, or Midi's emanation without
   a template, is used from the app only at the creatures ticked, at any level and with Midi's Auto
