@@ -191,10 +191,15 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
 - **CPU load.** Three Chromiums render dice in software, beside three Nodes, three app servers and
   Postgres: a load average of 6–12 on 4 cores. The timing checks hold there (rolls at 31 s, gmerr's
   retries, the heartbeats), except toasts' and quiet's, which run alone.
-- **Two known races**, neither caused by the lanes; each failed once and passed when rerun:
-  - **uses MIDI=1**, "Midi has the goblins save, and applies the damage": most likely the check reads HP
-    as soon as the app reports the damage done, while the Midi stand-in's workflow, which isn't awaited,
-    is still applying it.
+- **A known miscount and a known race**, neither caused by the lanes; each failed once and passed when
+  rerun:
+  - **uses MIDI=1**, "Midi has the goblins save, and applies the damage: N to the goblin…": not a
+    race but the check's sum (ROADMAP item 120). It wants the goblin at its 40 HP less all of
+    Fireball's nine d6, below 0 where they come to 41 or more, where the Midi stand-in, like
+    Foundry, stops at 0 (`WorkflowState_AllRollsComplete`, `test/fvtt/midi-fake.mjs`). So it fails
+    about one run in 25 (3.9%), loaded or not, and a rerun throws new dice: N over 40 in the FAIL
+    line is this. The HP is set well before the app has the damage done (278–586 ms in 18 probed
+    runs), so no wait would mend it.
   - **manualdice**, "ticked and saved, Erebor keeps it…": `hello()` takes the last hello by when its
     fetch _finished_, and a resent hello from before the tick can finish after the new one.
 

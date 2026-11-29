@@ -701,6 +701,23 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
      that only those in the fight can be targeted, at both seats. Found planning item 114. In no
      batch yet.
 
+120. **uses MIDI=1's Fireball check counts below 0 HP:** `e2e/uses-e2e.mjs`'s "Midi has the goblins
+     save, and applies the damage" expects the goblin at its 40 HP (`foe()`) less all of Alice's
+     nine d6 for Fireball at 4th level, with no floor. The Midi-QOL stand-in, like Foundry, stops at
+     0 (`hp.value = Math.max(0, hp.value - amount)`, `WorkflowState_AllRollsComplete` in
+     `test/fvtt/midi-fake.mjs`). So the check fails whenever the dice come to 41 or more, in 3.9% of
+     runs, whatever the load. Batch 11's final pass did so with 41 ([6,5,3,3,5,4,5,5,5]); its rerun
+     threw 34 and passed. `e2e/README.md` had called it a race of the check against the stand-in's
+     damage, but probes at the check found the HP set 278–586 ms before the app marked the damage
+     done, the workflow already ended; module 0.54.0 with the app before batch 11 fails the same way
+     with the dice forced to sixes. The check could expect `Math.max(0, gobBefore - fireTotal)`,
+     and, to keep the amount exact at 0, check that `midi.applied` since the cast is `fireTotal` for
+     `tok-goblin` and half for `tok-hobgoblin`, naming both HPs in its message. `e2e/midi-e2e.mjs`'s
+     "saved with 19 + 1, Thorin takes half…" has the same flaw for its 40-HP goblin shaman, should
+     it fail its save under Fireball's 8d6 at 41 or more. Proof: with Fireball's d6 forced to sixes,
+     the old check fails every time and the new one passes, with RETRY=0 under load; then unforced
+     runs. No product change. Found in batch 11's final e2e pass. In no batch yet.
+
 ## v1.0
 
 The major release of the app and the module, once the work planned before it is done and the
