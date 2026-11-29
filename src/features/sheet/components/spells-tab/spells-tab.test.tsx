@@ -1614,6 +1614,9 @@ describe('components/character-sheet/spells-tab, Prepared or All (v0.55)', () =>
     const group = screen.getByRole('group', { name: 'Show spells' })
     expect(pressed()).toEqual(['All'])
     expect(group.closest('.flex-wrap')?.contains(search)).toBe(true)
+    // Show is seen beside it but not read, the group's own name saying it.
+    expect(group.previousElementSibling).toHaveTextContent(/^Show$/)
+    expect(group.previousElementSibling).toHaveAttribute('aria-hidden', 'true')
     cleanup()
 
     renderShown(
