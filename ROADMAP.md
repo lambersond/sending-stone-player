@@ -276,12 +276,53 @@ where a check says so) and Midi-QOL v14.0.x:
   choice while its form shows dnd5e's defaults, Foundry draws the dialog's parts before that hook,
   and the fix is to draw it again from its render hook.
 
+## v0.55 (release candidate)
+
+Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc entry. These
+checks are made at a real table before module v0.55.0 is tagged. Spell slots on the Actions tab and
+Prepared or All on the Spells tab rest on nothing new in Foundry, and need none.
+
+**To check at the table** (built and tested against stand-ins only), with dnd5e 5.3.3 (and 6.0.5
+where a check says so) and Midi-QOL v14.0.x:
+
+- **Midi-QOL's names kept from players** (what stand-ins prove least: Midi's own titles for each
+  kind of activity, read from its source for dnd5e 5, its build for dnd5e 6 not read at all), with
+  Midi's Activity Prefix on, as it is by default, under dnd5e 5.3.3 and again under 6.0.5: on a
+  player's sheet in the app, an item with an attack and a save, neither named, lists "Save" beneath
+  its attack, and the save's picker reads the item's name and "(Save)"; dnd5e's 2024 Bless, and the
+  2014 one (Spells (SRD)), whose one activity is stored "Cast", each cast from the app, read
+  "Spell · Bless" in the app's chat; a Bless a feat casts for free, such as Magic Initiate's, reads
+  "Use (free casting)"; and with typing in dice on, a die asked later of an unnamed attack, such as
+  Sneak Attack's after a dagger's hit, is named "Dagger: Attack". None of them says "Midi". In
+  Foundry, the Gamemaster's item sheet still reads "Midi Attack".
+- **An area around its caster under Midi-QOL, used only at those ticked** (what stand-ins prove
+  least: the module puts the player's picks back in Midi's `midi-qol.preAoETargetConfirmation` hook,
+  which counts on that hook being the last before Midi takes an area's targets in the table's build,
+  as it is in the source read; and Midi's helpers for dnd5e 6 were not read): with two or three
+  creatures around the caster, cast Thunderclap from the app at one of them, with Midi's Auto Target
+  on: Midi draws its template around the caster, and only that creature saves and takes the damage,
+  the Gamemaster's targeted tokens the pick alone once the save is asked. Cast Spirit Guardians with
+  a 4th-level slot at one creature, with Auto Target on and then off: only that creature is asked
+  each time, and on a later turn the aura acts as Midi has it set. Use a save whose area is Midi's
+  emanation without a template at one creature: only it is asked, and Foundry's card names only it.
+  The caster is asked only where Self was ticked. Under 6.0.5, Thunderclap and the emanation without
+  a template again, each at one creature: only that creature is asked.
+- **An upcast Bless** (what the table met on 2026-11-27, which no stand-in can show: the count on
+  the table's own Bless): in Foundry, open the Bless the table casts and read the Target count on
+  its Cast activity's Targeting (the spell's own, unless the activity overrides it). Then cast it
+  from the app with a 2nd-level slot. Where the count is a formula of its level, as dnd5e's own
+  `@item.level + 2` is, the picker says "Tick who to target. Up to 4 at 2nd level.", and Foundry
+  blesses all four ticked. Where it's a plain 3, it says "Up to 3 at 2nd level.", and beneath, "In
+  Foundry this spell takes 3 targets at every level." and that the Gamemaster can write its target
+  count as a formula of its level, such as @item.level + 2. And with a fourth party member who isn't
+  in the fight, see whether the picker leaves them out, so that they can't be ticked and nothing
+  says why (item 119): that may be what kept Bless from a fourth at the table.
+
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's
 plan of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and
-tweaks needed may change it as it goes. Batches 1 to 6 and 8 to 10 are done; 7 moved to v1.x; 11
-is under way.
+tweaks needed may change it as it goes. Batches 1 to 6 and 8 to 11 are done; 7 moved to v1.x.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -307,9 +348,9 @@ is under way.
     the launch page, closed on 2026-11-27: the owner saw the stone on both phones and nothing needs
     to change.
 11. Items 111 to 115, the session of 2026-11-27's feedback: Midi-QOL's names kept from players,
-    spell slots spent and restored from the Actions tab, prepared or all spells, an upcast Bless's
-    fourth target, and an area under Midi-QOL used only at those picked: begun on 2026-11-28, on
-    the owner's word.
+    spell slots spent and restored from the Actions tab, prepared or all spells, how many targets an
+    upcast spell takes said in the picker, and an area under Midi-QOL used only at those picked:
+    done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc.
 
 **Found while untangling the module's imports**
 
@@ -646,11 +687,11 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
      (`chat6.mjs` asserts `name: null`). In the app's e2e, the suites that build their world with
      `foundryWorld()` (`e2e/world-030.mjs`) find one by its id on the actor, as `damagecard` and
      `feedback` do by a patch of their own; `gm` and `layout` give their messages one, and `midi`
-     finds one as dnd5e does, through `associateItems()`. A suite that builds its world otherwise,
-     such as `rolls`, `uses` or `prompts`, finds none. Putting dnd5e's on every message means
-     rerunning every harness and the whole e2e regress, adjusting any check that reads a card's
-     label from its flavor or its item's name as null, and dropping the e2e's own patches. Found
-     reviewing item 111. In no batch yet.
+     finds one as dnd5e does, through `associateItems()`. Any other suite, such as `rolls`, `uses`
+     or `prompts`, finds none. Putting dnd5e's on every message means rerunning every harness and
+     the whole e2e regress, adjusting any check that reads a card's label from its flavor or its
+     item's name as null, and dropping the e2e's own patches. Found reviewing item 111. In no batch
+     yet.
 119. **The picker says nothing of who can't be ticked:** it lists the combatants of the fight shown
      and no one else (`targetsOf`, `src/features/sheet/components/use-picker/utils.ts`), so a party
      member who isn't in it, or anyone at all out of a fight, can't be ticked, with no word why; at
@@ -824,8 +865,8 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   the app, as does in chat an item's one activity's stored name, such as the 2014 Bless's "Cast";
   and a spell whose area spreads from its caster under Midi-QOL is used, with Midi's Auto Target
   on, at whom Midi targets, which can include the caster; with it off, at those ticked, but, with
-  no damage or healing, at whom Midi targets for its emanation without a template, and at no one
-  when upcast under dnd5e 5.
+  no damage or healing, at whom Midi targets for its emanation without a template, and, for one
+  Midi places, at no one when upcast under dnd5e 5.
 - Under Midi-QOL, a spell whose area spreads from its caster is cast from the app at the creatures
   ticked; its aura, such as Spirit Guardians', acts on later turns as Midi has it set.
 - The picker lists only the combatants of the fight shown: a party member who isn't in it can't be
@@ -838,8 +879,8 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   the level chosen: the Gamemaster writes its target count as a formula of its level in Foundry.
 - Moving several items at once isn't planned unless it's asked for.
 - Under dnd5e 6, in a world that shows a coin's decimals, dnd5e floors each coin to them as it reads
-  the sheet, so a few amounts stored as written read a hundredth low, in Foundry and in the app:
-  4.56 gp reads 4.55.
+  the sheet, so a few amounts stored as written read a hundredth low, in Foundry and in the
+  app: 4.56 gp reads 4.55.
 - A summon activity cast from the app places nothing: the Gamemaster places the creature in Foundry,
   from the Summon button on its card, and it shows as the character's companion once placed.
 - A summoning by Challenge Rating, such as Conjure Animals, is cast from the app at the band the

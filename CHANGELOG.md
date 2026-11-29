@@ -71,7 +71,8 @@ so an item from it is named with its number when it was built, which may since b
   later turns as Midi has it set. Needs Sending Stone 0.55.0 in Foundry; with an older one, such a
   spell is used, with Midi's Auto Target on, at whom Midi targets, which can include the caster;
   with it off, at those ticked, but, with no damage or healing, at whom Midi targets for its
-  emanation without a template, and at no one when upcast under dnd5e 5. (module, item 115)
+  emanation without a template, and, for one Midi places, at no one when upcast under dnd5e 5.
+  (module, item 115)
 - **The picker says how many a spell takes at the level chosen.** "Up to 4 at 2nd level.", and for
   one target too ("Choose who to cast it at. Up to 1 at 2nd level."); and where a spell that takes
   two or more targets is cast higher and takes no more in Foundry, it says so, and that the
@@ -185,31 +186,46 @@ so an item from it is named with its number when it was built, which may since b
   before each state and its emanation without a template (`midi-fake.mjs`); and dnd5e's
   `getAssociatedItem`, for a harness that asks (`dice-core.mjs`). `test/README.md` and `CLAUDE.md`
   count 54 harnesses and 130 runs. (module, items 111, 114 and 115)
-- **Docs for v0.55.** README.md's supported-versions table gains v0.55.0. The module's
-  `PROTOCOL.md` says, since module 0.55.0, that an activity with no name of its own is named as
-  dnd5e names its kind, never as Midi-QOL's Activity Prefix does, on the sheet (`activities` and
-  `activityName`), in an activity favorite's `name`, a dice ask's `label` and the charge line, a
-  free casting's name built from Midi's word given dnd5e's; that a chat message sends no
-  `activity.name` where its item has one activity, or where the activity is named only by its kind;
-  and that under Midi-QOL a spell whose area spreads from its user is used at those picked ("Spells
-  and features"); with its two "Module 0.55.0" entries. Its `README.md` says each, in "Areas are
-  picked, not placed" and a new "Midi-QOL's names"; and both say that a spell takes more targets
-  at a higher slot only where its count is a formula, as dnd5e's own Bless is, a plain number
-  taking that many at every level (`perLevel`, item 114). Help's "Spells and features." says a slot
-  is spent or got back from Spell slots at the top of the Actions tab too, and the module's README
-  says the same in its Spell slots bullet (item 112). (app and module, items 111, 112, 114 and 115)
-- **ROADMAP kept current.** Under "Before v1.0", batches 9 and 10 read as done, and the plan's
-  opening says batches 1 to 6 and 8 to 10 are done: batch 10's seven items are taken out, with a
-  line saying so where each run of them stood, and item 81, what the launch page leaves to the
-  phones, is closed, as the owner saw the stone look fine on an Android phone and an iPhone.
-  Batch 7, offline mode, moved back to v1.x, as its item 3; items 105 to 107, the quick wins, Ably
-  and guest access, were asked for on 2026-11-25; and items 87, 88 and 105, sign-in and database
-  cost, moved to v1.x, as its items 4 to 6. Items 108 to 110, under "Found while building Batch 10",
-  are what batch 10 found: `alone`'s part 17 reading, under load, the focus its picker gave as it
-  opened on a sheet without Thorin's 2nd-level slot (108), a toast over the control that has focus
-  (109), and focus lost when a favorite's move isn't made (110). v0.54's checks at the table name
-  the content they need. ROADMAP.md gains no v0.55 section: this version's work is the app's alone,
-  and none of it rests on how Foundry behaves, so there is nothing to check at the table. (app)
+- **Docs for v0.55.** README.md's supported-versions table gains v0.55.0; its Tested line is as it
+  was, as `e2e/skew.conf` is. The module's `PROTOCOL.md` says, since module 0.55.0, that an activity
+  with no name of its own is named as dnd5e names its kind, never as Midi-QOL's Activity Prefix
+  does, on the sheet (`activities` and `activityName`), in an activity favorite's `name`, a dice
+  ask's `label` and the charge line, a free casting's name built from Midi's word given dnd5e's;
+  that a chat message sends no `activity.name` where its item has one activity, or where the
+  activity is named only by its kind; and that under Midi-QOL a spell whose area spreads from its
+  user is used at those picked ("Spells and features"); with its two "Module 0.55.0" entries. Its
+  `README.md` says each, in "Areas are picked, not placed" and a new "Midi-QOL's names"; and both
+  say that a spell takes more targets at a higher slot only where its count is a formula, as dnd5e's
+  own Bless is, a plain number taking that many at every level (`perLevel`, item 114). Its
+  `test/README.md`'s rows for the stand-ins say what they now model, the `dice-core.mjs` row who
+  finds a card's item: `chat-rolls.mjs` alone of the harnesses, and the app's e2e world by a patch
+  of its own. Help's "Spells and features." says a slot is spent or got back from Spell slots at the
+  top of the Actions tab too, and the module's README says the same in its Spell slots bullet
+  (item 112). (app and module, items 111, 112, 114 and 115)
+- **ROADMAP kept current.** ROADMAP.md gains a v0.55 section, the release candidate, listing three
+  checks to make at the table before module v0.55.0 is tagged: Midi-QOL's names, under dnd5e 5.3.3
+  and 6.0.5; an area around its caster under Midi-QOL, Thunderclap, Spirit Guardians cast higher and
+  Midi's emanation without a template, used only at those ticked; and an upcast Bless, its target
+  count in Foundry, what the picker says of it, and whether a party member out of the fight was what
+  kept it from a fourth at the table. Under "Before v1.0", batches 9 to 11 read as done, and the
+  plan's opening says batches 1 to 6 and 8 to 11 are done: batch 10's seven items and batch 11's
+  five are taken out, with a line saying so where each run of them stood, and item 81, what the
+  launch page leaves to the phones, is closed, as the owner saw the stone look fine on an Android
+  phone and an iPhone. Batch 7, offline mode, moved back to v1.x, as its item 3; items 105 to 107,
+  the quick wins, Ably and guest access, were asked for on 2026-11-25; and items 87, 88 and 105,
+  sign-in and database cost, moved to v1.x, as its items 4 to 6. Items 108 to 110, under "Found
+  while building Batch 10", are what batch 10 found: `alone`'s part 17 reading, under load, the
+  focus its picker gave as it opened on a sheet without Thorin's 2nd-level slot (108), a toast over
+  the control that has focus (109), and focus lost when a favorite's move isn't made (110). Items
+  116 to 119, under "Found while building Batch 11", are what batch 11 found: Midi-QOL's Place
+  Template on an area cast from the app (116), Midi-QOL's area damage after the Gamemaster changes
+  scenes (117), the module's stand-ins finding no item for a chat card (118), and the picker saying
+  nothing of who can't be ticked (119). v0.54's checks at the table name the content they need. The
+  known limits say what a module before 0.55.0 does with Midi-QOL's names and with an area around
+  its caster, how such an area's aura acts on later turns, whom the picker lists and what it says of
+  a free casting and of a one-target spell cast higher, where a spell slot's dots can be tapped,
+  what the Spells tab's Prepared hides and where focus goes as a spell leaves it, and that Prepared
+  or All and Spell slots' fold are kept on each device. (app)
 
 ## v0.54.0 — 2026-11-24
 
