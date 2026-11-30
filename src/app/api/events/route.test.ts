@@ -102,6 +102,8 @@ const FEATURES = {
   // Changed on purpose (item 59): from module 0.54.0, summon activities cast from the app, their
   // creatures, types and sizes at each level.
   summons: 1,
+  // Changed on purpose (item 121): from module 0.56.0, a use made at more targets than its count.
+  moreTargets: 1,
 }
 const world = { id: 'erebor', title: 'Return to Erebor' }
 const campaign = { id: 'camp-a', title: 'The Lonely Mountain' }
@@ -853,7 +855,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 65): checks on any ability follow quiet fetches, last.
         // Changed on purpose (item 93): `gmRollMessages` follows, last.
         // Changed on purpose (item 59): `summons` follows, last.
-        expect(Object.keys(features).slice(-13, -5)).toEqual([
+        // Changed on purpose (item 121): `moreTargets` follows, last.
+        expect(Object.keys(features).slice(-14, -6)).toEqual([
           'favorites',
           'dishes',
           'effects',
@@ -883,7 +886,8 @@ describe('app/api/events', () => {
       // Changed on purpose (item 65): checks on any ability follow quiet fetches, last.
       // Changed on purpose (item 93): `gmRollMessages` follows, last.
       // Changed on purpose (item 59): `summons` follows, last.
-      expect(Object.keys(features).slice(0, -10)).toEqual([
+      // Changed on purpose (item 121): `moreTargets` follows, last.
+      expect(Object.keys(features).slice(0, -11)).toEqual([
         'commands',
         'slimSheets',
         'maxBytes',
@@ -917,7 +921,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 65): checks on any ability follow quiet fetches, last.
         // Changed on purpose (item 93): `gmRollMessages` follows, last.
         // Changed on purpose (item 59): `summons` follows, last.
-        expect(Object.keys(features).slice(-11, -9)).toEqual([
+        // Changed on purpose (item 121): `moreTargets` follows, last.
+        expect(Object.keys(features).slice(-12, -10)).toEqual([
           'effects',
           'wildShape',
         ])
@@ -944,7 +949,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 65): checks on any ability follow quiet fetches, last.
         // Changed on purpose (item 93): `gmRollMessages` follows, last.
         // Changed on purpose (item 59): `summons` follows, last.
-        expect(Object.keys(features).slice(-10, -8)).toEqual([
+        // Changed on purpose (item 121): `moreTargets` follows, last.
+        expect(Object.keys(features).slice(-11, -9)).toEqual([
           'wildShape',
           'aloneChoices',
         ])
@@ -975,7 +981,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 65): checks on any ability follow quiet fetches, last.
         // Changed on purpose (item 93): `gmRollMessages` follows, last.
         // Changed on purpose (item 59): `summons` follows, last.
-        expect(Object.keys(features).slice(-9, -7)).toEqual([
+        // Changed on purpose (item 121): `moreTargets` follows, last.
+        expect(Object.keys(features).slice(-10, -8)).toEqual([
           'aloneChoices',
           'hitPoints',
         ])
@@ -998,7 +1005,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 65): checks on any ability follow quiet fetches, last.
         // Changed on purpose (item 93): `gmRollMessages` follows, last.
         // Changed on purpose (item 59): `summons` follows, last.
-        expect(Object.keys(features).slice(-8, -6)).toEqual([
+        // Changed on purpose (item 121): `moreTargets` follows, last.
+        expect(Object.keys(features).slice(-9, -7)).toEqual([
           'hitPoints',
           'diceAsks',
         ])
@@ -1020,7 +1028,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 65): checks on any ability follow quiet fetches, last.
         // Changed on purpose (item 93): `gmRollMessages` follows, last.
         // Changed on purpose (item 59): `summons` follows, last.
-        expect(Object.keys(features).slice(-7, -5)).toEqual([
+        // Changed on purpose (item 121): `moreTargets` follows, last.
+        expect(Object.keys(features).slice(-8, -6)).toEqual([
           'diceAsks',
           'coins',
         ])
@@ -1042,7 +1051,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 65): checks on any ability follow quiet fetches, last.
         // Changed on purpose (item 93): `gmRollMessages` follows, last.
         // Changed on purpose (item 59): `summons` follows, last.
-        expect(Object.keys(features).slice(-6, -4)).toEqual(['coins', 'health'])
+        // Changed on purpose (item 121): `moreTargets` follows, last.
+        expect(Object.keys(features).slice(-7, -5)).toEqual(['coins', 'health'])
         // The module describes another creature's health only to a listener whose answer says
         // `"health": 1`, a whole number of 1 or more.
         expect(features.health).toBe(1)
@@ -1060,7 +1070,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 65): checks on any ability follow it, last.
         // Changed on purpose (item 93): `gmRollMessages` follows, last.
         // Changed on purpose (item 59): `summons` follows, last.
-        expect(Object.keys(features).slice(-5, -3)).toEqual(['health', 'quiet'])
+        // Changed on purpose (item 121): `moreTargets` follows, last.
+        expect(Object.keys(features).slice(-6, -4)).toEqual(['health', 'quiet'])
         // The module sends and takes `quiet` only for a listener whose answer says `"quiet": 1`, a
         // whole number of 1 or more.
         expect(features.quiet).toBe(1)
@@ -1077,7 +1088,8 @@ describe('app/api/events', () => {
           envelope(type, { characters: [], combats: [] }),
         )
         const { features } = await response.json()
-        expect(Object.keys(features).slice(-4, -2)).toEqual([
+        // Changed on purpose (item 121): `moreTargets` follows, last.
+        expect(Object.keys(features).slice(-5, -3)).toEqual([
           'quiet',
           'anyAbility',
         ])
@@ -1096,7 +1108,8 @@ describe('app/api/events', () => {
           envelope(type, { characters: [], combats: [] }),
         )
         const { features } = await response.json()
-        expect(Object.keys(features).slice(-3, -1)).toEqual([
+        // Changed on purpose (item 121): `moreTargets` follows, last.
+        expect(Object.keys(features).slice(-4, -2)).toEqual([
           'anyAbility',
           'gmRollMessages',
         ])
@@ -1106,7 +1119,28 @@ describe('app/api/events', () => {
       }
     })
 
-    it('says it reads summon activities, from module 0.54.0, after every message a Gamemaster’s roll made, last, as a whole number', async () => {
+    // Changed on purpose (item 121): `moreTargets` follows, last.
+    it('says it reads summon activities, from module 0.54.0, after every message a Gamemaster’s roll made, as a whole number', async () => {
+      jest.mocked(findEventCampaign).mockResolvedValue({ id: 'c1' })
+
+      for (const type of ['bridge.hello', 'bridge.heartbeat']) {
+        const response = await post(
+          envelope(type, { characters: [], combats: [] }),
+        )
+        const { features } = await response.json()
+        // Changed on purpose (item 121): `moreTargets` follows, last.
+        expect(Object.keys(features).slice(-3, -1)).toEqual([
+          'gmRollMessages',
+          'summons',
+        ])
+        // The module sends summon activities, and casts them, only for a listener whose answer
+        // says `"summons": 1`, a whole number of 1 or more.
+        expect(features.summons).toBe(1)
+        expect(Number.isInteger(features.summons)).toBe(true)
+      }
+    })
+
+    it('says it sends a use more targets than its count, from module 0.56.0, after summon activities, last, as a whole number', async () => {
       jest.mocked(findEventCampaign).mockResolvedValue({ id: 'c1' })
 
       for (const type of ['bridge.hello', 'bridge.heartbeat']) {
@@ -1115,13 +1149,14 @@ describe('app/api/events', () => {
         )
         const { features } = await response.json()
         expect(Object.keys(features).slice(-2)).toEqual([
-          'gmRollMessages',
           'summons',
+          'moreTargets',
         ])
-        // The module sends summon activities, and casts them, only for a listener whose answer
-        // says `"summons": 1`, a whole number of 1 or more.
-        expect(features.summons).toBe(1)
-        expect(Number.isInteger(features.summons)).toBe(true)
+        // The module takes a use, or an area attack, at more targets than its count, and marks
+        // the counts it holds, only for a listener whose answer says `"moreTargets": 1`, a whole
+        // number of 1 or more.
+        expect(features.moreTargets).toBe(1)
+        expect(Number.isInteger(features.moreTargets)).toBe(true)
       }
     })
 

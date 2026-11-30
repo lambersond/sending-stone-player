@@ -197,7 +197,8 @@ export const MOST_ABILITIES = 10
  * chosen, spending what its use would where asked (`aloneChoices`), and ask companions for the
  * saves their game asks of them (`companionPrompts`); and from module 0.42.0, take the dice a
  * typed roll's effects add (`effectDice`), and keep a typed roll's rerolls the player's where it
- * says so (`keptRerolls`).
+ * says so (`keptRerolls`); and from module 0.56.0, make a use or an area attack at more targets
+ * than its count (`moreTargets`).
  */
 export const ROLL_FEATURES = [
   'modifiers',
@@ -212,6 +213,7 @@ export const ROLL_FEATURES = [
   'companionPrompts',
   'effectDice',
   'keptRerolls',
+  'moreTargets',
 ] as const
 
 /** The most dice an effect adds that one roll names, or one sheet lists, from module 0.42.0. */
@@ -416,6 +418,13 @@ export const GM_ROLL_MESSAGES = 1
  * sends only then.
  */
 export const SUMMONS = 1
+
+/**
+ * The format of a use's targets this app sends, as it tells the module (`moreTargets`): from module
+ * 0.56.0, more than its count, which the module takes only then, and which counts it holds
+ * (`capped`), which it reads.
+ */
+export const MORE_TARGETS = 1
 
 /**
  * A creature type or size's key, as dnd5e names one, such as "fey" or "lg": one a summon activity

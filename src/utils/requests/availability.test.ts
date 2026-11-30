@@ -45,15 +45,19 @@ describe('utils/roll-requests', () => {
         'companionPrompts',
         'effectDice',
         'keptRerolls',
+        'moreTargets',
       ],
     }
 
-    it("offers what else the game does with the rolls, a typed roll's effects' dice and rerolls kept last, from module 0.42.0", () => {
+    // Changed on purpose (item 121): from module 0.56.0, a use at more targets than its count,
+    // last.
+    it("offers what else the game does with the rolls, a typed roll's effects' dice and rerolls kept, then more targets than a count, last", () => {
       expect(availableRollFeatures(campaign, NOW)).toEqual([
         'manualDice',
         'companionPrompts',
         'effectDice',
         'keptRerolls',
+        'moreTargets',
       ])
       expect(
         availableRollFeatures(

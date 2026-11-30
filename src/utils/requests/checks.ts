@@ -15,7 +15,7 @@ import {
 import { isDying, sameCounter } from '@/utils/requests/status'
 import { sheetActions } from '@/utils/sheet-actions'
 import { allItems } from '@/utils/sheet-texts'
-import { mostTargets } from '@/utils/uses'
+import { mostTargets, takesMore } from '@/utils/uses'
 import { isShaped } from '@/utils/wild-shape'
 import type { RollRequestInput, AttackTarget, RollKind } from '@/types/roll'
 import type {
@@ -97,8 +97,8 @@ const CHECKS: Partial<
   initiative: (input, _sheet, _links, _features, combats, actorId) =>
     checkInitiative(input, combats, actorId),
   // What the sheet's actions, favorites, spells, features or items are used through.
-  attack: (input, sheet, _links, _features, combats) =>
-    sheet ? checkAttack(input, sheet, combats) : 'unknown',
+  attack: (input, sheet, _links, features, combats) =>
+    sheet ? checkAttack(input, sheet, combats, features) : 'unknown',
   use: (input, sheet, _links, features, combats, actorId) =>
     sheet ? checkUse(input, sheet, combats, actorId, features) : 'unknown',
   formula: (input, sheet) => (sheet ? checkFormula(input, sheet) : 'unknown'),
@@ -270,13 +270,16 @@ function checkSpellSlot(
  * Can the character make this attack: is it one of its actions, favorites, spells, features or
  * inventory items, identified, with a spell slot left for a spell, in the attack mode and with the
  * ammunition chosen, if they're the weapon's, at a combatant its player can see, or for an area
- * attack, at no more combatants than it takes, all of them ones its player can see? Whatever else
- * it spends, such as its uses, the game checks as it would spend it.
+ * attack, at no more combatants than it takes at the level it's cast at, or from module 0.56.0
+ * more where the game takes them, all of them ones its player can see? Whatever else it spends,
+ * such as its uses, the game checks as it would spend it.
+ * @param features - What else the campaign's game does with its players' rolls.
  */
 function checkAttack(
   input: RollRequestInput,
   sheet: CharacterSheet,
   combats: CombatSnapshot[],
+  features: readonly string[],
 ): RollRefusal | undefined {
   const action = sheetActions(sheet).find(
     ({ id, attackId }) =>
@@ -301,12 +304,14 @@ function checkAttack(
     const fired = action.ammunition?.find(({ id }) => id === ammunition)
     if (!fired || fired.quantity <= 0) return 'ammo'
   }
-  // An area attack is made at those in its area, as many as it takes at the level it's cast at.
+  // An area attack is made at those in its area, as many as it takes at the level it's cast at,
+  // or from module 0.56.0 more where the game takes them.
   if (input.targets !== undefined) {
     const area = action.attackArea
     if (!area) return 'target'
     const { base, level } = levelsOf(input, action, sheet, casts)
-    if (input.targets.length > mostTargets(area, base, level)) {
+    const more = takesMore(area, features.includes('moreTargets'))
+    if (tooMany(input.targets.length, mostTargets(area, base, level), more)) {
       return 'target'
     }
     return checkTargets(input.targets, combats)
@@ -317,11 +322,12 @@ function checkAttack(
 /**
  * Can the character use this spell or feature: is it what one of its actions, favorites, spells,
  * features or inventory items is used through, identified, with a spell slot left for a spell, at
- * no more combatants than it takes at the level it's cast at, all of them combatants its player
- * can see? An enchant activity is used at no one, its user neither, as `checkEnchant` says, and a
- * summon activity, from module 0.54.0, as `checkSummon` says. One made at its user too, from
- * module 0.22.0, is only where the game makes it so, of one with targets beyond its user, whose
- * own combatant isn't among them too, and counts as one of them.
+ * no more combatants than it takes at the level it's cast at, or from module 0.56.0 more where the
+ * game takes them, all of them combatants its player can see? An enchant activity is used at no
+ * one, its user neither, as `checkEnchant` says, and a summon activity, from module 0.54.0, as
+ * `checkSummon` says. One made at its user too, from module 0.22.0, is only where the game makes
+ * it so, of one with targets beyond its user, whose own combatant isn't among them too, and counts
+ * as one of them.
  * Whatever else it spends, such as its uses, the game checks as it would spend it.
  * @param actorId - The character's actor, whose combatant is its user.
  * @param features - What else the campaign's game does with its players' rolls.
@@ -360,9 +366,20 @@ function checkUse(
   if (self && checkSelf(targets, action, combats, actorId, features)) {
     return 'target'
   }
-  const most = mostTargets(action.activity.targets, base, level)
-  if (targets.length + (self ? 1 : 0) > most) return 'target'
+  const whom = action.activity.targets
+  const picked = targets.length + (self ? 1 : 0)
+  const more = takesMore(whom, features.includes('moreTargets'))
+  if (tooMany(picked, mostTargets(whom, base, level), more)) return 'target'
   return checkTargets(targets, combats)
+}
+
+/**
+ * Are these too many targets for a use, or an area attack, that takes this many: more than it
+ * takes, but where the game takes more (`more`, from module 0.56.0), of one that takes any at all,
+ * one used on its user alone taking none whatever it's sent.
+ */
+function tooMany(picked: number, most: number, more: boolean): boolean {
+  return picked > most && (most === 0 || !more)
 }
 
 /**
