@@ -10,8 +10,8 @@ full when work on it starts. Open questions stay with their version until then. 
 gain items from feedback or bugs. Done work moves to [CHANGELOG.md](CHANGELOG.md), under its
 version.
 
-Released: module v0.54.0 and its app, with v0.53.0, v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0,
-v0.47.0, v0.46.0, v0.45.0 and v0.44.0 before it.
+Released: module v0.55.0 and its app, with v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0, v0.49.0,
+v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0 before it.
 
 ## v0.46 (released, to check at the table)
 
@@ -276,11 +276,12 @@ where a check says so) and Midi-QOL v14.0.x:
   choice while its form shows dnd5e's defaults, Foundry draws the dialog's parts before that hook,
   and the fix is to draw it again from its render hook.
 
-## v0.55 (release candidate)
+## v0.55 (released, to check at the table)
 
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc entry. These
-checks are made at a real table before module v0.55.0 is tagged. Spell slots on the Actions tab and
-Prepared or All on the Spells tab rest on nothing new in Foundry, and need none.
+Released on 2026-11-29: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc entry. v0.55
+is the release candidate for v1.0 after v0.54: it runs at the table for a while before v1.0 is
+tagged. Spell slots on the Actions tab and Prepared or All on the Spells tab rest on nothing new in
+Foundry, and need no check there.
 
 **To check at the table** (built and tested against stand-ins only), with dnd5e 5.3.3 (and 6.0.5
 where a check says so) and Midi-QOL v14.0.x:
@@ -315,16 +316,20 @@ where a check says so) and Midi-QOL v14.0.x:
   formula of its level, as dnd5e's own `@item.level + 2` is, the picker says "Tick who to target. Up
   to 4 at 2nd level.", and Foundry blesses all four ticked. Where it's a plain 3, it says "Up to 3
   at 2nd level.", and beneath, "In Foundry this spell takes 3 targets at every level." and that the
-  Gamemaster can write its target count as a formula of its level, such as @item.level + 2. And with
-  a fourth party member who isn't in the fight, see whether the picker leaves them out, so that they
-  can't be ticked and nothing says why (item 119): that may be what kept Bless from a fourth at the
-  table.
+  Gamemaster can write its target count as a formula of its level, such as @item.level + 2. Checked
+  by the owner on 2026-11-29: the table's Bless counts a plain 3, and in Foundry, from the
+  Gamemaster's account and a player's, it takes any number of targets at any level, and blesses them
+  all; of the picker's line beneath, the owner said "That is just noise." Item 121 follows from it.
+  And with a fourth party member who isn't in the fight, see whether the picker leaves them out, so
+  that they can't be ticked and nothing says why (item 119), though with a plain 3 the picker stops
+  at three whoever is in the fight.
 
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's
 plan of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and
-tweaks needed may change it as it goes. Batches 1 to 6 and 8 to 11 are done; 7 moved to v1.x.
+tweaks needed may change it as it goes. Batches 1 to 6 and 8 to 11 are done; 7 moved to v1.x; 12
+is under way.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -353,6 +358,8 @@ tweaks needed may change it as it goes. Batches 1 to 6 and 8 to 11 are done; 7 m
     spell slots spent and restored from the Actions tab, prepared or all spells, how many targets an
     upcast spell takes said in the picker, and an area under Midi-QOL used only at those picked:
     done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc.
+12. Items 121 and 122, the owner's feedback of 2026-11-29: a soft limit on the picker's targets, and
+    All first with its count on the Spells tab: begun on 2026-11-30, on the owner's word.
 
 **Found while untangling the module's imports**
 
@@ -716,6 +723,51 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
      it fail its save under Fireball's 8d6 at 41 or more. Proof: with Fireball's d6 forced to sixes,
      the old check fails every time and the new one passes, with RETRY=0 under load; then unforced
      runs. No product change. Found in batch 11's final e2e pass. In no batch yet.
+
+**Asked for on 2026-11-29, after testing Bless in Foundry**
+
+121. **The picker's soft limit:** on 2026-11-29 the owner tested the table's Bless in Foundry,
+     answering v0.55's check of an upcast Bless. The table's Bless counts a plain 3, so the app's
+     picker stops a player at three at every level; yet in Foundry, from the Gamemaster's account
+     and a player's, any number can be targeted at any level, and all are blessed: "It does not
+     check if it's within any limit." The owner asks for a soft limit, where "we adhere to the limit
+     of selectable targets. However, allow users to go over, and it just puts a warning icon", whose
+     words on hover say "this is outside the limit of the spell"; and for batch 11's line beneath
+     the picker's lead, on writing the count as a formula in Foundry, to go: "That is just noise."
+     Today the picker stops at a use's count at the level chosen (`mostTargets`,
+     `src/utils/uses.ts`; `tickedOf` and `TickList` in `src/features/sheet/components/use-picker/`),
+     as do the app's server check (`checkAttack` and `checkUse`, `src/utils/requests/checks.ts`) and
+     the module, which refuses a use with more targets than it takes (`"target"`, `prepareUse` in
+     `scripts/command-uses.mjs`, as `PROTOCOL.md` says); a one-target spell is a tap list at every
+     level. The line is `heldOf` and `heldNote` in the picker's `utils.ts`, with `writesCount`
+     (`src/utils/seat-words.ts`) at either seat. Nothing in dnd5e checks the count; Midi-QOL refuses
+     more than a count written as a formula, as dnd5e's own Bless is, always, and more than any
+     count while its Requires Targets setting applies (read from Midi's source). On the owner's
+     word: the line goes, at both seats; with module 0.56.0, which takes more targets than the count
+     from an app that says it sends them (`moreTargets`), every use that counts its targets, spells,
+     features, items and area attacks, a breath weapon's area too, lets a player tick past its
+     count, and a warning icon shows just left of the button at the list's foot ("Cast at 4
+     targets"). Its words, "Over this spell’s limit of 3 at 2nd level.", or "Over the limit of 3
+     targets." for a use that isn't a spell, show on hover, a tap and keyboard focus, and are said
+     to a screen reader. A one-target spell stays a single tap at its own level and is a tick list
+     cast higher ("Up to 1 at 3rd level."), so that a second can be ticked with the warning. Where
+     the sheet from module 0.56.0 marks that Midi-QOL would refuse more, a formula count or Requires
+     Targets "always", the picker keeps today's stop, with no warning; Requires Targets' other
+     settings, which hang on a fight or the tokens on the scene, can't be told beforehand, and a
+     cast past the count is still refused where they apply. With module 0.55.0 or older the picker
+     keeps today's stop. Asked for on 2026-11-29. In batch 12.
+122. **All first on the Spells tab, with its count:** batch 11's Show on the Spells tab reads "Show:
+     Prepared | All" (`ShownPicker`, `src/features/sheet/components/spells-tab/shown-picker.tsx`),
+     All reading "All · 9 hidden" only while Prepared is chosen. The owner asks: "Let's swap the
+     order so that prepared is on the right. The all button should just show the total count of all
+     spells that they have in parentheses. We do not need to remove that when we have all selected."
+     The tab already counts every spell All lists, whatever is chosen or searched
+     (`spells-tab.tsx`). On the owner's word: All comes first and Prepared on its right, on screen
+     and in Tab order; All reads "All (N)" at all times, N every spell All lists, so that it matches
+     the rows a player can count: cantrips, spells prepared or not and always prepared, those cast
+     at will, innately or as rituals, and those an item casts (Thorin in the e2e reads All (12),
+     Fireball counted once as his and once as his wand's); and "All · 9 hidden" goes. In the app
+     alone. Asked for on 2026-11-29. In batch 12.
 
 ## v1.0
 
