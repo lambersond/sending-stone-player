@@ -21,18 +21,17 @@
 // the last, the app keeping no spell slots spent nor spells prepared; then no count of his cleric's
 // prepared spells, Witch Bolt's and Bless's menus with no Prepare nor Unprepare and no word why,
 // and one posted anyway turned down. Since v0.55, in every run, the picker names the level a spell
-// is cast at: Bless, its count written a plain 3 in Foundry, says at 2nd level that it takes 3
-// targets at every level and that the Gamemaster can write its count as a formula of its level, and
-// nothing more at 1st nor once its count is 3 + @scaling again; Cure Wounds, one target, names its
-// level and no more. And the Spells tab's Show: All, reading how many spells he has, every one it
-// lists, then Prepared on its right and next from the keyboard, All pressed the first time while
-// Witch Bolt isn't prepared, and gone once it is; All counting one fewer while his Wand of
-// Fireballs isn't identified, and about as wide; Prepared hiding Witch Bolt and keeping every level
-// with slots, All still reading the same, kept after a reload with Witch Bolt never drawn, a spell
-// unprepared under it from the keyboard leaving with focus on the next, and All showing it again;
-// with module 0.42.0, which sends whether a spell is prepared too, Prepared hiding Witch Bolt and
-// All showing it. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
-// Screenshots to SHOTS.
+// is cast at, and since v0.56 says nothing beneath its lead: Bless, its count written a plain 3 in
+// Foundry, up to 3 at 2nd level as at 1st, and its count 3 + @scaling again, up to 4 at 2nd; Cure
+// Wounds, one target, names its level. And the Spells tab's Show: All, reading how many spells he
+// has, every one it lists, then Prepared on its right and next from the keyboard, All pressed the
+// first time while Witch Bolt isn't prepared, and gone once it is; All counting one fewer while his
+// Wand of Fireballs isn't identified, and about as wide; Prepared hiding Witch Bolt and keeping
+// every level with slots, All still reading the same, kept after a reload with Witch Bolt never
+// drawn, a spell unprepared under it from the keyboard leaving with focus on the next, and All
+// showing it again; with module 0.42.0, which sends whether a spell is prepared too, Prepared
+// hiding Witch Bolt and All showing it. Run with --import ./fvtt/unref-timers.mjs --import
+// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
@@ -666,10 +665,9 @@ await status.getByText('Cast at the table').waitFor({ timeout: 30_000 })
 await wait(2500)
 check(requests() === count + 1, 'nothing follows it')
 
-// ---- Bless cast higher, its count a plain 3 in Foundry (v0.55) ----
-// The picker names the level it's cast at, and where Foundry has a spell take no more targets
-// higher, says so and that its count can be a formula of its level. dnd5e's own Bless, 3 + @scaling,
-// grows, so it says nothing of it.
+// ---- Bless cast higher, its count a plain 3 in Foundry (v0.55, v0.56) ----
+// The picker names the level it's cast at, and since v0.56 says nothing beneath its lead, whether
+// Foundry has a spell take no more targets higher (a plain 3) or more (dnd5e's own 3 + @scaling).
 {
   const bless = thorin.items.get('bless')
   /** Bless's target count in Foundry, as the Gamemaster writes it, and the sheet sent again. */
@@ -677,7 +675,17 @@ check(requests() === count + 1, 'nothing follows it')
     await bless.updateActivity('blessing', { count })
     await Hooks.callAll('updateItem', bless, { system: { activities: {} } }, {}, 'gm')
   }
-  const held = 'In Foundry this spell takes 3 targets at every level. If casting it higher should add targets, your Gamemaster can write its target count as a formula of its level, such as @item.level + 2.'
+  /**
+   * The words a player sees between a lead and the list beneath it, paragraph by paragraph: none
+   * since v0.56. The list's own screen-reader line, one pixel wide, isn't seen.
+   */
+  const beneath = lead => blessPicker.getByText(lead, { exact: true }).evaluate(said => {
+    const seen = []
+    for (let next = said.nextElementSibling; next && !next.querySelector('ul, input'); next = next.nextElementSibling) {
+      if (next.offsetWidth > 1 && next.textContent.trim()) seen.push(next.textContent.trim())
+    }
+    return seen
+  })
   const castAt = blessPicker.getByRole('group', { name: 'Cast at' })
   /** Opens Cast Bless at 2nd level until its lead reads so, as once the sheet is back it will. */
   const atSecond = lead => until(async () => {
@@ -697,25 +705,24 @@ check(requests() === count + 1, 'nothing follows it')
 
   await countOf('3')
   await atSecond('Tick who to target. Up to 3 at 2nd level.')
-  const said = await blessPicker.getByText(held, { exact: true }).isVisible()
-  await shoot(page, 'phone-bless-held')
+  const quiet = await beneath('Tick who to target. Up to 3 at 2nd level.')
+  await shoot(page, 'phone-bless-second')
   await castAt.getByRole('radio', { name: /^1st Level/ }).click()
   const first = await blessPicker.getByText('Tick who to target. Up to 3 at 1st level.', { exact: true }).isVisible()
-  const quiet = await blessPicker.getByText(/^In Foundry this spell/).count() === 0
-  check(said && first && quiet,
-    `with Bless's count a plain 3, at 2nd level the picker says "Up to 3 at 2nd level." and "${held}"; at 1st, "Up to 3 at 1st level." and nothing more`)
+  check(quiet.length === 0 && first,
+    `with Bless's count a plain 3, at 2nd level the picker says "Up to 3 at 2nd level." and nothing beneath it (${JSON.stringify(quiet)}); at 1st, "Up to 3 at 1st level."`)
   await close()
 
   await countOf('3 + @scaling')
   await atSecond('Tick who to target. Up to 4 at 2nd level.')
-  check(await blessPicker.getByText(/^In Foundry this spell/).count() === 0,
-    'with its count 3 + @scaling again, as dnd5e writes it, at 2nd level it says "Up to 4 at 2nd level." and nothing more')
+  const grown = await beneath('Tick who to target. Up to 4 at 2nd level.')
+  check(grown.length === 0,
+    `with its count 3 + @scaling again, as dnd5e writes it, at 2nd level it says "Up to 4 at 2nd level." and nothing beneath it (${JSON.stringify(grown)})`)
   await close()
 }
 
 // ---- Cure Wounds cast higher, one target at every level (v0.55) ----
-// A spell that takes one names the level it's cast at, as the tick list does of more, and says
-// nothing more of its one target.
+// A spell that takes one names the level it's cast at, as the tick list does of more.
 {
   const leadOf = level => curePicker.getByText(`Choose who to cast it at. Up to 1 at ${level} level.`, { exact: true })
   await panel.getByRole('button', { name: 'Cure Wounds healing, 2d8 + 3' }).click()
@@ -723,10 +730,9 @@ check(requests() === count + 1, 'nothing follows it')
   const first = await leadOf('1st').waitFor({ timeout: 10_000 }).then(() => true, () => false)
   await curePicker.getByRole('group', { name: 'Cast at' }).getByRole('radio', { name: /^2nd Level/ }).click()
   const second = await leadOf('2nd').waitFor({ timeout: 10_000 }).then(() => true, () => false)
-  const quiet = await curePicker.getByText(/^In Foundry this spell/).count() === 0
   await shoot(page, 'phone-cure-second')
-  check(first && second && quiet,
-    'Cure Wounds, one target at every level: the picker says "Choose who to cast it at. Up to 1 at 1st level.", at 2nd "Up to 1 at 2nd level.", and nothing more')
+  check(first && second,
+    'Cure Wounds, one target at every level: the picker says "Choose who to cast it at. Up to 1 at 1st level.", and at 2nd "Up to 1 at 2nd level."')
   await page.keyboard.press('Escape')
   await curePicker.waitFor({ state: 'hidden' })
 }

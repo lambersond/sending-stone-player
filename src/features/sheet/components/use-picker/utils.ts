@@ -18,7 +18,7 @@ import {
   selfDefault,
 } from '@/utils/uses'
 import { articled } from '@/utils/wild-shape'
-import type { Held, Picked, Picking, Section, Whom } from './types'
+import type { Picked, Picking, Section, Whom } from './types'
 import type { AloneChoice } from '@/features/sheet/utils/types'
 import type { AloneSelection } from '@/types/roll'
 import type { SeatRole } from '@/types/seats'
@@ -530,44 +530,6 @@ export function saidLevel(
     : null
 }
 
-/**
- * How many a spell takes where it's cast above the level it's cast at by default and Foundry has
- * it take no more for it (`perLevel` none), and it takes two or more: the count, at that level.
- * None for one used on its user alone, a count with no limit, one that takes a single target, one
- * whose count grows with the level, or one cast at its own level.
- * @param base - The level it's cast at by default; `castAt` the level chosen.
- */
-export function heldOf(
-  {
-    self = false,
-    count,
-    perLevel,
-  }: Partial<Pick<SheetUseTargets, 'self'>> &
-    Pick<SheetUseTargets, 'count' | 'perLevel'>,
-  base: number | null,
-  castAt: number | null,
-): Held | undefined {
-  if (self || count === null || count < 2 || perLevel) return undefined
-  if (base === null || base < 1 || castAt === null || castAt <= base) {
-    return undefined
-  }
-  return { count, level: base }
-}
-
-/**
- * The line beneath the lead for a spell cast higher whose count stays as it is in Foundry
- * (`heldOf`): that it does, and that its count can be written as a formula of its level, by the
- * Gamemaster, or at the Gamemaster's seat by them, with a formula that takes as many at its own
- * level, such as "@item.level + 2" for three at 1st.
- */
-export function heldNote({ count, level }: Held, role: SeatRole): string {
-  const more = count - level
-  const sign = more > 0 ? '+' : '-'
-  const formula =
-    more === 0 ? '@item.level' : `@item.level ${sign} ${Math.abs(more)}`
-  return `In Foundry this spell takes ${count} targets at every level. If casting it higher should add targets, ${seatWords(role).writesCount} as a formula of its level, such as ${formula}.`
-}
-
 /** A pool of slots, as a screen reader is told: such as "3rd Level, 2 slots left". */
 export function poolLabel(pool: SlotPool): string {
   return `${pool.label}, ${pool.value} ${pool.value === 1 ? 'slot' : 'slots'} left`
@@ -688,7 +650,6 @@ export function whomOf({
     areas && picking.kind === 'attack' ? action.attackArea : undefined
   if (area) {
     const targets = targetsOf(combat)
-    const held = heldOf(area, use.base, use.castAt)
     return targets.length > 0
       ? {
           kind: 'tick',
@@ -696,7 +657,6 @@ export function whomOf({
           area: true,
           most: mostTargets(area, use.base, use.castAt),
           level: saidLevel(area, use.base, use.castAt),
-          ...(held && { held }),
           verb: 'Attack',
           helps: false,
         }
@@ -763,14 +723,12 @@ function whomOfUse(
       preset: preset?.id,
     }
   }
-  const held = heldOf(use.targets, base, castAt)
   return {
     kind: 'tick',
     targets,
     area: use.targets.area,
     most,
     level: saidLevel(use.targets, base, castAt),
-    ...(held && { held }),
     verb: `${verb} at`,
     helps: helpful,
   }

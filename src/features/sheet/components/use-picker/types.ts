@@ -58,12 +58,6 @@ export type Section = {
 }
 
 /**
- * A spell's count of targets that stays as it is when it's cast higher, as Foundry has it: how many
- * it takes at every level, and the level it's cast at by default (`heldOf`).
- */
-export type Held = { count: number; level: number }
-
-/**
  * Whom an attack or a use is made at, as the picker asks it (`whomOf`): those to tick, as many as
  * it takes, at the level said, where it's said; one to tap, or no one; for one that enchants, what
  * it enchants; for one that summons, from module 0.54.0, no one, the creature placed in Foundry; an
@@ -78,8 +72,6 @@ export type Whom =
       most: number
       /** The level it's cast at, where the lead names it (`saidLevel`); else null. */
       level: number | null
-      /** Where it's cast higher and takes no more for it, how many it takes (`heldOf`). */
-      held?: Held
       verb: string
       helps: boolean
     }
