@@ -3,6 +3,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -143,12 +144,14 @@ const renderPicker = (
     areas,
     casts,
     selfTargets,
+    moreTargets,
   }: {
     combat?: TableCombat | null
     last?: string
     areas?: boolean
     casts?: CastIndex
     selfTargets?: boolean
+    moreTargets?: boolean
   } = {},
 ) => {
   const onPick = jest.fn()
@@ -162,12 +165,28 @@ const renderPicker = (
       last={last}
       areas={areas}
       selfTargets={selfTargets}
+      moreTargets={moreTargets}
       onPick={onPick}
       onClose={onClose}
     />,
   )
   return { onPick, onClose }
 }
+
+/**
+ * The picker's own live line, from module 0.56.0, the last in the dialog: what a screen reader is
+ * told of the warning, said as more are ticked than it takes.
+ */
+const warningLine = () =>
+  within(screen.getByRole('dialog'))
+    .getAllByText(
+      (_, element) => element?.getAttribute('aria-live') === 'polite',
+    )
+    .at(-1)
+
+/** The warning's words where they're shown beside its icon, if they are. */
+const shownWords = (words: string) =>
+  screen.queryByText(words, { selector: 'div' })
 
 /** The buttons of the picker open, but its Close, as they read. */
 const buttons = () =>
@@ -438,6 +457,8 @@ describe('components/character-sheet/use-picker', () => {
     expect(
       screen.getByRole('checkbox', { name: /^Goblin Boss/ }),
     ).toBeDisabled()
+    // A module before 0.56.0 takes no more: nothing to warn of.
+    expect(screen.queryByRole('button', { name: /^Over/ })).toBeNull()
     expect(
       screen.getByRole('button', { name: 'Cast at 3 targets' }),
     ).toBeInTheDocument()
@@ -459,30 +480,88 @@ describe('components/character-sheet/use-picker', () => {
     })
   })
 
-  it('says nothing beneath its lead, cast higher, where a spell takes no more targets in Foundry (v0.56)', async () => {
+  it('lets a spell take more than its count where the game takes them, with a warning (module 0.56.0)', async () => {
     const user = userEvent.setup()
     // The table's Bless, its count a plain 3, which Foundry keeps at every level.
     const bless = spell('bless', 'Bless', 1, {
       activity: use('utility', { count: 3, perLevel: null, affects: 'ally' }),
     })
-    renderPicker(using(bless))
+    const { onPick } = renderPicker(using(bless), { moreTargets: true })
+    const words = 'Over this spell’s limit of 3 at 3rd level.'
 
-    expect(
-      screen.getByText('Tick who to target. Up to 3 at 1st level.'),
-    ).toBeInTheDocument()
     await user.click(
       screen.getByRole('radio', { name: '3rd Level, 1 slot left' }),
     )
     expect(
       screen.getByText('Tick who to target. Up to 3 at 3rd level.'),
     ).toBeInTheDocument()
-    expect(screen.queryByText(/^In Foundry/)).not.toBeInTheDocument()
+    for (const name of [/^Self/, /^Vex/, /^Goblin$/]) {
+      await user.click(screen.getByRole('checkbox', { name }))
+    }
+    expect(screen.queryByRole('button', { name: /^Over/ })).toBeNull()
+    expect(warningLine()).toBeEmptyDOMElement()
+    const boss = screen.getByRole('checkbox', { name: /^Goblin Boss/ })
+    expect(boss).toBeEnabled()
+    await user.click(boss)
+    expect(boss).toHaveAttribute('aria-checked', 'true')
+
+    // The warning beside the button, its words its name, and said once in the live line.
+    const warning = screen.getByRole('button', { name: words })
+    expect(screen.getByText(words, { selector: 'p[aria-live="polite"]' })).toBe(
+      warningLine(),
+    )
+    expect(shownWords(words)).toBeNull()
+    // Its words show on a hover, and go with it.
+    await user.hover(warning)
+    expect(await screen.findByText(words, { selector: 'div' })).toBeVisible()
+    await user.unhover(warning)
+    await waitFor(() => expect(shownWords(words)).toBeNull())
+    // A tap shows them; Escape hides them, and only them.
+    fireEvent.click(warning)
+    expect(await screen.findByText(words, { selector: 'div' })).toBeVisible()
+    await user.keyboard('{Escape}')
+    expect(shownWords(words)).toBeNull()
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    // Nothing is under the lead but the list.
+    expect(screen.queryByText(/^In Foundry/)).toBeNull()
+
+    // Back within the count, the warning goes, and the live line says nothing.
+    await user.click(boss)
+    expect(screen.queryByRole('button', { name: /^Over/ })).toBeNull()
+    expect(warningLine()).toBeEmptyDOMElement()
+    await user.click(boss)
+    await user.click(screen.getByRole('button', { name: 'Cast at 4 targets' }))
+    expect(onPick).toHaveBeenCalledTimes(1)
+    const [{ targets, slot }] = onPick.mock.calls[0]
+    expect(slot).toBe('spell3')
+    expect(targets.map(({ id }: TableCombatant) => id).toSorted()).toEqual([
+      'boss1',
+      'goblin1',
+      'thorin1',
+      'vex1',
+    ])
+  })
+
+  it('keeps the stop where the game holds a spell to its count (module 0.56.0, Midi-QOL)', async () => {
+    const user = userEvent.setup()
+    const bless = spell('bless', 'Bless', 1, {
+      activity: use('utility', {
+        count: 3,
+        perLevel: 1,
+        affects: 'ally',
+        capped: true,
+      }),
+    })
+    renderPicker(using(bless), { moreTargets: true })
+
     for (const name of [/^Self/, /^Vex/, /^Goblin$/]) {
       await user.click(screen.getByRole('checkbox', { name }))
     }
     expect(
       screen.getByRole('checkbox', { name: /^Goblin Boss/ }),
     ).toBeDisabled()
+    expect(screen.queryByRole('button', { name: /^Over/ })).toBeNull()
+    expect(screen.queryByText(/^Over/)).toBeNull()
   })
 
   it('casts a spell through its free casting with no slots offered, at its own level, from module 0.21.0', async () => {
@@ -565,6 +644,63 @@ describe('components/character-sheet/use-picker', () => {
       attackId: 'breathAttack',
       toHit: 5,
       attackArea: { count: 2, perLevel: null, affects: 'creature' },
+    })
+
+    it('ticks past an area’s count with a warning where the game takes more (module 0.56.0)', async () => {
+      const user = userEvent.setup()
+      const { onPick } = renderPicker(attacking(breath), {
+        areas: true,
+        moreTargets: true,
+      })
+
+      expect(
+        screen.getByText('Tick who is caught in the area. Up to 2.'),
+      ).toBeInTheDocument()
+      await user.click(screen.getByRole('checkbox', { name: /^Goblin Boss/ }))
+      await user.click(screen.getByRole('checkbox', { name: /^Goblin$/ }))
+      const vex = screen.getByRole('checkbox', { name: /^Vex/ })
+      expect(vex).toBeEnabled()
+      await user.click(vex)
+      expect(
+        screen.getByRole('button', { name: 'Over the limit of 2 targets.' }),
+      ).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Attack 3 targets' }))
+      expect(onPick).toHaveBeenCalledWith({
+        targets: [
+          fight.combatants[0],
+          fight.combatants[2],
+          fight.combatants[3],
+        ],
+      })
+      cleanup()
+
+      // Where the game holds its count, as Midi-QOL may, it stops there.
+      renderPicker(
+        attacking({
+          ...breath,
+          attackArea: { ...breath.attackArea!, capped: true },
+        }),
+        { areas: true, moreTargets: true },
+      )
+      await user.click(screen.getByRole('checkbox', { name: /^Goblin Boss/ }))
+      await user.click(screen.getByRole('checkbox', { name: /^Goblin$/ }))
+      expect(screen.getByRole('checkbox', { name: /^Vex/ })).toBeDisabled()
+      expect(screen.queryByRole('button', { name: /^Over/ })).toBeNull()
+      cleanup()
+
+      // One that catches one warns of one target.
+      renderPicker(
+        attacking({
+          ...breath,
+          attackArea: { ...breath.attackArea!, count: 1 },
+        }),
+        { areas: true, moreTargets: true },
+      )
+      await user.click(screen.getByRole('checkbox', { name: /^Goblin Boss/ }))
+      await user.click(screen.getByRole('checkbox', { name: /^Goblin$/ }))
+      expect(
+        screen.getByRole('button', { name: 'Over the limit of 1 target.' }),
+      ).toBeInTheDocument()
     })
 
     it('ticks those it catches, as many as it takes, where the game makes it at them', async () => {
@@ -1070,11 +1206,14 @@ const said = (text: string) => (name: string) =>
 const searchbox = () =>
   screen.queryByRole('searchbox', { name: 'Search targets by name' })
 
-/** What a screen reader is told a search found. */
+/**
+ * What a screen reader is told a search found: the list's own live line, the first in the dialog.
+ * Changed on purpose (item 121): from module 0.56.0 the picker's warning line follows the list.
+ */
 const found = () =>
-  within(screen.getByRole('dialog')).getByText(
+  within(screen.getByRole('dialog')).getAllByText(
     (_, element) => element?.getAttribute('aria-live') === 'polite',
-  )
+  )[0]
 
 const heal = (fields: Partial<SheetUse['targets']> = {}) =>
   spell('cure', 'Cure Wounds', 1, {

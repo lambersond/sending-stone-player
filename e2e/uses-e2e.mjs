@@ -22,8 +22,11 @@
 // prepared spells, Witch Bolt's and Bless's menus with no Prepare nor Unprepare and no word why,
 // and one posted anyway turned down. Since v0.55, in every run, the picker names the level a spell
 // is cast at, and since v0.56 says nothing beneath its lead: Bless, its count written a plain 3 in
-// Foundry, up to 3 at 2nd level as at 1st, and its count 3 + @scaling again, up to 4 at 2nd; Cure
-// Wounds, one target, names its level. And the Spells tab's Show: All, reading how many spells he
+// Foundry, cast at 2nd level at four with a warning beside its button, the game casting it at all
+// four, or, with module 0.42.0, no fourth to tick; its count 3 + @scaling again, up to 4, past it
+// with the warning, but held there under Midi-QOL, which reads it as a formula; Cure Wounds, one
+// target, names its level; and the Wand of Magic Missiles' darts ticked past their count with the
+// warning, or, with module 0.42.0, not. And the Spells tab's Show: All, reading how many spells he
 // has, every one it lists, then Prepared on its right and next from the keyboard, All pressed the
 // first time while Witch Bolt isn't prepared, and gone once it is; All counting one fewer while his
 // Wand of Fireballs isn't identified, and about as wide; Prepared hiding Witch Bolt and keeping
@@ -670,12 +673,34 @@ check(requests() === count + 1, 'nothing follows it')
 // ---- Bless cast higher, its count a plain 3 in Foundry (v0.55, v0.56) ----
 // The picker names the level it's cast at, and since v0.56 says nothing beneath its lead, whether
 // Foundry has a spell take no more targets higher (a plain 3) or more (dnd5e's own 3 + @scaling).
+// From module 0.56.0 a fourth may be ticked at a plain 3, with a warning beside the button, and the
+// game casts it at all four; but not past 3 + @scaling under Midi-QOL, which holds a count it reads
+// as a formula. Module 0.42.0 takes no more than the count: no fourth to tick.
 {
   const bless = thorin.items.get('bless')
-  /** Bless's target count in Foundry, as the Gamemaster writes it, and the sheet sent again. */
-  const countOf = async count => {
-    await bless.updateActivity('blessing', { count })
+  /**
+   * Bless's target count in Foundry, as the Gamemaster writes it, and the sheet sent again: written
+   * on the activity, overriding the spell's target, where Midi-QOL reads a count as typed: the
+   * world's Bless writes its count on its activity with no target of its own, which Midi takes for
+   * no formula.
+   */
+  const countOf = async (count, override = true) => {
+    await bless.updateActivity('blessing', { count, targetOverride: override })
     await Hooks.callAll('updateItem', bless, { system: { activities: {} } }, {}, 'gm')
+  }
+  /** Whom Bless is cast at, as Thorin's sheet stored in the app says: each copy of it. */
+  const blessTargets = () => {
+    const sheet = JSON.parse(sql(`select coalesce(s.data::text, 'null') from actor_sheet s join campaign c on c.id = s."campaignId" where c.title = 'Ashlands' and s."actorId" = 'thorin'`) || 'null')
+    const found = []
+    const walk = value => {
+      if (Array.isArray(value)) value.forEach(walk)
+      else if (value && typeof value === 'object') {
+        if (value.activity?.id === 'blessing') found.push(value.activity.targets)
+        Object.values(value).forEach(walk)
+      }
+    }
+    walk(sheet)
+    return found
   }
   /**
    * The words a player sees between a lead and the list beneath it, paragraph by paragraph: none
@@ -704,6 +729,14 @@ check(requests() === count + 1, 'nothing follows it')
     await page.keyboard.press('Escape')
     await blessPicker.waitFor({ state: 'hidden' })
   }
+  const box = name => blessPicker.getByRole('checkbox', { name: new RegExp(`^${name}`) })
+  /** The warning beside the button, by its name, the words it shows. */
+  const overButton = blessPicker.getByRole('button', { name: /^Over/ })
+  /** The words the warning shows open: the popover's, which screen readers hear as its name. */
+  const shownWords = () => blessPicker.locator('div[aria-hidden="true"]').evaluateAll(divs => divs.map(div => div.textContent.trim()).filter(Boolean))
+  const showing = (words, ms = 5_000) => until(async () => (await shownWords()).includes(words), `the words "${words}" to show`, ms).then(() => true, () => false)
+  /** The picker's live line holding the words, which a screen reader hears as they change. */
+  const saidAloud = words => blessPicker.locator('p[aria-live="polite"]').evaluateAll((lines, said) => lines.some(line => line.textContent.trim() === said), words)
 
   await countOf('3')
   await atSecond('Tick who to target. Up to 3 at 2nd level.')
@@ -713,14 +746,71 @@ check(requests() === count + 1, 'nothing follows it')
   const first = await blessPicker.getByText('Tick who to target. Up to 3 at 1st level.', { exact: true }).isVisible()
   check(quiet.length === 0 && first,
     `with Bless's count a plain 3, at 2nd level the picker says "Up to 3 at 2nd level." and nothing beneath it (${JSON.stringify(quiet)}); at 1st, "Up to 3 at 1st level."`)
-  await close()
+  await castAt.getByRole('radio', { name: /^2nd Level/ }).click()
+  for (const name of ['Self', 'Vex', 'Goblin']) await box(name).click()
+  const over3 = 'Over this spell’s limit of 3 at 2nd level.'
+  if (SKEW042) {
+    check(await box('Hobgoblin').isDisabled() && await overButton.count() === 0,
+      'with module 0.42.0, three ticked at a count of 3, no fourth can be, and nothing warns')
+    await close()
+  } else {
+    const open = await box('Hobgoblin').isEnabled()
+    await box('Hobgoblin').click()
+    const warned = await overButton.isVisible() && await overButton.getAttribute('aria-label') === over3
+    check(open && warned && await saidAloud(over3),
+      `from module 0.56.0, a fourth can be ticked past its count of 3, and a warning beside the button is named "${over3}", which the picker's live line says too`)
+    await overButton.tap()
+    const tapped = await showing(over3)
+    await page.keyboard.press('Escape')
+    const hid = await until(async () => (await shownWords()).length === 0, 'the warning to close', 5_000).then(() => true, () => false)
+    check(tapped && hid && await blessPicker.isVisible(), 'a tap on the warning shows its words; Escape hides them, the picker still open')
+    await box('Hobgoblin').focus()
+    let presses = 0
+    while (presses < 8 && await page.evaluate(() => document.activeElement?.getAttribute('aria-label')) !== over3) {
+      await page.keyboard.press('Tab')
+      presses += 1
+    }
+    const focused = await page.evaluate(() => document.activeElement?.getAttribute('aria-label')) === over3
+    check(focused && await showing(over3), `Tab reaches the warning (${presses} presses from the last ticked) and shows its words`)
+    await shoot(page, 'phone-bless-over')
+    await page.keyboard.press('Escape')
+    const effectsBefore = MIDI ? midi.effects.length : 0
+    ;({ request, made } = await sent(() => blessPicker.getByRole('button', { name: 'Cast at 4 targets' }).click(), 'Bless at four'))
+    check(JSON.stringify(request.payload.targets.map(t => t.combatantId).sort()) === JSON.stringify(['cbGob', 'cbHob', 'cbThorin', 'cbVex']) && request.payload.slot === 'spell2' && made.status === 'done',
+      `the app casts Bless at 2nd at the four of them, past its count, and the game casts it (${JSON.stringify({ payload: request.payload, status: made.status, error: made.error })})`)
+    const four = [goblin.token.id, hobgoblin.token.id, tokens.thorin.id, tokens.vex.id].sort()
+    if (MIDI) {
+      const blessed = midi.effects.slice(effectsBefore).filter(e => e.effect === 'Bless').map(e => e.target).sort()
+      check(JSON.stringify(blessed) === JSON.stringify(four), `Midi blesses all four (${JSON.stringify(blessed)})`)
+    } else {
+      const named = useCard(request.id)?.flags.dnd5e.targets?.map(t => t.name).sort()
+      check(JSON.stringify(named) === JSON.stringify(['Goblin', 'Hobgoblin', 'Thorin', 'Vex']), `dnd5e's card targets all four, for its effect (${JSON.stringify(named)})`)
+    }
+  }
 
   await countOf('3 + @scaling')
   await atSecond('Tick who to target. Up to 4 at 2nd level.')
   const grown = await beneath('Tick who to target. Up to 4 at 2nd level.')
-  check(grown.length === 0,
-    `with its count 3 + @scaling again, as dnd5e writes it, at 2nd level it says "Up to 4 at 2nd level." and nothing beneath it (${JSON.stringify(grown)})`)
+  for (const name of ['Goblin', 'Hobgoblin', 'Ogre', 'Vex']) await box(name).click()
+  const over4 = 'Over this spell’s limit of 4 at 2nd level.'
+  if (MIDI || SKEW042) {
+    const held = await box('Self').isDisabled() && await overButton.count() === 0
+    check(grown.length === 0 && held,
+      `with its count 3 + @scaling again, as dnd5e writes it, at 2nd level it says "Up to 4 at 2nd level." and nothing beneath it (${JSON.stringify(grown)}); ${MIDI ? 'Midi-QOL holds it there, reading it as a formula: ' : 'with module 0.42.0, '}no fifth can be ticked`)
+  } else {
+    await box('Self').click()
+    const warned = await overButton.getAttribute('aria-label') === over4
+    await box('Self').click()
+    check(grown.length === 0 && warned && await overButton.count() === 0,
+      `with its count 3 + @scaling again, as dnd5e writes it, at 2nd level it says "Up to 4 at 2nd level." and nothing beneath it (${JSON.stringify(grown)}); a fifth ticked warns "${over4}", and unticked, no more`)
+  }
   await close()
+  // The world's Bless as it was written, with no override; under Midi-QOL, held no longer, as the
+  // stored sheet says, so nothing later meets either.
+  await countOf('3 + @scaling', false)
+  if (MIDI) {
+    await until(() => { const found = blessTargets(); return found.length > 0 && found.every(targets => !targets?.capped) }, "Bless's sheet without Midi-QOL's hold", 20_000)
+  }
 }
 
 // ---- Cure Wounds cast higher, one target at every level (v0.55) ----
@@ -999,18 +1089,33 @@ check(same(mmChips, [
   ['2nd · 2 charges', '2nd Level, 2 charges', 'false', true],
   ['3rd · 3 charges', '3rd Level, 3 charges', 'false', true],
 ]), `it's cast at 1st for a charge, unless 2nd or 3rd is chosen, for a charge more each: ${JSON.stringify(mmChips)}`)
-// Three darts at 1st: a fourth target can't be ticked.
+// Three darts at 1st: a fourth target can be ticked from module 0.56.0, with a warning; with
+// module 0.42.0, not. Under Midi-QOL as without it: the darts' 2 + @item.level is written on the
+// copy's activity, not overriding the spell's target, where Midi reads no formula (Bless is the
+// count it holds).
 await mmPicker.getByText('Tick who to target. Up to 3 at 1st level.').waitFor()
 for (const name of ['Goblin', 'Hobgoblin', 'Ogre']) await mmPicker.getByRole('checkbox', { name, exact: true }).click()
-check(await mmPicker.getByRole('checkbox', { name: /^Vex/ }).isDisabled(), 'at 1st, its three darts are at three of them, and no more can be ticked')
+const mmOver = mmPicker.getByRole('button', { name: /^Over/ })
+if (SKEW042) {
+  check(await mmPicker.getByRole('checkbox', { name: /^Vex/ }).isDisabled(), 'at 1st, its three darts are at three of them, and no more can be ticked')
+} else {
+  const open = await mmPicker.getByRole('checkbox', { name: /^Vex/ }).isEnabled()
+  await mmPicker.getByRole('checkbox', { name: /^Vex/ }).click()
+  const warned = await mmOver.getAttribute('aria-label')
+  await mmPicker.getByRole('checkbox', { name: /^Vex/ }).click()
+  check(open && warned === 'Over this spell’s limit of 3 at 1st level.' && await mmOver.count() === 0,
+    `at 1st, its three darts at three of them, a fourth can be ticked, with a warning, "${warned}", and unticked, none`)
+}
 await mmLevels.getByRole('radio', { name: '2nd Level, 2 charges' }).click()
 await mmPicker.getByText('Tick who to target. Up to 4 at 2nd level.').waitFor()
 await mmPicker.getByRole('checkbox', { name: /^Vex/ }).click()
 const mmBoxes = await mmPicker.getByRole('checkbox').evaluateAll(boxes => boxes.map(b => [b.textContent, b.getAttribute('aria-checked'), b.disabled]))
-// From module 0.22.0 Thorin himself is offered too, as Self, last: with four ticked, none is left for him.
+// From module 0.22.0 Thorin himself is offered too, as Self, last: with four ticked, he can be
+// ticked past them from module 0.56.0, though he isn't; with module 0.42.0, none is left for him.
 check(same(mmBoxes.map(([name]) => name), ['Goblin', 'Hobgoblin', 'Ogre', 'Vex, Ally', 'Self, You'])
-  && mmBoxes.slice(0, 4).every(([, ticked]) => ticked === 'true') && mmBoxes[4][1] === 'false' && mmBoxes[4][2] === true,
-  `at 2nd, a fourth dart: all four of them ticked, and Self, last, can't be (${JSON.stringify(mmBoxes)})`)
+  && mmBoxes.slice(0, 4).every(([, ticked]) => ticked === 'true') && mmBoxes[4][1] === 'false' && mmBoxes[4][2] === SKEW042
+  && await mmOver.count() === 0,
+  `at 2nd, a fourth dart: all four of them ticked, and Self, last, not ticked, ${SKEW042 ? "and can't be" : 'though he can be'}, and nothing warns (${JSON.stringify(mmBoxes)})`)
 await shoot(page, 'phone-wand-levels')
 ;({ request, made } = await sent(() => mmPicker.getByRole('button', { name: 'Cast at 4 targets' }).click(), 'Magic Missile at 2nd'))
 check(request.kind === 'use' && request.payload.item === 'mmWand' && request.payload.activity === 'castMm' && request.payload.slot === 'spell2'

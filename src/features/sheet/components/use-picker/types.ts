@@ -59,7 +59,8 @@ export type Section = {
 
 /**
  * Whom an attack or a use is made at, as the picker asks it (`whomOf`): those to tick, as many as
- * it takes, at the level said, where it's said; one to tap, or no one; for one that enchants, what
+ * it takes, at the level said, where it's said, or from module 0.56.0 more with a warning, where
+ * the game takes them; one to tap, or no one; for one that enchants, what
  * it enchants; for one that summons, from module 0.54.0, no one, the creature placed in Foundry; an
  * attack with no one to make it at; or a use with no one to pick, at its user where it's made there
  * by default.
@@ -72,6 +73,13 @@ export type Whom =
       most: number
       /** The level it's cast at, where the lead names it (`saidLevel`); else null. */
       level: number | null
+      /**
+       * Whether more may be ticked than it takes, with a warning: from module 0.56.0, where the
+       * game takes them and doesn't hold it to its count (`takesMore`).
+       */
+      soft: boolean
+      /** Whether it's a spell's, for the warning's words (from module 0.56.0). */
+      spell: boolean
       verb: string
       helps: boolean
     }

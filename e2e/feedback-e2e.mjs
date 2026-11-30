@@ -760,7 +760,11 @@ const markingsOf = dialog => dialog.locator('ul > li > button').evaluateAll(butt
   edge: b.classList.contains('border-l-4') && b.classList.contains('border-l-party'),
 })))
 const searchbox = dialog => dialog.getByRole('searchbox', { name: 'Search targets by name' })
-const liveText = dialog => dialog.locator('p[aria-live="polite"]').textContent()
+/**
+ * What a screen reader is told a search found: the list's own live line, the first in the picker.
+ * Changed on purpose (item 121): from v0.56 the picker's warning line follows the list.
+ */
+const liveText = dialog => dialog.locator('p[aria-live="polite"]').first().textContent()
 const focusedIn = page => page.evaluate(() => ({ tag: document.activeElement?.tagName, type: document.activeElement?.getAttribute('type'), name: document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent?.trim() }))
 
 await phone.tab('Actions')

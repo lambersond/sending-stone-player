@@ -1,15 +1,24 @@
 import {
   asks,
   leadFor,
+  overLine,
+  overOf,
   saidLevel,
   summonLine,
   summonPicks,
   tapLead,
+  tickedOf,
+  whomOf,
 } from './utils'
-import { summonProfile, summoningSheet } from '@/mocks/sending-stone'
+import {
+  sheetAction,
+  summonProfile,
+  summoningSheet,
+} from '@/mocks/sending-stone'
 import { sheetActions } from '@/utils/sheet-actions'
-import type { Picking } from './types'
+import type { Picking, Whom } from './types'
 import type { SheetAction, SheetUse } from '@/types/sending-stone'
+import type { TableCombat, TableCombatant } from '@/types/table'
 
 // The picker's rules for summon activities, from module 0.54.0: when one asks before it's cast,
 // what it's cast with where it asks nothing, and the line above its button.
@@ -162,4 +171,209 @@ describe('use-picker utils for how many a spell takes at the level chosen', () =
       expect(saidLevel({ count }, base, castAt)).toBe(said)
     },
   )
+})
+
+/** Combatants to tick, by id. */
+const foes = (...ids: string[]): TableCombatant[] =>
+  ids.map(id => ({
+    id,
+    name: id,
+    initiative: 10,
+    defeated: false,
+    side: 'other',
+  }))
+
+// More targets than a count, from module 0.56.0: as many may be ticked as the game is sent, where
+// it takes them, with a warning once more are ticked than it takes; and where it holds the count,
+// as Midi-QOL may, or with a module before, no more than the count.
+describe('use-picker utils for more targets than a count, from module 0.56.0', () => {
+  const fight: TableCombat = {
+    id: 'cmbt1',
+    name: null,
+    underWay: true,
+    active: true,
+    round: 1,
+    combatants: foes('a', 'b', 'c', 'd'),
+  }
+
+  it.each<[string, number, number | null, boolean, string]>([
+    [
+      'a spell at 2nd',
+      3,
+      2,
+      true,
+      'Over this spell’s limit of 3 at 2nd level.',
+    ],
+    [
+      'a spell, its level not said',
+      3,
+      null,
+      true,
+      'Over this spell’s limit of 3.',
+    ],
+    [
+      'one target at 3rd',
+      1,
+      3,
+      true,
+      'Over this spell’s limit of 1 at 3rd level.',
+    ],
+    [
+      'anything but a spell, at 3',
+      3,
+      null,
+      false,
+      'Over the limit of 3 targets.',
+    ],
+    [
+      'anything but a spell, at 1',
+      1,
+      null,
+      false,
+      'Over the limit of 1 target.',
+    ],
+  ])('warns of %s: "%s"', (_name, most, level, spell, words) => {
+    expect(overLine(most, level, spell)).toBe(words)
+  })
+
+  it.each<
+    [string, string[], boolean, { most: number; cap: number; chosen: string[] }]
+  >([
+    [
+      'four of 3, held',
+      ['a', 'b', 'c', 'd'],
+      false,
+      { most: 3, cap: 3, chosen: ['a', 'b', 'c'] },
+    ],
+    [
+      'four of 3, the game taking more',
+      ['a', 'b', 'c', 'd'],
+      true,
+      { most: 3, cap: 20, chosen: ['a', 'b', 'c', 'd'] },
+    ],
+    [
+      'one gone from the fight, held',
+      ['a', 'gone', 'b', 'c'],
+      false,
+      { most: 3, cap: 3, chosen: ['a', 'b', 'c'] },
+    ],
+    [
+      'one gone from the fight, the game taking more',
+      ['a', 'gone', 'b'],
+      true,
+      { most: 3, cap: 20, chosen: ['a', 'b'] },
+    ],
+  ])('counts those ticked for %s', (_name, ticked, soft, counted) => {
+    expect(tickedOf(ticked, foes('a', 'b', 'c', 'd'), 3, soft)).toEqual(counted)
+  })
+
+  it('counts no more than the game is sent, however many are ticked where it takes more', () => {
+    const many = Array.from({ length: 25 }, (_, index) => `f${index}`)
+    const { cap, chosen } = tickedOf(many, foes(...many), 3, true)
+    expect([cap, chosen.length]).toEqual([20, 20])
+  })
+
+  it('warns once more of those still in the fight are ticked than it takes', () => {
+    const whom: Extract<Whom, { kind: 'tick' }> = {
+      kind: 'tick',
+      targets: foes('a', 'b', 'c', 'd'),
+      area: false,
+      most: 3,
+      level: 2,
+      soft: true,
+      spell: true,
+      verb: 'Cast at',
+      helps: false,
+    }
+    expect(overOf(whom, ['a', 'b', 'c'])).toBeUndefined()
+    expect(overOf(whom, ['a', 'b', 'c', 'd'])).toBe(
+      'Over this spell’s limit of 3 at 2nd level.',
+    )
+    // One gone from the fight no longer counts.
+    expect(overOf(whom, ['a', 'b', 'c', 'gone'])).toBeUndefined()
+  })
+
+  /** Whom a 1st-level spell that takes three is made at, at its own level. */
+  const whomFor = (
+    targets: Partial<SheetUse['targets']>,
+    moreTargets: boolean,
+    kind: Picking['kind'] = 'use',
+    base: number | null = 1,
+  ) => {
+    const action = sheetAction({
+      id: 'bless',
+      name: 'Bless',
+      type: 'spell',
+      level: 1,
+      attackId: kind === 'attack' ? 'spray' : null,
+      attackArea:
+        kind === 'attack'
+          ? { count: 3, perLevel: null, affects: 'creature', ...targets }
+          : null,
+      activity: {
+        id: 'blessing',
+        type: 'utility',
+        targets: {
+          self: false,
+          area: false,
+          count: 3,
+          perLevel: null,
+          affects: 'creature',
+          ...targets,
+        },
+      },
+    })
+    const picking =
+      kind === 'attack'
+        ? ({
+            kind: 'attack',
+            action,
+            request: { label: 'Bless attack', modifier: 5 },
+          } as const)
+        : ({ kind: 'use', action } as const)
+    return whomOf({
+      picking,
+      combat: fight,
+      areas: true,
+      selfTargets: false,
+      moreTargets,
+      helpful: false,
+      base,
+      castAt: base,
+    })
+  }
+
+  it.each<
+    [string, Partial<SheetUse['targets']>, boolean, Picking['kind'], boolean]
+  >([
+    ['a use where the game takes more', {}, true, 'use', true],
+    ['a use whose count the game holds', { capped: true }, true, 'use', false],
+    ['a use with a module before 0.56.0', {}, false, 'use', false],
+    ['an area attack where the game takes more', {}, true, 'attack', true],
+    [
+      'an area attack whose count the game holds',
+      { capped: true },
+      true,
+      'attack',
+      false,
+    ],
+  ])(
+    'lets more be ticked for %s: %s',
+    (_name, targets, moreTargets, kind, soft) => {
+      expect(whomFor(targets, moreTargets, kind)).toMatchObject({
+        kind: 'tick',
+        soft,
+        spell: true,
+      })
+    },
+  )
+
+  it("warns of a spell's limit for a spell's, and of the limit in targets for anything else", () => {
+    expect(whomFor({}, true, 'use', 1)).toMatchObject({ spell: true })
+    expect(whomFor({}, true, 'use', null)).toMatchObject({
+      kind: 'tick',
+      soft: true,
+      spell: false,
+    })
+  })
 })

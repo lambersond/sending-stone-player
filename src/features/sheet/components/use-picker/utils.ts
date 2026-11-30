@@ -16,6 +16,7 @@ import {
   friendly,
   mostTargets,
   selfDefault,
+  takesMore,
 } from '@/utils/uses'
 import { articled } from '@/utils/wild-shape'
 import type { Picked, Picking, Section, Whom } from './types'
@@ -621,7 +622,8 @@ export function optionsOf(
 
 /**
  * Whom an attack or a use is made at, as the picker asks it: an area attack at those ticked, as
- * many as it takes at the level chosen; one that enchants at no one, with what it enchants; one
+ * many as it takes at the level chosen, or from module 0.56.0, where the game takes more (`soft`),
+ * more with a warning; one that enchants at no one, with what it enchants; one
  * that summons, from module 0.54.0, at no one; an attack at the one tapped, the last attacked
  * first; and a use as `whomOfUse` has it. An attack with no one to make it at is made at no one.
  * @param base - The level it's cast at by default; `castAt` the level chosen.
@@ -640,6 +642,7 @@ export function whomOf({
   areas: boolean
   enchant?: SheetEnchant
   selfTargets: boolean
+  moreTargets: boolean
   preset?: TableCombatant
   helpful: boolean
   base: number | null
@@ -657,6 +660,8 @@ export function whomOf({
           area: true,
           most: mostTargets(area, use.base, use.castAt),
           level: saidLevel(area, use.base, use.castAt),
+          soft: takesMore(area, use.moreTargets),
+          spell: use.base !== null,
           verb: 'Attack',
           helps: false,
         }
@@ -687,13 +692,15 @@ export function whomOf({
  * Whom a use is made at: with no one to pick, at its user where it's made there by default
  * (`selfPick`), else at no one; at one, the one tapped, the default marked, the lead naming the
  * level it's cast at as the tick list's does; at more, or at an area, at those ticked, as many as
- * it takes at the level chosen.
+ * it takes at the level chosen, or from module 0.56.0, where the game takes more (`soft`), more
+ * with a warning.
  */
 function whomOfUse(
   action: SheetAction,
   {
     combat,
     selfTargets,
+    moreTargets,
     preset,
     helpful,
     base,
@@ -701,6 +708,7 @@ function whomOfUse(
   }: {
     combat?: TableCombat
     selfTargets: boolean
+    moreTargets: boolean
     preset?: TableCombatant
     helpful: boolean
     base: number | null
@@ -729,25 +737,64 @@ function whomOfUse(
     area: use.targets.area,
     most,
     level: saidLevel(use.targets, base, castAt),
+    soft: takesMore(use.targets, moreTargets),
+    spell: base !== null,
     verb: `${verb} at`,
     helps: helpful,
   }
 }
 
 /**
- * Those ticked that count, as many as a use or an area attack takes, as the game takes them: no
- * more than it's sent. Only those still in the combat count, so one gone from it while picking
- * frees a place.
- * @param takes - How many it takes; `most` is that, or as many as the game is sent.
+ * Those ticked that count, as many as a use or an area attack takes, or from module 0.56.0, where
+ * the game takes more (`soft`), as many as it's sent, as the game takes them: no more than it's
+ * sent. Only those still in the combat count, so one gone from it while picking frees a place.
+ * @param takes - How many it takes; `most` is that, or as many as the game is sent; `cap` is as
+ * many as may be ticked: `most`, or where `soft`, as many as the game is sent.
  */
 export function tickedOf(
   ticked: string[],
   targets: TableCombatant[],
   takes: number,
-): { most: number; chosen: string[] } {
+  soft = false,
+): { most: number; cap: number; chosen: string[] } {
   const most = Math.min(takes, MAX_USE_TARGETS)
+  const cap = soft ? MAX_USE_TARGETS : most
   const present = new Set(targets.map(({ id }) => id))
-  return { most, chosen: ticked.filter(id => present.has(id)).slice(0, most) }
+  return {
+    most,
+    cap,
+    chosen: ticked.filter(id => present.has(id)).slice(0, cap),
+  }
+}
+
+/**
+ * The warning once more are ticked than it takes, from module 0.56.0: over a spell's limit, at the
+ * level the lead names where it names one; or over the limit, in targets.
+ */
+export function overLine(
+  most: number,
+  level: number | null,
+  spell: boolean,
+): string {
+  if (!spell)
+    return `Over the limit of ${most} ${most === 1 ? 'target' : 'targets'}.`
+  return level === null
+    ? `Over this spell’s limit of ${most}.`
+    : `Over this spell’s limit of ${most} at ${ordinal(level)} level.`
+}
+
+/**
+ * The warning for those ticked, from module 0.56.0: where more of them still in the fight are
+ * ticked than it takes (`tickedOf`), its words (`overLine`); none otherwise.
+ */
+export function overOf(
+  whom: Extract<Whom, { kind: 'tick' }>,
+  ticked: string[],
+): string | undefined {
+  const { most, chosen } = tickedOf(ticked, whom.targets, whom.most, whom.soft)
+  return chosen.length > most
+    ? overLine(most, whom.level, whom.spell)
+    : undefined
 }
 
 /** What the button that makes it at those ticked says: such as "Bless at 2 targets", or "Bless". */
