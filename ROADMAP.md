@@ -771,18 +771,9 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
      settings, which hang on a fight or the tokens on the scene, can't be told beforehand, and a
      cast past the count is still refused where they apply. With module 0.55.0 or older the picker
      keeps today's stop. Asked for on 2026-11-29. In batch 12.
-122. **All first on the Spells tab, with its count:** batch 11's Show on the Spells tab reads "Show:
-     Prepared | All" (`ShownPicker`, `src/features/sheet/components/spells-tab/shown-picker.tsx`),
-     All reading "All · 9 hidden" only while Prepared is chosen. The owner asks: "Let's swap the
-     order so that prepared is on the right. The all button should just show the total count of all
-     spells that they have in parentheses. We do not need to remove that when we have all selected."
-     The tab already counts every spell All lists, whatever is chosen or searched
-     (`spells-tab.tsx`). On the owner's word: All comes first and Prepared on its right, on screen
-     and in Tab order; All reads "All (N)" at all times, N every spell All lists, so that it matches
-     the rows a player can count: cantrips, spells prepared or not and always prepared, those cast
-     at will, innately or as rituals, and those an item casts (Thorin in the e2e reads All (12),
-     Fireball counted once as his and once as his wand's); and "All · 9 hidden" goes. In the app
-     alone. Asked for on 2026-11-29. In batch 12.
+
+Item 122, All first on the Spells tab with how many spells, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.56.0-rc.
 
 ## v1.0
 
@@ -1068,7 +1059,7 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   Foundry stays.
 - Under the Spells tab's Prepared, a spell not prepared that has uses of its own left is hidden too,
   though the Actions tab may list it.
-- The Spells tab's Prepared or All, and whether the Actions tab's Spell slots is folded, are kept
+- The Spells tab's All or Prepared, and whether the Actions tab's Spell slots is folded, are kept
   for each character on each device: another device starts at All, unfolded.
 - Where the favorites lie in two lists, a favorite with keyboard focus that goes to the other list
   for any reason but its own Move up or Move down leaves focus on the page: its move refused because

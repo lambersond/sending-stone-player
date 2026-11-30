@@ -19,6 +19,36 @@ one. ROADMAP.md began with v0.34, so the versions before it have none, and an it
 version's list names that version, such as v0.44 item 4. v1.x's list is renumbered as it changes,
 so an item from it is named with its number when it was built, which may since be another's.
 
+## v0.56.0-rc
+
+### Enhancements
+
+- **All first on the Spells tab, with how many spells you have.** Show reads All, then Prepared on
+  its right, in that order from the keyboard too. All says how many spells the tab lists under it,
+  as "All (12)", read "All, 12 spells": cantrips, spells prepared or not, those always prepared,
+  those cast at will, innately or as rituals, and those an item casts. It reads the same whether All
+  or Prepared is chosen and whatever is searched, and no longer says how many Prepared hides; a
+  screen reader still hears that as Prepared is pressed. (app, item 122)
+
+### Maintenance
+
+- **End-to-end checks.** `uses` checks Show on Thorin's Spells tab at 390 px: All first, reading
+  "All (12)", read "All, 12 spells", as many as the spells on his sheet in Foundry and the rows the
+  tab lists, then Prepared on its right on the same line, and Tab from the search going to All, then
+  Prepared. With his Wand of Fireballs marked not identified, which leaves out the Fireball it
+  casts, All reads "All (11)", read "All, 11 spells", with one row fewer and within 2 px of its
+  width at 12 in the app's font, and "All (12)" again once it is identified. Under Prepared, All
+  reads the same and is as wide as before, while one row fewer is listed (item 122). So its runs
+  want 157 and, under Midi-QOL, 160, where they wanted 155 and 158; its run with module 0.42.0 still
+  wants 130. `e2e/README.md` still counts 63 suites and 148 runs. (app, item 122)
+- **Jest tests.** Tests pin how many spells a spellbook lists, every kind counted and a level with
+  slots and no spells adding none, and All's words, "All (1)" read "All, 1 spell" and "All (9)" read
+  "All, 9 spells" (`spells-tab/utils.test.ts`). The tab itself is pinned: All first and Prepared
+  second, All reading "All (5)", named "All, 5 spells" and pressed the first time; no "hidden" in
+  Show under Prepared, a screen reader still told how many; All's count the same through a search
+  and under Prepared; and Show all focusing All by its new name (`spells-tab.test.tsx`). (app,
+  item 122)
+
 ## v0.55.0-rc
 
 ### Features
