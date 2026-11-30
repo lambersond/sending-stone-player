@@ -7,7 +7,8 @@ import type { Ref } from 'react'
 
 /**
  * How each of All and Prepared is drawn, as pressed or not: a finger's height, as the search, and
- * its figures each as wide as another, so that All keeps its width as its count changes.
+ * with tabular figures, so that All stays about as wide as its count changes by one with as many
+ * figures (in Chromium within 2 px, where proportional figures move it up to 5).
  */
 const choiceClass = (on: boolean) =>
   clsx(

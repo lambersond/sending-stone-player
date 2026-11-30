@@ -54,9 +54,9 @@ run attacks 84 SHOTS=$O/shots-attacks
 run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # Round 0.42.1: spells prepared from the row menus (§P). v0.55: the picker naming the level a
 # spell is cast at, and where Foundry holds its count, saying so; the Spells tab's Show. v0.56:
-# Show's All first, saying how many spells, Prepared on its right.
-run uses 156 SHOTS=$O/shots-uses
-run uses 159 MIDI=1 SHOTS=$O/shots-uses
+# Show's All first, saying how many spells as they change, Prepared on its right.
+run uses 157 SHOTS=$O/shots-uses
+run uses 160 MIDI=1 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned down.
 run uses 130 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts

@@ -26,8 +26,9 @@
 // nothing more at 1st nor once its count is 3 + @scaling again; Cure Wounds, one target, names its
 // level and no more. And the Spells tab's Show: All, reading how many spells he has, every one it
 // lists, then Prepared on its right and next from the keyboard, All pressed the first time while
-// Witch Bolt isn't prepared, and gone once it is; Prepared hiding it and keeping every level with
-// slots, All still reading the same, kept after a reload with Witch Bolt never drawn, a spell
+// Witch Bolt isn't prepared, and gone once it is; All counting one fewer while his Wand of
+// Fireballs isn't identified, and about as wide; Prepared hiding Witch Bolt and keeping every level
+// with slots, All still reading the same, kept after a reload with Witch Bolt never drawn, a spell
 // unprepared under it from the keyboard leaving with focus on the next, and All showing it again;
 // with module 0.42.0, which sends whether a spell is prepared too, Prepared hiding Witch Bolt and
 // All showing it. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
@@ -1461,6 +1462,39 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
       && all.right <= prepared.left + 0.5 && Math.abs(all.top - prepared.top) <= 1 && allNext && preparedNext,
       `Show reads All first, "All (${owned})", read "All, ${owned} spells", every spell he has and every row the tab lists, then Prepared on its right on the same line, and Tab from the search goes to All, then Prepared (v0.56) (${JSON.stringify({ rows, owned, buttons, allNext, preparedNext })})`)
     await shoot(page, 'phone-show-all')
+  }
+  // S2. All follows his spells as they change, and stays about as wide (tabular figures, v0.56):
+  //     the Gamemaster marks the Wand of Fireballs not identified, which leaves out the Fireball it
+  //     casts, 12 to 11, which proportional figures would draw 4 px narrower; then identified
+  //     again.
+  {
+    const wand = thorin.items.get('fbWand')
+    /** All's words and width, in the app's font, and the rows listed. */
+    const allLook = async () => ({
+      ...(await showAll.evaluate(button => {
+        const style = getComputedStyle(button)
+        return {
+          text: button.textContent, name: button.getAttribute('aria-label'), width: button.getBoundingClientRect().width,
+          font: document.fonts.check(`${style.fontWeight} ${style.fontSize} Geist`, button.textContent),
+        }
+      })),
+      rows: await spellRows().count(),
+    })
+    const identify = async identified => {
+      wand.updateSource({ 'system.identified': identified })
+      await Hooks.callAll('updateItem', wand, { system: { identified } }, {}, 'gm')
+    }
+    const before = await allLook()
+    await identify(false)
+    await until(async () => (await showAll.textContent()) === `All (${before.rows - 1})`, 'All to leave out the Fireball', 20_000).catch(() => {})
+    const fewer = await allLook()
+    await identify(true)
+    await until(async () => (await showAll.textContent()) === `All (${before.rows})`, 'All to count the Fireball again', 20_000).catch(() => {})
+    const again = await allLook()
+    const n = before.rows - 1
+    check(before.text === `All (${n + 1})` && fewer.text === `All (${n})` && fewer.name === `All, ${n} spells` && fewer.rows === n
+      && again.text === before.text && again.rows === before.rows && before.font && fewer.font && Math.abs(fewer.width - before.width) <= 2,
+      `the Wand of Fireballs not identified, All reads "All (${n})", read "All, ${n} spells", one row fewer, and within 2 px of its width at ${n + 1} in the app's font; identified again, "All (${n + 1})" (v0.56) (${JSON.stringify({ before, fewer, again })})`)
   }
 
   // 2. Its name's menu: Add to favorites, then Prepare, which can be chosen.
