@@ -68,7 +68,8 @@ export function useChoices({
     preset ? [preset.id] : [],
   )
   // What the targets are searched by: kept here, as are those ticked, as a slot chosen may turn a
-  // list to tap into one to tick.
+  // list to tap into one to tick: a count that grows with the level, or from module 0.56.0 a
+  // spell that takes one cast higher, where the game takes more (`tapsOne`).
   const [query, setQuery] = useState('')
   const search = { query, onQuery: setQuery }
   // A use that helps, or one made at its user by default, lists the player and their allies first.

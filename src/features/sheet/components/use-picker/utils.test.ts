@@ -7,6 +7,7 @@ import {
   summonLine,
   summonPicks,
   tapLead,
+  tapsOne,
   tickedOf,
   whomOf,
 } from './utils'
@@ -375,5 +376,96 @@ describe('use-picker utils for more targets than a count, from module 0.56.0', (
       soft: true,
       spell: false,
     })
+  })
+})
+
+/** Cure Wounds, one target at every level, cast at the level given. */
+const cureAt = (
+  castAt: number,
+  targets: Partial<SheetUse['targets']> = {},
+  moreTargets = true,
+) =>
+  whomOf({
+    picking: {
+      kind: 'use',
+      action: sheetAction({
+        id: 'cure',
+        name: 'Cure Wounds',
+        type: 'spell',
+        level: 1,
+        activity: {
+          id: 'mend',
+          type: 'heal',
+          targets: {
+            self: false,
+            area: false,
+            count: 1,
+            perLevel: null,
+            affects: 'ally',
+            ...targets,
+          },
+        },
+      }),
+    },
+    combat: {
+      id: 'cmbt1',
+      name: null,
+      underWay: true,
+      active: true,
+      round: 1,
+      combatants: foes('a', 'b'),
+    },
+    areas: true,
+    selfTargets: false,
+    moreTargets,
+    helpful: true,
+    base: 1,
+    castAt,
+  })
+
+// One target cast higher, from module 0.56.0: a tick list a second can be ticked on, with the
+// warning, where the game takes more; the tap at its own level, and where the game takes no more.
+describe('use-picker utils for a spell that takes one cast higher, from module 0.56.0', () => {
+  it.each<[string, number, boolean, number | null, number | null, boolean]>([
+    ['one target at its own level, the game taking more', 1, true, 1, 1, true],
+    ['one target cast higher, the game taking more', 1, true, 1, 3, false],
+    ['one target cast higher, the game taking no more', 1, false, 1, 3, true],
+    [
+      'one target, not a spell, the game taking more',
+      1,
+      true,
+      null,
+      null,
+      true,
+    ],
+    // Anything but a spell keeps the tap, whatever level it's given.
+    ['not a spell, at a level, the game taking more', 1, true, null, 2, true],
+    ['a cantrip, the game taking more', 1, true, 0, 0, true],
+    ['two targets', 2, true, 1, 1, false],
+  ])('taps the one for %s', (_name, most, soft, base, castAt, taps) => {
+    expect(tapsOne(most, soft, base, castAt)).toBe(taps)
+  })
+
+  it('ticks one cast higher where the game takes more, its lead naming the level', () => {
+    expect(cureAt(3)).toMatchObject({
+      kind: 'tick',
+      most: 1,
+      level: 3,
+      soft: true,
+      spell: true,
+    })
+    expect(cureAt(1)).toMatchObject({
+      kind: 'tap',
+      lead: 'Choose who to cast it at. Up to 1 at 1st level.',
+    })
+  })
+
+  it('taps one cast higher where the game holds it to one, or with a module before 0.56.0', () => {
+    for (const whom of [cureAt(3, { capped: true }), cureAt(3, {}, false)]) {
+      expect(whom).toMatchObject({
+        kind: 'tap',
+        lead: 'Choose who to cast it at. Up to 1 at 3rd level.',
+      })
+    }
   })
 })

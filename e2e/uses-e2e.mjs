@@ -25,15 +25,16 @@
 // Foundry, cast at 2nd level at four with a warning beside its button, the game casting it at all
 // four, or, with module 0.42.0, no fourth to tick; its count 3 + @scaling again, up to 4, past it
 // with the warning, but held there under Midi-QOL, which reads it as a formula; Cure Wounds, one
-// target, names its level; and the Wand of Magic Missiles' darts ticked past their count with the
-// warning, or, with module 0.42.0, not. And the Spells tab's Show: All, reading how many spells he
-// has, every one it lists, then Prepared on its right and next from the keyboard, All pressed the
-// first time while Witch Bolt isn't prepared, and gone once it is; All counting one fewer while his
-// Wand of Fireballs isn't identified, and about as wide; Prepared hiding Witch Bolt and keeping
-// every level with slots, All still reading the same, kept after a reload with Witch Bolt never
-// drawn, a spell unprepared under it from the keyboard leaving with focus on the next, and All
-// showing it again; with module 0.42.0, which sends whether a spell is prepared too, Prepared
-// hiding Witch Bolt and All showing it. Run with --import ./fvtt/unref-timers.mjs --import
+// target, a tap at 1st and, cast at 2nd, a tick list a second can be ticked on with the warning, or
+// with module 0.42.0 the tap again; and the Wand of Magic Missiles' darts ticked past their count
+// with the warning, or, with module 0.42.0, not. And the Spells tab's Show: All, reading how many
+// spells he has, every one it lists, then Prepared on its right and next from the keyboard, All
+// pressed the first time while Witch Bolt isn't prepared, and gone once it is; All counting one
+// fewer while his Wand of Fireballs isn't identified, and about as wide; Prepared hiding Witch Bolt
+// and keeping every level with slots, All still reading the same, kept after a reload with Witch
+// Bolt never drawn, a spell unprepared under it from the keyboard leaving with focus on the next,
+// and All showing it again; with module 0.42.0, which sends whether a spell is prepared too,
+// Prepared hiding Witch Bolt and All showing it. Run with --import ./fvtt/unref-timers.mjs --import
 // ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
@@ -813,18 +814,57 @@ check(requests() === count + 1, 'nothing follows it')
   }
 }
 
-// ---- Cure Wounds cast higher, one target at every level (v0.55) ----
-// A spell that takes one names the level it's cast at, as the tick list does of more.
+// ---- Cure Wounds cast higher (v0.55, v0.56) ----
+// A spell that takes one names the level it's cast at, as the tick list does of more. From module
+// 0.56.0, cast higher, where the game takes more, it's a tick list a second can be ticked on, with
+// the warning, the picker's live line kept in the page as the list beneath changes; with module
+// 0.42.0, the tap at every level. Its count of 1 is a plain number, no formula to Midi-QOL, which
+// holds it no more than without it.
 {
-  const leadOf = level => curePicker.getByText(`Choose who to cast it at. Up to 1 at ${level} level.`, { exact: true })
+  const castAt = curePicker.getByRole('group', { name: 'Cast at' })
+  const tapAt = level => curePicker.getByText(`Choose who to cast it at. Up to 1 at ${level} level.`, { exact: true })
+  const tickAt2 = curePicker.getByText('Tick who to target. Up to 1 at 2nd level.', { exact: true })
+  const seen = locator => locator.waitFor({ timeout: 10_000 }).then(() => true, () => false)
+  const boxes = () => curePicker.getByRole('checkbox').count()
   await panel.getByRole('button', { name: 'Cure Wounds healing, 2d8 + 3' }).click()
   await curePicker.waitFor()
-  const first = await leadOf('1st').waitFor({ timeout: 10_000 }).then(() => true, () => false)
-  await curePicker.getByRole('group', { name: 'Cast at' }).getByRole('radio', { name: /^2nd Level/ }).click()
-  const second = await leadOf('2nd').waitFor({ timeout: 10_000 }).then(() => true, () => false)
-  await shoot(page, 'phone-cure-second')
-  check(first && second,
-    'Cure Wounds, one target at every level: the picker says "Choose who to cast it at. Up to 1 at 1st level.", and at 2nd "Up to 1 at 2nd level."')
+  const first = await seen(tapAt('1st'))
+  check(first && await boxes() === 0,
+    'Cure Wounds, one target, at 1st: the picker says "Choose who to cast it at. Up to 1 at 1st level." and offers the tap, no box to tick')
+  await castAt.getByRole('radio', { name: /^2nd Level/ }).click()
+  if (SKEW042) {
+    const second = await seen(tapAt('2nd'))
+    await shoot(page, 'phone-cure-second')
+    check(second && await boxes() === 0,
+      'with module 0.42.0, cast at 2nd it says "Choose who to cast it at. Up to 1 at 2nd level.", the tap again')
+  } else {
+    const ticks = await seen(tickAt2)
+    const chip = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? '')
+    check(ticks && chip.startsWith('2nd Level') && await curePicker.isVisible(),
+      `from module 0.56.0, cast at 2nd it says "Tick who to target. Up to 1 at 2nd level.", the 2nd Level chip still focused ("${chip}"), the picker open`)
+    const over = 'Over this spell’s limit of 1 at 2nd level.'
+    const ticked = async () => [
+      await curePicker.getByRole('checkbox', { name: /^Vex/ }).getAttribute('aria-checked'),
+      await curePicker.getByRole('checkbox', { name: /^Self/ }).getAttribute('aria-checked'),
+    ].every(state => state === 'true')
+    await curePicker.getByRole('checkbox', { name: /^Vex/ }).click()
+    await curePicker.getByRole('checkbox', { name: /^Self/ }).click()
+    const warned = await curePicker.getByRole('button', { name: over }).isVisible()
+    // The live line holding the words, kept as itself: a screen reader hears it as its words change,
+    // where a line put in the page already holding them is generally not read out.
+    const live = await curePicker.locator('p[aria-live="polite"]').filter({ hasText: over }).elementHandle({ timeout: 5_000 }).catch(() => null)
+    await shoot(page, 'phone-cure-second')
+    await castAt.getByRole('radio', { name: /^1st Level/ }).click()
+    const tapped = await seen(tapAt('1st')) && await boxes() === 0
+    const quiet = await live?.evaluate(line => line.isConnected && line.textContent.trim() === '')
+    await castAt.getByRole('radio', { name: /^2nd Level/ }).click()
+    await seen(tickAt2)
+    const kept = await ticked()
+    const again = await curePicker.getByRole('button', { name: over }).isVisible()
+    const said = await live?.evaluate((line, words) => line.isConnected && line.textContent.trim() === words, over)
+    check(warned && live !== null && tapped && quiet && kept && again && said,
+      `ticking Vex then Self at 2nd warns "${over}", the live line saying it; back at 1st, the tap again, that line still in the page and empty; at 2nd again, both still ticked, the warning again, and the same line saying it (${JSON.stringify({ warned, live: live !== null, tapped, quiet, kept, again, said })})`)
+  }
   await page.keyboard.press('Escape')
   await curePicker.waitFor({ state: 'hidden' })
 }

@@ -122,6 +122,17 @@ const spell = (
   fields: Partial<SheetAction> = {},
 ) => sheetAction({ id, name, type: 'spell', level, ...fields })
 
+/** Cure Wounds, one target at every level, its count kept as the 2014 Hold Person's is. */
+const cureWounds = (fields: Partial<SheetUse['targets']> = {}) =>
+  spell('cure', 'Cure Wounds', 1, {
+    activity: use('heal', {
+      count: 1,
+      perLevel: null,
+      affects: 'ally',
+      ...fields,
+    }),
+  })
+
 const warhammer = sheetAction({
   id: 'warhammer',
   name: 'Warhammer',
@@ -562,6 +573,147 @@ describe('components/character-sheet/use-picker', () => {
     ).toBeDisabled()
     expect(screen.queryByRole('button', { name: /^Over/ })).toBeNull()
     expect(screen.queryByText(/^Over/)).toBeNull()
+  })
+
+  it('turns a one-target spell cast higher into a tick list where the game takes more, and back (module 0.56.0)', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderPicker(using(cureWounds()), {
+      combat: crowd,
+      moreTargets: true,
+    })
+    const words = 'Over this spell’s limit of 1 at 3rd level.'
+
+    // At its own level, the tap.
+    expect(
+      screen.getByText('Choose who to cast it at. Up to 1 at 1st level.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).toBeNull()
+    await user.type(searchbox()!, 'gob')
+    // Cast higher, a tick list, the chip keeping the focus and the search kept.
+    const third = screen.getByRole('radio', { name: '3rd Level, 1 slot left' })
+    await user.click(third)
+    expect(third).toHaveFocus()
+    expect(
+      screen.getByText('Tick who to target. Up to 1 at 3rd level.'),
+    ).toBeInTheDocument()
+    expect(searchbox()).toHaveValue('gob')
+    await user.click(screen.getByRole('checkbox', { name: 'Goblin Archer 2' }))
+    await user.clear(searchbox()!)
+    const vex = screen.getByRole('checkbox', { name: said('Vex, Ally') })
+    expect(vex).toBeEnabled()
+    await user.click(vex)
+    expect(screen.getByRole('button', { name: words })).toBeInTheDocument()
+    const live = screen.getByText(words, {
+      selector: 'p[aria-live="polite"]',
+    })
+
+    // Back at its own level, the tap again; the live line stays in the page, saying nothing.
+    const first = screen.getByRole('radio', { name: '1st Level, 2 slots left' })
+    await user.click(first)
+    expect(first).toHaveFocus()
+    expect(
+      screen.getByText('Choose who to cast it at. Up to 1 at 1st level.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).toBeNull()
+    expect(live).toBeInTheDocument()
+    expect(live).toBeEmptyDOMElement()
+
+    // Cast higher again: both still ticked, the warning again, the same line saying it, as a
+    // screen reader hears a line whose words change, where one put in the page with them isn't.
+    await user.click(third)
+    expect(
+      screen.getByRole('checkbox', { name: 'Goblin Archer 2' }),
+    ).toHaveAttribute('aria-checked', 'true')
+    expect(
+      screen.getByRole('checkbox', { name: said('Vex, Ally') }),
+    ).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('button', { name: words })).toBeInTheDocument()
+    expect(live).toHaveTextContent(words)
+    await user.click(screen.getByRole('button', { name: 'Cast at 2 targets' }))
+    expect(onPick).toHaveBeenCalledTimes(1)
+    const [{ targets, slot }] = onPick.mock.calls[0]
+    expect(slot).toBe('spell3')
+    expect(targets.map(({ id }: TableCombatant) => id).toSorted()).toEqual([
+      'archer2',
+      'vex1',
+    ])
+    cleanup()
+
+    // Where the game holds it to one, the tap at 3rd.
+    renderPicker(using(cureWounds({ capped: true })), {
+      combat: crowd,
+      moreTargets: true,
+    })
+    await user.click(
+      screen.getByRole('radio', { name: '3rd Level, 1 slot left' }),
+    )
+    expect(
+      screen.getByText('Choose who to cast it at. Up to 1 at 3rd level.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).toBeNull()
+  })
+
+  it('opens a one-target spell as a tick list where the slot it presets is above its level, where the game takes more (module 0.56.0)', () => {
+    const cure = cureWounds()
+    /** A warlock's slots: two of 3rd level. */
+    const pact: SheetSpellSection[] = [
+      {
+        id: 'pact',
+        label: 'Pact Magic',
+        slots: { value: 2, max: 2, level: 3 },
+        spells: [sheetSpell({ id: 'cure', name: 'Cure Wounds' })],
+      },
+    ]
+    /** The suite's slots with the 1st level's spent: the 3rd's are left. */
+    const spent = spellbook.map(section =>
+      section.id === 'spell1' && section.slots
+        ? { ...section, slots: { ...section.slots, value: 0 } }
+        : section,
+    )
+    const open = (book: SheetSpellSection[], moreTargets: boolean) =>
+      render(
+        <UsePicker
+          picking={using(cure)}
+          combat={fight}
+          spellbook={book}
+          moreTargets={moreTargets}
+          onPick={jest.fn()}
+          onClose={jest.fn()}
+        />,
+      )
+
+    open(pact, true)
+    expect(
+      screen.getByText('Tick who to target. Up to 1 at 3rd level.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/^Choose who/)).toBeNull()
+    cleanup()
+    open(spent, true)
+    expect(
+      screen.getByText('Tick who to target. Up to 1 at 3rd level.'),
+    ).toBeInTheDocument()
+    cleanup()
+    // With a module before 0.56.0, the tap at 3rd.
+    open(pact, false)
+    expect(
+      screen.getByText('Choose who to cast it at. Up to 1 at 3rd level.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).toBeNull()
+  })
+
+  it('keeps the tap for a free casting of a one-target spell, at its own level, from module 0.56.0', () => {
+    const free = spell('cure', 'Cure Wounds (Cast (free casting))', 1, {
+      activity: use('heal', { count: 1, perLevel: null, affects: 'ally' }),
+      consumesSlot: false,
+      forward: { charges: 1, short: false },
+    })
+    renderPicker(using(free), { moreTargets: true })
+
+    expect(screen.queryByRole('radio')).toBeNull()
+    expect(
+      screen.getByText('Choose who to cast it at. Up to 1 at 1st level.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).toBeNull()
   })
 
   it('casts a spell through its free casting with no slots offered, at its own level, from module 0.21.0', async () => {
@@ -1114,6 +1266,28 @@ describe('components/character-sheet/use-picker', () => {
       await user.click(screen.getByRole('checkbox', { name: /^Goblin$/ }))
       await user.click(screen.getByRole('button', { name: 'Cast at 1 target' }))
       expect(onPick).toHaveBeenCalledWith({ targets: [fight.combatants[0]] })
+    })
+
+    it('ticks its one target cast higher where the game takes more, from module 0.56.0', async () => {
+      const user = userEvent.setup()
+      const one: SheetAction = {
+        ...wand,
+        activity: {
+          ...wand.activity!,
+          targets: { ...wand.activity!.targets, count: 1, perLevel: null },
+        },
+      }
+      renderPicker(using(one), { casts, moreTargets: true })
+
+      expect(
+        screen.getByText(/^Choose who to \w+ it at\. Up to 1 at 1st level\.$/),
+      ).toBeInTheDocument()
+      await user.click(
+        screen.getByRole('radio', { name: '2nd Level, 2 charges' }),
+      )
+      expect(
+        screen.getByText('Tick who to target. Up to 1 at 2nd level.'),
+      ).toBeInTheDocument()
     })
 
     it('takes as many targets more as the level chosen is above its own', async () => {

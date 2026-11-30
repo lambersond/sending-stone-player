@@ -498,14 +498,35 @@ export function leadFor(
 
 /**
  * What to tap, for a use made at one: at the level it's cast at, where that's said, such as
- * "Choose who to cast it at. Up to 1 at 2nd level.", so a spell cast higher that still takes one
- * says so, as the tick list does of more.
+ * "Choose who to cast it at. Up to 1 at 2nd level.", so a spell cast higher that still takes one,
+ * where the game takes no more (a module before 0.56.0, or a count Midi-QOL holds), says so, as
+ * the tick list does of more.
  * @param verb - What it's made with, such as "Cast".
  * @param level - The level said (`saidLevel`); none for a count that hangs on no level.
  */
 export function tapLead(verb: string, level: number | null): string {
   const lead = `Choose who to ${verb.toLowerCase()} it at.`
   return level === null ? lead : `${lead} ${upToOf(1, level)}`
+}
+
+/**
+ * Is a use made at the one tapped: one that takes one, at the level it's cast at by default, or
+ * where the game takes no more than one (`soft` false: a module before 0.56.0, or a count Midi-QOL
+ * holds). Cast above that level where the game takes more, from module 0.56.0, it's ticked
+ * instead, so that a second may be, with the warning.
+ * @param most - How many it takes at the level chosen.
+ * @param base - The level it's cast at by default, null for anything but a spell; `castAt` the
+ * level chosen, or the preset slot's until one is.
+ */
+export function tapsOne(
+  most: number,
+  soft: boolean,
+  base: number | null,
+  castAt: number | null,
+): boolean {
+  return (
+    most === 1 && !(soft && base !== null && castAt !== null && castAt > base)
+  )
 }
 
 /** How many a lead says it takes: such as "Up to 4.", or "Up to 4 at 2nd level.". */
@@ -690,10 +711,10 @@ export function whomOf({
 
 /**
  * Whom a use is made at: with no one to pick, at its user where it's made there by default
- * (`selfPick`), else at no one; at one, the one tapped, the default marked, the lead naming the
- * level it's cast at as the tick list's does; at more, or at an area, at those ticked, as many as
- * it takes at the level chosen, or from module 0.56.0, where the game takes more (`soft`), more
- * with a warning.
+ * (`selfPick`), else at no one; at one, the one tapped (`tapsOne`), the default marked, the lead
+ * naming the level it's cast at as the tick list's does; at more, at one cast higher where the
+ * game takes more, or at an area, at those ticked, as many as it takes at the level chosen, or
+ * from module 0.56.0, where the game takes more (`soft`), more with a warning.
  */
 function whomOfUse(
   action: SheetAction,
@@ -719,11 +740,12 @@ function whomOfUse(
   const targets = targetsFor(action, combat, selfTargets)
   const most = mostTargets(use.targets, base, castAt)
   const verb = verbOf(action)
+  const soft = takesMore(use.targets, moreTargets)
   if (targets.length === 0) {
     // One made at its user by default goes there, as it says, where it may.
     return { kind: 'use', verb, at: selfPick(action, combat, selfTargets) }
   }
-  if (most === 1) {
+  if (tapsOne(most, soft, base, castAt)) {
     return {
       kind: 'tap',
       lead: tapLead(verb, saidLevel(use.targets, base, castAt)),
@@ -737,7 +759,7 @@ function whomOfUse(
     area: use.targets.area,
     most,
     level: saidLevel(use.targets, base, castAt),
-    soft: takesMore(use.targets, moreTargets),
+    soft,
     spell: base !== null,
     verb: `${verb} at`,
     helps: helpful,
