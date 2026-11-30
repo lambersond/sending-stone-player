@@ -326,10 +326,11 @@ where a check says so) and Midi-QOL v14.0.x:
 
 ## Before v1.0
 
-All the work planned before v1.0, by number, kept under where each item came from. The owner's
-plan of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and
-tweaks needed may change it as it goes. Batches 1 to 6 and 8 to 11 are done; 7 moved to v1.x; 12
-is under way.
+All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
+of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
+needed may change it as it goes. Batches 1 to 6 and 8 to 11 are done; 7 moved to v1.x; 12 is under
+way; 13 to 18 were set on 2026-11-30, on the owner's word. The week of 2026-11-30 aims at batches 12
+and 13, and 14 and 15 as usage allows; the next week's are planned from where it ends.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -360,12 +361,27 @@ is under way.
     done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc.
 12. Items 121 and 122, the owner's feedback of 2026-11-29: a soft limit on the picker's targets, and
     All first with its count on the Spells tab: begun on 2026-11-30, on the owner's word.
+13. Items 116, 117 and 101, Midi-QOL's targeting edges: its Place Template on an area cast from the
+    app, an area's damage after the Gamemaster changes scenes, and its Requires targets "in combat"
+    with two encounters on one scene: set on 2026-11-30, on the owner's word.
+14. Items 76, 77 and 78, what the end of Wild Shape keeps and leaves: a spell a druid concentrates
+    on as a beast, an effect changed in place on the form, and status effects that are no condition,
+    whose rule is the owner's to say: set on 2026-11-30, on the owner's word.
+15. Items 109, 110 and 119, focus and the picker: a toast over the control that has focus, focus
+    lost when a favorite's move isn't made, and the picker saying nothing of who can't be ticked:
+    set on 2026-11-30, on the owner's word.
+16. Items 69, 99, 100 and 102, the module's tidy-ups: what the import cycle left over, the checks of
+    commands that aren't rolls, a description's hash, and its "a" or "an"; and items 94, 108, 118
+    and 120, fixes to the harness and the e2e alone: set on 2026-11-30, on the owner's word.
+17. Item 107, guest access to another player's character: set on 2026-11-30, on the owner's word.
+18. Item 106, Ably, changes pushed to the pages and the module instead of polled: set on 2026-11-30,
+    on the owner's word, before v1.0.
 
 **Found while untangling the module's imports**
 
 69. **Left over from the module's import cycle:** small things item 24 left as they were, as it
-    moved code without rewriting it; none changes what the module does, and none is in a batch
-    yet. `summarizeCharacter` (`character-sync.mjs`) is called by nothing and could go. Twenty
+    moved code without rewriting it; none changes what the module does; they are in batch 16.
+    `summarizeCharacter` (`character-sync.mjs`) is called by nothing and could go. Twenty
     names are still exported that nothing outside their own script reads now: eleven kinds' checks
     and `isKey`, `isOptional` and `isRolled` in `command-rolls.mjs`, and `castFromItem`,
     `dnd5eEnchant`, `midiEnchantNow`, `workflowSettled`, `currentTargets` and `setTargets` in
@@ -400,18 +416,18 @@ opened, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.53.0.
     on, such as Moonbeam or Fount of Moonlight, ends in Foundry when Wild Shape ends. Whether what
     it kept up, a template on the map or an effect on another creature, ends with the form or is
     left behind is Foundry's own, not checked here. Item 29 keeps what others put on the form, and
-    leaves this as it was. In no batch yet.
+    leaves this as it was. In batch 14.
 77. **An effect changed in place in Wild Shape:** where the druid already has an effect and the same
     spell or item is used on the beast again, dnd5e refreshes the beast's copy; the druid comes back
     with the old one, with its old time left, or still turned off. The same for one a Gamemaster
-    turns off or edits on the form. In no batch yet.
+    turns off or edits on the form. In batch 14.
 78. **Status effects that are no condition, in Wild Shape:** Sleeping, Dodging, Hiding, Marked and
     dnd5e's other status effects that are no condition are neither kept nor taken off when Wild
     Shape ends: one put on the form ends with it, and one the druid already had stays though it was
     taken off the form. Sleeping put on the wolf ends Wild Shape, as it makes the form
     Incapacitated, and the druid comes back awake until the Gamemaster puts it on the druid. As
     before 0.49.0, and as item 29 was built: whether they should come back with the druid as
-    conditions do is the owner's to say. In no batch yet.
+    conditions do is the owner's to say. In batch 14.
 
 Items 79 and 80, End turn's 600 ms counted from when the turn is drawn, and e2e's focus, 600 ms and
 hydration reads made sure under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc.
@@ -476,7 +492,7 @@ message past the twentieth, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.53.0.
     four cores, and passed when the full harness ran again at once on the same head (122 of 122),
     and alone three times (33 of 33 each). Neither the check nor the module's Wild Shape scripts
     have changed since v0.50.0. Of a kind with item 90. The check could wait until the sweep has
-    run, or allow more than its 160 ms. Found landing item 18. In no batch yet.
+    run, or allow more than its 160 ms. Found landing item 18. In batch 16.
 
 **Found in Batch 3's last checks**
 
@@ -503,14 +519,14 @@ Item 98, constant companions, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.54.0
     nearly every field by. The module makes the command and ignores them (the module's
     `scripts/command-rolls.mjs`, each `check<Kind>Command` and its list of other kinds' fields; hit
     points' in `scripts/command-checks.mjs`). The app's request schemas refuse every one first, so
-    no player meets it. Found planning item 83. In no batch yet.
+    no player meets it. Found planning item 83. In batch 16.
 100. **A description's hash misses labels changed in place:** a description's hash holds the keys of
      the game's abilities, skills, tools, kinds of vehicle, and damage and healing types
      (`textFormat`, the module's `scripts/sheet-texts.mjs`), never their labels. So a module that
      renames an ability, skill or damage type in place moves which plain English text is a link and
      renumbers every later link under the same hash. A condition type added or renamed changes which
      text is a condition, though no number moves: condition spans carry no `data-n`. Found planning
-     item 97. In no batch yet.
+     item 97. In batch 16.
 101. **Midi-QOL's Requires targets "in combat" with two encounters on one scene:** Midi reads a
      creature as in combat, for its Requires targets setting, by any encounter on the scene the
      Gamemaster's canvas shows (its `isInCombat`), and the module by Foundry's `Actor#inCombat`, the
@@ -518,13 +534,13 @@ Item 98, constant companions, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.54.0
      `scripts/command-uses.mjs`). So with two encounters on one scene, a creature in the one not up
      that uses from the app something needing a target, with none picked, isn't refused beforehand
      ("target"): Midi refuses it, and the player is told Midi-QOL didn't make it ("midi") rather
-     than why. Read from Midi's source, not tried. Found planning item 92. In no batch yet.
+     than why. Read from Midi's source, not tried. Found planning item 92. In batch 13.
 102. **The module's "a" or "an":** Wild Shape's lines in Foundry's chat ("… uses Wild Shape and
      becomes {aForm}.", "… is no longer {aForm}: Wild Shape ends.") put "an" before every vowel and
      "a" before everything else (`articled`, the module's `scripts/command-wildshape.mjs`), so a
      world's Unicorn form reads "becomes an Unicorn", and one named for Honor "a Honor". The app's
      rule (`articleOf`, `src/utils/articles.ts`) could be the module's too. Module only, small.
-     Found building item 96. In no batch yet.
+     Found building item 96. In batch 16.
 
 Items 103 and 104, Move up and Move down only on a favorite's own row, and a favorite's move shown
 in the list rather than in a toast, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc.
@@ -577,7 +593,7 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
      read instead of the database, where two changes at once can overwrite each other, entries are
      dropped, and on Vercel's free Hobby plan it pauses at its limit, landing near Ably's figures
      without the push; and Cloudflare Durable Objects (one live copy of each campaign's table, held
-     by Cloudflare), which would go lower (0.3k to 2k) but is the largest rewrite. In no batch yet.
+     by Cloudflare), which would go lower (0.3k to 2k) but is the largest rewrite. In batch 18.
 
 107. **Guest access to another player's character:** the owner asks that a player who can't come at
      all can have another player run their character's sheet easily, without moving back and forth
@@ -631,7 +647,7 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
      - whether the absent player is told.
 
      Likely two to four weeks (an estimate), in the app, and in the module and `PROTOCOL.md` only if
-     Foundry is to know the guest. In no batch yet.
+     Foundry is to know the guest. In batch 17.
 
 **Found while building Batch 10**
 
@@ -645,7 +661,7 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
      `timing-rv1-load` plain run. It passed in the area's four other load runs, `timing-load-2` and
      `timing-load-3` among them. The check could close and reopen the picker once the sheet with
      both levels is in, before its first look, so that the focus it reads is the one the picker gave
-     with the rows there. Found in batch 10's load runs. In no batch yet.
+     with the rows there. Found in batch 10's load runs. In batch 16.
 109. **A toast over the control that has focus:** the toasts lie centered on the window from just
      below the sheet's tabs, over whatever is there, for four seconds, or until its damage is rolled
      for an attack that waits for it. A control with focus there is under them while they show: at
@@ -653,8 +669,8 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
      or Prepare, Remove from favorites or Send to… chosen there; on a phone, a row just under the
      tabs. Its edges show as a rule, but one shorter than a toast, such as a damage chip, can be
      hidden whole. Item 104 left a favorite's own move's toast unseen; every other toast stays where
-     it is. Read from the code and item 104's pictures, not measured. Found planning item 104. In no
-     batch yet.
+     it is. Read from the code and item 104's pictures, not measured. Found planning item 104.
+     In batch 15.
 110. **Focus lost when a favorite's move isn't made:** where the favorites lie in two lists (1366
      px), Move down from the keyboard on the first list's last favorite puts it first in the second,
      focus on it (item 74). If its order isn't made (Sending Stone not reached, refused, or too
@@ -663,7 +679,7 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
      (`src/features/sheet/components/favorites/use-favorite-list.ts`) gives focus to the move alone,
      never to the row put back. The known limits list one such case, its move refused because
      Foundry's sheet changed meanwhile. Seen in Chromium with Sending Stone not reached. Found
-     fixing item 104's review. In no batch yet.
+     fixing item 104's review. In batch 15.
 
 **Asked for on 2026-11-28, after the session of 2026-11-27**
 
@@ -678,7 +694,7 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
      template as its targets. It counts them all as having failed their saves and empties its list
      of who was hit (`setTargets`, `selectAllTemplateTargets`, Midi's Workflow.ts), so who saves and
      who takes the damage no longer follows the picks. Read from Midi's source, not traced to the
-     damage or tried. Found planning item 115. In no batch yet.
+     damage or tried. Found planning item 115. In batch 13.
 117. **Midi-QOL's area damage after the Gamemaster changes scenes:** under Midi-QOL with Auto
      Target off, its default, Midi takes an area's targets from the Gamemaster's as its damage is
      rolled. This is so for a ranged area such as Shatter, or an emanation without a template
@@ -686,7 +702,7 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
      scene the Gamemaster is viewing as the player's damage comes in (`midiDamage` and `setTargets`,
      `scripts/command-uses.mjs`). Where the Gamemaster has moved to another scene since the cast,
      none of the picks is on it, so no one would be asked to save or take the damage. Read from the
-     code, not traced or tried. Found planning item 115. In no batch yet.
+     code, not traced or tried. Found planning item 115. In batch 13.
 118. **The module's stand-ins find no item for a chat card:** dnd5e always finds the item a card is
      of (`getAssociatedItem`, in its `module/documents/chat-message.mjs` under 5.3.3 and 6.0.5),
      whose name the module sends and the app labels the card by. The module's stand-ins give their
@@ -699,14 +715,13 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
      finds one as dnd5e does, through `associateItems()`. Any other suite, such as `rolls`, `uses`
      or `prompts`, finds none. Putting dnd5e's on every message means rerunning every harness and
      the whole e2e regress, adjusting any check that reads a card's label from its flavor or its
-     item's name as null, and dropping the e2e's own patches. Found reviewing item 111. In no batch
-     yet.
+     item's name as null, and dropping the e2e's own patches. Found reviewing item 111. In batch 16.
 119. **The picker says nothing of who can't be ticked:** it lists the combatants of the fight shown
      and no one else (`targetsOf`, `src/features/sheet/components/use-picker/utils.ts`), so a party
      member who isn't in it, or anyone at all out of a fight, can't be ticked, with no word why; at
      the table on 2026-11-27 it may have looked like Bless refusing a fourth. The picker could say
-     that only those in the fight can be targeted, at both seats. Found planning item 114. In no
-     batch yet.
+     that only those in the fight can be targeted, at both seats. Found planning item 114.
+     In batch 15.
 120. **uses MIDI=1's Fireball check counts below 0 HP:** `e2e/uses-e2e.mjs`'s "Midi has the goblins
      save, and applies the damage" expects the goblin at its 40 HP (`foe()`) less all of Alice's
      nine d6 for Fireball at 4th level, with no floor. The Midi-QOL stand-in, like Foundry, stops at
@@ -722,7 +737,7 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
      "saved with 19 + 1, Thorin takes half…" has the same flaw for its 40-HP goblin shaman, should
      it fail its save under Fireball's 8d6 at 41 or more. Proof: with Fireball's d6 forced to sixes,
      the old check fails every time and the new one passes, with RETRY=0 under load; then unforced
-     runs. No product change. Found in batch 11's final e2e pass. In no batch yet.
+     runs. No product change. Found in batch 11's final e2e pass. In batch 16.
 
 **Asked for on 2026-11-29, after testing Bless in Foundry**
 
