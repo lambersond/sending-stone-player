@@ -24,12 +24,14 @@
 // is cast at: Bless, its count written a plain 3 in Foundry, says at 2nd level that it takes 3
 // targets at every level and that the Gamemaster can write its count as a formula of its level, and
 // nothing more at 1st nor once its count is 3 + @scaling again; Cure Wounds, one target, names its
-// level and no more. And the Spells tab's Show: Prepared or All, All pressed the first time while
+// level and no more. And the Spells tab's Show: All, reading how many spells he has, every one it
+// lists, then Prepared on its right and next from the keyboard, All pressed the first time while
 // Witch Bolt isn't prepared, and gone once it is; Prepared hiding it and keeping every level with
-// slots, kept after a reload with Witch Bolt never drawn, a spell unprepared under it from the
-// keyboard leaving with focus on the next, and All showing it again; with module 0.42.0, which
-// sends whether a spell is prepared too, Prepared hiding Witch Bolt and All showing it. Run with
-// --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// slots, All still reading the same, kept after a reload with Witch Bolt never drawn, a spell
+// unprepared under it from the keyboard leaving with focus on the next, and All showing it again;
+// with module 0.42.0, which sends whether a spell is prepared too, Prepared hiding Witch Bolt and
+// All showing it. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
+// Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
@@ -1360,10 +1362,15 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
     && (item.system.level > 0) && (item.system.prepared === 1) && CONFIG.DND5E.spellcasting[item.system.method]?.prepares).length
   const countIs = n => ({ shown: `${n} / ${PREPARE_MAX}`, said: `Prepared ${n} of ${PREPARE_MAX}` })
   const countReads = async n => same(await preparedFact(), countIs(n))
-  // The Spells tab's Show: Prepared or All (v0.55), offered while a spell isn't prepared.
+  // The Spells tab's Show: All or Prepared (v0.55), offered while a spell isn't prepared.
   const showGroup = panel.getByRole('group', { name: 'Show spells', exact: true })
   const showPrepared = showGroup.getByRole('button', { name: 'Prepared', exact: true })
   const showAll = showGroup.getByRole('button', { name: /^All\b/ })
+  /**
+   * Every spell's row the Spells tab lists, and nothing else: the By class list has a name, the
+   * favorites' rows are in their own boxes, and an open row holds no section.
+   */
+  const spellRows = () => panel.locator('section[aria-labelledby] > ul:not([aria-label]) > li')
 
   if (SKEW042) {
     // Module 0.42.0 sends no count of a class's prepared spells, and takes no spell prepared or
@@ -1433,7 +1440,28 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
     `collapsed, Witch Bolt's row says "Not prepared" where it's seen, faded as before, and the tab is no wider than the phone (${JSON.stringify({ unmarked, fits })})`)
   await shoot(page, 'phone-not-prepared')
   check(await showGroup.isVisible() && await showAll.getAttribute('aria-pressed') === 'true' && await showPrepared.getAttribute('aria-pressed') === 'false',
-    'with Witch Bolt not prepared, the Spells tab offers "Show spells", Prepared or All, All pressed the first time (v0.55)')
+    'with Witch Bolt not prepared, the Spells tab offers "Show spells", All or Prepared, All pressed the first time (v0.55)')
+  // S1. All first, saying how many spells he has, every row the tab lists; Prepared on its right,
+  //     and next from the keyboard (v0.56). Step 1 has just found the tab no wider than the phone.
+  {
+    const owned = [...thorin.items.values()].filter(item => item.type === 'spell').length
+    const rows = await spellRows().count()
+    const buttons = await showGroup.getByRole('button').evaluateAll(list => list.map(button => {
+      const box = button.getBoundingClientRect()
+      return { text: button.textContent, name: button.getAttribute('aria-label') ?? button.textContent, left: box.left, right: box.right, top: box.top }
+    }))
+    await page.getByRole('searchbox', { name: 'Search spells by name' }).focus()
+    await page.keyboard.press('Tab')
+    const allNext = await showAll.evaluate(el => el === document.activeElement)
+    await page.keyboard.press('Tab')
+    const preparedNext = await showPrepared.evaluate(el => el === document.activeElement)
+    await page.evaluate(() => document.activeElement?.blur())
+    const [all, prepared] = buttons
+    check(rows === owned && buttons.length === 2 && all.text === `All (${owned})` && all.name === `All, ${owned} spells` && prepared.name === 'Prepared'
+      && all.right <= prepared.left + 0.5 && Math.abs(all.top - prepared.top) <= 1 && allNext && preparedNext,
+      `Show reads All first, "All (${owned})", read "All, ${owned} spells", every spell he has and every row the tab lists, then Prepared on its right on the same line, and Tab from the search goes to All, then Prepared (v0.56) (${JSON.stringify({ rows, owned, buttons, allNext, preparedNext })})`)
+    await shoot(page, 'phone-show-all')
+  }
 
   // 2. Its name's menu: Add to favorites, then Prepare, which can be chosen.
   const favoritesOn = sql(`select "favoritesEnabled" from campaign where title = 'Ashlands'`)
@@ -1502,11 +1530,13 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
   check(remarked?.marks === 1 && remarked.visible && remarked.opacity === '0.6' && same(loweredCount, countIs(5)),
     `the Spells tab marks it "Not prepared" again, faded, and the count is back to "5 / 10" (${JSON.stringify({ remarked, loweredCount })})`)
 
-  // 4b. Show: Prepared or All (v0.55), offered again now that Witch Bolt isn't prepared. Prepared
+  // 4b. Show: All or Prepared (v0.55), offered again now that Witch Bolt isn't prepared. Prepared
   //     hides it, kept on this device; a spell unprepared under it leaves, focus going to the next;
   //     All shows it again, prepared from there. All is left chosen, Chromatic Orb prepared.
   {
-    // P1. Prepared hides Witch Bolt and keeps the rest, every level with slots among them.
+    // P1. Prepared hides Witch Bolt and keeps the rest, every level with slots among them; All
+    //     reads as it did under All, as wide (v0.56).
+    const before = { rows: await spellRows().count(), width: (await showAll.boundingBox()).width }
     await showPrepared.click()
     await until(async () => (await anchorOf('Witch Bolt', level1).count()) === 0, 'Prepared to hide Witch Bolt', 10_000).catch(() => {})
     const kept = []
@@ -1517,14 +1547,13 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
     }))
     const second = await levelLook('2nd Level')
     const fourth = await levelLook('4th Level')
-    const named = await page.getByRole('button', { name: 'All, 1 hidden', exact: true }).count()
-    // What it shows, but the words only a screen reader has.
-    const shown = await showAll.evaluate(button => [...button.childNodes]
-      .filter(node => !(node.nodeType === 1 && node.classList.contains('sr-only'))).map(node => node.textContent).join(''))
+    const all = await showAll.evaluate(button => ({ text: button.textContent, name: button.getAttribute('aria-label'), width: button.getBoundingClientRect().width }))
+    const listed = await spellRows().count()
     const fits = await sideways()
     check(await anchorOf('Witch Bolt', level1).count() === 0 && same(kept, [1, 1, 1]) && second.dots === 3 && second.empty && fourth.dots === 1 && fourth.empty
-      && named === 1 && shown === 'All · 1 hidden' && fits.page <= 0 && fits.scroller <= 0 && fits.past <= 0.5,
-      `Prepared hides Witch Bolt and keeps Bless, Chromatic Orb and Cure Wounds; 2nd and 4th Level keep their dots and say "No spells of this level."; All shows "All · 1 hidden", read "All, 1 hidden"; nothing sideways at 390 (${JSON.stringify({ kept, second, fourth, named, shown, fits })})`)
+      && all.text === `All (${before.rows})` && all.name === `All, ${before.rows} spells` && Math.abs(all.width - before.width) <= 0.5 && listed === before.rows - 1
+      && fits.page <= 0 && fits.scroller <= 0 && fits.past <= 0.5,
+      `Prepared hides Witch Bolt and keeps Bless, Chromatic Orb and Cure Wounds; 2nd and 4th Level keep their dots and say "No spells of this level."; All still reads "All (${before.rows})", read "All, ${before.rows} spells", as wide as before, while one row fewer is listed; nothing sideways at 390 (${JSON.stringify({ kept, second, fourth, before, all, listed, fits })})`)
     await shoot(page, 'phone-spells-prepared')
 
     // P2. Kept after a reload, Witch Bolt never drawn as the tab opens.

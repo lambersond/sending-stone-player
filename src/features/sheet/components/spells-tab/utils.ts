@@ -1,5 +1,5 @@
 import { matchesSearch, searchKey } from '@/utils/search'
-import type { EmptyList, Listed, ListedSection } from './types'
+import type { EmptyList, Listed, ListedSection, Worded } from './types'
 import type {
   SheetCastFrom,
   SheetSpellSection,
@@ -8,20 +8,25 @@ import type {
 import type { TableSheet } from '@/types/table'
 
 /**
+ * How many spells a spellbook lists: cantrips, spells prepared or not, those always prepared,
+ * those cast at will, innately or as rituals, and those an item casts (v0.56).
+ */
+export function spellCount(spellbook: SheetSpellSection[]): number {
+  return spellbook.reduce((total, section) => total + section.spells.length, 0)
+}
+
+/**
  * How many spells a search found, in words; and, where Prepared hides some it matches (v0.55), how
  * many, as "2 spells found, 1 hidden".
  */
 export function foundOf(sections: TableSheet['spells'], hidden = 0): string {
-  const found = sections.reduce(
-    (total, section) => total + section.spells.length,
-    0,
-  )
+  const found = spellCount(sections)
   const words = found === 1 ? '1 spell found' : `${found} spells found`
   const said = found === 0 ? 'No spells found' : words
   return hidden > 0 ? `${said}, ${hidden} hidden` : said
 }
 
-/** Whether a spell is sent as not prepared, so that the Spells tab offers Prepared or All. */
+/** Whether a spell is sent as not prepared, so that the Spells tab offers All or Prepared. */
 export function anyUnprepared(spellbook: SheetSpellSection[]): boolean {
   return spellbook.some(section =>
     section.spells.some(spell => spell.prepared === 0),
@@ -64,6 +69,17 @@ export function listedOf(
 /** How many spells Prepared hides, as a screen reader is told, such as "9 spells hidden". */
 export function hiddenOf(hidden: number): string {
   return `${hidden} ${hidden === 1 ? 'spell' : 'spells'} hidden`
+}
+
+/**
+ * What Show's All reads (v0.56): how many spells the tab lists under it, shown as "All (12)" and
+ * read "All, 12 spells", whatever is chosen or searched.
+ */
+export function allLabelOf(total: number): Worded {
+  return {
+    shown: `All (${total})`,
+    said: `All, ${total} ${total === 1 ? 'spell' : 'spells'}`,
+  }
 }
 
 /**
@@ -110,7 +126,7 @@ export function emptyOf({
  */
 export function preparedCount(
   prepared: SheetSpellcasting['classes'][number]['prepared'],
-): { shown: string; said: string } | undefined {
+): Worded | undefined {
   if (!prepared || (prepared.value === 0 && prepared.max === 0)) return
   const { value, max } = prepared
   return max > 0
