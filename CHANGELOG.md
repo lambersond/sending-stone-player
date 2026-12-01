@@ -30,13 +30,13 @@ so an item from it is named with its number when it was built, which may since b
   for a feature, an item or an area attack with a count, a breath weapon's too; one that isn't a
   spell's says "Over the limit of 3 targets.". A spell that takes one target is still a tap at its
   own level; cast higher, it's a list to tick, "Up to 1 at 3rd level.", so a second can be ticked
-  with the warning. A feature or item that takes one target is still a single tap. Under Midi-QOL,
-  a spell whose target count is written as a formula, as dnd5e's own Bless's is, or any spell,
-  feature or item while Midi's Requires Targets is "always", stops at its count as before, with no
-  warning; while Requires Targets is set to apply only in a fight or only with tokens on the scene,
-  more can be ticked with the warning, and the game refuses them as it's cast where the setting
-  then applies. Needs Sending Stone 0.56.0 in Foundry; with an older one the picker stops at the
-  count, as before. (app and module, item 121)
+  with the warning. A feature or item that takes one target, but for a spell an item casts, is still
+  a single tap. Under Midi-QOL, a spell whose target count is written as a formula, as dnd5e's own
+  Bless's is, or any spell, feature or item while Midi's Requires Targets is "always", stops at its
+  count as before, with no warning; while Requires Targets is set to apply only in a fight or only
+  with tokens on the scene, more can be ticked with the warning, and the game refuses them as it's
+  cast where the setting then applies. Needs Sending Stone 0.56.0 in Foundry; with an older one the
+  picker stops at the count, as before. (app and module, item 121)
 
 ### Fixes
 

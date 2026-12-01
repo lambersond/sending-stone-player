@@ -346,9 +346,10 @@ with dnd5e 5.3.3 (and 6.0.5 where a check says so) and Midi-QOL v14.0.x:
    dnd5e's own Bless, its count `@item.level + 2` on the spell, cast from the app at 2nd level, the
    picker stops at 4 with no warning, and in Foundry Midi refuses a fifth target for it. Check it
    under dnd5e 5.3.3 and again under 6.0.5.
-3. **A one-target spell cast higher:** Cure Wounds from the app is a single tap at 1st level; cast
-   at 2nd it's a list to tick, "Tick who to target. Up to 1 at 2nd level.", where a second ticked
-   shows the warning, "Over this spell’s limit of 1 at 2nd level.", and Foundry heals both.
+3. **A one-target spell cast higher**, with Requires Targets off again: Cure Wounds from the app is
+   a single tap at 1st level; cast at 2nd it's a list to tick, "Tick who to target. Up to 1 at 2nd
+   level.", where a second ticked shows the warning, "Over this spell’s limit of 1 at 2nd level.",
+   and Foundry heals both.
 4. **The warning on a real phone and to a screen reader** (the e2e reads Chromium's accessibility
    tree; no screen reader ran): on a phone, a tap on the warning icon shows its words above it,
    inside the dialog, and a tap elsewhere hides them. With VoiceOver or TalkBack on, ticking a
@@ -997,8 +998,9 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   its card is made ("your Gamemaster’s game stopped it").
 - With a module before 0.56.0, the picker stops at as many targets as a spell or feature takes, and
   a spell that takes one is a tap at every level, though Foundry takes more.
-- A feature or item that takes one target, and a spell that takes one at its own level, is a single
-  tap: it can't be used at two from the app, though Foundry takes more.
+- A feature or item that takes one target, but for a spell an item casts, and a spell that takes one
+  at its own level, is a single tap: it can't be used at two from the app, though Foundry takes
+  more.
 - Moving several items at once isn't planned unless it's asked for.
 - Under dnd5e 6, in a world that shows a coin's decimals, dnd5e floors each coin to them as it reads
   the sheet, so a few amounts stored as written read a hundredth low, in Foundry and in the
