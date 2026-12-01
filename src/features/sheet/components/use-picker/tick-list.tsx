@@ -82,7 +82,7 @@ export function TickList({
       />
       <div className='mt-3 flex items-center gap-2'>
         {over && <OverLimit words={over} />}
-        <Go label={go} onGo={onGo} className='flex-1' />
+        <Go label={go} onGo={onGo} className='flex-1' glyph={!over} />
       </div>
     </div>
   )

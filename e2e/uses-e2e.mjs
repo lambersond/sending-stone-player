@@ -22,20 +22,21 @@
 // prepared spells, Witch Bolt's and Bless's menus with no Prepare nor Unprepare and no word why,
 // and one posted anyway turned down. Since v0.55, in every run, the picker names the level a spell
 // is cast at, and since v0.56 says nothing beneath its lead: Bless, its count written a plain 3 in
-// Foundry, cast at 2nd level at four with a warning beside its button, the game casting it at all
-// four, or, with module 0.42.0, no fourth to tick; its count 3 + @scaling again, up to 4, past it
-// with the warning, but held there under Midi-QOL, which reads it as a formula; Cure Wounds, one
-// target, a tap at 1st and, cast at 2nd, a tick list a second can be ticked on with the warning, or
-// with module 0.42.0 the tap again; and the Wand of Magic Missiles' darts ticked past their count
-// with the warning, or, with module 0.42.0, not. And the Spells tab's Show: All, reading how many
-// spells he has, every one it lists, then Prepared on its right and next from the keyboard, All
-// pressed the first time while Witch Bolt isn't prepared, and gone once it is; All counting one
-// fewer while his Wand of Fireballs isn't identified, and about as wide; Prepared hiding Witch Bolt
-// and keeping every level with slots, All still reading the same, kept after a reload with Witch
-// Bolt never drawn, a spell unprepared under it from the keyboard leaving with focus on the next,
-// and All showing it again; with module 0.42.0, which sends whether a spell is prepared too,
-// Prepared hiding Witch Bolt and All showing it. Run with --import ./fvtt/unref-timers.mjs --import
-// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// Foundry, cast at 2nd level at four with a warning just left of its button, on its row, the
+// button's words on one line beside it at 320 wide too, the warning's words over the dialog at 390
+// and at 320, the game casting it at all four, or, with module 0.42.0, no fourth to tick; its count
+// 3 + @scaling again, up to 4, past it with the warning, but held there under Midi-QOL, which reads
+// it as a formula; Cure Wounds, one target, a tap at 1st and, cast at 2nd, a tick list a second can
+// be ticked on with the warning, or with module 0.42.0 the tap again; and the Wand of Magic
+// Missiles' darts ticked past their count with the warning, or, with module 0.42.0, not. And the
+// Spells tab's Show: All, reading how many spells he has, every one it lists, then Prepared on its
+// right and next from the keyboard, All pressed the first time while Witch Bolt isn't prepared, and
+// gone once it is; All counting one fewer while his Wand of Fireballs isn't identified, and about
+// as wide; Prepared hiding Witch Bolt and keeping every level with slots, All still reading the
+// same, kept after a reload with Witch Bolt never drawn, a spell unprepared under it from the
+// keyboard leaving with focus on the next, and All showing it again; with module 0.42.0, which
+// sends whether a spell is prepared too, Prepared hiding Witch Bolt and All showing it. Run with
+// --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
@@ -760,11 +761,77 @@ check(requests() === count + 1, 'nothing follows it')
     const warned = await overButton.isVisible() && await overButton.getAttribute('aria-label') === over3
     check(open && warned && await saidAloud(over3),
       `from module 0.56.0, a fourth can be ticked past its count of 3, and a warning beside the button is named "${over3}", which the picker's live line says too`)
-    await overButton.tap()
-    const tapped = await showing(over3)
-    await page.keyboard.press('Escape')
-    const hid = await until(async () => (await shownWords()).length === 0, 'the warning to close', 5_000).then(() => true, () => false)
-    check(tapped && hid && await blessPicker.isVisible(), 'a tap on the warning shows its words; Escape hides them, the picker still open')
+    // Item 121 (fix round 1): where the warning sits, as drawn. Just left of the button, on its row
+    // (the owner's answer to limit-Q4); and on the narrowest phone the button's words stay on one
+    // line beside it, at 20 targets, the most a use is sent, as at 4: each label written into the
+    // button and measured as drawn, then put back, in one go, before React draws again.
+    const rowOf = () => blessPicker.evaluate((d, labels) => {
+      const box = el => el.getBoundingClientRect()
+      const warn = d.querySelector('button[aria-label^="Over "]')
+      const go = [...d.querySelectorAll('button')].find(b => /^Cast at \d+ targets$/.test(b.textContent.trim()))
+      const text = [...go.childNodes].find(n => (n.nodeType === Node.TEXT_NODE) && /targets/.test(n.textContent))
+      const [w, g] = [box(warn), box(go)]
+      const was = text.textContent
+      const lines = {}
+      for (const label of labels) {
+        text.textContent = label
+        const range = document.createRange()
+        range.selectNodeContents(text)
+        lines[label] = [range.getClientRects().length, Math.round(box(go).height)]
+      }
+      text.textContent = was
+      return { left: Math.round(g.left - w.right), centres: Math.abs((w.top + w.bottom) / 2 - (g.top + g.bottom) / 2), lines, width: Math.round(g.width) }
+    }, ['Cast at 4 targets', 'Cast at 20 targets'])
+    const at390 = await rowOf()
+    await page.setViewportSize({ width: 320, height: 844 })
+    const at320 = await until(async () => (await rowOf()).width < at390.width, 'the picker at 320 wide', 5_000).then(rowOf)
+    await page.setViewportSize({ width: 390, height: 844 })
+    const oneLine = sizes => Object.values(sizes.lines).every(([lines, height]) => (lines === 1) && (height <= 45))
+    check([at390, at320].every(row => (row.left >= 0) && (row.centres <= 1)) && oneLine(at390) && oneLine(at320),
+      `the warning sits just left of the Cast button, on its row; at 390 and at 320 wide the button's words stay on one line beside it, "Cast at 20 targets" as "Cast at 4 targets" (${JSON.stringify({ at390, at320 })})`)
+    // Its words open above it from its start, kept 8 px inside the dialog: at 390 from the
+    // warning's own left edge, and at 320, the narrowest phone, shifted in; there too the longest
+    // words a picker says, written in, placed again, measured and put back, wrap rather than run
+    // past it. Each read once placed, 6 px above the warning, as before that they sit at the
+    // dialog's corner.
+    const longest = 'Over this spell’s limit of 19 at 9th level.'
+    const wordsBox = () => blessPicker.evaluate(d => {
+      const dialog = d.getBoundingClientRect()
+      const warn = d.querySelector('button[aria-label^="Over "]').getBoundingClientRect()
+      const words = [...d.ownerDocument.querySelectorAll('div[aria-hidden="true"]')].find(div => /^Over /.test(div.textContent.trim()))?.getBoundingClientRect()
+      return words && { left: Math.round(words.left - dialog.left), right: Math.round(dialog.right - words.right), fromWarn: Math.round(words.left - warn.left), width: Math.round(words.width), height: Math.round(words.height), placed: Math.abs(warn.top - words.bottom - 6) <= 1 }
+    })
+    const wordsAre = text => blessPicker.evaluate((d, said) => {
+      const node = [...d.ownerDocument.querySelectorAll('div[aria-hidden="true"]')].find(div => /^Over /.test(div.textContent.trim())).firstChild
+      const was = node.data
+      node.data = said
+      return was
+    }, text)
+    const tapWords = async longer => {
+      await overButton.tap()
+      const shown = await showing(over3)
+      const box = await until(async () => (await wordsBox())?.placed, 'the words placed above the warning', 5_000).then(wordsBox, () => null)
+      let long = null
+      if (longer && box) {
+        const was = await wordsAre(longer)
+        // Two frames for floating-ui to see the new size and place them again, if it changed.
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+        long = await until(async () => (await wordsBox())?.placed, 'the longest words placed again', 5_000).then(wordsBox, () => null)
+        await wordsAre(was)
+      }
+      await page.keyboard.press('Escape')
+      const hidden = await until(async () => (await shownWords()).length === 0, 'the warning to close', 5_000).then(() => true, () => false)
+      return { shown, hidden, box, long }
+    }
+    const insideOf = box => (box?.left >= 8) && (box?.right >= 8)
+    const tapped390 = await tapWords()
+    await page.setViewportSize({ width: 320, height: 844 })
+    await until(async () => (await blessPicker.boundingBox())?.width <= 288, 'the picker at 320 wide', 5_000)
+    const tapped320 = await tapWords(longest)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await until(async () => (await blessPicker.boundingBox())?.width > 288, 'the picker at 390 wide', 5_000)
+    check([tapped390, tapped320].every(({ shown, hidden, box }) => shown && hidden && insideOf(box)) && insideOf(tapped320.long) && (Math.abs(tapped390.box?.fromWarn) <= 1) && await blessPicker.isVisible(),
+      `a tap on the warning shows its words above it from its start, 8 px inside the dialog, at 390 and at 320 wide, "${longest}" too (${JSON.stringify({ at390: tapped390.box, at320: tapped320.box, longest: tapped320.long })}); Escape hides them, the picker still open`)
     await box('Hobgoblin').focus()
     let presses = 0
     while (presses < 8 && await page.evaluate(() => document.activeElement?.getAttribute('aria-label')) !== over3) {

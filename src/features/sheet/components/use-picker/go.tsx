@@ -5,17 +5,22 @@ import { Sparkles } from 'lucide-react'
 
 /**
  * The button that makes it, with no one to pick, or once they're picked: below what's above it,
- * unless `className` places it otherwise, as in a row beside the warning.
+ * unless `className` places it otherwise, as in a row beside the warning; its sparkle before its
+ * words unless `glyph` is false, as beside the warning, so that a count of two figures stays on one
+ * line on a phone.
  */
 export function Go({
   label,
   disabled = false,
   className = 'mt-3',
+  glyph = true,
   onGo,
 }: Readonly<{
   label: string
   disabled?: boolean
   className?: string
+  /** Whether its sparkle shows before its words. */
+  glyph?: boolean
   onGo: () => void
 }>) {
   return (
@@ -28,7 +33,7 @@ export function Go({
         className,
       )}
     >
-      <Sparkles aria-hidden className='size-4' />
+      {glyph && <Sparkles aria-hidden className='size-4' />}
       {label}
     </button>
   )
