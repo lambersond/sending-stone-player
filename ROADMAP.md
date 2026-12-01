@@ -400,9 +400,10 @@ set on 2026-11-30, on the owner's word, and 13 is under way. The week of 2026-11
     done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
 12. Items 121 and 122, the owner's feedback of 2026-11-29: a soft limit on the picker's targets, and
     All first with its count on the Spells tab: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0.
-13. Items 116, 117 and 101, Midi-QOL's targeting edges: its Place Template on an area cast from the
-    app, an area's damage after the Gamemaster changes scenes, and its Requires targets "in combat"
-    with two encounters on one scene: set on 2026-11-30, on the owner's word.
+13. Items 116, 117, 101 and 124, Midi-QOL's targeting edges: its Place Template on an area cast from
+    the app, an area's damage after the Gamemaster changes scenes, and its Requires targets "in
+    combat" with two encounters on one scene, at no one and past a count: set on 2026-11-30, on the
+    owner's word, with item 124 added on 2026-12-01; begun on 2026-12-01.
 14. Items 76, 77 and 78, what the end of Wild Shape keeps and leaves: a spell a druid concentrates
     on as a beast, an effect changed in place on the form, and status effects that are no condition,
     whose rule is the owner's to say: set on 2026-11-30, on the owner's word.
@@ -805,7 +806,7 @@ in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0.
      for an actor in a second encounter on the viewed scene that isn't the one up (refused
      beforehand, `"target"`), beside one for an encounter linked to another scene (let through, as
      Midi does). Read from Midi's source and Foundry's API, not tried. Found reviewing item 121. In
-     no batch yet.
+     batch 13, on the owner's word of 2026-12-01.
 
 ## v1.0
 
