@@ -31,9 +31,30 @@ so an item from it is named with its number when it was built, which may since b
   that target’s level or scene"), and nothing is spent. Needs Sending Stone 0.57.0 in Foundry; with
   an older one, Midi refuses it after its card is made ("your Gamemaster’s game stopped it").
   (module, items 101 and 124)
+- **An area cast under Midi-QOL's Auto Target has no Place Template on its card.** Under Midi-QOL
+  with Auto Target on as it's cast, the card of an area cast from the app that Midi doesn't place
+  around its caster itself, such as Shatter or Burning Hands, no longer has dnd5e's Place Template
+  button; its other buttons stay. Pressed by the Gamemaster before the damage was in, it had Midi
+  take whoever was in the template as its targets and count none of them hit, so no one was asked to
+  save and no one took the damage. With Auto Target off, Midi's default, the button stays and only
+  draws the area. (module, item 116)
+- **An area's damage waits for the Gamemaster to see its targets.** Under Midi-QOL with Auto Target
+  off, its default, a player's damage for an area such as Shatter is refused while the Gamemaster
+  views another scene, or another level than one of its targets'. Its row reads "Not made at the
+  table: your Gamemaster isn’t viewing that target’s level or scene", and the damage is offered
+  again; sent again once the Gamemaster is back, it's rolled at those ticked. Before, Midi took the
+  area's targets from the Gamemaster's as the damage was rolled: it found none on another scene, and
+  left out those on another level, so they weren't asked to save or hurt, though it read as made. An
+  area attack, and an area under Auto Target on, are made as before, as Midi keeps their targets
+  from the cast. With Allow targets off your screen on, it's made as before, for the Gamemaster to
+  apply from the card. A cast from before 0.57.0 is rolled as before. Needs Sending Stone 0.57.0 in
+  Foundry. (module, item 117)
 
 ### Maintenance
 
+- **Jest tests.** A test pins damage the game refused because its targets are off the Gamemaster's
+  screen (`"scene"`) offered again, as damage it refused before rolling any is
+  (`src/features/rolling/hooks/use-table-rolls.test.tsx`). (app, item 117)
 - **The module harness.** `targets.mjs` pins, under Midi-QOL with both dnd5e releases, Requires
   Targets "in combat" read as Midi reads it: a caster only in a second encounter, not up and never
   begun, refused beforehand past a plain count and at no one, whether it's linked to the scene
@@ -44,14 +65,32 @@ so an item from it is named with its number when it was built, which may since b
   token: its Howl at itself refused "scene" while its encounter is linked to no scene, and made once
   it's linked to another. Midi-QOL's stand-in reads "in combat" by a copy of Midi's `isInCombat`,
   and Foundry's stand-in has `game.combats.combats`; `uses.mjs`'s use out of every fight links its
-  encounter to another scene. `test/README.md` and `CLAUDE.md` still count 54 harnesses and 130
-  runs. (module, items 101 and 124)
+  encounter to another scene (items 101 and 124). `targets.mjs` also pins, under Midi-QOL with both
+  releases, an area cast from the app: its card without Place Template where Auto Target is on as
+  it's cast, the spell's own or else Midi's, its save's button kept, a Self cone's and a saves-only
+  area's alike, and with it where it's off, a press there drawing the area and changing no target; a
+  card the Gamemaster makes meanwhile keeping its own; and its damage refused while the Gamemaster
+  views another scene or level, with nothing rolled and their own targets left as they were, and
+  made once they're back, or made as before for an area attack, Auto Target on, one target, a target
+  deleted since, a cast from before 0.57.0 and Allow targets off your screen on; Auto Target read as
+  the damage comes in, a spell's own before Midi's; and the scene kept on the card read with the
+  picks, though the Gamemaster moves as it's cast. Midi-QOL's stand-in draws dnd5e's save and Place
+  Template buttons on an area's card, as 5.3.3 draws them and 6.0.5 lists them, and takes Midi's
+  press of Place Template on the Gamemaster's client (items 116 and 117). `test/README.md` and
+  `CLAUDE.md` still count 54 harnesses and 130 runs. (module, items 101, 116, 117 and 124)
 - **Docs for v0.57.** README.md's supported-versions table gains v0.57.0. The module's `PROTOCOL.md`
   says, since module 0.57.0, that Requires Targets "in combat" is read as Midi reads it, in Spells
-  and features, the attack's and the use's `targets` and Midi's checks beforehand, with its "Module
-  0.57.0" entry, and corrects its 0.56.0 entry; its `README.md`'s Known limits and Layout say so;
-  its `test/README.md`'s rows for Foundry's and Midi-QOL's stand-ins say what they now model. (app
-  and module, items 101 and 124)
+  and features, the attack's and the use's `targets` and Midi's checks beforehand, with its
+  "Module 0.57.0" entry, and corrects its 0.56.0 entry; its `README.md`'s Known limits and Layout
+  say so; its `test/README.md`'s rows for Foundry's and Midi-QOL's stand-ins say what they now model
+  (items 101 and 124). `PROTOCOL.md` also says, since module 0.57.0, that under Midi-QOL an area's
+  damage where Midi takes its targets from the Gamemaster's as it's rolled is refused (`"scene"`)
+  while a target it was used at isn't drawn on their canvas, unless Allow targets off your screen is
+  on, and that the card of an area Midi's Auto Target would retarget to a template placed from it
+  has no Place Template button, in Spells and features and the attack's refusals beforehand, with a
+  second "Module 0.57.0" entry; its `README.md` says so in "Targets you aren't viewing" and "Areas
+  are picked, not placed"; and its `test/README.md`'s row for Midi-QOL's stand-in says what it now
+  models (items 116 and 117). (app and module, items 101, 116, 117 and 124)
 
 ## v0.56.0 — 2026-12-01
 

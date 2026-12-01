@@ -724,21 +724,9 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
 
 **Found while building Batch 11**
 
-116. **Midi-QOL's Place Template on an area cast from the app:** a ranged area cast from the app
-     under Midi-QOL, such as Shatter, keeps its card's Place Template button. Where the Gamemaster
-     clicks it before the damage is in, with Midi's Auto Target on, Midi takes the creatures in the
-     template as its targets. It counts them all as having failed their saves and empties its list
-     of who was hit (`setTargets`, `selectAllTemplateTargets`, Midi's Workflow.ts), so who saves and
-     who takes the damage no longer follows the picks. Read from Midi's source, not traced to the
-     damage or tried. Found planning item 115. In batch 13.
-117. **Midi-QOL's area damage after the Gamemaster changes scenes:** under Midi-QOL with Auto
-     Target off, its default, Midi takes an area's targets from the Gamemaster's as its damage is
-     rolled. This is so for a ranged area such as Shatter, or an emanation without a template
-     (Midi's Workflow.ts, DamageRollStarted). The module holds the picks there by token id, on the
-     scene the Gamemaster is viewing as the player's damage comes in (`midiDamage` and `setTargets`,
-     `scripts/command-uses.mjs`). Where the Gamemaster has moved to another scene since the cast,
-     none of the picks is on it, so no one would be asked to save or take the damage. Read from the
-     code, not traced or tried. Found planning item 115. In batch 13.
+Items 116 and 117, Midi-QOL's Place Template on an area cast from the app and its area damage after
+the Gamemaster changes scenes, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.57.0-rc.
+
 118. **The module's stand-ins find no item for a chat card:** dnd5e always finds the item a card is
      of (`getAssociatedItem`, in its `module/documents/chat-message.mjs` under 5.3.3 and 6.0.5),
      whose name the module sends and the app labels the card by. The module's stand-ins give their
@@ -805,6 +793,13 @@ Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi rea
      near 12 on four cores, and passed alone at once after. A clock the harness moves itself, or a
      smaller scale for the rows that cross a minute, would hold. Found building items 101 and 124.
      In no batch yet.
+126. **Midi-QOL's damage at targets on a scene the Gamemaster has left, where Midi keeps the
+     cast's:** a single target, an area attack, and an area under Midi's Auto Target on keep the
+     Token placeables Midi took as the use was made, and their damage is made as before. Once the
+     Gamemaster views another scene those are torn down, and whether Midi still asks their saves and
+     applies the damage to them isn't read (Foundry's own code isn't on disk) or tried; coming back
+     doesn't change what Midi holds. A check at the table would show it. Found planning item 117. In
+     no batch yet.
 
 ## v1.0
 
@@ -976,6 +971,14 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   Midi places, at no one when upcast under dnd5e 5.
 - Under Midi-QOL, a spell whose area spreads from its caster is cast from the app at the creatures
   ticked; its aura, such as Spirit Guardians', acts on later turns as Midi has it set.
+- Under Midi-QOL, the card of an area cast from the app while Midi's Auto Target is on has no Place
+  Template button: the Gamemaster draws the area by hand to see it. Auto Target is read as the area
+  is cast: turned on after, the card keeps its button, and pressing it before the damage has Midi
+  target whoever is in the template.
+- Under Midi-QOL with Auto Target off, its default, an area's damage can't be rolled from the app
+  while the Gamemaster views another scene, or another level than one of its targets', unless Allow
+  targets off your screen is on; then Midi applies it only to those their screen shows, and the rest
+  are applied from the card.
 - The picker lists only the combatants of the fight shown: a party member who isn't in it can't be
   ticked, and with no fight a spell is cast at its user or at no one, and nothing says why.
 - A spell cast from a free-casting row, such as a feat's Bless, is cast at its own level, as dnd5e
