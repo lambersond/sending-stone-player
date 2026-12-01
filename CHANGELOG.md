@@ -27,14 +27,15 @@ so an item from it is named with its number when it was built, which may since b
   targets: tick more, and a warning icon just left of the button at the list's foot, such as "Cast
   at 4 targets", says so, "Over this spell’s limit of 3 at 2nd level.", on hover, a tap or keyboard
   focus, and to a screen reader. The game casts it at every one ticked, as Foundry does. The same
-  for a feature, an item or an area attack with a count, as "Over the limit of 3 targets.". A spell
-  that takes one target is still a tap at its own level; cast higher, it's a list to tick, "Up to 1
-  at 3rd level.", so a second can be ticked with the warning. Under Midi-QOL, a spell whose target
-  count is written as a formula, as dnd5e's own Bless's is, or any spell, feature or item while
-  Midi's Requires Targets is "always", stops at its count as before, with no warning; while Requires
-  Targets applies only in a fight or with tokens on the scene, the game refuses more as it's cast.
-  Needs Sending Stone 0.56.0 in Foundry; with an older one the picker stops at the count, as before.
-  (app and module, item 121)
+  for a feature, an item or an area attack with a count, a breath weapon's too; one that isn't a
+  spell's says "Over the limit of 3 targets.". A spell that takes one target is still a tap at its
+  own level; cast higher, it's a list to tick, "Up to 1 at 3rd level.", so a second can be ticked
+  with the warning. Under Midi-QOL, a spell whose target count is written as a formula, as dnd5e's
+  own Bless's is, or any spell, feature or item while Midi's Requires Targets is "always", stops at
+  its count as before, with no warning; while Requires Targets is set to apply only in a fight or
+  only with tokens on the scene, more can be ticked with the warning, and the game refuses them as
+  it's cast where the setting then applies. Needs Sending Stone 0.56.0 in Foundry; with an older one
+  the picker stops at the count, as before. (app and module, item 121)
 
 ### Fixes
 
@@ -58,24 +59,27 @@ so an item from it is named with its number when it was built, which may since b
   four: the warning beside its button, shown on a tap and on Tab focus and hidden by Escape, and the
   game casting it at all four; with module 0.42.0, no fourth to tick. The warning sits just left of
   the Cast button, on its row: at 390 and at 320 wide the button's words stay on one line beside it
-  up to "Cast at 20 targets", and the warning's words open above it from its start, 8 px inside the
-  dialog at 390 and at 320, the longest a picker says there too. Bless's count 3 + @scaling goes
-  past 4 with the warning, but is held there under Midi-QOL, which reads it as a formula. Cure
-  Wounds, one target, is a tap at 1st and, cast at 2nd, a tick list where a second is ticked with
-  the warning, the same live line kept through a trip back to 1st; with module 0.42.0, the tap
-  again. The Wand of Magic Missiles' darts tick past their count with the warning (item 121). `uses`
-  also checks Show on Thorin's Spells tab at 390 px: All first, reading "All (12)", read "All, 12
-  spells", as many as the spells on his sheet in Foundry and the rows the tab lists, then Prepared
-  on its right on the same line, and Tab from the search going to All, then Prepared. With his Wand
-  of Fireballs marked not identified, which leaves out the Fireball it casts, All reads "All (11)",
-  read "All, 11 spells", with one row fewer and within 2 px of its width at 12 in the app's font,
-  and "All (12)" again once it is identified. Under Prepared, All reads the same and is as wide as
-  before, while one row fewer is listed (item 122). So its runs want 165 and, under Midi-QOL, 168,
-  where they wanted 155 and 158, and with module 0.42.0, 132, where it wanted 130. `midi`,
-  `summons`, `companionsaves` and `laterdice` find `moreTargets` last among the hello's roll
-  features, and `feedback` reads the search's live line, the first of the picker's two, their wants
-  as they were (item 121). `e2e/README.md` still counts 63 suites and 148 runs. (app, items 121
-  and 122)
+  up to "Cast at 20 targets", and the warning's words open above it, from its start at 390 and
+  shifted in at 320, 8 px inside the dialog at both, the longest a picker says there too. Bless's
+  count 3 + @scaling goes past 4 with the warning, but is held there under Midi-QOL, which reads it
+  as a formula, and with module 0.42.0. Cure Wounds, one target, is a tap at 1st and, cast at 2nd, a
+  tick list where a second is ticked with the warning, the same live line kept through a trip back
+  to 1st; with module 0.42.0, the tap again. The Wand of Magic Missiles' darts tick past their count
+  with the warning (item 121). `uses` also checks Show on Thorin's Spells tab at 390 px: All first,
+  reading "All (12)", read "All, 12 spells", as many as the spells on his sheet in Foundry and the
+  rows the tab lists, then Prepared on its right on the same line, and Tab from the search going to
+  All, then Prepared. With his Wand of Fireballs marked not identified, which leaves out the
+  Fireball it casts, All reads "All (11)", read "All, 11 spells", with one row fewer and within 2 px
+  of its width at 12 in the app's font, and "All (12)" again once it is identified. Under Prepared,
+  All reads the same and is as wide as before, while one row fewer is listed (item 122). So its runs
+  want 165 and, under Midi-QOL, 168, where they wanted 155 and 158, and with module 0.42.0, 132,
+  where it wanted 130. `uses` and `midi` find `moreTargets` last among the roll features the app
+  keeps from the hello, and with module 0.42.0 `uses` finds none; `summons`, `companionsaves` and
+  `laterdice` find it last among the hello's roll features; and `feedback` reads the search's live
+  line, the first of the picker's two; those five suites want what they did (item 121).
+  `e2e/lanes/lanes.conf` gives `uses` 515 s, where it gave 489 s: its three runs took 178, 179 and
+  158 s on one lane in the landing's run of the six suites item 121 changed. `e2e/README.md` still
+  counts 63 suites and 148 runs. (app, items 121 and 122)
 - **Jest tests.** Tests pin how many spells a spellbook lists, every kind counted and a level with
   slots and no spells adding none, and All's words, "All (1)" read "All, 1 spell" and "All (9)" read
   "All, 9 spells" (`spells-tab/utils.test.ts`). The tab itself is pinned: All first and Prepared
@@ -104,8 +108,43 @@ so an item from it is named with its number when it was built, which may since b
   Gamemaster has up (`midi-fake.mjs`). The import guard puts the new `target-counts.mjs` in the
   Ground layer (`test/import-layers.mjs`). `test/README.md` and `CLAUDE.md` still count 54 harnesses
   and 130 runs. (module, item 121)
+- **Docs for v0.56.** README.md's supported-versions table gains v0.56.0; its Tested line is as it
+  was, as `e2e/skew.conf` is. The module's `PROTOCOL.md` says, since module 0.56.0, that a listener
+  whose answer to a hello or heartbeat says `"moreTargets": 1` may send a use, or an area attack,
+  more targets than its `count`, and reads `capped`, a heartbeat's answer that turns it on or off
+  having the sheets sent again; that the hello's `features.rolls` ends with `moreTargets`; that an
+  activity's `targets` and an `attackArea` are marked `capped` where Midi-QOL holds the use to its
+  count beforehand, a count written as a formula or any while Midi's Requires Targets is "always",
+  on a character's sheet, its Wild Shape form's and a companion's; and that past a count a use is
+  still refused (`"target"`) for one used on its user alone and, under Midi-QOL, past a formula
+  count or past any count while Requires Targets applies as the module reads it, its "in combat" by
+  the encounter the Gamemaster has up, where Midi reads any on the scene they view and refuses after
+  its card (`"midi"`) ("Spells and features"); with its two "Module 0.56.0" entries. Its `README.md`
+  says so in its Spell slots bullet, and its Layout's rows name `target-counts.mjs` and what
+  `midi-economy.mjs` now holds; its `test/README.md`'s row for Midi-QOL's stand-in says what it now
+  models; and its `CLAUDE.md`'s Ground layer names how many targets Midi-QOL holds a use to and
+  which apps send a use more. `e2e/README.md`'s marks of the checks v0.55 brought name v0.55.0, as
+  released. Help is as it was: none of its words speaks of a target count or of Show. (app and
+  module, items 121 and 122)
+- **ROADMAP kept current.** ROADMAP.md gains a v0.56 section, the release candidate, listing five
+  checks to make at the table before module v0.56.0 is tagged: the table's Bless cast past its plain
+  3 with Midi-QOL's Requires Targets off, "always" and "in combat"; dnd5e's own Bless held at its
+  count by the table's Midi-QOL build; a one-target spell cast higher; the warning on a real phone
+  and to a screen reader; and a caster only in a second encounter on the scene under "in combat",
+  refused by Midi after its card. v0.55 reads as released, on 2026-11-29, its check of an upcast
+  Bless answered by the owner's test of the table's Bless that day, and every pointer to v0.55.0-rc
+  points at v0.55.0. Under "Before v1.0", batch 12 reads as done, items 121 and 122 taken out with a
+  line saying so where they stood, and the plan's opening says batches 1 to 6 and 8 to 12 are done;
+  batches 13 to 18 were set on 2026-11-30, on the owner's word, each item naming its batch. Items
+  123 and 124, under "Found while building Batch 12", are what batch 12 found: the picker's chip
+  rows, radio buttons the arrow keys don't move between (123), and Midi-QOL's Requires Targets "in
+  combat" read past a count more narrowly by the module than by Midi (124). Item 119 says Bless's
+  plain count of 3 was most likely what stopped a fourth at the table. The known limits say what a
+  one-target spell cast higher does from module 0.56.0, which counts Midi-QOL holds and what its
+  other Requires Targets settings do, what a module before 0.56.0 does, that a feature or item that
+  takes one target stays a single tap, and that All or Prepared is kept on each device. (app)
 
-## v0.55.0-rc
+## v0.55.0 — 2026-11-29
 
 ### Features
 

@@ -278,10 +278,10 @@ where a check says so) and Midi-QOL v14.0.x:
 
 ## v0.55 (released, to check at the table)
 
-Released on 2026-11-29: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc entry. v0.55
-is the release candidate for v1.0 after v0.54: it runs at the table for a while before v1.0 is
-tagged. Spell slots on the Actions tab and Prepared or All on the Spells tab rest on nothing new in
-Foundry, and need no check there.
+Released on 2026-11-29: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0 entry. v0.55 is
+the release candidate for v1.0 after v0.54: it runs at the table for a while before v1.0 is tagged.
+Spell slots on the Actions tab and Prepared or All on the Spells tab rest on nothing new in Foundry,
+and need no check there.
 
 **To check at the table** (built and tested against stand-ins only), with dnd5e 5.3.3 (and 6.0.5
 where a check says so) and Midi-QOL v14.0.x:
@@ -324,13 +324,50 @@ where a check says so) and Midi-QOL v14.0.x:
   that they can't be ticked and nothing says why (item 119), though with a plain 3 the picker stops
   at three whoever is in the fight.
 
+## v0.56 (release candidate)
+
+Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0-rc entry. These
+checks are made at a real table before module v0.56.0 is tagged. Show's All first on the Spells tab,
+with its count, rests on nothing new in Foundry and needs no check.
+
+**To check at the table before module v0.56.0 is tagged** (built and tested against stand-ins only),
+with dnd5e 5.3.3 (and 6.0.5 where a check says so) and Midi-QOL v14.0.x:
+
+1. **The table's Bless past its count** (what no stand-in can show: the table's Midi-QOL build and
+   its Requires Targets): with the Bless the table casts, its count a plain 3, and four creatures
+   in a fight, cast it from the app at all four, at 1st and then at 2nd level. With Midi's Requires
+   Targets off, the picker lets a fourth be ticked, the warning just left of "Cast at 4 targets",
+   and Foundry blesses all four. Set it to "always": within moments the picker stops at 3, with no
+   warning, and set back, it lets a fourth be ticked again. Set it to "in combat", with the caster
+   in the encounter the Gamemaster has up: the cast at four is refused beforehand ("a target can’t
+   be picked, or there are too many"), and nothing is spent, as Midi refuses four cast in Foundry.
+2. **dnd5e's own Bless held at its count** (what shows the table's Midi-QOL reads a formula as the
+   pinned v14 build and its dnd5e 6 build do, by their `activityHasScaledTargetCount`): with
+   dnd5e's own Bless, its count `@item.level + 2` on the spell, cast from the app at 2nd level, the
+   picker stops at 4 with no warning, and in Foundry Midi refuses a fifth target for it. Check it
+   under dnd5e 5.3.3 and again under 6.0.5.
+3. **A one-target spell cast higher:** Cure Wounds from the app is a single tap at 1st level; cast
+   at 2nd it's a list to tick, "Tick who to target. Up to 1 at 2nd level.", where a second ticked
+   shows the warning, "Over this spell’s limit of 1 at 2nd level.", and Foundry heals both.
+4. **The warning on a real phone and to a screen reader** (the e2e reads Chromium's accessibility
+   tree; no screen reader ran): on a phone, a tap on the warning icon shows its words above it,
+   inside the dialog, and a tap elsewhere hides them. With VoiceOver or TalkBack on, ticking a
+   fourth for Bless says "Over this spell’s limit of 3 at 2nd level." once, and the icon is read by
+   those words.
+5. **A creature only in a second encounter, under "in combat"** (what rests on Midi's
+   postChatCardChecks and `isInCombat` as read, and on Foundry's `game.combats.combats` holding the
+   encounters of the scene the Gamemaster views; item 124): with Requires Targets "in combat" and
+   the caster only in a second encounter on that scene, not the one up, the cast at four reaches
+   Foundry and Midi refuses it after its card ("your Gamemaster’s game stopped it"). See that the
+   slot is given back and that the card is gone.
+
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
-needed may change it as it goes. Batches 1 to 6 and 8 to 11 are done; 7 moved to v1.x; 12 is under
-way; 13 to 18 were set on 2026-11-30, on the owner's word. The week of 2026-11-30 aims at batches 12
-and 13, and 14 and 15 as usage allows; the next week's are planned from where it ends.
+needed may change it as it goes. Batches 1 to 6 and 8 to 12 are done; 7 moved to v1.x; 13 to 18 were
+set on 2026-11-30, on the owner's word. The week of 2026-11-30 aims at batches 12 and 13, and 14 and
+15 as usage allows; the next week's are planned from where it ends.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -350,17 +387,17 @@ and 13, and 14 and 15 as usage allows; the next week's are planned from where it
 8. Items 72, 83, 84, 92, 93 and 97, the module's fixes; 75, 82 and 96, the app's looks; and 73, 74
    and 85, keyboard and focus: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.53.0.
 9. Off Prisma Accelerate, retired on 2026-12-01, onto the database's pooler, before 7: done, in
-   [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc.
+   [CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
 10. Items 79, 80, 86, 90 and 95, End turn's timer and e2e checks under load; and 103 and 104, a
-    favorite's Move up and Move down: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc. Item 81,
+    favorite's Move up and Move down: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0. Item 81,
     the launch page, closed on 2026-11-27: the owner saw the stone on both phones and nothing needs
     to change.
 11. Items 111 to 115, the session of 2026-11-27's feedback: Midi-QOL's names kept from players,
     spell slots spent and restored from the Actions tab, prepared or all spells, how many targets an
     upcast spell takes said in the picker, and an area under Midi-QOL used only at those picked:
-    done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc.
+    done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
 12. Items 121 and 122, the owner's feedback of 2026-11-29: a soft limit on the picker's targets, and
-    All first with its count on the Spells tab: begun on 2026-11-30, on the owner's word.
+    All first with its count on the Spells tab: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0-rc.
 13. Items 116, 117 and 101, Midi-QOL's targeting edges: its Place Template on an area cast from the
     app, an area's damage after the Gamemaster changes scenes, and its Requires targets "in combat"
     with two encounters on one scene: set on 2026-11-30, on the owner's word.
@@ -430,7 +467,7 @@ opened, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.53.0.
     conditions do is the owner's to say. In batch 14.
 
 Items 79 and 80, End turn's 600 ms counted from when the turn is drawn, and e2e's focus, 600 ms and
-hydration reads made sure under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc.
+hydration reads made sure under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
 
 Item 81, what the launch page leaves to the phones, closed on 2026-11-27: the owner saw the stone on
 an Android phone and an iPhone, and both looked fine, so nothing changes.
@@ -439,7 +476,7 @@ Items 82 to 85, the header's Help moving as a sheet hydrates, a spell prepared's
 or distributed keeping their fractions, and keyboard focus after a move is sent from a character's
 sheet, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.53.0.
 
-Item 86, e2e's toasts tap check under load, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc.
+Item 86, e2e's toasts tap check under load, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
 
 **Found while building Batch 4**
 
@@ -469,7 +506,7 @@ coins, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.50.0.
 **Found in Batch 4's last checks**
 
 Item 90, e2e's next read of the table after a recharge under load, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
 
 **Asked for on 2026-11-18**
 
@@ -497,7 +534,7 @@ message past the twentieth, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.53.0.
 **Found in Batch 3's last checks**
 
 Item 95, the companions e2e's time limit under load, is done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.55.0-rc.
+v0.55.0.
 
 **Found while building Batch 5**
 
@@ -543,7 +580,7 @@ Item 98, constant companions, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.54.0
      Found building item 96. In batch 16.
 
 Items 103 and 104, Move up and Move down only on a favorite's own row, and a favorite's move shown
-in the list rather than in a toast, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc.
+in the list rather than in a toast, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
 
 **Asked for on 2026-11-25**
 
@@ -684,7 +721,7 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
 **Asked for on 2026-11-28, after the session of 2026-11-27**
 
 Items 111 to 115, the session of 2026-11-27's feedback, are done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.55.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
 
 **Found while building Batch 11**
 
@@ -823,7 +860,7 @@ campaigns, their secrets and every flag under it, and installs follow its manife
    to 740k heavy. Before this is planned, the owner baselines a real session at the table on Friday
    2026-11-27: the Prisma console's count for it against its projection. That can also settle
    whether Prisma bills SQL statements (about 1.29 a Prisma call, measured) or Prisma calls, as the
-   app has been on the database's pooler since v0.55.0-rc's work went live (through Accelerate a
+   app has been on the database's pooler since v0.55.0's work went live (through Accelerate a
    Prisma call was one operation), but only if the app counts its own calls, which it doesn't today;
    without that count, Friday may only narrow it. The changes take light from 207k to 68k, and heavy
    from 337k (367k at most) to 165k (187k at most), projected; in real play about 100k light and
@@ -953,11 +990,11 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   set to always: the picker stops at the count there, as Midi does in Foundry. (A feature's or an
   item's count is a plain number to Midi unless its activity overrides the item's target.) Set to
   apply only in a fight or only with tokens on the scene, which the app can't know beforehand, the
-  picker lets more be ticked with the warning, and the game refuses the cast ("a target can’t be
-  picked, or there are too many"). In a fight, Sending Stone looks only at the encounter the
-  Gamemaster has up, where Midi looks at every encounter on the scene they view: a creature only in
-  another encounter there is let through, and Midi refuses the cast after its card is made ("your
-  Gamemaster’s game stopped it").
+  picker lets more be ticked with the warning, and where the setting then applies the game refuses
+  the cast ("a target can’t be picked, or there are too many"). In a fight, Sending Stone looks only
+  at the encounter the Gamemaster has up, where Midi looks at every encounter on the scene they
+  view: a creature only in another encounter there is let through, and Midi refuses the cast after
+  its card is made ("your Gamemaster’s game stopped it").
 - With a module before 0.56.0, the picker stops at as many targets as a spell or feature takes, and
   a spell that takes one is a tap at every level, though Foundry takes more.
 - A feature or item that takes one target, and a spell that takes one at its own level, is a single
