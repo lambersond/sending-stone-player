@@ -387,13 +387,13 @@ with dnd5e 5.3.3 (and 6.0.5 where a check says so) and Midi-QOL v14.0.x:
    Midi's default, the card keeps Place Template: pressed before the damage, it draws the area, and
    the damage still lands on the two ticked. Again under dnd5e 6.0.5.
 3. **An area's damage after the Gamemaster changes scenes** (what rests on Midi taking an area's
-   targets from the Gamemaster's as its damage is rolled under Auto Target off, as read, and on
-   Foundry forgetting a token's drawing once its scene is left; item 117): with Auto Target off,
-   cast Shatter from the app at two, view another scene, and send the damage. Its row reads "Not
-   made at the table: your Gamemaster isn’t viewing that target’s level or scene", nothing is
-   rolled, and the damage is offered again. Back on the scene, send it again: the two are asked to
-   save and take it. Where the table's scenes have levels, the same with one of the two on a level
-   the Gamemaster isn't viewing. Again under dnd5e 6.0.5.
+   targets from the Gamemaster's as its damage is rolled under Auto Target off, as read, and, for a
+   target on a level the Gamemaster isn't viewing, on Foundry forgetting its token's drawing;
+   item 117): with Auto Target off, cast Shatter from the app at two, view another scene, and send
+   the damage. Its row reads "Not made at the table: your Gamemaster isn’t viewing that target’s
+   level or scene", nothing is rolled, and the damage is offered again. Back on the scene, send it
+   again: the two are asked to save and take it. Where the table's scenes have levels, the same with
+   one of the two on a level the Gamemaster isn't viewing. Again under dnd5e 6.0.5.
 4. **Damage at targets on a scene the Gamemaster has left, where Midi keeps the cast's** (what
    nothing on disk shows; item 126): with Auto Target on, cast Shatter from the app at two, view
    another scene, send the damage, and come back: note who was asked to save and who was hurt. Then
