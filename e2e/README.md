@@ -239,23 +239,22 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
   words a skeleton shows are hidden from `getByRole`, but `getByText` finds them. gm, gmerr and
   late-setup read pages straight after the navigation, and wait. What a page draws only once it has
   hydrated comes later still, as the header's Full screen does: wait for it too before reading the
-  header or tapping, as help's `ready`, fullscreen, and phone's `open()` and reloads do
-  (v0.55.0-rc).
+  header or tapping, as help's `ready`, fullscreen, and phone's `open()` and reloads do (v0.55.0).
 - **Moments the suites had wrong under load** (v0.49.0), and what settles each:
   - A menu or popover takes focus a frame after it shows: floating-ui focuses it from the next
     animation frame. `focusInside(locator)` (`world-030.mjs`) waits until focus is in it, or 5 s
     on, for the check after it to say where focus is. Every first focus the suites read waits so
-    (v0.55.0-rc): removals part 2, favoriting's by Shift+F10 and by the context-menu key,
+    (v0.55.0): removals part 2, favoriting's by Shift+F10 and by the context-menu key,
     givetake's Rope, wildshape's Return to Elowen, and phone's settings, which waits with an
     `until` of its own.
   - End turn's 600 ms are counted by the page from no sooner than the frame after the one that
-    draws the turn (v0.55.0-rc, item 79). endturn's INSTRUMENT stamps each heading it records with
+    draws the turn (v0.55.0, item 79). endturn's INSTRUMENT stamps each heading it records with
     the time of the second frame it asks for as it writes it, the frame the page's count starts in
     or an earlier one, and part 3 holds End turn to 599 to 900 ms from it, so late frames on a busy
     machine can't move the count against its bounds. Part 20 holds the page's frames
     (`__e2e.holdFrames()`, `releaseFrames()`) while it taps End turn the moment a turn shows: the
     tap lands before the count can begin, however long Playwright's round trips take.
-  - A moment the suite holds the page to is read in the page (v0.55.0-rc, items 86 and 90). Timed
+  - A moment the suite holds the page to is read in the page (v0.55.0, items 86 and 90). Timed
     from the suite's side, each counted Playwright's round trips, and failed under load with the app
     right. toasts T6 times by the page's clock, with `watchToasts`, from the page hearing the tap to
     the toast gone: the tap's handler, React's commit and the observer, all in the tap's own task,

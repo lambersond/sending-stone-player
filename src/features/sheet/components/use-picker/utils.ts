@@ -16,9 +16,10 @@ import {
   friendly,
   mostTargets,
   selfDefault,
+  takesMore,
 } from '@/utils/uses'
 import { articled } from '@/utils/wild-shape'
-import type { Held, Picked, Picking, Section, Whom } from './types'
+import type { Picked, Picking, Section, Whom } from './types'
 import type { AloneChoice } from '@/features/sheet/utils/types'
 import type { AloneSelection } from '@/types/roll'
 import type { SeatRole } from '@/types/seats'
@@ -497,14 +498,35 @@ export function leadFor(
 
 /**
  * What to tap, for a use made at one: at the level it's cast at, where that's said, such as
- * "Choose who to cast it at. Up to 1 at 2nd level.", so a spell cast higher that still takes one
- * says so, as the tick list does of more.
+ * "Choose who to cast it at. Up to 1 at 2nd level.", so a spell cast higher that still takes one,
+ * where the game takes no more (a module before 0.56.0, or a count Midi-QOL holds), says so, as
+ * the tick list does of more.
  * @param verb - What it's made with, such as "Cast".
  * @param level - The level said (`saidLevel`); none for a count that hangs on no level.
  */
 export function tapLead(verb: string, level: number | null): string {
   const lead = `Choose who to ${verb.toLowerCase()} it at.`
   return level === null ? lead : `${lead} ${upToOf(1, level)}`
+}
+
+/**
+ * Is a use made at the one tapped: one that takes one, at the level it's cast at by default, or
+ * where the game takes no more than one (`soft` false: a module before 0.56.0, or a count Midi-QOL
+ * holds). Cast above that level where the game takes more, from module 0.56.0, it's ticked
+ * instead, so that a second may be, with the warning.
+ * @param most - How many it takes at the level chosen.
+ * @param base - The level it's cast at by default, null for anything but a spell; `castAt` the
+ * level chosen, or the preset slot's until one is.
+ */
+export function tapsOne(
+  most: number,
+  soft: boolean,
+  base: number | null,
+  castAt: number | null,
+): boolean {
+  return (
+    most === 1 && !(soft && base !== null && castAt !== null && castAt > base)
+  )
 }
 
 /** How many a lead says it takes: such as "Up to 4.", or "Up to 4 at 2nd level.". */
@@ -528,44 +550,6 @@ export function saidLevel(
   return base !== null && base >= 1 && count !== null && castAt !== null
     ? castAt
     : null
-}
-
-/**
- * How many a spell takes where it's cast above the level it's cast at by default and Foundry has
- * it take no more for it (`perLevel` none), and it takes two or more: the count, at that level.
- * None for one used on its user alone, a count with no limit, one that takes a single target, one
- * whose count grows with the level, or one cast at its own level.
- * @param base - The level it's cast at by default; `castAt` the level chosen.
- */
-export function heldOf(
-  {
-    self = false,
-    count,
-    perLevel,
-  }: Partial<Pick<SheetUseTargets, 'self'>> &
-    Pick<SheetUseTargets, 'count' | 'perLevel'>,
-  base: number | null,
-  castAt: number | null,
-): Held | undefined {
-  if (self || count === null || count < 2 || perLevel) return undefined
-  if (base === null || base < 1 || castAt === null || castAt <= base) {
-    return undefined
-  }
-  return { count, level: base }
-}
-
-/**
- * The line beneath the lead for a spell cast higher whose count stays as it is in Foundry
- * (`heldOf`): that it does, and that its count can be written as a formula of its level, by the
- * Gamemaster, or at the Gamemaster's seat by them, with a formula that takes as many at its own
- * level, such as "@item.level + 2" for three at 1st.
- */
-export function heldNote({ count, level }: Held, role: SeatRole): string {
-  const more = count - level
-  const sign = more > 0 ? '+' : '-'
-  const formula =
-    more === 0 ? '@item.level' : `@item.level ${sign} ${Math.abs(more)}`
-  return `In Foundry this spell takes ${count} targets at every level. If casting it higher should add targets, ${seatWords(role).writesCount} as a formula of its level, such as ${formula}.`
 }
 
 /** A pool of slots, as a screen reader is told: such as "3rd Level, 2 slots left". */
@@ -659,7 +643,8 @@ export function optionsOf(
 
 /**
  * Whom an attack or a use is made at, as the picker asks it: an area attack at those ticked, as
- * many as it takes at the level chosen; one that enchants at no one, with what it enchants; one
+ * many as it takes at the level chosen, or from module 0.56.0, where the game takes more (`soft`),
+ * more with a warning; one that enchants at no one, with what it enchants; one
  * that summons, from module 0.54.0, at no one; an attack at the one tapped, the last attacked
  * first; and a use as `whomOfUse` has it. An attack with no one to make it at is made at no one.
  * @param base - The level it's cast at by default; `castAt` the level chosen.
@@ -678,6 +663,7 @@ export function whomOf({
   areas: boolean
   enchant?: SheetEnchant
   selfTargets: boolean
+  moreTargets: boolean
   preset?: TableCombatant
   helpful: boolean
   base: number | null
@@ -688,7 +674,6 @@ export function whomOf({
     areas && picking.kind === 'attack' ? action.attackArea : undefined
   if (area) {
     const targets = targetsOf(combat)
-    const held = heldOf(area, use.base, use.castAt)
     return targets.length > 0
       ? {
           kind: 'tick',
@@ -696,7 +681,8 @@ export function whomOf({
           area: true,
           most: mostTargets(area, use.base, use.castAt),
           level: saidLevel(area, use.base, use.castAt),
-          ...(held && { held }),
+          soft: takesMore(area, use.moreTargets),
+          spell: use.base !== null,
           verb: 'Attack',
           helps: false,
         }
@@ -725,15 +711,17 @@ export function whomOf({
 
 /**
  * Whom a use is made at: with no one to pick, at its user where it's made there by default
- * (`selfPick`), else at no one; at one, the one tapped, the default marked, the lead naming the
- * level it's cast at as the tick list's does; at more, or at an area, at those ticked, as many as
- * it takes at the level chosen.
+ * (`selfPick`), else at no one; at one, the one tapped (`tapsOne`), the default marked, the lead
+ * naming the level it's cast at as the tick list's does; at more, at one cast higher where the
+ * game takes more, or at an area, at those ticked, as many as it takes at the level chosen, or
+ * from module 0.56.0, where the game takes more (`soft`), more with a warning.
  */
 function whomOfUse(
   action: SheetAction,
   {
     combat,
     selfTargets,
+    moreTargets,
     preset,
     helpful,
     base,
@@ -741,6 +729,7 @@ function whomOfUse(
   }: {
     combat?: TableCombat
     selfTargets: boolean
+    moreTargets: boolean
     preset?: TableCombatant
     helpful: boolean
     base: number | null
@@ -751,11 +740,12 @@ function whomOfUse(
   const targets = targetsFor(action, combat, selfTargets)
   const most = mostTargets(use.targets, base, castAt)
   const verb = verbOf(action)
+  const soft = takesMore(use.targets, moreTargets)
   if (targets.length === 0) {
     // One made at its user by default goes there, as it says, where it may.
     return { kind: 'use', verb, at: selfPick(action, combat, selfTargets) }
   }
-  if (most === 1) {
+  if (tapsOne(most, soft, base, castAt)) {
     return {
       kind: 'tap',
       lead: tapLead(verb, saidLevel(use.targets, base, castAt)),
@@ -763,33 +753,70 @@ function whomOfUse(
       preset: preset?.id,
     }
   }
-  const held = heldOf(use.targets, base, castAt)
   return {
     kind: 'tick',
     targets,
     area: use.targets.area,
     most,
     level: saidLevel(use.targets, base, castAt),
-    ...(held && { held }),
+    soft,
+    spell: base !== null,
     verb: `${verb} at`,
     helps: helpful,
   }
 }
 
 /**
- * Those ticked that count, as many as a use or an area attack takes, as the game takes them: no
- * more than it's sent. Only those still in the combat count, so one gone from it while picking
- * frees a place.
- * @param takes - How many it takes; `most` is that, or as many as the game is sent.
+ * Those ticked that count, as many as a use or an area attack takes, or from module 0.56.0, where
+ * the game takes more (`soft`), as many as it's sent, as the game takes them: no more than it's
+ * sent. Only those still in the combat count, so one gone from it while picking frees a place.
+ * @param takes - How many it takes; `most` is that, or as many as the game is sent; `cap` is as
+ * many as may be ticked: `most`, or where `soft`, as many as the game is sent.
  */
 export function tickedOf(
   ticked: string[],
   targets: TableCombatant[],
   takes: number,
-): { most: number; chosen: string[] } {
+  soft = false,
+): { most: number; cap: number; chosen: string[] } {
   const most = Math.min(takes, MAX_USE_TARGETS)
+  const cap = soft ? MAX_USE_TARGETS : most
   const present = new Set(targets.map(({ id }) => id))
-  return { most, chosen: ticked.filter(id => present.has(id)).slice(0, most) }
+  return {
+    most,
+    cap,
+    chosen: ticked.filter(id => present.has(id)).slice(0, cap),
+  }
+}
+
+/**
+ * The warning once more are ticked than it takes, from module 0.56.0: over a spell's limit, at the
+ * level the lead names where it names one; or over the limit, in targets.
+ */
+export function overLine(
+  most: number,
+  level: number | null,
+  spell: boolean,
+): string {
+  if (!spell)
+    return `Over the limit of ${most} ${most === 1 ? 'target' : 'targets'}.`
+  return level === null
+    ? `Over this spell’s limit of ${most}.`
+    : `Over this spell’s limit of ${most} at ${ordinal(level)} level.`
+}
+
+/**
+ * The warning for those ticked, from module 0.56.0: where more of them still in the fight are
+ * ticked than it takes (`tickedOf`), its words (`overLine`); none otherwise.
+ */
+export function overOf(
+  whom: Extract<Whom, { kind: 'tick' }>,
+  ticked: string[],
+): string | undefined {
+  const { most, chosen } = tickedOf(ticked, whom.targets, whom.most, whom.soft)
+  return chosen.length > most
+    ? overLine(most, whom.level, whom.spell)
+    : undefined
 }
 
 /** What the button that makes it at those ticked says: such as "Bless at 2 targets", or "Bless". */

@@ -3,17 +3,18 @@
 import clsx from 'clsx'
 import { Check } from 'lucide-react'
 import { Go } from './go'
+import { OverLimit } from './over-limit'
 import { Sections } from './sections'
 import { Who } from './who'
 import type { Section } from './types'
 
 /**
- * Combatants to tick, as many as a use takes, then made at those ticked. Those ticked stay in the
- * list whatever is searched.
+ * Combatants to tick, as many as a use takes, or from module 0.56.0 more, with a warning beside the
+ * button, where the game takes them; then made at those ticked. Those ticked stay in the list
+ * whatever is searched.
  */
 export function TickList({
   lead,
-  note,
   sections,
   query,
   onQuery,
@@ -21,11 +22,10 @@ export function TickList({
   full,
   onToggle,
   go,
+  over,
   onGo,
 }: Readonly<{
   lead: string
-  /** A line beneath the lead, such as that a spell takes no more targets at a higher level. */
-  note?: string
   sections: Section[]
   query: string
   onQuery: (query: string) => void
@@ -34,12 +34,16 @@ export function TickList({
   full: boolean
   onToggle: (id: string) => void
   go: string
+  /**
+   * Where more are ticked than it takes, from module 0.56.0, the warning's words, said beside the
+   * button.
+   */
+  over?: string
   onGo: () => void
 }>) {
   return (
     <div>
       <p className='mb-3 text-sm text-text-secondary'>{lead}</p>
-      {note && <p className='mb-3 text-sm text-text-secondary'>{note}</p>}
       <Sections
         sections={sections}
         query={query}
@@ -76,7 +80,10 @@ export function TickList({
           )
         }}
       />
-      <Go label={go} onGo={onGo} />
+      <div className='mt-3 flex items-center gap-2'>
+        {over && <OverLimit words={over} />}
+        <Go label={go} onGo={onGo} className='flex-1' glyph={!over} />
+      </div>
     </div>
   )
 }

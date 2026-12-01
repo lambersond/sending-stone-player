@@ -3864,37 +3864,48 @@ describe('dice damage takes away, from module 0.21.0', () => {
   })
 })
 
-/** An action's use, its targets these, as read on a sheet. */
-const useTargetsRead = (targets: Record<string, unknown>) => {
+/** The sheet's first action, with these fields of its own, as read. */
+const firstActionRead = (fields: Record<string, unknown>) => {
   const sheet = fullerSheet()
   const [section, ...rest] = sheet.actions
   const [first, ...others] = section.actions
-  const use = {
-    id: 'drink',
-    type: 'heal',
-    targets: {
-      self: false,
-      area: false,
-      count: null,
-      perLevel: null,
-      affects: 'creature',
-      ...targets,
-    },
-  }
   const event = parseGameEvent('character.updated', {
     character: {
       ...roster[0],
       sheet: {
         ...sheet,
         actions: [
-          { ...section, actions: [{ ...first, activity: use }, ...others] },
+          { ...section, actions: [{ ...first, ...fields }, ...others] },
           ...rest,
         ],
       },
     },
   }) as any
-  return event.data.character.sheet.actions[0].actions[0].activity.targets
+  return event.data.character.sheet.actions[0].actions[0]
 }
+
+/** An action's use, its targets these, as read on a sheet. */
+const useTargetsRead = (targets: Record<string, unknown>) =>
+  firstActionRead({
+    activity: {
+      id: 'drink',
+      type: 'heal',
+      targets: {
+        self: false,
+        area: false,
+        count: null,
+        perLevel: null,
+        affects: 'creature',
+        ...targets,
+      },
+    },
+  }).activity.targets
+
+/** An action's area attack, its area this, as read on a sheet. */
+const areaRead = (area: Record<string, unknown>) =>
+  firstActionRead({
+    attackArea: { count: 2, perLevel: null, affects: 'creature', ...area },
+  }).attackArea
 
 describe('Self, from module 0.22.0', () => {
   it("reads whether a use's range is Self, and nothing where it says nothing, or what it can't", () => {
@@ -3915,6 +3926,33 @@ describe('Self, from module 0.22.0', () => {
         .selfTargets,
     ).toBe(false)
     expect(helloWith({ rolls }).features.rolls.selfTargets).toBeFalsy()
+  })
+})
+
+describe('More targets than a count, from module 0.56.0', () => {
+  it.each([
+    ['a use', useTargetsRead],
+    ['an area attack', areaRead],
+  ])(
+    'reads where the game holds %s to its count, and nothing where it says nothing, or what it cannot',
+    (_name, read) => {
+      expect(read({ capped: true }).capped).toBe(true)
+      expect(read({})).not.toHaveProperty('capped')
+      expect(read({ capped: false }).capped).toBeUndefined()
+      expect(read({ capped: 'yes' }).capped).toBeUndefined()
+    },
+  )
+
+  it('reads a hello saying a use may be made at more targets than its count', () => {
+    const rolls = { enabled: true, kinds: ['use'], reason: null }
+    expect(
+      helloWith({ rolls: { ...rolls, moreTargets: true } }).features.rolls
+        .moreTargets,
+    ).toBe(true)
+    expect(
+      helloWith({ rolls: { ...rolls, moreTargets: 'yes' } }).features.rolls
+        .moreTargets,
+    ).toBe(false)
   })
 })
 

@@ -783,6 +783,12 @@ export function useTableRolls(
     selfTargets:
       on && kinds.includes('use') && features.includes('selfTargets'),
     /**
+     * Whether the game makes a use, or an area attack, at more targets than its count, from module
+     * 0.56.0, from this device now.
+     */
+    moreTargets:
+      on && kinds.includes('use') && features.includes('moreTargets'),
+    /**
      * The saves the game asked for that the player has answered from this page, on their way to
      * the game or made there: not to be answered again.
      */

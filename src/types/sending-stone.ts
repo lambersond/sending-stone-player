@@ -800,7 +800,10 @@ export type SheetCastLevel = {
  * Whom an area attack is made at: as many as it affects, or any number, more for each level a
  * spell is cast above its own where it says so, and of what kind, such as "creature".
  */
-type SheetAttackArea = Pick<SheetUseTargets, 'count' | 'perLevel' | 'affects'>
+type SheetAttackArea = Pick<
+  SheetUseTargets,
+  'count' | 'perLevel' | 'affects' | 'capped'
+>
 
 /**
  * A utility activity's own formula, with the character's numbers in it, such as "1d4 + 3", and
@@ -1037,6 +1040,12 @@ export type SheetUseTargets = {
    * 0.22.0; absent before, when the action's `range` says so.
    */
   fromSelf?: boolean
+  /**
+   * From module 0.56.0, to an app that sends more targets than a count: the game takes no more than
+   * `count` here, as Midi-QOL holds it (a count written as a formula, or any while its Requires
+   * Targets is "always"); absent otherwise.
+   */
+  capped?: true
 }
 
 /** A way a weapon attacks, such as "twoHanded", as dnd5e labels it, such as "Two-Handed". */
@@ -1612,6 +1621,11 @@ export type BridgeFeatures = {
      * self-test passed. `"dice"`, the answer, is then among the kinds. Module 0.44.0.
      */
     diceAsks?: boolean
+    /**
+     * Whether a use or an area attack is made at more targets than its count, for an app that says
+     * `moreTargets: 1`. Module 0.56.0.
+     */
+    moreTargets?: boolean
   } | null
   /**
    * Whether its players may move items and coins from here, apart from the rolls: on, with

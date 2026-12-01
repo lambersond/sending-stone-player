@@ -17,3 +17,9 @@ export type Listed = { sections: ListedSection[]; hidden: number }
 
 /** What the Spells tab says with nothing to list, and whether it offers Show all. */
 export type EmptyList = { words: string; showAll: boolean }
+
+/**
+ * A figure as it's shown, and as a screen reader is told it: "5 / 6" read "5 of 6", "All (12)"
+ * read "All, 12 spells".
+ */
+export type Worded = { shown: string; said: string }

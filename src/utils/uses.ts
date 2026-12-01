@@ -46,6 +46,19 @@ export function mostTargets(
 }
 
 /**
+ * Does the game take a use, or an area attack, at more targets than its count: from module 0.56.0
+ * where it says so (`moreTargets`), but where it holds it to its count, as Midi-QOL may (`capped`).
+ * @param targets - A use's targets, or an area attack's area.
+ * @param moreTargets - Whether the game takes more, as its hello says, from this device now.
+ */
+export function takesMore(
+  targets: Pick<SheetUseTargets, 'capped'>,
+  moreTargets: boolean,
+): boolean {
+  return moreTargets && !targets.capped
+}
+
+/**
  * Does a use have targets to pick: not one used on its user alone, and one that affects someone,
  * or everyone in an area? A use that affects no one, such as Action Surge, has none; nor has one
  * that enchants an item, or from module 0.54.0 one that summons a creature, whatever dnd5e says

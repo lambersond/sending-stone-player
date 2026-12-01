@@ -330,7 +330,8 @@ if (SKEW) {
 } else {
   // Changed on purpose (round 0.41.0 §8.4): from module 0.41.0, damage on its own's choices wherever
   // it's offered, and companions' saves wherever players are asked for theirs.
-  check(hello.data.features.rolls.midiPrompts === true && features() === 'modifiers,prompts,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,midiPrompts,aloneChoices,companionPrompts',
+  // Changed on purpose (item 121): from module 0.56.0, a use at more targets than its count, last.
+  check(hello.data.features.rolls.midiPrompts === true && features() === 'modifiers,prompts,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,midiPrompts,aloneChoices,companionPrompts,moreTargets',
     `module 0.27.0's hello says Midi's saves are asked in the app, and the app keeps that (${features()})`)
 }
 

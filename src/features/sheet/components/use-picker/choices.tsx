@@ -12,7 +12,6 @@ import { TargetList } from './target-list'
 import { TickList } from './tick-list'
 import { useChoices } from './use-choices'
 import {
-  heldNote,
   leadFor,
   levelLabel,
   poolLabel,
@@ -20,7 +19,6 @@ import {
   tickedOf,
   tickGo,
 } from './utils'
-import { useTableRole } from '@/hooks/use-table-api'
 import { ordinal, poolName } from '@/utils/action-groups'
 import type { Picked, Picking, Targeting, Whom } from './types'
 import type { Belonging } from '@/features/sheet/types'
@@ -35,7 +33,8 @@ import type { TableCombat } from '@/types/table'
  * An attack's or a use's choices: the slot, or the level a spell an item casts is cast at, the
  * ammunition, the way it enchants, from module 0.54.0 the creature it summons and its type and
  * size, and the attack mode, each a row of chips where there's a choice; then whom at, as `whomOf`
- * has it.
+ * has it; and, from module 0.56.0, a live line saying the warning where more are ticked than it
+ * takes, kept here so that it stays put as the list beneath changes.
  */
 export function Choices({
   picking,
@@ -46,6 +45,7 @@ export function Choices({
   last,
   areas,
   selfTargets,
+  moreTargets,
   onPick,
 }: Readonly<{
   picking: Exclude<Picking, { kind: 'alone' }>
@@ -56,6 +56,7 @@ export function Choices({
   last?: string
   areas: boolean
   selfTargets: boolean
+  moreTargets: boolean
   onPick: (picked: Picked) => void
 }>) {
   const {
@@ -79,6 +80,7 @@ export function Choices({
     choosableAt,
     whom,
     targeting,
+    over,
   } = useChoices({
     picking,
     combat,
@@ -87,6 +89,7 @@ export function Choices({
     last,
     areas,
     selfTargets,
+    moreTargets,
     onPick,
   })
 
@@ -181,6 +184,7 @@ export function Choices({
       <WhomChoice
         whom={whom}
         targeting={targeting}
+        over={over}
         options={options}
         profile={profile}
         summon={summoning.choice}
@@ -188,17 +192,22 @@ export function Choices({
         belongings={belongings}
         onPick={onPick}
       />
+      <p aria-live='polite' className='sr-only'>
+        {over}
+      </p>
     </div>
   )
 }
 
 /**
- * Whom at, as `whomOf` has it: those to tick, one to tap, what to enchant, no one for one that
- * summons, or no one to pick.
+ * Whom at, as `whomOf` has it: those to tick, with the warning where more are ticked than it takes
+ * (`over`, from module 0.56.0), one to tap, what to enchant, no one for one that summons, or no one
+ * to pick.
  */
 function WhomChoice({
   whom,
   targeting,
+  over,
   options,
   profile,
   summon,
@@ -208,6 +217,7 @@ function WhomChoice({
 }: Readonly<{
   whom: Whom
   targeting: Targeting
+  over?: string
   options: Pick<Picked, 'slot' | 'ammunition' | 'attackMode'>
   profile?: SheetEnchantProfile
   summon?: Picked['summon']
@@ -218,7 +228,14 @@ function WhomChoice({
   const { search, pick } = targeting
   switch (whom.kind) {
     case 'tick': {
-      return <TickStep whom={whom} targeting={targeting} combat={combat} />
+      return (
+        <TickStep
+          whom={whom}
+          targeting={targeting}
+          over={over}
+          combat={combat}
+        />
+      )
     }
     case 'tap': {
       return (
@@ -280,28 +297,28 @@ function WhomChoice({
 
 /**
  * Those to tick, as many as a use or an area attack takes at the slot chosen, or the level, named
- * where it's a spell's; then made at those ticked. Where a spell is cast higher and Foundry has it
- * take no more for it, a line beneath says so, and who can make it take more, as the seat reads it.
+ * where it's a spell's, or from module 0.56.0 more, with a warning beside the button, where the
+ * game takes them; then made at those ticked.
  */
 function TickStep({
-  whom: { targets, area, most: takes, level, held, verb, helps },
+  whom: { targets, area, most: takes, level, soft, verb, helps },
   targeting: { ticked, setTicked, search, pick },
+  over,
   combat,
 }: Readonly<{
   whom: Extract<Whom, { kind: 'tick' }>
   targeting: Targeting
+  over?: string
   combat?: TableCombat
 }>) {
-  const role = useTableRole()
-  const { most, chosen } = tickedOf(ticked, targets, takes)
+  const { most, cap, chosen } = tickedOf(ticked, targets, takes, soft)
   return (
     <TickList
       lead={leadFor(area, most, level)}
-      note={held && heldNote(held, role)}
       sections={sectionsOf(targets, combat, { helpful: helps })}
       {...search}
       ticked={chosen}
-      full={chosen.length >= most}
+      full={chosen.length >= cap}
       onToggle={id =>
         setTicked(
           chosen.includes(id)
@@ -310,6 +327,7 @@ function TickStep({
         )
       }
       go={tickGo(verb, chosen.length)}
+      over={over}
       onGo={() => pick(targets.filter(({ id }) => chosen.includes(id)))}
     />
   )

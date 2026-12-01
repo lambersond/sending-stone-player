@@ -1084,6 +1084,21 @@ describe('utils/roll-requests', () => {
       ).toBeUndefined()
     })
 
+    it('takes more targets than a count where the game takes them, from module 0.56.0, but where it holds the count', () => {
+      const four = ['c-goblin', 'c-hob', 'c-ogre', 'c-vex']
+      const more = (input: RollRequestInput, sheet = cleric()) =>
+        checkRoll(input, sheet, [fight], 'actor-thorin', undefined, [
+          'moreTargets',
+        ])
+      expect(more(useRequest('bless', 'blessing', four))).toBeUndefined()
+      // Where Midi-QOL holds Bless to its count, the game refuses a fourth.
+      const held = cleric()
+      held.actions[0].actions[2].activity!.targets.capped = true
+      expect(more(useRequest('bless', 'blessing', four), held)).toBe('target')
+      // One used on its user alone takes no one, whatever the game takes.
+      expect(more(useRequest('wind', 'breather', ['c-vex']))).toBe('target')
+    })
+
     it.each([
       [
         'an activity the action is not used through',
@@ -1317,6 +1332,19 @@ describe('utils/roll-requests', () => {
       expect(
         check(areaRequest('spray', 'splash', three), breather(0)),
       ).toBeUndefined()
+    })
+
+    it('takes more combatants than its area takes where the game takes them, from module 0.56.0, but where it holds the count', () => {
+      const three = ['c-goblin', 'c-hob', 'c-ogre']
+      const more = (input: RollRequestInput, sheet = breather()) =>
+        checkRoll(input, sheet, [fight], 'actor-thorin', undefined, [
+          'moreTargets',
+        ])
+      expect(more(areaRequest('spray', 'splash', three))).toBeUndefined()
+      // Where Midi-QOL holds Acid Spray to its count, the game refuses a third.
+      const held = breather()
+      held.actions[0].actions[2].attackArea!.capped = true
+      expect(more(areaRequest('spray', 'splash', three), held)).toBe('target')
     })
 
     it.each([

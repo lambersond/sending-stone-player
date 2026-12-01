@@ -4,6 +4,7 @@ import {
   choicesOf,
   defaultSlot,
   optionsOf,
+  overOf,
   picked,
   selfTarget,
   whomOf,
@@ -22,7 +23,8 @@ import type { TableCombat, TableCombatant } from '@/types/table'
  * of those offered at the level chosen; for one that summons, from module 0.54.0, the creature,
  * type and size, as `useSummonChoices` has them; and whom at, as `whomOf` has it, picked by its
  * `targeting`: those ticked, a use made at its user by default with them ticked already, as Self,
- * and what the targets are searched by.
+ * and what the targets are searched by; and from module 0.56.0 the warning where more are ticked
+ * than it takes (`overOf`).
  */
 export function useChoices({
   picking,
@@ -32,6 +34,7 @@ export function useChoices({
   last,
   areas,
   selfTargets,
+  moreTargets,
   onPick,
 }: {
   picking: Exclude<Picking, { kind: 'alone' }>
@@ -41,6 +44,7 @@ export function useChoices({
   last?: string
   areas: boolean
   selfTargets: boolean
+  moreTargets: boolean
   onPick: (picked: Picked) => void
 }) {
   const { action } = picking
@@ -64,7 +68,8 @@ export function useChoices({
     preset ? [preset.id] : [],
   )
   // What the targets are searched by: kept here, as are those ticked, as a slot chosen may turn a
-  // list to tap into one to tick.
+  // list to tap into one to tick: a count that grows with the level, or from module 0.56.0 a
+  // spell that takes one cast higher, where the game takes more (`tapsOne`).
   const [query, setQuery] = useState('')
   const search = { query, onQuery: setQuery }
   // A use that helps, or one made at its user by default, lists the player and their allies first.
@@ -110,12 +115,16 @@ export function useChoices({
     areas,
     enchant,
     selfTargets,
+    moreTargets,
     preset,
     helpful,
     base,
     castAt,
   })
   const targeting: Targeting = { search, ticked, setTicked, pick }
+  // The warning, from module 0.56.0, worked out here, above the switch between a list to tap and
+  // one to tick, so that the live line saying it stays put while the list beneath changes.
+  const over = whom.kind === 'tick' ? overOf(whom, ticked) : undefined
   return {
     pools,
     levels,
@@ -137,5 +146,6 @@ export function useChoices({
     choosableAt,
     whom,
     targeting,
+    over,
   }
 }

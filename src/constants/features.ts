@@ -15,6 +15,7 @@ import {
   HIT_POINTS,
   MAX_ENVELOPE_BYTES,
   MIDI_PROMPTS,
+  MORE_TARGETS,
   NOTES,
   QUIET_FETCHES,
   REMOVALS,
@@ -77,7 +78,9 @@ export const BRIDGE_SWITCHES = [
  * module lists only then; and from module 0.54.0 known forms from anywhere their players could use
  * in Foundry (`wildShape` 2), which the module sends only then; and from module 0.54.0 summon
  * activities cast from here, each one's creatures at each level and its creature types and sizes
- * (`summons`), which the module sends, and casts, only then.
+ * (`summons`), which the module sends, and casts, only then; and from module 0.56.0 a use, or an
+ * area attack, made at more targets than its count, and which counts the game holds (`capped`)
+ * (`moreTargets`), which the module takes, and marks its sheets with, only then.
  */
 export const FEATURES = {
   commands: true,
@@ -103,6 +106,7 @@ export const FEATURES = {
   anyAbility: ANY_ABILITY,
   gmRollMessages: GM_ROLL_MESSAGES,
   summons: SUMMONS,
+  moreTargets: MORE_TARGETS,
 }
 
 /**

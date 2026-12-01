@@ -5,6 +5,7 @@ import {
   offersSelf,
   picksTargets,
   selfDefault,
+  takesMore,
 } from './uses'
 import type { SheetUse } from '@/types/sending-stone'
 
@@ -60,6 +61,22 @@ describe('utils/uses', () => {
       ),
     ).toBe(0)
   })
+
+  it.each<[string, { capped?: true }, boolean, boolean]>([
+    ['where the game takes more', {}, true, true],
+    [
+      'where it holds the count, as Midi-QOL may',
+      { capped: true },
+      true,
+      false,
+    ],
+    ['where the game takes no more, before module 0.56.0', {}, false, false],
+  ])(
+    'takes more targets than a count %s',
+    (_name, targets, moreTargets, more) => {
+      expect(takesMore(targets, moreTargets)).toBe(more)
+    },
+  )
 
   it("takes as many targets as an area attack's area does, more for each level higher where it says so, or any number", () => {
     const cone = { count: 2, perLevel: 1, affects: 'creature' }

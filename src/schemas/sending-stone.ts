@@ -452,6 +452,9 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
       affects: nullableString,
       // From module 0.22.0: its range is Self, though it may take another target.
       fromSelf: leftOut(z.boolean()),
+      // From module 0.56.0, to an app that sends more: the game takes no more than its count here,
+      // as Midi-QOL holds it.
+      capped: leftOut(z.literal(true)),
     }),
     // From module 0.21.0, for an enchant activity.
     enchant: enchantSchema,
@@ -646,6 +649,9 @@ const rollFields = {
         .catch(null)
         .transform(perLevel => perLevel ?? null),
       affects: nullableString,
+      // From module 0.56.0, to an app that sends more: the game takes no more than its count here,
+      // as Midi-QOL holds it.
+      capped: leftOut(z.literal(true)),
     })
     .nullable()
     .optional()
@@ -1713,6 +1719,9 @@ const featuresSchema: z.ZodType<BridgeFeatures | null | undefined> = z
         // From module 0.44.0: whether a typing player is asked for the dice the game rolls later
         // in their roll's run.
         diceAsks: z.boolean().optional().catch(false),
+        // From module 0.56.0: whether a use or an area attack is made at more targets than its
+        // count, for an app that says `moreTargets: 1`.
+        moreTargets: z.boolean().optional().catch(false),
       })
       .nullable()
       .optional()

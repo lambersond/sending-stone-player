@@ -22,11 +22,6 @@ export type SeatWords = {
   putsOn: string
   /** Who places what a summoning summons in Foundry, from module 0.54.0. */
   places: string
-  /**
-   * Who can write a spell's target count as a formula in Foundry, as the picker says of a spell
-   * that takes no more at a higher level (v0.55).
-   */
-  writesCount: string
   /** Said of a roll the game made blind. */
   hidden: string
   /** The heading over the saves the game asks for. */

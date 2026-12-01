@@ -19,7 +19,8 @@ import type { BridgeFeatures } from '@/types/sending-stone'
  * here what Midi-QOL asks of characters, which nothing reads yet; from module 0.41.0, let damage on
  * its own name its choices and spend what it uses, and ask companions for the saves the game asks
  * of them; and from module 0.42.0, take a typed roll's effects' dice, and keep its rerolls; and
- * from module 0.44.0, ask a typing player for the dice the game rolls later in their roll's run.
+ * from module 0.44.0, ask a typing player for the dice the game rolls later in their roll's run;
+ * and from module 0.56.0, make a use at more targets than its count.
  */
 export const HELLO_ROLL_FLAGS = [
   'modifiers',
@@ -37,6 +38,7 @@ export const HELLO_ROLL_FLAGS = [
   'effectDice',
   'keptRerolls',
   'diceAsks',
+  'moreTargets',
 ] as const
 
 /**

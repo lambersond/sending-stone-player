@@ -2843,6 +2843,51 @@ describe('components/character-sheet/character-pane', () => {
       expect(posted[1]).not.toHaveProperty('self')
     })
 
+    it('lets a use be made at more targets than its count where the game takes them, with a warning, from module 0.56.0', async () => {
+      const user = userEvent.setup()
+      const sheet = selfish()
+      const rally = sheetAction({
+        id: 'rally',
+        name: 'Rallying Cry',
+        activity: activity('cry', 'utility', { count: 2, affects: 'ally' }),
+      })
+      render(
+        <CharacterPane
+          characterId='char-1'
+          name='Thorin Oakenshield'
+          sheet={toTableSheet(
+            {
+              ...sheet,
+              actions: sheet.actions.map(section =>
+                section.id === 'action'
+                  ? { ...section, actions: [...section.actions, rally] }
+                  : section,
+              ),
+            },
+            GAME,
+          )}
+          combat={fight}
+          rollsToTable={['use']}
+          rollFeatures={['moreTargets']}
+        />,
+      )
+      await show('Actions')
+
+      await user.click(screen.getByRole('button', { name: 'Use Rallying Cry' }))
+      const picker = screen.getByRole('dialog', { name: 'Rallying Cry' })
+      const boxes = within(picker).getAllByRole('checkbox')
+      expect(boxes).toHaveLength(3)
+      for (const box of boxes) await user.click(box)
+      expect(
+        boxes.every(box => box.getAttribute('aria-checked') === 'true'),
+      ).toBe(true)
+      expect(
+        within(picker).getByRole('button', {
+          name: 'Over the limit of 2 targets.',
+        }),
+      ).toBeInTheDocument()
+    })
+
     it('uses Wild Shape at Self, first and the default, or at its user where it is not in the fight', async () => {
       const user = userEvent.setup()
       const posted = answering({})

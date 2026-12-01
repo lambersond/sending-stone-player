@@ -245,8 +245,10 @@ part('1. the hello')
   const { data } = hello()
   const answer = JSON.parse(hello().body ?? '{}')
   if (NEW) {
-    check(data.features?.rolls?.summons === true && Object.keys(data.features.rolls).at(-1) === 'summons' && answer.features?.summons === 1,
-      `the hello's rolls end with summons, true, and the app answers summons: 1 (${answer.features?.summons})`)
+    // Changed on purpose (item 121): from module 0.56.0, moreTargets follows summons, last.
+    const keys = Object.keys(data.features.rolls)
+    check(data.features?.rolls?.summons === true && keys.at(-2) === 'summons' && keys.at(-1) === 'moreTargets' && answer.features?.summons === 1,
+      `the hello's rolls end with summons, true, then moreTargets, and the app answers summons: 1 (${answer.features?.summons})`)
   } else {
     check(!('summons' in (data.features?.rolls ?? {})) && answer.features?.summons === 1,
       `module 0.53.0's hello says nothing of summons, the app answering summons: 1 all the same (${answer.features?.summons})`)

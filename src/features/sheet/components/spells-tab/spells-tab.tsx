@@ -16,6 +16,7 @@ import {
   hiddenOf,
   listedOf,
   preparedCount,
+  spellCount,
 } from './utils'
 import { SearchField } from '@/components/search-field/search-field'
 import { SHEET_TAB_PAGE } from '@/features/sheet/constants'
@@ -47,12 +48,13 @@ const SHOWN: readonly SpellsShown[] = ['all', 'prepared']
  * Each spell opens to its description. What a spell rolls is beside it, as on the Actions tab: its
  * attack, saving throw and damage or healing, each a button that rolls it, or casts it in the
  * Gamemaster's game while the game takes spells. With more than a few spells, they can be searched
- * by name, word by word, whatever its case or accents. Where a spell isn't prepared, Show: Prepared
- * or All (v0.55) chooses what's listed, All the first time, which this browser remembers for the
- * character: Prepared hides every spell not prepared and keeps the rest, every level with slots
- * among them, and All then says how many it hides; a search looks through what's listed, and one
- * that finds nothing there, though a spell not prepared matches, offers Show all. Under Prepared, a
- * spell unprepared leaves the list, handing focus to the spell beside it.
+ * by name, word by word, whatever its case or accents. Where a spell isn't prepared, Show: All or
+ * Prepared (v0.55) chooses what's listed, All the first time, which this browser remembers for the
+ * character. All says how many spells there are, whichever is chosen (v0.56), and Prepared hides
+ * every spell not prepared and keeps the rest, every level with slots among them. A search looks
+ * through what's listed, and one that finds nothing there, though a spell not prepared matches,
+ * offers Show all. Under Prepared, a spell unprepared leaves the list, handing focus to the spell
+ * beside it.
  */
 export function SpellsTab({
   characterId,
@@ -89,18 +91,15 @@ export function SpellsTab({
   // Unique on the page, where a companion's pane is mounted beside its character's.
   const sectionId = useSheetId('spells-')
   const [query, setQuery] = useState('')
-  // Prepared or All, kept for the character on this device (v0.55).
+  // All or Prepared, kept for the character on this device (v0.55).
   const [chosen, choose] = useStoredChoice(
     `${SHOWN_KEY}:${characterId}`,
     SHOWN,
     'all',
   )
   const allButton = useRef<HTMLButtonElement>(null)
-  const count = sheet.spells.reduce(
-    (total, section) => total + section.spells.length,
-    0,
-  )
-  const searchable = count >= SEARCH_FROM
+  const total = spellCount(sheet.spells)
+  const searchable = total >= SEARCH_FROM
   const search = searchable && searchKey(query) !== ''
   // Offered while a spell isn't prepared, whatever is searched, so that it never goes mid-search.
   const offered = anyUnprepared(sheet.spells)
@@ -141,7 +140,7 @@ export function SpellsTab({
           {offered && (
             <ShownPicker
               shown={chosen}
-              hidden={hidden}
+              total={total}
               onChange={choose}
               allRef={allButton}
             />

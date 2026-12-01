@@ -21,12 +21,19 @@
 // the last, the app keeping no spell slots spent nor spells prepared; then no count of his cleric's
 // prepared spells, Witch Bolt's and Bless's menus with no Prepare nor Unprepare and no word why,
 // and one posted anyway turned down. Since v0.55, in every run, the picker names the level a spell
-// is cast at: Bless, its count written a plain 3 in Foundry, says at 2nd level that it takes 3
-// targets at every level and that the Gamemaster can write its count as a formula of its level, and
-// nothing more at 1st nor once its count is 3 + @scaling again; Cure Wounds, one target, names its
-// level and no more. And the Spells tab's Show: Prepared or All, All pressed the first time while
-// Witch Bolt isn't prepared, and gone once it is; Prepared hiding it and keeping every level with
-// slots, kept after a reload with Witch Bolt never drawn, a spell unprepared under it from the
+// is cast at, and since v0.56 says nothing beneath its lead: Bless, its count written a plain 3 in
+// Foundry, cast at 2nd level at four with a warning just left of its button, on its row, the
+// button's words on one line beside it at 320 wide too, the warning's words over the dialog at 390
+// and at 320, the game casting it at all four, or, with module 0.42.0, no fourth to tick; its count
+// 3 + @scaling again, up to 4, past it with the warning, but held there under Midi-QOL, which reads
+// it as a formula; Cure Wounds, one target, a tap at 1st and, cast at 2nd, a tick list a second can
+// be ticked on with the warning, or with module 0.42.0 the tap again; and the Wand of Magic
+// Missiles' darts ticked past their count with the warning, or, with module 0.42.0, not. And the
+// Spells tab's Show: All, reading how many spells he has, every one it lists, then Prepared on its
+// right and next from the keyboard, All pressed the first time while Witch Bolt isn't prepared, and
+// gone once it is; All counting one fewer while his Wand of Fireballs isn't identified, and about
+// as wide; Prepared hiding Witch Bolt and keeping every level with slots, All still reading the
+// same, kept after a reload with Witch Bolt never drawn, a spell unprepared under it from the
 // keyboard leaving with focus on the next, and All showing it again; with module 0.42.0, which
 // sends whether a spell is prepared too, Prepared hiding Witch Bolt and All showing it. Run with
 // --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
@@ -441,7 +448,9 @@ if (SKEW042) {
 const features = sql(`select array_to_string("rollFeatures", ',') from campaign where title = 'Ashlands'`)
 // From module 0.22.0, wherever uses are made, it makes one at its user too, as asked.
 // Changed on purpose (round 0.41.0 §8.4): from module 0.41.0, damage on its own's choices wherever it's offered.
-check(features === 'modifiers,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,aloneChoices', `and that it takes damage a player changed, makes area attacks, makes a use at its user, and, from module 0.23.0, the Gamemaster's rolls as a character, from 0.25.0 each one's result listing its messages (${features})`)
+// Changed on purpose (item 121): from module 0.56.0, `moreTargets`, last; module 0.42.0 says nothing of it.
+const keptFeatures = `modifiers,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,aloneChoices${SKEW042 ? '' : ',moreTargets'}`
+check(features === keptFeatures, `and that it takes damage a player changed, makes area attacks, makes a use at its user, and, from module 0.23.0, the Gamemaster's rolls as a character, from 0.25.0 each one's result listing its messages${SKEW042 ? '' : ', and from 0.56.0 a use at more targets than its count'} (${features})`)
 
 // The Gamemaster's card says so.
 await gm.reload()
@@ -663,18 +672,49 @@ await status.getByText('Cast at the table').waitFor({ timeout: 30_000 })
 await wait(2500)
 check(requests() === count + 1, 'nothing follows it')
 
-// ---- Bless cast higher, its count a plain 3 in Foundry (v0.55) ----
-// The picker names the level it's cast at, and where Foundry has a spell take no more targets
-// higher, says so and that its count can be a formula of its level. dnd5e's own Bless, 3 + @scaling,
-// grows, so it says nothing of it.
+// ---- Bless cast higher, its count a plain 3 in Foundry (v0.55, v0.56) ----
+// The picker names the level it's cast at, and since v0.56 says nothing beneath its lead, whether
+// Foundry has a spell take no more targets higher (a plain 3) or more (dnd5e's own 3 + @scaling).
+// From module 0.56.0 a fourth may be ticked at a plain 3, with a warning beside the button, and the
+// game casts it at all four; but not past 3 + @scaling under Midi-QOL, which holds a count it reads
+// as a formula. Module 0.42.0 takes no more than the count: no fourth to tick.
 {
   const bless = thorin.items.get('bless')
-  /** Bless's target count in Foundry, as the Gamemaster writes it, and the sheet sent again. */
-  const countOf = async count => {
-    await bless.updateActivity('blessing', { count })
+  /**
+   * Bless's target count in Foundry, as the Gamemaster writes it, and the sheet sent again: written
+   * on the activity, overriding the spell's target, where Midi-QOL reads a count as typed: the
+   * world's Bless writes its count on its activity with no target of its own, which Midi takes for
+   * no formula.
+   */
+  const countOf = async (count, override = true) => {
+    await bless.updateActivity('blessing', { count, targetOverride: override })
     await Hooks.callAll('updateItem', bless, { system: { activities: {} } }, {}, 'gm')
   }
-  const held = 'In Foundry this spell takes 3 targets at every level. If casting it higher should add targets, your Gamemaster can write its target count as a formula of its level, such as @item.level + 2.'
+  /** Whom Bless is cast at, as Thorin's sheet stored in the app says: each copy of it. */
+  const blessTargets = () => {
+    const sheet = JSON.parse(sql(`select coalesce(s.data::text, 'null') from actor_sheet s join campaign c on c.id = s."campaignId" where c.title = 'Ashlands' and s."actorId" = 'thorin'`) || 'null')
+    const found = []
+    const walk = value => {
+      if (Array.isArray(value)) value.forEach(walk)
+      else if (value && typeof value === 'object') {
+        if (value.activity?.id === 'blessing') found.push(value.activity.targets)
+        Object.values(value).forEach(walk)
+      }
+    }
+    walk(sheet)
+    return found
+  }
+  /**
+   * The words a player sees between a lead and the list beneath it, paragraph by paragraph: none
+   * since v0.56. The list's own screen-reader line, one pixel wide, isn't seen.
+   */
+  const beneath = lead => blessPicker.getByText(lead, { exact: true }).evaluate(said => {
+    const seen = []
+    for (let next = said.nextElementSibling; next && !next.querySelector('ul, input'); next = next.nextElementSibling) {
+      if (next.offsetWidth > 1 && next.textContent.trim()) seen.push(next.textContent.trim())
+    }
+    return seen
+  })
   const castAt = blessPicker.getByRole('group', { name: 'Cast at' })
   /** Opens Cast Bless at 2nd level until its lead reads so, as once the sheet is back it will. */
   const atSecond = lead => until(async () => {
@@ -691,39 +731,207 @@ check(requests() === count + 1, 'nothing follows it')
     await page.keyboard.press('Escape')
     await blessPicker.waitFor({ state: 'hidden' })
   }
+  const box = name => blessPicker.getByRole('checkbox', { name: new RegExp(`^${name}`) })
+  /** The warning beside the button, by its name, the words it shows. */
+  const overButton = blessPicker.getByRole('button', { name: /^Over/ })
+  /** The words the warning shows open: the popover's, which screen readers hear as its name. */
+  const shownWords = () => blessPicker.locator('div[aria-hidden="true"]').evaluateAll(divs => divs.map(div => div.textContent.trim()).filter(Boolean))
+  const showing = (words, ms = 5_000) => until(async () => (await shownWords()).includes(words), `the words "${words}" to show`, ms).then(() => true, () => false)
+  /** The picker's live line holding the words, which a screen reader hears as they change. */
+  const saidAloud = words => blessPicker.locator('p[aria-live="polite"]').evaluateAll((lines, said) => lines.some(line => line.textContent.trim() === said), words)
 
   await countOf('3')
   await atSecond('Tick who to target. Up to 3 at 2nd level.')
-  const said = await blessPicker.getByText(held, { exact: true }).isVisible()
-  await shoot(page, 'phone-bless-held')
+  const quiet = await beneath('Tick who to target. Up to 3 at 2nd level.')
+  await shoot(page, 'phone-bless-second')
   await castAt.getByRole('radio', { name: /^1st Level/ }).click()
   const first = await blessPicker.getByText('Tick who to target. Up to 3 at 1st level.', { exact: true }).isVisible()
-  const quiet = await blessPicker.getByText(/^In Foundry this spell/).count() === 0
-  check(said && first && quiet,
-    `with Bless's count a plain 3, at 2nd level the picker says "Up to 3 at 2nd level." and "${held}"; at 1st, "Up to 3 at 1st level." and nothing more`)
-  await close()
+  check(quiet.length === 0 && first,
+    `with Bless's count a plain 3, at 2nd level the picker says "Up to 3 at 2nd level." and nothing beneath it (${JSON.stringify(quiet)}); at 1st, "Up to 3 at 1st level."`)
+  await castAt.getByRole('radio', { name: /^2nd Level/ }).click()
+  for (const name of ['Self', 'Vex', 'Goblin']) await box(name).click()
+  const over3 = 'Over this spell’s limit of 3 at 2nd level.'
+  if (SKEW042) {
+    check(await box('Hobgoblin').isDisabled() && await overButton.count() === 0,
+      'with module 0.42.0, three ticked at a count of 3, no fourth can be, and nothing warns')
+    await close()
+  } else {
+    const open = await box('Hobgoblin').isEnabled()
+    await box('Hobgoblin').click()
+    const warned = await overButton.isVisible() && await overButton.getAttribute('aria-label') === over3
+    check(open && warned && await saidAloud(over3),
+      `from module 0.56.0, a fourth can be ticked past its count of 3, and a warning beside the button is named "${over3}", which the picker's live line says too`)
+    // Item 121 (fix round 1): where the warning sits, as drawn. Just left of the button, on its row
+    // (the owner's answer to limit-Q4); and on the narrowest phone the button's words stay on one
+    // line beside it, at 20 targets, the most a use is sent, as at 4: each label written into the
+    // button and measured as drawn, then put back, in one go, before React draws again.
+    const rowOf = () => blessPicker.evaluate((d, labels) => {
+      const box = el => el.getBoundingClientRect()
+      const warn = d.querySelector('button[aria-label^="Over "]')
+      const go = [...d.querySelectorAll('button')].find(b => /^Cast at \d+ targets$/.test(b.textContent.trim()))
+      const text = [...go.childNodes].find(n => (n.nodeType === Node.TEXT_NODE) && /targets/.test(n.textContent))
+      const [w, g] = [box(warn), box(go)]
+      const was = text.textContent
+      const lines = {}
+      for (const label of labels) {
+        text.textContent = label
+        const range = document.createRange()
+        range.selectNodeContents(text)
+        lines[label] = [range.getClientRects().length, Math.round(box(go).height)]
+      }
+      text.textContent = was
+      return { left: Math.round(g.left - w.right), centres: Math.abs((w.top + w.bottom) / 2 - (g.top + g.bottom) / 2), lines, width: Math.round(g.width) }
+    }, ['Cast at 4 targets', 'Cast at 20 targets'])
+    const at390 = await rowOf()
+    await page.setViewportSize({ width: 320, height: 844 })
+    const at320 = await until(async () => (await rowOf()).width < at390.width, 'the picker at 320 wide', 5_000).then(rowOf)
+    await page.setViewportSize({ width: 390, height: 844 })
+    const oneLine = sizes => Object.values(sizes.lines).every(([lines, height]) => (lines === 1) && (height <= 45))
+    check([at390, at320].every(row => (row.left >= 0) && (row.centres <= 1)) && oneLine(at390) && oneLine(at320),
+      `the warning sits just left of the Cast button, on its row; at 390 and at 320 wide the button's words stay on one line beside it, "Cast at 20 targets" as "Cast at 4 targets" (${JSON.stringify({ at390, at320 })})`)
+    // Its words open above it from its start, kept 8 px inside the dialog: at 390 from the
+    // warning's own left edge, and at 320, the narrowest phone, shifted in; there too the longest
+    // words a picker says, written in, placed again, measured and put back, wrap rather than run
+    // past it. Each read once placed, 6 px above the warning, as before that they sit at the
+    // dialog's corner.
+    const longest = 'Over this spell’s limit of 19 at 9th level.'
+    const wordsBox = () => blessPicker.evaluate(d => {
+      const dialog = d.getBoundingClientRect()
+      const warn = d.querySelector('button[aria-label^="Over "]').getBoundingClientRect()
+      const words = [...d.ownerDocument.querySelectorAll('div[aria-hidden="true"]')].find(div => /^Over /.test(div.textContent.trim()))?.getBoundingClientRect()
+      return words && { left: Math.round(words.left - dialog.left), right: Math.round(dialog.right - words.right), fromWarn: Math.round(words.left - warn.left), width: Math.round(words.width), height: Math.round(words.height), placed: Math.abs(warn.top - words.bottom - 6) <= 1 }
+    })
+    const wordsAre = text => blessPicker.evaluate((d, said) => {
+      const node = [...d.ownerDocument.querySelectorAll('div[aria-hidden="true"]')].find(div => /^Over /.test(div.textContent.trim())).firstChild
+      const was = node.data
+      node.data = said
+      return was
+    }, text)
+    const tapWords = async longer => {
+      await overButton.tap()
+      const shown = await showing(over3)
+      const box = await until(async () => (await wordsBox())?.placed, 'the words placed above the warning', 5_000).then(wordsBox, () => null)
+      let long = null
+      if (longer && box) {
+        const was = await wordsAre(longer)
+        // Two frames for floating-ui to see the new size and place them again, if it changed.
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
+        long = await until(async () => (await wordsBox())?.placed, 'the longest words placed again', 5_000).then(wordsBox, () => null)
+        await wordsAre(was)
+      }
+      await page.keyboard.press('Escape')
+      const hidden = await until(async () => (await shownWords()).length === 0, 'the warning to close', 5_000).then(() => true, () => false)
+      return { shown, hidden, box, long }
+    }
+    const insideOf = box => (box?.left >= 8) && (box?.right >= 8)
+    const tapped390 = await tapWords()
+    await page.setViewportSize({ width: 320, height: 844 })
+    await until(async () => (await blessPicker.boundingBox())?.width <= 288, 'the picker at 320 wide', 5_000)
+    const tapped320 = await tapWords(longest)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await until(async () => (await blessPicker.boundingBox())?.width > 288, 'the picker at 390 wide', 5_000)
+    check([tapped390, tapped320].every(({ shown, hidden, box }) => shown && hidden && insideOf(box)) && insideOf(tapped320.long) && (Math.abs(tapped390.box?.fromWarn) <= 1) && await blessPicker.isVisible(),
+      `a tap on the warning shows its words above it from its start, 8 px inside the dialog, at 390 and at 320 wide, "${longest}" too (${JSON.stringify({ at390: tapped390.box, at320: tapped320.box, longest: tapped320.long })}); Escape hides them, the picker still open`)
+    await box('Hobgoblin').focus()
+    let presses = 0
+    while (presses < 8 && await page.evaluate(() => document.activeElement?.getAttribute('aria-label')) !== over3) {
+      await page.keyboard.press('Tab')
+      presses += 1
+    }
+    const focused = await page.evaluate(() => document.activeElement?.getAttribute('aria-label')) === over3
+    check(focused && await showing(over3), `Tab reaches the warning (${presses} presses from the last ticked) and shows its words`)
+    await shoot(page, 'phone-bless-over')
+    await page.keyboard.press('Escape')
+    const effectsBefore = MIDI ? midi.effects.length : 0
+    ;({ request, made } = await sent(() => blessPicker.getByRole('button', { name: 'Cast at 4 targets' }).click(), 'Bless at four'))
+    check(JSON.stringify(request.payload.targets.map(t => t.combatantId).sort()) === JSON.stringify(['cbGob', 'cbHob', 'cbThorin', 'cbVex']) && request.payload.slot === 'spell2' && made.status === 'done',
+      `the app casts Bless at 2nd at the four of them, past its count, and the game casts it (${JSON.stringify({ payload: request.payload, status: made.status, error: made.error })})`)
+    const four = [goblin.token.id, hobgoblin.token.id, tokens.thorin.id, tokens.vex.id].sort()
+    if (MIDI) {
+      const blessed = midi.effects.slice(effectsBefore).filter(e => e.effect === 'Bless').map(e => e.target).sort()
+      check(JSON.stringify(blessed) === JSON.stringify(four), `Midi blesses all four (${JSON.stringify(blessed)})`)
+    } else {
+      const named = useCard(request.id)?.flags.dnd5e.targets?.map(t => t.name).sort()
+      check(JSON.stringify(named) === JSON.stringify(['Goblin', 'Hobgoblin', 'Thorin', 'Vex']), `dnd5e's card targets all four, for its effect (${JSON.stringify(named)})`)
+    }
+  }
 
   await countOf('3 + @scaling')
   await atSecond('Tick who to target. Up to 4 at 2nd level.')
-  check(await blessPicker.getByText(/^In Foundry this spell/).count() === 0,
-    'with its count 3 + @scaling again, as dnd5e writes it, at 2nd level it says "Up to 4 at 2nd level." and nothing more')
+  const grown = await beneath('Tick who to target. Up to 4 at 2nd level.')
+  for (const name of ['Goblin', 'Hobgoblin', 'Ogre', 'Vex']) await box(name).click()
+  const over4 = 'Over this spell’s limit of 4 at 2nd level.'
+  if (MIDI || SKEW042) {
+    const held = await box('Self').isDisabled() && await overButton.count() === 0
+    check(grown.length === 0 && held,
+      `with its count 3 + @scaling again, as dnd5e writes it, at 2nd level it says "Up to 4 at 2nd level." and nothing beneath it (${JSON.stringify(grown)}); ${MIDI ? 'Midi-QOL holds it there, reading it as a formula: ' : 'with module 0.42.0, '}no fifth can be ticked`)
+  } else {
+    await box('Self').click()
+    const warned = await overButton.getAttribute('aria-label') === over4
+    await box('Self').click()
+    check(grown.length === 0 && warned && await overButton.count() === 0,
+      `with its count 3 + @scaling again, as dnd5e writes it, at 2nd level it says "Up to 4 at 2nd level." and nothing beneath it (${JSON.stringify(grown)}); a fifth ticked warns "${over4}", and unticked, no more`)
+  }
   await close()
+  // The world's Bless as it was written, with no override; under Midi-QOL, held no longer, as the
+  // stored sheet says, so nothing later meets either.
+  await countOf('3 + @scaling', false)
+  if (MIDI) {
+    await until(() => { const found = blessTargets(); return found.length > 0 && found.every(targets => !targets?.capped) }, "Bless's sheet without Midi-QOL's hold", 20_000)
+  }
 }
 
-// ---- Cure Wounds cast higher, one target at every level (v0.55) ----
-// A spell that takes one names the level it's cast at, as the tick list does of more, and says
-// nothing more of its one target.
+// ---- Cure Wounds cast higher (v0.55, v0.56) ----
+// A spell that takes one names the level it's cast at, as the tick list does of more. From module
+// 0.56.0, cast higher, where the game takes more, it's a tick list a second can be ticked on, with
+// the warning, the picker's live line kept in the page as the list beneath changes; with module
+// 0.42.0, the tap at every level. Its count of 1 is a plain number, no formula to Midi-QOL, which
+// holds it no more than without it.
 {
-  const leadOf = level => curePicker.getByText(`Choose who to cast it at. Up to 1 at ${level} level.`, { exact: true })
+  const castAt = curePicker.getByRole('group', { name: 'Cast at' })
+  const tapAt = level => curePicker.getByText(`Choose who to cast it at. Up to 1 at ${level} level.`, { exact: true })
+  const tickAt2 = curePicker.getByText('Tick who to target. Up to 1 at 2nd level.', { exact: true })
+  const seen = locator => locator.waitFor({ timeout: 10_000 }).then(() => true, () => false)
+  const boxes = () => curePicker.getByRole('checkbox').count()
   await panel.getByRole('button', { name: 'Cure Wounds healing, 2d8 + 3' }).click()
   await curePicker.waitFor()
-  const first = await leadOf('1st').waitFor({ timeout: 10_000 }).then(() => true, () => false)
-  await curePicker.getByRole('group', { name: 'Cast at' }).getByRole('radio', { name: /^2nd Level/ }).click()
-  const second = await leadOf('2nd').waitFor({ timeout: 10_000 }).then(() => true, () => false)
-  const quiet = await curePicker.getByText(/^In Foundry this spell/).count() === 0
-  await shoot(page, 'phone-cure-second')
-  check(first && second && quiet,
-    'Cure Wounds, one target at every level: the picker says "Choose who to cast it at. Up to 1 at 1st level.", at 2nd "Up to 1 at 2nd level.", and nothing more')
+  const first = await seen(tapAt('1st'))
+  check(first && await boxes() === 0,
+    'Cure Wounds, one target, at 1st: the picker says "Choose who to cast it at. Up to 1 at 1st level." and offers the tap, no box to tick')
+  await castAt.getByRole('radio', { name: /^2nd Level/ }).click()
+  if (SKEW042) {
+    const second = await seen(tapAt('2nd'))
+    await shoot(page, 'phone-cure-second')
+    check(second && await boxes() === 0,
+      'with module 0.42.0, cast at 2nd it says "Choose who to cast it at. Up to 1 at 2nd level.", the tap again')
+  } else {
+    const ticks = await seen(tickAt2)
+    const chip = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? '')
+    check(ticks && chip.startsWith('2nd Level') && await curePicker.isVisible(),
+      `from module 0.56.0, cast at 2nd it says "Tick who to target. Up to 1 at 2nd level.", the 2nd Level chip still focused ("${chip}"), the picker open`)
+    const over = 'Over this spell’s limit of 1 at 2nd level.'
+    const ticked = async () => [
+      await curePicker.getByRole('checkbox', { name: /^Vex/ }).getAttribute('aria-checked'),
+      await curePicker.getByRole('checkbox', { name: /^Self/ }).getAttribute('aria-checked'),
+    ].every(state => state === 'true')
+    await curePicker.getByRole('checkbox', { name: /^Vex/ }).click()
+    await curePicker.getByRole('checkbox', { name: /^Self/ }).click()
+    const warned = await curePicker.getByRole('button', { name: over }).isVisible()
+    // The live line holding the words, kept as itself: a screen reader hears it as its words change,
+    // where a line put in the page already holding them is generally not read out.
+    const live = await curePicker.locator('p[aria-live="polite"]').filter({ hasText: over }).elementHandle({ timeout: 5_000 }).catch(() => null)
+    await shoot(page, 'phone-cure-second')
+    await castAt.getByRole('radio', { name: /^1st Level/ }).click()
+    const tapped = await seen(tapAt('1st')) && await boxes() === 0
+    const quiet = await live?.evaluate(line => line.isConnected && line.textContent.trim() === '')
+    await castAt.getByRole('radio', { name: /^2nd Level/ }).click()
+    await seen(tickAt2)
+    const kept = await ticked()
+    const again = await curePicker.getByRole('button', { name: over }).isVisible()
+    const said = await live?.evaluate((line, words) => line.isConnected && line.textContent.trim() === words, over)
+    check(warned && live !== null && tapped && quiet && kept && again && said,
+      `ticking Vex then Self at 2nd warns "${over}", the live line saying it; back at 1st, the tap again, that line still in the page and empty; at 2nd again, both still ticked, the warning again, and the same line saying it (${JSON.stringify({ warned, live: live !== null, tapped, quiet, kept, again, said })})`)
+  }
   await page.keyboard.press('Escape')
   await curePicker.waitFor({ state: 'hidden' })
 }
@@ -988,18 +1196,33 @@ check(same(mmChips, [
   ['2nd · 2 charges', '2nd Level, 2 charges', 'false', true],
   ['3rd · 3 charges', '3rd Level, 3 charges', 'false', true],
 ]), `it's cast at 1st for a charge, unless 2nd or 3rd is chosen, for a charge more each: ${JSON.stringify(mmChips)}`)
-// Three darts at 1st: a fourth target can't be ticked.
+// Three darts at 1st: a fourth target can be ticked from module 0.56.0, with a warning; with
+// module 0.42.0, not. Under Midi-QOL as without it: the darts' 2 + @item.level is written on the
+// copy's activity, not overriding the spell's target, where Midi reads no formula (Bless is the
+// count it holds).
 await mmPicker.getByText('Tick who to target. Up to 3 at 1st level.').waitFor()
 for (const name of ['Goblin', 'Hobgoblin', 'Ogre']) await mmPicker.getByRole('checkbox', { name, exact: true }).click()
-check(await mmPicker.getByRole('checkbox', { name: /^Vex/ }).isDisabled(), 'at 1st, its three darts are at three of them, and no more can be ticked')
+const mmOver = mmPicker.getByRole('button', { name: /^Over/ })
+if (SKEW042) {
+  check(await mmPicker.getByRole('checkbox', { name: /^Vex/ }).isDisabled(), 'at 1st, its three darts are at three of them, and no more can be ticked')
+} else {
+  const open = await mmPicker.getByRole('checkbox', { name: /^Vex/ }).isEnabled()
+  await mmPicker.getByRole('checkbox', { name: /^Vex/ }).click()
+  const warned = await mmOver.getAttribute('aria-label')
+  await mmPicker.getByRole('checkbox', { name: /^Vex/ }).click()
+  check(open && warned === 'Over this spell’s limit of 3 at 1st level.' && await mmOver.count() === 0,
+    `at 1st, its three darts at three of them, a fourth can be ticked, with a warning, "${warned}", and unticked, none`)
+}
 await mmLevels.getByRole('radio', { name: '2nd Level, 2 charges' }).click()
 await mmPicker.getByText('Tick who to target. Up to 4 at 2nd level.').waitFor()
 await mmPicker.getByRole('checkbox', { name: /^Vex/ }).click()
 const mmBoxes = await mmPicker.getByRole('checkbox').evaluateAll(boxes => boxes.map(b => [b.textContent, b.getAttribute('aria-checked'), b.disabled]))
-// From module 0.22.0 Thorin himself is offered too, as Self, last: with four ticked, none is left for him.
+// From module 0.22.0 Thorin himself is offered too, as Self, last: with four ticked, he can be
+// ticked past them from module 0.56.0, though he isn't; with module 0.42.0, none is left for him.
 check(same(mmBoxes.map(([name]) => name), ['Goblin', 'Hobgoblin', 'Ogre', 'Vex, Ally', 'Self, You'])
-  && mmBoxes.slice(0, 4).every(([, ticked]) => ticked === 'true') && mmBoxes[4][1] === 'false' && mmBoxes[4][2] === true,
-  `at 2nd, a fourth dart: all four of them ticked, and Self, last, can't be (${JSON.stringify(mmBoxes)})`)
+  && mmBoxes.slice(0, 4).every(([, ticked]) => ticked === 'true') && mmBoxes[4][1] === 'false' && mmBoxes[4][2] === SKEW042
+  && await mmOver.count() === 0,
+  `at 2nd, a fourth dart: all four of them ticked, and Self, last, not ticked, ${SKEW042 ? "and can't be" : 'though he can be'}, and nothing warns (${JSON.stringify(mmBoxes)})`)
 await shoot(page, 'phone-wand-levels')
 ;({ request, made } = await sent(() => mmPicker.getByRole('button', { name: 'Cast at 4 targets' }).click(), 'Magic Missile at 2nd'))
 check(request.kind === 'use' && request.payload.item === 'mmWand' && request.payload.activity === 'castMm' && request.payload.slot === 'spell2'
@@ -1360,10 +1583,15 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
     && (item.system.level > 0) && (item.system.prepared === 1) && CONFIG.DND5E.spellcasting[item.system.method]?.prepares).length
   const countIs = n => ({ shown: `${n} / ${PREPARE_MAX}`, said: `Prepared ${n} of ${PREPARE_MAX}` })
   const countReads = async n => same(await preparedFact(), countIs(n))
-  // The Spells tab's Show: Prepared or All (v0.55), offered while a spell isn't prepared.
+  // The Spells tab's Show: All or Prepared (v0.55), offered while a spell isn't prepared.
   const showGroup = panel.getByRole('group', { name: 'Show spells', exact: true })
   const showPrepared = showGroup.getByRole('button', { name: 'Prepared', exact: true })
   const showAll = showGroup.getByRole('button', { name: /^All\b/ })
+  /**
+   * Every spell's row the Spells tab lists, and nothing else: the By class list has a name, the
+   * favorites' rows are in their own boxes, and an open row holds no section.
+   */
+  const spellRows = () => panel.locator('section[aria-labelledby] > ul:not([aria-label]) > li')
 
   if (SKEW042) {
     // Module 0.42.0 sends no count of a class's prepared spells, and takes no spell prepared or
@@ -1433,7 +1661,61 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
     `collapsed, Witch Bolt's row says "Not prepared" where it's seen, faded as before, and the tab is no wider than the phone (${JSON.stringify({ unmarked, fits })})`)
   await shoot(page, 'phone-not-prepared')
   check(await showGroup.isVisible() && await showAll.getAttribute('aria-pressed') === 'true' && await showPrepared.getAttribute('aria-pressed') === 'false',
-    'with Witch Bolt not prepared, the Spells tab offers "Show spells", Prepared or All, All pressed the first time (v0.55)')
+    'with Witch Bolt not prepared, the Spells tab offers "Show spells", All or Prepared, All pressed the first time (v0.55)')
+  // S1. All first, saying how many spells he has, every row the tab lists; Prepared on its right,
+  //     and next from the keyboard (v0.56). Step 1 has just found the tab no wider than the phone.
+  {
+    const owned = [...thorin.items.values()].filter(item => item.type === 'spell').length
+    const rows = await spellRows().count()
+    const buttons = await showGroup.getByRole('button').evaluateAll(list => list.map(button => {
+      const box = button.getBoundingClientRect()
+      return { text: button.textContent, name: button.getAttribute('aria-label') ?? button.textContent, left: box.left, right: box.right, top: box.top }
+    }))
+    await page.getByRole('searchbox', { name: 'Search spells by name' }).focus()
+    await page.keyboard.press('Tab')
+    const allNext = await showAll.evaluate(el => el === document.activeElement)
+    await page.keyboard.press('Tab')
+    const preparedNext = await showPrepared.evaluate(el => el === document.activeElement)
+    await page.evaluate(() => document.activeElement?.blur())
+    const [all, prepared] = buttons
+    check(rows === owned && buttons.length === 2 && all.text === `All (${owned})` && all.name === `All, ${owned} spells` && prepared.name === 'Prepared'
+      && all.right <= prepared.left + 0.5 && Math.abs(all.top - prepared.top) <= 1 && allNext && preparedNext,
+      `Show reads All first, "All (${owned})", read "All, ${owned} spells", every spell he has and every row the tab lists, then Prepared on its right on the same line, and Tab from the search goes to All, then Prepared (v0.56) (${JSON.stringify({ rows, owned, buttons, allNext, preparedNext })})`)
+    await shoot(page, 'phone-show-all')
+  }
+  // S2. All follows his spells as they change, and stays about as wide (tabular figures, v0.56):
+  //     the Gamemaster marks the Wand of Fireballs not identified, which leaves out the Fireball it
+  //     casts, 12 to 11, which proportional figures would draw 4 px narrower; then identified
+  //     again.
+  {
+    const wand = thorin.items.get('fbWand')
+    /** All's words and width, in the app's font, and the rows listed. */
+    const allLook = async () => ({
+      ...(await showAll.evaluate(button => {
+        const style = getComputedStyle(button)
+        return {
+          text: button.textContent, name: button.getAttribute('aria-label'), width: button.getBoundingClientRect().width,
+          font: document.fonts.check(`${style.fontWeight} ${style.fontSize} Geist`, button.textContent),
+        }
+      })),
+      rows: await spellRows().count(),
+    })
+    const identify = async identified => {
+      wand.updateSource({ 'system.identified': identified })
+      await Hooks.callAll('updateItem', wand, { system: { identified } }, {}, 'gm')
+    }
+    const before = await allLook()
+    await identify(false)
+    await until(async () => (await showAll.textContent()) === `All (${before.rows - 1})`, 'All to leave out the Fireball', 20_000).catch(() => {})
+    const fewer = await allLook()
+    await identify(true)
+    await until(async () => (await showAll.textContent()) === `All (${before.rows})`, 'All to count the Fireball again', 20_000).catch(() => {})
+    const again = await allLook()
+    const n = before.rows - 1
+    check(before.text === `All (${n + 1})` && fewer.text === `All (${n})` && fewer.name === `All, ${n} spells` && fewer.rows === n
+      && again.text === before.text && again.rows === before.rows && before.font && fewer.font && Math.abs(fewer.width - before.width) <= 2,
+      `the Wand of Fireballs not identified, All reads "All (${n})", read "All, ${n} spells", one row fewer, and within 2 px of its width at ${n + 1} in the app's font; identified again, "All (${n + 1})" (v0.56) (${JSON.stringify({ before, fewer, again })})`)
+  }
 
   // 2. Its name's menu: Add to favorites, then Prepare, which can be chosen.
   const favoritesOn = sql(`select "favoritesEnabled" from campaign where title = 'Ashlands'`)
@@ -1502,11 +1784,13 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
   check(remarked?.marks === 1 && remarked.visible && remarked.opacity === '0.6' && same(loweredCount, countIs(5)),
     `the Spells tab marks it "Not prepared" again, faded, and the count is back to "5 / 10" (${JSON.stringify({ remarked, loweredCount })})`)
 
-  // 4b. Show: Prepared or All (v0.55), offered again now that Witch Bolt isn't prepared. Prepared
+  // 4b. Show: All or Prepared (v0.55), offered again now that Witch Bolt isn't prepared. Prepared
   //     hides it, kept on this device; a spell unprepared under it leaves, focus going to the next;
   //     All shows it again, prepared from there. All is left chosen, Chromatic Orb prepared.
   {
-    // P1. Prepared hides Witch Bolt and keeps the rest, every level with slots among them.
+    // P1. Prepared hides Witch Bolt and keeps the rest, every level with slots among them; All
+    //     reads as it did under All, as wide (v0.56).
+    const before = { rows: await spellRows().count(), width: (await showAll.boundingBox()).width }
     await showPrepared.click()
     await until(async () => (await anchorOf('Witch Bolt', level1).count()) === 0, 'Prepared to hide Witch Bolt', 10_000).catch(() => {})
     const kept = []
@@ -1517,14 +1801,13 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
     }))
     const second = await levelLook('2nd Level')
     const fourth = await levelLook('4th Level')
-    const named = await page.getByRole('button', { name: 'All, 1 hidden', exact: true }).count()
-    // What it shows, but the words only a screen reader has.
-    const shown = await showAll.evaluate(button => [...button.childNodes]
-      .filter(node => !(node.nodeType === 1 && node.classList.contains('sr-only'))).map(node => node.textContent).join(''))
+    const all = await showAll.evaluate(button => ({ text: button.textContent, name: button.getAttribute('aria-label'), width: button.getBoundingClientRect().width }))
+    const listed = await spellRows().count()
     const fits = await sideways()
     check(await anchorOf('Witch Bolt', level1).count() === 0 && same(kept, [1, 1, 1]) && second.dots === 3 && second.empty && fourth.dots === 1 && fourth.empty
-      && named === 1 && shown === 'All · 1 hidden' && fits.page <= 0 && fits.scroller <= 0 && fits.past <= 0.5,
-      `Prepared hides Witch Bolt and keeps Bless, Chromatic Orb and Cure Wounds; 2nd and 4th Level keep their dots and say "No spells of this level."; All shows "All · 1 hidden", read "All, 1 hidden"; nothing sideways at 390 (${JSON.stringify({ kept, second, fourth, named, shown, fits })})`)
+      && all.text === `All (${before.rows})` && all.name === `All, ${before.rows} spells` && Math.abs(all.width - before.width) <= 0.5 && listed === before.rows - 1
+      && fits.page <= 0 && fits.scroller <= 0 && fits.past <= 0.5,
+      `Prepared hides Witch Bolt and keeps Bless, Chromatic Orb and Cure Wounds; 2nd and 4th Level keep their dots and say "No spells of this level."; All still reads "All (${before.rows})", read "All, ${before.rows} spells", as wide as before, while one row fewer is listed; nothing sideways at 390 (${JSON.stringify({ kept, second, fourth, before, all, listed, fits })})`)
     await shoot(page, 'phone-spells-prepared')
 
     // P2. Kept after a reload, Witch Bolt never drawn as the tab opens.

@@ -1,16 +1,19 @@
 import {
+  allLabelOf,
   anyUnprepared,
   emptyLevelOf,
   emptyOf,
   foundOf,
   hiddenOf,
   listedOf,
+  spellCount,
 } from './utils'
 import { sheetSpell } from '@/mocks/sending-stone'
 import type { Listed } from './types'
 import type { SheetSpell, SheetSpellSection } from '@/types/sending-stone'
 
-// The Spells tab's Prepared or All (v0.55): what's listed, how many are hidden, and the words.
+// The Spells tab's All or Prepared (v0.55; All's count, v0.56): what's listed, how many are hidden,
+// how many there are, and the words.
 
 // Nothing here is stored, but each test starts with this browser's storage empty all the same.
 afterEach(() => localStorage.clear())
@@ -71,7 +74,7 @@ const listed = ({ sections, hidden }: Listed) => ({
   hidden,
 })
 
-describe('spells-tab utils, Prepared or All (v0.55)', () => {
+describe('spells-tab utils, All or Prepared (v0.55, v0.56)', () => {
   it.each<[string, SheetSpellSection[], boolean]>([
     ['nothing not prepared', [spellbook[0], spellbook[4]], false],
     ['one not prepared', spellbook, true],
@@ -81,7 +84,7 @@ describe('spells-tab utils, Prepared or All (v0.55)', () => {
       false,
     ],
     ['no spells', [], false],
-  ])('offers Prepared or All for %s', (_name, book, offered) => {
+  ])('offers All or Prepared for %s', (_name, book, offered) => {
     expect(anyUnprepared(book)).toBe(offered)
   })
 
@@ -154,6 +157,22 @@ describe('spells-tab utils, Prepared or All (v0.55)', () => {
     expect(foundOf(found(['A']), 0)).toBe('1 spell found')
     expect(foundOf([], 2)).toBe('No spells found, 2 hidden')
     expect(foundOf([])).toBe('No spells found')
+  })
+
+  it.each<[string, SheetSpellSection[], number]>([
+    // A cantrip, prepared, not, always, innate, an item's, at will and a ritual; 3rd adds none.
+    ['every kind', spellbook, 9],
+    ['a level with slots and no spells', [spellbook[3]], 0],
+    ['nothing', [], 0],
+  ])('counts every spell of %s', (_name, book, count) => {
+    expect(spellCount(book)).toBe(count)
+  })
+
+  it.each([
+    [1, { shown: 'All (1)', said: 'All, 1 spell' }],
+    [9, { shown: 'All (9)', said: 'All, 9 spells' }],
+  ])('words All with %i', (total, words) => {
+    expect(allLabelOf(total)).toEqual(words)
   })
 
   it('says how many Prepared hides', () => {

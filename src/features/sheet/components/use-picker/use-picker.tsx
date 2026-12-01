@@ -28,8 +28,9 @@ const NO_BELONGINGS: ReadonlyMap<string, Belonging> = new Map()
  * or the level a spell an item casts is cast at, with the item's charges it spends there,
  * ammunition and attack mode, where there's more than one, each preset as the game would have it;
  * and whom at. An attack, or a use at one target, is made at the one tapped, or at no one; a use at
- * more, or at an area, at those ticked, as many as it takes at the level it's cast at, as is an
- * area attack where the game makes it so; one with no one to pick, at once. A use may be made at
+ * more, or at an area, at those ticked, as many as it takes at the level it's cast at, or from
+ * module 0.56.0 more, with a warning, where the game takes them, as is an area attack where the
+ * game makes it so; one with no one to pick, at once. A use may be made at
  * its user, as Self, where it's offered: first, and marked the default, or ticked already, for one
  * made there by default, as a potion. One that enchants is used at no one: with the way it
  * enchants, of those it offers at the level chosen, and for one that enchants another item, the
@@ -44,6 +45,7 @@ export function UsePicker({
   last,
   areas = false,
   selfTargets = false,
+  moreTargets = false,
   spendKey = ALONE_SPEND_KEY,
   onPick,
   onClose,
@@ -61,6 +63,11 @@ export function UsePicker({
   areas?: boolean
   /** Whether the game makes a use at its user as asked, from module 0.22.0. */
   selfTargets?: boolean
+  /**
+   * Whether the game makes a use, or an area attack, at more targets than its count, from module
+   * 0.56.0.
+   */
+  moreTargets?: boolean
   /**
    * Where this device keeps the Spend switch of damage on its own for this character, from module
    * 0.41.0: `ALONE_SPEND_KEY`, then its seat and pane.
@@ -105,6 +112,7 @@ export function UsePicker({
           last={last}
           areas={areas}
           selfTargets={selfTargets}
+          moreTargets={moreTargets}
           onPick={onPick}
         />
       )}
