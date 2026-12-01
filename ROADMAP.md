@@ -718,10 +718,10 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
      item's name as null, and dropping the e2e's own patches. Found reviewing item 111. In batch 16.
 119. **The picker says nothing of who can't be ticked:** it lists the combatants of the fight shown
      and no one else (`targetsOf`, `src/features/sheet/components/use-picker/utils.ts`), so a party
-     member who isn't in it, or anyone at all out of a fight, can't be ticked, with no word why; at
-     the table on 2026-11-27 it may have looked like Bless refusing a fourth. The picker could say
-     that only those in the fight can be targeted, at both seats. Found planning item 114.
-     In batch 15.
+     member who isn't in it, or anyone at all out of a fight, can't be ticked, with no word why.
+     What stopped a fourth for Bless at the table on 2026-11-27 was most likely its plain count of
+     3, found on 2026-11-29, not this. The picker could say that only those in the fight can be
+     targeted, at both seats. Found planning item 114. In batch 15.
 120. **uses MIDI=1's Fireball check counts below 0 HP:** `e2e/uses-e2e.mjs`'s "Midi has the goblins
      save, and applies the damage" expects the goblin at its 40 HP (`foe()`) less all of Alice's
      nine d6 for Fireball at 4th level, with no floor. The Midi-QOL stand-in, like Foundry, stops at
@@ -741,39 +741,32 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
 
 **Asked for on 2026-11-29, after testing Bless in Foundry**
 
-121. **The picker's soft limit:** on 2026-11-29 the owner tested the table's Bless in Foundry,
-     answering v0.55's check of an upcast Bless. The table's Bless counts a plain 3, so the app's
-     picker stops a player at three at every level; yet in Foundry, from the Gamemaster's account
-     and a player's, any number can be targeted at any level, and all are blessed: "It does not
-     check if it's within any limit." The owner asks for a soft limit, where "we adhere to the limit
-     of selectable targets. However, allow users to go over, and it just puts a warning icon", whose
-     words on hover say "this is outside the limit of the spell"; and for batch 11's line beneath
-     the picker's lead, on writing the count as a formula in Foundry, to go: "That is just noise."
-     Today the picker stops at a use's count at the level chosen (`mostTargets`,
-     `src/utils/uses.ts`; `tickedOf` and `TickList` in `src/features/sheet/components/use-picker/`),
-     as do the app's server check (`checkAttack` and `checkUse`, `src/utils/requests/checks.ts`) and
-     the module, which refuses a use with more targets than it takes (`"target"`, `prepareUse` in
-     `scripts/command-uses.mjs`, as `PROTOCOL.md` says); a one-target spell is a tap list at every
-     level. The line is `heldOf` and `heldNote` in the picker's `utils.ts`, with `writesCount`
-     (`src/utils/seat-words.ts`) at either seat. Nothing in dnd5e checks the count; Midi-QOL refuses
-     more than a count written as a formula, as dnd5e's own Bless is, always, and more than any
-     count while its Requires Targets setting applies (read from Midi's source). On the owner's
-     word: the line goes, at both seats; with module 0.56.0, which takes more targets than the count
-     from an app that says it sends them (`moreTargets`), every use that counts its targets, spells,
-     features, items and area attacks, a breath weapon's area too, lets a player tick past its
-     count, and a warning icon shows just left of the button at the list's foot ("Cast at 4
-     targets"). Its words, "Over this spell’s limit of 3 at 2nd level.", or "Over the limit of 3
-     targets." for a use that isn't a spell, show on hover, a tap and keyboard focus, and are said
-     to a screen reader. A one-target spell stays a single tap at its own level and is a tick list
-     cast higher ("Up to 1 at 3rd level."), so that a second can be ticked with the warning. Where
-     the sheet from module 0.56.0 marks that Midi-QOL would refuse more, a formula count or Requires
-     Targets "always", the picker keeps today's stop, with no warning; Requires Targets' other
-     settings, which hang on a fight or the tokens on the scene, can't be told beforehand, and a
-     cast past the count is still refused where they apply. With module 0.55.0 or older the picker
-     keeps today's stop. Asked for on 2026-11-29. In batch 12.
+Items 121 and 122, the soft limit on the picker's targets and All first on the Spells tab, are done,
+in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0-rc.
 
-Item 122, All first on the Spells tab with how many spells, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.56.0-rc.
+**Found while building Batch 12**
+
+123. **The picker's chip rows are radio buttons the arrow keys don't move between:** every chip row
+     in the use picker ("Cast at", "At level", "Ammunition", "Mode", the summon rows) is a fieldset
+     of buttons with the role of radio buttons
+     (`src/features/sheet/components/use-picker/chip-row.tsx`, `chip.tsx`), each its own Tab stop,
+     with no arrow keys, so a screen reader announces radio buttons that don't answer the keys a
+     radio group does; Tab and Space or Enter work. One Tab stop for each row, the chosen chip, with
+     the arrows to choose within it, or plain toggle buttons (`aria-pressed`) if every chip should
+     stay a Tab stop. The rows have had this shape since before batch 12. Found walking item 121's
+     one-target tick list. In no batch yet.
+124. **Midi-QOL's Requires Targets "in combat" past a count, read as Midi reads it:** the module
+     reads it by the encounter the Gamemaster has up (Foundry's `inCombat`, in
+     `midiRequiresTargets`, `scripts/target-counts.mjs`), Midi by any encounter on the scene the
+     Gamemaster views that holds the creature (its `isInCombat`). So from module 0.56.0 a use past a
+     plain count by a creature only in a second encounter there is let through, and Midi refuses it
+     after its card is made ("your Gamemaster’s game stopped it"). It is item 101's reading, met
+     past a count rather than with no target picked. Read it as Midi does, in the module
+     (`midiRequiresTargets`, so `midiNeedsTargets` too) and in the Midi stand-in, with a harness row
+     for an actor in a second encounter on the viewed scene that isn't the one up (refused
+     beforehand, `"target"`), beside one for an encounter linked to another scene (let through, as
+     Midi does). Read from Midi's source and Foundry's API, not tried. Found reviewing item 121. In
+     no batch yet.
 
 ## v1.0
 
@@ -951,8 +944,24 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   casts a free casting: the picker names that level and offers no slot; cast the spell's own row to
   use one.
 - A one-target spell cast higher whose targets grow by the rules but not in Foundry, such as dnd5e's
-  own 2014 Hold Person or Charm Person, is cast at one target, the picker saying only "Up to 1" at
-  the level chosen: the Gamemaster writes its target count as a formula of its level in Foundry.
+  own 2014 Hold Person or Charm Person, takes one at every level in Foundry: cast higher from the
+  app, its picker says "Up to 1" at the level chosen, and a second can be ticked with the warning;
+  with a module before 0.56.0, or while Midi-QOL's Requires Targets is set to always, it stays a tap
+  at one target, and the Gamemaster writes its target count as a formula of its level in Foundry.
+- Under Midi-QOL, a spell whose target count is written as a formula, as dnd5e's own Bless's is,
+  takes no more than its count, nor does any spell, feature or item while Midi's Requires Targets is
+  set to always: the picker stops at the count there, as Midi does in Foundry. (A feature's or an
+  item's count is a plain number to Midi unless its activity overrides the item's target.) Set to
+  apply only in a fight or only with tokens on the scene, which the app can't know beforehand, the
+  picker lets more be ticked with the warning, and the game refuses the cast ("a target can’t be
+  picked, or there are too many"). In a fight, Sending Stone looks only at the encounter the
+  Gamemaster has up, where Midi looks at every encounter on the scene they view: a creature only in
+  another encounter there is let through, and Midi refuses the cast after its card is made ("your
+  Gamemaster’s game stopped it").
+- With a module before 0.56.0, the picker stops at as many targets as a spell or feature takes, and
+  a spell that takes one is a tap at every level, though Foundry takes more.
+- A feature or item that takes one target, and a spell that takes one at its own level, is a single
+  tap: it can't be used at two from the app, though Foundry takes more.
 - Moving several items at once isn't planned unless it's asked for.
 - Under dnd5e 6, in a world that shows a coin's decimals, dnd5e floors each coin to them as it reads
   the sheet, so a few amounts stored as written read a hundredth low, in Foundry and in the

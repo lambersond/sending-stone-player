@@ -21,6 +21,28 @@ so an item from it is named with its number when it was built, which may since b
 
 ## v0.56.0-rc
 
+### Features
+
+- **Past a spell's limit, with a warning.** The picker no longer stops at a spell's count of
+  targets: tick more, and a warning icon just left of the button at the list's foot, such as "Cast
+  at 4 targets", says so, "Over this spell’s limit of 3 at 2nd level.", on hover, a tap or keyboard
+  focus, and to a screen reader. The game casts it at every one ticked, as Foundry does. The same
+  for a feature, an item or an area attack with a count, as "Over the limit of 3 targets.". A spell
+  that takes one target is still a tap at its own level; cast higher, it's a list to tick, "Up to 1
+  at 3rd level.", so a second can be ticked with the warning. Under Midi-QOL, a spell whose target
+  count is written as a formula, as dnd5e's own Bless's is, or any spell, feature or item while
+  Midi's Requires Targets is "always", stops at its count as before, with no warning; while Requires
+  Targets applies only in a fight or with tokens on the scene, the game refuses more as it's cast.
+  Needs Sending Stone 0.56.0 in Foundry; with an older one the picker stops at the count, as before.
+  (app and module, item 121)
+
+### Fixes
+
+- **No more advice on target counts in the picker.** The line beneath the picker's lead, saying that
+  in Foundry a spell takes as many targets at every level and that the Gamemaster could write its
+  count as a formula of its level, is gone at both seats; the lead still says "Up to 3 at 2nd
+  level." (app, item 121)
+
 ### Enhancements
 
 - **All first on the Spells tab, with how many spells you have.** Show reads All, then Prepared on
@@ -32,22 +54,56 @@ so an item from it is named with its number when it was built, which may since b
 
 ### Maintenance
 
-- **End-to-end checks.** `uses` checks Show on Thorin's Spells tab at 390 px: All first, reading
-  "All (12)", read "All, 12 spells", as many as the spells on his sheet in Foundry and the rows the
-  tab lists, then Prepared on its right on the same line, and Tab from the search going to All, then
-  Prepared. With his Wand of Fireballs marked not identified, which leaves out the Fireball it
-  casts, All reads "All (11)", read "All, 11 spells", with one row fewer and within 2 px of its
-  width at 12 in the app's font, and "All (12)" again once it is identified. Under Prepared, All
-  reads the same and is as wide as before, while one row fewer is listed (item 122). So its runs
-  want 157 and, under Midi-QOL, 160, where they wanted 155 and 158; its run with module 0.42.0 still
-  wants 130. `e2e/README.md` still counts 63 suites and 148 runs. (app, item 122)
+- **End-to-end checks.** `uses` checks the table's Bless, its count a plain 3, cast at 2nd level at
+  four: the warning beside its button, shown on a tap and on Tab focus and hidden by Escape, and the
+  game casting it at all four; with module 0.42.0, no fourth to tick. The warning sits just left of
+  the Cast button, on its row: at 390 and at 320 wide the button's words stay on one line beside it
+  up to "Cast at 20 targets", and the warning's words open above it from its start, 8 px inside the
+  dialog at 390 and at 320, the longest a picker says there too. Bless's count 3 + @scaling goes
+  past 4 with the warning, but is held there under Midi-QOL, which reads it as a formula. Cure
+  Wounds, one target, is a tap at 1st and, cast at 2nd, a tick list where a second is ticked with
+  the warning, the same live line kept through a trip back to 1st; with module 0.42.0, the tap
+  again. The Wand of Magic Missiles' darts tick past their count with the warning (item 121). `uses`
+  also checks Show on Thorin's Spells tab at 390 px: All first, reading "All (12)", read "All, 12
+  spells", as many as the spells on his sheet in Foundry and the rows the tab lists, then Prepared
+  on its right on the same line, and Tab from the search going to All, then Prepared. With his Wand
+  of Fireballs marked not identified, which leaves out the Fireball it casts, All reads "All (11)",
+  read "All, 11 spells", with one row fewer and within 2 px of its width at 12 in the app's font,
+  and "All (12)" again once it is identified. Under Prepared, All reads the same and is as wide as
+  before, while one row fewer is listed (item 122). So its runs want 165 and, under Midi-QOL, 168,
+  where they wanted 155 and 158, and with module 0.42.0, 132, where it wanted 130. `midi`,
+  `summons`, `companionsaves` and `laterdice` find `moreTargets` last among the hello's roll
+  features, and `feedback` reads the search's live line, the first of the picker's two, their wants
+  as they were (item 121). `e2e/README.md` still counts 63 suites and 148 runs. (app, items 121
+  and 122)
 - **Jest tests.** Tests pin how many spells a spellbook lists, every kind counted and a level with
   slots and no spells adding none, and All's words, "All (1)" read "All, 1 spell" and "All (9)" read
   "All, 9 spells" (`spells-tab/utils.test.ts`). The tab itself is pinned: All first and Prepared
   second, All reading "All (5)", named "All, 5 spells" and pressed the first time; no "hidden" in
   Show under Prepared, a screen reader still told how many; All's count the same through a search
-  and under Prepared; and Show all focusing All by its new name (`spells-tab.test.tsx`). (app,
-  item 122)
+  and under Prepared; and Show all focusing All by its new name (`spells-tab.test.tsx`, item 122).
+  Others pin the picker's warning, its words and when it shows (`overOf`, `overLine`, `tickedOf`),
+  and when one target is a tap or a tick list (`tapsOne`, `use-picker/utils.test.ts`); and the
+  server taking more where the game does (`takesMore` in `src/utils/uses.test.ts`, and the checks of
+  a use and an area attack in `checks.test.ts`). They pin the schema reading `capped` and
+  `moreTargets` (`src/schemas/sending-stone.test.ts`) and the app answering `moreTargets`
+  (`src/app/api/events/route.test.ts`); the picker's icon on hover, a click and Escape, its live
+  line kept across a level chip, and the stop where capped (`use-picker.test.tsx`); and the pane
+  passing `moreTargets` (`character-pane.integration.test.tsx`, item 121). (app, items 121 and 122)
+- **The module harness.** `targets.mjs` pins, in all four of its runs, more targets than a count
+  taken from an app that answers `moreTargets`, an older app refused as before, and how an answer's
+  `moreTargets` is read. Under Midi-QOL it pins the refusals Midi would make, past a formula count
+  and past any count while Requires Targets applies as the use is made, and the `capped` mark on the
+  uses Midi holds, sent again as the answer or Midi's settings change it, never on a use on its user
+  alone nor on one with no count. `companions.mjs` and `wildshape.mjs` pin the mark on a companion's
+  sheet, a Wild Shape form's and an unshaped druid's, and none to an app before 0.56.0. `rolls.mjs`,
+  `typed.mjs`, `summons.mjs`, `later-dice.mjs` and `companion-saves.mjs` find `moreTargets` last
+  among the hello's roll features. Midi-QOL's stand-in holds a use to its count where Midi does:
+  past a formula count at AoETargetConfirmation, and past a plain count while Requires Targets
+  applies, "tokens" among them, and "combat" read, as the module reads it, by the encounter the
+  Gamemaster has up (`midi-fake.mjs`). The import guard puts the new `target-counts.mjs` in the
+  Ground layer (`test/import-layers.mjs`). `test/README.md` and `CLAUDE.md` still count 54 harnesses
+  and 130 runs. (module, item 121)
 
 ## v0.55.0-rc
 
