@@ -19,6 +19,40 @@ one. ROADMAP.md began with v0.34, so the versions before it have none, and an it
 version's list names that version, such as v0.44 item 4. v1.x's list is renumbered as it changes,
 so an item from it is named with its number when it was built, which may since be another's.
 
+## v0.57.0-rc
+
+### Fixes
+
+- **"In combat" read as Midi-QOL reads it.** With Midi-QOL's Requires Targets set to "in combat", a
+  spell, feature or attack from the app by a creature in an encounter the Gamemaster doesn't have
+  up, on the scene they view or linked to none, is refused before it's made where it needs a target
+  and has none, or goes past its count. The player reads "a target can’t be picked, or there are too
+  many" (or, where its only picks aren't on the Gamemaster's screen, "your Gamemaster isn’t viewing
+  that target’s level or scene"), and nothing is spent. Needs Sending Stone 0.57.0 in Foundry; with
+  an older one, Midi refuses it after its card is made ("your Gamemaster’s game stopped it").
+  (module, items 101 and 124)
+
+### Maintenance
+
+- **The module harness.** `targets.mjs` pins, under Midi-QOL with both dnd5e releases, Requires
+  Targets "in combat" read as Midi reads it: a caster only in a second encounter, not up and never
+  begun, refused beforehand past a plain count and at no one, whether it's linked to the scene
+  viewed or to none, and made where it's linked to another scene; the encounter up refused, as
+  before; and, called directly, a token's own creature found by its token alone, a world actor by
+  the actor id its combatant stored, and a Wild Shape form not by the combatant that stored its
+  druid's id, where Foundry's `inCombat` finds it. `companions.mjs` pins a Wolf on an unlinked
+  token: its Howl at itself refused "scene" while its encounter is linked to no scene, and made once
+  it's linked to another. Midi-QOL's stand-in reads "in combat" by a copy of Midi's `isInCombat`,
+  and Foundry's stand-in has `game.combats.combats`; `uses.mjs`'s use out of every fight links its
+  encounter to another scene. `test/README.md` and `CLAUDE.md` still count 54 harnesses and 130
+  runs. (module, items 101 and 124)
+- **Docs for v0.57.** README.md's supported-versions table gains v0.57.0. The module's `PROTOCOL.md`
+  says, since module 0.57.0, that Requires Targets "in combat" is read as Midi reads it, in Spells
+  and features, the attack's and the use's `targets` and Midi's checks beforehand, with its "Module
+  0.57.0" entry, and corrects its 0.56.0 entry; its `README.md`'s Known limits and Layout say so;
+  its `test/README.md`'s rows for Foundry's and Midi-QOL's stand-ins say what they now model. (app
+  and module, items 101 and 124)
+
 ## v0.56.0 — 2026-12-01
 
 ### Features

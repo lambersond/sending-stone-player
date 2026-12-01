@@ -567,14 +567,10 @@ Item 98, constant companions, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.54.0
      renumbers every later link under the same hash. A condition type added or renamed changes which
      text is a condition, though no number moves: condition spans carry no `data-n`. Found planning
      item 97. In batch 16.
-101. **Midi-QOL's Requires targets "in combat" with two encounters on one scene:** Midi reads a
-     creature as in combat, for its Requires targets setting, by any encounter on the scene the
-     Gamemaster's canvas shows (its `isInCombat`), and the module by Foundry's `Actor#inCombat`, the
-     encounter the Gamemaster has up alone (`midiNeedsTargets`, the module's
-     `scripts/command-uses.mjs`). So with two encounters on one scene, a creature in the one not up
-     that uses from the app something needing a target, with none picked, isn't refused beforehand
-     ("target"): Midi refuses it, and the player is told Midi-QOL didn't make it ("midi") rather
-     than why. Read from Midi's source, not tried. Found planning item 92. In batch 13.
+
+Item 101, Midi-QOL's Requires targets "in combat" with two encounters on one scene, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.57.0-rc.
+
 102. **The module's "a" or "an":** Wild Shape's lines in Foundry's chat ("… uses Wild Shape and
      becomes {aForm}.", "… is no longer {aForm}: Wild Shape ends.") put "an" before every vowel and
      "a" before everything else (`articled`, the module's `scripts/command-wildshape.mjs`), so a
@@ -795,18 +791,20 @@ in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0.
      the arrows to choose within it, or plain toggle buttons (`aria-pressed`) if every chip should
      stay a Tab stop. The rows have had this shape since before batch 12. Found walking item 121's
      one-target tick list. In no batch yet.
-124. **Midi-QOL's Requires Targets "in combat" past a count, read as Midi reads it:** the module
-     reads it by the encounter the Gamemaster has up (Foundry's `inCombat`, in
-     `midiRequiresTargets`, `scripts/target-counts.mjs`), Midi by any encounter on the scene the
-     Gamemaster views that holds the creature (its `isInCombat`). So from module 0.56.0 a use past a
-     plain count by a creature only in a second encounter there is let through, and Midi refuses it
-     after its card is made ("your Gamemaster’s game stopped it"). It is item 101's reading, met
-     past a count rather than with no target picked. Read it as Midi does, in the module
-     (`midiRequiresTargets`, so `midiNeedsTargets` too) and in the Midi stand-in, with a harness row
-     for an actor in a second encounter on the viewed scene that isn't the one up (refused
-     beforehand, `"target"`), beside one for an encounter linked to another scene (let through, as
-     Midi does). Read from Midi's source and Foundry's API, not tried. Found reviewing item 121. In
-     batch 13, on the owner's word of 2026-12-01.
+
+Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi reads it, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.57.0-rc.
+
+**Found while building Batch 13**
+
+125. **The module harness's later-dice rows that cross a minute, under load:**
+     `test/fvtt/later-dice.mjs` runs the module's clock at 100 times real time (`SCALE`), so its
+     "What waits" row, an ask open across the use's minute and answered 58 seconds after it was
+     asked, can find the ask expired before the answer lands on a loaded machine. Its
+     `MIDI=1 LIBWRAPPER=1` run failed so once ("never a timeout first", 22 of its 61), at a load
+     near 12 on four cores, and passed alone at once after. A clock the harness moves itself, or a
+     smaller scale for the rows that cross a minute, would hold. Found building items 101 and 124.
+     In no batch yet.
 
 ## v1.0
 
@@ -994,10 +992,11 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   item's count is a plain number to Midi unless its activity overrides the item's target.) Set to
   apply only in a fight or only with tokens on the scene, which the app can't know beforehand, the
   picker lets more be ticked with the warning, and where the setting then applies the game refuses
-  the cast ("a target can’t be picked, or there are too many"). In a fight, Sending Stone looks only
-  at the encounter the Gamemaster has up, where Midi looks at every encounter on the scene they
-  view: a creature only in another encounter there is let through, and Midi refuses the cast after
-  its card is made ("your Gamemaster’s game stopped it").
+  the cast ("a target can’t be picked, or there are too many"). With a module before 0.57.0, in a
+  fight Sending Stone looks only at the encounter the Gamemaster has up, where Midi looks at every
+  encounter on the scene they view and every one linked to no scene: a creature only in another of
+  those is let through, and Midi refuses the cast after its card is made ("your Gamemaster’s game
+  stopped it").
 - With a module before 0.56.0, the picker stops at as many targets as a spell or feature takes, and
   a spell that takes one is a tap at every level, though Foundry takes more.
 - A feature or item that takes one target, but for a spell an item casts, and a spell that takes one
