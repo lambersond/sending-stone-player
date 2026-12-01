@@ -10,8 +10,8 @@ full when work on it starts. Open questions stay with their version until then. 
 gain items from feedback or bugs. Done work moves to [CHANGELOG.md](CHANGELOG.md), under its
 version.
 
-Released: module v0.55.0 and its app, with v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0, v0.49.0,
-v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0 before it.
+Released: module v0.56.0 and its app, with v0.55.0, v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0,
+v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0 before it.
 
 ## v0.46 (released, to check at the table)
 
@@ -324,14 +324,15 @@ where a check says so) and Midi-QOL v14.0.x:
   that they can't be ticked and nothing says why (item 119), though with a plain 3 the picker stops
   at three whoever is in the fight.
 
-## v0.56 (release candidate)
+## v0.56 (released, to check at the table)
 
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0-rc entry. These
-checks are made at a real table before module v0.56.0 is tagged. Show's All first on the Spells tab,
-with its count, rests on nothing new in Foundry and needs no check.
+Released on 2026-12-01: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0 entry. v0.56 is
+the release candidate for v1.0 after v0.55: it runs at the table for a while before v1.0 is tagged.
+Show's All first on the Spells tab, with its count, rests on nothing new in Foundry and needs no
+check.
 
-**To check at the table before module v0.56.0 is tagged** (built and tested against stand-ins only),
-with dnd5e 5.3.3 (and 6.0.5 where a check says so) and Midi-QOL v14.0.x:
+**To check at the table** (built and tested against stand-ins only), with dnd5e 5.3.3 (and 6.0.5
+where a check says so) and Midi-QOL v14.0.x:
 
 1. **The table's Bless past its count** (what no stand-in can show: the table's Midi-QOL build and
    its Requires Targets): with the Bless the table casts, its count a plain 3, and four creatures
@@ -367,8 +368,8 @@ with dnd5e 5.3.3 (and 6.0.5 where a check says so) and Midi-QOL v14.0.x:
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
 needed may change it as it goes. Batches 1 to 6 and 8 to 12 are done; 7 moved to v1.x; 13 to 18 were
-set on 2026-11-30, on the owner's word. The week of 2026-11-30 aims at batches 12 and 13, and 14 and
-15 as usage allows; the next week's are planned from where it ends.
+set on 2026-11-30, on the owner's word, and 13 is under way. The week of 2026-11-30 aims at batches
+12 and 13, and 14 and 15 as usage allows; the next week's are planned from where it ends.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -398,7 +399,7 @@ set on 2026-11-30, on the owner's word. The week of 2026-11-30 aims at batches 1
     upcast spell takes said in the picker, and an area under Midi-QOL used only at those picked:
     done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
 12. Items 121 and 122, the owner's feedback of 2026-11-29: a soft limit on the picker's targets, and
-    All first with its count on the Spells tab: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0-rc.
+    All first with its count on the Spells tab: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0.
 13. Items 116, 117 and 101, Midi-QOL's targeting edges: its Place Template on an area cast from the
     app, an area's damage after the Gamemaster changes scenes, and its Requires targets "in combat"
     with two encounters on one scene: set on 2026-11-30, on the owner's word.
@@ -780,7 +781,7 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
 **Asked for on 2026-11-29, after testing Bless in Foundry**
 
 Items 121 and 122, the soft limit on the picker's targets and All first on the Spells tab, are done,
-in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0-rc.
+in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0.
 
 **Found while building Batch 12**
 
