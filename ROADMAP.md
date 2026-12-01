@@ -356,20 +356,58 @@ where a check says so) and Midi-QOL v14.0.x:
    inside the dialog, and a tap elsewhere hides them. With VoiceOver or TalkBack on, ticking a
    fourth for the table's Bless cast at 2nd level says "Over this spell’s limit of 3 at 2nd level."
    once, and the icon is read by those words.
-5. **A creature only in a second encounter, under "in combat"** (what rests on Midi's
-   postChatCardChecks and `isInCombat` as read, and on Foundry's `game.combats.combats` holding the
-   encounters of the scene the Gamemaster views; item 124): with Requires Targets "in combat" and
-   the caster only in a second encounter on that scene, not the one up, the cast at four reaches
-   Foundry and Midi refuses it after its card ("your Gamemaster’s game stopped it"). See that the
-   slot is given back and that the card is gone.
+5. **A creature only in a second encounter, under "in combat"**: moved to v0.57's checks, not yet
+   tried at the table. From module 0.57.0 such a cast from the app is refused before it's made; that
+   check casts the same Bless from the caster's sheet in Foundry, to see Midi refuse it there.
+
+## v0.57 (release candidate)
+
+Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.57.0-rc entry. These
+checks are made at a real table before module v0.57.0 is tagged.
+
+**To check at the table before module v0.57.0 is tagged** (built and tested against stand-ins only),
+with dnd5e 5.3.3 (and 6.0.5 where a check says so) and Midi-QOL v14.0.x:
+
+1. **A creature only in a second encounter, under Requires Targets "in combat"** (what rests on the
+   table's Midi-QOL reading "in combat" by every encounter Foundry has for the scene the Gamemaster
+   views, as its `isInCombat` was read from its source for dnd5e 5; items 101 and 124): with
+   Requires Targets "in combat" and the table's Bless, its count a plain 3, take the caster out of
+   the encounter the Gamemaster has up (Exit Combat) and put them only in a second one (Create
+   Combat, then Enter Combat for the caster's token), not begun; then click the first encounter's
+   number, so that it's the one up again. From the app, cast Bless at four, then at no one: each is
+   refused at once, "a target can’t be picked, or there are too many", with nothing spent and no
+   card. In Foundry, cast the same Bless from the caster's own sheet with the four targeted: Midi
+   refuses it ("You must target at most 3 token(s)"), as the app did. Again under dnd5e 6.0.5, where
+   the table has it.
+2. **Place Template under Midi's Auto Target** (what rests on Midi targeting whoever is in a
+   template placed from an area's card, read from its source, and on Midi's card for dnd5e 6, whose
+   source wasn't on disk; item 116): with Midi's Auto Target on, cast Shatter from the app at two.
+   Its card in Foundry has no Place Template, its other buttons, the save's among them, are there,
+   and the damage from the app lands on the two ticked, as their saves say. With Auto Target off,
+   Midi's default, the card keeps Place Template: pressed before the damage, it draws the area, and
+   the damage still lands on the two ticked. Again under dnd5e 6.0.5.
+3. **An area's damage after the Gamemaster changes scenes** (what rests on Midi taking an area's
+   targets from the Gamemaster's as its damage is rolled under Auto Target off, as read, and on
+   Foundry forgetting a token's drawing once its scene is left; item 117): with Auto Target off,
+   cast Shatter from the app at two, view another scene, and send the damage. Its row reads "Not
+   made at the table: your Gamemaster isn’t viewing that target’s level or scene", nothing is
+   rolled, and the damage is offered again. Back on the scene, send it again: the two are asked to
+   save and take it. Where the table's scenes have levels, the same with one of the two on a level
+   the Gamemaster isn't viewing. Again under dnd5e 6.0.5.
+4. **Damage at targets on a scene the Gamemaster has left, where Midi keeps the cast's** (what
+   nothing on disk shows; item 126): with Auto Target on, cast Shatter from the app at two, view
+   another scene, send the damage, and come back: note who was asked to save and who was hurt. Then
+   cast it again, view the other scene and come back before sending the damage, and note the same.
+   Sending Stone 0.57.0 makes this damage as 0.56.0 did; what Midi does with it is what item 126
+   asks.
 
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
-needed may change it as it goes. Batches 1 to 6 and 8 to 12 are done; 7 moved to v1.x; 13 to 18 were
-set on 2026-11-30, on the owner's word, and 13 is under way. The week of 2026-11-30 aims at batches
-12 and 13, and 14 and 15 as usage allows; the next week's are planned from where it ends.
+needed may change it as it goes. Batches 1 to 6 and 8 to 13 are done; 7 moved to v1.x; 14 to 18 were
+set on 2026-11-30, on the owner's word. The week of 2026-11-30 aims at batches 12 and 13, and 14 and
+15 as usage allows; the next week's are planned from where it ends.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -402,8 +440,8 @@ set on 2026-11-30, on the owner's word, and 13 is under way. The week of 2026-11
     All first with its count on the Spells tab: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0.
 13. Items 116, 117, 101 and 124, Midi-QOL's targeting edges: its Place Template on an area cast from
     the app, an area's damage after the Gamemaster changes scenes, and its Requires targets "in
-    combat" with two encounters on one scene, at no one and past a count: set on 2026-11-30, on the
-    owner's word, with item 124 added on 2026-12-01; begun on 2026-12-01.
+    combat" with two encounters on one scene, at no one and past a count: done, in
+    [CHANGELOG.md](CHANGELOG.md)'s v0.57.0-rc.
 14. Items 76, 77 and 78, what the end of Wild Shape keeps and leaves: a spell a druid concentrates
     on as a beast, an effect changed in place on the form, and status effects that are no condition,
     whose rule is the owner's to say: set on 2026-11-30, on the owner's word.
@@ -788,18 +826,18 @@ Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi rea
 125. **The module harness's later-dice rows that cross a minute, under load:**
      `test/fvtt/later-dice.mjs` runs the module's clock at 100 times real time (`SCALE`), so its
      "What waits" row, an ask open across the use's minute and answered 58 seconds after it was
-     asked, can find the ask expired before the answer lands on a loaded machine. Its
-     `MIDI=1 LIBWRAPPER=1` run failed so once ("never a timeout first", 22 of its 61), at a load
-     near 12 on four cores, and passed alone at once after. A clock the harness moves itself, or a
-     smaller scale for the rows that cross a minute, would hold. Found building items 101 and 124.
-     In no batch yet.
+     asked, can find the ask expired before the answer lands on a loaded machine. In two of
+     batch 13's full harness runs its `MIDI=1 LIBWRAPPER=1` run failed so ("never a timeout
+     first", 22 of its 61), and in the full run after each it passed, 61 of 61. A clock the harness
+     moves itself, or a smaller scale for the rows that cross a minute, would hold. Found building
+     items 101 and 124. In no batch yet.
 126. **Midi-QOL's damage at targets on a scene the Gamemaster has left, where Midi keeps the
      cast's:** a single target, an area attack, and an area under Midi's Auto Target on keep the
      Token placeables Midi took as the use was made, and their damage is made as before. Once the
      Gamemaster views another scene those are torn down, and whether Midi still asks their saves and
      applies the damage to them isn't read (Foundry's own code isn't on disk) or tried; coming back
-     doesn't change what Midi holds. A check at the table would show it. Found planning item 117. In
-     no batch yet.
+     doesn't change what Midi holds. v0.57's check 4 at the table would show it. Found planning
+     item 117. In no batch yet.
 
 ## v1.0
 
@@ -975,10 +1013,10 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   Template button: the Gamemaster draws the area by hand to see it. Auto Target is read as the area
   is cast: turned on after, the card keeps its button, and pressing it before the damage has Midi
   target whoever is in the template.
-- Under Midi-QOL with Auto Target off, its default, an area's damage can't be rolled from the app
-  while the Gamemaster views another scene, or another level than one of its targets', unless Allow
-  targets off your screen is on; then Midi applies it only to those their screen shows, and the rest
-  are applied from the card.
+- Under Midi-QOL with Auto Target off, its default, the damage of an area that isn't an attack can't
+  be rolled from the app while the Gamemaster views another scene, or another level than one of its
+  targets', unless Allow targets off your screen is on; then Midi applies it only to those their
+  screen shows, and the rest are applied from the card.
 - The picker lists only the combatants of the fight shown: a party member who isn't in it can't be
   ticked, and with no fight a spell is cast at its user or at no one, and nothing says why.
 - A spell cast from a free-casting row, such as a feat's Bless, is cast at its own level, as dnd5e
