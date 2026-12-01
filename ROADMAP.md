@@ -352,8 +352,8 @@ with dnd5e 5.3.3 (and 6.0.5 where a check says so) and Midi-QOL v14.0.x:
 4. **The warning on a real phone and to a screen reader** (the e2e reads Chromium's accessibility
    tree; no screen reader ran): on a phone, a tap on the warning icon shows its words above it,
    inside the dialog, and a tap elsewhere hides them. With VoiceOver or TalkBack on, ticking a
-   fourth for Bless says "Over this spell’s limit of 3 at 2nd level." once, and the icon is read by
-   those words.
+   fourth for the table's Bless cast at 2nd level says "Over this spell’s limit of 3 at 2nd level."
+   once, and the icon is read by those words.
 5. **A creature only in a second encounter, under "in combat"** (what rests on Midi's
    postChatCardChecks and `isInCombat` as read, and on Foundry's `game.combats.combats` holding the
    encounters of the scene the Gamemaster views; item 124): with Requires Targets "in combat" and
