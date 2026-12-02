@@ -2330,6 +2330,8 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
     )
     await user.click(screen.getByRole('button', { name: 'Choose a creature' }))
     expect(dialogName()).toBe('Choose a creature')
+    // Choose… hides with the choices: focus goes to Back.
+    expect(screen.getByRole('button', { name: 'Back' })).toHaveFocus()
     // The choices stay, hidden, while the list shows in their place.
     expect(screen.queryByRole('button', { name: 'Cast' })).toBeNull()
     expect(screen.queryByRole('group', { name: 'How many' })).toBeNull()
