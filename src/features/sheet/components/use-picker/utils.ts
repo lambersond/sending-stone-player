@@ -25,7 +25,7 @@ import {
 import { articled } from '@/utils/wild-shape'
 import type { Picked, Picking, Section, Whom } from './types'
 import type { AloneChoice } from '@/features/sheet/utils/types'
-import type { AloneSelection } from '@/types/roll'
+import type { AloneSelection, SummonCreaturesInput } from '@/types/roll'
 import type { SeatRole } from '@/types/seats'
 import type {
   AloneSpend,
@@ -407,6 +407,27 @@ export function creatureChooser(
   canRead: boolean,
 ): boolean {
   return canRead && choosableOf(summon)
+}
+
+/**
+ * What a summoning's creatures are listed by, from module 0.58.0: its item and activity, the
+ * profile chosen, and the level it would be cast at, as the game checks it: null for anything cast
+ * at none, a feature's or a cantrip's 0. Nothing where no profile is chosen, or the action has no
+ * activity.
+ */
+export function creatureListing(
+  action: SheetAction,
+  profile: string | undefined,
+  level: number | null,
+): SummonCreaturesInput | undefined {
+  const activity = action.activity
+  if (!profile || !activity) return undefined
+  return {
+    item: action.id,
+    activity: activity.id,
+    profile,
+    level: level !== null && level > 0 ? level : null,
+  }
 }
 
 /**

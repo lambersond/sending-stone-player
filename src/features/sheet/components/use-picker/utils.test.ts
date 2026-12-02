@@ -1,5 +1,6 @@
 import {
   asks,
+  creatureListing,
   creaturesFailedWords,
   leadFor,
   overLine,
@@ -498,6 +499,33 @@ describe('use-picker utils for a summoning’s creature chosen, from module 0.58
       profile: 'wolvesProfile000',
       type: 'fey',
     })
+  })
+
+  it.each<[string, number | null, number | null]>([
+    ['the 5th', 5, 5],
+    ['a cantrip’s 0', 0, null],
+    ['no level, as a feature’s', null, null],
+  ])(
+    'lists a summoning’s creatures by its profile at %s',
+    (_name, level, listed) => {
+      expect(creatureListing(wolves(), 'wolvesProfile000', level)).toEqual({
+        item: 'packOfWolves',
+        activity: wolves().activity!.id,
+        profile: 'wolvesProfile000',
+        level: listed,
+      })
+    },
+  )
+
+  it('lists no creatures with no profile chosen, or no activity', () => {
+    expect(creatureListing(wolves(), undefined, 3)).toBeUndefined()
+    expect(
+      creatureListing(
+        { ...wolves(), activity: undefined },
+        'wolvesProfile000',
+        3,
+      ),
+    ).toBeUndefined()
   })
 
   it.each<['player' | 'gm', string, string]>([

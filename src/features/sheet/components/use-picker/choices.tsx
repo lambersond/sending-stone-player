@@ -16,6 +16,7 @@ import { useListFocus } from './use-list-focus'
 import { useSummonCreatures } from './use-summon-creatures'
 import {
   creatureChooser,
+  creatureListing,
   leadFor,
   levelLabel,
   poolLabel,
@@ -116,19 +117,13 @@ export function Choices({
   const creatures = useSummonCreatures(readCreatures ?? NO_READ)
   const focus = useListFocus(listing)
   const chooses = creatureChooser(summoning.summon, readCreatures !== undefined)
-  const activity = picking.action.activity
-  const listed: SummonCreaturesInput | undefined =
-    chooses && summoning.choice && activity
-      ? {
-          item: picking.action.id,
-          activity: activity.id,
-          profile: summoning.choice.profile,
-          level:
-            summoning.level !== null && summoning.level > 0
-              ? summoning.level
-              : null,
-        }
-      : undefined
+  const listed = chooses
+    ? creatureListing(
+        picking.action,
+        summoning.choice?.profile,
+        summoning.level,
+      )
+    : undefined
   const openList = () => {
     if (!listed) return
     creatures.load(listed)
