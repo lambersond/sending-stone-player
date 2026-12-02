@@ -27,6 +27,7 @@ import type {
   HitPointsNow,
   GameDiceAsk,
   CoinsChanged,
+  SummonCreatures,
 } from '@/types/sending-stone'
 import type { DieSides, Advantage } from '@lambersond/3d-dice-core'
 
@@ -108,9 +109,28 @@ export type EnchantChoice = { profile: string; item?: string }
 /**
  * How a summon activity is cast, from module 0.54.0: the creature, its profile's id; and the
  * creature type and size, by key, where it offers a choice of them. The Gamemaster places it in
- * Foundry from the card, with these chosen.
+ * Foundry from the card, with these chosen. From module 0.58.0, for a summoning by Challenge
+ * Rating, the creature its player chose, its compendium Actor's uuid, which the card's Summon
+ * places.
  */
-export type SummonChoice = { profile: string; type?: string; size?: string }
+export type SummonChoice = {
+  profile: string
+  type?: string
+  size?: string
+  creature?: string
+}
+
+/**
+ * The creatures a summoning by Challenge Rating may summon, to be listed, from module 0.58.0: its
+ * item and activity, one of its profiles, and the spell level it would be cast at, null for
+ * anything but a leveled spell.
+ */
+export type SummonCreaturesInput = {
+  item: string
+  activity: string
+  profile: string
+  level: number | null
+}
 
 /**
  * An enchantment on one of the character's items ended, as dnd5e's chat card lets its caster end
@@ -410,6 +430,11 @@ export type RollRequestInput = {
   /** For Wild Shape, from module 0.40.0: which op, and of which form or Beast. */
   wildShape?: WildShapeInput
   /**
+   * For the creatures a summoning by Challenge Rating may summon, from module 0.58.0: which
+   * summoning, profile and level.
+   */
+  summonCreatures?: SummonCreaturesInput
+  /**
    * For a spell prepared or unprepared, from module 0.42.1: the state wanted, and which spell, by
    * its id on the sheet.
    */
@@ -586,6 +611,11 @@ export type RollRequestView = {
    * which of the character's other coins went, as the game says.
    */
   coins?: CoinsChanged
+  /**
+   * For the creatures a summoning by Challenge Rating may summon, from module 0.58.0, once made:
+   * those the game listed.
+   */
+  summonCreatures?: SummonCreatures
 }
 
 /**
@@ -940,6 +970,11 @@ export type LocalUse = {
    * the Gamemaster places in Foundry.
    */
   placing?: 'one' | 'many'
+  /**
+   * For a summoning by Challenge Rating, from module 0.58.0: the creature its player chose, as many
+   * as it summons, such as "2 × Wolf", which the Gamemaster places in Foundry.
+   */
+  creature?: string
   /**
    * For a use made as it is, from module 0.58.0, its card finished in Foundry: a summoning whose
    * creature isn't there, or a transformation.
@@ -1304,7 +1339,13 @@ export type AttackSource = { item: string; activity: string }
  */
 export type TableRollState = Omit<
   RollRequestView,
-  'id' | 'status' | 'effect' | 'wildShape' | 'alone' | 'hitPoints'
+  | 'id'
+  | 'status'
+  | 'effect'
+  | 'wildShape'
+  | 'alone'
+  | 'hitPoints'
+  | 'summonCreatures'
 > & {
   status: RollStatus | 'refused'
   /** Its id at the table, once the app has taken it. */
@@ -1404,6 +1445,11 @@ export type TableRollState = Omit<
   wildShaped?: WildShapeOutcome
   /** Hit points set (module 0.44.0), whose refusals have words of their own. */
   hitPoints?: true
+  /**
+   * The creatures a summoning by Challenge Rating may summon, once the game listed them (the
+   * view's `summonCreatures`, module 0.58.0), kept apart as Wild Shape's are.
+   */
+  summonListed?: SummonCreatures
   /**
    * The actor's hit points once set, as the game says (the view's `hitPoints`), kept apart from
    * the marker, as Wild Shape's are.

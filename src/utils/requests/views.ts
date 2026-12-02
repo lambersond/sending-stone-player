@@ -64,6 +64,10 @@ function outcomesOf(result: CommandResult | null) {
   const hitPoints = result?.hitPoints ? { hitPoints: result.hitPoints } : {}
   // The coins added or taken away, from module 0.49.0, and what else the game used to pay them.
   const coins = result?.coins ? { coins: result.coins } : {}
+  // The creatures a summoning by Challenge Rating may summon, from module 0.58.0, as listed.
+  const listed = result?.summonCreatures
+    ? { summonCreatures: result.summonCreatures }
+    : {}
   return {
     ...moved,
     ...removed,
@@ -73,6 +77,7 @@ function outcomesOf(result: CommandResult | null) {
     ...alone,
     ...hitPoints,
     ...coins,
+    ...listed,
   }
 }
 

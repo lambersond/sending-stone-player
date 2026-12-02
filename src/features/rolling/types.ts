@@ -16,6 +16,7 @@ import type {
   BeastEntry,
   DamagePreview,
   SheetEffectDie,
+  SummonCreatures,
 } from '@/types/sending-stone'
 import type { TableDiceAsk, TablePrompt } from '@/types/table'
 import type { DieSides } from '@lambersond/3d-dice-core'
@@ -151,6 +152,12 @@ export type WildShapeForms =
       limits: { count: number; cr: number; fly: boolean }
     }
   | { reason: string }
+
+/**
+ * The creatures a summoning by Challenge Rating may summon, as the game lists them (module 0.58.0);
+ * or why it didn't list them.
+ */
+export type SummonCreatureList = SummonCreatures | { reason: string }
 
 /** An attack or a use made at the table whose damage is still to roll there. */
 export type DueDamage = {

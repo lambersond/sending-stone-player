@@ -79,7 +79,9 @@ export const BRIDGE_SWITCHES = [
  * module lists only then; and from module 0.54.0 known forms from anywhere their players could use
  * in Foundry (`wildShape` 2), which the module sends only then; and from module 0.54.0 summon
  * activities cast from here, each one's creatures at each level and its creature types and sizes
- * (`summons`), which the module sends, and casts, only then; and from module 0.56.0 a use, or an
+ * (`summons`), which the module sends, and casts, only then, and from module 0.58.0, at 2, a
+ * summoning by Challenge Rating's creatures listed for its player to choose one, which the module
+ * marks, lists and takes only then; and from module 0.56.0 a use, or an
  * area attack, made at more targets than its count, and which counts the game holds (`capped`)
  * (`moreTargets`), which the module takes, and marks its sheets with, only then; and from module
  * 0.58.0 spells and features used from here for the Gamemaster to finish in Foundry (`inFoundry`),

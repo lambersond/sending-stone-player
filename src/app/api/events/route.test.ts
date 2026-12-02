@@ -100,8 +100,9 @@ const FEATURES = {
   // to 21.
   gmRollMessages: 1,
   // Changed on purpose (item 59): from module 0.54.0, summon activities cast from the app, their
-  // creatures, types and sizes at each level.
-  summons: 1,
+  // creatures, types and sizes at each level. Changed on purpose (item 130): from module 0.58.0, at
+  // 2, a summoning by Challenge Rating's creature chosen in the app.
+  summons: 2,
   // Changed on purpose (item 121): from module 0.56.0, a use made at more targets than its count.
   moreTargets: 1,
   // Changed on purpose (item 129): from module 0.58.0, uses finished in Foundry.
@@ -1148,8 +1149,9 @@ describe('app/api/events', () => {
           'summons',
         ])
         // The module sends summon activities, and casts them, only for a listener whose answer
-        // says `"summons": 1`, a whole number of 1 or more.
-        expect(features.summons).toBe(1)
+        // says `"summons": 1`, a whole number of 1 or more. Changed on purpose (item 130): from
+        // module 0.58.0, at 2, a summoning by Challenge Rating's creature chosen in the app.
+        expect(features.summons).toBe(2)
         expect(Number.isInteger(features.summons)).toBe(true)
       }
     })

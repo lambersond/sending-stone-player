@@ -3559,6 +3559,102 @@ const lost = () => {
 
 // Module 0.58.0 (item 129): a use made as it is, its card finished in Foundry, chooses nothing and
 // is used at no one.
+/** Thorin's sheet, his Conjure Animals, and here his Summon Beast, marked choosable or not. */
+const choosableSheet = (choosable = true) => {
+  const sheet = summoningSheet()
+  if (choosable) {
+    sheet.spells[2].spells[0].activity!.summon!.choosable = true
+    sheet.spells[1].spells[0].activity!.summon!.choosable = true
+  }
+  return sheet
+}
+
+/** The creatures of one of Thorin's summonings listed, at this level. */
+const creaturesListed = (
+  fields: Partial<NonNullable<RollRequestInput['summonCreatures']>>,
+  sheet = choosableSheet(),
+) =>
+  summonCheck(
+    {
+      kind: 'summonCreatures',
+      summonCreatures: {
+        item: 'conjureAnimals',
+        activity: 'caSummon',
+        profile: 'caCr1',
+        level: 3,
+        ...fields,
+      },
+    },
+    sheet,
+  )
+
+describe('utils/roll-requests for a summoning’s creature chosen, from module 0.58.0 (item 130)', () => {
+  const WOLF = 'Compendium.dnd5e.monsters.Actor.wolf000000000000'
+  it.each([
+    ['Conjure Animals at the 3rd', {}, undefined],
+    ['Conjure Animals at the 9th', { level: 9 }, undefined],
+    [
+      'Summon Beast’s Air from the 3rd',
+      {
+        item: 'summonBeast',
+        activity: 'sbSummon',
+        profile: 'airProfile000000',
+      },
+      undefined,
+    ],
+    [
+      'Summon Beast’s Air below it',
+      {
+        item: 'summonBeast',
+        activity: 'sbSummon',
+        profile: 'airProfile000000',
+        level: 2,
+      },
+      'creature',
+    ],
+    ['a profile it doesn’t offer', { profile: 'caCr3' }, 'creature'],
+    ['an item not on the sheet', { item: 'gone' }, 'unknown'],
+    ['another activity of the item', { activity: 'caOther' }, 'unknown'],
+    [
+      'Pack of Wolves, not by Challenge Rating',
+      {
+        item: 'packOfWolves',
+        activity: 'pwSummon',
+        profile: 'wolvesProfile000',
+        level: null,
+      },
+      'unknown',
+    ],
+  ] as const)(
+    'lists the creatures of %s, or says why not',
+    (_name, fields, expected) => {
+      expect(creaturesListed(fields)).toBe(expected)
+    },
+  )
+
+  it('lists none of a summoning its sheet doesn’t mark choosable', () => {
+    expect(creaturesListed({}, choosableSheet(false))).toBe('unknown')
+  })
+
+  it('casts a summoning with its creature chosen only where its sheet marks it choosable', () => {
+    const chosen = { profile: 'caCr1', creature: WOLF }
+    const cast = (sheet: CharacterSheet) =>
+      summon('conjureAnimals', 'caSummon', 'spell3', chosen, {}, sheet)
+    expect(cast(choosableSheet())).toBeUndefined()
+    expect(cast(choosableSheet(false))).toBe('creature')
+    expect(
+      summon(
+        'conjureAnimals',
+        'caSummon',
+        'spell3',
+        { profile: 'caCr1' },
+        {},
+        choosableSheet(false),
+      ),
+    ).toBeUndefined()
+  })
+})
+
 describe('utils/roll-requests for uses finished in Foundry, from module 0.58.0', () => {
   it('lets one be cast as it is, at the level asked, nothing chosen', () => {
     expect(

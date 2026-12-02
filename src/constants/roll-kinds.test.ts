@@ -91,6 +91,8 @@ describe('constants/roll-kinds, the request-kind table', () => {
         'use',
         'ask',
         'endEnchantment',
+        // Changed on purpose (item 130): a summoning's creatures listed.
+        'summonCreatures',
         'endConcentration',
         'spend',
         'inspiration',
@@ -148,6 +150,8 @@ describe('constants/roll-kinds, the request-kind table', () => {
       kindsWhere(kind => 'gm' in ROLL_KIND_INFO[kind]),
       [
         'endEnchantment',
+        // Changed on purpose (item 130): the player's own list, nothing the Gamemaster chooses.
+        'summonCreatures',
         'endConcentration',
         'endTurn',
         'undoEndTurn',
@@ -171,6 +175,8 @@ describe('constants/roll-kinds, the request-kind table', () => {
         'spend',
         // Changed on purpose (module 0.58.0): charges restored, as charges spent.
         'restore',
+        // Changed on purpose (item 130): a companion's summoning asks how many only.
+        'summonCreatures',
         'spellSlot',
         'transfer',
         'remove',
@@ -218,6 +224,8 @@ describe('constants/roll-kinds, the request-kind table', () => {
         recharge: 'A recharge',
         ask: 'A roll asked of the table',
         endEnchantment: 'An enchantment ended',
+        // Changed on purpose (item 130).
+        summonCreatures: 'Creatures listed',
         endConcentration: 'Concentration ended',
         spend: 'Charges spent',
         // Changed on purpose (module 0.58.0).

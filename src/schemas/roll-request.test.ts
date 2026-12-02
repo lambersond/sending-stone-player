@@ -1227,6 +1227,82 @@ describe('summon activities, from module 0.54.0', () => {
   })
 })
 
+describe('a summoning’s creature chosen, from module 0.58.0 (item 130)', () => {
+  const wolf = 'Compendium.dnd5e.monsters.Actor.wolf000000000000'
+  const listing = {
+    kind: 'summonCreatures',
+    mode: 0,
+    explicit: false,
+    extras: [],
+    dice: [],
+    summonCreatures: {
+      item: 'conjureAnimals',
+      activity: 'caSummon',
+      profile: 'caCr100000000000',
+      level: 3,
+    },
+  }
+
+  it('takes a use naming a compendium Actor as its creature, and nothing else as one', () => {
+    const summon = { profile: 'caCr100000000000', creature: wolf }
+    expect(parseSummoning({ summon }).success).toBe(true)
+    for (const creature of [
+      'Actor.wolf000000000000',
+      'Compendium.dnd5e.monsters.Item.wolf000000000000',
+      'Compendium.dnd5e.monsters.Actor.wolf',
+      7,
+    ]) {
+      expect(parseSummoning({ summon: { ...summon, creature } }).success).toBe(
+        false,
+      )
+    }
+  })
+
+  it('takes a listing of a summoning’s creatures at a level, or none but a spell’s', () => {
+    expect(parseKind(listing, {}).success).toBe(true)
+    expect(
+      parseKind(listing, {
+        summonCreatures: { ...listing.summonCreatures, level: null },
+      }).success,
+    ).toBe(true)
+  })
+
+  it.each([
+    ['a level past the 9th', { level: 10 }],
+    ['a level of a part', { level: 2.5 }],
+    ['a level as words', { level: '3' }],
+    ['no level', { level: undefined }],
+    ['no profile', { profile: undefined }],
+    ['a profile that isn’t an id', { profile: 'CR 1' }],
+    ['anything else', { creature: wolf }],
+  ])('refuses a listing with %s', (_name, fields) => {
+    const parsed = parseKind(listing, {
+      summonCreatures: { ...listing.summonCreatures, ...fields },
+    })
+    expect(parsed.success).toBe(false)
+  })
+
+  it('takes the summoning listed only with a listing, and refuses dice thrown with one', () => {
+    expect(issuesOf(listing, { summonCreatures: undefined })).toEqual([
+      [
+        'summonCreatures',
+        'A list of creatures, and only that, names a summoning',
+      ],
+    ])
+    expect(
+      issuesOf(perception, { summonCreatures: listing.summonCreatures }),
+    ).toEqual([
+      [
+        'summonCreatures',
+        'A list of creatures, and only that, names a summoning',
+      ],
+    ])
+    expect(issuesOf(listing, { mode: 1 })).toEqual([
+      ['dice', 'Listing creatures throws no dice'],
+    ])
+  })
+})
+
 describe('a use at its user, from module 0.22.0', () => {
   it('takes a use at its user, besides its targets, or none', () => {
     expect(parseUse({ self: true }).success).toBe(true)

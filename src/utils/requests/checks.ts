@@ -117,6 +117,8 @@ const CHECKS: Partial<
   restore: checkRestore,
   inspiration: checkInspiration,
   spellSlot: checkSpellSlot,
+  // What a summoning by Challenge Rating may summon, listed.
+  summonCreatures: (input, sheet) => checkSummonCreatures(input, sheet),
 }
 
 /** What a link in a description asks for, where the roll is from one; nothing where it isn't. */
@@ -388,6 +390,33 @@ function checkUse(
   const more = takesMore(whom, features.includes('moreTargets'))
   if (tooMany(picked, mostTargets(whom, base, level), more)) return 'target'
   return checkTargets(targets, combats)
+}
+
+/**
+ * Can the creatures a summoning by Challenge Rating may summon be listed, from module 0.58.0: one
+ * of the character's own actions, identified, whose summoning its sheet marks `choosable`
+ * (`unknown` else), and one of its profiles, offered at the level asked, where it's asked at one
+ * (`creature` else).
+ */
+function checkSummonCreatures(
+  input: RollRequestInput,
+  sheet: CharacterSheet | undefined,
+): RollRefusal | undefined {
+  const asked = input.summonCreatures
+  if (!asked || !sheet) return 'unknown'
+  const action = sheetActions(sheet).find(
+    ({ id, activity }) => id === asked.item && activity?.id === asked.activity,
+  )
+  const summon = action?.identified ? action.activity?.summon : undefined
+  if (!summon?.choosable) return 'unknown'
+  const profile = summon.profiles.find(({ id }) => id === asked.profile)
+  if (!profile) return 'creature'
+  const { level } = asked
+  const offered =
+    level === null ||
+    ((profile.min === null || level >= profile.min) &&
+      (profile.max === null || level <= profile.max))
+  return offered ? undefined : 'creature'
 }
 
 /**

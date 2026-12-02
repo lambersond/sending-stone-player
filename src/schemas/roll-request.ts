@@ -477,7 +477,8 @@ function plainOnce({ terms }: PlainRollInput): boolean {
  * 0.36.0, a turn ended which turn, and a turn taken back the End Turn it takes back and the turn
  * that End Turn left; and from module 0.37.0, a favorite added or removed what it is; and from
  * module 0.39.0, one of the character's own effects turned off, on or deleted which; and from
- * module 0.40.0, Wild Shape its op and form; and from module 0.42.1, a spell slot spent or restored
+ * module 0.40.0, Wild Shape its op and form; and from module 0.58.0 a summoning's creatures listed
+ * the summoning; and from module 0.42.1, a spell slot spent or restored
  * its pool, which, and the count it was made from; and from module 0.42.1 a spell prepared or
  * unprepared which spell, and which of those; and from module 0.44.0 hit points set the numbers
  * and what they were, and a plain roll its dice; and from module 0.49.0 coins added or taken away
@@ -537,6 +538,10 @@ const OWN_FIELDS: Readonly<
     field: 'wildShape',
     message: 'Wild Shape, and only that, names its op and form',
   },
+  summonCreatures: {
+    field: 'summonCreatures',
+    message: 'A list of creatures, and only that, names a summoning',
+  },
   prepare: {
     field: 'prepare',
     message:
@@ -585,6 +590,7 @@ const PLAIN_WORDS: Partial<Record<RollRequestInput['kind'], string>> = {
   favorite: 'A favorite throws no dice',
   effect: 'Changing an effect throws no dice',
   wildShape: 'Wild Shape throws no dice',
+  summonCreatures: 'Listing creatures throws no dice',
   prepare: 'Preparing a spell throws no dice',
   hitPoints: 'Setting hit points throws no dice',
   coins: 'Changing coins throws no dice',
@@ -741,6 +747,8 @@ export const rollRequestSchema: z.ZodType<RollRequestInput> = z
         profile: z.string().regex(FOUNDRY_ID),
         type: z.string().regex(SUMMON_KEY).optional(),
         size: z.string().regex(SUMMON_KEY).optional(),
+        // From module 0.58.0: the creature its player chose, a compendium Actor's uuid.
+        creature: z.string().regex(FORM_UUID).optional(),
       })
       .optional(),
     concentration: z
@@ -769,6 +777,16 @@ export const rollRequestSchema: z.ZodType<RollRequestInput> = z
       })
       .optional(),
     wildShape: wildShapeSchema.optional(),
+    // From module 0.58.0: the creatures a summoning by Challenge Rating may summon at a level, to
+    // be listed: its item and activity, one of its profiles, and the level, null but for a spell.
+    summonCreatures: z
+      .strictObject({
+        item: z.string().regex(FOUNDRY_ID),
+        activity: z.string().regex(FOUNDRY_ID),
+        profile: z.string().regex(FOUNDRY_ID),
+        level: z.int().min(0).max(9).nullable(),
+      })
+      .optional(),
     // From module 0.42.1: one of the character's spells prepared or unprepared, the state wanted.
     prepare: z
       .strictObject({

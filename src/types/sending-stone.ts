@@ -903,6 +903,41 @@ export type SheetSummon = {
   profiles: SheetSummonProfile[]
   types: SheetSummonOption[]
   sizes: SheetSummonOption[]
+  /**
+   * A summoning by Challenge Rating whose creature its player may choose, from module 0.58.0, to an
+   * app that reads `summons` 2: on the character's own, never a companion's or a Cast row's.
+   */
+  choosable?: true
+}
+
+/**
+ * A creature a summoning by Challenge Rating may summon, as the game lists it (module 0.58.0): its
+ * compendium Actor's uuid, name and portrait; its size and creature type as dnd5e labels them, each
+ * null where it can't; its Challenge Rating; its armor class as its compendium's index has it, null
+ * where it can't be worked out; its speeds, labelled as the sheet's are; and its compendium's
+ * title.
+ */
+export type SummonCreature = {
+  uuid: string
+  name: string
+  img: string | null
+  size: string | null
+  type: string | null
+  cr: number
+  ac: number | null
+  speeds: string[]
+  source: string
+}
+
+/**
+ * The creatures a summoning by Challenge Rating may summon at a level (module 0.58.0): those the
+ * game sent, highest Challenge Rating first, then by name; whether there were more than it sent;
+ * and the most Challenge Rating the profile summons there.
+ */
+export type SummonCreatures = {
+  creatures: SummonCreature[]
+  more: boolean
+  cr: number
 }
 
 /**
@@ -2039,6 +2074,11 @@ export type CommandResult = {
    * the Beasts to learn. Module 0.40.0.
    */
   wildShape?: WildShapeOutcome
+  /**
+   * For the creatures a summoning by Challenge Rating may summon, on "done": those listed. Module
+   * 0.58.0.
+   */
+  summonCreatures?: SummonCreatures
   /**
    * For damage on its own that asked to spend what its use would, on "done": what was spent, and
    * whether concentration began. Module 0.41.0.
