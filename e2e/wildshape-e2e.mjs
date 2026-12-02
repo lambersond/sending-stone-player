@@ -27,7 +27,7 @@
 // Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
   BOB, DND5E6, SKEW039, W, browse, call, check, companion, cookieFor, escapeRe, finish, focusInside, foundryWorld, launch, newCampaign,
-  note, npc, part, postsOf, same, sameJson, sceneWorld, setPermission, settings, settled, shootBoth, sideways, sql,
+  note, npc, part, postsOf, same, sameJson, sceneWorld, setPermission, settings, settled, SHOTS, shootBoth, sideways, sql,
   startFetching, startModule, stopFetching, summoned, until, wait,
 } from './world-030.mjs'
 
@@ -974,8 +974,16 @@ await phone.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ tim
     `0.49.0: once Rowan stops concentrating, Shield of Faith leaves her: ${JSON.stringify(await effectNames(desk))}`)
   // Module 0.58.0 (item 76): her Moonbeam begun as the Black Bear, kept after the return, then ended
   // from her sheet.
+  // Its shots at deviceScaleFactor 2, at 1280 and on the phone, each from a page of its own.
   await begunKept(desk, begun5, 'Black Bear', async () => {
-    for (const who of [desk, phone]) await shootBoth(who, 'wildshape-begun-kept', tabpanel(who))
+    if (!SHOTS) return
+    for (const [width, height] of [[1280, 800], [390, 844]]) {
+      const sharp = await browse({ device: { viewport: { width, height }, deviceScaleFactor: 2, isMobile: width < 1024, hasTouch: width < 1024 }, path: '/characters/sheet-elowen', toasts: false })
+      await tab(sharp, 'Effects')
+      await until(async () => (await effectNames(sharp)).includes('Moonlit'), 'Moonlit on the sharp page', 20_000).catch(() => {})
+      await shootBoth(sharp, 'wildshape-begun-kept', tabpanel(sharp))
+      await sharp.view.close()
+    }
   })
 }
 
