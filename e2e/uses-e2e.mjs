@@ -2171,7 +2171,8 @@ if (!SKEW042) {
     // Its own use counted on its row, as dnd5e prepares its "1", and restored from its menu, held.
     await until(async () => /0\/1/.test(await wolfRow.evaluate(el => el.closest('li')?.textContent ?? '')), 'the sheet to show its use spent', 20_000)
     const beforeNone = requests()
-    await wolfUse.click()
+    // Greyed with aria-disabled, which Playwright won't tap unless forced: a tap lands all the same.
+    await wolfUse.click({ force: true })
     await wait(600)
     check(await wolfUse.getAttribute('aria-disabled') === 'true' && requests() === beforeNone,
       'with none left its Use is greyed, and a tap of it sends nothing')
@@ -2204,7 +2205,7 @@ if (!SKEW042) {
   await settings.getByRole('group', { name: 'Actions layout' }).getByRole('button', { name: 'Table', exact: true }).click()
   await page.keyboard.press('Escape')
   await settings.waitFor({ state: 'detached' })
-  const table = panel.getByRole('table', { name: 'Actions' })
+  const table = panel.getByRole('table', { name: 'Actions', exact: true })
   await table.waitFor({ timeout: 20_000 })
   const rowText = name => table.getByRole('button', { name: new RegExp(`^${name}\\b`) }).first().textContent()
   const wolfSays = await rowText('Shape of the Wolf')
