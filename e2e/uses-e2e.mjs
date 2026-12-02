@@ -477,10 +477,12 @@ await until(() => stored().includes('use'), 'the app to hear the game takes spel
 // right after the charge kinds.
 // Changed on purpose (v0.44): from module 0.44.0, a plain roll, right after a formula.
 // Changed on purpose (item 128): from module 0.58.0, charges restored, right after a spell slot.
+// Changed on purpose (item 130): from module 0.58.0, a summoning's creatures listed, right after
+// ending an enchantment.
 if (SKEW042) {
   check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,hitDice,formula,endConcentration,endTurn,undoEndTurn,attack,use,damage,endEnchantment,spend,inspiration,textRoll,textDamage,itemDamage,recharge|t', `with module 0.42.0 the app keeps that the game takes players' attacks, spells and features, and their damage, and no spell slots spent, spells prepared or plain rolls (${stored()})`)
 } else {
-  check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,hitDice,formula,plainRoll,endConcentration,endTurn,undoEndTurn,attack,use,damage,endEnchantment,spend,inspiration,spellSlot,restore,prepare,textRoll,textDamage,itemDamage,recharge|t', `the app keeps that the game takes players' attacks, spells and features, and their damage (${stored()})`)
+  check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,hitDice,formula,plainRoll,endConcentration,endTurn,undoEndTurn,attack,use,damage,endEnchantment,summonCreatures,spend,inspiration,spellSlot,restore,prepare,textRoll,textDamage,itemDamage,recharge|t', `the app keeps that the game takes players' attacks, spells and features, and their damage (${stored()})`)
 }
 const features = sql(`select array_to_string("rollFeatures", ',') from campaign where title = 'Ashlands'`)
 // From module 0.22.0, wherever uses are made, it makes one at its user too, as asked.
@@ -2018,7 +2020,14 @@ if (!SKEW042) {
   await shoot(page, 'phone-wild-companion')
   const leftBefore = wildShapeLeft()
   const slotsBefore = thorin.system.spells.spell1.value
-  const usedWay = await sent(() => companionUse.click(), "Wild Companion's Use")
+  // Changed on purpose (item 130): from module 0.58.0 a summoning by Challenge Rating opens the
+  // picker, its creature to be chosen or left to the Gamemaster; Use in it uses it, none chosen.
+  await companionUse.click()
+  const companionPicker = page.getByRole('dialog', { name: 'Wild Companion' })
+  await companionPicker.waitFor({ timeout: 10_000 })
+  check(await companionPicker.getByRole('button', { name: 'Choose a creature' }).count() === 1,
+    "Wild Companion's Use opens the picker, its creature to choose (item 130)")
+  const usedWay = await sent(() => companionPicker.getByRole('button', { name: /^Use/ }).last().click(), "Wild Companion's Use")
   check(usedWay.request.payload.item === 'phbdrdWildCompan' && usedWay.request.payload.activity === 'jKEcwnfOpZdxX2JV' && usedWay.made.status === 'done',
     `its Use summons with Wild Shape (${JSON.stringify(usedWay.request.payload)}, ${usedWay.made.status})`)
   check(wildShapeLeft() === leftBefore - 1 && thorin.system.spells.spell1.value === slotsBefore,

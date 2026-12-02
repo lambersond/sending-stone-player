@@ -62,8 +62,8 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # creature used as it is for the Gamemaster to finish, Foundry's under Midi-QOL, its own use counted,
 # greyed at none and restored from its menu; and at 1280 in the Table layout, rows saying what a
 # list's say, Wild Companion led alike.
-run uses 186 SHOTS=$O/shots-uses
-run uses 184 MIDI=1 SHOTS=$O/shots-uses
+run uses 187 SHOTS=$O/shots-uses
+run uses 185 MIDI=1 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned down;
 # and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text; the
 # transformation Foundry's, in a table too.
@@ -353,8 +353,15 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # and the tray's line; and module 0.53.0, which casts none. v0.58 (item 129): the 2024 Conjure
 # Animals, its creature found nowhere, "No creature in Foundry", cast at the 4th with only its level
 # asked, nothing placed, "…places one by hand", and at the Gamemaster's seat "…you place one by
-# hand"; with module 0.53.0 "Used in Foundry" and no Cast.
-run summons 38 SHOTS=$O/shots-summons
-run summons 38 MIDI=1
-run summons 38 DND5E6=1
+# hand"; with module 0.53.0 "Used in Foundry" and no Cast. v0.58 (item 130): the app answers summons:
+# 2; Conjure Animals' How many and Creature rows; Choose…, its six Beasts from the campaign's
+# compendium listed strongest first, searched, the arrows' check, Choose Wolf, focus on Back then on
+# Change…; cast with the Wolf, the tray's "…places 2 × Wolf", the card's line and the Gamemaster's
+# Shift-click words; the card's Summon placing the Wolves without dnd5e's compendium browser and
+# Shift-click opening it; the list at 390 and 1280; the Gamemaster's seat choosing none; and module
+# 0.57.0, its picker's Creature row with no Choose…, nothing listed or sent, the browser opened.
+run summons 52 SHOTS=$O/shots-summons
+run summons 52 MIDI=1
+run summons 52 DND5E6=1
 run summons 5 SKEW=053 MODULE=$O/module-0.53.0
+run summons 36 SKEW=057 MODULE=$O/module-0.57.0
