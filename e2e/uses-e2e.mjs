@@ -2027,7 +2027,9 @@ if (!SKEW042) {
     'opened, "Summon with Spell Slot" is beneath it with a Use of its own')
   await companionRow.click()
 } else {
-  check(await companionUse.count() === 0, 'with module 0.42.0, Wild Companion has no Use: both its ways are Foundry\'s')
+  await companionRow.waitFor({ timeout: 20_000 })
+  check(await panel.getByRole('button', { name: /^Use Wild Companion\b/ }).count() === 0 && /Used in Foundry/.test(await companionRow.textContent()),
+    `with module 0.42.0, Wild Companion has no Use of either way, its row saying "Used in Foundry" (${await companionRow.textContent()})`)
 }
 
 // ---- A use restored (v0.58, ROADMAP item 128) ----
@@ -2164,7 +2166,7 @@ if (!SKEW042) {
     check(true, `the tray says the Gamemaster transforms: "${await status.textContent()}"`)
   } else {
     const said = await wolfRow.textContent()
-    check(!/Gamemaster transforms/.test(said) && await wolfUse.count() === 0,
+    check(!/Gamemaster transforms/.test(said) && await panel.getByRole('button', { name: /^Use Shape of the Wolf\b/ }).count() === 0,
       `${MIDI ? 'under Midi-QOL' : 'with module 0.42.0'}, Shape of the Wolf is Foundry's, as before: no Use, nothing said of the Gamemaster (${said})`)
   }
 }

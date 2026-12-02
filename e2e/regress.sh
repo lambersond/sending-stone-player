@@ -350,8 +350,9 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # keyboard and the layout at 390, dnd5e's fourteen creatures listed, Conjure Animals' chips whole
 # and the tray's line; and module 0.53.0, which casts none. v0.58 (item 129): the 2024 Conjure
 # Animals, its creature found nowhere, "No creature in Foundry", cast at the 4th with only its level
-# asked, nothing placed, "…places one by hand"; Foundry's with module 0.53.0.
-run summons 37 SHOTS=$O/shots-summons
-run summons 37 MIDI=1
-run summons 37 DND5E6=1
+# asked, nothing placed, "…places one by hand", and at the Gamemaster's seat "…you place one by
+# hand"; with module 0.53.0 "Used in Foundry" and no Cast.
+run summons 38 SHOTS=$O/shots-summons
+run summons 38 MIDI=1
+run summons 38 DND5E6=1
 run summons 5 SKEW=053 MODULE=$O/module-0.53.0

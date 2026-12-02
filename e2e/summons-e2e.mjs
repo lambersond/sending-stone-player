@@ -21,9 +21,10 @@
 // 7. The keyboard and the layout at 390: focus in the picker, Tab through each chip to Cast, the
 //    chips wrapping with nothing sideways; the fourteen listed one under another; Conjure Animals'
 //    chips at the 5th read whole; the tray's line after a cast at 390.
-// 8. Since v0.58 (item 129), the 2024 Conjure Animals, its creature found nowhere: "No creature in
-//    Foundry", Cast at the 4th, its picker asking only the level, the card posted, nothing placed,
-//    the tray's "…places one by hand".
+// 8. Since v0.58 (item 129), the 2024 Conjure Animals, its creature found nowhere, its save after
+//    its summon: "No creature in Foundry", Cast at the 4th, its picker asking only the level, the
+//    card posted, nothing placed, the tray's "…places one by hand"; at the Gamemaster's seat "…you
+//    place one by hand". With module 0.53.0, "Used in Foundry" and no Cast.
 // MIDI=1: the uses through Midi-QOL's stand-in. DND5E6=1: dnd5e 6.0.5's card and dice. SKEW=053 with
 // MODULE=module-0.53.0: nothing to cast, and no request naming a summon.
 // Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
@@ -126,10 +127,12 @@ const thorin = character({ id: 'thorin', name: 'Thorin', owners: ['alice'], mods
       id: 'fpSummon', profiles: FOURTEEN.map(name => profile(`fp${name.replace(/\W/g, '')}`.padEnd(16, '0'), { uuid: MONSTER(name) })),
     }),
     // Since v0.58 (ROADMAP item 129): the 2024 Conjure Animals as a table's may stand
-    // (spells24/conjure-animals.yml), its Spectral Animals a creature not found anywhere.
-    summonSpell('conjureLost', 'Conjure Animals (2024)', 3, {
+    // (spells24/conjure-animals.yml), its Spectral Animals a creature not found anywhere, its
+    // Dexterity save after its summon.
+    (spell => ({ ...spell, activities: [...spell.activities, { id: 'caDexSave0000000', type: 'save', save: ['dex'], dc: 13, affects: 'creature',
+      activation: { type: 'action', value: 1 }, damage: [{ number: 3, denomination: 8, types: ['slashing'] }] }] }))(summonSpell('conjureLost', 'Conjure Animals (2024)', 3, {
       id: 'phbsplConjureAni', profiles: [profile('spectralProfile0', { uuid: 'Compendium.dnd5e.actors24.Actor.phbSpectralAnima' })],
-    }, { properties: ['concentration'] }),
+    }, { properties: ['concentration'] })),
     // Pack of Wolves, a feature: two wolves, once a day.
     { id: 'packOfWolves', name: 'Pack of Wolves', type: 'feat', system: { properties: [], uses: { max: 1, spent: 0, recovery: [{ period: 'lr' }] } },
       activities: [{ id: 'pwSummon', type: 'summon', affects: '', activation: { type: 'action', value: 1 }, consumption: [{ type: 'itemUses', value: '1' }],
@@ -517,7 +520,8 @@ if (NEW) {
 // From module 0.58.0, to an app that reads them, the 2024 Conjure Animals, its Spectral Animals found
 // nowhere, has Cast, its row saying "No creature in Foundry": cast at the 4th, its picker asking only
 // the level, a 4th-level slot spent, its card posted, nothing placed, the tray saying the Gamemaster
-// places one by hand. With module 0.53.0 it's Foundry's.
+// places one by hand, and at the Gamemaster's seat that they do. With module 0.53.0 it's Foundry's,
+// its row saying so, with no Cast.
 part('8. a summoning whose creature is lost')
 {
   await alice.tab('Spells')
@@ -545,8 +549,24 @@ part('8. a summoning whose creature is lost')
     const said = await trayShows(alice, 'by hand')
     check(/Cast at the table · its creature isn’t in Foundry: your Gamemaster places one by hand/.test(said), `the tray: "${said}"`)
     if (PLAIN) await shootBoth(alice, 'summons-lost-tray', tray(alice))
+    // The Gamemaster's seat casts it for Thorin, at its own level: their tray says they place one.
+    const gm = await browse({ width: 1280, height: 900, path: `/campaigns/${A}/characters/thorin`, toasts: false })
+    await gm.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
+    await gm.tab('Spells')
+    await button(gm, 'Cast Conjure Animals (2024)').click()
+    const gmPicker = pickerOf(gm, 'Conjure Animals (2024)')
+    await gmPicker.waitFor({ timeout: 10_000 })
+    const gmCast = await sent(() => gmPicker.getByRole('button', { name: /^Cast/ }).last().click(), "the 2024 Conjure Animals from the Gamemaster's seat")
+    const gmSaid = await trayShows(gm, 'by hand')
+    check(gmCast.made.status === 'done' && /Cast at the table · its creature isn’t in Foundry: you place one by hand/.test(gmSaid),
+      `at the Gamemaster's seat the tray: "${gmSaid}"`)
+    await gm.view.close()
   } else {
-    check(await lostCast.count() === 0, 'with module 0.53.0 the 2024 Conjure Animals has no Cast: Foundry\'s, as before')
+    const row = alice.page.getByRole('tabpanel').getByText('Conjure Animals (2024)', { exact: true }).first().locator('xpath=ancestor::li[1]')
+    const said = (await row.textContent()).replace(/\s+/g, ' ')
+    check(/Used in Foundry/.test(said) && !/No creature in Foundry/.test(said)
+      && await row.getByRole('button', { name: /^(Cast|Use) Conjure Animals \(2024\)/ }).count() === 0,
+    `with module 0.53.0 the 2024 Conjure Animals is Foundry's, as before: "Used in Foundry", no Cast (${said})`)
   }
 }
 
