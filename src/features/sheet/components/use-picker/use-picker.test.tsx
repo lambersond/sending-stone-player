@@ -2400,6 +2400,26 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
     expect(onPick.mock.calls[0][0].summon).not.toHaveProperty('creature')
   })
 
+  it('takes the creature checked, named on Choose, though a search hides it', async () => {
+    const user = userEvent.setup()
+    renderChoosing()
+    await user.click(screen.getByRole('button', { name: 'Choose a creature' }))
+    await user.click(await screen.findByRole('radio', { name: /^Wolf/ }))
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search creatures' }),
+      'bear',
+    )
+    expect(
+      within(screen.getByRole('radiogroup', { name: 'Creatures' }))
+        .getAllByRole('radio')
+        .map(card => card.textContent),
+    ).toEqual([expect.stringMatching(/^Black Bear/)])
+    await user.click(screen.getByRole('button', { name: 'Choose Wolf' }))
+    expect(
+      screen.getByRole('button', { name: 'Change the creature, Wolf' }),
+    ).toHaveFocus()
+  })
+
   it('drops the creature chosen as the level changes, as it may not fit', async () => {
     const user = userEvent.setup()
     renderChoosing()

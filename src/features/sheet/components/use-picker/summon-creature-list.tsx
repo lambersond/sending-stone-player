@@ -20,7 +20,8 @@ const PLAIN_BUTTON =
  * The creatures a summoning by Challenge Rating may summon, from module 0.58.0, as the game lists
  * them from the campaign's compendiums: "Finding creatures…" while it does, why not and Try again
  * where it couldn't; then a search, their count, each as a radio, strongest first, arrows moving
- * the check; and a button at the foot that takes the one checked.
+ * the check; and a button at the foot that takes the one checked, named on it ("Choose Wolf")
+ * though a search hides it, as Wild Shape's Learn names its Beast.
  */
 export function SummonCreatureList({
   listing,
