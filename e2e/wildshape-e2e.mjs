@@ -297,6 +297,66 @@ async function shieldOfFaithOn(form) {
   }], { keepId: true })
   return conc
 }
+/**
+ * Module 0.58.0 (item 76): her own Moonbeam cast and concentrated on as a form of hers, as dnd5e makes
+ * the concentration (its item and activity the form's copy of the spell's), and Moonlit, applied from
+ * its card to the form and kept up by it: by `origin` under dnd5e 5, by `system.origin` under 6.
+ */
+async function moonbeamBegunOn(form, tag) {
+  const id = stem => `${stem}${tag}`.padEnd(16, '0')
+  const item = `${form.uuid}.Item.elowenMoonbeam00`
+  const activity = `${item}.Activity.moonbeamSave0000`
+  const [concId, litId] = [id('begunConc'), id('moonlit')]
+  const concUuid = `${form.uuid}.ActiveEffect.${concId}`
+  const duration = { value: 10, units: 'minutes', expiry: null, seconds: 600, remaining: 588 }
+  const start = { time: game.time.worldTime - 12, combat: null, combatant: null, initiative: null, round: null, turn: null }
+  await form.createEmbeddedDocuments('ActiveEffect', [
+    {
+      _id: concId, name: 'Concentrating: Moonbeam', statuses: ['concentrating'], origin: item, disabled: false, duration, start,
+      flags: { dnd5e: { item: { type: 'spell', id: 'elowenMoonbeam00', uuid: item }, activity: { type: 'save', id: 'moonbeamSave0000', uuid: activity }, spellLevel: 2 } },
+      ...(DND5E6 && { system: { type: 'concentrating' } }),
+    },
+    {
+      _id: litId, name: 'Moonlit', disabled: false, duration, start, flags: { dnd5e: { dependentOn: concUuid } },
+      ...(DND5E6 ? { system: { origin: { effect: concUuid, activity } } } : { origin: concUuid }),
+    },
+  ], { keepId: true })
+  return { concId, litId }
+}
+/**
+ * Module 0.58.0's two checks of a spell begun as a beast, after the return: her stored sheet lists the
+ * concentration, named Moonbeam, and Moonlit is on her Effects tab; then End on it from the sheet,
+ * confirmed, takes both off her, in Foundry and on her stored sheet. `shoot` takes the shots between.
+ */
+async function begunKept(who, begun, from, shoot = async () => {}) {
+  const listed = () => (stored()?.concentration?.effects ?? []).some(each => (each.id === begun.concId) && (each.name === 'Moonbeam'))
+  await until(() => listed(), 'the concentration begun in form on her stored sheet', 20_000).catch(() => {})
+  await tab(who, 'Effects')
+  await until(async () => (await effectNames(who)).includes('Moonlit'), 'Moonlit on her Effects tab', 20_000).catch(() => {})
+  const names = await effectNames(who)
+  check(listed() && names.includes('Moonlit') && Boolean(elowen.effects.get(begun.concId)) && Boolean(elowen.effects.get(begun.litId)),
+    `0.58.0: her Moonbeam, cast and concentrated on as the ${from}, goes on after the return: her stored sheet lists the concentration, named Moonbeam, and Moonlit is on her Effects tab (${JSON.stringify({ concentration: stored()?.concentration?.effects, names })})`)
+  await shoot()
+  let ended = false
+  try {
+    const row = tabpanel(who).locator('li').filter({ has: who.page.locator('.font-medium', { hasText: /^Concentrating: Moonbeam$/ }) }).first()
+    await row.waitFor({ timeout: 15_000 })
+    const details = row.locator('details').first()
+    if ((await details.count()) && (await details.getAttribute('open')) === null) await row.locator('summary').first().click()
+    await row.getByRole('button', { name: 'End concentration on Moonbeam' }).click()
+    const confirm = who.page.getByRole('dialog', { name: 'End concentration on Moonbeam?' })
+    await confirm.waitFor({ timeout: 10_000 })
+    await confirm.getByRole('button', { name: 'End', exact: true }).click()
+    const gone = () => !elowen.effects.get(begun.concId) && !elowen.effects.get(begun.litId)
+      && !(stored()?.concentration?.effects ?? []).some(each => each.id === begun.concId)
+      && !(stored()?.effects ?? []).flatMap(section => section.effects).some(effect => ['Moonlit', 'Concentrating: Moonbeam'].includes(effect.name))
+    await until(() => gone(), 'the concentration and Moonlit gone from her', 20_000)
+    ended = gone()
+  } catch (error) {
+    note(`End on her Moonbeam: ${error.message}`)
+  }
+  check(ended, `0.58.0: End on it from her sheet, confirmed, ends it: the concentration and Moonlit gone from her, in Foundry and on her stored sheet (${JSON.stringify(stored()?.concentration?.effects)})`)
+}
 /** Open the picker from a Wild Shape row's Change. */
 async function openPicker(who, row) {
   const change = row.getByRole('button', { name: 'Change', exact: true })
@@ -579,6 +639,7 @@ if (DND5E6) {
   part('10. return (dnd5e 6.0.5)')
   // Module 0.49.0: Shield of Faith on the Wolf, its origin where dnd5e 6 keeps it.
   const conc6 = await shieldOfFaithOn(formOf())
+  const begun6 = await moonbeamBegunOn(formOf(), 'w6')
   await returnFrom(desk)
   check(!formOf() && same(bothTokens(), ['elowen', 'elowen']) && elowen.system.attributes.hp.temp === 5,
     `returned: the form deleted, both tokens hers, 5 temporary hit points kept (${elowen.system.attributes.hp.temp})`)
@@ -587,6 +648,7 @@ if (DND5E6) {
   check(same(kept6()?.ops, ['disable', 'delete']) && elowen.effects.get('sofOnTheForm0000')?.toObject().system.origin.effect === conc6.uuid,
     `0.49.0: Shield of Faith, cast on the Wolf, is on her stored sheet after the return, hers to turn off or delete, its origin in system.origin (${JSON.stringify(kept6()?.ops)})`)
   await rowan.endConcentration(conc6)
+  await begunKept(desk, begun6, 'Wolf')
 }
 
 // =================================================================================================
@@ -849,12 +911,15 @@ part('9. change form')
 // =================================================================================================
 part('10. return')
 let sofConc = null
+let begun5 = null
 {
   const bear = formOf()
   // Module 0.49.0 (item 29): before she returns, Rowan casts Shield of Faith on the Black Bear, and her
   // Bless is taken off it.
   sofConc = await shieldOfFaithOn(bear)
   await bear.effects.get('rowanBlessOnElow').delete()
+  // Module 0.58.0 (item 76): and she casts her Moonbeam as the bear, concentrating on it there.
+  begun5 = await moonbeamBegunOn(bear, 'b5')
   const opener = ribbon(desk).getByRole('button', { name: 'Return to Elowen' })
   await opener.click()
   await popover(desk).waitFor({ timeout: 10_000 })
@@ -907,6 +972,11 @@ await phone.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ tim
   await until(async () => !(await effectNames(desk)).includes('Shield of Faith'), 'Shield of Faith to leave her Effects tab', 20_000).catch(() => {})
   check(!(await effectNames(desk)).includes('Shield of Faith') && !elowen.effects.get('sofOnTheForm0000'),
     `0.49.0: once Rowan stops concentrating, Shield of Faith leaves her: ${JSON.stringify(await effectNames(desk))}`)
+  // Module 0.58.0 (item 76): her Moonbeam begun as the Black Bear, kept after the return, then ended
+  // from her sheet.
+  await begunKept(desk, begun5, 'Black Bear', async () => {
+    for (const who of [desk, phone]) await shootBoth(who, 'wildshape-begun-kept', tabpanel(who))
+  })
 }
 
 // =================================================================================================
