@@ -42,7 +42,11 @@
 // nothing, and "Restore 1 · Wild Shape" gives back the one it spent, its line in Foundry's chat and
 // the tray; held again at full, greyed "None used"; at 1280 a right-click on the row opens the same;
 // and Wild Shape spent to none from its count, that count a button whose popover restores alone.
-// With module 0.42.0 none of it: no Restore, and the count at none plain text.
+// With module 0.42.0 none of it: no Restore, and the count at none plain text. And (item 129) Shape
+// of the Wolf, a transformation into one set creature: its row saying the Gamemaster transforms, its
+// Use posting its card, its own use counted, greyed at none and restored from its menu, held; at
+// 1280 in the Table layout, its row saying so too and Wild Companion led by Wild Shape, as in a
+// list. Under Midi-QOL and with module 0.42.0, the transformation Foundry's, in a table too.
 // Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { readFileSync } from 'node:fs'
@@ -2164,11 +2168,62 @@ if (!SKEW042) {
       `its Use posts its card, flagged with the Wolf, spends its use, and transforms no one (${JSON.stringify(used.made.result?.use)})`)
     await status.getByText('Used at the table · your Gamemaster transforms from its card in Foundry').waitFor({ timeout: 15_000 })
     check(true, `the tray says the Gamemaster transforms: "${await status.textContent()}"`)
+    // Its own use counted on its row, as dnd5e prepares its "1", and restored from its menu, held.
+    await until(async () => /0\/1/.test(await wolfRow.evaluate(el => el.closest('li')?.textContent ?? '')), 'the sheet to show its use spent', 20_000)
+    const beforeNone = requests()
+    await wolfUse.click()
+    await wait(600)
+    check(await wolfUse.getAttribute('aria-disabled') === 'true' && requests() === beforeNone,
+      'with none left its Use is greyed, and a tap of it sends nothing')
+    await hold(wolfUse, 600)
+    const wolfMenu = page.getByRole('menu', { name: 'Shape of the Wolf', exact: true })
+    await wolfMenu.waitFor({ timeout: 10_000 })
+    const wolfRestore = wolfMenu.getByRole('menuitem', { name: /^Restore 1 · Shape of the Wolf/ })
+    const back = await sent(() => wolfRestore.click(), 'the use of Shape of the Wolf restored')
+    check(back.request.payload.kind === 'restore' && same(back.request.payload.counter, { item: 'shapeOfTheWolf0' }) && back.request.payload.from === 0
+      && back.made.status === 'done' && thorin.items.get('shapeOfTheWolf0').system.uses.spent === spentBefore,
+      `its use counted, 0 of 1 once used, and "Restore 1 · Shape of the Wolf" gives it back, from 0 (${JSON.stringify(back.request.payload)})`)
+    await until(async () => (await wolfUse.getAttribute('aria-disabled')) === null, 'its Use to be offered again', 20_000)
+    check(true, 'restored, its Use is offered again')
   } else {
     const said = await wolfRow.textContent()
     check(!/Gamemaster transforms/.test(said) && await panel.getByRole('button', { name: /^Use Shape of the Wolf\b/ }).count() === 0,
       `${MIDI ? 'under Midi-QOL' : 'with module 0.42.0'}, Shape of the Wolf is Foundry's, as before: no Use, nothing said of the Gamemaster (${said})`)
   }
+}
+
+// ---- A table's rows say what a list's do (v0.58, ROADMAP items 127 and 129) ----
+// At 1280 in the Actions tab's Table layout, Shape of the Wolf's row says the Gamemaster transforms,
+// as its list row does, and Wild Companion's is led by its Wild Shape way, its Use that way's.
+{
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.getByRole('tab', { name: 'Actions' }).click()
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  const settings = page.getByRole('dialog', { name: 'Settings' })
+  await settings.waitFor()
+  await settings.getByRole('group', { name: 'Actions layout' }).getByRole('button', { name: 'Table', exact: true }).click()
+  await page.keyboard.press('Escape')
+  await settings.waitFor({ state: 'detached' })
+  const table = panel.getByRole('table', { name: 'Actions' })
+  await table.waitFor({ timeout: 20_000 })
+  const rowText = name => table.getByRole('button', { name: new RegExp(`^${name}\\b`) }).first().textContent()
+  const wolfSays = await rowText('Shape of the Wolf')
+  const companionSays = await rowText('Wild Companion')
+  if (!MIDI && !SKEW042) {
+    check(/Gamemaster transforms/.test(wolfSays) && !/Used in Foundry/.test(wolfSays),
+      `in a table at 1280, Shape of the Wolf's row says "Gamemaster transforms" (${wolfSays})`)
+  } else {
+    check(!/Gamemaster transforms/.test(wolfSays), `in a table, Shape of the Wolf's row says nothing of the Gamemaster, as its list row (${wolfSays})`)
+  }
+  if (!SKEW042) {
+    check(/Summon with Wild Shape/.test(companionSays) && /1 more/.test(companionSays)
+      && await table.getByRole('button', { name: 'Use Wild Companion (Summon with Wild Shape)', exact: true }).count() === 1,
+      `in a table, Wild Companion's row is led by "Summon with Wild Shape", its Use that way's (${companionSays})`)
+  } else {
+    check(/Used in Foundry/.test(companionSays), `with module 0.42.0, in a table Wild Companion's row says "Used in Foundry", as its list row (${companionSays})`)
+  }
+  await table.getByRole('button', { name: /^Shape of the Wolf\b/ }).first().evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await shoot(page, MIDI ? 'wide-table-layout-midi' : SKEW042 ? 'wide-table-layout-042' : 'wide-table-layout')
 }
 
 await finish()

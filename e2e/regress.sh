@@ -58,14 +58,16 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # 320 wide, but where Midi-QOL holds it, and a one-target spell cast higher ticked past one; and
 # Show's All first, saying how many spells as they change, Prepared on its right. v0.58: Wild
 # Companion led by its Wild Shape way, which its Use spends; and a use restored, from a touch held on
-# its Use, a right-click on its row and Wild Shape's count at none; and a transformation into one
-# creature used as it is for the Gamemaster to finish, Foundry's under Midi-QOL.
-run uses 181 SHOTS=$O/shots-uses
-run uses 182 MIDI=1 SHOTS=$O/shots-uses
+# its Use, a right-click on its row and Wild Shape's count at none; a transformation into one
+# creature used as it is for the Gamemaster to finish, Foundry's under Midi-QOL, its own use counted,
+# greyed at none and restored from its menu; and at 1280 in the Table layout, rows saying what a
+# list's say, Wild Companion led alike.
+run uses 186 SHOTS=$O/shots-uses
+run uses 184 MIDI=1 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned down;
 # and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text; the
-# transformation Foundry's.
-run uses 137 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
+# transformation Foundry's, in a table too.
+run uses 139 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts
 run prompts 25 MIDI=1 SHOTS=$O/shots-prompts
 run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027
