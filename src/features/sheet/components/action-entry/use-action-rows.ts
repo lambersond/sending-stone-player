@@ -1,17 +1,11 @@
-import {
-  createElement,
-  Fragment,
-  useCallback,
-  useMemo,
-  type ReactNode,
-} from 'react'
+import { createElement, Fragment, useMemo, type ReactNode } from 'react'
 import { useActionInfo } from '../action-info/use-action-info'
 import { useDescriptionActions } from '../description-actions/use-description-actions'
 import { useLinkMenus } from '../description-link/use-link-menus'
 import { useDamageRolls } from './use-damage-rolls'
 import { useD20Rolls } from '@/features/rolling/components/d20-rolls/use-d20-rolls'
+import { useShownCounter } from '@/features/sheet/hooks/use-shown-counter'
 import { castIndex } from '@/utils/casts'
-import { counterOf } from '@/utils/sheet-counters'
 import type { TableDamage, ActionRows } from './types'
 import type {
   SheetRoll,
@@ -19,11 +13,7 @@ import type {
   SheetFormulaRoll,
   DamageModifiers,
 } from '@/types/roll'
-import type {
-  CharacterSheet,
-  SheetAction,
-  SheetCounter,
-} from '@/types/sending-stone'
+import type { CharacterSheet, SheetAction } from '@/types/sending-stone'
 
 /**
  * What every action's row needs, on a tab or among the favorites, with the menus and dialogs its
@@ -55,11 +45,9 @@ export function useActionRows({
 }>): { rows: ActionRows; dialogs: ReactNode } {
   const spellbook = sheet.spells
   const casts = useMemo(() => castIndex(sheet), [sheet])
-  // The counters a row's menu restores, from module 0.58.0, found as the sheet shows them.
-  const counter = useCallback(
-    (named: SheetCounter) => counterOf(sheet, named),
-    [sheet],
-  )
+  // The counters a row's menu restores, from module 0.58.0, found as the sheet shows them, read
+  // once for the sheet whatever the number of rows.
+  const counter = useShownCounter(sheet)
   const { actions: d20, dialogs } = useD20Rolls(onRoll)
   // A check an activity asks for rolls as a description's does, against its DC; and damage on its
   // own asks its kind from its chip, as a description's damage does.

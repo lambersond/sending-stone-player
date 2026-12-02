@@ -1,5 +1,4 @@
 import { atLeast } from '@/utils/module-version'
-import { sameCounter } from '@/utils/requests/status'
 import { allItems } from '@/utils/sheet-texts'
 import type { ShownCounter } from '@/types/counters'
 import type { FoundrySnapshot } from '@/types/foundry-settings'
@@ -70,6 +69,24 @@ export function shownCounters(
 }
 
 /**
+ * Every counter the sheet shows that may be spent from here, `spendable`, by its key
+ * (`counterKey`): the first count of each, read in one walk of the sheet, for those that look
+ * many up, as a sheet's rows do.
+ */
+export function spendableCounters(
+  sheet: Parameters<typeof shownCounters>[0],
+): ReadonlyMap<string, ShownCounter> {
+  const counters = new Map<string, ShownCounter>()
+  for (const shown of shownCounters(sheet)) {
+    const { counter, spendable } = shown.uses
+    if (spendable !== true || !counter) continue
+    const key = counterKey(counter)
+    if (!counters.has(key)) counters.set(key, shown)
+  }
+  return counters
+}
+
+/**
  * A counter as the sheet shows it, by how the module names it: the first count of it that may be
  * spent from here, `spendable`; none where none is shown so.
  */
@@ -77,10 +94,7 @@ export function counterOf(
   sheet: Parameters<typeof shownCounters>[0],
   counter: SheetCounter | undefined,
 ): ShownCounter | undefined {
-  return shownCounters(sheet).find(
-    shown =>
-      shown.uses.spendable === true && sameCounter(shown.uses.counter, counter),
-  )
+  return counter && spendableCounters(sheet).get(counterKey(counter))
 }
 
 /**

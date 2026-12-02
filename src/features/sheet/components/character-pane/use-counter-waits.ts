@@ -1,7 +1,8 @@
 import { useCallback } from 'react'
 import { EFFECT_SETTLE } from '@/constants/sending-stone'
 import { useSettle } from '@/features/sheet/hooks/use-settle'
-import { counterKey, counterOf } from '@/utils/sheet-counters'
+import { useShownCounter } from '@/features/sheet/hooks/use-shown-counter'
+import { counterKey } from '@/utils/sheet-counters'
 import type { SentCounter } from './types'
 import type { TableRollState } from '@/types/roll'
 import type { SheetCounter } from '@/types/sending-stone'
@@ -18,13 +19,14 @@ export function useCounterWaits(
   states: ReadonlyMap<string, TableRollState>,
   sheet: TableSheet,
 ) {
+  const shownOf = useShownCounter(sheet)
   const { sent, last, waitingOf } = useSettle<SentCounter>({
     states,
     settleMs: EFFECT_SETTLE,
     missing: 'waiting',
     agrees: useCallback(
-      ({ counter, from }) => counterOf(sheet, counter)?.uses.value !== from,
-      [sheet],
+      ({ counter, from }) => shownOf(counter)?.uses.value !== from,
+      [shownOf],
     ),
   })
   const waiting = useCallback(

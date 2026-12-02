@@ -3,6 +3,7 @@ import {
   counterOf,
   isRestoringModule,
   shownCounters,
+  spendableCounters,
 } from './sheet-counters'
 import {
   chargingSheet,
@@ -50,6 +51,21 @@ describe('shownCounters', () => {
       ['Lucky', 0],
       ['Staff of Stars (Starry Wisp)', 2],
       ['Superiority Dice', 3],
+    ])
+  })
+})
+
+describe('spendableCounters', () => {
+  it('keys the first count of each counter that may be spent from here, and none of the rest', () => {
+    const counters = spendableCounters(chargingSheet())
+    expect(
+      [...counters].map(([key, { name, uses }]) => [key, name, uses.value]),
+    ).toEqual([
+      ['item:sorcery:', 'Sorcery Points', 8],
+      ['item:lucky:', 'Lucky', 0],
+      ['item:replicate:', 'Replicate Magic Item', 3],
+      ['item:wand:', 'Wand of Secrets', 2],
+      ['resource:primary', 'Superiority Dice', 3],
     ])
   })
 })
