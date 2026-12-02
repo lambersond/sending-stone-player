@@ -16,14 +16,13 @@ import { useActionRows } from '../action-entry/use-action-rows'
 import { useActivityMenu } from '../action-entry/use-activity-menu'
 import {
   activityDetail,
-  castNote,
   dimmed,
   firstInFoundry,
-  forwardNote,
   moreNote,
   ledAction,
   otherActivities,
   ownUses,
+  rowNotes,
   usesName,
   viewOf,
   actionTitle,
@@ -463,13 +462,14 @@ function ActionTableRow({
   const cast = castOf(action, rows.casts)
   const { uses } = action
   const others = otherActivities(action, rows.spellbook)
-  // Its range has a column of its own.
+  // Its range has a column of its own; how it's used is said as a list's row says it.
   const detail = joinParts(
     action.activityName,
-    castNote(cast),
-    forwardNote(action.forward),
-    view.spent && 'No slots left',
-    firstInFoundry(action) && 'Used in Foundry',
+    ...rowNotes(action, {
+      cast,
+      spent: view.spent,
+      foundry: firstInFoundry(action),
+    }),
     !open && moreNote(others.length),
   )
   // A spell listed here can be cast, so it's prepared: Unprepare, or none if always (0.42.1).

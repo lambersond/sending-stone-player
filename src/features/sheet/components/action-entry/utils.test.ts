@@ -1,4 +1,6 @@
+import { joinParts } from '../../utils/join-parts'
 import {
+  activityDetail,
   finishingOf,
   inFoundryNote,
   ledAction,
@@ -163,5 +165,35 @@ describe('inFoundryNote and finishingOf', () => {
   ])('says of %s: %p, leaving %p', (_name, use, note, finishing) => {
     expect(inFoundryNote(use)).toBe(note)
     expect(finishingOf(use)).toBe(finishing)
+  })
+})
+
+// Module 0.58.0 (item 129): an activity listed beneath a row says who finishes a use made as it is,
+// as the row itself does, in place of "Used in Foundry".
+describe('activityDetail of a use made as it is', () => {
+  const marked = (type: 'summon' | 'transform') => ({
+    ...summonUse('way'),
+    type,
+    summon: undefined,
+    inFoundry: true as const,
+  })
+  const parent = rowOf([slotWay])
+  const detailOf = (activity: SheetActivity['activity']) =>
+    joinParts(...activityDetail({ ...slotWay, activity }, parent, false)) ?? ''
+
+  it.each([
+    ['a transformation marked', marked('transform'), 'Gamemaster transforms'],
+    ['a summoning marked', marked('summon'), 'No creature in Foundry'],
+    ['a summoning that places its creature', summonUse('way'), ''],
+    ['one the app leaves to Foundry', null, 'Used in Foundry'],
+  ])('says of %s: %p', (_name, activity, said) => {
+    const detail = detailOf(activity)
+    for (const words of [
+      'Gamemaster transforms',
+      'No creature in Foundry',
+      'Used in Foundry',
+    ]) {
+      expect(detail.includes(words)).toBe(words === said)
+    }
   })
 })

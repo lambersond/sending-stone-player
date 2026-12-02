@@ -383,6 +383,29 @@ export function firstInFoundry(action: SheetAction): boolean {
 }
 
 /**
+ * What a row says of how it's used, alike in a list's row, a table's and an activity's beneath
+ * either: what casting it from an item, or using another, costs; whether it's out of slots; from
+ * module 0.58.0, who finishes a use made as it is in Foundry; and whether it's used only there.
+ * @param foundry - Whether it's used only in Foundry: an activity's own, or a row's first.
+ */
+export function rowNotes(
+  { forward, activity }: Pick<SheetActivity, 'forward' | 'activity'>,
+  {
+    cast,
+    spent,
+    foundry,
+  }: { cast?: SheetCast | null; spent: boolean; foundry: boolean },
+): (string | false | undefined)[] {
+  return [
+    castNote(cast),
+    forwardNote(forward),
+    spent && 'No slots left',
+    inFoundryNote(activity),
+    foundry && 'Used in Foundry',
+  ]
+}
+
+/**
  * What to say of one of an action's activities beneath it: how it's used and how far it reaches,
  * where that differs from the action, its kinds of damage, and whether it's out of slots, or used
  * only in Foundry.
@@ -413,11 +436,7 @@ export function activityDetail(
         activity.damage.flatMap(part => (part.type ? [part.type] : [])),
       ),
     ].join(', '),
-    castNote(cast),
-    forwardNote(activity.forward),
-    spent && 'No slots left',
-    inFoundryNote(activity.activity),
-    !usedFromApp(activity) && 'Used in Foundry',
+    ...rowNotes(activity, { cast, spent, foundry: !usedFromApp(activity) }),
   ]
 }
 
@@ -707,11 +726,11 @@ export function entryDetail(
     activationIn(action, section),
     action.range,
     view.types.join(', '),
-    castNote(cast),
-    forwardNote(action.forward),
-    view.spent && 'No slots left',
-    inFoundryNote(action.activity),
-    firstInFoundry(action) && 'Used in Foundry',
+    ...rowNotes(action, {
+      cast,
+      spent: view.spent,
+      foundry: firstInFoundry(action),
+    }),
     moreNote(more),
     // What recharges its uses, as dnd5e's stat block says it, in place of "Recharge [5+]".
     uses?.recharge ? rechargeWords(uses.recharge) : undefined,
