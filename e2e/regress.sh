@@ -358,10 +358,11 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # compendium listed strongest first, searched, the arrows' check, Choose Wolf, focus on Back then on
 # Change…; cast with the Wolf, the tray's "…places 2 × Wolf", the card's line and the Gamemaster's
 # Shift-click words; the card's Summon placing the Wolves without dnd5e's compendium browser and
-# Shift-click opening it; the list at 390 and 1280; the Gamemaster's seat choosing none; and module
-# 0.57.0, its picker's Creature row with no Choose…, nothing listed or sent, the browser opened.
-run summons 52 SHOTS=$O/shots-summons
-run summons 52 MIDI=1
-run summons 52 DND5E6=1
+# Shift-click opening it; the list at 390 and 1280, nothing of it below Choose; the Gamemaster's
+# seat choosing none; and module 0.57.0, its picker's Creature row with no Choose…, nothing listed
+# or sent, the browser opened.
+run summons 54 SHOTS=$O/shots-summons
+run summons 54 MIDI=1
+run summons 54 DND5E6=1
 run summons 5 SKEW=053 MODULE=$O/module-0.53.0
 run summons 36 SKEW=057 MODULE=$O/module-0.57.0

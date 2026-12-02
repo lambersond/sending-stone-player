@@ -30,7 +30,7 @@
 //    Challenge Rating of 1 or lower", Choose…, its six Beasts strongest first, searched and checked
 //    by the arrows, Choose Wolf; Cast, "…places 2 × Wolf", the card's line; the card's Summon placing
 //    the Wolves without dnd5e's compendium browser, Shift-click opening it; the list at 390 and
-//    1280; the Gamemaster's seat choosing none.
+//    1280, nothing of it showing below Choose; the Gamemaster's seat choosing none.
 // MIDI=1: the uses through Midi-QOL's stand-in. DND5E6=1: dnd5e 6.0.5's card and dice. SKEW=053 with
 // MODULE=module-0.53.0: nothing to cast, and no request naming a summon. SKEW=057 with
 // MODULE=module-0.57.0: summonings cast, but Conjure Animals' picker reads "Creature" with no
@@ -649,7 +649,8 @@ part('8. a summoning whose creature is lost')
 // Rating of 1 or lower", Choose…, its six Beasts strongest first, searched, the arrows moving the
 // check; Choose Wolf; Cast, the tray's "…places 2 × Wolf", the card's line; the card's Summon placing
 // the Wolves without dnd5e's compendium browser, Shift-click opening it; the list at 390 and 1280,
-// one column, nothing sideways, Back and Choose keeping focus; the Gamemaster's seat choosing none.
+// one column, nothing sideways, nothing of it below Choose, Back and Choose keeping focus; the
+// Gamemaster's seat choosing none.
 // With module 0.57.0 none is chosen: no Choose…, nothing listed or sent, the browser opened.
 /** The creatures a summoning lists, each card's name, in order. */
 const cardNames = list => list.getByRole('radiogroup', { name: 'Creatures' }).getByRole('radio')
@@ -757,6 +758,21 @@ if (NEW) {
     const lefts = await at.getByRole('radio').evaluateAll(all => [...new Set(all.map(card => Math.round(card.getBoundingClientRect().left)))])
     const wide = await sideways(who.page)
     const backFirst = await focused(who) === 'Back'
+    // Nothing of the list shows below Choose: the strip from its button to the scroll area's edge is
+    // the button's own foot wherever the list overflows, as it does at 390.
+    const below = await at.getByRole('button', { name: /^Choose(?: |$)/ }).evaluate(choose => {
+      let scroller = choose.parentElement
+      while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement
+      const edge = scroller.getBoundingClientRect().top + scroller.clientTop + scroller.clientHeight
+      const { left, right, bottom } = choose.getBoundingClientRect()
+      let cards = 0
+      for (let y = Math.ceil(bottom) + 1; y < edge; y += 2) {
+        if ([left + 4, (left + right) / 2, right - 4].some(x => document.elementFromPoint(x, y)?.closest('[role=radiogroup]'))) cards += 1
+      }
+      return { overflows: scroller.scrollHeight > scroller.clientHeight, strip: Math.round(edge - bottom), cards }
+    })
+    check(below.cards === 0 && (who !== phone || below.overflows),
+      `at ${who.width} nothing of the list shows below Choose, its foot reaching the dialog's edge (${below.strip} px below it, list rows seen there ${below.cards}, the list ${below.overflows ? 'overflowing' : 'whole'})`)
     if (PLAIN) await shootBoth(who, 'summons-creature-list', at)
     const direWolf = at.getByRole('radio', { name: /^Dire Wolf,/ })
     await press(direWolf)

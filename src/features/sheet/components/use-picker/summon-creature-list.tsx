@@ -109,7 +109,10 @@ export function SummonCreatureList({
           />
         ))}
       </div>
-      <div className='sticky bottom-0 bg-card pt-2'>
+      {/* Its background reaches the dialog's edge through the scroll area's own bottom padding
+          (the Modal's p-5), so no card shows below Choose; the negative margin keeps the list's
+          end where it was. */}
+      <div className='sticky -bottom-5 -mb-5 bg-card pt-2 pb-5'>
         <button
           type='button'
           aria-disabled={taken ? undefined : true}
