@@ -231,20 +231,22 @@ describe('features/rolling/utils/tray-words, a use finished in Foundry (module 0
     expect(usedWords(roll, { status: 'done' }, role)).toBe(words)
   })
 
-  // A spell's transformation cast at a level where dnd5e offers it more than one creature is
-  // refused "activity": said so, at either seat; any other refusal, or a summoning's, as before.
+  // A transformation made as it is is refused "activity" for several causes: a spell's cast at a
+  // level where dnd5e doesn't offer it one creature, or any at its own level (a feature's always
+  // is), where Midi-QOL now makes its uses or the item changed since the sheet was sent. The words
+  // name no cause, at either seat; any other refusal, or a summoning's, as before.
   it.each<[string, LocalUse, string, string]>([
     [
       'a spell’s transformation at a level with a choice',
       { ...shape, label: 'Shapes of the Pack', spell: true },
       'activity',
-      'Not cast at the table: at that level it doesn’t offer one set creature, so cast it in Foundry',
+      'Not cast at the table: it can’t be cast from Sending Stone now, so cast it in Foundry',
     ],
     [
-      'a feature’s',
+      'a feature’s, at its own level',
       shape,
       'activity',
-      'Not used at the table: at that level it doesn’t offer one set creature, so use it in Foundry',
+      'Not used at the table: it can’t be used from Sending Stone now, so use it in Foundry',
     ],
     [
       'a transformation with nothing left',

@@ -543,16 +543,19 @@ export function usedWords(
 
 /**
  * Why a transformation made as it is wasn't, from module 0.58.0, where the game says only that it
- * can't be used from here: at the level it's cast at, dnd5e doesn't offer it one set creature, so
- * it's to be used in Foundry. Nothing for any other use or reason.
+ * can't be used from here: it's to be used in Foundry. The game gives that one reason for several
+ * causes (a level that doesn't offer one set creature, Midi-QOL now making its uses, an item
+ * changed since the sheet was sent), so the words name none of them. Nothing for any other use or
+ * reason.
  */
 function finishingReason(
   roll: LocalUse,
   state: TableRollState,
 ): string | undefined {
   if (roll.finishing !== 'transform') return undefined
+  const [done, todo] = roll.spell ? ['cast', 'cast'] : ['used', 'use']
   return (state.reason ?? state.status) === 'activity'
-    ? `at that level it doesn’t offer one set creature, so ${roll.spell ? 'cast' : 'use'} it in Foundry`
+    ? `it can’t be ${done} from Sending Stone now, so ${todo} it in Foundry`
     : undefined
 }
 
