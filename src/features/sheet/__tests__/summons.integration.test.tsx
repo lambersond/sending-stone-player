@@ -183,3 +183,107 @@ describe('summon activities at the table, from module 0.54.0', () => {
     )
   })
 })
+
+/** Thorin's sheet as the module sends it to an app that reads summons 2. */
+const choosingSheet = () => {
+  const sheet = summoningSheet()
+  sheet.spells[2].spells[0].activity!.summon!.choosable = true
+  return sheet
+}
+
+describe('a summoning’s creature chosen at the table, from module 0.58.0 (item 130)', () => {
+  beforeEach(() => {
+    globalThis.localStorage.clear()
+    globalThis.localStorage.setItem(TOASTS_KEY, 'off')
+  })
+
+  const BOAR = 'Compendium.dnd5e.monsters.Actor.poolBoar00000000'
+  /** The game's listing: the Beasts of Challenge Rating ½ or lower. */
+  const LISTED = {
+    status: 'done',
+    visible: true,
+    rolls: [],
+    summonCreatures: {
+      creatures: [
+        {
+          uuid: BOAR,
+          name: 'Boar',
+          img: null,
+          size: 'Medium',
+          type: 'Beast',
+          cr: 0.25,
+          ac: 11,
+          speeds: ['Walk 40 ft'],
+          source: 'Monsters (SRD)',
+        },
+      ],
+      more: false,
+      cr: 0.5,
+    },
+  }
+
+  it('lists Conjure Animals’ creatures, casts it as the Boar chosen, and says the Gamemaster places 4 × Boar', async () => {
+    const user = userEvent.setup()
+    const posted = answering({ 'req-1': LISTED, 'req-2': CAST })
+    render(
+      <CharacterPane
+        characterId='char-thorin'
+        name='Thorin'
+        sheet={toTableSheet(choosingSheet(), GAME)}
+        rollsToTable={['use', 'summonCreatures']}
+      />,
+    )
+    await show(user, 'Spells')
+    await user.click(
+      screen.getByRole('button', { name: 'Cast Conjure Animals' }),
+    )
+    const picker = screen.getByRole('dialog', { name: 'Conjure Animals' })
+    await user.click(
+      within(picker).getByRole('radio', {
+        name: 'Challenge Rating of ½ or lower, 4 of them',
+      }),
+    )
+    await user.click(
+      within(picker).getByRole('button', { name: 'Choose a creature' }),
+    )
+    expect(posted[0]).toEqual({
+      kind: 'summonCreatures',
+      summonCreatures: {
+        item: 'conjureAnimals',
+        activity: 'caSummon',
+        profile: 'caCrHalf',
+        level: 3,
+      },
+      mode: 0,
+      explicit: false,
+      extras: [],
+      dice: [],
+    })
+    await user.click(
+      await within(picker).findByRole(
+        'radio',
+        { name: /^Boar/ },
+        { timeout: 5000 },
+      ),
+    )
+    await user.click(
+      within(picker).getByRole('button', { name: 'Choose Boar' }),
+    )
+    await user.click(within(picker).getByRole('button', { name: 'Cast' }))
+
+    expect(posted[1]).toMatchObject({
+      kind: 'use',
+      item: 'conjureAnimals',
+      activity: 'caSummon',
+      slot: 'spell3',
+      summon: { profile: 'caCrHalf', creature: BOAR },
+    })
+    await waitFor(
+      () =>
+        expect(screen.getByRole('status')).toHaveTextContent(
+          'Cast at the table · your Gamemaster places 4 × Boar in Foundry',
+        ),
+      { timeout: 5000 },
+    )
+  })
+})

@@ -559,7 +559,7 @@ export function useSheetRoller(
 
   // Keeps a spell or feature used, first among the rolls; for a summoning, from module 0.54.0,
   // whether what it summons is one creature or more; and from module 0.58.0, for one used as it
-  // is, what's finished in Foundry.
+  // is, what's finished in Foundry, and the creature its player chose, as many as it summons.
   const logUse = useCallback(
     (
       label: string,
@@ -567,6 +567,7 @@ export function useSheetRoller(
       itemCast?: boolean,
       placing?: LocalUse['placing'],
       finishing?: LocalUse['finishing'],
+      creature?: string,
     ): LocalUse =>
       keep('use', {
         label,
@@ -574,6 +575,7 @@ export function useSheetRoller(
         ...(itemCast && { itemCast }),
         ...(placing && { placing }),
         ...(finishing && { finishing }),
+        ...(creature && { creature }),
       }),
     [keep],
   )

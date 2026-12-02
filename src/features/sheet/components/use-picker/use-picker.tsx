@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { actionTitle } from '../action-entry/utils'
 import { AloneChoices } from './alone-choices'
 import { Choices } from './choices'
@@ -8,7 +8,9 @@ import { ALONE_SPEND_KEY } from './constants'
 import { NO_CASTS } from './utils'
 import { Modal } from '@/components/modal/modal'
 import type { Picked, Picking } from './types'
+import type { SummonCreatureList } from '@/features/rolling/types'
 import type { Belonging } from '@/features/sheet/types'
+import type { SummonCreaturesInput } from '@/types/roll'
 import type { CastIndex, SheetSpellSection } from '@/types/sending-stone'
 import type { TableCombat } from '@/types/table'
 
@@ -34,7 +36,9 @@ const NO_BELONGINGS: ReadonlyMap<string, Belonging> = new Map()
  * its user, as Self, where it's offered: first, and marked the default, or ticked already, for one
  * made there by default, as a potion. One that enchants is used at no one: with the way it
  * enchants, of those it offers at the level chosen, and for one that enchants another item, the
- * item tapped, or none, to leave on its card.
+ * item tapped, or none, to leave on its card. From module 0.58.0, where a summoning's player may
+ * choose its creature (`readCreatures`), the same dialog turns to its list, "Choose a creature",
+ * and Back turns it back, the choices made kept.
  */
 export function UsePicker({
   picking,
@@ -47,6 +51,7 @@ export function UsePicker({
   selfTargets = false,
   moreTargets = false,
   spendKey = ALONE_SPEND_KEY,
+  readCreatures,
   onPick,
   onClose,
 }: Readonly<{
@@ -73,9 +78,18 @@ export function UsePicker({
    * 0.41.0: `ALONE_SPEND_KEY`, then its seat and pane.
    */
   spendKey?: string
+  /**
+   * Lists a summoning's creatures, from module 0.58.0, at the seat of a player who may choose one;
+   * none elsewhere, where the Gamemaster chooses in Foundry.
+   */
+  readCreatures?: (input: SummonCreaturesInput) => Promise<SummonCreatureList>
   onPick: (picked: Picked) => void
   onClose: () => void
 }>) {
+  // The picking whose summoning's creatures are listed, from module 0.58.0: a new picking is never
+  // listing, as it's derived from the one it was opened for.
+  const [listingOf, setListingOf] = useState<Picking>()
+  const listing = picking !== undefined && listingOf === picking
   // Damage on its own's picker gives focus to the choice made in its first row of chips, or to
   // its switch where it shows none (module 0.41.0).
   const first = useRef<HTMLElement>(null)
@@ -90,7 +104,12 @@ export function UsePicker({
     <Modal
       open={picking !== undefined}
       onClose={onClose}
-      title={title}
+      title={listing ? 'Choose a creature' : title}
+      back={
+        listing
+          ? { label: 'Back', onClick: () => setListingOf(undefined) }
+          : undefined
+      }
       initialFocus={picking?.kind === 'alone' ? first : undefined}
     >
       {picking?.kind === 'alone' && (
@@ -113,6 +132,9 @@ export function UsePicker({
           areas={areas}
           selfTargets={selfTargets}
           moreTargets={moreTargets}
+          listing={listing}
+          onListing={open => setListingOf(open ? picking : undefined)}
+          readCreatures={readCreatures}
           onPick={onPick}
         />
       )}

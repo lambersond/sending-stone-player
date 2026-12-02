@@ -159,6 +159,12 @@ export function CharacterPane({
   // Who its attacks and uses may be at: the encounter's, but none for a constant companion with no
   // token (module 0.54.0), whose Combat tab still shows it.
   const pickFrom = targetless ? undefined : combat
+  // From module 0.58.0, a summoning's creatures listed for its player to choose one: at the
+  // character's own pane, at the player's seat, where the game lists them.
+  const readCreatures =
+    !creature && role === 'player' && table.takes('summonCreatures')
+      ? table.readSummonCreatures
+      : undefined
   const picking = usePicking({
     locked,
     lockedNow,
@@ -168,6 +174,7 @@ export function CharacterPane({
     entries,
     itemCasts,
     combat: pickFrom,
+    choosing: readCreatures !== undefined,
   })
   const { tab, tabs, show, scroller } = useSheetTabs({ sheet, creature, notes })
   const [body, setBody] = useState<HTMLDivElement | null>(null)
@@ -443,6 +450,7 @@ export function CharacterPane({
           last={picking.lastTarget}
           // Damage on its own's Spend switch, kept on this device for the seat and this pane.
           spendKey={`${ALONE_SPEND_KEY}:${role}:${characterId}`}
+          readCreatures={readCreatures}
           onPick={picking.pick}
           onClose={picking.closePicker}
         />

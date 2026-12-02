@@ -472,7 +472,8 @@ function countedVerb(roll: LocalUse, verb: string): string {
 /**
  * What a use made at the table says: charges spent, how many; the damage or healing that follows
  * it, where its kind needn't be chosen first; for an enchant activity, the enchantment it applied;
- * and for a summon activity, from module 0.54.0, who places the creature, or creatures, in Foundry.
+ * and for a summon activity, from module 0.54.0, who places the creature, or creatures, in Foundry,
+ * from module 0.58.0 naming the one its player chose, as many as it summons: "2 × Wolf".
  */
 function usedAt(
   roll: LocalUse,
@@ -490,7 +491,7 @@ function usedAt(
     follows ? `, its ${damage.healing ? 'healing' : 'damage'} to follow` : '',
     enchanted ? ` ${enchanted}` : '',
     roll.placing
-      ? ` · ${seatWords(role).places} the ${creatures} in Foundry`
+      ? ` · ${seatWords(role).places} ${roll.creature ?? `the ${creatures}`} in Foundry`
       : '',
     finishingWords(roll.finishing, role),
   ].join('')

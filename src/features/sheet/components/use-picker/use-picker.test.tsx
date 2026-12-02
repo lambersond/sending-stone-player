@@ -2262,3 +2262,165 @@ describe('components/character-sheet/use-picker for summon activities, from modu
     ).toBeInTheDocument()
   })
 })
+
+/** A creature the game lists, as the module sends it. */
+const listedCreature = (name: string, cr: number, size = 'Medium') => ({
+  uuid: `Compendium.dnd5e.monsters.Actor.${name.replaceAll(' ', '').padEnd(16, '0')}`,
+  name,
+  img: null,
+  size,
+  type: 'Beast',
+  cr,
+  ac: 12,
+  speeds: ['Walk 40 ft'],
+  source: 'Monsters (SRD)',
+})
+
+/** The picker's title, as its dialog is named. */
+const dialogName = () =>
+  screen.getByRole('dialog').querySelector('h2')?.textContent
+
+describe('components/character-sheet/use-picker, a summoning’s creature chosen, from module 0.58.0 (item 130)', () => {
+  const sheet = summoningSheet()
+  const conjure = sheet.spells[2].spells[0]
+  // Conjure Animals as the module sends it to an app that reads summons 2: its creature chosen.
+  const animals = spellAction({
+    ...conjure,
+    activity: {
+      ...conjure.activity!,
+      summon: { ...conjure.activity!.summon!, choosable: true },
+    },
+  })!
+  const LIST = {
+    creatures: [
+      listedCreature('Black Bear', 0.5),
+      listedCreature('Boar', 0.25),
+      listedCreature('Wolf', 0.25),
+    ],
+    more: false,
+    cr: 0.5,
+  }
+
+  const renderChoosing = (reads = true) => {
+    const onPick = jest.fn()
+    const readCreatures = jest.fn(async () => LIST)
+    render(
+      <UsePicker
+        picking={using(animals)}
+        combat={fight}
+        spellbook={sheet.spells}
+        readCreatures={reads ? readCreatures : undefined}
+        onPick={onPick}
+        onClose={jest.fn()}
+      />,
+    )
+    return { onPick, readCreatures }
+  }
+
+  it('chooses the creature from its list, its level and band kept, and casts with it', async () => {
+    const user = userEvent.setup()
+    const { onPick, readCreatures } = renderChoosing()
+    expect(screen.getByRole('group', { name: 'How many' })).toBeInTheDocument()
+    expect(
+      screen.getByText('Your Gamemaster chooses in Foundry.'),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: /^5th/ }))
+    await user.click(
+      screen.getByRole('radio', { name: `${cr('½')}, 8 of them` }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Choose a creature' }))
+    expect(dialogName()).toBe('Choose a creature')
+    // The choices stay, hidden, while the list shows in their place.
+    expect(screen.queryByRole('button', { name: 'Cast' })).toBeNull()
+    expect(screen.queryByRole('group', { name: 'How many' })).toBeNull()
+    expect(
+      screen.getByRole('group', { name: 'How many', hidden: true }),
+    ).toBeInTheDocument()
+    expect(readCreatures).toHaveBeenCalledWith({
+      item: 'conjureAnimals',
+      activity: 'caSummon',
+      profile: 'caCrHalf',
+      level: 5,
+    })
+    expect(
+      await screen.findByText('3 creatures of CR 1/2 or lower'),
+    ).toBeInTheDocument()
+    // The arrows check the next card, and the list stays open.
+    const group = screen.getByRole('radiogroup', { name: 'Creatures' })
+    within(group).getAllByRole('radio')[0].focus()
+    await user.keyboard('{ArrowDown}{ArrowDown}')
+    expect(
+      within(group)
+        .getAllByRole('radio')
+        .map(card => card.getAttribute('aria-checked')),
+    ).toEqual(['false', 'true', 'false'])
+    expect(dialogName()).toBe('Choose a creature')
+    await user.click(screen.getByRole('button', { name: 'Choose Boar' }))
+    expect(dialogName()).toBe('Conjure Animals')
+    expect(
+      screen.getByRole('button', { name: 'Change the creature, Boar' }),
+    ).toHaveFocus()
+    expect(screen.getByText('Medium Beast · CR 1/4')).toBeInTheDocument()
+    expect(
+      screen.getByRole('radio', { name: /^5th/ }).getAttribute('aria-checked'),
+    ).toBe('true')
+    expect(
+      screen
+        .getByRole('radio', { name: `${cr('½')}, 8 of them` })
+        .getAttribute('aria-checked'),
+    ).toBe('true')
+    await user.click(screen.getByRole('button', { name: 'Cast' }))
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [],
+      slot: 'spell5',
+      summon: { profile: 'caCrHalf', creature: LIST.creatures[1].uuid },
+      creature: 'Boar',
+    })
+  })
+
+  it('lets the Gamemaster choose after all, and turns Back to Choose…', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderChoosing()
+    await user.click(screen.getByRole('button', { name: 'Choose a creature' }))
+    await user.click(await screen.findByRole('radio', { name: /^Wolf/ }))
+    await user.click(screen.getByRole('button', { name: 'Choose Wolf' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Let your Gamemaster choose' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Choose a creature' }))
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    expect(dialogName()).toBe('Conjure Animals')
+    expect(
+      screen.getByRole('button', { name: 'Choose a creature' }),
+    ).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Cast' }))
+    expect(onPick.mock.calls[0][0]).not.toHaveProperty('creature')
+    expect(onPick.mock.calls[0][0].summon).not.toHaveProperty('creature')
+  })
+
+  it('drops the creature chosen as the level changes, as it may not fit', async () => {
+    const user = userEvent.setup()
+    renderChoosing()
+    await user.click(screen.getByRole('button', { name: 'Choose a creature' }))
+    await user.click(await screen.findByRole('radio', { name: /^Boar/ }))
+    await user.click(screen.getByRole('button', { name: 'Choose Boar' }))
+    await user.click(screen.getByRole('radio', { name: /^4th/ }))
+    expect(
+      screen.queryByRole('button', { name: /^Change the creature/ }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Choose a creature' }),
+    ).toBeInTheDocument()
+  })
+
+  it('offers no creature to choose where the seat lists none', () => {
+    renderChoosing(false)
+    expect(screen.getByRole('group', { name: 'Creature' })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('group', { name: 'How many' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Choose a creature' }),
+    ).not.toBeInTheDocument()
+  })
+})

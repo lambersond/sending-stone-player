@@ -6,7 +6,7 @@ import {
   summonAria,
   summonLabels,
 } from '@/features/sheet/utils/summons'
-import type { ProfileOption } from './types'
+import type { ChosenCreature, ProfileOption } from './types'
 import type { SheetSummon } from '@/types/sending-stone'
 
 /**
@@ -14,7 +14,8 @@ import type { SheetSummon } from '@/types/sending-stone'
  * chosen, as chips labelled as dnd5e's dialog labels them there, each told a screen reader without
  * the "×"; the creature chosen, the first offered by default, as dnd5e presets it; and the type and
  * size, where it offers a choice, the first by default. What's chosen goes to the game as `choice`,
- * none where it offers no creature at that level.
+ * none where it offers no creature at that level. From module 0.58.0, for a summoning by Challenge
+ * Rating, the creature its player chose from the list, dropped as the band or level changes.
  */
 export function useSummonChoices(
   summon: SheetSummon | undefined,
@@ -30,15 +31,30 @@ export function useSummonChoices(
   const [chosen, setCreature] = useState<string>()
   const [type, setType] = useState<string>()
   const [size, setSize] = useState<string>()
-  const creature = offered.find(({ id }) => id === chosen) ?? offered[0]
+  // From module 0.58.0, the creature its player chose from the list: kept only while its profile
+  // and level are the ones chosen, as it may not fit another.
+  const [picked, setPicked] = useState<ChosenCreature>()
+  const profile = offered.find(({ id }) => id === chosen) ?? offered[0]
+  const creature =
+    picked && picked.profile === profile?.id && picked.level === level
+      ? picked
+      : undefined
   const choice =
-    summon && creature
-      ? summonChoiceOf(summon, creature.id, { type, size })
+    summon && profile
+      ? summonChoiceOf(summon, profile.id, {
+          type,
+          size,
+          creature: creature?.uuid,
+        })
       : undefined
   return {
     summon,
     options,
     choice,
+    level,
+    creature,
+    chooseCreature: setPicked,
+    dropCreature: () => setPicked(undefined),
     setCreature,
     setType,
     setSize,

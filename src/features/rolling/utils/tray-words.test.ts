@@ -156,6 +156,41 @@ describe('features/rolling/utils/tray-words, a summoning cast (module 0.54.0)', 
 
 // Module 0.58.0 (item 128): a counter's uses spent restored, as the tray's line says it, and why
 // one wasn't, made only from the count the page showed, never past the most.
+describe('features/rolling/utils/tray-words, a summoning’s creature chosen (module 0.58.0, item 130)', () => {
+  const animals: LocalUse = {
+    kind: 'use',
+    id: 'u-ca',
+    label: 'Conjure Animals',
+    spell: true,
+    placing: 'many',
+    creature: '2 × Wolf',
+    at: 0,
+  }
+
+  it.each<[string, LocalUse, 'player' | 'gm', string]>([
+    [
+      'two wolves, at the player’s seat',
+      animals,
+      'player',
+      'Cast at the table · your Gamemaster places 2 × Wolf in Foundry',
+    ],
+    [
+      'one owl, at the Gamemaster’s',
+      {
+        ...animals,
+        placing: 'one',
+        creature: 'Owl',
+        label: 'Wild Companion',
+        spell: false,
+      },
+      'gm',
+      'Used at the table · you place Owl in Foundry',
+    ],
+  ])('names the creature chosen, %s', (_name, roll, role, words) => {
+    expect(usedWords(roll, { status: 'done' }, role)).toBe(words)
+  })
+})
+
 describe('features/rolling/utils/tray-words, charges restored (module 0.58.0)', () => {
   /** One of Wild Shape restored. */
   const restored: LocalUse = {

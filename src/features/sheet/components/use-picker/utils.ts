@@ -3,12 +3,16 @@ import { chargesOf } from '../action-info/utils'
 import { PILLS } from './constants'
 import { MAX_USE_TARGETS } from '@/constants/sending-stone'
 import { enchantOf, offeredProfiles } from '@/features/sheet/utils/enchantments'
-import { offeredSummons, summonOf } from '@/features/sheet/utils/summons'
+import {
+  choosableOf,
+  offeredSummons,
+  summonOf,
+} from '@/features/sheet/utils/summons'
 import { slotPools, ordinal, defaultPool } from '@/utils/action-groups'
 import { aloneSelection } from '@/utils/alone-choices'
 import { articleOf } from '@/utils/articles'
 import { castOf, castAtLevel } from '@/utils/casts'
-import { listed } from '@/utils/roll-reasons'
+import { listed, reasons } from '@/utils/roll-reasons'
 import { seatWords } from '@/utils/seat-words'
 import {
   offersSelf,
@@ -254,9 +258,11 @@ function slotWords(pool: SlotPool): string {
  * item casts is cast, where it may be cast higher? One that enchants another item always asks
  * which, or to leave it on its card; one that enchants its own, how, where it may more ways than
  * one. One that summons, from module 0.54.0, asks where a level may be chosen, where it offers
- * other than one creature at the level it's cast at by default, or a choice of type or size.
+ * other than one creature at the level it's cast at by default, or a choice of type or size; and
+ * from module 0.58.0, where its player may choose its creature at a seat that can list them.
  * @param casts - How each spell an item casts is cast, by its copy's id.
  * @param selfTargets - Whether the game makes a use at its user as asked, from module 0.22.0.
+ * @param choosing - Whether the seat can list a summoning's creatures, from module 0.58.0.
  */
 export function asks(
   picking: Picking,
@@ -264,6 +270,7 @@ export function asks(
   spellbook: SheetSpellSection[],
   casts: CastIndex = NO_CASTS,
   selfTargets = false,
+  choosing = false,
 ): boolean {
   const { pools, levels, ammunition, modes } = choicesOf(
     picking,
@@ -306,7 +313,8 @@ export function asks(
       levels.length > 0 ||
       offeredSummons(summon, level).length !== 1 ||
       summon.types.length > 0 ||
-      summon.sizes.length > 0
+      summon.sizes.length > 0 ||
+      creatureChooser(summon, choosing)
     )
   }
   const targets =
@@ -374,7 +382,11 @@ export function summonPicks(
 export function summonChoiceOf(
   summon: SheetSummon,
   profile: string,
-  { type, size }: { type?: string; size?: string } = {},
+  {
+    type,
+    size,
+    creature,
+  }: { type?: string; size?: string; creature?: string } = {},
 ): NonNullable<Picked['summon']> {
   const typed = type ?? summon.types[0]?.key
   const sized = size ?? summon.sizes[0]?.key
@@ -382,7 +394,33 @@ export function summonChoiceOf(
     profile,
     ...(typed && { type: typed }),
     ...(sized && { size: sized }),
+    ...(creature && { creature }),
   }
+}
+
+/**
+ * Whether a summoning's picker offers its player the creature to choose, from module 0.58.0: one
+ * its sheet marks choosable, at a seat that can list the creatures.
+ */
+export function creatureChooser(
+  summon: SheetSummon | undefined,
+  canRead: boolean,
+): boolean {
+  return canRead && choosableOf(summon)
+}
+
+/**
+ * Why a summoning's creatures aren't listed, from module 0.58.0, as the seat reads it: why the
+ * game couldn't list them; or, where the app took the read with no id to follow it by
+ * (`unfollowed`), that they couldn't be read back this time.
+ */
+export function creaturesFailedWords(role: SeatRole, key: string): string {
+  if (key === 'unfollowed') {
+    return 'The creatures couldn’t be read back this time. Try again in a moment.'
+  }
+  const reason = reasons(role)[key] ?? 'something went wrong'
+  const { game } = seatWords(role)
+  return `${game.charAt(0).toUpperCase()}${game.slice(1)} couldn’t list the creatures: ${reason}.`
 }
 
 /**
