@@ -19,6 +19,114 @@ one. ROADMAP.md began with v0.34, so the versions before it have none, and an it
 version's list names that version, such as v0.44 item 4. v1.x's list is renumbered as it changes,
 so an item from it is named with its number when it was built, which may since be another's.
 
+## v0.58.0-rc
+
+### Features
+
+- **Restore a use.** Hold a spell's, feature's or item's row or its button, such as Use or Cast, or
+  right-click either, or open its uses: "Restore 1 · Wild Shape" gives back one spent, from the
+  count you see, with a line in the game's chat ("Regains 1 · Wild Shape"); greyed "None used" at
+  full. The uses count stays a button at none left, its popover restoring alone. Needs Sending
+  Stone 0.58.0 in Foundry; with an older one there's no Restore and the count at none is text. (app
+  and module, item 128)
+- **A Cast for a summoning whose creature isn't in Foundry, and a Use for a transformation into one
+  creature.** The row, in a list or a table, says "No creature in Foundry" or "Gamemaster
+  transforms"; the picker asks only the level; the card is posted for the Gamemaster to place the
+  creature by hand or press Transform. A spell cast at a level where it offers anything but one
+  creature is turned down, and a transformation turned down at the table says to cast it in Foundry
+  (or use it, for a feature). Before, the row had no Cast or Use. Not for Midi-QOL's own
+  transformations, while its Replace dnd5e activities is on, as by default. Needs Sending
+  Stone 0.58.0 in Foundry. (app and module, item 129)
+
+### Fixes
+
+- **Use spends a use, where a feature can be used more than one way.** Wild Companion's Use now
+  summons with Wild Shape, which it spends; summoning with a spell slot is listed beneath it with a
+  Use of its own, in a list or a table. Before, Use was the first way and spent a 1st-level spell
+  slot without saying so. (app, item 127)
+
+### Maintenance
+
+- **End-to-end checks.** `uses` checks Wild Companion's row led by "Summon with Wild Shape · 1
+  more", its Use spending a use of Wild Shape and no spell slot, and "Summon with Spell Slot"
+  beneath it (item 127); Wild Shape restored from a touch held on that Use at 390 px, which opens
+  the row's menu and uses nothing, from a right-click on the row at 1280 px, and from its count at
+  none, whose popover offers Restore 1 alone, with "None used" greyed at full and the line in the
+  game's chat (item 128); and Shape of the Wolf, a transformation into one set creature, used as it
+  is, at no one, the tray saying the Gamemaster transforms, then counted 0 of 1, its Use greyed and
+  sending nothing, and restored from its held Use; and at 1280 px in the Table layout, its row
+  saying "Gamemaster transforms" and Wild Companion's led alike (item 129). Under Midi-QOL the
+  transformation stays Foundry's. With module 0.42.0 Wild Companion has no Use and reads "Used in
+  Foundry", nothing offers Restore and Wild Shape's count at none is plain text; that run now goes
+  on past Prepare, where it stopped. `summons` casts the 2024 Conjure Animals, its creature found
+  nowhere, at 4th level: "No creature in Foundry", only its level asked, nothing placed, and the
+  tray's "…places one by hand" at the player's seat and "…you place one by hand" at the
+  Gamemaster's; with module 0.53.0 it reads "Used in Foundry", with no Cast (item 129). `attacks`
+  keeps `restore` among the roll kinds kept from the hello, and `feedback` names a count with some
+  used "Spend or restore" from module 0.58.0 (item 128). So `uses` wants 186, 184 under Midi-QOL and
+  139 with module 0.42.0, where it wanted 165, 168 and 132, and `summons` 38 in each of its three
+  runs and 5 with module 0.53.0, where it wanted 33 and 4. `e2e/lanes/lanes.conf` gives `uses` 619 s
+  and `summons` 145 s, where it gave 515 s and 120 s. `e2e/README.md` still counts 63 suites and 148
+  runs. (app, items 127, 128 and 129)
+- **Jest tests.** Tests pin which ways lead a row and what a list's row, a table's and the rows
+  beneath say (`waysOf`, `ledAction`, `rowNotes`, `activityDetail`, `inFoundryNote` and
+  `finishingOf`, `action-entry/utils.test.ts`), both layouts alike, Wild Companion's led Use among
+  them (`actions-tab.test.tsx`, items 127 and 129). Others pin Restore (item 128): what a row's menu
+  offers to restore and why one is greyed (`restoring/utils.test.ts`, `item-menu/utils.test.ts`);
+  the counters the sheet shows, read once for each sheet (`sheet-counters.test.ts`,
+  `use-shown-counter.test.ts`); the uses button and its popover (`uses-button.test.tsx`); a press on
+  a Use opening its row's menu (`action-entry.test.tsx`); a restored counter waiting for the game
+  until its count changes (`use-counter-waits.test.ts`); the request's schema and checks, `from`
+  among them (`roll-request.test.ts`, `checks.test.ts`); `restoresUses` kept from the hello
+  (`campaign-events.test.ts`, `table.test.ts`); the tray's and Help's words; and a row's menu
+  through to the request (`restore.integration.test.tsx`). They pin the schema reading `inFoundry`
+  (`sending-stone.test.ts`), the app answering it last (`src/app/api/events/route.test.ts` and the
+  routes golden), no targets for a use made as it is (`uses.test.ts`, `checks.test.ts`), and the
+  tray's words at both seats, a transformation turned down at the table saying to use it in Foundry
+  whatever the cause (`tray-words.test.ts`, item 129). (app, items 127, 128 and 129)
+- **The module harness.** `charges.mjs` pins `restore` (item 128): offered in the hello right after
+  `spellSlot` wherever players may attack, never among a companion's kinds; Lucky restored from 0
+  left, then 2 from 1, its line "Regains 1 · Lucky" posted for everyone and never saying how many
+  there are; an activity's own uses and a resource restored, each named; refused with nothing
+  written or posted from a count it isn't ("changed") or past its maximum ("full"); what a spend may
+  not spend refused as a spend is, and a malformed restore or a companion's; and the Gamemaster's
+  restore posted as the player's, marked theirs. It now runs under dnd5e 6.0.5 too. `wildshape.mjs`
+  pins Wild Shape restored while shaped, on the form's copy and carried back on her return;
+  `hitpoints.mjs`, `coins.mjs` and `preparing.mjs` a `from` beside them refused; and `attacks.mjs`,
+  `uses.mjs` and `companions.mjs` find `restore` among the kinds, or not among a companion's. A new
+  harness, `in-foundry.mjs`, pins uses finished in Foundry (item 129) under dnd5e 5.3.3 and 6.0.5,
+  with and without Midi-QOL: how `features.inFoundry` is read; an older app's sheets unchanged; a
+  summoning whose creature isn't found marked, one found never, and one offered at no level of its
+  user's not; Shape of the Wolf, a transformation into one set creature, marked, counted, used once
+  through dnd5e's own use with nothing transformed and its card flagged with the Wolf, and restored;
+  Shapes of the Pack read again at the level it's cast at; Call the Lost cast at 4th level, nothing
+  placed; the refusals ("target", "invalid", "activity", "consume"); a staff's Cast marked and a
+  forward not; a heartbeat's answer that turns the feature on or off sending the sheets again, once;
+  a druid's form's sheet marking what it holds; and, with Midi-QOL's Replace dnd5e activities off,
+  dnd5e's own transformation marked and used. Foundry's transformation stand-in ports dnd5e's
+  Transform activity's use, with Midi-QOL's in its place or beside it as its Replace dnd5e
+  activities says (`transform5e.mjs`), and dnd5e's item stand-in prepares a uses maximum stored as
+  text, as dnd5e does (`activity5e.mjs`). The import guard puts the new `in-foundry.mjs` in the
+  Ground layer (`test/import-layers.mjs`). `test/README.md` and `CLAUDE.md` count 55 harnesses and
+  135 runs, where they counted 54 and 130. (module, items 128 and 129)
+- **Docs for v0.58.** README.md's supported-versions table gains v0.58.0; its Tested line is as it
+  was, as `e2e/skew.conf` is. Help says that where a feature can be used more than one way, such as
+  Wild Companion, its button uses the way that spends a use; and, where the campaign's module
+  is 0.58.0 or later (`restoresUses`, a new campaign column kept from the hello), how to restore a
+  use and that a summoning whose creature isn't in Foundry, or a transformation into one creature,
+  has a button the Gamemaster finishes in Foundry, in the Gamemaster's own words at their seat; it
+  lists restoring a use (0.58.0) among a recent module's. The module's `PROTOCOL.md` says, since
+  module 0.58.0, that `restore` is a new kind among `features.rolls.kinds`, right after `spellSlot`,
+  with its `counter`, `count` and `from`, its refusals ("changed", "full", a companion's "of") and
+  its "Regains" line; and that a listener answering `"inFoundry": 1` is sent `inFoundry: true` on a
+  summon activity whose creatures can't be found, where dnd5e offers it a profile at its own level,
+  and on a Transform activity into one set creature, a `use` of one made as it is, at no one (Uses
+  finished in Foundry); with its three "Module 0.58.0" entries. Its `README.md` says so in Spending
+  charges, a new Finished in Foundry bullet, the line on what's left to Foundry, and its Layout's
+  row for `in-foundry.mjs`; its `test/README.md`'s rows for dnd5e's and Midi-QOL's stand-ins say
+  what they now model; and its `CLAUDE.md`'s Ground layer names which apps read uses finished in
+  Foundry. (app and module, items 127, 128 and 129)
+
 ## v0.57.0 — 2026-12-01
 
 ### Fixes

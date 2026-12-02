@@ -847,26 +847,10 @@ Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi rea
 
 **Asked for on 2026-12-01, after testing summoning at the table**
 
-127. **Wild Companion's Use spends a spell slot the sheet never names:** the feature's row is its
-     first way, "Summon with Spell Slot", whose Use spends a 1st-level slot; its "Summon with Wild
-     Shape" way, which spends a use of Wild Shape, is folded beneath, so at the table a Use
-     spent no Wild Shape. The owner's rule: Use spends a use. A row whose first way spends nothing
-     the sheet counts leads with the first way that does (the owner's answer, 2026-12-01), the
-     others beneath with their own Use. Reported by the owner. In batch 14.
-128. **A use restored from the app:** on a right-click or long-press of a row or its Use, and in
-     its uses button, "Restore 1 · Wild Shape" gives back one use of the counter the Use spends,
-     never past its maximum, checked against the count the player saw as a spell slot's restore
-     is, with a line in chat. It ends the rule that nothing but a spell slot is given back from the
-     app. Asked for by the owner. In batch 14.
-129. **A Cast for what Foundry must finish:** the 2024 Conjure Animals from the Player's Handbook
-     showed "Used in Foundry" and no Cast at the table; the likeliest cause is a creature its
-     summon names that Foundry doesn't find, where dnd5e's own Summon button fails too (a console
-     check settles it). The owner's answer (2026-12-01): a summoning whose creature isn't found
-     gets Cast, its slot and concentration spent from the app and its creature placed by hand,
-     and a transformation into one set creature (not by Challenge Rating, not under Midi-QOL) gets
-     Use, finished from its card; checks, enchantments and the rest stay "Used in Foundry". A
-     feature whose item spends nothing keeps spending nothing, as on Foundry's sheet. Reported by
-     the owner. In batch 14.
+Items 127 to 129, Wild Companion's Use spending a spell slot the sheet never names, a use restored
+from the app, and a Cast for what Foundry must finish, are done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.58.0-rc.
+
 130. **The player chooses the creature a summoning brings:** for a summoning by Challenge Rating
      (the 2014 Conjure Animals and Conjure Fey, the 2024 Find Familiar, Wild Companion), the picker
      opens with a searchable list of the creatures that fit, with their size, type, Challenge
@@ -875,6 +859,22 @@ Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi rea
      that creature without dnd5e's compendium browser; Shift-click Summon opens the browser to
      pick another. The Gamemaster still places it from the card. The owner's answers, 2026-12-01.
      Asked for by the owner. In batch 14.
+
+**Found while building Batch 14**
+
+131. **A feature's spell-slot way at a higher level:** a way of a feature that spends a spell slot,
+     such as Wild Companion's "Summon with Spell Slot", spends from the app a slot of its own level
+     only (Wild Companion's 1st): with none of that level left it's refused, though higher slots are
+     left and dnd5e's dialog would let it be used with one. The sheet never names the slot such a
+     way spends (`consumedBy`, the module's `scripts/sheet-rolls.mjs`, reads an item's and an
+     activity's uses and old-style resources, not spell slots). Found planning item 127. In no batch
+     yet.
+132. **Transformations with a choice from the app:** a transformation by Challenge Rating, such as
+     Polymorph, or into one of several creatures, is still used in Foundry, where dnd5e asks which
+     in a window on the client that uses it; from module 0.58.0 only one into one set creature is
+     used from the app, as its card would otherwise carry dnd5e's first choice unasked. The picker
+     could ask, as it asks a summoning's creature, type and size. Found planning item 129. In no
+     batch yet.
 
 ## v1.0
 
@@ -1088,6 +1088,14 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   from the Summon button on its card, and it shows as the character's companion once placed.
 - A summoning by Challenge Rating, such as Conjure Animals, is cast from the app at the band the
   player picks; the Gamemaster picks its creatures in dnd5e's compendium browser as they place them.
+- A summoning whose creature isn't in Foundry is cast from the app, but its card's Summon button
+  can't find the creature: the Gamemaster places one by hand.
+- A transformation by Challenge Rating, among several creatures, Wild Shape's own, one of dnd5e 6's
+  forms, or Midi-QOL's own (while its Replace dnd5e activities is on, as by default) is still used
+  in Foundry.
+- A spell's transformation into one creature, cast from the app at a level where it offers anything
+  but that one, is turned down: cast it in Foundry.
+- An activity that uses another the app can't make is still used in Foundry.
 - With Midi-QOL's Auto Remove Summoned Creature, a creature placed from a card's Summon button isn't
   removed as the concentration ends, as in Foundry.
 - A creature a companion summons isn't listed as a companion.
@@ -1147,6 +1155,8 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   in order. No plan to change that unless it's asked for.
 - Spell slots are spent and restored from the app one at a time: several are several taps, each
   asked first.
+- Restore gives back uses, charges and old-style resources, not spell slots (the Spell slots box
+  does), a potion's or scroll's quantity, or a companion's.
 - A spell slot's dots can be tapped on the Spells tab, in the Actions tab's Spell slots and on a
   spell-slots favorite; a companion's sheet, a pool of more than nine slots and a pool a module adds
   under a key of its own show the count only.
