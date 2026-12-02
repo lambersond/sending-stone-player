@@ -49,8 +49,8 @@ export const HELP_SECTIONS: HelpSection[] = [
         text: ' Tap a spell’s saving throw, such as DEX 14, to cast it: the game asks its targets for their saves. A spell or feature that rolls nothing, such as Bless, has a button that uses it. Where a feature can be used more than one way, such as Wild Companion, its button uses the way that spends a use; the others are listed beneath it. On the Spells tab, and in Spell slots at the top of the Actions tab, tap a filled spell slot dot to spend it, or a hollow one to get it back; it asks first.',
       },
       {
-        text: 'Hold a spell’s or feature’s row or its Use, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too: your Gamemaster finishes it in Foundry.',
-        gm: 'Hold a spell’s or feature’s row or its Use, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too: you finish it in Foundry.',
+        text: 'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too: your Gamemaster finishes it in Foundry.',
+        gm: 'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too: you finish it in Foundry.',
         restore: true,
       },
       {

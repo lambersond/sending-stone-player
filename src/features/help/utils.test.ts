@@ -380,7 +380,7 @@ describe('features/help/utils', () => {
   // restores a counter's uses spent from here, whatever the others say.
   describe('restoring a use', () => {
     const HOW =
-      'Hold a spell’s or feature’s row or its Use, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too:'
+      'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too:'
     const RESTORE = `${HOW} your Gamemaster finishes it in Foundry.`
     it.each([true, false])(
       'describes it only where the module restores them, every other switch %p',
