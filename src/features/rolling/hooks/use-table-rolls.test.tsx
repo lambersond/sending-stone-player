@@ -1290,6 +1290,11 @@ describe('hooks/use-table-rolls', () => {
         true,
       ],
       [
+        'the game refused it, its targets off the Gamemaster’s screen',
+        { status: 'failed', reason: 'scene' },
+        true,
+      ],
+      [
         'the game took too long, and may still make it',
         { status: 'failed', reason: 'timeout' },
         false,
