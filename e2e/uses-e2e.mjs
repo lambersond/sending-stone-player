@@ -2224,7 +2224,7 @@ if (!SKEW042) {
     check(/Used in Foundry/.test(companionSays), `with module 0.42.0, in a table Wild Companion's row says "Used in Foundry", as its list row (${companionSays})`)
   }
   await table.getByRole('button', { name: /^Shape of the Wolf\b/ }).first().evaluate(el => el.scrollIntoView({ block: 'center' }))
-  await shoot(page, MIDI ? 'wide-table-layout-midi' : SKEW042 ? 'wide-table-layout-042' : 'wide-table-layout')
+  await shoot(page, 'wide-table-layout')
 }
 
 await finish()
