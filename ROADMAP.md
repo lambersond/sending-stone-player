@@ -406,8 +406,8 @@ with dnd5e 5.3.3 (and 6.0.5 where a check says so) and Midi-QOL v14.0.x:
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
 needed may change it as it goes. Batches 1 to 6 and 8 to 13 are done; 7 moved to v1.x; 14 to 18 were
-set on 2026-11-30, on the owner's word. The week of 2026-11-30 aims at batches 12 and 13, and 14 and
-15 as usage allows; the next week's are planned from where it ends.
+set on 2026-11-30, on the owner's word, and 14 was reset on 2026-12-01. The week of 2026-11-30 aims
+at batches 12 and 13, and 14 and 15 as usage allows; the next week's are planned from where it ends.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -442,9 +442,11 @@ set on 2026-11-30, on the owner's word. The week of 2026-11-30 aims at batches 1
     the app, an area's damage after the Gamemaster changes scenes, and its Requires targets "in
     combat" with two encounters on one scene, at no one and past a count: done, in
     [CHANGELOG.md](CHANGELOG.md)'s v0.57.0-rc.
-14. Items 76, 77 and 78, what the end of Wild Shape keeps and leaves: a spell a druid concentrates
-    on as a beast, an effect changed in place on the form, and status effects that are no condition,
-    whose rule is the owner's to say: set on 2026-11-30, on the owner's word.
+14. Items 127 to 130, the owner's summoning feedback of 2026-12-01: Wild Companion's Use spending
+    Wild Shape, a use restored from the app, a Cast for what Foundry must finish, and the player
+    choosing the creature a summoning brings; and items 76, 77 and 78, what the end of Wild Shape
+    keeps and leaves: set on 2026-12-01, on the owner's word, in place of batch 14 as set on
+    2026-11-30 (items 76 to 78 alone).
 15. Items 109, 110 and 119, focus and the picker: a toast over the control that has focus, focus
     lost when a favorite's move isn't made, and the picker saying nothing of who can't be ticked:
     set on 2026-11-30, on the owner's word.
@@ -494,7 +496,8 @@ opened, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.53.0.
     on, such as Moonbeam or Fount of Moonlight, ends in Foundry when Wild Shape ends. Whether what
     it kept up, a template on the map or an effect on another creature, ends with the form or is
     left behind is Foundry's own, not checked here. Item 29 keeps what others put on the form, and
-    leaves this as it was. In batch 14.
+    leaves this as it was. The owner's rule (2026-12-01): where Wild Shape ends at 0 hit points or
+    Incapacitated, the druid's concentration ends too, as the rules have it. In batch 14.
 77. **An effect changed in place in Wild Shape:** where the druid already has an effect and the same
     spell or item is used on the beast again, dnd5e refreshes the beast's copy; the druid comes back
     with the old one, with its old time left, or still turned off. The same for one a Gamemaster
@@ -504,8 +507,10 @@ opened, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.53.0.
     Shape ends: one put on the form ends with it, and one the druid already had stays though it was
     taken off the form. Sleeping put on the wolf ends Wild Shape, as it makes the form
     Incapacitated, and the druid comes back awake until the Gamemaster puts it on the druid. As
-    before 0.49.0, and as item 29 was built: whether they should come back with the druid as
-    conditions do is the owner's to say. In batch 14.
+    before 0.49.0, and as item 29 was built. The owner's rule (2026-12-01): those about the creature
+    (Dodging, Ethereal, Hiding, Marked, Sleeping, Stable and the three covers) come back with the
+    druid as conditions do; Burrowing, Flying and Hovering stay with the beast. dnd5e's own Sleep
+    spell already comes back since 0.49.0. In batch 14.
 
 Items 79 and 80, End turn's 600 ms counted from when the turn is drawn, and e2e's focus, 600 ms and
 hydration reads made sure under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
@@ -838,6 +843,37 @@ Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi rea
      applies the damage to them isn't read (Foundry's own code isn't on disk) or tried; coming back
      doesn't change what Midi holds. v0.57's check 4 at the table would show it. Found planning
      item 117. In no batch yet.
+
+**Asked for on 2026-12-01, after testing summoning at the table**
+
+127. **Wild Companion's Use spends a spell slot the sheet never names:** the feature's row is its
+     first way, "Summon with Spell Slot", whose Use spends a 1st-level slot; its "Summon with Wild
+     Shape" way, which spends a use of Wild Shape, is folded beneath, so at the table a Use
+     spent no Wild Shape. The owner's rule: Use spends a use. A row whose first way spends nothing
+     the sheet counts leads with the first way that does (the owner's answer, 2026-12-01), the
+     others beneath with their own Use. Reported by the owner. In batch 14.
+128. **A use restored from the app:** on a right-click or long-press of a row or its Use, and in
+     its uses button, "Restore 1 · Wild Shape" gives back one use of the counter the Use spends,
+     never past its maximum, checked against the count the player saw as a spell slot's restore
+     is, with a line in chat. It ends the rule that nothing but a spell slot is given back from the
+     app. Asked for by the owner. In batch 14.
+129. **A Cast for what Foundry must finish:** the 2024 Conjure Animals from the Player's Handbook
+     showed "Used in Foundry" and no Cast at the table; the likeliest cause is a creature its
+     summon names that Foundry doesn't find, where dnd5e's own Summon button fails too (a console
+     check settles it). The owner's answer (2026-12-01): a summoning whose creature isn't found
+     gets Cast, its slot and concentration spent from the app and its creature placed by hand,
+     and a transformation into one set creature (not by Challenge Rating, not under Midi-QOL) gets
+     Use, finished from its card; checks, enchantments and the rest stay "Used in Foundry". A
+     feature whose item spends nothing keeps spending nothing, as on Foundry's sheet. Reported by
+     the owner. In batch 14.
+130. **The player chooses the creature a summoning brings:** for a summoning by Challenge Rating
+     (the 2014 Conjure Animals and Conjure Fey, the 2024 Find Familiar, Wild Companion), the picker
+     opens with a searchable list of the creatures that fit, with their size, type, Challenge
+     Rating, armor class and speeds, from a new campaign setting, "Summoned creatures come from"
+     (dnd5e's Monsters (SRD) and Actors at first). The card names the choice and its Summon places
+     that creature without dnd5e's compendium browser; Shift-click Summon opens the browser to
+     pick another. The Gamemaster still places it from the card. The owner's answers, 2026-12-01.
+     Asked for by the owner. In batch 14.
 
 ## v1.0
 
