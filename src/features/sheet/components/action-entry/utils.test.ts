@@ -1,4 +1,10 @@
-import { ledAction, otherActivities, waysOf } from './utils'
+import {
+  finishingOf,
+  inFoundryNote,
+  ledAction,
+  otherActivities,
+  waysOf,
+} from './utils'
 import {
   sheetAction,
   summonUse,
@@ -122,5 +128,40 @@ describe('ledAction', () => {
     expect(led.rollFormula).toBeUndefined()
     expect(led.consumesSlot).toBeUndefined()
     expect([led.text, led.uses]).toEqual(['companion-text', row.uses])
+  })
+})
+
+// Module 0.58.0 (item 129): what a row says of a use made as it is, and what the tray says is left.
+describe('inFoundryNote and finishingOf', () => {
+  const marked = (type: 'summon' | 'transform') => ({
+    ...summonUse('use'),
+    type,
+    summon: undefined,
+    inFoundry: true as const,
+  })
+
+  it.each([
+    [
+      'a summoning marked',
+      marked('summon'),
+      'No creature in Foundry',
+      'summon',
+    ],
+    [
+      'a transformation marked',
+      marked('transform'),
+      'Gamemaster transforms',
+      'transform',
+    ],
+    [
+      'a summoning that places its creature',
+      summonUse('use'),
+      undefined,
+      undefined,
+    ],
+    ['nothing', null, undefined, undefined],
+  ])('says of %s: %p, leaving %p', (_name, use, note, finishing) => {
+    expect(inFoundryNote(use)).toBe(note)
+    expect(finishingOf(use)).toBe(finishing)
   })
 })

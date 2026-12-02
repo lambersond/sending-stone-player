@@ -361,6 +361,8 @@ function checkUse(
   const casts = castIndex(sheet)
   const slot = checkSlot(input, action, sheet, casts)
   if (slot) return slot
+  // From module 0.58.0 one used as it is chooses nothing and is used at no one, its user neither.
+  if (action.activity.inFoundry) return checkAsIs(input)
   // Only a summon activity summons, from module 0.54.0.
   if (input.summon !== undefined && action.activity.type !== 'summon') {
     return 'unknown'
@@ -386,6 +388,18 @@ function checkUse(
   const more = takesMore(whom, features.includes('moreTargets'))
   if (tooMany(picked, mostTargets(whom, base, level), more)) return 'target'
   return checkTargets(targets, combats)
+}
+
+/**
+ * Can a use made as it is be, from module 0.58.0, its card finished in Foundry: with no creature or
+ * enchantment chosen, as nothing it chooses (`unknown`), and at no one, its user neither
+ * (`target`), as the game refuses.
+ */
+function checkAsIs(input: RollRequestInput): RollRefusal | undefined {
+  if (input.summon !== undefined || input.enchant !== undefined) {
+    return 'unknown'
+  }
+  return input.self || (input.targets ?? []).length > 0 ? 'target' : undefined
 }
 
 /**

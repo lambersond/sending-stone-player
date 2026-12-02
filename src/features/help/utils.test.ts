@@ -379,8 +379,9 @@ describe('features/help/utils', () => {
   // Module 0.58.0 (item 128): restoring a use, after "Spells and features.", only where the module
   // restores a counter's uses spent from here, whatever the others say.
   describe('restoring a use', () => {
-    const RESTORE =
-      'Hold a spell’s or feature’s row or its Use, or right-click either, to restore a use it spent.'
+    const HOW =
+      'Hold a spell’s or feature’s row or its Use, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too:'
+    const RESTORE = `${HOW} your Gamemaster finishes it in Foundry.`
     it.each([true, false])(
       'describes it only where the module restores them, every other switch %p',
       others => {
@@ -395,11 +396,27 @@ describe('features/help/utils', () => {
         const after = shown.findIndex(
           ({ lead }) => lead === 'Spells and features.',
         )
-        expect(shown[after + 1]).toEqual({ text: RESTORE, restore: true })
+        expect(shown[after + 1]).toMatchObject({ text: RESTORE, restore: true })
         expect(rollingOf(false)).toEqual(
           shown.filter(({ text }) => text !== RESTORE),
         )
       },
     )
+
+    // Module 0.58.0 (item 129): at the Gamemaster's seat, it's they who finish one in Foundry.
+    it('says who finishes a use in Foundry by the seat', () => {
+      const partAt = (gm: boolean) =>
+        helpSections({
+          laterDice: true,
+          companionsAway: true,
+          companionsConstant: true,
+          restoresUses: true,
+          gm,
+        })
+          .flatMap(({ parts }) => parts)
+          .find(({ text }) => text.startsWith(HOW))?.text
+      expect(partAt(false)).toBe(RESTORE)
+      expect(partAt(true)).toBe(`${HOW} you finish it in Foundry.`)
+    })
   })
 })

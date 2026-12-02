@@ -19,7 +19,7 @@ import type { DamageTarget, OtherActivity, UseActions } from './types'
 import type { AloneChoice } from '../../utils/types'
 import type { DescriptionOrigin } from '../description-actions/types'
 import type { DueDamage, MenuItem, RollChoice } from '@/features/rolling/types'
-import type { AloneRow, DamageModifiers } from '@/types/roll'
+import type { AloneRow, DamageModifiers, LocalUse } from '@/types/roll'
 import type {
   TableDamagePlan,
   SheetActivity,
@@ -27,6 +27,7 @@ import type {
   SheetForward,
   SheetSpell,
   SheetSpellSection,
+  SheetUse,
   SheetUses,
   SheetAction,
 } from '@/types/sending-stone'
@@ -167,9 +168,35 @@ function spellActivities(
 
 /**
  * The kinds of activity the app rolls or uses; others, such as a transformation, or a summoning to
- * a module before 0.54.0, are Foundry's.
+ * a module before 0.54.0, are Foundry's, but where the module says the app may use them, from
+ * module 0.58.0 as they are, marked `inFoundry`, their cards finished in Foundry.
  */
 const FROM_APP = new Set(['attack', 'save', 'damage', 'heal', 'utility'])
+
+/**
+ * What a row says of a use made as it is, from module 0.58.0 (ROADMAP item 129), its card finished
+ * in Foundry by the Gamemaster: of a summoning, that its creature isn't in Foundry; of a
+ * transformation, that the Gamemaster transforms. Nothing of any other.
+ */
+export function inFoundryNote(
+  use: SheetUse | null | undefined,
+): string | undefined {
+  if (!use?.inFoundry) return undefined
+  return use.type === 'transform'
+    ? 'Gamemaster transforms'
+    : 'No creature in Foundry'
+}
+
+/**
+ * What a use made as it is leaves the Gamemaster to finish in Foundry, from module 0.58.0, as the
+ * tray says it: placing a summoning's creature, or transforming; nothing for any other use.
+ */
+export function finishingOf(
+  use: SheetUse | null | undefined,
+): LocalUse['finishing'] {
+  if (!use?.inFoundry) return undefined
+  return use.type === 'transform' ? 'transform' : 'summon'
+}
 
 /**
  * The ways a row's own activities offer to use it (ROADMAP item 127): two or more, all of one kind
@@ -389,6 +416,7 @@ export function activityDetail(
     castNote(cast),
     forwardNote(activity.forward),
     spent && 'No slots left',
+    inFoundryNote(activity.activity),
     !usedFromApp(activity) && 'Used in Foundry',
   ]
 }
@@ -682,6 +710,7 @@ export function entryDetail(
     castNote(cast),
     forwardNote(action.forward),
     view.spent && 'No slots left',
+    inFoundryNote(action.activity),
     firstInFoundry(action) && 'Used in Foundry',
     moreNote(more),
     // What recharges its uses, as dnd5e's stat block says it, in place of "Recharge [5+]".

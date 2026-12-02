@@ -66,7 +66,8 @@ export function takesMore(
  */
 export function picksTargets(use: SheetUse): boolean {
   const { self, area, affects } = use.targets
-  if (self || AT_NO_ONE.has(use.type)) return false
+  // From module 0.58.0, one used as it is is used at no one: its card is finished in Foundry.
+  if (self || AT_NO_ONE.has(use.type) || use.inFoundry) return false
   return area || (affects !== null && !['object', 'space'].includes(affects))
 }
 

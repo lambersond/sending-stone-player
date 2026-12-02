@@ -3547,6 +3547,45 @@ describe('utils/roll-requests for summon activities, from module 0.54.0', () => 
   })
 })
 
+/** Find Familiar's creature not in Foundry (module 0.58.0): its summon marked so, no `summon`. */
+const lost = () => {
+  const sheet = summoningSheet()
+  const familiar = sheet.spells[0].spells[0]
+  const marked = { ...familiar.activity!, inFoundry: true as const }
+  delete marked.summon
+  familiar.activity = marked
+  return sheet
+}
+
+// Module 0.58.0 (item 129): a use made as it is, its card finished in Foundry, chooses nothing and
+// is used at no one.
+describe('utils/roll-requests for uses finished in Foundry, from module 0.58.0', () => {
+  it('lets one be cast as it is, at the level asked, nothing chosen', () => {
+    expect(
+      summon('findFamiliar', 'ffSummon', 'spell1', undefined, {}, lost()),
+    ).toBeUndefined()
+  })
+
+  it.each<[string, Partial<RollRequestInput>, string]>([
+    [
+      'a target',
+      { targets: [{ combatId: 'combat-1', combatantId: 'cmb-goblin' }] },
+      'target',
+    ],
+    ['its user', { self: true as const }, 'target'],
+    ['a creature chosen', { summon: { profile: OWL } }, 'unknown'],
+    [
+      'an enchantment chosen',
+      { enchant: { profile: 'Oy8fP2N3q4R5s6T7' } },
+      'unknown',
+    ],
+  ])('refuses one with %s, as the game does', (_name, fields, refusal) => {
+    expect(
+      summon('findFamiliar', 'ffSummon', 'spell1', undefined, fields, lost()),
+    ).toBe(refusal)
+  })
+})
+
 /** A sheet as this app reads and keeps it, from the post it came in. */
 const kept = (sheet: unknown) =>
   (

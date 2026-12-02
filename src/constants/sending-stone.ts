@@ -428,6 +428,14 @@ export const SUMMONS = 1
 export const MORE_TARGETS = 1
 
 /**
+ * The format of uses finished in Foundry this app reads, as it tells the module (`inFoundry`): from
+ * module 0.58.0, a summoning whose creature isn't in Foundry and a transformation into one set
+ * creature, marked so, used from here as they are for the Gamemaster to finish there, which the
+ * module marks, and takes, only then.
+ */
+export const IN_FOUNDRY = 1
+
+/**
  * A creature type or size's key, as dnd5e names one, such as "fey" or "lg": one a summon activity
  * offers, from module 0.54.0.
  */

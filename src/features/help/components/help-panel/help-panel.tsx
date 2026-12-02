@@ -29,8 +29,9 @@ export function HelpPanel({
     companionsAway: facts.view.companionsAway === true,
     // The Gamemaster's constant companions, from module 0.54.0.
     companionsConstant: facts.view.companionsConstant === true,
-    // Restoring a use, from module 0.58.0.
+    // Restoring a use, from module 0.58.0, and who finishes one in Foundry.
     restoresUses: facts.view.restoresUses === true,
+    gm: facts.gm,
   })
   return (
     <SidePanel

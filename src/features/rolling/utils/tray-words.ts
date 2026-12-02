@@ -492,7 +492,25 @@ function usedAt(
     roll.placing
       ? ` · ${seatWords(role).places} the ${creatures} in Foundry`
       : '',
+    finishingWords(roll.finishing, role),
   ].join('')
+}
+
+/**
+ * What a use made as it is leaves to the Gamemaster in Foundry, from module 0.58.0, as the tray
+ * says it after "Cast at the table": a summoning's creature, which isn't there, placed by hand; a
+ * transformation made from its card.
+ */
+function finishingWords(
+  finishing: LocalUse['finishing'],
+  role: SeatRole,
+): string {
+  if (finishing === 'summon') {
+    return ` · its creature isn’t in Foundry: ${seatWords(role).placesByHand}`
+  }
+  return finishing === 'transform'
+    ? ` · ${seatWords(role).transformsFromCard}`
+    : ''
 }
 
 /**

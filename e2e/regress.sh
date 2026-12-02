@@ -58,12 +58,14 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # 320 wide, but where Midi-QOL holds it, and a one-target spell cast higher ticked past one; and
 # Show's All first, saying how many spells as they change, Prepared on its right. v0.58: Wild
 # Companion led by its Wild Shape way, which its Use spends; and a use restored, from a touch held on
-# its Use, a right-click on its row and Wild Shape's count at none.
-run uses 178 SHOTS=$O/shots-uses
-run uses 181 MIDI=1 SHOTS=$O/shots-uses
+# its Use, a right-click on its row and Wild Shape's count at none; and a transformation into one
+# creature used as it is for the Gamemaster to finish, Foundry's under Midi-QOL.
+run uses 181 SHOTS=$O/shots-uses
+run uses 182 MIDI=1 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned down;
-# and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text.
-run uses 136 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
+# and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text; the
+# transformation Foundry's.
+run uses 137 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts
 run prompts 25 MIDI=1 SHOTS=$O/shots-prompts
 run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027
@@ -346,8 +348,10 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # 2, the tray's "places the creatures" and the card's band; Summon Air Spirit cast Large, its card's
 # line and dnd5e's dialog with Large chosen; Pack of Wolves used at once; the Gamemaster's seat; the
 # keyboard and the layout at 390, dnd5e's fourteen creatures listed, Conjure Animals' chips whole
-# and the tray's line; and module 0.53.0, which casts none.
-run summons 33 SHOTS=$O/shots-summons
-run summons 33 MIDI=1
-run summons 33 DND5E6=1
-run summons 4 SKEW=053 MODULE=$O/module-0.53.0
+# and the tray's line; and module 0.53.0, which casts none. v0.58 (item 129): the 2024 Conjure
+# Animals, its creature found nowhere, "No creature in Foundry", cast at the 4th with only its level
+# asked, nothing placed, "…places one by hand"; Foundry's with module 0.53.0.
+run summons 37 SHOTS=$O/shots-summons
+run summons 37 MIDI=1
+run summons 37 DND5E6=1
+run summons 5 SKEW=053 MODULE=$O/module-0.53.0

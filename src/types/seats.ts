@@ -22,6 +22,13 @@ export type SeatWords = {
   putsOn: string
   /** Who places what a summoning summons in Foundry, from module 0.54.0. */
   places: string
+  /**
+   * Who places a creature a summoning summons by hand, from module 0.58.0, where it isn't in
+   * Foundry.
+   */
+  placesByHand: string
+  /** Who transforms from a transformation's card in Foundry, from module 0.58.0. */
+  transformsFromCard: string
   /** Said of a roll the game made blind. */
   hidden: string
   /** The heading over the saves the game asks for. */

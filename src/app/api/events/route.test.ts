@@ -104,6 +104,8 @@ const FEATURES = {
   summons: 1,
   // Changed on purpose (item 121): from module 0.56.0, a use made at more targets than its count.
   moreTargets: 1,
+  // Changed on purpose (item 129): from module 0.58.0, uses finished in Foundry.
+  inFoundry: 1,
 }
 const world = { id: 'erebor', title: 'Return to Erebor' }
 const campaign = { id: 'camp-a', title: 'The Lonely Mountain' }
@@ -856,7 +858,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 93): `gmRollMessages` follows, last.
         // Changed on purpose (item 59): `summons` follows, last.
         // Changed on purpose (item 121): `moreTargets` follows, last.
-        expect(Object.keys(features).slice(-14, -6)).toEqual([
+        // Changed on purpose (item 129): `inFoundry` follows, last.
+        expect(Object.keys(features).slice(-15, -7)).toEqual([
           'favorites',
           'dishes',
           'effects',
@@ -887,7 +890,8 @@ describe('app/api/events', () => {
       // Changed on purpose (item 93): `gmRollMessages` follows, last.
       // Changed on purpose (item 59): `summons` follows, last.
       // Changed on purpose (item 121): `moreTargets` follows, last.
-      expect(Object.keys(features).slice(0, -11)).toEqual([
+      // Changed on purpose (item 129): `inFoundry` follows, last.
+      expect(Object.keys(features).slice(0, -12)).toEqual([
         'commands',
         'slimSheets',
         'maxBytes',
@@ -922,7 +926,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 93): `gmRollMessages` follows, last.
         // Changed on purpose (item 59): `summons` follows, last.
         // Changed on purpose (item 121): `moreTargets` follows, last.
-        expect(Object.keys(features).slice(-12, -10)).toEqual([
+        // Changed on purpose (item 129): `inFoundry` follows, last.
+        expect(Object.keys(features).slice(-13, -11)).toEqual([
           'effects',
           'wildShape',
         ])
@@ -950,7 +955,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 93): `gmRollMessages` follows, last.
         // Changed on purpose (item 59): `summons` follows, last.
         // Changed on purpose (item 121): `moreTargets` follows, last.
-        expect(Object.keys(features).slice(-11, -9)).toEqual([
+        // Changed on purpose (item 129): `inFoundry` follows, last.
+        expect(Object.keys(features).slice(-12, -10)).toEqual([
           'wildShape',
           'aloneChoices',
         ])
@@ -982,7 +988,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 93): `gmRollMessages` follows, last.
         // Changed on purpose (item 59): `summons` follows, last.
         // Changed on purpose (item 121): `moreTargets` follows, last.
-        expect(Object.keys(features).slice(-10, -8)).toEqual([
+        // Changed on purpose (item 129): `inFoundry` follows, last.
+        expect(Object.keys(features).slice(-11, -9)).toEqual([
           'aloneChoices',
           'hitPoints',
         ])
@@ -1006,7 +1013,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 93): `gmRollMessages` follows, last.
         // Changed on purpose (item 59): `summons` follows, last.
         // Changed on purpose (item 121): `moreTargets` follows, last.
-        expect(Object.keys(features).slice(-9, -7)).toEqual([
+        // Changed on purpose (item 129): `inFoundry` follows, last.
+        expect(Object.keys(features).slice(-10, -8)).toEqual([
           'hitPoints',
           'diceAsks',
         ])
@@ -1029,7 +1037,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 93): `gmRollMessages` follows, last.
         // Changed on purpose (item 59): `summons` follows, last.
         // Changed on purpose (item 121): `moreTargets` follows, last.
-        expect(Object.keys(features).slice(-8, -6)).toEqual([
+        // Changed on purpose (item 129): `inFoundry` follows, last.
+        expect(Object.keys(features).slice(-9, -7)).toEqual([
           'diceAsks',
           'coins',
         ])
@@ -1052,7 +1061,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 93): `gmRollMessages` follows, last.
         // Changed on purpose (item 59): `summons` follows, last.
         // Changed on purpose (item 121): `moreTargets` follows, last.
-        expect(Object.keys(features).slice(-7, -5)).toEqual(['coins', 'health'])
+        // Changed on purpose (item 129): `inFoundry` follows, last.
+        expect(Object.keys(features).slice(-8, -6)).toEqual(['coins', 'health'])
         // The module describes another creature's health only to a listener whose answer says
         // `"health": 1`, a whole number of 1 or more.
         expect(features.health).toBe(1)
@@ -1071,7 +1081,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 93): `gmRollMessages` follows, last.
         // Changed on purpose (item 59): `summons` follows, last.
         // Changed on purpose (item 121): `moreTargets` follows, last.
-        expect(Object.keys(features).slice(-6, -4)).toEqual(['health', 'quiet'])
+        // Changed on purpose (item 129): `inFoundry` follows, last.
+        expect(Object.keys(features).slice(-7, -5)).toEqual(['health', 'quiet'])
         // The module sends and takes `quiet` only for a listener whose answer says `"quiet": 1`, a
         // whole number of 1 or more.
         expect(features.quiet).toBe(1)
@@ -1089,7 +1100,8 @@ describe('app/api/events', () => {
         )
         const { features } = await response.json()
         // Changed on purpose (item 121): `moreTargets` follows, last.
-        expect(Object.keys(features).slice(-5, -3)).toEqual([
+        // Changed on purpose (item 129): `inFoundry` follows, last.
+        expect(Object.keys(features).slice(-6, -4)).toEqual([
           'quiet',
           'anyAbility',
         ])
@@ -1109,7 +1121,8 @@ describe('app/api/events', () => {
         )
         const { features } = await response.json()
         // Changed on purpose (item 121): `moreTargets` follows, last.
-        expect(Object.keys(features).slice(-4, -2)).toEqual([
+        // Changed on purpose (item 129): `inFoundry` follows, last.
+        expect(Object.keys(features).slice(-5, -3)).toEqual([
           'anyAbility',
           'gmRollMessages',
         ])
@@ -1129,7 +1142,8 @@ describe('app/api/events', () => {
         )
         const { features } = await response.json()
         // Changed on purpose (item 121): `moreTargets` follows, last.
-        expect(Object.keys(features).slice(-3, -1)).toEqual([
+        // Changed on purpose (item 129): `inFoundry` follows, last.
+        expect(Object.keys(features).slice(-4, -2)).toEqual([
           'gmRollMessages',
           'summons',
         ])
@@ -1148,7 +1162,8 @@ describe('app/api/events', () => {
           envelope(type, { characters: [], combats: [] }),
         )
         const { features } = await response.json()
-        expect(Object.keys(features).slice(-2)).toEqual([
+        // Changed on purpose (item 129): `inFoundry` follows, last.
+        expect(Object.keys(features).slice(-3, -1)).toEqual([
           'summons',
           'moreTargets',
         ])
@@ -1157,6 +1172,26 @@ describe('app/api/events', () => {
         // number of 1 or more.
         expect(features.moreTargets).toBe(1)
         expect(Number.isInteger(features.moreTargets)).toBe(true)
+      }
+    })
+
+    // Module 0.58.0 (item 129): uses finished in Foundry, last.
+    it('says it reads uses finished in Foundry, from module 0.58.0, after more targets, last, as a whole number', async () => {
+      jest.mocked(findEventCampaign).mockResolvedValue({ id: 'c1' })
+
+      for (const type of ['bridge.hello', 'bridge.heartbeat']) {
+        const response = await post(
+          envelope(type, { characters: [], combats: [] }),
+        )
+        const { features } = await response.json()
+        expect(Object.keys(features).slice(-2)).toEqual([
+          'moreTargets',
+          'inFoundry',
+        ])
+        // The module marks a use the app may make as it is, and takes one, only for a listener
+        // whose answer says `"inFoundry": 1`, a whole number of 1 or more.
+        expect(features.inFoundry).toBe(1)
+        expect(Number.isInteger(features.inFoundry)).toBe(true)
       }
     })
 

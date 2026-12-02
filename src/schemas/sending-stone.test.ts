@@ -3707,6 +3707,41 @@ describe('enchant activities and enchantments, from module 0.21.0', () => {
   })
 })
 
+// Module 0.58.0 (item 129): a use made as it is, its card finished in Foundry: a summoning whose
+// creature isn't in Foundry, with no `summon`, or a transformation into one set creature.
+describe('uses finished in Foundry, from module 0.58.0', () => {
+  const targets = {
+    self: false,
+    area: false,
+    count: null,
+    perLevel: null,
+    affects: null,
+  }
+  const lostCall = { id: 'lcSummon', type: 'summon', targets, inFoundry: true }
+  const wolfShape = {
+    id: 'shapeOfTheWoForm',
+    type: 'transform',
+    targets,
+    inFoundry: true,
+  }
+
+  it('reads a summoning marked so with no creatures, and a transformation marked so', () => {
+    for (const use of readUse(lostCall)) expect(use).toEqual(lostCall)
+    for (const use of readUse(wolfShape)) expect(use).toEqual(wolfShape)
+  })
+
+  it.each([
+    ['a transformation not marked', { ...wolfShape, inFoundry: undefined }],
+    [
+      'a summoning with no creatures, not marked',
+      { ...lostCall, inFoundry: undefined },
+    ],
+    ['one marked anything but true', { ...wolfShape, inFoundry: 1 }],
+  ])('reads %s as none, used in Foundry', (_name, use) => {
+    for (const read of readUse(use)) expect(read).toBeNull()
+  })
+})
+
 describe('summon activities, from module 0.54.0', () => {
   const familiar = summonUse('ffSummon', {
     profiles: [

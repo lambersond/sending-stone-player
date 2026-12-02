@@ -218,6 +218,10 @@ users.get('gm').targets = new Set()
 const alice = user('alice', 'Alice')
 user('bob', 'Bob')
 if (MIDI) installMidi()
+// Since v0.58 (ROADMAP item 129): dnd5e's Transform activity, transform5e.mjs's port, registered after
+// Midi-QOL's, which puts its own in its place.
+const { installTransformActivity, oneFormItem } = await import('./fvtt/transform5e.mjs')
+installTransformActivity()
 
 // What dnd5e labels a part of damage or healing with, for the sheet.
 const hits = (formula, type) => ({ formula, damageType: type, label: `${formula} ${capital(type)}` })
@@ -396,6 +400,8 @@ equip(thorin, {
         profiles: [{ _id: 'wcProfile0000000', cr: '0', count: '', name: '', uuid: '', level: { min: null, max: null }, types: ['beast'] }],
       })),
     },
+    // Since v0.58 (item 129): Shape of the Wolf, into one set creature, the Wolf, once a long rest.
+    oneFormItem(),
   ],
 })
 // Foundry tells every client of a change to Thorin or his items, as when a use spends a slot or a
@@ -505,7 +511,8 @@ sql(`insert into "character" (id, name, "gameUrl", "campaignTitle", "campaignId"
   select 'sheet-thorin', 'Thorin', '${GAME}', 'Ashlands', id, 'thorin', 'e2e-user', now() from campaign where title = 'Ashlands'`)
 
 // ---- On a phone ----
-const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'dark' })
+// Since v0.58 at a phone's pixel density, two to a point, as its screenshots are kept.
+const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' })
 await phone.addCookies([cookie])
 await phone.route(`${GAME}/**`, route => route.fulfill({ contentType: 'text/html', body: '' }))
 const page = await phone.newPage()
@@ -2126,6 +2133,39 @@ if (!SKEW042) {
       return items
     })()
     check(!offered.some(item => item.startsWith('Restore')), `nor does Wild Companion's row offer one (${JSON.stringify(offered)})`)
+  }
+}
+
+// ---- A transformation finished in Foundry (v0.58, ROADMAP item 129) ----
+// From module 0.58.0, to an app that reads them, a transformation into one set creature is used from
+// here as it is: its row says the Gamemaster transforms, its Use posts its card, flagged with the
+// Wolf, and nothing is transformed; the Gamemaster presses Transform on it in Foundry. Under
+// Midi-QOL, and with module 0.42.0, it's Foundry's, as before, with no Use.
+{
+  await page.getByRole('tab', { name: 'Actions' }).click()
+  const wolfRow = panel.getByRole('button', { name: /^Shape of the Wolf\b/ }).first()
+  await wolfRow.waitFor({ timeout: 20_000 })
+  await wolfRow.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  const wolfUse = panel.getByRole('button', { name: 'Use Shape of the Wolf', exact: true })
+  if (!MIDI && !SKEW042) {
+    await wolfUse.waitFor({ timeout: 20_000 })
+    check(/Gamemaster transforms/.test(await wolfRow.textContent()) && !/Used in Foundry/.test(await wolfRow.textContent()),
+      `Shape of the Wolf's row says "Gamemaster transforms", with a Use (${await wolfRow.textContent()})`)
+    await shoot(page, 'phone-transform-row')
+    const spentBefore = thorin.items.get('shapeOfTheWolf0').system.uses.spent
+    const used = await sent(() => wolfUse.click(), 'Shape of the Wolf')
+    const card = useCard(used.request.id)
+    check(used.request.payload.item === 'shapeOfTheWolf0' && used.request.payload.activity === 'shapeOfTheWoForm' && same(used.request.payload.targets, [])
+      && used.made.status === 'done' && used.made.result?.use?.type === 'transform'
+      && card?.flags?.dnd5e?.transform?.uuid === 'Compendium.dnd5e.actors24.Actor.mmWolf0000000000'
+      && thorin.items.get('shapeOfTheWolf0').system.uses.spent === spentBefore + 1 && thorin.name === 'Thorin',
+      `its Use posts its card, flagged with the Wolf, spends its use, and transforms no one (${JSON.stringify(used.made.result?.use)})`)
+    await status.getByText('Used at the table · your Gamemaster transforms from its card in Foundry').waitFor({ timeout: 15_000 })
+    check(true, `the tray says the Gamemaster transforms: "${await status.textContent()}"`)
+  } else {
+    const said = await wolfRow.textContent()
+    check(!/Gamemaster transforms/.test(said) && await wolfUse.count() === 0,
+      `${MIDI ? 'under Midi-QOL' : 'with module 0.42.0'}, Shape of the Wolf is Foundry's, as before: no Use, nothing said of the Gamemaster (${said})`)
   }
 }
 

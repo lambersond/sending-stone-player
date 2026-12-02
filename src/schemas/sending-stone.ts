@@ -437,6 +437,8 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
       'check',
       'enchant',
       'summon',
+      // From module 0.58.0, used as it is (`inFoundry`).
+      'transform',
     ]),
     targets: z.looseObject({
       self: z.boolean().catch(false),
@@ -461,15 +463,19 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
     // From module 0.54.0, for a summon activity.
     summon: summonSchema,
     spends: spendsSchema,
+    // From module 0.58.0: used from here as it is, its card finished in Foundry.
+    inFoundry: leftOut(z.literal(true)),
   })
   .nullable()
   .optional()
   .catch(null)
   // An enchant activity that can't say what it enchants is used in Foundry, and so is a summon
-  // activity that can't say what it summons.
+  // activity that can't say what it summons, but from module 0.58.0 one used as it is; and a
+  // transformation is, but one used as it is.
   .transform(use =>
     (use?.type === 'enchant' && !use.enchant) ||
-    (use?.type === 'summon' && !use.summon)
+    (use?.type === 'summon' && !use.summon && !use.inFoundry) ||
+    (use?.type === 'transform' && !use.inFoundry)
       ? null
       : use,
   )

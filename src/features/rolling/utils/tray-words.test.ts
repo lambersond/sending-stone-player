@@ -183,3 +183,51 @@ describe('features/rolling/utils/tray-words, charges restored (module 0.58.0)', 
     expect(usedWords(restored, state, 'player')).toBe(words)
   })
 })
+
+// Module 0.58.0 (item 129): a use made as it is says what's left to the Gamemaster in Foundry.
+describe('features/rolling/utils/tray-words, a use finished in Foundry (module 0.58.0)', () => {
+  const lost: LocalUse = {
+    kind: 'use',
+    id: 'u-lost',
+    label: 'Conjure Animals',
+    spell: true,
+    finishing: 'summon',
+    at: 0,
+  }
+  const shape: LocalUse = {
+    ...lost,
+    id: 'u-shape',
+    label: 'Shape of the Wolf',
+    spell: false,
+    finishing: 'transform',
+  }
+
+  it.each<[string, LocalUse, 'player' | 'gm', string]>([
+    [
+      'a summoning, at the player’s seat',
+      lost,
+      'player',
+      'Cast at the table · its creature isn’t in Foundry: your Gamemaster places one by hand',
+    ],
+    [
+      'a summoning, at the Gamemaster’s',
+      lost,
+      'gm',
+      'Cast at the table · its creature isn’t in Foundry: you place one by hand',
+    ],
+    [
+      'a transformation, at the player’s seat',
+      shape,
+      'player',
+      'Used at the table · your Gamemaster transforms from its card in Foundry',
+    ],
+    [
+      'a transformation, at the Gamemaster’s',
+      shape,
+      'gm',
+      'Used at the table · you transform from its card in Foundry',
+    ],
+  ])('says what’s left of %s', (_name, roll, role, words) => {
+    expect(usedWords(roll, { status: 'done' }, role)).toBe(words)
+  })
+})

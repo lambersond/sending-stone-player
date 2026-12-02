@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { actionTitle, verbOf } from '../action-entry/utils'
+import { actionTitle, finishingOf, verbOf } from '../action-entry/utils'
 import { asks, enchantPicks, summonPicks } from '../use-picker/utils'
 import { alonePicked, pickedAttack } from './utils'
 import { placingOf, summonOf } from '@/features/sheet/utils/summons'
@@ -73,6 +73,8 @@ export function usePicking({
       verbOf(action) === 'Cast',
       isItemCast(action),
       placingFor(action, picked),
+      // From module 0.58.0, what a use made as it is leaves to the Gamemaster, for the tray.
+      finishingOf(action.activity),
     )
     // A combat that ended while they picked leaves no one to target; its user, as Self, is still
     // its user, where the game makes a use at them as asked.

@@ -941,6 +941,11 @@ export type LocalUse = {
    */
   placing?: 'one' | 'many'
   /**
+   * For a use made as it is, from module 0.58.0, its card finished in Foundry: a summoning whose
+   * creature isn't there, or a transformation.
+   */
+  finishing?: 'summon' | 'transform'
+  /**
    * An enchantment ended, such as Magic Weapon's on a longsword, rather than anything used, from
    * module 0.21.0: what it's called is the label; or from module 0.29.0, a concentration ended.
    */

@@ -16,6 +16,7 @@ import {
   MAX_ENVELOPE_BYTES,
   MIDI_PROMPTS,
   MORE_TARGETS,
+  IN_FOUNDRY,
   NOTES,
   QUIET_FETCHES,
   REMOVALS,
@@ -80,7 +81,9 @@ export const BRIDGE_SWITCHES = [
  * activities cast from here, each one's creatures at each level and its creature types and sizes
  * (`summons`), which the module sends, and casts, only then; and from module 0.56.0 a use, or an
  * area attack, made at more targets than its count, and which counts the game holds (`capped`)
- * (`moreTargets`), which the module takes, and marks its sheets with, only then.
+ * (`moreTargets`), which the module takes, and marks its sheets with, only then; and from module
+ * 0.58.0 spells and features used from here for the Gamemaster to finish in Foundry (`inFoundry`),
+ * which the module marks only then.
  */
 export const FEATURES = {
   commands: true,
@@ -107,6 +110,7 @@ export const FEATURES = {
   gmRollMessages: GM_ROLL_MESSAGES,
   summons: SUMMONS,
   moreTargets: MORE_TARGETS,
+  inFoundry: IN_FOUNDRY,
 }
 
 /**
