@@ -230,4 +230,37 @@ describe('features/rolling/utils/tray-words, a use finished in Foundry (module 0
   ])('says what’s left of %s', (_name, roll, role, words) => {
     expect(usedWords(roll, { status: 'done' }, role)).toBe(words)
   })
+
+  // A spell's transformation cast at a level where dnd5e offers it more than one creature is
+  // refused "activity": said so, at either seat; any other refusal, or a summoning's, as before.
+  it.each<[string, LocalUse, string, string]>([
+    [
+      'a spell’s transformation at a level with a choice',
+      { ...shape, label: 'Shapes of the Pack', spell: true },
+      'activity',
+      'Not cast at the table: at that level it doesn’t offer one set creature, so cast it in Foundry',
+    ],
+    [
+      'a feature’s',
+      shape,
+      'activity',
+      'Not used at the table: at that level it doesn’t offer one set creature, so use it in Foundry',
+    ],
+    [
+      'a transformation with nothing left',
+      shape,
+      'consume',
+      'Not used at the table: there’s nothing left to use it with',
+    ],
+    [
+      'a summoning',
+      lost,
+      'activity',
+      'Not cast at the table: it can’t be used from Sending Stone',
+    ],
+  ])('says why %s was refused', (_name, roll, reason, words) => {
+    for (const role of ['player', 'gm'] as const) {
+      expect(usedWords(roll, { status: 'failed', reason }, role)).toBe(words)
+    }
+  })
 })

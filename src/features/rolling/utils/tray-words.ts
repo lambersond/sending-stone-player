@@ -533,7 +533,27 @@ export function usedWords(
     done: usedAt(roll, verb, state, role),
     not: `Not ${verb.toLowerCase()} at the table`,
   }
-  return wayWords(state, role, words, reasonOf(state, role, creature))
+  return wayWords(
+    state,
+    role,
+    words,
+    finishingReason(roll, state) ?? reasonOf(state, role, creature),
+  )
+}
+
+/**
+ * Why a transformation made as it is wasn't, from module 0.58.0, where the game says only that it
+ * can't be used from here: at the level it's cast at, dnd5e doesn't offer it one set creature, so
+ * it's to be used in Foundry. Nothing for any other use or reason.
+ */
+function finishingReason(
+  roll: LocalUse,
+  state: TableRollState,
+): string | undefined {
+  if (roll.finishing !== 'transform') return undefined
+  return (state.reason ?? state.status) === 'activity'
+    ? `at that level it doesn’t offer one set creature, so ${roll.spell ? 'cast' : 'use'} it in Foundry`
+    : undefined
 }
 
 /** Where an ask is on its way to the game's chat, or why it isn't there, in words. */
