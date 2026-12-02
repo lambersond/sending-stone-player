@@ -35,8 +35,10 @@
 // as wide; Prepared hiding Witch Bolt and keeping every level with slots, All still reading the
 // same, kept after a reload with Witch Bolt never drawn, a spell unprepared under it from the
 // keyboard leaving with focus on the next, and All showing it again; with module 0.42.0, which
-// sends whether a spell is prepared too, Prepared hiding Witch Bolt and All showing it. Run with
-// --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// sends whether a spell is prepared too, Prepared hiding Witch Bolt and All showing it. Since v0.58
+// (ROADMAP item 127), Wild Companion led by its Wild Shape way: its Use spends one of Wild Shape's
+// uses and no slot, its spell-slot way beneath it with a Use of its own; with module 0.42.0, no Use.
+// Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
@@ -372,6 +374,21 @@ equip(thorin, {
         id: 'boltSave', type: 'save', template: 'line', affects: 'creature', save: ['dex'], dc: 15,
         damage: [{ number: 8, denomination: 6, types: ['lightning'], scaling: 1 }], labels: { damage: [hits('8d6', 'lightning')] },
       }],
+    },
+    // Since v0.58 (ROADMAP items 127 and 128): the 2024 druid's Wild Shape, two uses, and Wild
+    // Companion (classes24's wild-companion.yml), no uses of its own, two ways to summon a beast:
+    // with a spell slot, which the sheet names nothing of, then with Wild Shape, its target his Wild
+    // Shape by its id, as dnd5e leaves it once remapped from its compendium uuid.
+    { id: 'phbdrdWildShape0', name: 'Wild Shape', type: 'feat', system: { properties: [], uses: { max: 2, spent: 0, recovery: [{ period: 'lr' }] } }, activities: [] },
+    {
+      id: 'phbdrdWildCompan', name: 'Wild Companion', type: 'feat', system: { properties: [] },
+      activities: [
+        { id: 'dnd5eactivity000', name: 'Summon with Spell Slot', consumption: [{ type: 'spellSlots', target: '1', value: '1' }] },
+        { id: 'jKEcwnfOpZdxX2JV', name: 'Summon with Wild Shape', consumption: [{ type: 'itemUses', target: 'phbdrdWildShape0', value: '1' }] },
+      ].map(way => ({
+        ...way, type: 'summon', affects: '', activation: { type: 'action', value: 1 }, summon: { mode: 'cr', prompt: true },
+        profiles: [{ _id: 'wcProfile0000000', cr: '0', count: '', name: '', uuid: '', level: { min: null, max: null }, types: ['beast'] }],
+      })),
     },
   ],
 })
@@ -1960,6 +1977,36 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
   await until(async () => (await starred.count()) === 0, 'the favorite to go', 20_000).catch(() => {})
   check(await starred.count() === 0 && !(storedSheet()?.favorites ?? []).some(favorite => favorite.id === 'witch') && preparedIn('witch') === 0 && preparedIn('bless') === 1,
     'the favorite taken away again; Witch Bolt is left unprepared and Bless prepared, as they were')
+}
+
+// ---- Wild Companion, led by the way that spends a use (v0.58, ROADMAP item 127) ----
+// A module before 0.54.0 casts no summon: both ways are Foundry's, and the row is as it was.
+await page.getByRole('tab', { name: 'Actions' }).click()
+const companionRow = panel.getByRole('button', { name: /^Wild Companion\b/ }).first()
+const companionUse = panel.getByRole('button', { name: 'Use Wild Companion (Summon with Wild Shape)', exact: true })
+const wildShapeLeft = () => thorin.items.get('phbdrdWildShape0').system.uses.value ?? (2 - thorin.items.get('phbdrdWildShape0').system.uses.spent)
+if (!SKEW042) {
+  await companionUse.waitFor({ timeout: 20_000 })
+  await companionRow.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  check(/Summon with Wild Shape/.test(await companionRow.textContent()) && /1 more/.test(await companionRow.textContent()),
+    `Wild Companion's row reads "Summon with Wild Shape", "1 more" beneath it (${await companionRow.textContent()})`)
+  await shoot(page, 'phone-wild-companion')
+  const leftBefore = wildShapeLeft()
+  const slotsBefore = thorin.system.spells.spell1.value
+  const usedWay = await sent(() => companionUse.click(), "Wild Companion's Use")
+  check(usedWay.request.payload.item === 'phbdrdWildCompan' && usedWay.request.payload.activity === 'jKEcwnfOpZdxX2JV' && usedWay.made.status === 'done',
+    `its Use summons with Wild Shape (${JSON.stringify(usedWay.request.payload)}, ${usedWay.made.status})`)
+  check(wildShapeLeft() === leftBefore - 1 && thorin.system.spells.spell1.value === slotsBefore,
+    `the game spends one of Wild Shape's uses, ${leftBefore} to ${wildShapeLeft()}, and no spell slot`)
+  await companionRow.click()
+  const otherWay = panel.getByRole('list', { name: 'Wild Companion: its other activities' })
+  await otherWay.waitFor()
+  check(/Summon with Spell Slot/.test(await otherWay.textContent())
+    && await otherWay.getByRole('button', { name: 'Use Wild Companion (Summon with Spell Slot)', exact: true }).count() === 1,
+    'opened, "Summon with Spell Slot" is beneath it with a Use of its own')
+  await companionRow.click()
+} else {
+  check(await companionUse.count() === 0, 'with module 0.42.0, Wild Companion has no Use: both its ways are Foundry\'s')
 }
 
 await finish()

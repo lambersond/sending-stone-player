@@ -18,6 +18,7 @@ import { useActionMenu } from './use-action-menu'
 import {
   entryDetail,
   foldsUses,
+  ledAction,
   otherActivities,
   usesName,
   viewOf,
@@ -44,12 +45,12 @@ import type { SheetAction } from '@/types/sending-stone'
  * prepares or unprepares it, where the pane offers that, however the spell is listed.
  */
 export function ActionEntry({
-  action,
+  action: given,
   rows,
   note,
   look: { rowRef, ...look } = {},
   section,
-  favorite: target = { type: 'item', id: action.id },
+  favorite: target = { type: 'item', id: given.id },
   open: held,
   onOpenChange,
 }: Readonly<{
@@ -72,6 +73,9 @@ export function ActionEntry({
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }>) {
+  // A feature with more than one way to use it leads with the way that spends a use (ROADMAP item
+  // 127), such as Wild Companion with Wild Shape: shown, used and opened as that way.
+  const action = ledAction(given)
   const [ownOpen, setOwnOpen] = useState(false)
   const open = held ?? ownOpen
   const setOpen = onOpenChange ?? setOwnOpen

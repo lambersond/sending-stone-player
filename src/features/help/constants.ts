@@ -45,7 +45,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         lead: 'Spells and features.',
-        text: ' Tap a spell’s saving throw, such as DEX 14, to cast it: the game asks its targets for their saves. A spell or feature that rolls nothing, such as Bless, has a button that uses it. On the Spells tab, and in Spell slots at the top of the Actions tab, tap a filled spell slot dot to spend it, or a hollow one to get it back; it asks first.',
+        text: ' Tap a spell’s saving throw, such as DEX 14, to cast it: the game asks its targets for their saves. A spell or feature that rolls nothing, such as Bless, has a button that uses it. Where a feature can be used more than one way, such as Wild Companion, its button uses the way that spends a use; the others are listed beneath it. On the Spells tab, and in Spell slots at the top of the Actions tab, tap a filled spell slot dot to spend it, or a hollow one to get it back; it asks first.',
       },
       {
         lead: 'Hit dice.',

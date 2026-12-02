@@ -172,6 +172,71 @@ function spellActivities(
 const FROM_APP = new Set(['attack', 'save', 'damage', 'heal', 'utility'])
 
 /**
+ * The ways a row's own activities offer to use it (ROADMAP item 127): two or more, all of one kind
+ * and all used from here, none a Cast, a use of another or one used after a spell is cast, on
+ * anything but a spell, such as Wild Companion's two ways to summon, with a spell slot or with Wild
+ * Shape; none otherwise.
+ */
+export function waysOf(action: SheetAction): SheetActivity[] {
+  const ways = action.activities ?? []
+  const [first] = ways
+  if (!first || ways.length < 2 || action.type === 'spell') return []
+  const fits = ways.every(
+    way =>
+      usedFromApp(way) &&
+      way.type === first.type &&
+      way.type !== 'cast' &&
+      !way.spellId &&
+      !way.forward &&
+      way.consumesSlot !== false,
+  )
+  return fits ? ways : []
+}
+
+/** Does using a way spend some of a counter the sheet shows, as the module says? */
+function spendsCounted(way: SheetActivity): boolean {
+  return (way.activity?.spends ?? []).some(spend => spend.amount !== 0)
+}
+
+/** What a row takes only from the activity it's used as, which a row led by another drops. */
+const LEAD_ONLY = [
+  'tableDamage',
+  'consumesSlot',
+  'cast',
+  'rollFormula',
+  'attackArea',
+  'check',
+  'forward',
+  'elvenAccuracy',
+  'activationType',
+] as const
+
+/**
+ * A row as it's shown and used (ROADMAP item 127): where its ways, as `waysOf` has them, begin with
+ * one that spends nothing the sheet counts while a later one does, as Wild Companion's spell-slot
+ * way before its Wild Shape way, it leads with the first that does, used as that way, its name
+ * under the row's, and the others beneath it in their order; as it came otherwise. Its own
+ * description and uses stay its own, the way's uses where it has none.
+ */
+export function ledAction(action: SheetAction): SheetAction {
+  const ways = waysOf(action)
+  const [first] = ways
+  if (!first || spendsCounted(first)) return action
+  const lead = ways.find(way => spendsCounted(way))
+  if (!lead) return action
+  const row: SheetAction = { ...action }
+  for (const key of LEAD_ONLY) delete row[key]
+  return {
+    ...row,
+    ...activityAction(action, lead),
+    name: action.name,
+    uses: action.uses ?? lead.uses,
+    activityName: lead.name,
+    activities: [lead, ...ways.filter(way => way !== lead)],
+  }
+}
+
+/**
  * Is this an activity the app rolls or uses: one of a kind it does, or one the module says it can
  * roll or use, such as a spell a staff casts?
  */

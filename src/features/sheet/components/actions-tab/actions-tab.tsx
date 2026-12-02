@@ -21,6 +21,7 @@ import {
   firstInFoundry,
   forwardNote,
   moreNote,
+  ledAction,
   otherActivities,
   ownUses,
   usesName,
@@ -443,7 +444,7 @@ function ActionTable({
  * from favorites, where the pane offers them, and, for a spell, from module 0.42.1, Unprepare.
  */
 function ActionTableRow({
-  action,
+  action: given,
   rows,
   hidden,
   section,
@@ -453,6 +454,8 @@ function ActionTableRow({
   hidden: boolean
   section: string
 }>) {
+  // Led by the way that spends a use, as a list's row is (ROADMAP item 127).
+  const action = ledAction(given)
   const [open, setOpen] = useState(false)
   const body = useId()
   const favorite = useFavorite(`item:${action.id}`)
