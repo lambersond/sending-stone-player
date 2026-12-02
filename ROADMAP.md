@@ -493,25 +493,9 @@ button dropping the first Enter after its menu was opened from the keyboard, key
 favorite moves from one list to the other, and the favorites in one list once Reorder has been
 opened, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.53.0.
 
-76. **What a druid begins in Wild Shape:** a spell a Moon druid casts as a beast and concentrates
-    on, such as Moonbeam or Fount of Moonlight, ends in Foundry when Wild Shape ends. Whether what
-    it kept up, a template on the map or an effect on another creature, ends with the form or is
-    left behind is Foundry's own, not checked here. Item 29 keeps what others put on the form, and
-    leaves this as it was. The owner's rule (2026-12-01): where Wild Shape ends at 0 hit points or
-    Incapacitated, the druid's concentration ends too, as the rules have it. In batch 14.
-77. **An effect changed in place in Wild Shape:** where the druid already has an effect and the same
-    spell or item is used on the beast again, dnd5e refreshes the beast's copy; the druid comes back
-    with the old one, with its old time left, or still turned off. The same for one a Gamemaster
-    turns off or edits on the form. In batch 14.
-78. **Status effects that are no condition, in Wild Shape:** Sleeping, Dodging, Hiding, Marked and
-    dnd5e's other status effects that are no condition are neither kept nor taken off when Wild
-    Shape ends: one put on the form ends with it, and one the druid already had stays though it was
-    taken off the form. Sleeping put on the wolf ends Wild Shape, as it makes the form
-    Incapacitated, and the druid comes back awake until the Gamemaster puts it on the druid. As
-    before 0.49.0, and as item 29 was built. The owner's rule (2026-12-01): those about the creature
-    (Dodging, Ethereal, Hiding, Marked, Sleeping, Stable and the three covers) come back with the
-    druid as conditions do; Burrowing, Flying and Hovering stay with the beast. dnd5e's own Sleep
-    spell already comes back since 0.49.0. In batch 14.
+Items 76 to 78, what a druid begins in Wild Shape, an effect changed in place in Wild Shape, and
+status effects that are no condition in Wild Shape, are done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.58.0-rc.
 
 Items 79 and 80, End turn's 600 ms counted from when the turn is drawn, and e2e's focus, 600 ms and
 hydration reads made sure under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
@@ -875,6 +859,19 @@ v0.58.0-rc.
      used from the app, as its card would otherwise carry dnd5e's first choice unasked. The picker
      could ask, as it asks a summoning's creature, type and size. Found planning item 129. In no
      batch yet.
+133. **A spell's card from Wild Shape after the return:** a spell a druid casts as a beast and keeps
+     up after Wild Shape ends (module 0.58.0) has a chat card that names the beast's copy of the
+     spell, deleted with the form; its buttons from before the return, a later save or damage, find
+     no spell. The module could point the card at the druid's own copy as it moves the
+     concentration. Found planning item 76. In no batch yet.
+134. **Wild Shape at 0 hit points under dnd5e 6's Auto apply downed:** the form's auto-applied
+     Unconscious comes back on the druid. Under dnd5e 6 with Auto apply downed set to "all" (its
+     default is "none"), a form dropped to 0 hit points in a fight is made Unconscious by dnd5e
+     (`flags.dnd5e.autoDowned`), as the form keeps the character's actor type. The return puts it on
+     the druid as a condition gained in form, with dnd5e's Prone as its rider, and nothing lifts it,
+     though by the 2024 rules she comes back conscious, at her own hit points. Since module 0.49.0.
+     The module could leave out an effect flagged `flags.dnd5e.autoDowned` at an ending at 0 hit
+     points. Found building item 76. In no batch yet.
 
 ## v1.0
 
@@ -1215,13 +1212,15 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 - A party sheet has no Report a bug or Request a feature link. Kept as is unless it's asked for.
 - Only the 2024 Wild Shape is used from the app: a 2014 druid's Wild Shape is used in Foundry, and
   the app follows the form. Kept as is.
-- What a druid begins in Wild Shape isn't carried back: a spell cast as a beast and concentrated on
-  ends with the form, as does an effect of the form's own features, and anything on the form's
-  items. Effects others put on the form are kept on the character, and those taken off it, or run
-  out on it, are taken off the character; one the character already had that is only changed on the
-  form stays as it was, as does one that had already run out before Wild Shape. A status effect that
-  is no condition, such as Sleeping, Dodging, Hiding or Marked, is neither kept nor taken off: one
-  put on the form ends with it, and the character's own stay as they were.
+- What a druid begins in Wild Shape comes back with her: a spell cast as a beast and concentrated
+  on, with its time left and what it keeps up, and effects others put on the form; those taken off
+  it, or run out on it, are taken off her, and one of hers changed on it comes back as changed. An
+  effect of the form's own features, and anything on the form's items, end with it. Burrowing,
+  Flying and Hovering stay the beast's. A spell cast as a beast goes on, but the buttons on its chat
+  card from before the return don't find it: the Gamemaster rolls its later saves and damage by
+  hand. Where a form is deleted by hand from the sidebar, what a spell begun in it kept up may have
+  gone with it. Under Midi-QOL's auto undo transformations, Midi ends every concentration of the
+  druid's after its return.
 - Bonus Actions are counted only under Midi-QOL's Enforce bonus actions, in a fight: elsewhere
   Change and Return say they take one. A return or an ending made in Foundry isn't counted, as
   Midi-QOL counts none.

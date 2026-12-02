@@ -44,6 +44,35 @@ so an item from it is named with its number when it was built, which may since b
   summons with Wild Shape, which it spends; summoning with a spell slot is listed beneath it with a
   Use of its own, in a list or a table. Before, Use was the first way and spent a 1st-level spell
   slot without saying so. (app, item 127)
+- **A spell begun in Wild Shape goes on after it.** A Moon druid's Moonbeam or Fount of Moonlight,
+  cast as a beast, is still concentrated on when Wild Shape ends, from the app or in Foundry, with
+  its time left: it stays on her sheet with End, and what it keeps up, on her or on others, stays
+  tied to it. Knocked out of the form at 0 hit points or Incapacitated, she stops concentrating, as
+  the rules say. Needs Sending Stone 0.58.0 in Foundry; with an older one, the spell ends with the
+  form. (module, item 76)
+- **A concentration ended on one side of Wild Shape ends on both.** A spell the druid concentrated
+  on before she shaped, ended on the beast or on her own sheet in Foundry, now ends on the other as
+  well, with what it keeps up, not at the return. Needs Sending Stone 0.58.0 in Foundry; with an
+  older one, it ends at the return. (module, item 76)
+- **An effect changed on a Wild Shape form comes back changed.** One of the druid's own effects
+  applied again for longer on the beast, turned off, or edited by the Gamemaster comes back as the
+  beast left it, not as it was before. Needs Sending Stone 0.58.0 in Foundry; with an older one, the
+  druid comes back with the old copy. (module, item 77)
+- **A beast knocked out comes back whole.** A druid whose beast is knocked Unconscious from the
+  token's menu, or put to Sleep, comes back Unconscious or Sleeping and Prone, each once, with her
+  tokens put back and Wild Shape's chat line posted. dnd5e's own Prone could clash with the
+  module's, and then the rest of her return was lost. A condition or concentration that can't be put
+  on or taken off as Wild Shape ends is now logged and the rest of the return made. Under dnd5e 6
+  she is no longer asked to end a concentration that Wild Shape's end is ending. Needs Sending
+  Stone 0.58.0 in Foundry; with an older one, the clash can still happen. (module, items 76 and 78)
+
+### Enhancements
+
+- **Hiding, Marked, Sleeping and other statuses come back from Wild Shape.** Dodging, Ethereal,
+  Hiding, Marked, Sleeping, Stable and cover put on from the token's menu come back with the druid
+  as conditions do, and one of hers taken off the beast is taken off her; a beast put to Sleep comes
+  back asleep and Prone. Burrowing, Flying and Hovering stay the beast's. Needs Sending Stone 0.58.0
+  in Foundry; with an older one, they stay where they were. (module, item 78)
 
 ### Maintenance
 
@@ -65,9 +94,14 @@ so an item from it is named with its number when it was built, which may since b
   keeps `restore` among the roll kinds kept from the hello, and `feedback` names a count with some
   used "Spend or restore" from module 0.58.0 (item 128). So `uses` wants 186, 184 under Midi-QOL and
   139 with module 0.42.0, where it wanted 165, 168 and 132, and `summons` 38 in each of its three
-  runs and 5 with module 0.53.0, where it wanted 33 and 4. `e2e/lanes/lanes.conf` gives `uses` 619 s
-  and `summons` 145 s, where it gave 515 s and 120 s. `e2e/README.md` still counts 63 suites and 148
-  runs. (app, items 127, 128 and 129)
+  runs and 5 with module 0.53.0, where it wanted 33 and 4. `wildshape` checks, at the end of its
+  part 10, Moonbeam cast and concentrated on as the Black Bear (the Wolf under dnd5e 6.0.5) going on
+  after the return, her stored sheet listing the concentration, named Moonbeam, and Moonlit on her
+  Effects tab; and End on it from her sheet, confirmed, ending it, the concentration and Moonlit
+  gone from her in Foundry and on her stored sheet (item 76). So `wildshape` wants 109, and 35 under
+  dnd5e 6.0.5, where it wanted 107 and 33. `e2e/lanes/lanes.conf` gives `uses` 619 s and `summons`
+  145 s, where it gave 515 s and 120 s. `e2e/README.md` still counts 63 suites and 148 runs. (app,
+  items 76, 127, 128 and 129)
 - **Jest tests.** Tests pin which ways lead a row and what a list's row, a table's and the rows
   beneath say (`waysOf`, `ledAction`, `rowNotes`, `activityDetail`, `inFoundryNote` and
   `finishingOf`, `action-entry/utils.test.ts`), both layouts alike, Wild Companion's led Use among
@@ -107,8 +141,29 @@ so an item from it is named with its number when it was built, which may since b
   Transform activity's use, with Midi-QOL's in its place or beside it as its Replace dnd5e
   activities says (`transform5e.mjs`), and dnd5e's item stand-in prepares a uses maximum stored as
   text, as dnd5e does (`activity5e.mjs`). The import guard puts the new `in-foundry.mjs` in the
-  Ground layer (`test/import-layers.mjs`). `test/README.md` and `CLAUDE.md` count 55 harnesses and
-  135 runs, where they counted 54 and 130. (module, items 128 and 129)
+  Ground layer (`test/import-layers.mjs`). `wildshape.mjs` also pins, under dnd5e 5.3.3 and 6.0.5
+  and with Midi-QOL, what the end of Wild Shape keeps and leaves: Moonbeam begun as the Wolf put on
+  her after every kind of return, with its id and its time left, naming her own spell, what it keeps
+  up on her and on Rowan tied to her copy, and under Midi-QOL its area's Region; tied back where the
+  return throws or is refused, ended where her copy can't be made, never moved under a Polymorph, on
+  the Wolf's own Bite or once run out; at 0 hit points or Stunned every concentration on the form
+  ended, she coming back concentrating on nothing, with no prompt to her under dnd5e 6; and a
+  concentration of hers from before ended on the Wolf or on her ended on the other at the bridge's
+  next look (item 76). It pins an effect of hers applied again for longer, turned off or edited on
+  the Wolf coming back as the Wolf left it, and one changed and then run out or taken off taken off
+  her (item 77); Dodging, Ethereal, Hiding, Marked, Sleeping, Stable and the three covers put on and
+  taken off as conditions are, and Burrowing, Flying and Hovering left the beast's (item 78); the
+  Wolf put to Sleep or knocked Unconscious coming back with Prone once, made by dnd5e, her tokens
+  put back and the chat line posted; and a condition that can't be put on or taken off logged by its
+  name, the rest of the return made (items 76 and 78). Foundry's and dnd5e's stand-ins keep dnd5e's
+  registry of dependents, which forgets a dependent only as it's deleted, and an effect deleted by
+  the Gamemaster deletes what depends on it, as dnd5e's does; a Region is found by its uuid; they
+  make a status's own rider conditions, as Unconscious brings Prone, refuse a created effect whose
+  id the actor already holds, as Foundry does, and note dnd5e 6's prompt to end a concentration
+  (`effects-core.mjs`, `transform5e.mjs`). Where they still differ from dnd5e (a bare tie on a world
+  actor, dnd5e 6's start outside a fight, when dnd5e makes its riders), their rows say so.
+  `test/README.md` and `CLAUDE.md` count 55 harnesses and 135 runs, where they counted 54 and 130.
+  (module, items 76, 77, 78, 128 and 129)
 - **Docs for v0.58.** README.md's supported-versions table gains v0.58.0; its Tested line is as it
   was, as `e2e/skew.conf` is. Help says that where a feature can be used more than one way, such as
   Wild Companion, its button uses the way that spends a use; and, where the campaign's module
@@ -121,11 +176,19 @@ so an item from it is named with its number when it was built, which may since b
   its "Regains" line; and that a listener answering `"inFoundry": 1` is sent `inFoundry: true` on a
   summon activity whose creatures can't be found, where dnd5e offers it a profile at its own level,
   and on a Transform activity into one set creature, a `use` of one made as it is, at no one (Uses
-  finished in Foundry); with its three "Module 0.58.0" entries. Its `README.md` says so in Spending
-  charges, a new Finished in Foundry bullet, the line on what's left to Foundry, and its Layout's
-  row for `in-foundry.mjs`; its `test/README.md`'s rows for dnd5e's and Midi-QOL's stand-ins say
-  what they now model; and its `CLAUDE.md`'s Ground layer names which apps read uses finished in
-  Foundry. (app and module, items 127, 128 and 129)
+  finished in Foundry); with its three "Module 0.58.0" entries. Its Wild Shape section says, since
+  module 0.58.0, what the record's new `changed` holds; that at 0 hit points or Incapacitated every
+  concentration on the form ends first, and that while the character is shaped a concentration of
+  theirs ended on one side is ended on the other; and that what the character began in form, an
+  effect of theirs changed on it, and Dodging, Ethereal, Hiding, Marked, Sleeping, Stable and the
+  covers come back, a condition another brings as dnd5e's rider left to dnd5e, and one that can't be
+  put on or taken off logged; with a fourth "Module 0.58.0" entry. Its `README.md` says so in
+  Spending charges, a new Finished in Foundry bullet, the line on what's left to Foundry, and its
+  Layout's row for `in-foundry.mjs`, and for Wild Shape in its Limits, its Midi-QOL bullet and its
+  Layout's rows for `wild-shape-effects.mjs` and `wild-shape-hooks.mjs`; its `test/README.md`'s rows
+  for Foundry's, dnd5e's and Midi-QOL's stand-ins say what they now model; and its `CLAUDE.md`'s
+  Ground layer names which apps read uses finished in Foundry. (app and module, items 76, 77, 78,
+  127, 128 and 129)
 
 ## v0.57.0 — 2026-12-01
 
