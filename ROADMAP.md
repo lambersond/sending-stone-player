@@ -10,8 +10,8 @@ full when work on it starts. Open questions stay with their version until then. 
 gain items from feedback or bugs. Done work moves to [CHANGELOG.md](CHANGELOG.md), under its
 version.
 
-Released: module v0.56.0 and its app, with v0.55.0, v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0,
-v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0 before it.
+Released: module v0.57.0 and its app, with v0.56.0, v0.55.0, v0.54.0, v0.53.0, v0.52.0, v0.51.0,
+v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0 before it.
 
 ## v0.46 (released, to check at the table)
 
@@ -360,13 +360,13 @@ where a check says so) and Midi-QOL v14.0.x:
    tried at the table. From module 0.57.0 such a cast from the app is refused before it's made; that
    check casts the same Bless from the caster's sheet in Foundry, to see Midi refuse it there.
 
-## v0.57 (release candidate)
+## v0.57 (released, to check at the table)
 
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.57.0-rc entry. These
-checks are made at a real table before module v0.57.0 is tagged.
+Released on 2026-12-01: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.57.0 entry. v0.57 is
+the release candidate for v1.0 after v0.56: it runs at the table for a while before v1.0 is tagged.
 
-**To check at the table before module v0.57.0 is tagged** (built and tested against stand-ins only),
-with dnd5e 5.3.3 (and 6.0.5 where a check says so) and Midi-QOL v14.0.x:
+**To check at the table** (built and tested against stand-ins only), with dnd5e 5.3.3 (and 6.0.5
+where a check says so) and Midi-QOL v14.0.x:
 
 1. **A creature only in a second encounter, under Requires Targets "in combat"** (what rests on the
    table's Midi-QOL reading "in combat" by every encounter Foundry has for the scene the Gamemaster
@@ -406,8 +406,9 @@ with dnd5e 5.3.3 (and 6.0.5 where a check says so) and Midi-QOL v14.0.x:
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
 needed may change it as it goes. Batches 1 to 6 and 8 to 13 are done; 7 moved to v1.x; 14 to 18 were
-set on 2026-11-30, on the owner's word, and 14 was reset on 2026-12-01. The week of 2026-11-30 aims
-at batches 12 and 13, and 14 and 15 as usage allows; the next week's are planned from where it ends.
+set on 2026-11-30, on the owner's word, and 14 was reset on 2026-12-01 and is under way. The week of
+2026-11-30 aims at batches 12 and 13, and 14 and 15 as usage allows; the next week's are planned
+from where it ends.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -441,7 +442,7 @@ at batches 12 and 13, and 14 and 15 as usage allows; the next week's are planned
 13. Items 116, 117, 101 and 124, Midi-QOL's targeting edges: its Place Template on an area cast from
     the app, an area's damage after the Gamemaster changes scenes, and its Requires targets "in
     combat" with two encounters on one scene, at no one and past a count: done, in
-    [CHANGELOG.md](CHANGELOG.md)'s v0.57.0-rc.
+    [CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
 14. Items 127 to 130, the owner's summoning feedback of 2026-12-01: Wild Companion's Use spending
     Wild Shape, a use restored from the app, a Cast for what Foundry must finish, and the player
     choosing the creature a summoning brings; and items 76, 77 and 78, what the end of Wild Shape
@@ -612,7 +613,7 @@ Item 98, constant companions, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.54.0
      item 97. In batch 16.
 
 Item 101, Midi-QOL's Requires targets "in combat" with two encounters on one scene, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.57.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
 
 102. **The module's "a" or "an":** Wild Shape's lines in Foundry's chat ("… uses Wild Shape and
      becomes {aForm}.", "… is no longer {aForm}: Wild Shape ends.") put "an" before every vowel and
@@ -768,7 +769,7 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
 **Found while building Batch 11**
 
 Items 116 and 117, Midi-QOL's Place Template on an area cast from the app and its area damage after
-the Gamemaster changes scenes, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.57.0-rc.
+the Gamemaster changes scenes, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
 
 118. **The module's stand-ins find no item for a chat card:** dnd5e always finds the item a card is
      of (`getAssociatedItem`, in its `module/documents/chat-message.mjs` under 5.3.3 and 6.0.5),
@@ -824,7 +825,7 @@ in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0.
      one-target tick list. In no batch yet.
 
 Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi reads it, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.57.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
 
 **Found while building Batch 13**
 
