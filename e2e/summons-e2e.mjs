@@ -743,24 +743,30 @@ if (NEW) {
   await phone.page.getByRole('navigation', { name: 'Table' }).waitFor({ timeout: 20_000 })
   await phone.character()
   for (const who of [phone, alice]) {
+    // A touch at 390, a mouse at 1280.
+    const press = locator => (who === phone ? locator.tap() : locator.click())
     await who.tab('Spells')
-    await button(who, 'Cast Conjure Animals').click()
+    await press(button(who, 'Cast Conjure Animals'))
     const picker = pickerOf(who, 'Conjure Animals')
     await picker.waitFor({ timeout: 10_000 })
-    await picker.getByRole('radio', { name: /^5th Level/ }).click()
-    await picker.getByRole('radio', { name: `${cr(1)}, 4 of them`, exact: true }).click()
-    await picker.getByRole('button', { name: 'Choose a creature', exact: true }).click()
+    await press(picker.getByRole('radio', { name: /^5th Level/ }))
+    await press(picker.getByRole('radio', { name: `${cr(1)}, 4 of them`, exact: true }))
+    await press(picker.getByRole('button', { name: 'Choose a creature', exact: true }))
     const at = pickerOf(who, 'Choose a creature')
     await at.getByText('6 creatures of CR 1 or lower', { exact: true }).waitFor({ timeout: 30_000 })
     const lefts = await at.getByRole('radio').evaluateAll(all => [...new Set(all.map(card => Math.round(card.getBoundingClientRect().left)))])
     const wide = await sideways(who.page)
     const backFirst = await focused(who) === 'Back'
     if (PLAIN) await shootBoth(who, 'summons-creature-list', at)
-    await at.getByRole('button', { name: 'Back', exact: true }).click()
+    const direWolf = at.getByRole('radio', { name: /^Dire Wolf,/ })
+    await press(direWolf)
+    const taken = await direWolf.getAttribute('aria-checked') === 'true'
+      && await at.getByRole('button', { name: 'Choose Dire Wolf', exact: true }).isVisible()
+    await press(at.getByRole('button', { name: 'Back', exact: true }))
     await picker.waitFor({ timeout: 10_000 })
     const chooseAgain = await focused(who) === 'Choose a creature'
-    check(lefts.length === 1 && wide === 0 && backFirst && chooseAgain,
-      `at ${who.width} the list is one column (${lefts.join(', ')}), nothing sideways (${wide}); focus on Back as it opens, on Choose… after Back`)
+    check(lefts.length === 1 && wide === 0 && backFirst && taken && chooseAgain,
+      `at ${who.width} the list is one column (${lefts.join(', ')}), nothing sideways (${wide}); focus on Back as it opens; the Dire Wolf checked by a ${who === phone ? 'touch' : 'click'}, its button "Choose Dire Wolf"; on Choose… after Back, nothing chosen`)
     await who.page.keyboard.press('Escape')
     await picker.waitFor({ state: 'hidden', timeout: 10_000 })
   }
