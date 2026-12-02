@@ -831,18 +831,9 @@ Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi rea
 
 **Asked for on 2026-12-01, after testing summoning at the table**
 
-Items 127 to 129, Wild Companion's Use spending a spell slot the sheet never names, a use restored
-from the app, and a Cast for what Foundry must finish, are done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.58.0-rc.
-
-130. **The player chooses the creature a summoning brings:** for a summoning by Challenge Rating
-     (the 2014 Conjure Animals and Conjure Fey, the 2024 Find Familiar, Wild Companion), the picker
-     opens with a searchable list of the creatures that fit, with their size, type, Challenge
-     Rating, armor class and speeds, from a new campaign setting, "Summoned creatures come from"
-     (dnd5e's Monsters (SRD) and Actors at first). The card names the choice and its Summon places
-     that creature without dnd5e's compendium browser; Shift-click Summon opens the browser to
-     pick another. The Gamemaster still places it from the card. The owner's answers, 2026-12-01.
-     Asked for by the owner. In batch 14.
+Items 127 to 130, Wild Companion's Use spending a spell slot the sheet never names, a use restored
+from the app, a Cast for what Foundry must finish, and the player choosing the creature a summoning
+brings, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0-rc.
 
 **Found while building Batch 14**
 
@@ -872,6 +863,17 @@ v0.58.0-rc.
      though by the 2024 rules she comes back conscious, at her own hit points. Since module 0.49.0.
      The module could leave out an effect flagged `flags.dnd5e.autoDowned` at an ending at 0 hit
      points. Found building item 76. In no batch yet.
+135. **A summoning's creature chosen at the Gamemaster's seat:** at a character's sheet in the app,
+     the Gamemaster casts a summoning by Challenge Rating with no Creature row, and picks its
+     creature in Foundry, as listing a summoning's creatures (`summonCreatures`) is the player's
+     alone. The picker could list them at the Gamemaster's seat as it does at the player's. Found
+     building item 130. In no batch yet.
+136. **Tidy-ups found building item 130:** Wild Shape's list of Beasts keeps the latest ask's answer
+     by a guard no test pins (`wild-shape/use-beasts.ts`), where the summoning's like guard is
+     pinned (`use-summon-creatures.test.ts`); and words capitalized by hand outside the summoning
+     (`description-link/utils.ts`, `end-turn.ts`, `move-words.ts`, `table-view.ts`, and a second
+     helper, `capitalize`, in `favorites/utils.ts`) could use the shared `capitalized`
+     (`src/utils/wild-shape-words.ts`). Found building item 130. In no batch yet.
 
 ## v1.0
 
@@ -1083,8 +1085,15 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   app: 4.56 gp reads 4.55.
 - A summon activity cast from the app places nothing: the Gamemaster places the creature in Foundry,
   from the Summon button on its card, and it shows as the character's companion once placed.
-- A summoning by Challenge Rating, such as Conjure Animals, is cast from the app at the band the
-  player picks; the Gamemaster picks its creatures in dnd5e's compendium browser as they place them.
+- A summoning by Challenge Rating places as many of one creature as it summons, as dnd5e does: a mix
+  is placed in Foundry by hand. Its creature is chosen from the campaign's Summoned creatures come
+  from, never a world actor; with a module before 0.58.0, the Gamemaster picks it in dnd5e's
+  compendium browser.
+- A companion's summoning, one cast from an item, and one used through another feature ask how many
+  only: the Gamemaster picks the creature in Foundry.
+- Choosing a summoning's creature from the app needs Sending Stone 0.58.0 in Foundry.
+- Players choosing a summoning's creature see every creature that fits in the compendiums ticked
+  under Summoned creatures come from, whatever Foundry's sharing of them.
 - A summoning whose creature isn't in Foundry is cast from the app, but its card's Summon button
   can't find the creature: the Gamemaster places one by hand.
 - A transformation by Challenge Rating, among several creatures, Wild Shape's own, one of dnd5e 6's
