@@ -118,7 +118,7 @@ const CHECKS: Partial<
   inspiration: checkInspiration,
   spellSlot: checkSpellSlot,
   // What a summoning by Challenge Rating may summon, listed.
-  summonCreatures: (input, sheet) => checkSummonCreatures(input, sheet),
+  summonCreatures: checkSummonCreatures,
 }
 
 /** What a link in a description asks for, where the roll is from one; nothing where it isn't. */

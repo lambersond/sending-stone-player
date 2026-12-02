@@ -23,6 +23,7 @@ import {
   takesMore,
 } from '@/utils/uses'
 import { articled } from '@/utils/wild-shape'
+import { capitalized } from '@/utils/wild-shape-words'
 import type { Picked, Picking, Section, Whom } from './types'
 import type { AloneChoice } from '@/features/sheet/utils/types'
 import type { AloneSelection, SummonCreaturesInput } from '@/types/roll'
@@ -441,7 +442,7 @@ export function creaturesFailedWords(role: SeatRole, key: string): string {
   }
   const reason = reasons(role)[key] ?? 'something went wrong'
   const { game } = seatWords(role)
-  return `${game.charAt(0).toUpperCase()}${game.slice(1)} couldn’t list the creatures: ${reason}.`
+  return `${capitalized(game)} couldn’t list the creatures: ${reason}.`
 }
 
 /**
@@ -450,7 +451,7 @@ export function creaturesFailedWords(role: SeatRole, key: string): string {
  */
 export function summonLine(role: SeatRole): string {
   const { places } = seatWords(role)
-  return `${places.charAt(0).toUpperCase()}${places.slice(1)} it in Foundry from the card.`
+  return `${capitalized(places)} it in Foundry from the card.`
 }
 
 export function pillOf(
