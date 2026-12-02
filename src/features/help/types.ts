@@ -15,6 +15,8 @@ export type HelpPart = {
   away?: true
   /** Shown where the module lists the Gamemaster's constant companions, from module 0.54.0. */
   constant?: true
+  /** Shown where the module restores a counter's uses spent from here, from module 0.58.0. */
+  restore?: true
 }
 
 /** What decides which of Help's parts show, as the campaign's view says it. */
@@ -22,6 +24,7 @@ export type HelpShown = {
   laterDice: boolean
   companionsAway: boolean
   companionsConstant: boolean
+  restoresUses: boolean
 }
 
 /** One of Help's sections, with the id its chip goes to it by. */

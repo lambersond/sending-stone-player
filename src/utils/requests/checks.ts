@@ -14,6 +14,7 @@ import {
 } from '@/utils/requests/check-linked'
 import { isDying, sameCounter } from '@/utils/requests/status'
 import { sheetActions } from '@/utils/sheet-actions'
+import { counterOf, shownCounters } from '@/utils/sheet-counters'
 import { allItems } from '@/utils/sheet-texts'
 import { mostTargets, takesMore } from '@/utils/uses'
 import { isShaped } from '@/utils/wild-shape'
@@ -113,6 +114,7 @@ const CHECKS: Partial<
   endConcentration: checkConcentration,
   prepare: checkPrepare,
   spend: checkSpend,
+  restore: checkRestore,
   inspiration: checkInspiration,
   spellSlot: checkSpellSlot,
 }
@@ -234,12 +236,25 @@ function checkSpend(
   sheet: CharacterSheet | undefined,
 ): RollRefusal | undefined {
   const { counter, count = 0 } = input
-  if (!sheet || !counter) return 'uses'
-  const shown = sheetUses(sheet).find(
-    uses => uses.spendable === true && sameCounter(uses.counter, counter),
-  )
+  const shown = sheet && counterOf(sheet, counter)?.uses
   if (!shown) return 'uses'
   return count <= shown.value ? undefined : 'short'
+}
+
+/**
+ * Can charges spent be restored, from module 0.58.0: of a counter the sheet shows that may be spent
+ * from here (`uses`), only while its uses left are still the count the page showed (`changed`), and
+ * never past the most there are (`full`), as the game refuses them.
+ */
+function checkRestore(
+  input: RollRequestInput,
+  sheet: CharacterSheet | undefined,
+): RollRefusal | undefined {
+  const { counter, count = 0, from } = input
+  const shown = sheet && counterOf(sheet, counter)?.uses
+  if (!shown) return 'uses'
+  if (shown.value !== from) return 'changed'
+  return shown.value + count > shown.max ? 'full' : undefined
 }
 
 /**
@@ -673,25 +688,8 @@ export function isSeatCombatant(
 
 /**
  * Every count of uses the sheet shows: its features', items', spells' and actions', each of their
- * activities', and its favorites', a resource's among them.
+ * activities', and its favorites', a resource's among them, as `shownCounters` reads them.
  */
 function sheetUses(sheet: CharacterSheet): SheetUses[] {
-  const rows: {
-    uses?: SheetUses | null
-    activities?: { uses?: SheetUses | null }[]
-  }[] = [
-    ...sheet.features.flatMap(section => section.features),
-    ...allItems(sheet),
-    ...sheet.spells.flatMap(section => section.spells),
-    ...sheet.actions.flatMap(section => section.actions),
-    ...sheet.favorites.flatMap(favorite =>
-      favorite.type === 'activity' || favorite.type === 'resource'
-        ? [favorite]
-        : [],
-    ),
-  ]
-  return rows.flatMap(row => [
-    ...(row.uses ? [row.uses] : []),
-    ...(row.activities ?? []).flatMap(({ uses }) => (uses ? [uses] : [])),
-  ])
+  return shownCounters(sheet).map(shown => shown.uses)
 }

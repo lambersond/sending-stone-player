@@ -75,6 +75,8 @@ export const ROLL_KIND_INFO = {
     dice: 'none',
     companion: false,
   },
+  // From module 0.58.0, charges spent restored, from the count the app showed.
+  restore: { gmLabel: 'Uses restored', dice: 'none', companion: false },
   transfer: {
     gmLabel: 'Items or coins moved',
     dice: 'none',

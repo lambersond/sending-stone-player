@@ -95,6 +95,8 @@ describe('constants/roll-kinds, the request-kind table', () => {
         'spend',
         'inspiration',
         'spellSlot',
+        // Changed on purpose (module 0.58.0): charges restored.
+        'restore',
         'transfer',
         'remove',
         'favorite',
@@ -167,6 +169,8 @@ describe('constants/roll-kinds, the request-kind table', () => {
         'hitDice',
         'plainRoll',
         'spend',
+        // Changed on purpose (module 0.58.0): charges restored, as charges spent.
+        'restore',
         'spellSlot',
         'transfer',
         'remove',
@@ -216,6 +220,8 @@ describe('constants/roll-kinds, the request-kind table', () => {
         endEnchantment: 'An enchantment ended',
         endConcentration: 'Concentration ended',
         spend: 'Charges spent',
+        // Changed on purpose (module 0.58.0).
+        restore: 'Uses restored',
         inspiration: 'Heroic Inspiration',
         spellSlot: 'A spell slot spent or restored',
         transfer: 'Items or coins moved',

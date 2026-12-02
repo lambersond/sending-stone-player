@@ -146,6 +146,7 @@ export const ROLL_KINDS = [
   'spend',
   'inspiration',
   'spellSlot',
+  'restore',
   'transfer',
   'remove',
   'favorite',
@@ -588,8 +589,9 @@ export const MOST_COMPANIONS = 50
  * slot spent or restored, which an NPC's sheet changes in Foundry, nor from module 0.42.1 a spell
  * prepared, which an NPC has prepared already, nor from module 0.44.0 a plain roll, which is the
  * character's own, nor from module 0.49.0 coins added or taken away, as none is known to carry
- * coins. But not hit points, which from module 0.44.0 a player sets for their companion as they
- * could on its sheet. The module's list has `note` and `dish` too, which aren't rolls here.
+ * coins, nor from module 0.58.0 charges restored, as charges spent aren't. But not hit points,
+ * which from module 0.44.0 a player sets for their companion as they could on its sheet. The
+ * module's list has `note` and `dish` too, which aren't rolls here.
  */
 export const COMPANION_UNTAKEN = [
   'inspiration',
@@ -597,6 +599,7 @@ export const COMPANION_UNTAKEN = [
   'hitDice',
   'plainRoll',
   'spend',
+  'restore',
   'spellSlot',
   'transfer',
   'remove',

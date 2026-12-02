@@ -82,7 +82,7 @@ export function ActionEntry({
   const body = useId()
   const favorite = useFavorite(`item:${action.id}`)
   const { name } = action
-  const own = useActionMenu(action, target)
+  const own = useActionMenu(action, target, rows.counter)
   // Its name opens its own menu, where it has one; what it rolls keeps the roll's.
   const press = usePressMenu(look.onMenu ?? own.onMenu)
   const view = viewOf(action, rows.spellbook, rows.use)
@@ -143,7 +143,13 @@ export function ActionEntry({
               fold={foldsUses(action, view) && look.uses === undefined}
             />
           )}
-          <ActionChips action={action} view={view} rows={rows} uses={uses} />
+          <ActionChips
+            action={action}
+            view={view}
+            rows={rows}
+            uses={uses}
+            onMenu={look.onMenu ?? own.onMenu}
+          />
           {/* Wild Shape's Change, Return and Known forms…, from module 0.40.0. */}
           <WildShapeRowControls id={action.id} knownForms={look.knownForms} />
         </span>

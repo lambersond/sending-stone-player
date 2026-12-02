@@ -291,6 +291,8 @@ const TABLE_CAMPAIGN = {
   // Whether its module lists companions on every scene, from module 0.51.0, for Help.
   companionsAway: true,
   companionsConstant: true,
+  // Whether its module restores a counter's uses spent from here, from module 0.58.0, for Help.
+  restoresUses: true,
 } as const
 
 /**
@@ -428,18 +430,24 @@ export async function getTableView(
  * What Help reads of the campaign's module at either seat, as its hello said last, stored, never
  * whether it polled lately: whether it asks a typing player for the dice an item rolls later, by
  * its versions, never its switches (the owner's round 3 decision 3); and from module 0.51.0 whether
- * it lists companions on every scene, each saying whether it's away; and from module 0.54.0 whether
- * it lists the Gamemaster's constant companions.
+ * it lists companions on every scene, each saying whether it's away; from module 0.54.0 whether it
+ * lists the Gamemaster's constant companions; and from module 0.58.0 whether it restores a
+ * counter's uses spent from here, by its version.
  */
 function helpModule(campaign: {
   laterDice: boolean
   companionsAway: boolean
   companionsConstant: boolean
-}): Pick<TableView, 'laterDice' | 'companionsAway' | 'companionsConstant'> {
+  restoresUses: boolean
+}): Pick<
+  TableView,
+  'laterDice' | 'companionsAway' | 'companionsConstant' | 'restoresUses'
+> {
   return {
     ...(campaign.laterDice && { laterDice: true as const }),
     ...(campaign.companionsAway && { companionsAway: true as const }),
     ...(campaign.companionsConstant && { companionsConstant: true as const }),
+    ...(campaign.restoresUses && { restoresUses: true as const }),
   }
 }
 

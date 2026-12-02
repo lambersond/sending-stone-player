@@ -212,6 +212,9 @@ describe('db/campaign-events', () => {
         // Changed on purpose (item 36): whether its module takes initiative into any begun
         // encounter, by its version; none from a hello that gives none.
         initiativeAnywhere: false,
+        // Changed on purpose (item 128): whether its module restores a counter's uses spent
+        // from here, by its version; none from a hello that gives none.
+        restoresUses: false,
         foundry: { receivedAt: SENT },
       },
     })
@@ -286,6 +289,9 @@ describe('db/campaign-events', () => {
         companionsConstant: false,
         laterDice: false,
         initiativeAnywhere: false,
+        // Changed on purpose (item 128): whether its module restores a counter's uses spent
+        // from here, by its version; none from a hello that gives none.
+        restoresUses: false,
         foundry: { receivedAt: SENT },
       },
     })
@@ -361,6 +367,9 @@ describe('db/campaign-events', () => {
         companionsConstant: false,
         laterDice: false,
         initiativeAnywhere: false,
+        // Changed on purpose (item 128): whether its module restores a counter's uses spent
+        // from here, by its version; none from a hello that gives none.
+        restoresUses: false,
         foundry: { receivedAt: SENT },
       },
     })
@@ -420,6 +429,9 @@ describe('db/campaign-events', () => {
         companionsConstant: false,
         laterDice: false,
         initiativeAnywhere: false,
+        // Changed on purpose (item 128): whether its module restores a counter's uses spent
+        // from here, by its version; none from a hello that gives none.
+        restoresUses: false,
         foundry: { receivedAt: SENT },
       },
     })
@@ -554,6 +566,9 @@ describe('db/campaign-events', () => {
         companionsConstant: false,
         laterDice: false,
         initiativeAnywhere: false,
+        // Changed on purpose (item 128): whether its module restores a counter's uses spent
+        // from here, by its version; none from a hello that gives none.
+        restoresUses: false,
         foundry: { receivedAt: SENT },
       },
     })
@@ -612,6 +627,9 @@ describe('db/campaign-events', () => {
         companionsConstant: false,
         laterDice: false,
         initiativeAnywhere: false,
+        // Changed on purpose (item 128): whether its module restores a counter's uses spent
+        // from here, by its version; none from a hello that gives none.
+        restoresUses: false,
         foundry: { receivedAt: SENT },
       },
     })
@@ -678,6 +696,9 @@ describe('db/campaign-events', () => {
         companionsConstant: false,
         laterDice: false,
         initiativeAnywhere: false,
+        // Changed on purpose (item 128): whether its module restores a counter's uses spent
+        // from here, by its version; none from a hello that gives none.
+        restoresUses: false,
         foundry: { receivedAt: SENT },
       },
     })
@@ -736,6 +757,9 @@ describe('db/campaign-events', () => {
         companionsConstant: false,
         laterDice: false,
         initiativeAnywhere: false,
+        // Changed on purpose (item 128): whether its module restores a counter's uses spent
+        // from here, by its version; none from a hello that gives none.
+        restoresUses: false,
         foundry: { receivedAt: SENT },
       },
     })
@@ -807,6 +831,9 @@ describe('db/campaign-events', () => {
         companionsConstant: false,
         laterDice: false,
         initiativeAnywhere: false,
+        // Changed on purpose (item 128): whether its module restores a counter's uses spent
+        // from here, by its version; none from a hello that gives none.
+        restoresUses: false,
         foundry: { receivedAt: SENT },
       },
     })
@@ -867,6 +894,9 @@ describe('db/campaign-events', () => {
           companionsConstant: false,
           laterDice: false,
           initiativeAnywhere: false,
+          // Changed on purpose (item 128): whether its module restores a counter's uses spent
+          // from here, by its version; none from a hello that gives none.
+          restoresUses: false,
           foundry: { receivedAt: SENT },
         },
       })
@@ -930,6 +960,9 @@ describe('db/campaign-events', () => {
         companionsConstant: false,
         laterDice: false,
         initiativeAnywhere: false,
+        // Changed on purpose (item 128): whether its module restores a counter's uses spent
+        // from here, by its version; none from a hello that gives none.
+        restoresUses: false,
         foundry: { receivedAt: SENT },
       },
     })
@@ -1126,6 +1159,27 @@ describe('db/campaign-events', () => {
     },
   )
 
+  it.each([
+    ['0.58.0', true],
+    ['0.57.0', false],
+  ])(
+    'bridge.hello keeps whether module %s restores uses spent from the app, by its version (item 128): %s',
+    async (version, restores) => {
+      await apply(
+        parseGameEvent('bridge.hello', {
+          characters: roster,
+          combats: [],
+          module: { id: 'sending-stone', version },
+        }) as GameEvent,
+      )
+      expect(prismaMock.campaign.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ restoresUses: restores }),
+        }),
+      )
+    },
+  )
+
   it("bridge.hello keeps a sheet's dice its effects add, from module 0.42.0", async () => {
     await apply(
       parseGameEvent('bridge.hello', {
@@ -1287,6 +1341,9 @@ describe('db/campaign-events', () => {
         companionsConstant: false,
         laterDice: false,
         initiativeAnywhere: false,
+        // Changed on purpose (item 128): whether its module restores a counter's uses spent
+        // from here, by its version; none from a hello that gives none.
+        restoresUses: false,
         foundry: { receivedAt: SENT },
       },
     })
@@ -1352,6 +1409,9 @@ describe('db/campaign-events', () => {
         companionsConstant: false,
         laterDice: false,
         initiativeAnywhere: false,
+        // Changed on purpose (item 128): whether its module restores a counter's uses spent
+        // from here, by its version; none from a hello that gives none.
+        restoresUses: false,
         foundry: { receivedAt: SENT },
       },
     })
@@ -1415,6 +1475,9 @@ describe('db/campaign-events', () => {
           companionsConstant: false,
           laterDice: false,
           initiativeAnywhere: false,
+          // Changed on purpose (item 128): whether its module restores a counter's uses spent
+          // from here, by its version; none from a hello that gives none.
+          restoresUses: false,
           foundry: { receivedAt: SENT },
         },
       })

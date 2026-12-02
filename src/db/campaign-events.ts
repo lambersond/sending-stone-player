@@ -24,6 +24,7 @@ import { asksLaterDice } from '@/utils/dice-asks'
 import { helloCampaignData, helloCompanionData } from '@/utils/hello-features'
 import { takesInitiativeAnywhere } from '@/utils/initiative'
 import { groupRoster } from '@/utils/roster'
+import { isRestoringModule } from '@/utils/sheet-counters'
 import { sortTurnOrder } from '@/utils/turn-order'
 import type { JournalDrawings, Tx } from '@/db/types'
 import type { FoundrySettings, FoundrySnapshot } from '@/types/foundry-settings'
@@ -366,6 +367,9 @@ async function applyHello(
       // Whether its module takes an initiative from the app into any begun encounter, by its
       // version, for each seat's sheet and Combat tab (item 36).
       initiativeAnywhere: takesInitiativeAnywhere(module),
+      // Whether its module restores a counter's uses spent from here, by its version, whatever its
+      // switches, for Help at either seat (item 128).
+      restoresUses: isRestoringModule(module),
       // What Foundry says of itself, for the Gamemaster's card: replaced on every hello, so a
       // module before 0.30.0, which reports no settings, clears those an earlier one sent.
       foundry: toJson({

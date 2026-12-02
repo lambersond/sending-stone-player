@@ -3,6 +3,7 @@ import {
   ArrowUp,
   Power,
   PowerOff,
+  RotateCcw,
   Send,
   Star,
   StarOff,
@@ -10,17 +11,17 @@ import {
   SunDim,
   Trash2,
 } from 'lucide-react'
+import { whyNotRestored } from '../restoring/utils'
+import { ON_ITS_WAY } from '@/features/sheet/constants'
 import { EFFECT_WORDS } from '@/utils/effect-words'
 import { PREPARE_WORDS } from '@/utils/prepare-words'
+import type { ItemMenuId, RestoreId } from './types'
 import type { EffectChoice } from '../effect-controls/types'
-import type {
-  FavoriteChoice,
-  FavoriteChoiceId,
-  FavoriteMoves,
-} from '../favoriting/types'
+import type { FavoriteChoice, FavoriteMoves } from '../favoriting/types'
 import type { PrepareChoice } from '../preparing/types'
+import type { RestoreChoice } from '../restoring/types'
 import type { MenuExtra, MenuItem } from '@/features/rolling/types'
-import type { EffectOp, PrepareOp } from '@/types/sending-stone'
+import type { EffectOp } from '@/types/sending-stone'
 
 /** Add to favorites, in a row's menu, from module 0.37.0. */
 const ADD_FAVORITE: MenuItem<'favorite'> = {
@@ -110,8 +111,43 @@ const DELETE_EFFECT: MenuItem<'delete'> = {
   tint: 'text-danger',
 }
 
-/** Why an item can't be chosen while what it changes is on its way. */
-const ON_ITS_WAY = 'It’s on its way already'
+/** The start of a Restore item's id, before its counter's key, from module 0.58.0. */
+const RESTORE = 'restore:'
+
+/** Is this a Restore item's id, from module 0.58.0? */
+export function isRestoreId(id: string): id is RestoreId {
+  return id.startsWith(RESTORE)
+}
+
+/** The key of the counter a Restore item's id names, from module 0.58.0. */
+export function restoredKey(id: RestoreId): string {
+  return id.slice(RESTORE.length)
+}
+
+/**
+ * What a row's menu restores, from module 0.58.0 (ROADMAP item 128): for each counter offered,
+ * "Restore 1 · Wild Shape", saying under it how many are left, "1 of 2 left"; not to be chosen
+ * where that many aren't used ("None used"), or while one is on its way.
+ */
+export function restoreItems(
+  choice: RestoreChoice | undefined,
+): MenuItem<RestoreId>[] {
+  return (choice?.offers ?? []).map(offer => {
+    const item: MenuItem<RestoreId> = {
+      id: `${RESTORE}${offer.key}`,
+      label: `Restore ${offer.count} · ${offer.name}`,
+      icon: RotateCcw,
+      tint: 'text-primary',
+      hint: `${offer.uses.value} of ${offer.uses.max} left`,
+    }
+    const why = whyNotRestored(
+      offer.uses,
+      offer.count,
+      !!choice?.waiting(offer.key),
+    )
+    return why ? { ...item, disabled: why } : item
+  })
+}
 
 /**
  * What a menu offers of one of the character's own effects (module 0.39.0): Turn off or Turn on,
@@ -134,8 +170,9 @@ export function effectItems(
 /**
  * What a row's menu offers, in order: Add to favorites or Remove from favorites, first, as the one
  * that changes nothing in the game, and among the favorites Move up and Move down where it may
- * move so (module 0.47.0); for a spell, Prepare or Unprepare (module 0.42.1); Send to…; Remove…;
- * and an effect's own (module 0.39.0). Each waits, saying why, while it's on its way.
+ * move so (module 0.47.0); for a spell, Prepare or Unprepare (module 0.42.1); from module 0.58.0,
+ * Restore for each counter its Use spends, and its own; Send to…; Remove…; and an effect's own
+ * (module 0.39.0). Each waits, saying why, while it's on its way.
  * @param moves - Where it may move among the favorites: its favorites entry's, or its own where it
  *   has no entry, as spell slots (ROADMAP item 47).
  */
@@ -143,6 +180,7 @@ export function menuItems({
   favorite,
   moves,
   prepare,
+  restore,
   send,
   remove,
   effects,
@@ -150,10 +188,11 @@ export function menuItems({
   favorite?: FavoriteChoice
   moves?: FavoriteMoves
   prepare?: PrepareChoice
+  restore?: RestoreChoice
   send?: () => void
   remove?: { open: () => void; waiting: boolean }
   effects: MenuItem<EffectOp>[]
-}): MenuItem<FavoriteChoiceId | PrepareOp | 'send' | 'remove' | EffectOp>[] {
+}): MenuItem<ItemMenuId>[] {
   return [
     // First, as the one that changes nothing in the game but where the sheet lists it; while it's
     // on its way, it waits, saying why.
@@ -178,6 +217,8 @@ export function menuItems({
           },
         ]
       : []),
+    // From module 0.58.0, after Prepare: Restore, for each counter its Use spends, and its own.
+    ...restoreItems(restore),
     ...(send ? [SEND_TO] : []),
     // While it, what's in it or what it's in is on its way from here, it waits, saying why.
     ...(remove

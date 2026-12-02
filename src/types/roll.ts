@@ -132,6 +132,18 @@ export type SpendSource = {
   count: number
 }
 
+/**
+ * Charges of one of the character's counters restored, from module 0.58.0: the counter, as the
+ * sheet names it, how many, and the uses left the page showed, which the game restores them only
+ * from.
+ */
+export type RestoreSource = {
+  kind: 'restore'
+  counter: SheetCounter
+  count: number
+  from: number
+}
+
 /** Heroic Inspiration used, or gained, from module 0.29.0. */
 export type InspirationSource = {
   kind: 'inspiration'
@@ -369,9 +381,14 @@ export type RollRequestInput = {
   enchantment?: { item: string; effect: string }
   /** For a concentration ended, from module 0.29.0, its effect. */
   concentration?: { effect: string }
-  /** For charges spent directly, from module 0.29.0, the counter they're spent of, and how many. */
+  /**
+   * For charges spent directly, from module 0.29.0, the counter they're spent of, and how many;
+   * and from module 0.58.0, the same of charges restored.
+   */
   counter?: SheetCounter
   count?: number
+  /** For charges restored, from module 0.58.0, the uses left the page showed. */
+  from?: number
   /** For Heroic Inspiration, from module 0.29.0, whether it's used or gained. */
   inspiration?: 'use' | 'gain'
   /**
@@ -933,6 +950,11 @@ export type LocalUse = {
    * of, such as "Sorcery Points", is the label.
    */
   spent?: number
+  /**
+   * Charges restored, rather than anything used, from module 0.58.0: how many; what they're of,
+   * such as "Wild Shape", is the label.
+   */
+  restored?: number
   /** Heroic Inspiration used, or gained, rather than anything used, from module 0.29.0. */
   inspiration?: 'use' | 'gain'
   /**
@@ -1361,6 +1383,8 @@ export type TableRollState = Omit<
   prepare?: PrepareOp
   /** A spell slot spent or restored (module 0.42.1): which. */
   spellSlot?: SpellSlotOp
+  /** Charges restored (module 0.58.0). */
+  restore?: true
   /**
    * What became of that effect, once made, as the game says (the view's `effect`): kept apart from
    * what was asked, which the line is worded by.

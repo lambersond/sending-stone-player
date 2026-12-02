@@ -473,10 +473,11 @@ function ActionTableRow({
     !open && moreNote(others.length),
   )
   // A spell listed here can be cast, so it's prepared: Unprepare, or none if always (0.42.1).
-  const { onMenu, menu } = useActionMenu(action, {
-    type: 'item',
-    id: action.id,
-  })
+  const { onMenu, menu } = useActionMenu(
+    action,
+    { type: 'item', id: action.id },
+    rows.counter,
+  )
   const press = usePressMenu(onMenu)
 
   return (
@@ -525,6 +526,7 @@ function ActionTableRow({
               rows={rows}
               uses={uses}
               damage='none'
+              onMenu={onMenu}
             />
           </span>
         </td>
@@ -623,7 +625,7 @@ function ActivityTableRow({
       cast,
     }),
   )
-  const { onMenu, menu } = useActivityMenu(other)
+  const { onMenu, menu } = useActivityMenu(other, rows.counter)
   const press = usePressMenu(onMenu)
   return (
     <tr hidden={hidden}>
@@ -671,6 +673,7 @@ function ActivityTableRow({
             rows={rows}
             uses={uses}
             damage='none'
+            onMenu={onMenu}
           />
         </span>
       </td>

@@ -1025,7 +1025,10 @@ if (NEW) {
 // =================================================================================================
 // Spending charges
 // =================================================================================================
-const spendButton = (who, name) => who.panel.getByRole('button', { name: new RegExp(`^Spend ${name}: \\d+ of \\d+ left$`) })
+// Changed on purpose (item 128): from module 0.58.0, which takes charges restored too, a count with
+// some used is named for both, "Spend or restore Sorcery Points: 8 of 20 left".
+const SPEND_NAME = SKEW042 ? 'Spend' : 'Spend or restore'
+const spendButton = (who, name) => who.panel.getByRole('button', { name: new RegExp(`^Spend (or restore )?${name}: \\d+ of \\d+ left$`) })
 const popoverOf = (who, name) => who.page.getByRole('dialog', { name: `Spend ${name}` })
 const item = id => thorin.items.get(id)
 const usesLeft = id => { const uses = item(id).system.uses; return uses.max - uses.spent }
@@ -1049,7 +1052,7 @@ if (NEW) {
   await phone.tab('Features')
   const sorcery = spendButton(phone, 'Sorcery Points')
   await sorcery.waitFor()
-  check(await sorcery.getAttribute('aria-label') === 'Spend Sorcery Points: 8 of 20 left', 'Sorcery Points\' count, 8 of 20, is a button: "Spend Sorcery Points: 8 of 20 left"')
+  check(await sorcery.getAttribute('aria-label') === `${SPEND_NAME} Sorcery Points: 8 of 20 left`, `Sorcery Points' count, 8 of 20, is a button: "${SPEND_NAME} Sorcery Points: 8 of 20 left"`)
   // The popover: from 1, up to as many as are left.
   await sorcery.click()
   let pop = popoverOf(phone, 'Sorcery Points')
@@ -1073,7 +1076,7 @@ if (NEW) {
     `the game spends them, 6 left, and posts for everyone, as Thorin, by Alice: "${line?.content}"`)
   await phone.status.getByText('Spent 2 at the table').waitFor({ timeout: 15_000 })
   check(/Sorcery Points/.test(await phone.status.textContent()), `the tray says so: "${await phone.status.textContent()}"`)
-  await until(async () => await spendButton(phone, 'Sorcery Points').getAttribute('aria-label') === 'Spend Sorcery Points: 6 of 20 left', 'the count to move', 15_000)
+  await until(async () => await spendButton(phone, 'Sorcery Points').getAttribute('aria-label') === `${SPEND_NAME} Sorcery Points: 6 of 20 left`, 'the count to move', 15_000)
   check(true, 'and the count moves to 6 of 20, as the game sends the sheet')
   await phone.chat()
   const chatLine = await lineInChat(phone, 'Spends 2 · Sorcery Points')
@@ -1091,7 +1094,7 @@ if (NEW) {
   await phone.status.getByText(/Not spent at the table/).waitFor({ timeout: 15_000 })
   check((await phone.status.textContent()).includes('you haven’t that many left'), `the tray says why: "${await phone.status.textContent()}"`)
   await Hooks.callAll('updateItem', item('sorcery'), { system: { uses: { spent: 19 } } }, {}, 'gm')
-  await until(async () => await spendButton(phone, 'Sorcery Points').getAttribute('aria-label') === 'Spend Sorcery Points: 1 of 20 left', 'the count to catch up', 15_000)
+  await until(async () => await spendButton(phone, 'Sorcery Points').getAttribute('aria-label') === `${SPEND_NAME} Sorcery Points: 1 of 20 left`, 'the count to catch up', 15_000)
 
   // Replicate Magic Item, on the tablet, with toasts.
   await tablet.tab('Features')

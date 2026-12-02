@@ -57,12 +57,13 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # past a spell's count with a warning just left of its button, its words on one line beside it at
 # 320 wide, but where Midi-QOL holds it, and a one-target spell cast higher ticked past one; and
 # Show's All first, saying how many spells as they change, Prepared on its right. v0.58: Wild
-# Companion led by its Wild Shape way, which its Use spends.
-run uses 168 SHOTS=$O/shots-uses
-run uses 171 MIDI=1 SHOTS=$O/shots-uses
+# Companion led by its Wild Shape way, which its Use spends; and a use restored, from a touch held on
+# its Use, a right-click on its row and Wild Shape's count at none.
+run uses 178 SHOTS=$O/shots-uses
+run uses 181 MIDI=1 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned down;
-# and Wild Companion with no Use.
-run uses 133 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
+# and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text.
+run uses 136 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts
 run prompts 25 MIDI=1 SHOTS=$O/shots-prompts
 run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027

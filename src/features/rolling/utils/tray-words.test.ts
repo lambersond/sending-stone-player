@@ -153,3 +153,33 @@ describe('features/rolling/utils/tray-words, a summoning cast (module 0.54.0)', 
     )
   })
 })
+
+// Module 0.58.0 (item 128): a counter's uses spent restored, as the tray's line says it, and why
+// one wasn't, made only from the count the page showed, never past the most.
+describe('features/rolling/utils/tray-words, charges restored (module 0.58.0)', () => {
+  /** One of Wild Shape restored. */
+  const restored: LocalUse = {
+    kind: 'use',
+    id: 'u-rs',
+    label: 'Wild Shape',
+    spell: false,
+    restored: 1,
+    at: 0,
+  }
+
+  it.each<[string, TableRollState, string]>([
+    ['made', { status: 'done' }, 'Restored 1 at the table'],
+    [
+      'refused at full',
+      { status: 'refused', reason: 'full', restore: true },
+      'Not restored at the table: none is used yet',
+    ],
+    [
+      'refused as changed',
+      { status: 'refused', reason: 'changed', restore: true },
+      'Not restored at the table: the uses changed in Foundry; look again',
+    ],
+  ])('says one %s', (_name, state, words) => {
+    expect(usedWords(restored, state, 'player')).toBe(words)
+  })
+})

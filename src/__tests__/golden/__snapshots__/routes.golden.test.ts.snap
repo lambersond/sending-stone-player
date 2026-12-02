@@ -452,7 +452,8 @@ exports[`the pages name their sheets, and say which are not open here, for the G
     "healthFeatures": true,
     "initiativeAnywhere": true,
     "companionsAway": true,
-    "companionsConstant": true
+    "companionsConstant": true,
+    "restoresUses": true
    }
   }
  },
@@ -886,7 +887,8 @@ exports[`the pages name their sheets, and say which are not open here, for the p
     "healthFeatures": true,
     "initiativeAnywhere": true,
     "companionsAway": true,
-    "companionsConstant": true
+    "companionsConstant": true,
+    "restoresUses": true
    }
   }
  },
@@ -7453,7 +7455,8 @@ exports[`the routes of a sheet table GET, gm, unchanged: table GET, gm, unchange
     "healthFeatures": true,
     "initiativeAnywhere": true,
     "companionsAway": true,
-    "companionsConstant": true
+    "companionsConstant": true,
+    "restoresUses": true
    }
   }
  },
@@ -7621,7 +7624,8 @@ exports[`the routes of a sheet table GET, gm: table GET, gm 1`] = `
     "healthFeatures": true,
     "initiativeAnywhere": true,
     "companionsAway": true,
-    "companionsConstant": true
+    "companionsConstant": true,
+    "restoresUses": true
    }
   }
  },
@@ -7848,7 +7852,8 @@ exports[`the routes of a sheet table GET, player, its sheet known: table GET, pl
     "healthFeatures": true,
     "initiativeAnywhere": true,
     "companionsAway": true,
-    "companionsConstant": true
+    "companionsConstant": true,
+    "restoresUses": true
    }
   }
  },
@@ -8145,7 +8150,8 @@ exports[`the routes of a sheet table GET, player: table GET, player 1`] = `
     "healthFeatures": true,
     "initiativeAnywhere": true,
     "companionsAway": true,
-    "companionsConstant": true
+    "companionsConstant": true,
+    "restoresUses": true
    }
   }
  },

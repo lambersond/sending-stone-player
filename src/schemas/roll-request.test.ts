@@ -1366,8 +1366,9 @@ describe('concentration, charges and Heroic Inspiration, from module 0.29.0', ()
       false,
     )
     expect(parseKind(endingConcentration, { count }).success).toBe(false)
+    // Changed on purpose (item 128): charges restored say how many too, from module 0.58.0.
     expect(issuesOf(perception, { count })).toEqual([
-      ['count', 'Charges spent, and only those, say how many'],
+      ['count', 'Charges spent or restored, and only those, say how many'],
     ])
   })
 
@@ -2952,7 +2953,11 @@ describe('schemas/roll-request, a spell slot spent or restored, from module 0.42
     [
       'charges',
       { counter: { item: 'sorcery' }, count: 1 },
-      ['counter', 'Charges spent, and only those, name their counter'],
+      // Changed on purpose (item 128): charges restored name theirs too, from module 0.58.0.
+      [
+        'counter',
+        'Charges spent or restored, and only those, name their counter',
+      ],
     ],
     [
       'Heroic Inspiration',
@@ -3085,7 +3090,11 @@ describe('schemas/roll-request, a spell prepared or unprepared, from module 0.42
     [
       'charges',
       { counter: { item: 'sorcery' }, count: 1 },
-      ['counter', 'Charges spent, and only those, name their counter'],
+      // Changed on purpose (item 128): charges restored name theirs too, from module 0.58.0.
+      [
+        'counter',
+        'Charges spent or restored, and only those, name their counter',
+      ],
     ],
     [
       'a cast’s slot',
@@ -3125,6 +3134,63 @@ describe('schemas/roll-request, a spell prepared or unprepared, from module 0.42
     expect(parseKind(preparing, { actorId: 'actorVex0001' }).success).toBe(
       false,
     )
+  })
+})
+
+// Module 0.58.0 (item 128): so many of a counter's uses spent restored, from the count the page
+// showed.
+describe('schemas/roll-request, charges restored, from module 0.58.0', () => {
+  const restoring = {
+    ...spending,
+    kind: 'restore',
+    counter: { item: 'phbdrdWildShape0' },
+    count: 1,
+    from: 1,
+  }
+
+  it('takes one as the module does, from any count shown, none left among them', () => {
+    expect(parseKind(restoring, {}).success).toBe(true)
+    expect(parseKind(restoring, { from: 0 }).success).toBe(true)
+    expect(parseKind(restoring, { count: 3, from: 17 }).success).toBe(true)
+    expect(
+      parseKind(restoring, { counter: { resource: 'primary' } }).success,
+    ).toBe(true)
+  })
+
+  it.each([
+    ['no counter', { counter: undefined }, 'counter'],
+    ['no count', { count: undefined }, 'count'],
+    ['no count it was made from', { from: undefined }, 'from'],
+    ['a count it was made from below 0', { from: -1 }, 'from'],
+    ['a count it was made from of a part', { from: 1.5 }, 'from'],
+    ['a count of 0', { count: 0 }, 'count'],
+  ])('refuses one with %s', (_name, fields, path) => {
+    const parsed = parseKind(restoring, fields)
+    expect(parsed.success).toBe(false)
+    expect(parsed.error?.issues.map(issue => issue.path.join('.'))).toContain(
+      path,
+    )
+  })
+
+  it('takes the count it was made from only with charges restored', () => {
+    expect(issuesOf(spending, { from: 2 })).toEqual([
+      [
+        'from',
+        'Charges restored, and only those, say the count they were made from',
+      ],
+    ])
+    expect(issuesOf(perception, { from: 2 })).toEqual([
+      [
+        'from',
+        'Charges restored, and only those, say the count they were made from',
+      ],
+    ])
+  })
+
+  it('refuses any dice thrown, as restoring throws none', () => {
+    expect(issuesOf(restoring, { mode: 1 })).toEqual([
+      ['dice', 'Restoring throws no dice'],
+    ])
   })
 })
 

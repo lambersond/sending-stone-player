@@ -502,6 +502,12 @@ export type TableView = {
    * Unset where it doesn't.
    */
   companionsConstant?: true
+  /**
+   * At either seat, for Help: whether the campaign's module restores a counter's uses spent from
+   * here, module 0.58.0 or later, as its hello said last (the campaign's `restoresUses`), whatever
+   * its switches. Unset where it doesn't.
+   */
+  restoresUses?: true
 }
 
 /** Where the Gamemaster's rolls as a character go, as their view of it says. */

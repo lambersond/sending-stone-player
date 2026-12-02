@@ -33,13 +33,15 @@ export function gmShape(roll: LocalGmRoll): 'use' | 'ask' | 'damage' | 'check' {
 
 /**
  * What's said of a use of the Gamemaster's as the character as it goes, and once done: of charges
- * spent, that they were; of Heroic Inspiration, which their page doesn't say was used or gained,
- * that it changed; of items or coins moved, from module 0.31.0, that they were; of an item
- * removed, from module 0.33.0, that it was; of coins added or taken away, from module 0.49.0, that
- * they changed; of anything else, that it was used.
+ * spent, and from module 0.58.0 restored, that they were; of Heroic Inspiration, which their page
+ * doesn't say was used or gained, that it changed; of items or coins moved, from module 0.31.0,
+ * that they were; of an item removed, from module 0.33.0, that it was; of coins added or taken
+ * away, from module 0.49.0, that they changed; of anything else, that it was used.
  */
 function gmVerbs(roll: LocalGmRoll): { doing: string; done: string } {
   if (roll.rolled === 'spend') return { doing: 'Spending', done: 'Spent' }
+  // Charges restored, from module 0.58.0.
+  if (roll.rolled === 'restore') return { doing: 'Restoring', done: 'Restored' }
   // A spell slot, from module 0.42.1, as their page asked: spent or restored.
   if (roll.rolled === 'spellSlot') {
     if (roll.slotOp === 'spend') return { doing: 'Spending', done: 'Spent' }

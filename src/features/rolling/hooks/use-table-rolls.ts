@@ -50,6 +50,7 @@ import type {
   RollRequestInput,
   RollSource,
   SpellSlotInput,
+  RestoreSource,
   SpendSource,
   TextLink,
   TransferInput,
@@ -417,6 +418,26 @@ export function useTableRolls(
     [start],
   )
 
+  /**
+   * Restore charges of one of the character's counters, from module 0.58.0, from the uses left the
+   * page showed: no roll, as charges spent aren't.
+   */
+  const sendRestore = useCallback(
+    (
+      restored: LocalUse,
+      { counter, count, from }: Omit<RestoreSource, 'kind'>,
+    ) => {
+      if (!takes(latest.current, 'restore')) return
+      start(
+        restored.id,
+        { kind: 'restore', counter, count, from, ...NO_DICE },
+        { restore: true },
+        restored.label,
+      )
+    },
+    [start],
+  )
+
   /** Use or gain Heroic Inspiration, from module 0.29.0. */
   const sendInspiration = useCallback(
     (changed: LocalUse, inspiration: InspirationSource['inspiration']) => {
@@ -700,6 +721,7 @@ export function useTableRolls(
     sendEnd,
     sendEndConcentration,
     sendSpend,
+    sendRestore,
     sendInspiration,
     sendSpellSlot,
     sendTransfer,

@@ -1,16 +1,13 @@
 'use client'
 
+import { isRestoreId, restoredKey } from './utils'
 import { ChoiceMenu } from '@/features/rolling/components/roll-menu/choice-menu'
-import type { Opened } from './types'
+import type { ItemMenuId, Opened } from './types'
 import type { EffectChoice } from '../effect-controls/types'
-import type {
-  FavoriteChoice,
-  FavoriteChoiceId,
-  FavoriteMoves,
-} from '../favoriting/types'
+import type { FavoriteChoice, FavoriteMoves } from '../favoriting/types'
 import type { PrepareChoice } from '../preparing/types'
+import type { RestoreChoice } from '../restoring/types'
 import type { MenuItem } from '@/features/rolling/types'
-import type { EffectOp, PrepareOp } from '@/types/sending-stone'
 
 /**
  * A row's own menu, opened where `useItemMenu` says: each item does what its row offers, the row
@@ -24,6 +21,7 @@ export function ItemMenu({
   favorite,
   moves,
   prepare,
+  restore,
   send,
   remove,
   effect,
@@ -31,12 +29,14 @@ export function ItemMenu({
 }: Readonly<{
   opened: Opened
   name: string
-  items: MenuItem<FavoriteChoiceId | PrepareOp | 'send' | 'remove' | EffectOp>[]
+  items: MenuItem<ItemMenuId>[]
   onClose: () => void
   favorite?: FavoriteChoice
   /** Where it may move among the favorites, from module 0.47.0, as `useItemMenu` has it. */
   moves?: FavoriteMoves
   prepare?: PrepareChoice
+  /** What a Use spends, and the row's own uses, restored, from module 0.58.0. */
+  restore?: RestoreChoice
   send?: () => void
   remove?: { open: () => void; waiting: boolean }
   effect?: EffectChoice
@@ -86,7 +86,9 @@ export function ItemMenu({
             break
           }
           default: {
-            effect?.choose(choice)
+            // From module 0.58.0: Restore, by its counter's key.
+            if (isRestoreId(choice)) restore?.choose(restoredKey(choice))
+            else effect?.choose(choice)
           }
         }
       }}

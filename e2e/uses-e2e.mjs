@@ -38,8 +38,14 @@
 // sends whether a spell is prepared too, Prepared hiding Witch Bolt and All showing it. Since v0.58
 // (ROADMAP item 127), Wild Companion led by its Wild Shape way: its Use spends one of Wild Shape's
 // uses and no slot, its spell-slot way beneath it with a Use of its own; with module 0.42.0, no Use.
+// And a use restored (item 128): a touch held on Wild Companion's Use opens its row's menu, using
+// nothing, and "Restore 1 · Wild Shape" gives back the one it spent, its line in Foundry's chat and
+// the tray; held again at full, greyed "None used"; at 1280 a right-click on the row opens the same;
+// and Wild Shape spent to none from its count, that count a button whose popover restores alone.
+// With module 0.42.0 none of it: no Restore, and the count at none plain text.
 // Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
+import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
 import { DND5E5 } from './fvtt/paths.mjs'
@@ -433,6 +439,9 @@ if (MIDI) canvas.scene.tokens.size = placeables.size
 users.get('gm').targets = new Set([ogre.token.object])
 // The hobgoblin makes its saving throws, as far as Midi rolls them.
 midi.saves.set(hobgoblin.token.id, true)
+// Foundry's escapeHTML (common/utils/helpers.mjs), which the lines charges spent and restored post
+// pass names through (v0.58).
+foundry.utils.escapeHTML = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;' })[ch])
 
 await import(`${MODULE}/scripts/module.mjs`)
 await Hooks.callAll('init')
@@ -457,10 +466,11 @@ await until(() => stored().includes('use'), 'the app to hear the game takes spel
 // Changed on purpose (round 0.42.1 §P.6.4): from module 0.42.1, a spell prepared or unprepared,
 // right after the charge kinds.
 // Changed on purpose (v0.44): from module 0.44.0, a plain roll, right after a formula.
+// Changed on purpose (item 128): from module 0.58.0, charges restored, right after a spell slot.
 if (SKEW042) {
   check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,hitDice,formula,endConcentration,endTurn,undoEndTurn,attack,use,damage,endEnchantment,spend,inspiration,textRoll,textDamage,itemDamage,recharge|t', `with module 0.42.0 the app keeps that the game takes players' attacks, spells and features, and their damage, and no spell slots spent, spells prepared or plain rolls (${stored()})`)
 } else {
-  check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,hitDice,formula,plainRoll,endConcentration,endTurn,undoEndTurn,attack,use,damage,endEnchantment,spend,inspiration,spellSlot,prepare,textRoll,textDamage,itemDamage,recharge|t', `the app keeps that the game takes players' attacks, spells and features, and their damage (${stored()})`)
+  check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,hitDice,formula,plainRoll,endConcentration,endTurn,undoEndTurn,attack,use,damage,endEnchantment,spend,inspiration,spellSlot,restore,prepare,textRoll,textDamage,itemDamage,recharge|t', `the app keeps that the game takes players' attacks, spells and features, and their damage (${stored()})`)
 }
 const features = sql(`select array_to_string("rollFeatures", ',') from campaign where title = 'Ashlands'`)
 // From module 0.22.0, wherever uses are made, it makes one at its user too, as asked.
@@ -1262,7 +1272,8 @@ await usesFact(mmRow).waitFor()
 check(await chargesShown(mmRow) === '5 of 7' && await factText(usesFact(mmRow)) === '5 of 7 left' && await usesFact(mmRow).isVisible()
   && /1–3 charges$/.test(await mmRow.textContent()),
   `once the game sends Thorin's sheet again, the app shows the wand with two charges fewer, five of seven, and opened, says so on the phone: "${await factText(usesFact(mmRow))}"`)
-check(await usesFact(mmRow).getByRole('button', { name: 'Spend Wand of Magic Missiles: 5 of 7 left' }).isVisible(),
+// Changed on purpose (item 128): from module 0.58.0, which takes charges restored too, named for both.
+check(await usesFact(mmRow).getByRole('button', { name: `${SKEW042 ? 'Spend' : 'Spend or restore'} Wand of Magic Missiles: 5 of 7 left` }).isVisible(),
   'and, its count folded away beside the cast, offers to spend them there (module 0.29.0)')
 await usesFact(mmRow).scrollIntoViewIfNeeded()
 await shoot(page, 'phone-wand-charges')
@@ -1478,6 +1489,26 @@ const windCounters = await favStrip.locator('li').filter({ hasText: 'Second Wind
 check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { name: 'Bonus Actions', exact: true }).getByText('Second Wind', { exact: true }).count() === 1,
   'the strip has one Second Wind row, no counter of that name, and Actions lists it too')
 
+/** A menu as a screen reader has it: each item's name, without what's said under it, and whether it can be chosen. */
+const menuLook = menu => menu.evaluate(m => {
+  const said = ids => (ids ?? '').split(' ').filter(Boolean).map(id => document.getElementById(id)?.textContent.trim()).join(' ')
+  const items = [...m.querySelectorAll('[role="menuitem"]')]
+  return {
+    items: items.map(i => i.textContent.replace(said(i.getAttribute('aria-describedby')), '').trim()),
+    disabled: items.map(i => i.disabled === true || i.getAttribute('aria-disabled') === 'true'),
+  }
+})
+/** A touch held on an element for `ms`, as a finger does (world-030.mjs's `hold`). */
+const hold = async (locator, ms) => {
+  const box = await locator.boundingBox()
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  const cdp = await phone.newCDPSession(page)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+  await page.waitForTimeout(ms)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await cdp.detach()
+}
 // ---- Spells prepared and unprepared from the row menus (round 0.42.1 §P) ----
 // From module 0.42.1 a spell's own menu, wherever its row is, prepares it in the game or unprepares
 // it, as dnd5e's sheet's Prepare and Unprepare do, and the Spells tab shows how many spells his
@@ -1485,8 +1516,9 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
 // and unprepared on the Actions tab with a held touch; Bless, drawn otherwise once unprepared, goes
 // and comes back; a spell an item casts and a cantrip offer neither; the app turns down one posted
 // anyway; and Witch Bolt is prepared and unprepared among his favorites. Witch Bolt is left
-// unprepared, Bless prepared and his favorites as they were.
-{
+// unprepared, Bless prepared and his favorites as they were. With module 0.42.0, none of it is
+// offered, and the part ends early (`break preparing`), the rest of the suite to follow.
+preparing: {
   const PLAIN = { mode: 0, explicit: false, extras: [], dice: [] }
   /** As Postgres keeps JSON: each object's keys in its own order, so compared sorted. */
   const sorted = value => (Array.isArray(value) ? value.map(sorted)
@@ -1533,26 +1565,6 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
       said: tidy(`${term.textContent} ${words(fact, el => el.getAttribute('aria-hidden') === 'true')}`),
     }
   })
-  /** A menu as a screen reader has it: each item's name, without what's said under it, and whether it can be chosen. */
-  const menuLook = menu => menu.evaluate(m => {
-    const said = ids => (ids ?? '').split(' ').filter(Boolean).map(id => document.getElementById(id)?.textContent.trim()).join(' ')
-    const items = [...m.querySelectorAll('[role="menuitem"]')]
-    return {
-      items: items.map(i => i.textContent.replace(said(i.getAttribute('aria-describedby')), '').trim()),
-      disabled: items.map(i => i.disabled === true || i.getAttribute('aria-disabled') === 'true'),
-    }
-  })
-  /** A touch held on an element for `ms`, as a finger does (world-030.mjs's `hold`). */
-  const hold = async (locator, ms) => {
-    const box = await locator.boundingBox()
-    const x = box.x + box.width / 2
-    const y = box.y + box.height / 2
-    const cdp = await phone.newCDPSession(page)
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
-    await page.waitForTimeout(ms)
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await cdp.detach()
-  }
   /** A row's own menu, by a right-click on its name near its start, or a touch held there. */
   const menuFor = async (anchor, name, how = 'right') => {
     await anchor.evaluate(el => el.scrollIntoView({ block: 'center' }))
@@ -1653,7 +1665,9 @@ check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { 
     await anchorOf('Witch Bolt', level1).waitFor({ timeout: 10_000 }).catch(() => {})
     check(hid && await anchorOf('Witch Bolt', level1).count() === 1,
       'with module 0.42.0 too, Show: Prepared hides Witch Bolt, not prepared, keeping Bless, and All shows it again')
-    await finish()
+    // Changed on purpose (v0.58): what follows, Wild Companion and a use restored, runs with module
+    // 0.42.0 too.
+    break preparing
   }
 
   // 1. The Spells tab: Witch Bolt, which he hasn't prepared, says so in words; his cleric's count.
@@ -2007,6 +2021,112 @@ if (!SKEW042) {
   await companionRow.click()
 } else {
   check(await companionUse.count() === 0, 'with module 0.42.0, Wild Companion has no Use: both its ways are Foundry\'s')
+}
+
+// ---- A use restored (v0.58, ROADMAP item 128) ----
+// From module 0.58.0, a row's menu restores what its Use spends: held on the phone, Wild
+// Companion's Use opens it, using nothing, and "Restore 1 · Wild Shape" gives back the one it spent,
+// from the count shown, with a line in Foundry's chat; then, at full, it's greyed. Wide, a
+// right-click on the row opens the same. Wild Shape spent to none, its count is a button whose
+// popover restores alone. Module 0.42.0 offers no Restore, and its count at none stays text.
+{
+  const wildShapeCount = () => panel.getByRole('button', { name: /Wild Shape: \d of 2 left$/ })
+  const restoreItem = menu => menu.getByRole('menuitem', { name: /^Restore 1 · Wild Shape/ })
+  const lastLine = () => game.messages.contents.at(-1)?.content ?? ''
+  if (!SKEW042) {
+    await companionUse.evaluate(el => el.scrollIntoView({ block: 'center' }))
+    const before = requests()
+    await hold(companionUse, 600)
+    const held = page.getByRole('menu', { name: 'Wild Companion', exact: true })
+    await held.waitFor({ timeout: 10_000 })
+    await wait(400)
+    const heldLook = await menuLook(held)
+    check(requests() === before && heldLook.items.includes('Restore 1 · Wild Shape') && !heldLook.disabled[heldLook.items.indexOf('Restore 1 · Wild Shape')]
+      && /1 of 2 left/.test(await restoreItem(held).textContent()),
+      `a touch held on Wild Companion's Use opens its row's menu and uses nothing; it offers "Restore 1 · Wild Shape", 1 of 2 left (${JSON.stringify(heldLook)})`)
+    await shoot(page, 'phone-restore-menu')
+    const restored = await sent(() => restoreItem(held).click(), 'one of Wild Shape restored')
+    const { kind, counter, count: restoredCount, from, dice } = restored.request.payload
+    check(kind === 'restore' && same(counter, { item: 'phbdrdWildShape0' }) && restoredCount === 1 && from === 1 && same(dice, [])
+      && restored.made.status === 'done' && wildShapeLeft() === 2,
+      `"Restore 1 · Wild Shape" restores one in the game, from the 1 shown, 2 of 2 now (${JSON.stringify(restored.request.payload)})`)
+    // The stand-in's i18n writes a line's key and what fills it; the module's words for it are its
+    // language file's, "Regains {count} · {name}".
+    const regains = JSON.parse(readFileSync(`${MODULE}/lang/en.json`, 'utf8')).SENDINGSTONE.Chat.Regains
+    check(regains === 'Regains {count} · {name}' && lastLine().includes('SENDINGSTONE.Chat.Regains') && lastLine().includes('"count":1') && lastLine().includes('"name":"Wild Shape"'),
+      `Foundry's chat has his line, "Regains 1 · Wild Shape": "${lastLine()}"`)
+    await status.getByText('Restored 1 at the table').waitFor({ timeout: 15_000 })
+    check(/Wild Shape/.test(await status.textContent()), `the tray says so: "${await status.textContent()}"`)
+    await until(async () => /^Spend Wild Shape: 2 of 2 left$/.test(await wildShapeCount().first().getAttribute('aria-label').catch(() => '') ?? ''), 'the sheet to show Wild Shape full', 20_000).catch(() => {})
+    await hold(companionUse, 600)
+    const full = page.getByRole('menu', { name: 'Wild Companion', exact: true })
+    await full.waitFor({ timeout: 10_000 })
+    await wait(400)
+    const fullItem = restoreItem(full)
+    const fullWhy = await fullItem.evaluate(item => (item.getAttribute('aria-describedby') ?? '').split(' ').map(id => document.getElementById(id)?.textContent ?? '').join(' '))
+    const greyed = await fullItem.evaluate(item => item.disabled === true || item.getAttribute('aria-disabled') === 'true')
+    check(greyed && /None used/.test(fullWhy),
+      `held again at full, "Restore 1 · Wild Shape" is greyed: "${fullWhy}"`)
+    await shoot(page, 'phone-restore-none-used')
+    await page.keyboard.press('Escape')
+    await full.waitFor({ state: 'hidden' }).catch(() => {})
+
+    // Wide, a right-click on the row.
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await companionRow.evaluate(el => el.scrollIntoView({ block: 'center' }))
+    const box = await companionRow.boundingBox()
+    await companionRow.click({ button: 'right', position: { x: Math.min(30, box.width / 2), y: Math.min(box.height / 2, 14) } })
+    const wide = page.getByRole('menu', { name: 'Wild Companion', exact: true })
+    await wide.waitFor({ timeout: 10_000 })
+    check(await restoreItem(wide).count() === 1, 'at 1280, a right-click on the row opens the same menu, with "Restore 1 · Wild Shape"')
+    await shoot(page, 'wide-restore-menu')
+    await page.keyboard.press('Escape')
+    await wide.waitFor({ state: 'hidden' }).catch(() => {})
+    await page.setViewportSize({ width: 390, height: 844 })
+  }
+
+  // Wild Shape spent to none, from its own count.
+  await page.getByRole('tab', { name: 'Features' }).click()
+  const count = wildShapeCount().first()
+  await count.waitFor({ timeout: 20_000 })
+  await count.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await count.click()
+  const spending = page.getByRole('dialog', { name: 'Spend Wild Shape' })
+  await spending.waitFor()
+  await spending.getByRole('button', { name: 'One more' }).click()
+  const spentAll = await sent(() => spending.getByRole('button', { name: 'Spend 2', exact: true }).click(), 'Wild Shape spent to none')
+  check(spentAll.made.status === 'done' && wildShapeLeft() === 0, `Wild Shape spent from its count, none left (${JSON.stringify(spentAll.made.result)})`)
+  if (!SKEW042) {
+    const none = panel.getByRole('button', { name: 'Restore Wild Shape: 0 of 2 left', exact: true })
+    await none.waitFor({ timeout: 20_000 })
+    await none.click()
+    const alone = page.getByRole('dialog', { name: 'Restore Wild Shape' })
+    await alone.waitFor()
+    const buttons = await alone.getByRole('button').allTextContents()
+    check(same(buttons.map(text => text.trim()), ['Restore 1']),
+      `at none, its count is a button, "Restore Wild Shape: 0 of 2 left", whose popover offers "Restore 1" alone (${JSON.stringify(buttons)})`)
+    await shoot(page, 'phone-restore-popover')
+    const fromNone = await sent(() => alone.getByRole('button', { name: 'Restore 1', exact: true }).click(), 'one of Wild Shape restored from its count')
+    check(fromNone.request.payload.kind === 'restore' && fromNone.request.payload.from === 0 && fromNone.made.status === 'done' && wildShapeLeft() === 1,
+      `"Restore 1" there restores one, from none (${JSON.stringify(fromNone.request.payload)})`)
+  } else {
+    await until(async () => (await panel.getByText('0/2', { exact: true }).count()) > 0, 'the sheet to show none left', 20_000)
+    check(await panel.getByRole('button', { name: /Wild Shape: 0 of 2 left$/ }).count() === 0,
+      'with module 0.42.0, at none Wild Shape\'s count is text, with no Restore')
+    const offered = await (async () => {
+      await page.getByRole('tab', { name: 'Actions' }).click()
+      await companionRow.evaluate(el => el.scrollIntoView({ block: 'center' }))
+      const box = await companionRow.boundingBox()
+      await companionRow.click({ button: 'right', position: { x: Math.min(30, box.width / 2), y: Math.min(box.height / 2, 14) } })
+      await wait(600)
+      const menu = page.getByRole('menu')
+      if (!(await menu.count())) return []
+      const { items } = await menuLook(menu.first())
+      await page.keyboard.press('Escape')
+      return items
+    })()
+    check(!offered.some(item => item.startsWith('Restore')), `nor does Wild Companion's row offer one (${JSON.stringify(offered)})`)
+  }
 }
 
 await finish()

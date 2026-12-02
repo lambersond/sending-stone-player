@@ -3892,6 +3892,14 @@ const spend = (
   sheet?: CharacterSheet,
 ) => charge({ kind: 'spend', counter, count }, sheet)
 
+/** Restoring this many of a counter from the uses left the page showed, as Ember's sheet stands. */
+const restore = (
+  counter: RollRequestInput['counter'],
+  count: number,
+  from: number,
+  sheet?: CharacterSheet,
+) => charge({ kind: 'restore', counter, count, from }, sheet)
+
 /** Ending one of Ember's concentrations, as her sheet stands. */
 const endOf = (effect: string, sheet?: CharacterSheet) =>
   charge({ kind: 'endConcentration', concentration: { effect } }, sheet)
@@ -4019,6 +4027,46 @@ describe('utils/roll-requests for concentration, charges and Heroic Inspiration,
 
     it('refuses more than are left of one used up', () => {
       expect(spend({ item: 'lucky' }, 1)).toBe('short')
+    })
+  })
+
+  // Module 0.58.0 (item 128): a counter's uses spent restored, from the count the page showed.
+  describe('checkRoll for charges restored', () => {
+    it.each([
+      ["a feature's", { item: 'sorcery' }, 8, 12],
+      ["a feature's used up", { item: 'lucky' }, 0, 3],
+      ["a resource's, among the favorites", { resource: 'primary' }, 3, 1],
+    ] as const)(
+      'lets the player restore %s, up to its most, from the count shown',
+      (_name, counter, left, used) => {
+        expect(restore(counter, 1, left)).toBeUndefined()
+        expect(restore(counter, used, left)).toBeUndefined()
+        expect(restore(counter, used + 1, left)).toBe('full')
+      },
+    )
+
+    it('refuses one at full, as none is used', () => {
+      expect(restore({ item: 'replicate' }, 1, 3)).toBe('full')
+    })
+
+    it('refuses one from a count the sheet no longer shows, as spent or restored meanwhile', () => {
+      expect(restore({ item: 'sorcery' }, 1, 9)).toBe('changed')
+      expect(restore({ item: 'sorcery' }, 1, 7)).toBe('changed')
+      expect(restore({ item: 'lucky' }, 1, 1)).toBe('changed')
+    })
+
+    it("refuses a counter the sheet doesn't show as spendable from here, or with no sheet", () => {
+      expect(restore({ item: 'potion' }, 1, 1)).toBe('uses')
+      expect(restore({ item: 'nowhere' }, 1, 0)).toBe('uses')
+      expect(restore({ item: 'sorcery', activity: 'spUtility' }, 1, 8)).toBe(
+        'uses',
+      )
+      expect(
+        charge(
+          { kind: 'restore', counter: { item: 'lucky' }, count: 1, from: 0 },
+          null,
+        ),
+      ).toBe('uses')
     })
   })
 

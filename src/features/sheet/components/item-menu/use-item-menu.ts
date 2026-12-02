@@ -5,6 +5,7 @@ import type { Opened } from './types'
 import type { EffectChoice } from '../effect-controls/types'
 import type { FavoriteChoice, FavoriteMoves } from '../favoriting/types'
 import type { PrepareChoice } from '../preparing/types'
+import type { RestoreChoice } from '../restoring/types'
 import type { MenuPoint } from '@/features/rolling/types'
 
 /**
@@ -19,6 +20,7 @@ import type { MenuPoint } from '@/features/rolling/types'
  * @param favorite - Adds it to the favorites, or removes it, and whether it waits.
  * @param moves - Where it may move among the favorites; its favorites entry's unless given.
  * @param prepare - Prepares the spell, or unprepares it, and whether it waits, from module 0.42.1.
+ * @param restore - Restores what a Use spends, and the row's own uses, from module 0.58.0.
  * @param effect - Turns the effect off or on, as its `ops` say, and whether it waits.
  * @param onDelete - Opens the effect's Delete… confirmation, where its `ops` offer it.
  */
@@ -30,6 +32,7 @@ export function useItemMenu(
     favorite,
     moves = favorite?.moves,
     prepare,
+    restore,
     effect,
     onDelete,
   }: Readonly<{
@@ -43,6 +46,8 @@ export function useItemMenu(
     moves?: FavoriteMoves
     /** Prepares the spell, or unprepares it, and whether it waits, from module 0.42.1. */
     prepare?: PrepareChoice
+    /** Restores what a Use spends, and the row's own uses, from module 0.58.0. */
+    restore?: RestoreChoice
     effect?: EffectChoice
     onDelete?: () => void
   }>,
@@ -62,6 +67,7 @@ export function useItemMenu(
     !favorite &&
     !moves &&
     !prepare &&
+    !restore &&
     effects.length === 0
   ) {
     // Nothing to do with it, as while the game takes none of it or once the last of it has gone:
@@ -70,7 +76,15 @@ export function useItemMenu(
     if (opened) setOpened(undefined)
     return { menu: undefined }
   }
-  const items = menuItems({ favorite, moves, prepare, send, remove, effects })
+  const items = menuItems({
+    favorite,
+    moves,
+    prepare,
+    restore,
+    send,
+    remove,
+    effects,
+  })
   const menu =
     opened &&
     createElement(ItemMenu, {
@@ -81,6 +95,7 @@ export function useItemMenu(
       favorite,
       moves,
       prepare,
+      restore,
       send,
       remove,
       effect,

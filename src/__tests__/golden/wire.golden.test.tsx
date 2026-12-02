@@ -316,9 +316,11 @@ describe('rolls from the pane', () => {
     rollServer()
     renderPane({ sheet: chargingSheet() })
     await user.click(screen.getByRole('tab', { name: /^Features/ }))
+    // Changed on purpose (item 128): with charges restored among the kinds, the count is named for
+    // both; what's posted is the same.
     await user.click(
       screen.getByRole('button', {
-        name: 'Spend Sorcery Points: 8 of 20 left',
+        name: 'Spend or restore Sorcery Points: 8 of 20 left',
       }),
     )
     await user.click(

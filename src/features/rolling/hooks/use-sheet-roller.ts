@@ -583,16 +583,18 @@ export function useSheetRoller(
   )
 
   // Keeps charges spent, or Heroic Inspiration used or gained, first among the rolls, as a use is;
-  // and from module 0.42.1, a spell slot spent or restored.
+  // and from module 0.42.1, a spell slot spent or restored; and from module 0.58.0, charges
+  // restored.
   const logCharge = useCallback(
     (
       label: string,
-      change: Pick<LocalUse, 'spent' | 'inspiration' | 'slot'>,
+      change: Pick<LocalUse, 'spent' | 'restored' | 'inspiration' | 'slot'>,
     ): LocalUse =>
       keep('use', {
         label,
         spell: false,
         ...(change.spent !== undefined && { spent: change.spent }),
+        ...(change.restored !== undefined && { restored: change.restored }),
         ...(change.inspiration && { inspiration: change.inspiration }),
         ...(change.slot && { slot: change.slot }),
       }),

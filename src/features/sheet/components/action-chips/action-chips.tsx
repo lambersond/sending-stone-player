@@ -8,6 +8,7 @@ import { SaveChip } from './save-chip'
 import { UsingChip } from './using-chip'
 import { attackSource } from './utils'
 import type { ActionRows } from '../action-entry/types'
+import type { MenuPoint } from '@/features/rolling/types'
 import type { SheetAction, SheetUses } from '@/types/sending-stone'
 
 /**
@@ -21,6 +22,7 @@ export function ActionChips({
   rows,
   uses,
   damage = 'inline',
+  onMenu,
 }: Readonly<{
   action: SheetAction
   view: ReturnType<typeof viewOf>
@@ -29,6 +31,8 @@ export function ActionChips({
   uses?: SheetUses | null
   /** Its damage or healing among them, or none, where a table gives it a cell of its own. */
   damage?: 'inline' | 'none'
+  /** From module 0.58.0, opens its row's menu, as its Use does too. */
+  onMenu?: (anchor: HTMLElement, point?: MenuPoint) => void
 }>) {
   const { toHit, save } = action
   const name = actionTitle(action)
@@ -57,7 +61,13 @@ export function ActionChips({
       {action.rollFormula && (
         <FormulaChip action={action} onRoll={rows.formula} />
       )}
-      <UsingChip action={action} view={view} rows={rows} uses={uses} />
+      <UsingChip
+        action={action}
+        view={view}
+        rows={rows}
+        uses={uses}
+        onMenu={onMenu}
+      />
     </>
   )
 }

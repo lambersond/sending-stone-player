@@ -499,7 +499,13 @@ const OWN_FIELDS: Readonly<
   },
   spend: {
     field: 'counter',
-    message: 'Charges spent, and only those, name their counter',
+    kinds: ['spend', 'restore'],
+    message: 'Charges spent or restored, and only those, name their counter',
+  },
+  restore: {
+    field: 'from',
+    message:
+      'Charges restored, and only those, say the count they were made from',
   },
   inspiration: {
     field: 'inspiration',
@@ -571,6 +577,7 @@ const PLAIN_WORDS: Partial<Record<RollRequestInput['kind'], string>> = {
   endEnchantment: 'Ending an enchantment throws no dice',
   endConcentration: 'Ending concentration throws no dice',
   spend: 'Spending throws no dice',
+  restore: 'Restoring throws no dice',
   inspiration: 'Heroic Inspiration throws no dice',
   spellSlot: 'A spell slot spent or restored throws no dice',
   transfer: 'Moving throws no dice',
@@ -741,6 +748,8 @@ export const rollRequestSchema: z.ZodType<RollRequestInput> = z
       .optional(),
     counter: counterSchema.optional(),
     count: z.int().min(1).max(MAX_SPEND).optional(),
+    // From module 0.58.0: the uses left a restore was made from, as the page showed them.
+    from: z.int().min(0).optional(),
     inspiration: z.enum(['use', 'gain']).optional(),
     // From module 0.42.1: one spell slot spent or restored, from the count the page showed.
     spellSlot: z
@@ -1071,8 +1080,9 @@ function ownFieldRules(request: RollRequestInput, issue: Issue) {
     const own = (kinds ?? [kind]).includes(request.kind)
     if (own !== (request[field] !== undefined)) issue(field, message)
   }
-  if ((request.kind === 'spend') !== (request.count !== undefined)) {
-    issue('count', 'Charges spent, and only those, say how many')
+  const counts = request.kind === 'spend' || request.kind === 'restore'
+  if (counts !== (request.count !== undefined)) {
+    issue('count', 'Charges spent or restored, and only those, say how many')
   }
   if ((request.kind === 'dice') !== (request.answer !== undefined)) {
     issue(
