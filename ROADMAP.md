@@ -502,8 +502,8 @@ next week's are planned from where it ends.
 15. Items 109, 110 and 119, focus and the picker: a toast over the control that has focus, focus
     lost when a favorite's move isn't made, and the picker saying nothing of who can't be ticked:
     set on 2026-11-30, on the owner's word. With them, items 123, 131 and 132, added on 2026-12-03,
-    on the owner's word: the picker's chip rows answering the arrow keys, a feature's spell-slot way
-    at a higher level, and transformations with a choice from the app.
+    on the owner's word: the picker's chip rows and the arrow keys, a feature's spell-slot way at a
+    higher level, and transformations with a choice from the app.
 16. Items 69, 99, 100 and 102, the module's tidy-ups: what the import cycle left over, the checks of
     commands that aren't rolls, a description's hash, and its "a" or "an"; and items 94, 108, 118
     and 120, fixes to the harness and the e2e alone: set on 2026-11-30, on the owner's word. With
