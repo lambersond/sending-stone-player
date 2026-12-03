@@ -59,9 +59,9 @@ so an item from it is named with its number when it was built, which may since b
 - **A spell begun in Wild Shape goes on after it.** A Moon druid's Moonbeam or Fount of Moonlight,
   cast as a beast, is still concentrated on when Wild Shape ends, from the app or in Foundry, with
   its time left: it stays on her sheet with End, and what it keeps up, on her or on others, stays
-  tied to it. Knocked out of the form at 0 hit points or Incapacitated, she stops concentrating, as
-  the rules say. Needs Sending Stone 0.58.0 in Foundry; with an older one, the spell ends with the
-  form. (module, item 76)
+  tied to it. Where the module ends the form at 0 hit points or Incapacitated, she stops
+  concentrating, as the rules say. Needs Sending Stone 0.58.0 in Foundry; with an older one, the
+  spell ends with the form. (module, item 76)
 - **A concentration ended on one side of Wild Shape ends on both.** Where the module times a 2024
   druid's Wild Shape, with Allow Players to use Wild Shape from the app on, a spell she concentrated
   on before she shaped, ended on the beast or on her own sheet in Foundry, now ends on the other as
@@ -270,14 +270,14 @@ so an item from it is named with its number when it was built, which may since b
   finished in Foundry, its Sheets layer the creatures a compendium's index lists, and its Commands
   layer a summoning's creatures listed and the one chosen placed from its card. (app and module,
   items 76, 77, 78, 127, 128, 129 and 130)
-- **ROADMAP kept current.** ROADMAP.md gains a v0.58 section, the release candidate, listing six
+- **ROADMAP kept current.** ROADMAP.md gains a v0.58 section, the release candidate, listing five
   checks to make at the table before module v0.58.0 is tagged: Wild Companion, a console line saying
   what the table's copy spends and summons, then its Use spending Wild Shape and its creature chosen
   in the app and placed by the card's Summon without dnd5e's compendium browser; the Player's
   Handbook's Conjure Animals, a console line saying whether its Spectral Animals are found, and its
   Cast where they aren't; Restore from a held Use on a phone; Moonbeam begun as a beast going on
-  after the return; a beast put to Sleep or knocked Unconscious coming back with Prone once; and,
-  under dnd5e 6.0.5's Auto apply downed, a beast dropped to 0 hit points coming back conscious
+  after the return; and a beast put to Sleep or knocked Unconscious coming back with Prone once, and
+  under dnd5e 6.0.5's Auto apply downed one dropped to 0 hit points coming back conscious
   (item 134). v0.57's four checks stay as they were, not yet tried at the table. Under "Before
   v1.0", batch 14 reads as done, its seven items taken out with a line saying so where each run of
   them stood, and the plan's opening says batches 1 to 6 and 8 to 14 are done. Items 131 to 136,

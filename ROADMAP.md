@@ -432,7 +432,8 @@ with dnd5e 5.3.3 (and 6.0.5 where a check says so):
    a name there, the app casts it as any summoning and the card's Summon places the Spectral
    Animals. With null, the creature isn't in Foundry: the row reads "No creature in Foundry", Cast
    asks only the level and posts the card, and the tray says the Gamemaster places one by hand;
-   pointing the profile at an actor that exists brings the card's Summon back.
+   pointing the profile at an actor that exists brings back the app's own Cast, and the card's
+   Summon then places it.
 3. **Restore on a phone** (item 128): with a use of Wild Shape spent, press and hold Wild
    Companion's Use: the row's menu opens and nothing is used; Restore 1 · Wild Shape gives one back,
    with "Regains 1 · Wild Shape" in the game's chat. At full, it reads None used, greyed.
@@ -446,11 +447,9 @@ with dnd5e 5.3.3 (and 6.0.5 where a check says so):
    rider, as read from its source; items 78 and 137): with the same switch on, put the beast to
    Sleep from its token's menu in Foundry: Wild Shape ends, and the druid comes back Sleeping and
    Prone, each once, her tokens put back and Wild Shape's line in chat, with nothing in the console.
-   The same with Unconscious from the token's menu. Again under dnd5e 6.0.5.
-6. **Wild Shape at 0 hit points under Auto apply downed** (item 134): under dnd5e 6.0.5, with Auto
-   apply downed set to "all", drop the beast to 0 hit points in a fight: Wild Shape ends and the
-   druid should come back at her own hit points, not Unconscious; if she comes back Unconscious,
-   that is item 134.
+   The same with Unconscious from the token's menu. Again under dnd5e 6.0.5, and there, with Auto
+   apply downed set to "all", drop the beast to 0 hit points in a fight: she should come back at her
+   own hit points, not Unconscious (else item 134).
 
 ## Before v1.0
 
@@ -913,7 +912,7 @@ brings, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0-rc.
      condition gained in form, with dnd5e's Prone as its rider, and nothing lifts it, though by the
      2024 rules she comes back conscious, at her own hit points. Since module 0.49.0. The module
      could leave out an effect flagged `flags.dnd5e.autoDowned` at an ending at 0 hit points;
-     v0.58's check 6 at the table would show it. Found building item 76. In no batch yet.
+     v0.58's check 5 at the table would show it. Found building item 76. In no batch yet.
 135. **A summoning's creature chosen at the Gamemaster's seat:** at a character's sheet in the app,
      the Gamemaster casts a summoning by Challenge Rating with no creature to choose (its bands read
      Creature, as before), and picks its creature in Foundry, as listing a summoning's creatures
