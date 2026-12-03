@@ -868,9 +868,11 @@ Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi rea
      "What waits" row, an ask open across the use's minute and answered 58 seconds after it was
      asked, can find the ask expired before the answer lands on a loaded machine. In two of
      batch 13's full harness runs its `MIDI=1 LIBWRAPPER=1` run failed so ("never a timeout
-     first", 22 of its 61), and in the full run after each it passed, 61 of 61. A clock the harness
-     moves itself, or a smaller scale for the rows that cross a minute, would hold. Found building
-     items 101 and 124. In no batch yet.
+     first", 22 of its 61), and in the full run after each it passed, 61 of 61. It failed so once
+     more in batch 14's final checks, run while the whole e2e pass loaded the machine, and passed
+     all of its 61 run again alone on the same commit and in the whole harness on a quiet machine.
+     A clock the harness moves itself, or a smaller scale for the rows that cross a minute, would
+     hold. Found building items 101 and 124. In no batch yet.
 126. **Midi-QOL's damage at targets on a scene the Gamemaster has left, where Midi keeps the
      cast's:** a single target, an area attack, and an area under Midi's Auto Target on keep the
      Token placeables Midi took as the use was made, and their damage is made as before. Once the
@@ -932,14 +934,6 @@ brings, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0-rc.
 Item 137, Wild Shape's return clashing with dnd5e's own Prone where the beast was put to Sleep or
 knocked Unconscious, which could lose the rest of the return, found building item 78, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.58.0-rc.
-
-138. **The module harness's ask across its minute, under load:** `later-dice.mjs`'s case of a roll
-     whose run waits on an ask answers the ask 58 seconds after it was asked, by the wall clock,
-     against the ask's minute: 2 seconds to spare. In batch 14's final checks, run while the whole
-     e2e pass loaded the machine, `later-dice MIDI=1 LIBWRAPPER=1` saw the ask expire first ("never
-     a timeout first", 22 of its 61 checks), and passed all 61 run again alone on the same commit.
-     The case could answer with more to spare, or pass its time by a clock the harness holds. Found
-     in batch 14's final checks. In no batch yet.
 
 ## v1.0
 
