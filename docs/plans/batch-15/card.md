@@ -1,4 +1,4 @@
-# Batch 15, `card`: items 133
+# Batch 15, `card`: item 133
 
 Planned on 2026-12-03 (Eastern), from the app at 88bf39b and the module at e14ac92, both on
 `claude/dazzling-dirac-m8cq54`. The module changes and the app's code doesn't: the batch ships as
@@ -336,18 +336,17 @@ None: no app code changes.
   Layout and `LAYERS`' Sheets list (its `sheet-transform.mjs` there too), `harness-all.sh`'s
   comments and test/README.md. It changes `transform5e.mjs` and `midi-fake.mjs`, which 11g and the
   Wild Shape e2e run on: it lands after this area (the batch's README), and its landing runs the
-  `wildshape` runs again; under its transform-Q2 A it also changes U28, in the same harness file
-  as 11g, for the setting's new label. It changes
-  `dnd5eUse` and `midiUse` (`scripts/command-uses.mjs:726-746`), which store `usage`: this reads
-  only its `actor` and `path`.
+  `wildshape` runs again; it also changes U28, in the same harness file as 11g, for the setting's
+  new label. It changes `dnd5eUse` and `midiUse` (`scripts/command-uses.mjs:726-746`), which store
+  `usage`: this reads only its `actor` and `path`.
 - **`slots` (item 131):** reads `cardActivity` (`scripts/command-uses.mjs:817-826`), unchanged
   here, on a card this may point; `LAYERS` and README's Layout; CLAUDE.md §2, its layer 1's words
   beside this layer 4's. With `transform`, test/README.md's counts become 57 harnesses and 143
   runs; this area adds none.
 - **`picker` (items 119, 123):** the Known limits list that holds Wild Shape's.
-- **`focus` (items 109, 110):** none in code. It reads the `wildshape` e2e's toast checks and,
-  under its focus-Q4 A, raises Wild Shape's Return popover over the toasts, in the suite this adds
-  checks to: it lands after this area, and its landing runs `wildshape` again.
+- **`focus` (items 109, 110):** none in code. It reads the `wildshape` e2e's toast checks, in the
+  suite this adds checks to, and lands after this area, but changes nothing there: Wild Shape's
+  Return popover stays under the toasts.
 - **All:** CHANGELOG.md's v0.59.0-rc, the ROADMAP, README.md's v0.59.0 row and `e2e/regress.sh`'s
   wants.
 

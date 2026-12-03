@@ -1,4 +1,4 @@
-# Batch 15, `transform`: items 132
+# Batch 15, `transform`: item 132
 
 Planned on 2026-12-03 (Eastern), from the app at 88bf39b and the module at e14ac92, both on
 `claude/dazzling-dirac-m8cq54`. Both repositories change: the batch ships as module 0.59.0.
@@ -24,7 +24,8 @@ Planned on 2026-12-03 (Eastern), from the app at 88bf39b and the module at e14ac
   - uses-Q1 **A**: "a transformation into one set creature (not by Challenge Rating, not under
     Midi-QOL) gets Use". **Placement stays with the Gamemaster, from the card.**
 - **Asked of this plan:** module 0.58.0 leaves every transformation under Midi-QOL to Foundry (the
-  calls of lambersond/fvtt-sending-stone#63). Keep it or change it, and say why: transform-Q1.
+  calls of lambersond/fvtt-sending-stone#63). Keep it or change it, and say why: transform-Q1,
+  where the owner chose to change it, from the app (A).
 
 ## What happens now
 
@@ -128,8 +129,8 @@ Planned on 2026-12-03 (Eastern), from the app at 88bf39b and the module at e14ac
   "You choose in Foundry from the card." **A companion's** transformation and **a Cast row's** (an
   item that casts Polymorph) ask Form only, never the creature, as their summonings never offer
   one.
-- **Under Midi-QOL, on transform-Q1 A:** the same picker; Midi transforms the targets as it's cast,
-  on the Gamemaster's client, as it does when a player uses it in Foundry; the line says "The game
+- **Under Midi-QOL:** the same picker; Midi transforms the targets as it's cast, on the
+  Gamemaster's client, as it does when a player uses it in Foundry; the line says "The game
   transforms them as it's cast."; the tray "… · Gorrak transformed into a Wolf". One by
   Challenge Rating needs its creature: the Creature row says "Choose the creature: the game
   transforms them as it's cast.", has no ×, and Cast waits for it: neither a list's rows nor its
@@ -142,9 +143,8 @@ Planned on 2026-12-03 (Eastern), from the app at 88bf39b and the module at e14ac
   the Gamemaster's seat, stays "Used in Foundry": Midi would stop the use to open the browser on
   the Gamemaster's client.
 - **Unchanged:** a feature's transformation into one set creature, Shape of the Wolf (0.58.0's
-  Use, `inFoundry`, the Gamemaster's from the card), but Midi-QOL's own on transform-Q1 A; Wild
-  Shape's preset (its own tab); dnd5e 6's forms; and, on transform-Q1 B, every one under
-  Midi-QOL.
+  Use, `inFoundry`, the Gamemaster's from the card), but Midi-QOL's own; Wild Shape's preset (its
+  own tab); and dnd5e 6's forms.
 
 ### The module (0.59.0)
 
@@ -251,8 +251,8 @@ Planned on 2026-12-03 (Eastern), from the app at 88bf39b and the module at e14ac
    (`:848`, `:1084`, `:1119`, `scripts/command-checks.mjs:86`), which name other kinds' own fields
    and leave a roll's to `ROLL_FIELDS`. `checkSummonCreaturesCommand` (`:1099-1108`) is unchanged.
 8. **Words** (`lang/en.json:405-407` beside the summon lines): `TransformChoice`,
-   `TransformCreatureChoice`, `TransformCreatureShift`; the setting's label and hint per
-   transform-Q2 (`:231-233`).
+   `TransformCreatureChoice`, `TransformCreatureShift`; the setting's new label, "Summoned and
+   transformed creatures come from", and its hint, naming Polymorph (`:231-233`).
 
 ### The app
 
@@ -324,9 +324,9 @@ PROTOCOL.md gains, each "Since module 0.59.0":
 
 ## Calls made in planning
 
-- **Under Midi-QOL, asked (transform-Q1),** with a recommendation to change 0.58.0's call: its
-  reason, a use at no one, holds only for a use made as it is. A use with a choice goes at the
-  targets picked, which the module already gives Midi.
+- **Under Midi-QOL, used from the app (transform-Q1),** changing 0.58.0's call: its reason, a use
+  at no one, holds only for a use made as it is. A use with a choice goes at the targets picked,
+  which the module already gives Midi.
 - **The Gamemaster finishes it from the card under dnd5e,** as the owner keeps placement there:
   the module transforms nothing. The card's tray names whom; the Gamemaster selects them.
 - **Under Midi-QOL a use the module can't give its creature stays in Foundry** (the Gamemaster's
@@ -345,8 +345,8 @@ PROTOCOL.md gains, each "Since module 0.59.0":
   app's fetch, request checks, views and lifecycle (about a dozen files) stay one. An older module
   is never asked one: only 0.59.0 sends a `transform`.
 - **A transformation that only ever offers one set creature stays 0.58.0's Use,** as the owner
-  answered uses-Q1: item 132 is the ones with a choice. Midi-QOL's own is the exception on
-  transform-Q1 A, used at its targets as any of Midi's.
+  answered uses-Q1: item 132 is the ones with a choice. Midi-QOL's own is the exception, used at
+  its targets as any of Midi's.
 - **dnd5e 6's forms and Wild Shape's preset stay out:** a form isn't a creature, and Wild Shape has
   its own tab.
 - **No creature list at the Gamemaster's seat, a companion's or a Cast row's,** as summonings:
@@ -384,7 +384,7 @@ player's, so no browser opens on the Gamemaster's screen; where none can be chos
 beforehand, as the module refuses any Midi-QOL use that would stop to ask them. It's what Midi
 does in Foundry, so nothing at the table works otherwise.
 
-**Answer:** pending
+**Answer:** From the app (A), on 2026-12-03.
 
 ### transform-Q2: Compendiums
 
@@ -406,22 +406,23 @@ campaign's compendiums. Which list should they come from?
 type and size as dnd5e's browser does, and a compendium ticked for Conjure Animals is wanted for
 Polymorph too. It leaves Wild Shape's list as the owner kept it.
 
-**Answer:** pending
+**Answer:** Summoned creatures' list (A), on 2026-12-03.
 
 ## Tests
 
 ### The module harness
 
-- **New `test/fvtt/transforms.mjs`**, four runs after `in-foundry` (`test/harness-all.sh:148`),
-  as its: `X=1 SLIM_CHECK=1`, `MIDI=1 SLIM_CHECK=1`, `X=1 DND5E6=1 SLIM_CHECK=1`,
-  `MIDI=1 DND5E6=1`. 56 harnesses, 139 runs (57 and 143 with `slots`' own). Cases:
+- **New `test/fvtt/transforms.mjs`**, four runs after `slots`' `feature-slots`, which follow
+  `in-foundry`'s (`test/harness-all.sh:148`), as theirs: `X=1 SLIM_CHECK=1`,
+  `MIDI=1 SLIM_CHECK=1`, `X=1 DND5E6=1 SLIM_CHECK=1`, `MIDI=1 DND5E6=1`. 57 harnesses, 143 runs,
+  with `slots`' own. Cases:
   - T1: the hello's `transforms`; no `transform` to an app without it; sheets sent again as a
     heartbeat turns it on.
   - T2: the sheet: Polymorph by Challenge Rating, `choosable` on the character's own and not on a
     companion's or a Cast row's; Shapes of the Pack's profiles and labels at each level, the Wolf
     alone at the 2nd, two at the 3rd, no longer `inFoundry`; Shape of the Wolf still `inFoundry`;
-    Wild Shape's and dnd5e 6's form none; under Midi-QOL `atOnce` (transform-Q1 A), Shape of the
-    Wolf too, a companion's and a Cast row's by Challenge Rating none, or none at all (B).
+    Wild Shape's and dnd5e 6's form none; under Midi-QOL `atOnce`, Shape of the Wolf too, a
+    companion's and a Cast row's by Challenge Rating none.
   - T3: the listing: band, types, sizes, movement excluded under each release, made creatures out,
     `cr` `""` as no limit and `null`, a formula dnd5e can't work out as 0; a companion's, a
     forward's, a bad level, an older app's refused.
@@ -450,10 +451,9 @@ Polymorph too. It leaves Wild Shape's list as the owner kept it.
   e2e imports this file (`e2e/uses-e2e.mjs:227`, `e2e/summons-e2e.mjs:107`).
 - `in-foundry.mjs` (F5, F8b) is unchanged: its app answers no `transforms`. `npm test`'s guard
   checks the two new scripts in LAYERS and the move to `pack-creatures.mjs`.
-- Under transform-Q2 A, `test/fvtt/wildshape.mjs`'s U28 (`:4440-4476`), which pins the setting's
-  label as "Summoned creatures come from", reads the new one (its hint is read from
-  `lang/en.json`); under B or C, the case of the setting it then is alike. U28 is in all three
-  `wildshape` runs, which `card` changes first (11g).
+- `test/fvtt/wildshape.mjs`'s U28 (`:4440-4476`), which pins the setting's label as "Summoned
+  creatures come from", reads the new one (its hint is read from `lang/en.json`). U28 is in all
+  three `wildshape` runs, which `card` changes first (11g).
 
 ### Jest, colocated
 
@@ -481,12 +481,11 @@ Polymorph too. It leaves Wild Shape's list as the owner kept it.
   Wolf 0.58.0's Use, and no `transform` sent. Its `e2e/skew.conf` line pins the `v0.58.0` tag's
   commit, looked up with `git ls-remote --tags` as it's written (only `v0.57.0` is fetched here).
   63 suites, 150 runs; the summons lane's time (`e2e/lanes/lanes.conf:74`) rises.
-- **`e2e/uses-e2e.mjs`, under transform-Q1 A:** its `MIDI=1` checks that Shape of the Wolf is
-  Foundry's, with no Use (`:2196-2202`, its list row; `:2219-2227`, the table's), turn: under
-  Midi-QOL it has a Use, its row saying nothing of the Gamemaster. The same checks, so
-  `uses 185 MIDI=1`'s want (`e2e/regress.sh:66`) moves only by what the build adds there, after
-  the picker's and `slots`' changes to it; the plain and `SKEW=042` runs don't move for this area.
-  Under transform-Q1 B nothing here changes.
+- **`e2e/uses-e2e.mjs`:** its `MIDI=1` checks that Shape of the Wolf is Foundry's, with no Use
+  (`:2196-2202`, its list row; `:2219-2227`, the table's), turn: under Midi-QOL it has a Use, its
+  row saying nothing of the Gamemaster. The same checks, so `uses 185 MIDI=1`'s want
+  (`e2e/regress.sh:66`) moves only by what the build adds there, after the picker's and `slots`'
+  changes to it; the plain and `SKEW=042` runs don't move for this area.
 
 ## Documents
 
@@ -495,9 +494,9 @@ Polymorph too. It leaves Wild Shape's list as the owner kept it.
   moved from (`README.md:1422`, `:1453`, `:1458`, `:1473`); test/README.md's counts (`:4`) and
   stand-in rows (`:79`, `:82`). CLAUDE.md §2: the Sheets layer's "the creatures its summonings
   offer" gains "and its transformations", and the Commands layer's player's choice of creature
-  gains a transformation's, named on its card, with its Shift-click. Under transform-Q2 A, the
-  setting's new name wherever the old one is written: the module's README, `test/fvtt/summons.mjs`'s
-  comments (`:16`, `:1244`), and the ROADMAP's Known limits.
+  gains a transformation's, named on its card, with its Shift-click. The setting's new name
+  wherever the old one is written: the module's README, `test/fvtt/summons.mjs`'s comments
+  (`:16`, `:1244`), and the ROADMAP's Known limits.
 - **App:** CHANGELOG.md's `## v0.59.0-rc`, Features: "Choose a transformation's creature"; the
   ROADMAP's item 132 moved to it, the batch 15 entry, and the Known limits (`:1165-1169`)
   rewritten: forms and Wild Shape's still in Foundry; under Midi-QOL one by Challenge Rating at
@@ -565,7 +564,7 @@ Polymorph too. It leaves Wild Shape's list as the owner kept it.
   `transform5e.mjs` and `activity5e.mjs`, `harness-all.sh` and test/README.md's counts, the hooks
   `module.mjs` registers from `init`, and the chat card hooks (`dnd5e.renderChatMessage`). It lands
   first; its 11g runs on this area's stand-ins, so this area's landing runs `wildshape`'s three
-  harness runs and its e2e again, and changes U28 in the same file under transform-Q2 A.
+  harness runs and its e2e again, and changes U28 in the same file.
 - **All:** CHANGELOG.md's v0.59.0-rc, the ROADMAP, `e2e/regress.sh`'s wants and e2e/README.md's
   counts.
 

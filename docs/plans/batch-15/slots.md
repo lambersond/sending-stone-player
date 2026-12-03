@@ -1,4 +1,4 @@
-# Batch 15, `slots`: items 131
+# Batch 15, `slots`: item 131
 
 Planned on 2026-12-03 from app head 88bf39b and module head e14ac92 (branch
 claude/dazzling-dirac-m8cq54). The area touches the module and the app. Cited lines are at those
@@ -39,7 +39,8 @@ and 6.0.5's 3ee48de, the same at both.
     2024 Paladin's Smite has no activity, and Eldritch Smite spends pact magic as an attribute.
   - **What the table holds can't be read here.** The owner's Wild Companion is likely the Player's
     Handbook module's (`dnd-players-handbook`, premium), with dnd5e's id. To check at the table,
-    item 1, says whether it scales as dnd5e's does; slots-Q1 asks what to do where an item doesn't.
+    item 1, says whether it scales as dnd5e's does; where an item doesn't, the app offers its own
+    level only (slots-Q1 A).
 
 ## What happens now
 
@@ -277,7 +278,7 @@ boundary moves. The new utils are pure, in the scopes that already hold their ki
    - **New `spentSlotOf(item, activity)`**: `{ level, amount, levels? }` or null.
      - `level` is step 0's. `amount` is `scaledCost(target, 0)` (`:1000-1008`), a whole number of 1
        or more, else null; a formula, or a slot given back such as Font of Magic's Regain Spell
-       Slot, is left out (slots-Q2).
+       Slot, is left out (slots-Q2 A).
      - `levels` is there where there are two or more, a use made as it is's too.
    - **`describeUse`** (`:1309-1334`) adds `spellSlot` after `inFoundry`, where
      `tablingFeatureSlots` and `spentSlotOf` gives one. `forwardRolls` (`:1186-1220`) drops it from
@@ -417,7 +418,7 @@ case. It keeps dnd5e, Midi-QOL and the card agreeing on the level spent, dnd5e's
 scale, and the Gamemaster can fix any other item once in Foundry. To check at the table, item 1,
 says which way the table's Wild Companion goes.
 
-**Answer:** pending
+**Answer:** As the item allows (A), on 2026-12-03.
 
 ### slots-Q2: Regain slot
 
@@ -440,7 +441,7 @@ the player choose the slot's level from the app?
 **Recommended:** Spent slots only. The item is about spending a slot; giving one back is a kind of
 its own, with its own chip rule and words, and no player has asked for it.
 
-**Answer:** pending
+**Answer:** Spent slots only (A), on 2026-12-03.
 
 ## Tests
 
@@ -570,9 +571,10 @@ after this area and writes those. The new harness gets its row in `test/README.m
   - Choose 3rd, then Use: the game spends one 3rd (2 to 1) and no 1st, and the card's
     `system.scaling` is 2. His slots are set back after.
   - Shots at a phone's width and at 1280 in the Table layout.
-- **The wants.** `e2e/regress.sh:65-66`'s `uses 187` and `uses 185 MIDI=1` rise by the new
-  checks, about 7 each; the exact numbers are set as they're built. SKEW=042's `uses 139` (`:70`)
-  doesn't change: module 0.42.0 sends neither summons nor `spellSlot`. `e2e/lanes/lanes.conf:23`'s
+- **The wants.** `e2e/regress.sh:65-66`'s `uses 187` and `uses 185 MIDI=1`, 189 and 187 once the
+  picker has landed, rise by the new checks, about 7 each; the exact numbers are set as they're
+  built. SKEW=042's `uses 139` (`:70`), 141 once the picker has landed, doesn't change for this
+  area: module 0.42.0 sends neither summons nor `spellSlot`. `e2e/lanes/lanes.conf:23`'s
   `uses 619` is measured again.
 - **No new skew run.** A module before 0.59.0 sends no `spellSlot`, which SKEW=042 and Jest
   already cover. `transform`'s SKEW=058 runs the summons suite, not this one; a `uses SKEW=058`
@@ -599,8 +601,10 @@ after this area and writes those. The new harness gets its row in `test/README.m
 - **ROADMAP.md:**
   - item 131 done in batch 15's line once it ships;
   - Known limits (`:1070`) gains the Q1 line (how to let an item scale), a line for Damage on its
-    own at a feature's own level, and the Q2 line (a slot given back, used at its own level), as
-    answered; under Q2's recommendation, a new item for a slot given back;
+    own at a feature's own level, and the Q2 line (a slot given back, used at its own level);
+  - a new item, in no batch, under "Found while planning Batch 15", for a slot given back (Font of
+    Magic's Regain Spell Slot at a higher level), numbered from 139 in landing order, after the
+    picker's;
   - "To check at the table" for v0.59.
 - **Help:** `src/features/help/constants.ts:49` and `:304`.
 - **README.md:** the v0.59.0 row of the module's releases (`README.md:49`, shared with `transform`
@@ -646,8 +650,8 @@ which isn't on disk.
 ## Risks
 
 - **The table's Wild Companion may not scale,** where its module's copy differs from dnd5e's.
-  Then, under slots-Q1's recommendation, the table sees only the naming half until the item is set
-  to scale. The Known limits line says how.
+  Then, under slots-Q1 A, the table sees only the naming half until the item is set to scale.
+  The Known limits line says how.
 - **Setting the stand-in's `canScale` right** may move an assertion in a harness that uses
   `scaling.allowed` on anything but a spell, or in the e2e. They're named above, to be run first.
 - **Midi-QOL's own use carrying `usage.scaling`** rests on reading its source on GitHub
@@ -666,8 +670,8 @@ which isn't on disk.
 ## Overlaps with the other areas
 
 - **picker (items 119 and 123).** It makes `choices.tsx`'s rows `ChipRow`s fed by a new
-  `poolChips(pools, spends, choosable?)` in `use-picker/utils.ts` (its plan, `picker.md:191`,
-  `:229`, `:565-569`). The picker lands first (the batch's README): its `poolChips` takes the
+  `poolChips(pools, spends, choosable?)` in `use-picker/utils.ts` (its plan, `picker.md:192`,
+  `:230`, `:566-572`). The picker lands first (the batch's README): its `poolChips` takes the
   row's `least`, the one rule, and the "Spell slot" row takes its arrow keys and its `radiogroup`
   lookups with no more work. The two share `use-picker/utils.ts`, `use-choices.ts` and their
   tests.
@@ -684,7 +688,7 @@ which isn't on disk.
     `test/README.md` (57 harnesses, 143 runs with both) and `regress.sh`. Its SKEW=058 is the
     summons suite's.
 - **card (item 133).** It leaves `cardActivity` (`command-uses.mjs:817-826`) unchanged
-  (`card.md:292`), which this area's damage at the level spent reads. Little else.
+  (`card.md:144`), which this area's damage at the level spent reads. Little else.
 - **focus (items 109 and 110).** None in code; it shares only Help's `constants.ts` (its `:218`,
   this area's `:49` and `:304`).
 - **Shared by all:** CHANGELOG's v0.59.0-rc entry, ROADMAP's batch line and Known limits, Help's

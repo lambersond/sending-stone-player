@@ -137,7 +137,7 @@ The Gamemaster's page of a character draws the same toasts and the same favorite
 the same at both seats. That page offers no Move up or Move down (favoriting part 14 pins it), so
 item 110's own move is the player's alone; the rest of 110 holds wherever favorites show.
 
-**Item 109**, as focus-Q1 A and focus-Q2 A recommend:
+**Item 109**, as focus-Q1 A and focus-Q2 A have it:
 
 - A control reached or used from the keyboard, its focus ring showing, where a toast would lie:
   the toasts start 8 px below that control instead. Once focus moves to a control they wouldn't
@@ -160,12 +160,12 @@ item 110's own move is the player's alone; the rest of 110 holds wherever favori
 - Where there's no room below the control for the first toast, as on a phone turned sideways with
   focus low under them, they stay where they are. A favorite's own move stays said and not drawn
   (item 104), and the turn's toast is as it was.
-- As focus-Q4 A recommends, a row's menu, and the sheet's other popovers, open over the toasts,
-  however they're opened: a long-press on a row under a waiting toast on a phone shows its menu
-  whole, every item tappable. Under focus-Q4 B, one opened from the keyboard where they lie moves
-  the toasts below the whole menu, and one opened otherwise stays under them.
+- A row's menu, and the sheet's other popovers, stay under the toasts, as focus-Q4 B has it: one
+  opened from the keyboard where they lie moves the toasts below the whole menu, and one opened by
+  a right-click or a long-press stays under them until the toast goes, or, for one that waits,
+  until its × is pressed. A new item keeps them (Documents).
 
-**Item 110**, as focus-Q3 A recommends:
+**Item 110**, as focus-Q3 A has it:
 
 - **1366 px**, and wherever there are two lists (about 880 to 1023 px too): Move down from the
   keyboard on the first list's last favorite, Sending Stone not reached: it shows first in the
@@ -192,15 +192,14 @@ item 110's own move is the player's alone; the rest of 110 holds wherever favori
      ring, the app's `ring-2`, and its `outline-2 outline-offset-2` at the most.
    - `keyboardFocusUnder(region: Element | null): Element | undefined`: the page's focused element
      where it shows keyboard focus (`matches(':focus-visible')`, in a `try`, none where a browser
-     doesn't know it) and may lie under the toasts; or, under focus-Q4 B, where it's in a row's menu
-     (`role="menu"`, `z-50`, `src/features/rolling/components/roll-menu/choice-menu.tsx:90`, under
-     the toasts), that menu, so that they drop below the menu once rather than a step an item
-     (under focus-Q4 A the menus are over the toasts, and the z-index rule leaves them out). None on
-     the body, inside `region`, inside an open `dialog` (`closest('dialog[open]')`: the app's
-     modals all open by `showModal`, into the top layer, `src/hooks/use-modal-dialog.ts:16`), or
-     inside an element whose z-index is above the region's own, read from it (`getComputedStyle`),
-     as the cog's settings and the Rolls popover, 100002, are: so the region's class stays the one
-     place 100001 is written, with no constant to drift from it. No `:modal` or `:popover-open`:
+     doesn't know it) and may lie under the toasts; or, where it's in a row's menu (`role="menu"`,
+     `z-50`, `src/features/rolling/components/roll-menu/choice-menu.tsx:90`, under the toasts),
+     that menu, so that they drop below the menu once rather than a step an item. None on the
+     body, inside `region`, inside an open `dialog` (`closest('dialog[open]')`: the app's modals
+     all open by `showModal`, into the top layer, `src/hooks/use-modal-dialog.ts:16`), or inside
+     an element whose z-index is above the region's own, read from it (`getComputedStyle`), as the
+     cog's settings and the Rolls popover, 100002, are: so the region's class stays the one place
+     100001 is written, with no constant to drift from it. No `:modal` or `:popover-open`:
      the app opens no popover, and a selector list one part of which a browser doesn't know
      (`:popover-open` before Safari 17) throws whole.
    - `clearOfFocus({ own, toasts, first, focus, height }): number | undefined`, pure: where the
@@ -246,9 +245,6 @@ item 110's own move is the player's alone; the rest of 110 holds wherever favori
      commit that leaves its row where the last one did gives none, so a blur and a commit in one
      task, as the tests make, can't pull focus back.
    - Forgets the note as the card changes, as Reorder takes its place.
-   - Under focus-Q3 B, only on a commit that shows again the order a favorite was moved from by
-     its own menu, while that move's order isn't made: its key and that order, kept from the
-     menu's move until its order settles.
 6. `src/features/sheet/components/favorites/use-favorite-list.ts`: imports `focusRowIfLost`; calls
    `useRowFocus(card, arranged)` after its own layout effect, so that item 74's move gives focus
    first; its header comment says so. The `moved` path stays. A row's own menu gives the row focus
@@ -259,15 +255,6 @@ item 110's own move is the player's alone; the rest of 110 holds wherever favori
 7. `src/features/help/constants.ts:218`, Roll results: "Toasts pop up at the top for 4 seconds,
    below anything you've reached there with the keyboard, and one you need to act on stays; …".
    The cog's hint for Toasts stays as it is (toasts T1 pins it).
-8. Under focus-Q4 A, `z-50` becomes `z-[100002]`, the cog's settings' class
-   (`src/features/sheet/components/sheet-settings/sheet-settings.tsx:114`), on the eight popovers
-   portalled to the page's body (`FloatingPortal`): `choice-menu.tsx:90`, and in
-   `src/features/sheet/components/` `hit-dice/hit-dice-menu.tsx:100`,
-   `wild-shape/return-popover.tsx:55`, `description-link/condition-tip.tsx:63`,
-   `hit-points-editor/hit-points-menu.tsx:75`, `inventory-tab/holdings.tsx:142` and
-   `uses-button/uses-menu.tsx:92`, and `src/features/notes/components/move-menu/move-menu.tsx:123`.
-   Not `use-picker/over-limit.tsx:62`, drawn inside the picker's dialog, in the top layer already.
-   Under focus-Q4 B, nothing here.
 
 No new named type: the boxes are `DOMRectReadOnly`, and `clearOfFocus`'s argument is typed inline
 for its one caller. No constants file: `FOCUS_RING` sits with the toasts' others, `TOAST_GAP`
@@ -287,9 +274,8 @@ way.
   the app's own, and step aside the same with any module. Favorites show with every one of them
   (sent since module 0.9.0; favoriting's `SKEW=036` has Lucky among them); before 0.47.0 they're
   never put in order from the app (`SKEW=036`, `SKEW=046`), so item 110's own move can't happen,
-  but under focus-Q3 A a favorite with focus keeps it as the window is resized across the two
-  lists' width or one is added or removed in Foundry, or from 0.37.0 from the app. From 0.47.0,
-  all of it.
+  but a favorite with focus keeps it as the window is resized across the two lists' width or one
+  is added or removed in Foundry, or from 0.37.0 from the app. From 0.47.0, all of it.
 
 ## Calls made in planning
 
@@ -306,9 +292,9 @@ way.
    the screen.
 4. **Layers over the toasts don't count.** Focus in the cog's settings, the Rolls popover (both
    z-index 100002, above the region's own), a modal dialog such as the use picker, or a waiting
-   toast's own buttons is never under them. Under focus-Q4 A the row menus and the other popovers
-   join them there; under focus-Q4 B they stay at `z-50`, under the toasts, and one opened from
-   the keyboard in their place moves them below the whole menu at once.
+   toast's own buttons is never under them. The row menus and the other popovers stay at `z-50`,
+   under the toasts (focus-Q4 B), and one opened from the keyboard in their place moves them below
+   the whole menu at once.
 5. **No slide.** Their top changes at once, as it does today when the prompts come or the row
    moves; a transition on the region would also slide those, and the e2e's `placeOf` waits only for
    the toasts' own animations.
@@ -330,9 +316,8 @@ way.
     finds focus given back.
 11. **Item 74's `moved` path stays.** A skill's or a tool's roll menu moves it with focus still in
     the portalled menu, which the new note can't see; a row's own menu hands the row focus first,
-    which it can. Under focus-Q3 A `moved` could go, were the roll menu to give its row focus
-    first too; kept, as built and pinned. The two share `focusRowIfLost`, moved to the favorites'
-    `utils.ts`.
+    which it can. `moved` could go, were the roll menu to give its row focus first too; kept, as
+    built and pinned. The two share `focusRowIfLost`, moved to the favorites' `utils.ts`.
 12. **Help says it; the cog's hint doesn't.** One clause in Help's Roll results; the hint in the
     settings stays short, as toasts T1 pins its words.
 13. **e2e where the state already is.** The phone and tablet in `toasts`, after T10, while an
@@ -363,7 +348,7 @@ When a roll's toast would lie over the button or row that has keyboard focus (as
 Recommended: **Just below it**: it keeps every toast in sight and next to the control that made
 it, and moves them the shortest way, only while a control under them has keyboard focus.
 
-Answer: pending
+Answer: Just below it (A), on 2026-12-03.
 
 ### focus-Q2: Which focus
 
@@ -384,7 +369,7 @@ move the toasts out of the way, or a click or a tap on a control under them too?
 Recommended: **Keyboard focus only**: the item is about focus that can be lost from sight, which
 only keyboard users follow; it's the browser's own test of a focus ring, and taps stay as they are.
 
-Answer: pending
+Answer: Keyboard focus only (A), on 2026-12-03.
 
 ### focus-Q3: Focus kept
 
@@ -403,7 +388,7 @@ reason, or only when its own Move up or Move down isn't made (item 110)?
 Recommended: **Wherever it's drawn anew**: it's the same mechanism with one condition fewer, and a
 keyboard player never loses their place in the favorites for something they didn't do.
 
-Answer: pending
+Answer: Wherever it's drawn anew (A), on 2026-12-03.
 
 ### focus-Q4: Menu layer
 
@@ -423,7 +408,7 @@ Recommended: **Over the toasts**: it's the rule the cog's settings already follo
 name a popover, and it ends the case for every way a menu opens, which focus-Q2 A leaves open for
 clicks and taps.
 
-Answer: pending
+Answer: Later, as a new item (B), on 2026-12-03, against the recommendation.
 
 ## Tests
 
@@ -437,8 +422,8 @@ Answer: pending
   - U27, `keyboardFocusUnder` (`:focus-visible` mocked, as jsdom may read it as plain focus, and
     z-indexes set inline, as jsdom has no Tailwind): the focused element where it shows a ring;
     none where it shows none, on the body, inside the toasts' region, inside an open `dialog`, or
-    inside an element whose z-index is above the region's, a menu at 100002 under focus-Q4 A among
-    them; under focus-Q4 B, a row menu's item at `z-50` gives its menu.
+    inside an element whose z-index is above the region's; a row menu's item at `z-50` gives its
+    menu.
 - `src/features/rolling/components/roll-toasts/roll-toasts.test.tsx`, C25 "below a control with
   keyboard focus that their place lies over" (rects and keyboard focus mocked, as C22 mocks the
   row's): 8 px below it, rounded up; back as focus leaves (`focusout`), on to the next under them
@@ -452,11 +437,10 @@ Answer: pending
   - "gives focus back to a favorite whose move isn't made, where it's put back (ROADMAP item 110)",
     an item from its own menu and a skill from its roll's, two rows of an `it.each`, at 720 px.
   - "…never where focus went elsewhere meanwhile, nor to the page" (the Elsewhere button, a blur).
-  - Under focus-Q3 A, "keeps focus on a favorite the list draws anew (ROADMAP item 110)", an
-    `it.each`: an order shown from elsewhere, the window narrowed to one list (the
-    `ResizeObserver` report item 75's test uses), a favorite added before it, each moving it to the
-    other list; and a spell redrawn as an action in its place. Under focus-Q3 B, one case instead:
-    an order shown from elsewhere gives no focus.
+  - "keeps focus on a favorite the list draws anew (ROADMAP item 110)", an `it.each`: an order
+    shown from elsewhere, the window narrowed to one list (the `ResizeObserver` report item 75's
+    test uses), a favorite added before it, each moving it to the other list; and a spell redrawn
+    as an action in its place.
   - The tests at `:1485`, `:1500`, `:1524`, `:1563` and `:1582` stand unchanged; `:1563` is why a
     commit that leaves the row where the last one did gives no focus, and `:1524` why item 85's
     hand-off must find focus given back first.
@@ -468,7 +452,8 @@ Answer: pending
 
 ### The module harness
 
-None: the module doesn't change. `test/README.md` stays at 55 harnesses, 135 runs.
+None: the module doesn't change. `test/README.md`'s counts don't move for this area: `slots`
+and `transform` take them to 57 harnesses, 143 runs.
 
 ### e2e
 
@@ -478,12 +463,6 @@ None: the module doesn't change. `test/README.md` stays at 55 harnesses, 135 run
   own (`elementFromPoint`), the check failing where none lies under the toast; Tab on until focus
   is past their place, and they start 8 px below the row again (`misplaced` empty). Then a blur, so
   that T10's taps go on as before. Two checks a width: `run toasts 149` becomes 153.
-- Under focus-Q4 A, `toasts` T10b, after T10a: a row under the waiting toast, its menu opened by a
-  long-press at 390 (the suite's `longPress`, `e2e/toasts-e2e.mjs:590`) and a right-click at 768,
-  drawn over the toast, every item tappable at its centre (`elementFromPoint`), the check failing
-  where the menu doesn't overlap the toast; then Escape and a blur, as Escape hands focus back to
-  the row with a ring, which would move the toasts under T10's later checks. One check a width:
-  155 in all, where focus-Q4 B leaves 153.
 - `favoriting` part 14 (its plain and `DND5E6=1` runs both run it):
   - At 1366, after Move down on Stealth (`:1314`) leaves focus on its roll, first of the second
     list: Enter rolls it, and its toast starts 8 px below the roll, its name and ring in sight at
@@ -496,19 +475,17 @@ None: the module doesn't change. `test/README.md` stays at 55 harnesses, 135 run
     alone), Move down from the keyboard on the first list's last favorite: first in the second
     list, then back last of the first, focus on its name there, its ring's points in sight, its
     toast drawn with "Order not saved", and no order stored; then unrouted. One check.
-  - At 1366, under focus-Q3 A, beside the narrowing at `:1173`: keyboard focus on the first of the
-    second list, narrowed to 1024 and widened again, focus on it in one list and back in the second.
-    One check.
+  - At 1366, beside the narrowing at `:1173`: keyboard focus on the first of the second list,
+    narrowed to 1024 and widened again, focus on it in one list and back in the second. One check.
   - At 1280 (`big`), a favorite's damage chip under the toasts' place, reached by Tab and rolled
     by Enter: its toast starts 8 px below the chip, rounded up, the chip under the place or the
     check fails. One check.
   - At 1280 (`big`, one list), the POST held and aborted the same way, Move up from the keyboard on
     a favorite not first: one place up, then back, focus on its row's control there, its ring's
-    points in sight. One check, under either answer to focus-Q3. Both 1280 checks go after the
-    rolls' line check (`:944`), once `bigPosts`, which an aborted POST would join, has been read.
+    points in sight. One check. Both 1280 checks go after the rolls' line check (`:944`), once
+    `bigPosts`, which an aborted POST would join, has been read.
   - So `run favoriting 123` becomes 130 and `run favoriting 89 DND5E6=1` 96; `SKEW=036` (9) and
-    `SKEW=046` (6) stay. Under focus-Q3 B, 129 and 95; focus-Q1 B or C and focus-Q2 B or C change
-    the checks' words, not their count.
+    `SKEW=046` (6) stay.
 - No new suite, run or skew run: `e2e/README.md` stays at 63 suites, 149 runs. `e2e/regress.sh`'s
   comments on `toasts` and `favoriting` say what's added.
 
@@ -527,42 +504,35 @@ None: the module doesn't change. `test/README.md` stays at 55 harnesses, 135 run
     up within a list, the same. And a favorite with keyboard focus keeps it as the list draws it
     anew for any other reason: an order made in Foundry or on another device, one added or
     removed, the window resized from one list to two or back, or a spell turned to an action by
-    Prepare. (app, item 110)" (its last sentence only under focus-Q3 A)
-  - Fixes, under focus-Q4 A: "**Menus and popovers open over the toasts.** A favorite's menu, and
-    the uses', hit points', hit dice's and Wild Shape's Return among the sheet's other popovers,
-    are drawn over a roll's toasts, as the cog's settings are, however they're opened. (app,
-    item 109)"
+    Prepare. (app, item 110)"
   - Maintenance: the e2e checks and counts above, and the Jest tests, by file; `focusRowIfLost`
     moved to the favorites' `utils.ts`.
 - **ROADMAP.md:** under "Found while building Batch 10", items 109 and 110 give way to "Items 109
   and 110, a toast over the control that has focus and focus lost when a favorite's move isn't
   made, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0." Batch 15's line (`:502`) is marked
   done with the batch. Known limits:
-  - `:1276` goes (focus-Q3 A); under focus-Q3 B it loses "its move refused because Foundry's sheet
-    changed meanwhile" and reads "for any reason but its own Move up or Move down, made or not".
+  - `:1276` goes (focus-Q3 A).
   - `:1264`: "as after Remove from favorites among the favorites" stays, but a favorite drawn
     anew there, as a spell turned to an action, keeps focus (focus-Q3 A).
   - New: "A roll's toast steps below the control with keyboard focus, but not below one clicked or
     tapped: at about 1296 to 1435 px a click's toast lies over the first favorite of the second
     list for its 4 seconds." (focus-Q2 A) And "On a screen too short for a toast below the control
     with keyboard focus, as a phone turned sideways, the toasts stay over it." And "The turn's
-    toast, below the header, doesn't move for focus." And, under either answer to focus-Q3,
-    "Where the window crosses the width at which the favorites take a column of their own (about
-    1436 px with Combat and Chat beside), they're drawn anew, beside the tab or at its top, and
-    keyboard focus on one goes to the page."
+    toast, below the header, doesn't move for focus." And "Where the window crosses the width at
+    which the favorites take a column of their own (about 1436 px with Combat and Chat beside),
+    they're drawn anew, beside the tab or at its top, and keyboard focus on one goes to the page."
   - New items, in no batch, under "Found while planning Batch 15" (the heading the picker's plan
     starts; numbered from 139 in the order the areas land, as batch 14's merged pull requests
-    name a 138, since folded into item 125): one, or two under focus-Q4 B.
-    The first: "**The turn's
-    toast over the sheet's row of tabs:** it starts 8 px below the header (`turn-toast.tsx`), so
-    from 1024 px it lies over the sheet's row of tabs for its 5 seconds, or 8 with Undo, and over
-    the top of a phone's Combat pane, where End turn's heading takes focus: a tab reached by the
-    keyboard meanwhile is under it. Item 109 moves the roll toasts alone." The second, under
-    focus-Q4 B alone: "**Menus
-    and popovers under the toasts:** a row's menu and the app's popovers are drawn at `z-50`,
-    under the toasts' 100001, so one opened by a right-click or a long-press where a toast lies is
-    under it; item 109 moves the toasts only for one opened from the keyboard. The cog's settings
-    and the Rolls popover are over them, at 100002."
+    name a 138, since folded into item 125): two. The first: "**The turn's toast over the sheet's
+    row of tabs:** it starts 8 px below the header (`turn-toast.tsx`), so from 1024 px it lies
+    over the sheet's row of tabs for its 5 seconds, or 8 with Undo, and over the top of a phone's
+    Combat pane, where End turn's heading takes focus: a tab reached by the keyboard meanwhile is
+    under it. Item 109 moves the roll toasts alone." The second (focus-Q4 B): "**Menus and
+    popovers under the toasts:** a row's menu and the app's popovers are drawn at `z-50`, under
+    the toasts' 100001, so one opened by a right-click or a long-press where a toast lies is partly
+    under it until the toast goes, or, for one that waits, until its × is pressed; item 109 moves
+    the toasts only for one opened from the keyboard. The cog's settings and the Rolls popover are
+    over them, at 100002."
 - **Help** (`src/features/help/constants.ts:218`): the clause above.
 - **README.md, PROTOCOL.md, the module's README and test/README.md:** nothing.
 
@@ -578,7 +548,7 @@ it.
 
 - **Toasts that step with focus.** Tabbing down through rows under them moves them a row at a
   time; tested at their own place, they never flip back and forth, but they do move each Tab while
-  under them. Question focus-Q1 offers the alternatives.
+  under them. You chose that at focus-Q1.
 - **`:focus-visible` differs by browser.** Chromium shows it on focus given by script after a key
   (as a menu closed by Enter hands focus back) and not after a click; Safari doesn't focus a
   clicked button at all. The e2e proves Chromium alone; Safari rests on reading.
@@ -592,12 +562,10 @@ it.
 - **Menus and popovers under the toasts.** A row's menu (`choice-menu.tsx:90`) and the app's
   other popovers, the uses', hit points', hit dice's and Wild Shape's Return among them, are `z-50`,
   under the toasts' 100001: one opened by a right-click or a long-press where the toasts lie is
-  drawn under them, a tap on a toast over it taking the toast away. Under focus-Q2 A only one
-  opened from the keyboard moves them. Raising them over the toasts, as the cog's settings and the
-  Rolls popover are, ends it for every way they open: a class name in eight components, which
-  focus-Q4 asks whether to take into item 109 (A, App step 8) or file as a new item (B,
-  Documents). Under A an open menu covers a toast under it until the menu closes, as the cog's
-  settings do now, and lies over the dice as they tumble (100000, `roll-toasts.tsx:73`).
+  drawn under them, a tap on a toast over it taking the toast away. Only one opened from the
+  keyboard moves them. Raising them over the toasts, as the cog's settings and the Rolls popover
+  are, would end it for every way they open: a class name in eight components, left to a new item
+  (focus-Q4 B, Documents).
 - **Screen readers.** VoiceOver and TalkBack on a phone, and a desktop reader's browse cursor,
   move no DOM focus, so the toasts don't step for them; the log is read out, and the control is
   read whole whatever lies over it. It's a screen magnifier's user, or a sighted keyboard user,
@@ -618,8 +586,8 @@ it.
   End turn hands focus to the turn's heading (`src/features/table/hooks/use-turn-ending.ts:127`):
   a tab reached by the keyboard while it shows is under it. Whether the heading is, wasn't
   measured. Out of item 109, and filed as a new item (Documents).
-- **Resized across the column's width**, the list is drawn anew and focus goes to the page, under
-  either answer to focus-Q3 (a Known limit, Documents).
+- **Resized across the column's width**, the list is drawn anew and focus goes to the page (a
+  Known limit, Documents).
 
 ## Overlaps with the other areas
 
@@ -631,8 +599,8 @@ it.
   (132) add Help text too (`:41`, `:49`, `:52`); the same file, other entries. Its test's "4
   seconds" for Roll results (`constants.test.ts:118`) still holds.
 - `ROADMAP.md`'s "Found while planning Batch 15": the picker's plan starts the heading, and new
-  items take numbers from 139 in the order they land; this area adds one (the turn's toast), or
-  two under focus-Q4 B (menus and popovers under the toasts).
+  items take numbers from 139 in the order they land; this area adds two: the turn's toast, and
+  menus and popovers under the toasts.
 - The picker (119, 123) works on focus inside the use picker, a modal dialog over the toasts: no
   shared file, but the same e2e suites may hold both (`alone` part 17 is the picker's).
 - `src/features/rolling/`: transform (132) and card (133) may add a toast's words
@@ -641,16 +609,15 @@ it.
 - `src/features/sheet/components/favorites/`: none expected elsewhere. The picker's plan names
   `focus-beside.ts` among this area's files; it's now read, not changed.
 - `e2e/favoriting-e2e.mjs` part 14 and `e2e/toasts-e2e.mjs`: no other area's checks expected.
-- `card` (133) adds checks to `e2e/wildshape-e2e.mjs`, whose Return popover focus-Q4 A raises over
-  the toasts. This area lands after `card` (the batch's README), and its landing runs `wildshape`'s
-  three runs again.
+- `card` (133) adds checks to `e2e/wildshape-e2e.mjs`. This area lands after `card` (the batch's
+  README) but changes nothing there, Wild Shape's Return popover staying under the toasts
+  (focus-Q4 B), so its landing doesn't run `wildshape`'s three runs again: the final e2e does.
 - `toasts` is a solo suite (`e2e/lanes/lanes.conf:11`): its runs here wait until the lane beside
   this one has no harness or e2e running.
 
 ## Size
 
 **M.** App only, two small behaviours with no protocol: a pure placement rule and a hook for the
-toasts, a hook for the favorites' focus, and under focus-Q4 A a class name in eight popovers. What
-makes it more than S is proving them at five widths: Jest geometry with mocked rects, and e2e in
-the solo `toasts` suite and in `favoriting` part 14 at 1280 and 1366, both runs, with a move made
-to fail.
+toasts, and a hook for the favorites' focus. What makes it more than S is proving them at five
+widths: Jest geometry with mocked rects, and e2e in the solo `toasts` suite and in `favoriting`
+part 14 at 1280 and 1366, both runs, with a move made to fail.

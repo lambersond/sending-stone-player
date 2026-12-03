@@ -20,8 +20,8 @@ card. The player chooses a summoning's creature from the campaign's "Summoned cr
 (summons-Q1 B, summons-Q3). A feature's row leads with the way that spends a counted use (uses-Q2
 A), and Use spends what the item names (uses-Q3 A). Only a transformation into one set creature,
 not by Challenge Rating and not under Midi-QOL, is used from the app as it is (uses-Q1 A):
-transform-Q1 asks whether to widen that under Midi-QOL. At 0 hit points or Incapacitated every
-concentration on a form ends (wildshape-Q2 b).
+transform-Q1 A widens that under Midi-QOL. At 0 hit points or Incapacitated every concentration
+on a form ends (wildshape-Q2 b).
 
 **What ships.** Three areas change the module (`slots`, `transform`, `card`), so the batch ships as
 module 0.59.0 with its app, under CHANGELOG's `## v0.59.0-rc`. `focus` and `picker` are the app's
@@ -55,9 +55,8 @@ two at once is the most. Three steps, one after another:
    `test/fvtt/wildshape.mjs`) are in before the two larger module areas build beside them.
 2. **`slots` and `focus`, at once.** `slots` builds on the picker's rows, and goes before
    `transform` as the smaller of the two areas that share the module's use path. `focus` shares no
-   code with any area. Its landing runs `wildshape` again: under focus-Q4 A it raises Wild Shape's
-   Return popover, in the suite `card` adds to. `toasts` is a solo suite
-   (`e2e/lanes/lanes.conf:11`): `focus` runs it only while `slots` has no harness or e2e running.
+   code with any area. `toasts` is a solo suite (`e2e/lanes/lanes.conf:11`): `focus` runs it only
+   while `slots` has no harness or e2e running.
 3. **`transform`, alone.** The largest area, built on the picker's rows and `untargeted`, and on
    `slots`' reader, sheet options and `prepareUse`. Alone, its four new harness runs, its three new
    e2e parts and its new skew run have the machine to themselves.
@@ -99,21 +98,21 @@ landed.
   `transform5e.mjs`, `midi-fake.mjs` and `activity5e.mjs`. Each landing runs the whole harness and
   the e2e suites its stand-ins reach; `transform`'s runs `wildshape` again, as 11g runs on its
   stand-ins.
-- **`test/fvtt/wildshape.mjs`:** `card` (11g), then `transform` under transform-Q2 A (U28's label).
+- **`test/fvtt/wildshape.mjs`:** `card` (11g), then `transform` (U28's label).
 - **The harness's counts** (`test/harness-all.sh`, test/README.md): `card` a comment and the
   `dice-core.mjs` row; `slots` four runs after `in-foundry`'s, 56 harnesses and 139 runs;
   `transform` four more after those, 57 and 143.
 - **`e2e/uses-e2e.mjs` and its wants:** `picker` (lookups as `radiogroup`, two checks), then `slots`
-  (Wild Companion as dnd5e has it, its slot way), then `transform` under transform-Q1 A (Shape of
-  the Wolf under `MIDI=1`).
+  (Wild Companion as dnd5e has it, its slot way), then `transform` (Shape of the Wolf under
+  `MIDI=1`).
 - **`e2e/summons-e2e.mjs` and its wants:** `picker` (lookups, part 7's walk), then `transform`
   (parts 10 to 12, and `SKEW=058`).
-- **`e2e/wildshape-e2e.mjs`:** `card`; `focus` and `transform` run it again.
+- **`e2e/wildshape-e2e.mjs`:** `card`; `transform` runs it again.
 - **`e2e/regress.sh`:** each area its suites' wants and comments, in landing order; `transform`
   adds the 150th run and `e2e/skew.conf`'s 058 line.
 - **PROTOCOL.md:** `card`, then `slots`, then `transform`: each "Since module 0.59.0" where its
   thing is described, and its entries under "Additions within protocol 2" in that order, after
-  0.58.0's. The answer's `features` row (`:24`) gains `featureSlots`, then `transforms`.
+  module 0.58.0's. The answer's `features` row (`:24`) gains `featureSlots`, then `transforms`.
 - **The other documents, in the documents pass:** the module's README.md Layout (a row each for
   `card`'s and `slots`' scripts, two for `transform`'s and the rows it widens) and its CLAUDE.md
   §2 (`slots` layer 1's words, `card` layer 4's, `transform` layers 4 and 6); the app's README.md
@@ -147,7 +146,7 @@ into item 125.
 - **`transform`: `transforms`, both ways.** The app answers `"transforms": 1`, and the hello says
   `rolls.transforms: true`, as it says `summons` (no app reads either). To such an app, a
   transformation with a choice (by Challenge Rating, or into one of several set creatures, and
-  under transform-Q1 A Midi-QOL's own) is a use of `type` `"transform"` with a `transform` block,
+  Midi-QOL's own) is a use of `type` `"transform"` with a `transform` block,
   `{ profiles, choosable?, atOnce? }`, no longer `inFoundry`. A `use` may carry `transform`,
   `{ profile, creature? }`, refused `"activity"`, `"creature"`, `"target"`, `"scene"` or
   `"invalid"` as transform.md lists. `summonCreatures` lists a transformation's creatures too, `cr`
@@ -177,8 +176,8 @@ test/README.md's "55 harnesses, 135 runs" becomes "57 harnesses, 143 runs".
   it reaches (none expected to move). `summons.mjs`'s Wild Companion as dnd5e has it.
 - **`transform`:** new `test/fvtt/transforms.mjs`, T1 to T9, four runs after `slots`'.
   `transform5e.mjs` gains dnd5e's card's Transform, a `queryActor` a harness answers, Midi's
-  `_finalizeUsage` and `transformActor`, Shift-click, and Polymorph and Shapes of the Pack. Under
-  transform-Q2 A, `wildshape.mjs`'s U28 reads the setting's new label.
+  `_finalizeUsage` and `transformActor`, Shift-click, and Polymorph and Shapes of the Pack.
+  `wildshape.mjs`'s U28 reads the setting's new label.
 - **`card`:** `wildshape.mjs`'s section 11g, six rows in its three runs, each run's oks up by six
   (45 to 51, 52 to 58, 20 to 26). `dice-core.mjs` gains `ChatMessage.updateDocuments`, and reads a
   speaker again where it changes.
@@ -192,11 +191,10 @@ e2e/README.md's "63 suites, 149 runs" becomes "63 suites, 150 runs": `transform`
 `summons SKEW=058`, against module 0.58.0, its `e2e/skew.conf` line pinning the v0.58.0 tag's
 commit. No new suite. Wants in `e2e/regress.sh`, those "as built" set by the lane:
 
-- `toasts` 149 to 153, or 155 under focus-Q4 A.
-- `favoriting` 123 to 130, and `DND5E6=1` 89 to 96 (129 and 95 under focus-Q3 B). `SKEW=036` 9
-  and `SKEW=046` 6 stay.
+- `toasts` 149 to 153.
+- `favoriting` 123 to 130, and `DND5E6=1` 89 to 96. `SKEW=036` 9 and `SKEW=046` 6 stay.
 - `uses` 187 to 189 (`picker`), then about 7 more (`slots`), as built. `MIDI=1` 185 to 187, about 7
-  more, and transform-Q1 A's turned checks of Shape of the Wolf, as built. `SKEW=042` 139 to 141.
+  more, and `transform`'s turned checks of Shape of the Wolf, as built. `SKEW=042` 139 to 141.
 - `summons` 54 to 55 in each of its three runs (`picker`), then `transform`'s parts 10 to 12, as
   built. `SKEW=053` 5 and `SKEW=057` 36 to 37, each with `transform`'s, as built. The new
   `SKEW=058`, as built.
@@ -227,7 +225,8 @@ Changed:
 
 ## Owner questions
 
-Ten, from four areas; `card` asks none. Each answer is folded into its plan before work starts.
+Ten, from four areas; `card` asks none. You answered all ten on 2026-12-03, and each answer is
+folded into its area's plan.
 
 ### focus-Q1: Toast place
 
@@ -247,7 +246,7 @@ When a roll's toast would lie over the button or row that has keyboard focus (as
 Recommended: **Just below it**: it keeps every toast in sight and next to the control that made
 it, and moves them the shortest way, only while a control under them has keyboard focus.
 
-Answer: pending
+Answer: Just below it (A), on 2026-12-03.
 
 ### focus-Q2: Which focus
 
@@ -268,7 +267,7 @@ move the toasts out of the way, or a click or a tap on a control under them too?
 Recommended: **Keyboard focus only**: the item is about focus that can be lost from sight, which
 only keyboard users follow; it's the browser's own test of a focus ring, and taps stay as they are.
 
-Answer: pending
+Answer: Keyboard focus only (A), on 2026-12-03.
 
 ### focus-Q3: Focus kept
 
@@ -287,7 +286,7 @@ reason, or only when its own Move up or Move down isn't made (item 110)?
 Recommended: **Wherever it's drawn anew**: it's the same mechanism with one condition fewer, and a
 keyboard player never loses their place in the favorites for something they didn't do.
 
-Answer: pending
+Answer: Wherever it's drawn anew (A), on 2026-12-03.
 
 ### focus-Q4: Menu layer
 
@@ -307,7 +306,8 @@ Recommended: **Over the toasts**: it's the rule the cog's settings already follo
 name a popover, and it ends the case for every way a menu opens, which focus-Q2 A leaves open for
 clicks and taps.
 
-Answer: pending
+Answer: Later, as a new item (B), on 2026-12-03, against the recommendation: in this batch a row's
+menu and the sheet's other popovers stay under the toasts, and a new ROADMAP item keeps them.
 
 ### picker-Q1: Who's listed
 
@@ -333,7 +333,7 @@ Recommended: **Say why only**: it is the item's own fix and adds no taps. Self a
 caster, and the party outside an encounter is module work best planned on its own; the third
 option records it without growing batch 15.
 
-Answer: pending
+Answer: Say why only (A), on 2026-12-03.
 
 ### picker-Q2: Chip keys
 
@@ -355,7 +355,7 @@ Recommended: **One stop, arrows**: the chips are a choice of one, which is what 
 and what they already tell a screen reader; it is how the app's other pickers already work, and it
 keeps the tests' lookups.
 
-Answer: pending
+Answer: One stop, arrows (A), on 2026-12-03.
 
 ### slots-Q1: Higher slots
 
@@ -378,7 +378,7 @@ case. It keeps dnd5e, Midi-QOL and the card agreeing on the level spent, dnd5e's
 scale, and the Gamemaster can fix any other item once in Foundry. The draft check 1 below says
 which way the table's Wild Companion goes.
 
-Answer: pending
+Answer: As the item allows (A), on 2026-12-03.
 
 ### slots-Q2: Regain slot
 
@@ -397,7 +397,7 @@ choose the slot's level from the app?
 Recommended: **Spent slots only**: the item is about spending a slot; giving one back is a kind of
 its own, with its own chip rule and words, and no player has asked for it.
 
-Answer: pending
+Answer: Spent slots only (A), on 2026-12-03.
 
 ### transform-Q1: Midi-QOL
 
@@ -419,7 +419,7 @@ player's, so no browser opens on the Gamemaster's screen; where none can be chos
 beforehand, as the module refuses any Midi-QOL use that would stop to ask them. It's what Midi does
 in Foundry, so nothing at the table works otherwise.
 
-Answer: pending
+Answer: From the app (A), on 2026-12-03.
 
 ### transform-Q2: Compendiums
 
@@ -439,7 +439,7 @@ Recommended: **Summoned creatures' list**: each profile already narrows by Chall
 and size as dnd5e's browser does, and a compendium ticked for Conjure Animals is wanted for
 Polymorph too. It leaves Wild Shape's list as you kept it.
 
-Answer: pending
+Answer: Summoned creatures' list (A), on 2026-12-03.
 
 ## To check at the table (draft)
 
@@ -487,12 +487,12 @@ nothing of dnd5e, Foundry or Midi-QOL, and add none.
    selected, Transform turns it into the Wolf without dnd5e's compendium browser; Shift-click on a
    second such card's Transform opens the browser. Restore Transformation brings it back, and the
    app shows each at both seats. Again under dnd5e 6.0.5.
-4. **Polymorph under Midi-QOL** (only under transform-Q1 A; what rests on Midi-QOL's source, read
-   on GitHub and not on disk; item 132): cast it from the app at a target with a creature chosen.
-   Note whether its save comes first, or the transformation is made at once whatever the save, as
-   in Foundry. The target is transformed as it's cast, with no browser on your screen. Where
-   Polymorph leads with a save and Midi uses the transformation as its other activity, note
-   whether dnd5e's browser opens on your screen, as with 0.58.0.
+4. **Polymorph under Midi-QOL** (what rests on Midi-QOL's source, read on GitHub and not on disk;
+   item 132): cast it from the app at a target with a creature chosen. Note whether its save comes
+   first, or the transformation is made at once whatever the save, as in Foundry. The target is
+   transformed as it's cast, with no browser on your screen. Where Polymorph leads with a save and
+   Midi uses the transformation as its other activity, note whether dnd5e's browser opens on your
+   screen, as with 0.58.0.
 5. **Moonbeam's card after Wild Shape's return** (what rests on Foundry taking the bridge's write
    and drawing it again at every seat, and on the Player's Handbook module's spells being dnd5e's;
    item 133): with Allow Players to use Wild Shape from the app on, a Moon druid in Wild Shape
@@ -538,8 +538,8 @@ Outside the table, as the e2e runs in Chromium alone (optional):
 ## Open points
 
 - **Wants set as built:** `uses`' new checks from `slots` (about 7 a run), `summons`' parts 10 to
-  12 and its `SKEW=053`, `SKEW=057` and new `SKEW=058` runs, and `uses MIDI=1` under transform-Q1
-  A. Each lane writes its numbers; the final e2e proves them.
+  12 and its `SKEW=053`, `SKEW=057` and new `SKEW=058` runs, and `transform`'s in `uses MIDI=1`.
+  Each lane writes its numbers; the final e2e proves them.
 - **What rests on reading:**
   - `transform`'s Midi-QOL path: Midi's TransformActivity was read on GitHub, not on disk;
     `test/fvtt/midi-fake.mjs` is the module's port of it (check 4).
@@ -550,7 +550,7 @@ Outside the table, as the e2e runs in Chromium alone (optional):
     list is pinned by the e2e alone).
   - `picker`: how screen readers treat a fieldset as a radio group.
 - **The table's own items:** the Player's Handbook module's Wild Companion and Polymorph aren't on
-  disk. slots-Q1 and checks 1 and 2 say what happens either way. v0.57's and v0.58's table checks
+  disk. slots-Q1 A and checks 1 and 2 say what happens either way. v0.57's and v0.58's table checks
   are still awaited; v0.58's check 1, Wild Companion's data, bears on `slots`.
 - **A Polymorph that leads with a save under Midi-QOL,** where Midi uses its transformation as its
   other activity, reaches no `answerCreature`: dnd5e's browser opens on the Gamemaster's client,
@@ -564,8 +564,7 @@ Outside the table, as the e2e runs in Chromium alone (optional):
   gives it as the module's word, nothing more. `slots` adds none, as `inFoundry` added none.
 - **The v0.58.0 tag's commit** for `e2e/skew.conf` is looked up when its line is written: only
   v0.57.0's is fetched now.
-- **New ROADMAP items**, from 139 in landing order: the theme's and Roll results' radio groups
-  (`picker`); the turn's toast over the tabs, and under focus-Q4 B menus under the toasts
-  (`focus`); under slots-Q2 A, a slot given back (`slots`); under picker-Q1's third option, party
-  members outside the encounter (`picker`). Item 135, in no batch, gains a transformation's
-  creature at the Gamemaster's seat, the same gap (`transform`'s documents).
+- **New ROADMAP items**, four, from 139 in landing order: the theme's and Roll results' radio
+  groups (`picker`); a slot given back (`slots`); the turn's toast over the tabs, and menus under
+  the toasts (`focus`). Item 135, in no batch, gains a transformation's creature at the
+  Gamemaster's seat, the same gap (`transform`'s documents).

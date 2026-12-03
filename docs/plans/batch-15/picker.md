@@ -24,8 +24,8 @@ Planned on 2026-12-03 (Eastern), from the app at 88bf39b and the module at e14ac
   item 119's line may go: on the owner's word, v0.56.0 took out the line beneath the picker's lead
   (CHANGELOG v0.56.0, Fixes, "No more advice on target counts in the picker", item 121; commit
   405491d), and `e2e/uses-e2e.mjs:747-790` pins "nothing beneath its lead" since. Item 123's own
-  text offers two fixes, the second "if every chip should stay a Tab stop": which is the owner's to
-  say (picker-Q2).
+  text offers two fixes, the second "if every chip should stay a Tab stop": the owner chose the
+  first (picker-Q2).
 
 ## What happens now
 
@@ -140,16 +140,16 @@ The same at both seats, on a phone and at a desk.
   the character, gets the line under its list.
 - **Item 119, unchanged.** An attack or use with nothing to choose still goes at once out of an
   encounter, unasked (a Known limit says so); who can be picked doesn't change (picker-Q1).
-- **Item 123, the keyboard** (picker-Q2's first option). Each chip row is one Tab stop, on its
-  chosen chip: Tab from Cast at goes on to the next row's chosen chip, then to the targets. Right
-  or Down chooses the next chip that can be chosen and moves focus to it; Left or Up the one
-  before; both wrap, and both skip a level with no slot left, an empty ammunition or a level it
-  can't be cast at. A row with nothing chosen, or whose chosen chip can't be chosen now, takes Tab
-  on its first chip that can. Space, Enter and a click still choose. Arrowing along Cast at
-  changes the lead and the list beneath as a click does; nothing is sent until the button at the
-  foot. The long list of five or more ways or creatures is one Tab stop too, the arrows moving the
-  choice. Damage on its own opens with focus on the chosen chip of its first row, as now, and Tab
-  goes row to row, then to the Spend switch and Roll damage.
+- **Item 123, the keyboard** (picker-Q2). Each chip row is one Tab stop, on its chosen chip: Tab
+  from Cast at goes on to the next row's chosen chip, then to the targets. Right or Down chooses
+  the next chip that can be chosen and moves focus to it; Left or Up the one before; both wrap,
+  and both skip a level with no slot left, an empty ammunition or a level it can't be cast at. A
+  row with nothing chosen, or whose chosen chip can't be chosen now, takes Tab on its first chip
+  that can. Space, Enter and a click still choose. Arrowing along Cast at changes the lead and the
+  list beneath as a click does; nothing is sent until the button at the foot. The long list of
+  five or more ways or creatures is one Tab stop too, the arrows moving the choice. Damage on its
+  own opens with focus on the chosen chip of its first row, as now, and Tab goes row to row, then
+  to the Spend switch and Roll damage.
 - **Item 123, a screen reader** hears "Cast at, radio group", then "1st Level, 2 slots left,
   radio button, checked, 1 of 3", and the arrows move it, as a radio group's do. Nothing looks
   different, and touch is as it was.
@@ -324,14 +324,14 @@ Nothing is sent or taken that wasn't. PROTOCOL.md gains nothing for this area.
   encounter, still goes at once: opening the picker only to say "No encounter" would add a tap to
   every such cantrip and weapon between fights. An attack's card already says "No target"; the
   Known limit says the rest.
-- **Item 123: a real radio group, not pressed buttons** (picker-Q2, recommended). The chips are a
-  choice of exactly one, which is what a radio group is, and a screen reader already announces
-  them so; one Tab stop a row shortens the way to the targets (Cast at's nine levels are one
-  stop); the app's Wild Shape forms, Beasts and summoning's creatures already work so, through the
-  same `arrows`; and the roles stay `radio`, so the hundred and more `getByRole('radio', …)`
-  lookups of the picker keep working, where `aria-pressed` would turn every one into a button's
-  and lose "1 of 3". Nothing a player sees changes, and touch is untouched; what a keyboard player
-  presses does, which is why it is asked.
+- **Item 123: a real radio group, not pressed buttons** (picker-Q2). The chips are a choice of
+  exactly one, which is what a radio group is, and a screen reader already announces them so; one
+  Tab stop a row shortens the way to the targets (Cast at's nine levels are one stop); the app's
+  Wild Shape forms, Beasts and summoning's creatures already work so, through the same `arrows`;
+  and the roles stay `radio`, so the hundred and more `getByRole('radio', …)` lookups of the
+  picker keep working, where `aria-pressed` would turn every one into a button's and lose
+  "1 of 3". Nothing a player sees changes, and touch is untouched; what a keyboard player presses
+  does, which is why the owner was asked.
 - **`ChipRow` draws its chips from data** (`ChipOption`), so the group's role, name, Tab stop and
   arrows live in one place, and the rules of which chip can be chosen, shared by the two pickers
   today in two copies, move to `utils.ts`, where they're tested.
@@ -383,7 +383,7 @@ picker say so, at both seats. Beyond saying why, should who can be targeted chan
 the caster, and the party outside an encounter is module work best planned on its own; the third
 option records it without growing batch 15.
 
-**Answer:** pending
+**Answer:** Say why only (A), on 2026-12-03.
 
 ### picker-Q2: Chip keys
 
@@ -407,7 +407,7 @@ item offers two fixes. Which should the chips be?
 is and what they already tell a screen reader; it is how the app's other pickers already work, and
 it keeps the tests' lookups.
 
-**Answer:** pending
+**Answer:** One stop, arrows (A), on 2026-12-03.
 
 ## Tests
 
@@ -494,7 +494,7 @@ Nothing: no module change. `test/README.md` still counts 55 harnesses and 135 ru
     screen reader hears each as a radio group, as before, and now it answers as one. Before,
     every chip was a Tab stop and the arrows did nothing. (app, item 123)" The documents pass,
     at the batch's end, names Spell slot (`slots`) and Form (`transform`) among them: both land
-    after this area, built on its rows. (Rewritten to the answer, if picker-Q2 isn't the first.)
+    after this area, built on its rows.
   - Enhancements: "**The picker says who can be targeted.** Under its list: "Only those in the
     encounter can be targeted." Where it lists no one for an attack or a spell that would have
     targets, it says why: no encounter, no one else in it, or, for a constant companion with no
@@ -511,15 +511,14 @@ Nothing: no module change. `test/README.md` still counts 55 harnesses and 135 ru
     no encounter an attack or a spell goes without a target, or at its user where it's made there
     by default; under Midi-QOL, where its Requires Targets applies, one that needs a target is
     refused. One with nothing else to choose goes at once out of an encounter, and only an
-    attack's card says No target." (Rewritten to the answer, if picker-Q1 isn't the first.)
+    attack's card says No target."
   - A new item under "Found while planning Batch 15", a heading new to the ROADMAP, with the next
-    free number (139 unless another area's new item lands first; 137 is done in v0.58.0, and
-    batch 14's merged pull requests name a 138, since folded into item 125):
+    free number, 139, the batch's first (`card`, which lands beside this area, adds none; 137 is
+    done in v0.58.0, and batch 14's merged pull requests name a 138, since folded into item 125):
     "The theme's and Roll results' radio groups don't answer the arrow keys: the theme's Light,
     Dark and System (`src/components/theme-toggle/theme-toggle.tsx`) and the cog's Roll results
     (`sheet-settings.tsx`'s `ResultsSetting`) are radio groups whose every radio is a Tab stop,
-    as the picker's rows were before item 123. In no batch yet." With picker-Q1's third option, a
-    second: party members outside the encounter as targets.
+    as the picker's rows were before item 123. In no batch yet."
   - Batch 15's entry (`502-506`) reads done with the rest of the batch.
 - **Help** (`src/features/help/constants.ts:41`), Attacks, after "or No target.": " Only those in
   the encounter can be picked, so out of one there's no one to tap."
@@ -565,11 +564,10 @@ browsers and screen readers treat a radio group, read and not tried there:
 ## Overlaps with the other areas
 
 - **`slots` (item 131)**: a feature's spell-slot way shows a "Spell slot" row in the picker, the
-  pools row of `choices.tsx`, labelled by its new `poolRow(action)` and each chip's `disabled` by
-  its new `poolOpen(pool, row, choosable)`, the rule this area's `poolChips` holds. This area
-  lands first (the batch's README): `slots` then gives `poolChips` the row's `least`, and asks
-  `choosable` only where the creatures hang on the level, with no `poolOpen` of its own; one rule
-  in one place. Also `use-choices.ts`, `utils.ts`'s
+  pools row of `choices.tsx`, labelled by its new `poolRow(action)`, each chip's `disabled` by the
+  rule this area's `poolChips` holds. This area lands first (the batch's README): `slots` then
+  gives `poolChips` the row's `least`, and asks `choosable` only where the creatures hang on the
+  level, with no rule of its own; one rule in one place. Also `use-choices.ts`, `utils.ts`'s
   `choicesOf`, `defaultSlot` and `asks`, `use-picker.test.tsx`, and `uses-e2e.mjs` (Wild
   Companion) and its wants: once this lands, its "Spell slot" lookups read `radiogroup`.
 - **`transform` (item 132)**: the picker asking a transformation's Form through `ProfileChoice`,
@@ -582,15 +580,16 @@ browsers and screen readers treat a radio group, read and not tried there:
   `asks`, `choices.tsx`, `use-picker.test.tsx`, `summons-e2e.mjs` parts 10 to 12 and their wants,
   Help, and the Known limits on transformations.
 - **`focus` (items 109, 110)**: no shared code: it changes the toasts (`roll-toasts.ts`,
-  `roll-toasts.tsx`), `focus-beside.ts` and the favorites, not `character-pane.tsx`. Its
-  document-wide `keydown` listener measures on the picker's arrow keys too, which is harmless, as
-  focus in a modal dialog is never under the toasts. Shared: Help's `constants.ts` (its Roll
-  results at `:218`, this area's Attacks at `:41`), and the documents below.
+  `roll-toasts.tsx`) and the favorites, not `character-pane.tsx`, and only reads
+  `focus-beside.ts`. Its document-wide `keydown` listener measures on the picker's arrow keys too,
+  which is harmless, as focus in a modal dialog is never under the toasts. Shared: Help's
+  `constants.ts` (its Roll results at `:218`, this area's Attacks at `:41`), and the documents
+  below.
 - **`card` (item 133)**: the module alone, as read; the CHANGELOG, and the Known limit on what
   Wild Shape keeps, in the same list as item 119's.
 - **All**: `e2e/regress.sh`'s wants for `uses` and `summons` add up across areas (`slots` and
   `transform` change them too); `CHANGELOG.md`'s v0.59.0-rc; the ROADMAP's Known limits, batch 15
-  entry and "Found while planning Batch 15", whose new items take numbers from 138 in the order
+  entry and "Found while planning Batch 15", whose new items take numbers from 139 in the order
   they land.
 
 ## Size
