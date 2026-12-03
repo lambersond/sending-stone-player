@@ -458,8 +458,9 @@ where a check says so):
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
 needed may change it as it goes. Batches 1 to 6 and 8 to 14 are done (14 as reset on 2026-12-01); 7
-moved to v1.x; 15 to 18 were set on 2026-11-30, on the owner's word. The week of 2026-11-30 aims at
-batches 12 and 13, and 14 and 15 as usage allows; the next week's are planned from where it ends.
+moved to v1.x; 15 to 18 were set on 2026-11-30, and 15 and 16 gained items on 2026-12-03, on the
+owner's word. The week of 2026-11-30 aims at batches 12 and 13, and 14 and 15 as usage allows; the
+next week's are planned from where it ends.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -500,10 +501,14 @@ batches 12 and 13, and 14 and 15 as usage allows; the next week's are planned fr
     keeps and leaves: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0.
 15. Items 109, 110 and 119, focus and the picker: a toast over the control that has focus, focus
     lost when a favorite's move isn't made, and the picker saying nothing of who can't be ticked:
-    set on 2026-11-30, on the owner's word.
+    set on 2026-11-30, on the owner's word. With them, items 123, 131 and 132, added on 2026-12-03,
+    on the owner's word: the picker's chip rows answering the arrow keys, a feature's spell-slot way
+    at a higher level, and transformations with a choice from the app.
 16. Items 69, 99, 100 and 102, the module's tidy-ups: what the import cycle left over, the checks of
     commands that aren't rolls, a description's hash, and its "a" or "an"; and items 94, 108, 118
-    and 120, fixes to the harness and the e2e alone: set on 2026-11-30, on the owner's word.
+    and 120, fixes to the harness and the e2e alone: set on 2026-11-30, on the owner's word. With
+    them, items 125 and 136, added on 2026-12-03, on the owner's word: the module harness's
+    later-dice rows that cross a minute, under load, and tidy-ups found building item 130.
 17. Item 107, guest access to another player's character: set on 2026-11-30, on the owner's word.
 18. Item 106, Ably, changes pushed to the pages and the module instead of polled: set on 2026-11-30,
     on the owner's word, before v1.0.
@@ -856,7 +861,7 @@ in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0.
      radio group does; Tab and Space or Enter work. One Tab stop for each row, the chosen chip, with
      the arrows to choose within it, or plain toggle buttons (`aria-pressed`) if every chip should
      stay a Tab stop. The rows have had this shape since before batch 12. Found walking item 121's
-     one-target tick list. In no batch yet.
+     one-target tick list. In batch 15.
 
 Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi reads it, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
@@ -872,7 +877,7 @@ Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi rea
      more in batch 14's final checks, run while the whole e2e pass loaded the machine, and passed
      all of its 61 run again alone on the same commit and in the whole harness on a quiet machine.
      A clock the harness moves itself, or a smaller scale for the rows that cross a minute, would
-     hold. Found building items 101 and 124. In no batch yet.
+     hold. Found building items 101 and 124. In batch 16.
 126. **Midi-QOL's damage at targets on a scene the Gamemaster has left, where Midi keeps the
      cast's:** a single target, an area attack, and an area under Midi's Auto Target on keep the
      Token placeables Midi took as the use was made, and their damage is made as before. Once the
@@ -894,14 +899,14 @@ brings, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0.
      only (Wild Companion's 1st): with none of that level left it's refused, though higher slots are
      left and dnd5e's dialog would let it be used with one. The sheet never names the slot such a
      way spends (`consumedBy`, the module's `scripts/sheet-rolls.mjs`, reads an item's and an
-     activity's uses and old-style resources, not spell slots). Found planning item 127. In no batch
-     yet.
+     activity's uses and old-style resources, not spell slots). Found planning item 127. In
+     batch 15.
 132. **Transformations with a choice from the app:** a transformation by Challenge Rating, such as
      Polymorph, or into one of several creatures, is still used in Foundry, where dnd5e asks which
      in a window on the client that uses it; from module 0.58.0 only one into one set creature is
      used from the app, as its card would otherwise carry dnd5e's first choice unasked. The picker
-     could ask, as it asks a summoning's creature, type and size. Found planning item 129. In no
-     batch yet.
+     could ask, as it asks a summoning's creature, type and size. Found planning item 129. In
+     batch 15.
 133. **A spell's card from Wild Shape after the return:** a spell a druid casts as a beast and keeps
      up after Wild Shape ends (module 0.58.0) has a chat card that names the beast's copy of the
      spell, deleted with the form; its buttons from before the return, a later save or damage, find
@@ -929,7 +934,7 @@ brings, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0.
      pinned (`use-summon-creatures.test.ts`); and words capitalized by hand outside the summoning
      (`description-link/utils.ts`, `end-turn.ts`, `move-words.ts`, `table-view.ts`, and a second
      helper, `capitalize`, in `favorites/utils.ts`) could use the shared `capitalized`
-     (`src/utils/wild-shape-words.ts`). Found building item 130. In no batch yet.
+     (`src/utils/wild-shape-words.ts`). Found building item 130. In batch 16.
 
 Item 137, Wild Shape's return clashing with dnd5e's own Prone where the beast was put to Sleep or
 knocked Unconscious, which could lose the rest of the return, found building item 78, is done, in
