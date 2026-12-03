@@ -251,25 +251,25 @@ so an item from it is named with its number when it was built, which may since b
   and that while the character is shaped a concentration of theirs ended on one side is ended on the
   other; and that what the character began in form, an effect of theirs changed on it, and Dodging,
   Ethereal, Hiding, Marked, Sleeping, Stable and the covers come back, a condition another brings as
-  dnd5e's rider left to dnd5e, and one that can't be put on or taken off logged: none of it is sent
-  or taken, so it has no entry among the additions. It says, since module 0.58.0, how a player
-  chooses a summoning's creature (Choosing the creature): `choosable` on a summoning by Challenge
-  Rating for a listener that answers `"summons": 2`; the kind `summonCreatures`, right after
-  `endEnchantment`, with its `item`, `activity`, `profile` and `level`, its answer's `creatures`,
-  `more` and `cr`, and its refusals; and a `use`'s `summon.creature`, refused `"creature"` where it
-  doesn't fit; with a fourth "Module 0.58.0" entry. Its `README.md` says so in Spending charges, a
-  new Finished in Foundry bullet, the line on what's left to Foundry, and its Layout's rows for
-  `command-charges.mjs`, `command-uses.mjs` and a new `in-foundry.mjs`; for Wild Shape in its
-  behavior notes, its Midi-QOL one among them, and its Layout's rows for `wild-shape-effects.mjs`
-  and `wild-shape-hooks.mjs`; and for summoning in Players' attacks and spells, its settings table's
-  Summoned creatures come from, a behavior note on the card's Summon button, and its Layout's rows
-  for `sheet-summon.mjs`, `command-summon.mjs` and a new `pack-creatures.mjs`, the compendium
-  reading Wild Shape's Beasts and a summoning's creatures share. Its `test/README.md`'s rows for
-  Foundry's, dnd5e's and Midi-QOL's stand-ins say what they now model, and `test/harness-all.sh`'s
-  comments say what each new run pins; and its `CLAUDE.md`'s Ground layer names which apps read uses
-  finished in Foundry, its Sheets layer the creatures a compendium's index lists, and its Commands
-  layer a summoning's creatures listed and the one chosen placed from its card. (app and module,
-  items 76, 77, 78, 127, 128, 129 and 130)
+  dnd5e's rider left to dnd5e, and one that can't be put on or taken off logged; with a fourth
+  "Module 0.58.0" entry, which says that none of it is sent or taken. It says, since module 0.58.0,
+  how a player chooses a summoning's creature (Choosing the creature): `choosable` on a summoning by
+  Challenge Rating for a listener that answers `"summons": 2`; the kind `summonCreatures`, right
+  after `endEnchantment`, with its `item`, `activity`, `profile` and `level`, its answer's
+  `creatures`, `more` and `cr`, and its refusals; and a `use`'s `summon.creature`, refused
+  `"creature"` where it doesn't fit; with a fifth "Module 0.58.0" entry. Its `README.md` says so in
+  Spending charges, a new Finished in Foundry bullet, the line on what's left to Foundry, and its
+  Layout's rows for `command-charges.mjs`, `command-uses.mjs` and a new `in-foundry.mjs`; for Wild
+  Shape in its behavior notes, its Midi-QOL one among them, and its Layout's rows for
+  `wild-shape-effects.mjs` and `wild-shape-hooks.mjs`; and for summoning in Players' attacks and
+  spells, its settings table's Summoned creatures come from, a behavior note on the card's Summon
+  button, and its Layout's rows for `sheet-summon.mjs`, `command-summon.mjs` and a new
+  `pack-creatures.mjs`, the compendium reading Wild Shape's Beasts and a summoning's creatures
+  share. Its `test/README.md`'s rows for Foundry's, dnd5e's and Midi-QOL's stand-ins say what they
+  now model, and `test/harness-all.sh`'s comments say what each new run pins; and its `CLAUDE.md`'s
+  Ground layer names which apps read uses finished in Foundry, its Sheets layer the creatures a
+  compendium's index lists, and its Commands layer a summoning's creatures listed and the one chosen
+  placed from its card. (app and module, items 76, 77, 78, 127, 128, 129 and 130)
 - **ROADMAP kept current.** ROADMAP.md gains a v0.58 section, the release candidate, listing five
   checks to make at the table before module v0.58.0 is tagged: Wild Companion, a console line saying
   what the table's copy spends and summons, then its Use spending Wild Shape and its creature chosen
@@ -277,20 +277,20 @@ so an item from it is named with its number when it was built, which may since b
   Handbook's Conjure Animals, a console line saying whether its Spectral Animals are found, and its
   Cast where they aren't; Restore from a held Use on a phone; Moonbeam begun as a beast going on
   after the return; and a beast put to Sleep or knocked Unconscious coming back with Prone once, and
-  under dnd5e 6.0.5's Auto apply downed one dropped to 0 hit points coming back conscious
-  (item 134). v0.57's four checks stay as they were, not yet tried at the table. Under "Before
-  v1.0", batch 14 reads as done, its seven items taken out with a line saying so where each run of
-  them stood, and the plan's opening says batches 1 to 6 and 8 to 14 are done. Items 131 to 136,
-  under "Found while building Batch 14", are what batch 14 found: a feature's spell-slot way spent
-  only at its own level (131); transformations with a choice, still used in Foundry (132); a
-  spell's card from Wild Shape that no longer finds its spell after the return (133); dnd5e 6's
-  auto-applied Unconscious that can come back on the druid (134); a summoning's creature not chosen
-  at the Gamemaster's seat (135); and tidy-ups found building item 130 (136). Item 137, the clash
-  with dnd5e's own Prone at Wild Shape's return, found and fixed in this batch, reads as done. The
-  known limits say how a summoning's creature is chosen and where it comes from, what's left to
-  Foundry of summonings and transformations, what Restore gives back, that a feature whose activity
-  names nothing to spend spends none from the app, and what the end of Wild Shape keeps and leaves.
-  (app)
+  under dnd5e 6.0.5's Auto-Apply Downed a druid whose beast drops to 0 hit points coming back
+  Unconscious and waking as she's healed (item 134). v0.57's four checks stay as they were, not yet
+  tried at the table. Under "Before v1.0", batch 14 reads as done, its seven items taken out with a
+  line saying so where each run of them stood, and the plan's opening says batches 1 to 6 and 8 to
+  14 are done. Items 131 to 136, under "Found while building Batch 14", are what batch 14 found: a
+  feature's spell-slot way spent only at its own level (131); transformations with a choice, still
+  used in Foundry (132); a spell's card from Wild Shape that no longer finds its spell after the
+  return (133); dnd5e 6's auto-applied Unconscious that can come back on the druid without dnd5e's
+  mark, so that healing her doesn't lift it (134); a summoning's creature not chosen at the
+  Gamemaster's seat (135); and tidy-ups found building item 130 (136). Item 137, the clash with
+  dnd5e's own Prone at Wild Shape's return, found and fixed in this batch, reads as done. The known
+  limits say how a summoning's creature is chosen and where it comes from, what's left to Foundry of
+  summonings and transformations, what Restore gives back, that a feature whose activity names
+  nothing to spend spends none from the app, and what the end of Wild Shape keeps and leaves. (app)
 
 ## v0.57.0 — 2026-12-01
 

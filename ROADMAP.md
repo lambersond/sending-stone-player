@@ -447,9 +447,11 @@ with dnd5e 5.3.3 (and 6.0.5 where a check says so):
    rider, as read from its source; items 78 and 137): with the same switch on, put the beast to
    Sleep from its token's menu in Foundry: Wild Shape ends, and the druid comes back Sleeping and
    Prone, each once, her tokens put back and Wild Shape's line in chat, with nothing in the console.
-   The same with Unconscious from the token's menu. Again under dnd5e 6.0.5, and there, with Auto
-   apply downed set to "all", drop the beast to 0 hit points in a fight: she should come back at her
-   own hit points, not Unconscious (else item 134).
+   The same with Unconscious from the token's menu. Again under dnd5e 6.0.5, and there, with
+   Auto-Apply Downed set to Always (in dnd5e's Configure Combat settings), drop the beast to 0 hit
+   points in a fight, best while it concentrates on a spell: she comes back at 0 hit points and
+   Unconscious, as the rules have it. Give her a hit point back on her sheet: Unconscious should go
+   with it, as dnd5e's own does (else item 134).
 
 ## Before v1.0
 
@@ -903,16 +905,18 @@ brings, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0-rc.
      spell, deleted with the form; its buttons from before the return, a later save or damage, find
      no spell. The module could point the card at the druid's own copy as it moves the
      concentration. Found planning item 76. In no batch yet.
-134. **Wild Shape at 0 hit points under dnd5e 6's Auto apply downed:** the form's auto-applied
-     Unconscious can come back on the druid. Under dnd5e 6 with Auto apply downed set to "all" (its
-     default is "none"), a form dropped to 0 hit points in a fight is made Unconscious by dnd5e
-     (`flags.dnd5e.autoDowned`), as the form keeps the character's actor type. Where that reaches
-     the form before the return reads its effects (dnd5e makes it unawaited, and the return reads
-     them at once where there's no concentration to end first), it can come back on the druid as a
-     condition gained in form, with dnd5e's Prone as its rider, and nothing lifts it, though by the
-     2024 rules she comes back conscious, at her own hit points. Since module 0.49.0. The module
-     could leave out an effect flagged `flags.dnd5e.autoDowned` at an ending at 0 hit points;
-     v0.58's check 5 at the table would show it. Found building item 76. In no batch yet.
+134. **Wild Shape at 0 hit points under dnd5e 6's Auto-Apply Downed:** healed, the druid can stay
+     Unconscious. Under dnd5e 6 with Auto-Apply Downed set to Always (its default is Never), a form
+     dropped to 0 hit points in a fight is made Unconscious by dnd5e, as the form keeps the
+     character's actor type, with dnd5e's mark (`flags.dnd5e.autoDowned`), by which dnd5e takes it
+     off again as hit points rise above 0. The druid comes back at 0 hit points, as the 2024 Wild
+     Shape keeps her own, and so Unconscious, as the rules have it. But where dnd5e's Unconscious
+     reaches the form before the return reads its effects (dnd5e makes it unawaited, and the return
+     reads them at once where there's no concentration to end first), the module can put it on her
+     as a condition gained in form, without dnd5e's mark: healed, she then stays Unconscious until
+     the Gamemaster takes it off her token. Since module 0.40.0. The module could carry the mark
+     over with it, so that healing lifts it as it lifts dnd5e's own; v0.58's check 5 at the table
+     would show it. Found building item 76. In no batch yet.
 135. **A summoning's creature chosen at the Gamemaster's seat:** at a character's sheet in the app,
      the Gamemaster casts a summoning by Challenge Rating with no creature to choose (its bands read
      Creature, as before), and picks its creature in Foundry, as listing a summoning's creatures
