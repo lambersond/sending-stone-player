@@ -10,8 +10,8 @@ full when work on it starts. Open questions stay with their version until then. 
 gain items from feedback or bugs. Done work moves to [CHANGELOG.md](CHANGELOG.md), under its
 version.
 
-Released: module v0.57.0 and its app, with v0.56.0, v0.55.0, v0.54.0, v0.53.0, v0.52.0, v0.51.0,
-v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0 before it.
+Released: module v0.58.0 and its app, with v0.57.0, v0.56.0, v0.55.0, v0.54.0, v0.53.0, v0.52.0,
+v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0 before it.
 
 ## v0.46 (released, to check at the table)
 
@@ -401,13 +401,13 @@ where a check says so) and Midi-QOL v14.0.x:
    Sending Stone 0.57.0 makes this damage as 0.56.0 did; what Midi does with it is what item 126
    asks.
 
-## v0.58 (release candidate)
+## v0.58 (released, to check at the table)
 
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0-rc entry. These
-checks are made at a real table before module v0.58.0 is tagged.
+Released on 2026-12-03: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0 entry. v0.58 is
+the release candidate for v1.0 after v0.57: it runs at the table for a while before v1.0 is tagged.
 
-**To check at the table before module v0.58.0 is tagged** (built and tested against stand-ins only),
-with dnd5e 5.3.3 (and 6.0.5 where a check says so):
+**To check at the table** (built and tested against stand-ins only), with dnd5e 5.3.3 (and 6.0.5
+where a check says so):
 
 1. **Wild Companion, its Use and its creature** (what rests on the table's Wild Companion being as
    dnd5e's, likely the Player's Handbook module's copy, and on dnd5e asking a summoning's own
@@ -497,7 +497,7 @@ batches 12 and 13, and 14 and 15 as usage allows; the next week's are planned fr
 14. Items 127 to 130, the owner's summoning feedback of 2026-12-01: Wild Companion's Use spending
     Wild Shape, a use restored from the app, a Cast for what Foundry must finish, and the player
     choosing the creature a summoning brings; and items 76, 77 and 78, what the end of Wild Shape
-    keeps and leaves: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0-rc.
+    keeps and leaves: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0.
 15. Items 109, 110 and 119, focus and the picker: a toast over the control that has focus, focus
     lost when a favorite's move isn't made, and the picker saying nothing of who can't be ticked:
     set on 2026-11-30, on the owner's word.
@@ -545,7 +545,7 @@ opened, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.53.0.
 
 Items 76 to 78, what a druid begins in Wild Shape, an effect changed in place in Wild Shape, and
 status effects that are no condition in Wild Shape, are done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.58.0-rc.
+v0.58.0.
 
 Items 79 and 80, End turn's 600 ms counted from when the turn is drawn, and e2e's focus, 600 ms and
 hydration reads made sure under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
@@ -885,7 +885,7 @@ Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi rea
 
 Items 127 to 130, Wild Companion's Use spending a spell slot the sheet never names, a use restored
 from the app, a Cast for what Foundry must finish, and the player choosing the creature a summoning
-brings, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0-rc.
+brings, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0.
 
 **Found while building Batch 14**
 
@@ -933,7 +933,7 @@ brings, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0-rc.
 
 Item 137, Wild Shape's return clashing with dnd5e's own Prone where the beast was put to Sleep or
 knocked Unconscious, which could lose the rest of the return, found building item 78, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.58.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.58.0.
 
 ## v1.0
 
