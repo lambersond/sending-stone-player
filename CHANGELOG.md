@@ -32,9 +32,9 @@ so an item from it is named with its number when it was built, which may since b
 - **A Cast for a summoning whose creature isn't in Foundry, and a Use for a transformation into one
   creature.** The row, in a list or a table, says "No creature in Foundry" or "Gamemaster
   transforms"; the picker asks only the level; the card is posted for the Gamemaster to place the
-  creature by hand or press Transform. A spell cast at a level where it offers anything but one
-  creature is turned down, and a transformation turned down at the table says to cast it in Foundry
-  (or use it, for a feature). Before, the row had no Cast or Use. Not for Midi-QOL's own
+  creature by hand or press Transform. A spell's transformation cast at a level where it offers
+  anything but one creature is turned down, and one turned down at the table says to cast it in
+  Foundry (or use it, for a feature). Before, the row had no Cast or Use. Not for Midi-QOL's own
   transformations, while its Replace dnd5e activities is on, as by default. Needs Sending
   Stone 0.58.0 in Foundry. (app and module, item 129)
 - **Choose the creature you summon.** A summoning by Challenge Rating, such as the 2014 Conjure
@@ -62,10 +62,11 @@ so an item from it is named with its number when it was built, which may since b
   tied to it. Knocked out of the form at 0 hit points or Incapacitated, she stops concentrating, as
   the rules say. Needs Sending Stone 0.58.0 in Foundry; with an older one, the spell ends with the
   form. (module, item 76)
-- **A concentration ended on one side of Wild Shape ends on both.** A spell the druid concentrated
+- **A concentration ended on one side of Wild Shape ends on both.** Where the module times a 2024
+  druid's Wild Shape, with Allow Players to use Wild Shape from the app on, a spell she concentrated
   on before she shaped, ended on the beast or on her own sheet in Foundry, now ends on the other as
-  well, with what it keeps up, not at the return. Needs Sending Stone 0.58.0 in Foundry; with an
-  older one, it ends at the return. (module, item 76)
+  well, with what it keeps up, not at the return; elsewhere, and with an older Sending Stone, it
+  ends at the return, as before. Needs Sending Stone 0.58.0 in Foundry. (module, item 76)
 - **An effect changed on a Wild Shape form comes back changed.** One of the druid's own effects
   applied again for longer on the beast, turned off, or edited by the Gamemaster comes back as the
   beast left it, not as it was before. Needs Sending Stone 0.58.0 in Foundry; with an older one, the
@@ -76,7 +77,8 @@ so an item from it is named with its number when it was built, which may since b
   module's, and then the rest of her return was lost. A condition or concentration that can't be put
   on or taken off as Wild Shape ends is now logged and the rest of the return made. Under dnd5e 6
   she is no longer asked to end a concentration that Wild Shape's end is ending. Needs Sending
-  Stone 0.58.0 in Foundry; with an older one, the clash can still happen. (module, items 76 and 78)
+  Stone 0.58.0 in Foundry; with an older one, the clash can still happen. (module, items 76, 78
+  and 137)
 
 ### Enhancements
 
@@ -88,6 +90,9 @@ so an item from it is named with its number when it was built, which may since b
 
 ### Maintenance
 
+- **A migration.** `20261202090000_restores_uses` keeps whether a campaign's module, 0.58.0 or
+  later, restores a use spent from the app, for Help, from the campaign's next hello. (app,
+  item 128)
 - **End-to-end checks.** `uses` checks Wild Companion's row led by "Summon with Wild Shape · 1
   more", its Use spending a use of Wild Shape and no spell slot, and "Summon with Spell Slot"
   beneath it (item 127); Wild Shape restored from a touch held on that Use at 390 px, which opens
@@ -104,26 +109,26 @@ so an item from it is named with its number when it was built, which may since b
   tray's "…places one by hand" at the player's seat and "…you place one by hand" at the
   Gamemaster's; with module 0.53.0 it reads "Used in Foundry", with no Cast (item 129). Its new part
   9 (item 130): the app answers `summons: 2`, and the hello lists `summonCreatures` right after
-  `endEnchantment`; Conjure Animals at the 3rd reads How many and Creature; Choose…, by Enter, lists
-  the campaign compendium's six Beasts of CR 1 or lower, strongest first, with focus on Back, "wol"
-  finds 2 of 6, and ArrowDown moves the check; Choose Wolf turns back with focus on Change…, the 3rd
-  and its band kept; Cast sends the Wolf, and the tray reads "…your Gamemaster places 2 × Wolf in
-  Foundry"; the card's line, with the Gamemaster's "Shift-click Summon to pick another."; the card's
-  Summon places two Wolves without dnd5e's compendium browser, and Shift-click opens it; the list at
-  390 px by touch and at 1280 px by mouse, in one column, nothing sideways, and nothing of it
-  showing below Choose; and the Gamemaster's seat choosing none. A new run with module 0.57.0 shows
-  the Creature row with no Choose…, nothing listed or sent, and the card's Summon opening the
-  browser. `attacks` keeps `restore` among the roll kinds kept from the hello, and `feedback` names
-  a count with some used "Spend or restore" from module 0.58.0 (item 128); `attacks` and `uses` keep
-  `summonCreatures` among those kinds too, and `uses` presses Use in Wild Companion's picker, which
-  now opens for its creature to be chosen (item 130). So `uses` wants 187, 185 under Midi-QOL and
-  139 with module 0.42.0, where it wanted 165, 168 and 132, and `summons` 54 in each of its three
-  runs, 5 with module 0.53.0 and 36 with module 0.57.0, where it wanted 33 and 4. `wildshape`
-  checks, at the end of its part 10, Moonbeam cast and concentrated on as the Black Bear (the Wolf
-  under dnd5e 6.0.5) going on after the return, her stored sheet listing the concentration, named
-  Moonbeam, and Moonlit on her Effects tab; and End on it from her sheet, confirmed, ending it, the
-  concentration and Moonlit gone from her in Foundry and on her stored sheet (item 76). So
-  `wildshape` wants 109, and 35 under dnd5e 6.0.5, where it wanted 107 and 33.
+  `endEnchantment`; the 2014 Conjure Animals at the 3rd reads How many and Creature; Choose…, by
+  Enter, lists the campaign compendium's six Beasts of CR 1 or lower, strongest first, with focus on
+  Back, "wol" finds 2 of 6, and ArrowDown moves the check; Choose Wolf turns back with focus on
+  Change…, the 3rd and its band kept; Cast sends the Wolf, and the tray reads "…your Gamemaster
+  places 2 × Wolf in Foundry"; the card's line, with the Gamemaster's "Shift-click Summon to pick
+  another."; the card's Summon places two Wolves without dnd5e's compendium browser, and Shift-click
+  opens it; the list at 390 px by touch and at 1280 px by mouse, in one column, nothing sideways,
+  and nothing of it showing below Choose; and the Gamemaster's seat choosing none. A new run with
+  module 0.57.0 shows the Creature row with no Choose…, nothing listed or sent, and the card's
+  Summon opening the browser. `attacks` keeps `restore` among the roll kinds kept from the hello,
+  and `feedback` names a count with some used "Spend or restore" from module 0.58.0 (item 128);
+  `attacks` and `uses` keep `summonCreatures` among those kinds too, and `uses` presses Use in Wild
+  Companion's picker, which now opens for its creature to be chosen (item 130). So `uses` wants 187,
+  185 under Midi-QOL and 139 with module 0.42.0, where it wanted 165, 168 and 132, and `summons` 54
+  in each of its three runs, 5 with module 0.53.0 and 36 with module 0.57.0, where it wanted 33
+  and 4. `wildshape` checks, at the end of its part 10, Moonbeam cast and concentrated on as the
+  Black Bear (the Wolf under dnd5e 6.0.5) going on after the return, her stored sheet listing the
+  concentration, named Moonbeam, and Moonlit on her Effects tab; and End on it from her sheet,
+  confirmed, ending it, the concentration and Moonlit gone from her in Foundry and on her stored
+  sheet (item 76). So `wildshape` wants 109, and 35 under dnd5e 6.0.5, where it wanted 107 and 33.
   `e2e/lanes/lanes.conf` gives `uses` 619 s and `summons` 215 s, where it gave 515 s and 120 s, and
   `e2e/skew.conf` lists module 0.57.0. `e2e/README.md` counts 63 suites and 149 runs, where it
   counted 148. (app, items 76, 127, 128, 129 and 130)
@@ -180,28 +185,31 @@ so an item from it is named with its number when it was built, which may since b
   Transform activity's use, with Midi-QOL's in its place or beside it as its Replace dnd5e
   activities says (`transform5e.mjs`), and dnd5e's item stand-in prepares a uses maximum stored as
   text, as dnd5e does (`activity5e.mjs`). The import guard puts the new `in-foundry.mjs` in the
-  Ground layer (`test/import-layers.mjs`). `wildshape.mjs` also pins, under dnd5e 5.3.3 and 6.0.5
-  and with Midi-QOL, what the end of Wild Shape keeps and leaves: Moonbeam begun as the Wolf put on
-  her after every kind of return, with its id and its time left, naming her own spell, what it keeps
-  up on her and on Rowan tied to her copy, and under Midi-QOL its area's Region; tied back where the
-  return throws or is refused, ended where her copy can't be made, never moved under a Polymorph, on
-  the Wolf's own Bite or once run out; at 0 hit points or Stunned every concentration on the form
-  ended, she coming back concentrating on nothing, with no prompt to her under dnd5e 6; and a
-  concentration of hers from before ended on the Wolf or on her ended on the other at the bridge's
-  next look (item 76). It pins an effect of hers applied again for longer, turned off or edited on
-  the Wolf coming back as the Wolf left it, and one changed and then run out or taken off taken off
-  her (item 77); Dodging, Ethereal, Hiding, Marked, Sleeping, Stable and the three covers put on and
+  Ground layer and `pack-creatures.mjs`, the compendium reading moved out of `wild-shape.mjs` for
+  Wild Shape's Beasts and a summoning's creatures alike, in the Sheets layer
+  (`test/import-layers.mjs`): the module's 88 scripts, 86 in v0.57.0, still stand in seven layers
+  with no loop among their imports. `wildshape.mjs` also pins, under dnd5e 5.3.3 and 6.0.5 and with
+  Midi-QOL, what the end of Wild Shape keeps and leaves: Moonbeam begun as the Wolf put on her after
+  every kind of return, with its id and its time left, naming her own spell, what it keeps up on her
+  and on Rowan tied to her copy, and under Midi-QOL its area's Region; tied back where the return
+  throws or is refused, ended where her copy can't be made, never moved under a Polymorph, on the
+  Wolf's own Bite or once run out; at 0 hit points or Stunned every concentration on the form ended,
+  she coming back concentrating on nothing, with no prompt to her under dnd5e 6; and a concentration
+  of hers from before ended on the Wolf or on her ended on the other at the bridge's next look
+  (item 76). It pins an effect of hers applied again for longer, turned off or edited on the Wolf
+  coming back as the Wolf left it, and one changed and then run out or taken off taken off her
+  (item 77); Dodging, Ethereal, Hiding, Marked, Sleeping, Stable and the three covers put on and
   taken off as conditions are, and Burrowing, Flying and Hovering left the beast's (item 78); the
   Wolf put to Sleep or knocked Unconscious coming back with Prone once, made by dnd5e, her tokens
   put back and the chat line posted; and a condition that can't be put on or taken off logged by its
-  name, the rest of the return made (items 76 and 78). Foundry's and dnd5e's stand-ins keep dnd5e's
-  registry of dependents, which forgets a dependent only as it's deleted, and an effect deleted by
-  the Gamemaster deletes what depends on it, as dnd5e's does; a Region is found by its uuid; they
-  make a status's own rider conditions, as Unconscious brings Prone, refuse a created effect whose
-  id the actor already holds, as Foundry does, and note dnd5e 6's prompt to end a concentration
-  (`effects-core.mjs`, `transform5e.mjs`). Where they still differ from dnd5e (a bare tie on a world
-  actor, dnd5e 6's start outside a fight, when dnd5e makes its riders), their rows say so.
-  `summons.mjs` pins a summoning's creature chosen in the app (item 130), under dnd5e 5.3.3
+  name, the rest of the return made (items 76, 78 and 137). Foundry's and dnd5e's stand-ins keep
+  dnd5e's registry of dependents, which forgets a dependent only as it's deleted, and an effect
+  deleted by the Gamemaster deletes what depends on it, as dnd5e's does; a Region is found by its
+  uuid; they make a status's own rider conditions, as Unconscious brings Prone, refuse a created
+  effect whose id the actor already holds, as Foundry does, and note dnd5e 6's prompt to end a
+  concentration (`effects-core.mjs`, `transform5e.mjs`). Where they still differ from dnd5e (a bare
+  tie on a world actor, dnd5e 6's start outside a fight, when dnd5e makes its riders), their rows
+  say so. `summons.mjs` pins a summoning's creature chosen in the app (item 130), under dnd5e 5.3.3
   and 6.0.5, with and without Midi-QOL: `choosable` on the 2014 Conjure Animals and Conjure Fey and
   on Wild Companion for an app that reads 2, never on Find Familiar 2014, a staff's Cast row or a
   companion's sheet, and the sheet as before for an app that reads 1; `summonCreatures` in the hello
@@ -224,9 +232,9 @@ so an item from it is named with its number when it was built, which may since b
   and spends spell slots as dnd5e's `consumeSpellSlots` does (`activity5e.mjs`); Foundry's
   transformation stand-in has an Actor compendium and `packs` (`transform5e.mjs`). `test/README.md`
   and `CLAUDE.md` count 55 harnesses and 135 runs, where they counted 54 and 130. (module, items 76,
-  77, 78, 128, 129 and 130)
-- **Docs for v0.58.** README.md's supported-versions table gains v0.58.0; its Tested line
-  gains 0.57.0, which `e2e/skew.conf` now lists. Help says that where a feature can be used more
+  77, 78, 128, 129, 130 and 137)
+- **Docs for v0.58.** README.md's supported-versions table gains v0.58.0; its Tested line gains
+  module 0.57.0, which `e2e/skew.conf` now lists. Help says that where a feature can be used more
   than one way, such as Wild Companion, its button uses the way that spends a use; and, where the
   campaign's module is 0.58.0 or later (`restoresUses`, a new campaign column kept from the hello),
   how to restore a use and that a summoning whose creature isn't in Foundry, or a transformation
@@ -243,24 +251,46 @@ so an item from it is named with its number when it was built, which may since b
   and that while the character is shaped a concentration of theirs ended on one side is ended on the
   other; and that what the character began in form, an effect of theirs changed on it, and Dodging,
   Ethereal, Hiding, Marked, Sleeping, Stable and the covers come back, a condition another brings as
-  dnd5e's rider left to dnd5e, and one that can't be put on or taken off logged; with a fourth
-  "Module 0.58.0" entry. It says, since module 0.58.0, how a player chooses a summoning's creature
-  (Choosing the creature): `choosable` on a summoning by Challenge Rating for a listener that
-  answers `"summons": 2`; the kind `summonCreatures`, right after `endEnchantment`, with its `item`,
-  `activity`, `profile` and `level`, its answer's `creatures`, `more` and `cr`, and its refusals;
-  and a `use`'s `summon.creature`, refused `"creature"` where it doesn't fit; with a fifth
-  "Module 0.58.0" entry. Its `README.md` says so in Spending charges, a new Finished in Foundry
-  bullet, the line on what's left to Foundry, and its Layout's row for `in-foundry.mjs`, and for
-  Wild Shape in its Limits, its Midi-QOL bullet and its Layout's rows for `wild-shape-effects.mjs`
-  and `wild-shape-hooks.mjs`, and for summoning in Players' attacks and spells, its settings table's
+  dnd5e's rider left to dnd5e, and one that can't be put on or taken off logged: none of it is sent
+  or taken, so it has no entry among the additions. It says, since module 0.58.0, how a player
+  chooses a summoning's creature (Choosing the creature): `choosable` on a summoning by Challenge
+  Rating for a listener that answers `"summons": 2`; the kind `summonCreatures`, right after
+  `endEnchantment`, with its `item`, `activity`, `profile` and `level`, its answer's `creatures`,
+  `more` and `cr`, and its refusals; and a `use`'s `summon.creature`, refused `"creature"` where it
+  doesn't fit; with a fourth "Module 0.58.0" entry. Its `README.md` says so in Spending charges, a
+  new Finished in Foundry bullet, the line on what's left to Foundry, and its Layout's rows for
+  `command-charges.mjs`, `command-uses.mjs` and a new `in-foundry.mjs`; for Wild Shape in its
+  behavior notes, its Midi-QOL one among them, and its Layout's rows for `wild-shape-effects.mjs`
+  and `wild-shape-hooks.mjs`; and for summoning in Players' attacks and spells, its settings table's
   Summoned creatures come from, a behavior note on the card's Summon button, and its Layout's rows
   for `sheet-summon.mjs`, `command-summon.mjs` and a new `pack-creatures.mjs`, the compendium
-  reading Wild Shape's Beasts and a summoning's creatures share; its `test/README.md`'s rows for
+  reading Wild Shape's Beasts and a summoning's creatures share. Its `test/README.md`'s rows for
   Foundry's, dnd5e's and Midi-QOL's stand-ins say what they now model, and `test/harness-all.sh`'s
-  comment the summoning's creatures; and its `CLAUDE.md`'s Ground layer names which apps read uses
+  comments say what each new run pins; and its `CLAUDE.md`'s Ground layer names which apps read uses
   finished in Foundry, its Sheets layer the creatures a compendium's index lists, and its Commands
   layer a summoning's creatures listed and the one chosen placed from its card. (app and module,
   items 76, 77, 78, 127, 128, 129 and 130)
+- **ROADMAP kept current.** ROADMAP.md gains a v0.58 section, the release candidate, listing six
+  checks to make at the table before module v0.58.0 is tagged: Wild Companion, a console line saying
+  what the table's copy spends and summons, then its Use spending Wild Shape and its creature chosen
+  in the app and placed by the card's Summon without dnd5e's compendium browser; the Player's
+  Handbook's Conjure Animals, a console line saying whether its Spectral Animals are found, and its
+  Cast where they aren't; Restore from a held Use on a phone; Moonbeam begun as a beast going on
+  after the return; a beast put to Sleep or knocked Unconscious coming back with Prone once; and,
+  under dnd5e 6.0.5's Auto apply downed, a beast dropped to 0 hit points coming back conscious
+  (item 134). v0.57's four checks stay as they were, not yet tried at the table. Under "Before
+  v1.0", batch 14 reads as done, its seven items taken out with a line saying so where each run of
+  them stood, and the plan's opening says batches 1 to 6 and 8 to 14 are done. Items 131 to 136,
+  under "Found while building Batch 14", are what batch 14 found: a feature's spell-slot way spent
+  only at its own level (131); transformations with a choice, still used in Foundry (132); a
+  spell's card from Wild Shape that no longer finds its spell after the return (133); dnd5e 6's
+  auto-applied Unconscious that can come back on the druid (134); a summoning's creature not chosen
+  at the Gamemaster's seat (135); and tidy-ups found building item 130 (136). Item 137, the clash
+  with dnd5e's own Prone at Wild Shape's return, found and fixed in this batch, reads as done. The
+  known limits say how a summoning's creature is chosen and where it comes from, what's left to
+  Foundry of summonings and transformations, what Restore gives back, that a feature whose activity
+  names nothing to spend spends none from the app, and what the end of Wild Shape keeps and leaves.
+  (app)
 
 ## v0.57.0 — 2026-12-01
 
