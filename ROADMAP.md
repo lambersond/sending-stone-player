@@ -504,7 +504,8 @@ next week's are planned from where it ends.
     set on 2026-11-30, on the owner's word. With them, items 123, 131, 132 and 133, added on
     2026-12-03, on the owner's word: the picker's chip rows and the arrow keys, a feature's
     spell-slot way at a higher level, transformations with a choice from the app, and a spell's card
-    from Wild Shape after the return.
+    from Wild Shape after the return. Planned on 2026-12-03:
+    [docs/plans/batch-15/README.md](docs/plans/batch-15/README.md).
 16. Items 69, 99, 100 and 102, the module's tidy-ups: what the import cycle left over, the checks of
     commands that aren't rolls, a description's hash, and its "a" or "an"; and items 94, 108, 118
     and 120, fixes to the harness and the e2e alone: set on 2026-11-30, on the owner's word. With
