@@ -501,9 +501,10 @@ next week's are planned from where it ends.
     keeps and leaves: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0.
 15. Items 109, 110 and 119, focus and the picker: a toast over the control that has focus, focus
     lost when a favorite's move isn't made, and the picker saying nothing of who can't be ticked:
-    set on 2026-11-30, on the owner's word. With them, items 123, 131 and 132, added on 2026-12-03,
-    on the owner's word: the picker's chip rows and the arrow keys, a feature's spell-slot way at a
-    higher level, and transformations with a choice from the app.
+    set on 2026-11-30, on the owner's word. With them, items 123, 131, 132 and 133, added on
+    2026-12-03, on the owner's word: the picker's chip rows and the arrow keys, a feature's
+    spell-slot way at a higher level, transformations with a choice from the app, and a spell's card
+    from Wild Shape after the return.
 16. Items 69, 99, 100 and 102, the module's tidy-ups: what the import cycle left over, the checks of
     commands that aren't rolls, a description's hash, and its "a" or "an"; and items 94, 108, 118
     and 120, fixes to the harness and the e2e alone: set on 2026-11-30, on the owner's word. With
@@ -911,7 +912,7 @@ brings, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0.
      up after Wild Shape ends (module 0.58.0) has a chat card that names the beast's copy of the
      spell, deleted with the form; its buttons from before the return, a later save or damage, find
      no spell. The module could point the card at the druid's own copy as it moves the
-     concentration. Found planning item 76. In no batch yet.
+     concentration. Found planning item 76. In batch 15.
 134. **Wild Shape at 0 hit points under dnd5e 6's Auto-Apply Downed:** healed, the druid can stay
      Unconscious. Under dnd5e 6 with Auto-Apply Downed set to Always (its default is Never), a form
      dropped to 0 hit points in a fight is made Unconscious by dnd5e, as the form keeps the
