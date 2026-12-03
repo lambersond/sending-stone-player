@@ -281,14 +281,15 @@ so an item from it is named with its number when it was built, which may since b
   Unconscious and waking as she's healed (item 134). v0.57's four checks stay as they were, not yet
   tried at the table. Under "Before v1.0", batch 14 reads as done, its seven items taken out with a
   line saying so where each run of them stood, and the plan's opening says batches 1 to 6 and 8 to
-  14 are done. Items 131 to 136, under "Found while building Batch 14", are what batch 14 found: a
-  feature's spell-slot way spent only at its own level (131); transformations with a choice, still
-  used in Foundry (132); a spell's card from Wild Shape that no longer finds its spell after the
-  return (133); dnd5e 6's auto-applied Unconscious that can come back on the druid without dnd5e's
-  mark, so that healing her doesn't lift it (134); a summoning's creature not chosen at the
-  Gamemaster's seat (135); and tidy-ups found building item 130 (136). Item 137, the clash with
-  dnd5e's own Prone at Wild Shape's return, found and fixed in this batch, reads as done. The known
-  limits say how a summoning's creature is chosen and where it comes from, what's left to Foundry of
+  14 are done. Items 131 to 136 and 138, under "Found while building Batch 14", are what batch 14
+  found: a feature's spell-slot way spent only at its own level (131); transformations with a
+  choice, still used in Foundry (132); a spell's card from Wild Shape that no longer finds its spell
+  after the return (133); dnd5e 6's auto-applied Unconscious that can come back on the druid without
+  dnd5e's mark, so that healing her doesn't lift it (134); a summoning's creature not chosen at the
+  Gamemaster's seat (135); tidy-ups found building item 130 (136); and the module harness's ask
+  across its minute, which a loaded machine can let expire (138). Item 137, the clash with dnd5e's
+  own Prone at Wild Shape's return, found and fixed in this batch, reads as done. The known limits
+  say how a summoning's creature is chosen and where it comes from, what's left to Foundry of
   summonings and transformations, what Restore gives back, that a feature whose activity names
   nothing to spend spends none from the app, and what the end of Wild Shape keeps and leaves. (app)
 

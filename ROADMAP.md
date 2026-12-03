@@ -933,6 +933,14 @@ Item 137, Wild Shape's return clashing with dnd5e's own Prone where the beast wa
 knocked Unconscious, which could lose the rest of the return, found building item 78, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.58.0-rc.
 
+138. **The module harness's ask across its minute, under load:** `later-dice.mjs`'s case of a roll
+     whose run waits on an ask answers the ask 58 seconds after it was asked, by the wall clock,
+     against the ask's minute: 2 seconds to spare. In batch 14's final checks, run while the whole
+     e2e pass loaded the machine, `later-dice MIDI=1 LIBWRAPPER=1` saw the ask expire first ("never
+     a timeout first", 22 of its 61 checks), and passed all 61 run again alone on the same commit.
+     The case could answer with more to spare, or pass its time by a clock the harness holds. Found
+     in batch 14's final checks. In no batch yet.
+
 ## v1.0
 
 The major release of the app and the module, once the work planned before it is done and the
