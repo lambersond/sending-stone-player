@@ -3707,6 +3707,41 @@ describe('enchant activities and enchantments, from module 0.21.0', () => {
   })
 })
 
+// Module 0.58.0 (item 129): a use made as it is, its card finished in Foundry: a summoning whose
+// creature isn't in Foundry, with no `summon`, or a transformation into one set creature.
+describe('uses finished in Foundry, from module 0.58.0', () => {
+  const targets = {
+    self: false,
+    area: false,
+    count: null,
+    perLevel: null,
+    affects: null,
+  }
+  const lostCall = { id: 'lcSummon', type: 'summon', targets, inFoundry: true }
+  const wolfShape = {
+    id: 'shapeOfTheWoForm',
+    type: 'transform',
+    targets,
+    inFoundry: true,
+  }
+
+  it('reads a summoning marked so with no creatures, and a transformation marked so', () => {
+    for (const use of readUse(lostCall)) expect(use).toEqual(lostCall)
+    for (const use of readUse(wolfShape)) expect(use).toEqual(wolfShape)
+  })
+
+  it.each([
+    ['a transformation not marked', { ...wolfShape, inFoundry: undefined }],
+    [
+      'a summoning with no creatures, not marked',
+      { ...lostCall, inFoundry: undefined },
+    ],
+    ['one marked anything but true', { ...wolfShape, inFoundry: 1 }],
+  ])('reads %s as none, used in Foundry', (_name, use) => {
+    for (const read of readUse(use)) expect(read).toBeNull()
+  })
+})
+
 describe('summon activities, from module 0.54.0', () => {
   const familiar = summonUse('ffSummon', {
     profiles: [
@@ -3836,6 +3871,89 @@ describe('summon activities, from module 0.54.0', () => {
     })
     expect(read.summon.types).toEqual([{ key: 'fey', label: 'Fey' }])
     expect(read.summon.sizes).toEqual([])
+  })
+})
+
+/** The creatures a summoning lists, as a command's result says them and as read. */
+const listed = (summonCreatures: unknown) =>
+  (
+    parseGameEvent('command.result', {
+      id: 'req-1',
+      status: 'done',
+      visible: true,
+      rolls: [],
+      summonCreatures,
+    })?.data as any
+  ).summonCreatures
+
+describe('the creature of a summoning chosen, from module 0.58.0 (item 130)', () => {
+  const animals = summonUse('caSummon', {
+    profiles: [summonProfile('caCr1', '2 × Challenge Rating of 1 or lower')],
+  })
+  const wolf = {
+    uuid: 'Compendium.dnd5e.monsters.Actor.wolf000000000000',
+    name: 'Wolf',
+    img: 'wolf.webp',
+    size: 'Medium',
+    type: 'Beast',
+    cr: 0.25,
+    ac: 13,
+    speeds: ['Walk 40 ft'],
+    source: 'Monsters (SRD)',
+  }
+  it('reads a summoning its player may choose the creature of as choosable, and anything but true as not', () => {
+    const [read] = readUse({
+      ...animals,
+      summon: { ...animals.summon, choosable: true },
+    })
+    expect(read.summon.choosable).toBe(true)
+    for (const choosable of [false, 'true', 1, null]) {
+      const [unread] = readUse({
+        ...animals,
+        summon: { ...animals.summon, choosable },
+      })
+      expect(unread.summon.choosable).toBeUndefined()
+      expect(unread.summon.profiles).toEqual(animals.summon!.profiles)
+    }
+  })
+
+  it('reads the creatures listed, a bad one dropped, cut to 200', () => {
+    expect(listed({ creatures: [wolf], more: false, cr: 1 })).toEqual({
+      creatures: [wolf],
+      more: false,
+      cr: 1,
+    })
+    const bad = [
+      { ...wolf, uuid: 'Actor.wolf000000000000' },
+      { ...wolf, name: '' },
+      { ...wolf, cr: -1 },
+      'wolf',
+    ]
+    expect(
+      listed({ creatures: [...bad, wolf], more: true, cr: 1 }).creatures,
+    ).toEqual([wolf])
+    const many = Array.from({ length: 201 }, (_, i) => ({
+      ...wolf,
+      name: `Wolf ${i}`,
+    }))
+    const cut = listed({ creatures: many, more: true, cr: 1 }).creatures
+    expect(cut.map(({ name }: { name: string }) => name)).toEqual(
+      many.slice(0, 200).map(({ name }) => name),
+    )
+  })
+
+  it('reads a creature with no size, type or armor class, and no speeds, keeping it', () => {
+    const bare = { ...wolf, img: null, size: null, type: null, ac: null }
+    expect(
+      listed({ creatures: [{ ...bare, speeds: 'fast' }], more: false, cr: 0 })
+        .creatures,
+    ).toEqual([{ ...bare, speeds: [] }])
+  })
+
+  it('leaves out a listing that can’t be read', () => {
+    for (const bad of [{ creatures: [wolf] }, { more: false, cr: 1 }, 'all']) {
+      expect(listed(bad)).toBeUndefined()
+    }
   })
 })
 

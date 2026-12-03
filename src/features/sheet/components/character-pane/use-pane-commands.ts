@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { useCounterWaits } from './use-counter-waits'
 import { useHitPointWaits } from './use-hit-point-waits'
 import { useSlotWaits } from './use-slot-waits'
 import { slotName } from '@/features/sheet/utils/slot-words'
@@ -159,6 +160,9 @@ export function usePaneCommands({
   // campaign lets the player, whatever the rolls and this device's Send to the table: a line among
   // the rolls says how it went, on whichever tab, and the tile waits for the game once one is sent.
   const hitPointWaits = useHitPointWaits(table.states, sheet.hp)
+  // From module 0.58.0, a counter's charges spent restored, while the game takes it from here: a
+  // line among the rolls says how it went, and the counter waits for the game once one is sent.
+  const counterWaits = useCounterWaits(table.states, sheet)
   // A counter's charges spent directly, and Heroic Inspiration used or gained, while the game takes
   // them from here: each posts a line in the game's chat, the Gamemaster's marked as theirs.
   const charging: ChargeActions = {
@@ -169,6 +173,19 @@ export function usePaneCommands({
           logged => table.sendSpend(logged, { counter, count }),
         )
       },
+    }),
+    ...(table.takes('restore') && {
+      restore: (counter, count, from, counterName) => {
+        if (counterWaits.waiting(counter)) return
+        command(
+          () => logCharge(counterName, { restored: count }),
+          logged => {
+            table.sendRestore(logged, { counter, count, from })
+            counterWaits.sent({ id: logged.id, counter, from })
+          },
+        )
+      },
+      restoreWaiting: counterWaits.waiting,
     }),
     ...(table.takes('inspiration') && {
       inspire: inspiration => {

@@ -5,7 +5,11 @@ import type {
   DamageModifiers,
   SummonChoice,
 } from '@/types/roll'
-import type { SheetAction, SheetEnchant } from '@/types/sending-stone'
+import type {
+  SheetAction,
+  SheetEnchant,
+  SummonCreatures,
+} from '@/types/sending-stone'
 import type { TableCombatant } from '@/types/table'
 
 /** An attack, or a use, whose choices are being made. */
@@ -46,6 +50,11 @@ export type Picked = {
   enchant?: EnchantChoice
   /** For a use of a summon activity, from module 0.54.0, the creature, and its type and size. */
   summon?: SummonChoice
+  /**
+   * For a summoning by Challenge Rating, from module 0.58.0, the name of the creature its player
+   * chose, for the tray.
+   */
+  creature?: string
   /** For damage on its own, from module 0.41.0: spend what its use would, as its switch says. */
   consume?: true
 }
@@ -105,6 +114,28 @@ export type Targeting = {
   setTicked: (ticked: string[]) => void
   pick: (targets: TableCombatant[]) => void
 }
+
+/**
+ * The creature its player chose for a summoning by Challenge Rating, from module 0.58.0: its
+ * compendium Actor's uuid, its name and line ("Medium Beast · CR 1/4"), and the profile and level
+ * it was chosen for, as it may not fit another.
+ */
+export type ChosenCreature = {
+  uuid: string
+  name: string
+  line: string
+  profile: string
+  level: number | null
+}
+
+/**
+ * The creatures a summoning may summon as they're read, from module 0.58.0: being found, listed,
+ * or not, and why.
+ */
+export type CreatureListing =
+  | { status: 'loading' }
+  | { status: 'done'; list: SummonCreatures }
+  | { status: 'failed'; reason: string }
 
 /**
  * One of the ways or creatures to choose among, as a chip: its id, what it shows, and what a

@@ -93,6 +93,8 @@ function usedWord(roll: LocalUse): string {
   // A spell slot from the dots, from module 0.42.1, as its line says it.
   if (roll.slot) return roll.slot === 'spend' ? 'spent' : 'restored'
   if (roll.spent !== undefined) return `spent ${roll.spent}`
+  // Charges restored, from module 0.58.0.
+  if (roll.restored !== undefined) return `restored ${roll.restored}`
   if (roll.inspiration === 'gain') return 'gained'
   return roll.spell ? 'cast' : 'used'
 }

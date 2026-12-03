@@ -1227,6 +1227,82 @@ describe('summon activities, from module 0.54.0', () => {
   })
 })
 
+describe('a summoning’s creature chosen, from module 0.58.0 (item 130)', () => {
+  const wolf = 'Compendium.dnd5e.monsters.Actor.wolf000000000000'
+  const listing = {
+    kind: 'summonCreatures',
+    mode: 0,
+    explicit: false,
+    extras: [],
+    dice: [],
+    summonCreatures: {
+      item: 'conjureAnimals',
+      activity: 'caSummon',
+      profile: 'caCr100000000000',
+      level: 3,
+    },
+  }
+
+  it('takes a use naming a compendium Actor as its creature, and nothing else as one', () => {
+    const summon = { profile: 'caCr100000000000', creature: wolf }
+    expect(parseSummoning({ summon }).success).toBe(true)
+    for (const creature of [
+      'Actor.wolf000000000000',
+      'Compendium.dnd5e.monsters.Item.wolf000000000000',
+      'Compendium.dnd5e.monsters.Actor.wolf',
+      7,
+    ]) {
+      expect(parseSummoning({ summon: { ...summon, creature } }).success).toBe(
+        false,
+      )
+    }
+  })
+
+  it('takes a listing of a summoning’s creatures at a level, or none but a spell’s', () => {
+    expect(parseKind(listing, {}).success).toBe(true)
+    expect(
+      parseKind(listing, {
+        summonCreatures: { ...listing.summonCreatures, level: null },
+      }).success,
+    ).toBe(true)
+  })
+
+  it.each([
+    ['a level past the 9th', { level: 10 }],
+    ['a level of a part', { level: 2.5 }],
+    ['a level as words', { level: '3' }],
+    ['no level', { level: undefined }],
+    ['no profile', { profile: undefined }],
+    ['a profile that isn’t an id', { profile: 'CR 1' }],
+    ['anything else', { creature: wolf }],
+  ])('refuses a listing with %s', (_name, fields) => {
+    const parsed = parseKind(listing, {
+      summonCreatures: { ...listing.summonCreatures, ...fields },
+    })
+    expect(parsed.success).toBe(false)
+  })
+
+  it('takes the summoning listed only with a listing, and refuses dice thrown with one', () => {
+    expect(issuesOf(listing, { summonCreatures: undefined })).toEqual([
+      [
+        'summonCreatures',
+        'A list of creatures, and only that, names a summoning',
+      ],
+    ])
+    expect(
+      issuesOf(perception, { summonCreatures: listing.summonCreatures }),
+    ).toEqual([
+      [
+        'summonCreatures',
+        'A list of creatures, and only that, names a summoning',
+      ],
+    ])
+    expect(issuesOf(listing, { mode: 1 })).toEqual([
+      ['dice', 'Listing creatures throws no dice'],
+    ])
+  })
+})
+
 describe('a use at its user, from module 0.22.0', () => {
   it('takes a use at its user, besides its targets, or none', () => {
     expect(parseUse({ self: true }).success).toBe(true)
@@ -1366,8 +1442,9 @@ describe('concentration, charges and Heroic Inspiration, from module 0.29.0', ()
       false,
     )
     expect(parseKind(endingConcentration, { count }).success).toBe(false)
+    // Changed on purpose (item 128): charges restored say how many too, from module 0.58.0.
     expect(issuesOf(perception, { count })).toEqual([
-      ['count', 'Charges spent, and only those, say how many'],
+      ['count', 'Charges spent or restored, and only those, say how many'],
     ])
   })
 
@@ -2952,7 +3029,11 @@ describe('schemas/roll-request, a spell slot spent or restored, from module 0.42
     [
       'charges',
       { counter: { item: 'sorcery' }, count: 1 },
-      ['counter', 'Charges spent, and only those, name their counter'],
+      // Changed on purpose (item 128): charges restored name theirs too, from module 0.58.0.
+      [
+        'counter',
+        'Charges spent or restored, and only those, name their counter',
+      ],
     ],
     [
       'Heroic Inspiration',
@@ -3085,7 +3166,11 @@ describe('schemas/roll-request, a spell prepared or unprepared, from module 0.42
     [
       'charges',
       { counter: { item: 'sorcery' }, count: 1 },
-      ['counter', 'Charges spent, and only those, name their counter'],
+      // Changed on purpose (item 128): charges restored name theirs too, from module 0.58.0.
+      [
+        'counter',
+        'Charges spent or restored, and only those, name their counter',
+      ],
     ],
     [
       'a cast’s slot',
@@ -3125,6 +3210,63 @@ describe('schemas/roll-request, a spell prepared or unprepared, from module 0.42
     expect(parseKind(preparing, { actorId: 'actorVex0001' }).success).toBe(
       false,
     )
+  })
+})
+
+// Module 0.58.0 (item 128): so many of a counter's uses spent restored, from the count the page
+// showed.
+describe('schemas/roll-request, charges restored, from module 0.58.0', () => {
+  const restoring = {
+    ...spending,
+    kind: 'restore',
+    counter: { item: 'phbdrdWildShape0' },
+    count: 1,
+    from: 1,
+  }
+
+  it('takes one as the module does, from any count shown, none left among them', () => {
+    expect(parseKind(restoring, {}).success).toBe(true)
+    expect(parseKind(restoring, { from: 0 }).success).toBe(true)
+    expect(parseKind(restoring, { count: 3, from: 17 }).success).toBe(true)
+    expect(
+      parseKind(restoring, { counter: { resource: 'primary' } }).success,
+    ).toBe(true)
+  })
+
+  it.each([
+    ['no counter', { counter: undefined }, 'counter'],
+    ['no count', { count: undefined }, 'count'],
+    ['no count it was made from', { from: undefined }, 'from'],
+    ['a count it was made from below 0', { from: -1 }, 'from'],
+    ['a count it was made from of a part', { from: 1.5 }, 'from'],
+    ['a count of 0', { count: 0 }, 'count'],
+  ])('refuses one with %s', (_name, fields, path) => {
+    const parsed = parseKind(restoring, fields)
+    expect(parsed.success).toBe(false)
+    expect(parsed.error?.issues.map(issue => issue.path.join('.'))).toContain(
+      path,
+    )
+  })
+
+  it('takes the count it was made from only with charges restored', () => {
+    expect(issuesOf(spending, { from: 2 })).toEqual([
+      [
+        'from',
+        'Charges restored, and only those, say the count they were made from',
+      ],
+    ])
+    expect(issuesOf(perception, { from: 2 })).toEqual([
+      [
+        'from',
+        'Charges restored, and only those, say the count they were made from',
+      ],
+    ])
+  })
+
+  it('refuses any dice thrown, as restoring throws none', () => {
+    expect(issuesOf(restoring, { mode: 1 })).toEqual([
+      ['dice', 'Restoring throws no dice'],
+    ])
   })
 })
 

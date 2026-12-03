@@ -112,6 +112,7 @@ import type {
   SheetSpend,
   SheetSummon,
   SheetSummonProfile,
+  SummonCreature,
   SheetUse,
   SheetUses,
   SheetWildShape,
@@ -293,6 +294,8 @@ const summonOptionsSchema = listOf(
  * What a summon activity summons, from module 0.54.0: its creatures, each once, at least one; and
  * the creature types and sizes it offers a choice of, none where missing. A malformed creature is
  * dropped, and so is the whole where none is left, so that the activity reads as used in Foundry.
+ * From module 0.58.0, whether its player may choose the creature of a summoning by Challenge
+ * Rating, `choosable`; anything but `true` read as no.
  */
 const summonSchema: z.ZodType<SheetSummon | undefined> = leftOut(
   z.looseObject({
@@ -308,6 +311,7 @@ const summonSchema: z.ZodType<SheetSummon | undefined> = leftOut(
       .refine(profiles => profiles.length > 0),
     types: summonOptionsSchema,
     sizes: summonOptionsSchema,
+    choosable: z.literal(true).optional().catch(undefined),
   }),
 )
 
@@ -437,6 +441,8 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
       'check',
       'enchant',
       'summon',
+      // From module 0.58.0, used as it is (`inFoundry`).
+      'transform',
     ]),
     targets: z.looseObject({
       self: z.boolean().catch(false),
@@ -461,15 +467,19 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
     // From module 0.54.0, for a summon activity.
     summon: summonSchema,
     spends: spendsSchema,
+    // From module 0.58.0: used from here as it is, its card finished in Foundry.
+    inFoundry: leftOut(z.literal(true)),
   })
   .nullable()
   .optional()
   .catch(null)
   // An enchant activity that can't say what it enchants is used in Foundry, and so is a summon
-  // activity that can't say what it summons.
+  // activity that can't say what it summons, but from module 0.58.0 one used as it is; and a
+  // transformation is, but one used as it is.
   .transform(use =>
     (use?.type === 'enchant' && !use.enchant) ||
-    (use?.type === 'summon' && !use.summon)
+    (use?.type === 'summon' && !use.summon && !use.inFoundry) ||
+    (use?.type === 'transform' && !use.inFoundry)
       ? null
       : use,
   )
@@ -2112,6 +2122,22 @@ const beastSchema: z.ZodType<BeastEntry> = z.object({
 })
 
 /**
+ * A creature a summoning by Challenge Rating may summon, as the game lists them (module 0.58.0):
+ * one this app couldn't send back, by a uuid that isn't a compendium's Actor's, is left out.
+ */
+const summonCreatureSchema: z.ZodType<SummonCreature> = z.object({
+  uuid: z.string().regex(FORM_UUID),
+  name: z.string().min(1).max(200),
+  img: nullableString,
+  size: nullableString,
+  type: nullableString,
+  cr: z.number().min(0),
+  ac: nullableNumber,
+  speeds: z.array(z.string()).max(10).catch([]),
+  source: z.string().max(200).catch(''),
+})
+
+/**
  * Which of a character's other coins went as its coins were taken away or handed out, from module
  * 0.49.0: by coin, a whole number of 1 or more each, of no more kinds than any world has. Its
  * counts may be far above what one command names, as where smaller coins pay for larger ones.
@@ -2313,6 +2339,18 @@ const commandResultSchema: z.ZodType<CommandResult> = z.object({
         limits: formLimitsSchema,
       }),
     ]),
+  ),
+  // From module 0.58.0, for the creatures a summoning by Challenge Rating may summon: no more than
+  // the game lists at once, a bad one dropped.
+  summonCreatures: leftOut(
+    z.object({
+      creatures: z
+        .array(z.unknown())
+        .transform(creatures => creatures.slice(0, MOST_FORMS))
+        .pipe(listOf(summonCreatureSchema)),
+      more: z.boolean(),
+      cr: z.number().min(0),
+    }),
   ),
   // From module 0.41.0, for damage on its own that asked to spend what its use would: what dnd5e
   // recorded as spent, in order, none where nothing was, and whether concentration began.

@@ -1704,6 +1704,48 @@ export const summonUse = (
   summon: { profiles: [], types: [], sizes: [], ...summon },
 })
 
+/**
+ * The 2024 druid's Wild Companion, as the module sends it (ROADMAP item 127): no uses of its own,
+ * and two ways to summon, with a spell slot, which spends nothing the sheet counts, first, then
+ * with Wild Shape, which spends one of Wild Shape's uses; the row the first, as dnd5e lists them.
+ */
+export function wildCompanionAction(
+  fields: Partial<SheetAction> = {},
+): SheetAction {
+  const wolf = [summonProfile('wcProfile0000000', 'Beast')]
+  const slotWay: SheetActivity = {
+    id: 'dnd5eactivity000',
+    name: 'Summon with Spell Slot',
+    type: 'summon',
+    activation: 'Action',
+    range: '10 ft',
+    target: null,
+    toHit: null,
+    save: null,
+    damage: [],
+    uses: null,
+    activity: summonUse('dnd5eactivity000', { profiles: wolf }),
+  }
+  const shapeWay: SheetActivity = {
+    ...slotWay,
+    id: 'jKEcwnfOpZdxX2JV',
+    name: 'Summon with Wild Shape',
+    activity: {
+      ...summonUse('jKEcwnfOpZdxX2JV', { profiles: wolf }),
+      spends: [{ counter: { item: 'phbdrdWildShape0' }, amount: 1 }],
+    },
+  }
+  return sheetAction({
+    id: 'phbdrdWildCompan',
+    name: 'Wild Companion',
+    activation: slotWay.activation,
+    range: slotWay.range,
+    activity: slotWay.activity,
+    activities: [slotWay, shapeWay],
+    ...fields,
+  })
+}
+
 /** A creature a summon activity offers, as the module sends it from 0.54.0. */
 export const summonProfile = (
   id: string,

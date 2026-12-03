@@ -4,6 +4,7 @@ import { useDescriptionActions } from '../description-actions/use-description-ac
 import { useLinkMenus } from '../description-link/use-link-menus'
 import { useDamageRolls } from './use-damage-rolls'
 import { useD20Rolls } from '@/features/rolling/components/d20-rolls/use-d20-rolls'
+import { useShownCounter } from '@/features/sheet/hooks/use-shown-counter'
 import { castIndex } from '@/utils/casts'
 import type { TableDamage, ActionRows } from './types'
 import type {
@@ -44,6 +45,9 @@ export function useActionRows({
 }>): { rows: ActionRows; dialogs: ReactNode } {
   const spellbook = sheet.spells
   const casts = useMemo(() => castIndex(sheet), [sheet])
+  // The counters a row's menu restores, from module 0.58.0, found as the sheet shows them, read
+  // once for the sheet whatever the number of rows.
+  const counter = useShownCounter(sheet)
   const { actions: d20, dialogs } = useD20Rolls(onRoll)
   // A check an activity asks for rolls as a description's does, against its DC; and damage on its
   // own asks its kind from its chip, as a description's damage does.
@@ -69,6 +73,7 @@ export function useActionRows({
       about,
       menus,
       recharges: tableDamage?.recharges === true,
+      counter,
     },
     dialogs: createElement(Fragment, null, dialogs, damageMenu, info, checks),
   }

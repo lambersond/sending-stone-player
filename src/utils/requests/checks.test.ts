@@ -3547,6 +3547,141 @@ describe('utils/roll-requests for summon activities, from module 0.54.0', () => 
   })
 })
 
+/** Find Familiar's creature not in Foundry (module 0.58.0): its summon marked so, no `summon`. */
+const lost = () => {
+  const sheet = summoningSheet()
+  const familiar = sheet.spells[0].spells[0]
+  const marked = { ...familiar.activity!, inFoundry: true as const }
+  delete marked.summon
+  familiar.activity = marked
+  return sheet
+}
+
+// Module 0.58.0 (item 129): a use made as it is, its card finished in Foundry, chooses nothing and
+// is used at no one.
+/** Thorin's sheet, his Conjure Animals, and here his Summon Beast, marked choosable or not. */
+const choosableSheet = (choosable = true) => {
+  const sheet = summoningSheet()
+  if (choosable) {
+    sheet.spells[2].spells[0].activity!.summon!.choosable = true
+    sheet.spells[1].spells[0].activity!.summon!.choosable = true
+  }
+  return sheet
+}
+
+/** The creatures of one of Thorin's summonings listed, at this level. */
+const creaturesListed = (
+  fields: Partial<NonNullable<RollRequestInput['summonCreatures']>>,
+  sheet = choosableSheet(),
+) =>
+  summonCheck(
+    {
+      kind: 'summonCreatures',
+      summonCreatures: {
+        item: 'conjureAnimals',
+        activity: 'caSummon',
+        profile: 'caCr1',
+        level: 3,
+        ...fields,
+      },
+    },
+    sheet,
+  )
+
+describe('utils/roll-requests for a summoning’s creature chosen, from module 0.58.0 (item 130)', () => {
+  const WOLF = 'Compendium.dnd5e.monsters.Actor.wolf000000000000'
+  it.each([
+    ['Conjure Animals at the 3rd', {}, undefined],
+    ['Conjure Animals at the 9th', { level: 9 }, undefined],
+    [
+      'Summon Beast’s Air from the 3rd',
+      {
+        item: 'summonBeast',
+        activity: 'sbSummon',
+        profile: 'airProfile000000',
+      },
+      undefined,
+    ],
+    [
+      'Summon Beast’s Air below it',
+      {
+        item: 'summonBeast',
+        activity: 'sbSummon',
+        profile: 'airProfile000000',
+        level: 2,
+      },
+      'creature',
+    ],
+    ['a profile it doesn’t offer', { profile: 'caCr3' }, 'creature'],
+    ['an item not on the sheet', { item: 'gone' }, 'unknown'],
+    ['another activity of the item', { activity: 'caOther' }, 'unknown'],
+    [
+      'Pack of Wolves, not by Challenge Rating',
+      {
+        item: 'packOfWolves',
+        activity: 'pwSummon',
+        profile: 'wolvesProfile000',
+        level: null,
+      },
+      'unknown',
+    ],
+  ] as const)(
+    'lists the creatures of %s, or says why not',
+    (_name, fields, expected) => {
+      expect(creaturesListed(fields)).toBe(expected)
+    },
+  )
+
+  it('lists none of a summoning its sheet doesn’t mark choosable', () => {
+    expect(creaturesListed({}, choosableSheet(false))).toBe('unknown')
+  })
+
+  it('casts a summoning with its creature chosen only where its sheet marks it choosable', () => {
+    const chosen = { profile: 'caCr1', creature: WOLF }
+    const cast = (sheet: CharacterSheet) =>
+      summon('conjureAnimals', 'caSummon', 'spell3', chosen, {}, sheet)
+    expect(cast(choosableSheet())).toBeUndefined()
+    expect(cast(choosableSheet(false))).toBe('creature')
+    expect(
+      summon(
+        'conjureAnimals',
+        'caSummon',
+        'spell3',
+        { profile: 'caCr1' },
+        {},
+        choosableSheet(false),
+      ),
+    ).toBeUndefined()
+  })
+})
+
+describe('utils/roll-requests for uses finished in Foundry, from module 0.58.0', () => {
+  it('lets one be cast as it is, at the level asked, nothing chosen', () => {
+    expect(
+      summon('findFamiliar', 'ffSummon', 'spell1', undefined, {}, lost()),
+    ).toBeUndefined()
+  })
+
+  it.each<[string, Partial<RollRequestInput>, string]>([
+    [
+      'a target',
+      { targets: [{ combatId: 'combat-1', combatantId: 'cmb-goblin' }] },
+      'target',
+    ],
+    ['its user', { self: true as const }, 'target'],
+    ['a creature chosen', { summon: { profile: OWL } }, 'unknown'],
+    [
+      'an enchantment chosen',
+      { enchant: { profile: 'Oy8fP2N3q4R5s6T7' } },
+      'unknown',
+    ],
+  ])('refuses one with %s, as the game does', (_name, fields, refusal) => {
+    expect(
+      summon('findFamiliar', 'ffSummon', 'spell1', undefined, fields, lost()),
+    ).toBe(refusal)
+  })
+})
+
 /** A sheet as this app reads and keeps it, from the post it came in. */
 const kept = (sheet: unknown) =>
   (
@@ -3892,6 +4027,14 @@ const spend = (
   sheet?: CharacterSheet,
 ) => charge({ kind: 'spend', counter, count }, sheet)
 
+/** Restoring this many of a counter from the uses left the page showed, as Ember's sheet stands. */
+const restore = (
+  counter: RollRequestInput['counter'],
+  count: number,
+  from: number,
+  sheet?: CharacterSheet,
+) => charge({ kind: 'restore', counter, count, from }, sheet)
+
 /** Ending one of Ember's concentrations, as her sheet stands. */
 const endOf = (effect: string, sheet?: CharacterSheet) =>
   charge({ kind: 'endConcentration', concentration: { effect } }, sheet)
@@ -4019,6 +4162,46 @@ describe('utils/roll-requests for concentration, charges and Heroic Inspiration,
 
     it('refuses more than are left of one used up', () => {
       expect(spend({ item: 'lucky' }, 1)).toBe('short')
+    })
+  })
+
+  // Module 0.58.0 (item 128): a counter's uses spent restored, from the count the page showed.
+  describe('checkRoll for charges restored', () => {
+    it.each([
+      ["a feature's", { item: 'sorcery' }, 8, 12],
+      ["a feature's used up", { item: 'lucky' }, 0, 3],
+      ["a resource's, among the favorites", { resource: 'primary' }, 3, 1],
+    ] as const)(
+      'lets the player restore %s, up to its most, from the count shown',
+      (_name, counter, left, used) => {
+        expect(restore(counter, 1, left)).toBeUndefined()
+        expect(restore(counter, used, left)).toBeUndefined()
+        expect(restore(counter, used + 1, left)).toBe('full')
+      },
+    )
+
+    it('refuses one at full, as none is used', () => {
+      expect(restore({ item: 'replicate' }, 1, 3)).toBe('full')
+    })
+
+    it('refuses one from a count the sheet no longer shows, as spent or restored meanwhile', () => {
+      expect(restore({ item: 'sorcery' }, 1, 9)).toBe('changed')
+      expect(restore({ item: 'sorcery' }, 1, 7)).toBe('changed')
+      expect(restore({ item: 'lucky' }, 1, 1)).toBe('changed')
+    })
+
+    it("refuses a counter the sheet doesn't show as spendable from here, or with no sheet", () => {
+      expect(restore({ item: 'potion' }, 1, 1)).toBe('uses')
+      expect(restore({ item: 'nowhere' }, 1, 0)).toBe('uses')
+      expect(restore({ item: 'sorcery', activity: 'spUtility' }, 1, 8)).toBe(
+        'uses',
+      )
+      expect(
+        charge(
+          { kind: 'restore', counter: { item: 'lucky' }, count: 1, from: 0 },
+          null,
+        ),
+      ).toBe('uses')
     })
   })
 

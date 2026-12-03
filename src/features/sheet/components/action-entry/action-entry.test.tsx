@@ -1403,7 +1403,9 @@ describe('components/character-sheet/action-entry, favorites, from module 0.37.0
         op: 'add',
       },
     ])
-    // A press on its chip is the chip's.
+    // Changed on purpose (item 128): a press on its chip opens its menu too, as its row's does, so
+    // that a Use held restores what it spent.
+    await user.keyboard('{Escape}')
     expect(
       fireEvent.contextMenu(
         within(free).getByRole('button', {
@@ -1411,8 +1413,10 @@ describe('components/character-sheet/action-entry, favorites, from module 0.37.0
         }),
         { button: 2 },
       ),
-    ).toBe(true)
-    expect(screen.queryByRole('menu')).toBeNull()
+    ).toBe(false)
+    expect(
+      screen.getByRole('menu', { name: 'Cast (free casting)' }),
+    ).toBeInTheDocument()
   })
 
   it('leaves an activity’s name as any other words where the pane offers no favorites: no tab stop, menu, or hold of its own', async () => {

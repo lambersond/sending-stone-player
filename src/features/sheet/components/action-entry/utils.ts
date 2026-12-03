@@ -19,7 +19,7 @@ import type { DamageTarget, OtherActivity, UseActions } from './types'
 import type { AloneChoice } from '../../utils/types'
 import type { DescriptionOrigin } from '../description-actions/types'
 import type { DueDamage, MenuItem, RollChoice } from '@/features/rolling/types'
-import type { AloneRow, DamageModifiers } from '@/types/roll'
+import type { AloneRow, DamageModifiers, LocalUse } from '@/types/roll'
 import type {
   TableDamagePlan,
   SheetActivity,
@@ -27,6 +27,7 @@ import type {
   SheetForward,
   SheetSpell,
   SheetSpellSection,
+  SheetUse,
   SheetUses,
   SheetAction,
 } from '@/types/sending-stone'
@@ -167,9 +168,100 @@ function spellActivities(
 
 /**
  * The kinds of activity the app rolls or uses; others, such as a transformation, or a summoning to
- * a module before 0.54.0, are Foundry's.
+ * a module before 0.54.0, are Foundry's, but where the module says the app may use them, from
+ * module 0.58.0 as they are, marked `inFoundry`, their cards finished in Foundry.
  */
 const FROM_APP = new Set(['attack', 'save', 'damage', 'heal', 'utility'])
+
+/**
+ * What a row says of a use made as it is, from module 0.58.0 (ROADMAP item 129), its card finished
+ * in Foundry by the Gamemaster: of a summoning, that its creature isn't in Foundry; of a
+ * transformation, that the Gamemaster transforms. Nothing of any other.
+ */
+export function inFoundryNote(
+  use: SheetUse | null | undefined,
+): string | undefined {
+  if (!use?.inFoundry) return undefined
+  return use.type === 'transform'
+    ? 'Gamemaster transforms'
+    : 'No creature in Foundry'
+}
+
+/**
+ * What a use made as it is leaves the Gamemaster to finish in Foundry, from module 0.58.0, as the
+ * tray says it: placing a summoning's creature, or transforming; nothing for any other use.
+ */
+export function finishingOf(
+  use: SheetUse | null | undefined,
+): LocalUse['finishing'] {
+  if (!use?.inFoundry) return undefined
+  return use.type === 'transform' ? 'transform' : 'summon'
+}
+
+/**
+ * The ways a row's own activities offer to use it (ROADMAP item 127): two or more, all of one kind
+ * and all used from here, none a Cast, a use of another or one used after a spell is cast, on
+ * anything but a spell, such as Wild Companion's two ways to summon, with a spell slot or with Wild
+ * Shape; none otherwise.
+ */
+export function waysOf(action: SheetAction): SheetActivity[] {
+  const ways = action.activities ?? []
+  const [first] = ways
+  if (!first || ways.length < 2 || action.type === 'spell') return []
+  const fits = ways.every(
+    way =>
+      usedFromApp(way) &&
+      way.type === first.type &&
+      way.type !== 'cast' &&
+      !way.spellId &&
+      !way.forward &&
+      way.consumesSlot !== false,
+  )
+  return fits ? ways : []
+}
+
+/** Does using a way spend some of a counter the sheet shows, as the module says? */
+function spendsCounted(way: SheetActivity): boolean {
+  return (way.activity?.spends ?? []).some(spend => spend.amount !== 0)
+}
+
+/** What a row takes only from the activity it's used as, which a row led by another drops. */
+const LEAD_ONLY = [
+  'tableDamage',
+  'consumesSlot',
+  'cast',
+  'rollFormula',
+  'attackArea',
+  'check',
+  'forward',
+  'elvenAccuracy',
+  'activationType',
+] as const
+
+/**
+ * A row as it's shown and used (ROADMAP item 127): where its ways, as `waysOf` has them, begin with
+ * one that spends nothing the sheet counts while a later one does, as Wild Companion's spell-slot
+ * way before its Wild Shape way, it leads with the first that does, used as that way, its name
+ * under the row's, and the others beneath it in their order; as it came otherwise. Its own
+ * description and uses stay its own, the way's uses where it has none.
+ */
+export function ledAction(action: SheetAction): SheetAction {
+  const ways = waysOf(action)
+  const [first] = ways
+  if (!first || spendsCounted(first)) return action
+  const lead = ways.find(way => spendsCounted(way))
+  if (!lead) return action
+  const row: SheetAction = { ...action }
+  for (const key of LEAD_ONLY) delete row[key]
+  return {
+    ...row,
+    ...activityAction(action, lead),
+    name: action.name,
+    uses: action.uses ?? lead.uses,
+    activityName: lead.name,
+    activities: [lead, ...ways.filter(way => way !== lead)],
+  }
+}
 
 /**
  * Is this an activity the app rolls or uses: one of a kind it does, or one the module says it can
@@ -291,6 +383,29 @@ export function firstInFoundry(action: SheetAction): boolean {
 }
 
 /**
+ * What a row says of how it's used, alike in a list's row, a table's and an activity's beneath
+ * either: what casting it from an item, or using another, costs; whether it's out of slots; from
+ * module 0.58.0, who finishes a use made as it is in Foundry; and whether it's used only there.
+ * @param foundry - Whether it's used only in Foundry: an activity's own, or a row's first.
+ */
+export function rowNotes(
+  { forward, activity }: Pick<SheetActivity, 'forward' | 'activity'>,
+  {
+    cast,
+    spent,
+    foundry,
+  }: { cast?: SheetCast | null; spent: boolean; foundry: boolean },
+): (string | false | undefined)[] {
+  return [
+    castNote(cast),
+    forwardNote(forward),
+    spent && 'No slots left',
+    inFoundryNote(activity),
+    foundry && 'Used in Foundry',
+  ]
+}
+
+/**
  * What to say of one of an action's activities beneath it: how it's used and how far it reaches,
  * where that differs from the action, its kinds of damage, and whether it's out of slots, or used
  * only in Foundry.
@@ -321,10 +436,7 @@ export function activityDetail(
         activity.damage.flatMap(part => (part.type ? [part.type] : [])),
       ),
     ].join(', '),
-    castNote(cast),
-    forwardNote(activity.forward),
-    spent && 'No slots left',
-    !usedFromApp(activity) && 'Used in Foundry',
+    ...rowNotes(activity, { cast, spent, foundry: !usedFromApp(activity) }),
   ]
 }
 
@@ -614,10 +726,11 @@ export function entryDetail(
     activationIn(action, section),
     action.range,
     view.types.join(', '),
-    castNote(cast),
-    forwardNote(action.forward),
-    view.spent && 'No slots left',
-    firstInFoundry(action) && 'Used in Foundry',
+    ...rowNotes(action, {
+      cast,
+      spent: view.spent,
+      foundry: firstInFoundry(action),
+    }),
     moreNote(more),
     // What recharges its uses, as dnd5e's stat block says it, in place of "Recharge [5+]".
     uses?.recharge ? rechargeWords(uses.recharge) : undefined,

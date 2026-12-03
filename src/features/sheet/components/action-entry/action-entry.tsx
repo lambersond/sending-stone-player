@@ -18,6 +18,7 @@ import { useActionMenu } from './use-action-menu'
 import {
   entryDetail,
   foldsUses,
+  ledAction,
   otherActivities,
   usesName,
   viewOf,
@@ -44,12 +45,12 @@ import type { SheetAction } from '@/types/sending-stone'
  * prepares or unprepares it, where the pane offers that, however the spell is listed.
  */
 export function ActionEntry({
-  action,
+  action: given,
   rows,
   note,
   look: { rowRef, ...look } = {},
   section,
-  favorite: target = { type: 'item', id: action.id },
+  favorite: target = { type: 'item', id: given.id },
   open: held,
   onOpenChange,
 }: Readonly<{
@@ -72,13 +73,16 @@ export function ActionEntry({
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }>) {
+  // A feature with more than one way to use it leads with the way that spends a use (ROADMAP item
+  // 127), such as Wild Companion with Wild Shape: shown, used and opened as that way.
+  const action = ledAction(given)
   const [ownOpen, setOwnOpen] = useState(false)
   const open = held ?? ownOpen
   const setOpen = onOpenChange ?? setOwnOpen
   const body = useId()
   const favorite = useFavorite(`item:${action.id}`)
   const { name } = action
-  const own = useActionMenu(action, target)
+  const own = useActionMenu(action, target, rows.counter)
   // Its name opens its own menu, where it has one; what it rolls keeps the roll's.
   const press = usePressMenu(look.onMenu ?? own.onMenu)
   const view = viewOf(action, rows.spellbook, rows.use)
@@ -139,7 +143,13 @@ export function ActionEntry({
               fold={foldsUses(action, view) && look.uses === undefined}
             />
           )}
-          <ActionChips action={action} view={view} rows={rows} uses={uses} />
+          <ActionChips
+            action={action}
+            view={view}
+            rows={rows}
+            uses={uses}
+            onMenu={look.onMenu ?? own.onMenu}
+          />
           {/* Wild Shape's Change, Return and Known forms…, from module 0.40.0. */}
           <WildShapeRowControls id={action.id} knownForms={look.knownForms} />
         </span>

@@ -6,6 +6,7 @@ import { CheckChip } from './check-chip'
 import { EnchantChip } from './enchant-chip'
 import { PlainUseChip } from './plain-use-chip'
 import type { ActionRows } from '../action-entry/types'
+import type { MenuPoint } from '@/features/rolling/types'
 import type { SheetAction, SheetUses } from '@/types/sending-stone'
 
 /**
@@ -18,12 +19,15 @@ export function UsingChip({
   view,
   rows,
   uses,
+  onMenu,
 }: Readonly<{
   action: SheetAction
   view: ReturnType<typeof viewOf>
   rows: ActionRows
   /** The uses its row shows. */
   uses?: SheetUses | null
+  /** From module 0.58.0, opens its row's menu, from a plain Use too. */
+  onMenu?: (anchor: HTMLElement, point?: MenuPoint) => void
 }>) {
   if (action.check) {
     return (
@@ -48,7 +52,12 @@ export function UsingChip({
   }
   return (
     view.uses.chip && (
-      <PlainUseChip action={action} onUse={view.uses.chip} uses={uses} />
+      <PlainUseChip
+        action={action}
+        onUse={view.uses.chip}
+        uses={uses}
+        onMenu={onMenu}
+      />
     )
   )
 }

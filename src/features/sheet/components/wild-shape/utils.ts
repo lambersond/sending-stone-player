@@ -14,7 +14,7 @@ import type { Focus, Op, RowState, Sent, View, WildShapeValue } from './types'
 import type { SeatRole } from '@/types/seats'
 import type { KnownForm } from '@/types/sending-stone'
 import type { TableSheet } from '@/types/table'
-import type { KeyboardEvent, RefObject } from 'react'
+import type { RefObject } from 'react'
 
 /**
  * Whether the sheet says what the game made of a command: the form taken, as its profile; no
@@ -128,46 +128,6 @@ export function cardName(
     .filter(Boolean)
     .join(', ')
     .concat(end)
-}
-
-/** Which way each arrow key moves through a roving radiogroup. */
-const STEPS: Record<string, 1 | -1> = {
-  ArrowDown: 1,
-  ArrowRight: 1,
-  ArrowUp: -1,
-  ArrowLeft: -1,
-}
-
-/** The card a roving radiogroup's arrow lands on: the next offered, wrapping, either way. */
-function nextOffered(
-  ids: string[],
-  from: string | undefined,
-  key: string,
-): string | undefined {
-  const step = STEPS[key]
-  if (ids.length === 0 || step === undefined) return undefined
-  const at = from === undefined ? -1 : ids.indexOf(from)
-  if (at === -1) return step > 0 ? ids[0] : ids.at(-1)
-  return ids[(at + step + ids.length) % ids.length]
-}
-
-/** Arrow keys on a roving radiogroup: the next offered card checked, and focused. */
-export function arrows(
-  event: KeyboardEvent<HTMLElement>,
-  ids: string[],
-  from: string | undefined,
-  choose: (id: string) => void,
-  attribute: string,
-) {
-  const next = nextOffered(ids, from, event.key)
-  if (next === undefined) return
-  event.preventDefault()
-  choose(next)
-  event.currentTarget
-    .querySelector<HTMLElement>(
-      `[${CSS.escape(attribute)}="${CSS.escape(next)}"]`,
-    )
-    ?.focus()
 }
 
 /** The words for why a command wasn't made, as the seat reads them. */

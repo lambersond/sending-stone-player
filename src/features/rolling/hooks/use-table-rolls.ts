@@ -34,7 +34,11 @@ import { useTableRead } from '@/hooks/use-table-read'
 import { changes } from '@/utils/damage-modifiers'
 import { answeredByGame, labelled, follow, pause } from '@/utils/lifecycle'
 import { moveLabel } from '@/utils/move-words'
-import type { WildShapeForms, RechargeRoll } from '@/features/rolling/types'
+import type {
+  SummonCreatureList,
+  WildShapeForms,
+  RechargeRoll,
+} from '@/features/rolling/types'
 import type {
   TableRollState,
   CoinsInput,
@@ -50,11 +54,13 @@ import type {
   RollRequestInput,
   RollSource,
   SpellSlotInput,
+  RestoreSource,
   SpendSource,
   TextLink,
   TransferInput,
   UseSource,
   WildShapeInput,
+  SummonCreaturesInput,
   LocalAsk,
   LocalCheck,
   LocalDamage,
@@ -417,6 +423,26 @@ export function useTableRolls(
     [start],
   )
 
+  /**
+   * Restore charges of one of the character's counters, from module 0.58.0, from the uses left the
+   * page showed: no roll, as charges spent aren't.
+   */
+  const sendRestore = useCallback(
+    (
+      restored: LocalUse,
+      { counter, count, from }: Omit<RestoreSource, 'kind'>,
+    ) => {
+      if (!takes(latest.current, 'restore')) return
+      start(
+        restored.id,
+        { kind: 'restore', counter, count, from, ...NO_DICE },
+        { restore: true },
+        restored.label,
+      )
+    },
+    [start],
+  )
+
   /** Use or gain Heroic Inspiration, from module 0.29.0. */
   const sendInspiration = useCallback(
     (changed: LocalUse, inspiration: InspirationSource['inspiration']) => {
@@ -626,6 +652,40 @@ export function useTableRolls(
     }
   }, [])
 
+  /**
+   * The creatures a summoning by Challenge Rating may summon, from module 0.58.0, as the game lists
+   * them now from the campaign's compendiums, for its player to choose one: asked and followed as
+   * the Beasts to learn are, logging nothing and drawing no line in the tray. One the app took with
+   * no id to follow it by has nothing to read back (`unfollowed`).
+   */
+  const readSummonCreatures = useCallback(
+    async (input: SummonCreaturesInput): Promise<SummonCreatureList> => {
+      const controller = new AbortController()
+      running.current.add(controller)
+      let last: TableRollState = { status: 'sending' }
+      try {
+        await follow(
+          latest.current.api,
+          { kind: 'summonCreatures', summonCreatures: input, ...NO_DICE },
+          controller.signal,
+          state => {
+            last = state
+          },
+          () => {},
+        )
+      } finally {
+        running.current.delete(controller)
+      }
+      const listed = last.summonListed
+      if (last.status === 'done' && listed) return listed
+      if (last.unfollowed) return { reason: 'unfollowed' }
+      return {
+        reason: last.reason ?? (last.status === 'done' ? 'error' : last.status),
+      }
+    },
+    [],
+  )
+
   const sendAsk = useCallback(
     (asked: LocalAsk, { text, link }: TextLink) => {
       if (!takes(latest.current, 'ask')) return
@@ -700,6 +760,7 @@ export function useTableRolls(
     sendEnd,
     sendEndConcentration,
     sendSpend,
+    sendRestore,
     sendInspiration,
     sendSpellSlot,
     sendTransfer,
@@ -711,6 +772,7 @@ export function useTableRolls(
     sendWildShape,
     sendHitPoints,
     readWildShapeForms,
+    readSummonCreatures,
     sendAsk,
     sendRecharge,
     sendDiceAnswer,

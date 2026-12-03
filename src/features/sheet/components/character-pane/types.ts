@@ -16,7 +16,11 @@ import type {
   SheetFormulaRoll,
   SheetRoll,
 } from '@/types/roll'
-import type { SheetAction, SpellSlotOp } from '@/types/sending-stone'
+import type {
+  SheetAction,
+  SheetCounter,
+  SpellSlotOp,
+} from '@/types/sending-stone'
 import type {
   CreatureFacts,
   TableCombat,
@@ -30,6 +34,12 @@ import type { ReactNode } from 'react'
 
 /** A spell slot sent from the dots (module 0.42.1): its line's id, which, and its count then. */
 export type SentSlot = { id: string; op: SpellSlotOp; from: number }
+
+/**
+ * Charges restored from here (module 0.58.0): its line's id, the counter, and the uses left the
+ * page showed of it.
+ */
+export type SentCounter = { id: string; counter: SheetCounter; from: number }
 
 /**
  * Hit points sent from their tile (module 0.44.0): its line's id, and what the tile showed of each

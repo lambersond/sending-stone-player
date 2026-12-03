@@ -60,6 +60,15 @@ export const SLOT_REASONS: Record<string, string> = {
 }
 
 /**
+ * Why charges weren't restored, from module 0.58.0, in words, where it differs from why a roll
+ * wasn't made: made only from the uses left the page showed, never past the most there are.
+ */
+export const RESTORE_REASONS: Record<string, string> = {
+  full: 'none is used yet',
+  changed: 'the uses changed in Foundry; look again',
+}
+
+/**
  * Why hit dice spent at once, sent as one, weren't all spent, in words, where it differs from why a
  * hit die wasn't: they're refused where fewer of a size are left than are spent, not only none.
  */
@@ -120,6 +129,8 @@ export function reasonOf(
     (state.move ? moveReasons(role, state.move)[key] : undefined) ??
     // A spell slot spent or restored from the dots, from module 0.42.1.
     (state.spellSlot ? SLOT_REASONS[key] : undefined) ??
+    // Charges restored, from module 0.58.0.
+    (state.restore ? RESTORE_REASONS[key] : undefined) ??
     (state.itemCast ? ITEM_CAST_REASONS[key] : undefined) ??
     (state.hitDice ? HIT_DICE_REASONS[key] : undefined) ??
     (state.card === false ? ENCHANT_REASONS[key] : undefined) ??
@@ -438,21 +449,31 @@ function commandWords(
 /**
  * What a use did, and what it's doing on its way, in a word or two: cast or used; or, the last that
  * fits, ended, Heroic Inspiration gained, charges spent, or a spell slot from the dots, from module
- * 0.42.1, spent or restored, one at a time.
+ * 0.42.1, spent or restored, one at a time, or from module 0.58.0 charges restored.
  */
 function verbsOf(roll: LocalUse): [verb: string, doing: string] {
   if (roll.slot === 'restore') return ['Restored', 'Restoring it']
   if (roll.slot === 'spend') return ['Spent', 'Spending it']
   if (roll.spent !== undefined) return ['Spent', `Spending ${roll.spent}`]
+  if (roll.restored !== undefined) {
+    return ['Restored', `Restoring ${roll.restored}`]
+  }
   if (roll.inspiration === 'gain') return ['Gained', 'Gaining it']
   if (roll.ending) return ['Ended', 'Ending it']
   return roll.spell ? ['Cast', 'Casting it'] : ['Used', 'Using it']
 }
 
+/** A use's verb, with how many for charges spent, or from module 0.58.0 restored. */
+function countedVerb(roll: LocalUse, verb: string): string {
+  const count = roll.spent ?? roll.restored
+  return count === undefined ? verb : `${verb} ${count}`
+}
+
 /**
  * What a use made at the table says: charges spent, how many; the damage or healing that follows
  * it, where its kind needn't be chosen first; for an enchant activity, the enchantment it applied;
- * and for a summon activity, from module 0.54.0, who places the creature, or creatures, in Foundry.
+ * and for a summon activity, from module 0.54.0, who places the creature, or creatures, in Foundry,
+ * from module 0.58.0 naming the one its player chose, as many as it summons: "2 × Wolf".
  */
 function usedAt(
   roll: LocalUse,
@@ -465,14 +486,32 @@ function usedAt(
   const enchanted = roll.ending ? undefined : enchantmentNote(state.enchantment)
   const creatures = roll.placing === 'many' ? 'creatures' : 'creature'
   return [
-    roll.spent === undefined ? verb : `${verb} ${roll.spent}`,
+    countedVerb(roll, verb),
     ' at the table',
     follows ? `, its ${damage.healing ? 'healing' : 'damage'} to follow` : '',
     enchanted ? ` ${enchanted}` : '',
     roll.placing
-      ? ` · ${seatWords(role).places} the ${creatures} in Foundry`
+      ? ` · ${seatWords(role).places} ${roll.creature ?? `the ${creatures}`} in Foundry`
       : '',
+    finishingWords(roll.finishing, role),
   ].join('')
+}
+
+/**
+ * What a use made as it is leaves to the Gamemaster in Foundry, from module 0.58.0, as the tray
+ * says it after "Cast at the table": a summoning's creature, which isn't there, placed by hand; a
+ * transformation made from its card.
+ */
+function finishingWords(
+  finishing: LocalUse['finishing'],
+  role: SeatRole,
+): string {
+  if (finishing === 'summon') {
+    return ` · its creature isn’t in Foundry: ${seatWords(role).placesByHand}`
+  }
+  return finishing === 'transform'
+    ? ` · ${seatWords(role).transformsFromCard}`
+    : ''
 }
 
 /**
@@ -495,7 +534,30 @@ export function usedWords(
     done: usedAt(roll, verb, state, role),
     not: `Not ${verb.toLowerCase()} at the table`,
   }
-  return wayWords(state, role, words, reasonOf(state, role, creature))
+  return wayWords(
+    state,
+    role,
+    words,
+    finishingReason(roll, state) ?? reasonOf(state, role, creature),
+  )
+}
+
+/**
+ * Why a transformation made as it is wasn't, from module 0.58.0, where the game says only that it
+ * can't be used from here: it's to be used in Foundry. The game gives that one reason for several
+ * causes (a level that doesn't offer one set creature, Midi-QOL now making its uses, an item
+ * changed since the sheet was sent), so the words name none of them. Nothing for any other use or
+ * reason.
+ */
+function finishingReason(
+  roll: LocalUse,
+  state: TableRollState,
+): string | undefined {
+  if (roll.finishing !== 'transform') return undefined
+  const [done, todo] = roll.spell ? ['cast', 'cast'] : ['used', 'use']
+  return (state.reason ?? state.status) === 'activity'
+    ? `it can’t be ${done} from Sending Stone now, so ${todo} it in Foundry`
+    : undefined
 }
 
 /** Where an ask is on its way to the game's chat, or why it isn't there, in words. */

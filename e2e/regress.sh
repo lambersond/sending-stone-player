@@ -56,11 +56,18 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # is cast at; the Spells tab's Show. v0.56: the picker saying nothing beneath its lead, and casting
 # past a spell's count with a warning just left of its button, its words on one line beside it at
 # 320 wide, but where Midi-QOL holds it, and a one-target spell cast higher ticked past one; and
-# Show's All first, saying how many spells as they change, Prepared on its right.
-run uses 165 SHOTS=$O/shots-uses
-run uses 168 MIDI=1 SHOTS=$O/shots-uses
-# Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned down.
-run uses 132 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
+# Show's All first, saying how many spells as they change, Prepared on its right. v0.58: Wild
+# Companion led by its Wild Shape way, which its Use spends; and a use restored, from a touch held on
+# its Use, a right-click on its row and Wild Shape's count at none; a transformation into one
+# creature used as it is for the Gamemaster to finish, Foundry's under Midi-QOL, its own use counted,
+# greyed at none and restored from its menu; and at 1280 in the Table layout, rows saying what a
+# list's say, Wild Companion led alike.
+run uses 187 SHOTS=$O/shots-uses
+run uses 185 MIDI=1 SHOTS=$O/shots-uses
+# Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned down;
+# and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text; the
+# transformation Foundry's, in a table too.
+run uses 139 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts
 run prompts 25 MIDI=1 SHOTS=$O/shots-prompts
 run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027
@@ -242,8 +249,8 @@ run campaigns 54 SHOTS=$O/shots-039
 # Module 0.40.0: Wild Shape from the app, a 2024 druid's known forms, the shaped seat; dnd5e 6.0.5;
 # and module 0.39.0 (none). Since module 0.49.0 its return keeps the effects others put on the form,
 # and takes off those taken off it; since module 0.54.0, known forms from anywhere, shared or not.
-run wildshape 107 TIMEOUT=900 SHOTS=$O/shots-040
-run wildshape 33 DND5E6=1 SHOTS=$O/shots-040
+run wildshape 109 TIMEOUT=900 SHOTS=$O/shots-040
+run wildshape 35 DND5E6=1 SHOTS=$O/shots-040
 run wildshape 8 SKEW=039 MODULE=$O/module-0.39.0 SHOTS=$O/shots-040
 # Module 0.41.0: the saves the game asks of companions, on their own panes; Midi-QOL's; dnd5e 6.0.5;
 # and module 0.40.0 (none).
@@ -343,8 +350,19 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # 2, the tray's "places the creatures" and the card's band; Summon Air Spirit cast Large, its card's
 # line and dnd5e's dialog with Large chosen; Pack of Wolves used at once; the Gamemaster's seat; the
 # keyboard and the layout at 390, dnd5e's fourteen creatures listed, Conjure Animals' chips whole
-# and the tray's line; and module 0.53.0, which casts none.
-run summons 33 SHOTS=$O/shots-summons
-run summons 33 MIDI=1
-run summons 33 DND5E6=1
-run summons 4 SKEW=053 MODULE=$O/module-0.53.0
+# and the tray's line; and module 0.53.0, which casts none. v0.58 (item 129): the 2024 Conjure
+# Animals, its creature found nowhere, "No creature in Foundry", cast at the 4th with only its level
+# asked, nothing placed, "…places one by hand", and at the Gamemaster's seat "…you place one by
+# hand"; with module 0.53.0 "Used in Foundry" and no Cast. v0.58 (item 130): the app answers summons:
+# 2; Conjure Animals' How many and Creature rows; Choose…, its six Beasts from the campaign's
+# compendium listed strongest first, searched, the arrows' check, Choose Wolf, focus on Back then on
+# Change…; cast with the Wolf, the tray's "…places 2 × Wolf", the card's line and the Gamemaster's
+# Shift-click words; the card's Summon placing the Wolves without dnd5e's compendium browser and
+# Shift-click opening it; the list at 390 and 1280, nothing of it below Choose; the Gamemaster's
+# seat choosing none; and module 0.57.0, its picker's Creature row with no Choose…, nothing listed
+# or sent, the browser opened.
+run summons 54 SHOTS=$O/shots-summons
+run summons 54 MIDI=1
+run summons 54 DND5E6=1
+run summons 5 SKEW=053 MODULE=$O/module-0.53.0
+run summons 36 SKEW=057 MODULE=$O/module-0.57.0

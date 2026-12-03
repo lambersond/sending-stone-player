@@ -51,3 +51,9 @@ export const ABILITY_CHECK = 'flex flex-col items-center gap-1 px-2 pt-2.5 pb-2'
 /** An ability's save, across its tile's foot. */
 export const ABILITY_SAVE =
   'flex items-center justify-center gap-1 border-t border-border py-1.5 text-xs'
+
+/**
+ * Why something a row's menu or a popover offers can't be chosen while what it changes is on its
+ * way to the game.
+ */
+export const ON_ITS_WAY = 'It’s on its way already'

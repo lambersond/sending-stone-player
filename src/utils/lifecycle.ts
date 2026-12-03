@@ -149,18 +149,21 @@ async function look(
     if (!response.ok) return 'again'
     // What became of an effect (module 0.39.0), or of Wild Shape (module 0.40.0), is kept apart
     // from what was asked; and so is what damage on its own spent (module 0.41.0), apart from the
-    // hit dice a request spent, and the hit points set (module 0.44.0), apart from the marker.
+    // hit dice a request spent, and the hit points set (module 0.44.0), apart from the marker; and
+    // the creatures a summoning lists (module 0.58.0).
     const {
       effect: changed,
       wildShape: wildShaped,
       alone: made,
       hitPoints: hitPointsNow,
+      summonCreatures: summonListed,
       ...view
     } = (await response.json()) as RollRequestView
     update({
       ...view,
       ...(changed && { changed }),
       ...(wildShaped && { wildShaped }),
+      ...(summonListed && { summonListed }),
       ...(made && { aloneSpent: made.spent }),
       ...(made?.concentrating && { concentrating: true as const }),
       ...(hitPointsNow && { hitPointsNow }),

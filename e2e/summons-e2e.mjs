@@ -21,8 +21,20 @@
 // 7. The keyboard and the layout at 390: focus in the picker, Tab through each chip to Cast, the
 //    chips wrapping with nothing sideways; the fourteen listed one under another; Conjure Animals'
 //    chips at the 5th read whole; the tray's line after a cast at 390.
+// 8. Since v0.58 (item 129), the 2024 Conjure Animals, its creature found nowhere, its save after
+//    its summon: "No creature in Foundry", Cast at the 4th, its picker asking only the level, the
+//    card posted, nothing placed, the tray's "…places one by hand"; at the Gamemaster's seat "…you
+//    place one by hand". With module 0.53.0, "Used in Foundry" and no Cast.
+// 9. Since v0.58 (item 130), the creature of a summoning by Challenge Rating chosen in the app, from the
+//    campaign's compendium (transform5e.mjs's pack stand-in): Conjure Animals at the 3rd as "2 ×
+//    Challenge Rating of 1 or lower", Choose…, its six Beasts strongest first, searched and checked
+//    by the arrows, Choose Wolf; Cast, "…places 2 × Wolf", the card's line; the card's Summon placing
+//    the Wolves without dnd5e's compendium browser, Shift-click opening it; the list at 390 and
+//    1280, nothing of it showing below Choose; the Gamemaster's seat choosing none.
 // MIDI=1: the uses through Midi-QOL's stand-in. DND5E6=1: dnd5e 6.0.5's card and dice. SKEW=053 with
-// MODULE=module-0.53.0: nothing to cast, and no request naming a summon.
+// MODULE=module-0.53.0: nothing to cast, and no request naming a summon. SKEW=057 with
+// MODULE=module-0.57.0: summonings cast, but Conjure Animals' picker reads "Creature" with no
+// Choose…, no request names a creature or lists them, and the card's Summon opens the browser.
 // Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
 // Screenshots to SHOTS.
 import {
@@ -35,7 +47,14 @@ import { MODULE } from './env.mjs'
 
 /** Module 0.53.0, which casts no summon activity (the app's ROADMAP item 59). */
 const SKEW053 = process.env.SKEW === '053'
-const NEW = !SKEW053
+/** Module 0.57.0, which casts them, its player choosing no creature (the app's ROADMAP item 130). */
+const SKEW057 = process.env.SKEW === '057'
+/** Summonings cast from the app, from module 0.54.0. */
+const CASTS = !SKEW053
+/** Module 0.58.0: a summoning's creature chosen in the app, and one whose creature is lost cast. */
+const NEW = !SKEW053 && !SKEW057
+/** The row of a summoning's bands by Challenge Rating, "How many" where its creature is chosen too. */
+const BAND = NEW ? 'How many' : 'Creature'
 const GAME = 'https://ashlands-summons.forge-vtt.com'
 const SECRET = 'ashlands-summons-54'
 const TITLE = 'Ashlands'
@@ -43,7 +62,7 @@ await launch(GAME)
 const { id: A } = await newCampaign({ title: TITLE, address: 'ashlands-summons.forge-vtt.com', secret: SECRET })
 await foundryWorld({ dice6: DND5E6 })
 await sceneWorld()
-game.modules.get('sending-stone').version = SKEW053 ? '0.53.0' : '0.54.0'
+game.modules.get('sending-stone').version = SKEW053 ? '0.53.0' : (SKEW057 ? '0.57.0' : '0.54.0')
 const { clickSummon, screen } = await import('./fvtt/activity5e.mjs')
 const { renderCard } = await import('./fvtt/dish-core.mjs')
 
@@ -81,8 +100,45 @@ globalThis.dnd5e.utils = {
 const FOURTEEN = ['Bat', 'Cat', 'Crab', 'Frog', 'Hawk', 'Lizard', 'Octopus', 'Owl', 'Poisonous Snake', 'Quipper', 'Rat', 'Raven', 'Spider', 'Weasel']
 const CREATURES = Object.fromEntries([...FOURTEEN, 'Wolf', 'Bestial Spirit'].map(name => [`Compendium.dnd5e.monsters.Actor.${name.replace(/\W/g, '').padEnd(16, '0')}`, { name }]))
 const MONSTER = name => Object.keys(CREATURES).find(uuid => CREATURES[uuid].name === name)
+// Since v0.58 (item 130): the compendium the campaign's players choose a summoning's creature from,
+// transform5e.mjs's stand-in, its index read as Foundry's is: Beasts of Challenge Rating 0 to 2, a
+// Fey, and a summon's spirit in a Summons folder; each saved as dnd5e saves it, its speeds under
+// `movement.speeds` under dnd5e 6.
+const { PackStandIn, packs } = await import('./fvtt/transform5e.mjs')
+game.packs = packs
+const poolCreature = (_id, name, cr, type, size, { ac = { calc: 'default' }, dex = 10, speeds = { walk: '30' }, folder = null } = {}) => ({
+  _id, name, type: 'npc', img: `icons/${_id}.webp`, folder,
+  system: {
+    abilities: { dex: { value: dex } },
+    attributes: { ac, movement: DND5E6 ? { speeds, units: null, hover: false } : { ...speeds, units: null, hover: false } },
+    details: { cr, type: { value: type } }, traits: { size },
+  },
+})
+const POOL = new PackStandIn({
+  collection: 'pool.beasts', title: 'Pool Beasts', packageType: 'world', folders: [{ _id: 'summonsFolder000', name: 'Summons' }],
+  documents: [
+    poolCreature('poolWolf00000000', 'Wolf', 0.25, 'beast', 'med', { ac: { calc: 'natural', flat: 13 }, dex: 15, speeds: { walk: '40' } }),
+    poolCreature('poolBoar00000000', 'Boar', 0.25, 'beast', 'med', { ac: { calc: 'natural', flat: 11 }, speeds: { walk: '40' } }),
+    poolCreature('poolPanther00000', 'Panther', 0.25, 'beast', 'med', { dex: 15, speeds: { walk: '50', climb: '40' } }),
+    poolCreature('poolBrownBear000', 'Brown Bear', 1, 'beast', 'lg', { ac: { calc: 'natural', flat: 11 }, speeds: { walk: '40', climb: '30' } }),
+    poolCreature('poolDireWolf0000', 'Dire Wolf', 1, 'beast', 'lg', { ac: { calc: 'natural', flat: 14 }, dex: 15, speeds: { walk: '50' } }),
+    poolCreature('poolGiantElk0000', 'Giant Elk', 2, 'beast', 'lg', { ac: { calc: 'natural', flat: 14 }, speeds: { walk: '60' } }),
+    poolCreature('poolBlinkDog0000', 'Blink Dog', 0.25, 'fey', 'med', { ac: { calc: 'natural', flat: 13 }, dex: 17, speeds: { walk: '40' } }),
+    poolCreature('poolOwl000000000', 'Owl', 0, 'beast', 'tiny', { dex: 13, speeds: { walk: '5', fly: '60' } }),
+    poolCreature('poolSpirit000000', 'Bestial Spirit', 0.25, 'beast', 'sm', { folder: 'summonsFolder000' }),
+  ],
+})
+packs.set(POOL.collection, POOL)
+const POOL_UUID = name => `Compendium.pool.beasts.Actor.${POOL.index.find(entry => entry.name === name)._id}`
 const worldSync = globalThis.fromUuidSync
-globalThis.fromUuidSync = (uuid, options) => CREATURES[uuid] ?? worldSync?.(uuid, options) ?? null
+// The compendium's creatures first; then, since v0.58, a world compendium's entry, as Foundry's
+// fromUuidSync gives its index entry where the document isn't loaded, null where it's gone.
+globalThis.fromUuidSync = (uuid, options) => {
+  if (CREATURES[uuid]) return CREATURES[uuid]
+  const [kind, scope, name, type, id] = String(uuid).split('.')
+  if ((kind === 'Compendium') && packs.has(`${scope}.${name}`)) return ((type === 'Actor') && packs.get(`${scope}.${name}`).index.get(id)) || null
+  return worldSync?.(uuid, options) ?? null
+}
 
 // ---- The world ----
 const profile = (_id, fields = {}) => ({ _id, count: '', cr: '', name: '', uuid: '', level: { min: null, max: null }, types: [], ...fields })
@@ -122,6 +178,13 @@ const thorin = character({ id: 'thorin', name: 'Thorin', owners: ['alice'], mods
     summonSpell('familiarPack', 'Find Familiar (all fourteen)', 1, {
       id: 'fpSummon', profiles: FOURTEEN.map(name => profile(`fp${name.replace(/\W/g, '')}`.padEnd(16, '0'), { uuid: MONSTER(name) })),
     }),
+    // Since v0.58 (ROADMAP item 129): the 2024 Conjure Animals as a table's may stand
+    // (spells24/conjure-animals.yml), its Spectral Animals a creature not found anywhere, its
+    // Dexterity save after its summon.
+    (spell => ({ ...spell, activities: [...spell.activities, { id: 'caDexSave0000000', type: 'save', save: ['dex'], dc: 13, affects: 'creature',
+      activation: { type: 'action', value: 1 }, damage: [{ number: 3, denomination: 8, types: ['slashing'] }] }] }))(summonSpell('conjureLost', 'Conjure Animals (2024)', 3, {
+      id: 'phbsplConjureAni', profiles: [profile('spectralProfile0', { uuid: 'Compendium.dnd5e.actors24.Actor.phbSpectralAnima' })],
+    }, { properties: ['concentration'] })),
     // Pack of Wolves, a feature: two wolves, once a day.
     { id: 'packOfWolves', name: 'Pack of Wolves', type: 'feat', system: { properties: [], uses: { max: 1, spent: 0, recovery: [{ period: 'lr' }] } },
       activities: [{ id: 'pwSummon', type: 'summon', affects: '', activation: { type: 'action', value: 1 }, consumption: [{ type: 'itemUses', value: '1' }],
@@ -152,7 +215,7 @@ globalThis.canvas ??= {}
 canvas.scene ??= arena
 await place(arena, thorin, { id: 'tok-thorin', actorLink: true, tell: false })
 W.gm.targets = new Set()
-await startModule({ campaigns: [{ id: 'camp-ash', title: TITLE, characters: ['thorin'], groups: [], rolls: true, attacks: true, prompts: true }], secrets: { 'camp-ash': SECRET } })
+await startModule({ campaigns: [{ id: 'camp-ash', title: TITLE, characters: ['thorin'], groups: [], rolls: true, attacks: true, prompts: true, summonPacks: ['pool.beasts'] }], secrets: { 'camp-ash': SECRET } })
 await settled()
 
 // ---- What's posted, kept and made ----
@@ -211,6 +274,8 @@ const panelOf = (who, key) => who.page.locator(`#creature-panel-${key}`)
 const describedAs = (who, key) => tabOf(who, key).evaluate(tab => document.getElementById(tab.getAttribute('aria-describedby'))?.textContent ?? null)
 const summonRequests = () => Number(sql(`select count(*) from roll_request where "campaignId" = '${A}' and payload::jsonb ? 'summon'`))
 const PLAIN = !MIDI && !DND5E6
+/** Conjure Animals as part 4 casts it, at the 5th as its Challenge Rating 2: its request's id. */
+let conjuredId = null
 /** The tray, where what was cast at the table is said. */
 const tray = who => who.page.getByRole('region', { name: 'Your rolls' })
 /** dnd5e's dialog that a card's Summon button opens, once it's drawn, and the promise of its end. */
@@ -244,18 +309,23 @@ part('1. the hello')
 {
   const { data } = hello()
   const answer = JSON.parse(hello().body ?? '{}')
-  if (NEW) {
+  // Changed on purpose (item 130): the app answers summons: 2, its sheets' summonings by Challenge
+  // Rating choosable, and module 0.58.0 lists their creatures (`summonCreatures`, after
+  // endEnchantment); module 0.57.0 lists none.
+  if (CASTS) {
     // Changed on purpose (item 121): from module 0.56.0, moreTargets follows summons, last.
     const keys = Object.keys(data.features.rolls)
-    check(data.features?.rolls?.summons === true && keys.at(-2) === 'summons' && keys.at(-1) === 'moreTargets' && answer.features?.summons === 1,
-      `the hello's rolls end with summons, true, then moreTargets, and the app answers summons: 1 (${answer.features?.summons})`)
+    const kinds = data.features.rolls.kinds ?? []
+    const listed = NEW ? kinds.indexOf('summonCreatures') === kinds.indexOf('endEnchantment') + 1 : !kinds.includes('summonCreatures')
+    check(data.features?.rolls?.summons === true && keys.at(-2) === 'summons' && keys.at(-1) === 'moreTargets' && listed && answer.features?.summons === 2,
+      `the hello's rolls end with summons, true, then moreTargets, ${NEW ? 'its kinds listing summonCreatures after endEnchantment' : 'module 0.57.0\'s kinds no summonCreatures'}, and the app answers summons: 2 (${answer.features?.summons})`)
   } else {
-    check(!('summons' in (data.features?.rolls ?? {})) && answer.features?.summons === 1,
-      `module 0.53.0's hello says nothing of summons, the app answering summons: 1 all the same (${answer.features?.summons})`)
+    check(!('summons' in (data.features?.rolls ?? {})) && answer.features?.summons === 2,
+      `module 0.53.0's hello says nothing of summons, the app answering summons: 2 all the same (${answer.features?.summons})`)
   }
 }
 
-if (NEW) {
+if (CASTS) {
   // ===============================================================================================
   // 2. Find Familiar cast as an Owl, Fey
   // ===============================================================================================
@@ -355,9 +425,20 @@ if (NEW) {
   const animals = pickerOf(alice, 'Conjure Animals')
   await animals.waitFor({ timeout: 10_000 })
   const cr = n => `Challenge Rating of ${n} or lower`
-  const third = (await chips(animals, 'Creature')).map(([, , text]) => text)
+  // Changed on purpose (item 130): from module 0.58.0, its bands in a row of their own, "How many",
+  // and its creature in the Creature row after it, the Gamemaster's to choose until Choose… is
+  // pressed; with module 0.57.0, its bands as its Creature row, as before, and no Choose….
+  const legends = await animals.locator('legend').allTextContents()
+  const chooser = animals.getByRole('button', { name: 'Choose a creature', exact: true })
+  check(NEW
+    ? legends.indexOf('Creature') === legends.indexOf('How many') + 1 && await chooser.count() === 1
+      && await animals.getByRole('group', { name: 'Creature', exact: true }).getByText('Your Gamemaster chooses in Foundry.', { exact: true }).count() === 1
+    : legends.includes('Creature') && !legends.includes('How many') && await chooser.count() === 0,
+  NEW ? `Conjure Animals' rows: How many, then Creature, "Your Gamemaster chooses in Foundry." and Choose… (${legends.join(', ')})`
+    : `with module 0.57.0 Conjure Animals' bands are its Creature row, and there's no Choose… (${legends.join(', ')})`)
+  const third = (await chips(animals, BAND)).map(([, , text]) => text)
   await animals.getByRole('radio', { name: '5th Level, 2 slots left', exact: true }).click()
-  const fifth = await chips(animals, 'Creature')
+  const fifth = await chips(animals, BAND)
   check(same(third, [`1 × ${cr(2)}`, `2 × ${cr(1)}`, `4 × ${cr('½')}`, `8 × ${cr('¼')}`])
     && same(fifth.map(([, , text]) => text), [`2 × ${cr(2)}`, `4 × ${cr(1)}`, `8 × ${cr('½')}`, `16 × ${cr('¼')}`])
     && fifth[1][0] === `${cr(1)}, 4 of them`,
@@ -373,6 +454,7 @@ if (NEW) {
     `cast at the 5th as its Challenge Rating 2 (${JSON.stringify(conjured.request.payload.summon)}): "${conjuredTray}"`)
   const conjuredCard = await drawn(useCard(conjured.request.id))
   check(same(linesOf(conjuredCard), [`Chosen on Sending Stone: 2 × ${cr(2)}`]), `its card: "${linesOf(conjuredCard)[0]}"`)
+  conjuredId = conjured.request.id
 
   // Summon Air Spirit: its one spirit, Medium or Large.
   await button(alice, 'Cast Summon Air Spirit').click()
@@ -470,7 +552,7 @@ if (NEW) {
   const phoneAnimals = pickerOf(phone, 'Conjure Animals')
   await phoneAnimals.waitFor({ timeout: 10_000 })
   await phoneAnimals.getByRole('radio', { name: /^5th Level/ }).click()
-  const whole = await phoneAnimals.getByRole('group', { name: 'Creature', exact: true }).getByRole('radio')
+  const whole = await phoneAnimals.getByRole('group', { name: BAND, exact: true }).getByRole('radio')
     .evaluateAll(all => all.map(chip => [chip.textContent.trim(), [chip, ...chip.querySelectorAll('*')].every(el => el.scrollWidth <= el.clientWidth + 1)]))
   check(whole.length === 4 && whole.every(([, fits]) => fits) && await sideways(phone.page) === 0,
     `at 390 Conjure Animals' chips at the 5th read whole, nothing sideways (${whole.map(([text]) => text).join('; ')})`)
@@ -501,6 +583,234 @@ if (NEW) {
   await alice.tab('Features')
   await alice.page.getByRole('tabpanel').getByText('Pack of Wolves', { exact: true }).first().waitFor({ timeout: 20_000 })
   check(await button(alice, 'Use Pack of Wolves').count() === 0 && summonRequests() === 0, 'nor Pack of Wolves a Use chip; and no request names a summon')
+}
+
+// =================================================================================================
+// 8. A summoning whose creature isn't in Foundry (v0.58, ROADMAP item 129)
+// =================================================================================================
+// From module 0.58.0, to an app that reads them, the 2024 Conjure Animals, its Spectral Animals found
+// nowhere, has Cast, its row saying "No creature in Foundry": cast at the 4th, its picker asking only
+// the level, a 4th-level slot spent, its card posted, nothing placed, the tray saying the Gamemaster
+// places one by hand, and at the Gamemaster's seat that they do. With module 0.53.0 or 0.57.0 it's
+// Foundry's, its row saying so, with no Cast.
+part('8. a summoning whose creature is lost')
+{
+  await alice.tab('Spells')
+  await alice.page.getByRole('tabpanel').getByText('Conjure Animals (2024)', { exact: true }).first().waitFor({ timeout: 20_000 })
+  const lostCast = button(alice, 'Cast Conjure Animals (2024)')
+  if (NEW) {
+    await lostCast.waitFor({ timeout: 20_000 })
+    const row = lostCast.locator('xpath=ancestor::li[1]')
+    check(/No creature in Foundry/.test(await row.textContent()) && !/Used in Foundry/.test(await row.textContent()),
+      `the 2024 Conjure Animals has Cast, its row saying "No creature in Foundry" (${(await row.textContent()).replace(/\s+/g, ' ')})`)
+    await lostCast.click()
+    const picker = pickerOf(alice, 'Conjure Animals (2024)')
+    await picker.waitFor({ timeout: 10_000 })
+    check(await picker.getByRole('group', { name: 'Creature', exact: true }).count() === 0 && await picker.getByRole('checkbox').count() === 0,
+      'its picker asks only the level: no creature, no one to target')
+    await picker.getByRole('radio', { name: /^4th Level/ }).click()
+    if (PLAIN) await shootBoth(alice, 'summons-lost-picker', picker)
+    const before = slots()
+    const placedBefore = screen.placed.length
+    const { request, made } = await sent(() => picker.getByRole('button', { name: /^Cast/ }).last().click(), 'the 2024 Conjure Animals')
+    check(request.kind === 'use' && request.payload.slot === 'spell4' && !('summon' in request.payload) && same(request.payload.targets, [])
+      && made.status === 'done' && made.result?.use?.type === 'summon' && slots().spell4 === before.spell4 - 1
+      && !!useCard(request.id) && screen.placed.length === placedBefore,
+      `cast at the 4th, nothing chosen: a 4th-level slot spent, its card posted, nothing placed (${JSON.stringify(request.payload)}, ${made.status})`)
+    const said = await trayShows(alice, 'by hand')
+    check(/Cast at the table · its creature isn’t in Foundry: your Gamemaster places one by hand/.test(said), `the tray: "${said}"`)
+    if (PLAIN) await shootBoth(alice, 'summons-lost-tray', tray(alice))
+    // The Gamemaster's seat casts it for Thorin, at its own level: their tray says they place one.
+    const gm = await browse({ width: 1280, height: 900, path: `/campaigns/${A}/characters/thorin`, toasts: false })
+    await gm.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
+    await gm.tab('Spells')
+    await button(gm, 'Cast Conjure Animals (2024)').click()
+    const gmPicker = pickerOf(gm, 'Conjure Animals (2024)')
+    await gmPicker.waitFor({ timeout: 10_000 })
+    const gmCast = await sent(() => gmPicker.getByRole('button', { name: /^Cast/ }).last().click(), "the 2024 Conjure Animals from the Gamemaster's seat")
+    const gmSaid = await trayShows(gm, 'by hand')
+    check(gmCast.made.status === 'done' && /Cast at the table · its creature isn’t in Foundry: you place one by hand/.test(gmSaid),
+      `at the Gamemaster's seat the tray: "${gmSaid}"`)
+    await gm.view.close()
+  } else {
+    const row = alice.page.getByRole('tabpanel').getByText('Conjure Animals (2024)', { exact: true }).first().locator('xpath=ancestor::li[1]')
+    const said = (await row.textContent()).replace(/\s+/g, ' ')
+    check(/Used in Foundry/.test(said) && !/No creature in Foundry/.test(said)
+      && await row.getByRole('button', { name: /^(Cast|Use) Conjure Animals \(2024\)/ }).count() === 0,
+    `with module ${SKEW053 ? '0.53.0' : '0.57.0'} the 2024 Conjure Animals is Foundry's, as before: "Used in Foundry", no Cast (${said})`)
+  }
+}
+
+// =================================================================================================
+// 9. The creature chosen in the app (v0.58, ROADMAP item 130)
+// =================================================================================================
+// From module 0.58.0, to an app that answers summons: 2, a summoning by Challenge Rating's player
+// chooses its creature from the campaign's compendium: Conjure Animals at the 3rd as "2 × Challenge
+// Rating of 1 or lower", Choose…, its six Beasts strongest first, searched, the arrows moving the
+// check; Choose Wolf; Cast, the tray's "…places 2 × Wolf", the card's line; the card's Summon placing
+// the Wolves without dnd5e's compendium browser, Shift-click opening it; the list at 390 and 1280,
+// one column, nothing sideways, nothing of it below Choose, Back and Choose keeping focus; the
+// Gamemaster's seat choosing none.
+// With module 0.57.0 none is chosen: no Choose…, nothing listed or sent, the browser opened.
+/** The creatures a summoning lists, each card's name, in order. */
+const cardNames = list => list.getByRole('radiogroup', { name: 'Creatures' }).getByRole('radio')
+  .evaluateAll(all => all.map(card => card.querySelector('span')?.textContent ?? ''))
+const creatureRequests = () => Number(sql(`select count(*) from roll_request where "campaignId" = '${A}' and (kind = 'summonCreatures' or payload::jsonb->'summon' ? 'creature')`))
+const focused = who => who.page.evaluate(() => document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent?.trim() || '')
+if (NEW) {
+  part('9. the creature chosen')
+  const cr = n => `Challenge Rating of ${n} or lower`
+  const P1 = 'caCr1'.padEnd(16, '0')
+  await alice.tab('Spells')
+  await button(alice, 'Cast Conjure Animals').click()
+  const animals = pickerOf(alice, 'Conjure Animals')
+  await animals.waitFor({ timeout: 10_000 })
+  await animals.getByRole('radio', { name: /^3rd Level/ }).click()
+  await animals.getByRole('radio', { name: `${cr(1)}, 2 of them`, exact: true }).click()
+  // Choose… by the keyboard: the list in the picker's place, focus on Back, the game asked once.
+  const asked = requests()
+  await animals.getByRole('button', { name: 'Choose a creature', exact: true }).focus()
+  await alice.page.keyboard.press('Enter')
+  const list = pickerOf(alice, 'Choose a creature')
+  await list.waitFor({ timeout: 10_000 })
+  await list.getByText('6 creatures of CR 1 or lower', { exact: true }).waitFor({ timeout: 30_000 })
+  const listing = rowsSince(asked).filter(row => row.kind === 'summonCreatures')
+  const names = await cardNames(list)
+  check(await focused(alice) === 'Back' && listing.length === 1
+    && sameJson(listing[0].payload.summonCreatures, { item: 'conjureAnimals', activity: 'caSummon', profile: P1, level: 3 })
+    && same(names, ['Brown Bear', 'Dire Wolf', 'Boar', 'Panther', 'Wolf', 'Owl']),
+    `Choose… turns the picker to "Choose a creature", focus on Back; the game lists six, strongest first (${names.join(', ')}; ${JSON.stringify(listing[0]?.payload?.summonCreatures)})`)
+  const bear = await list.getByRole('radio').first().getAttribute('aria-label')
+  // Its speeds aren't said: this world's CONFIG names no movement types (the module's harness pins them).
+  check(bear === 'Brown Bear, Large Beast · CR 1, AC 11', `each card says what it is: "${bear}"`)
+  if (PLAIN) await shootBoth(alice, 'summons-creature-list', list)
+  // Searched, then the arrows: the check moves, and the list stays.
+  await list.getByRole('searchbox', { name: 'Search creatures' }).fill('wol')
+  await list.getByText('2 of 6 creatures of CR 1 or lower', { exact: true }).waitFor({ timeout: 10_000 })
+  const found = await cardNames(list)
+  // As Wild Shape's lists: with none checked, the first arrow checks the first card, the next the next.
+  const checkedNow = () => list.getByRole('radio').evaluateAll(all => all.map(card => card.getAttribute('aria-checked')))
+  await list.getByRole('radio').first().focus()
+  await alice.page.keyboard.press('ArrowDown')
+  const first = await checkedNow()
+  await alice.page.keyboard.press('ArrowDown')
+  const second = await checkedNow()
+  check(same(found, ['Dire Wolf', 'Wolf']) && same(first, ['true', 'false']) && same(second, ['false', 'true']) && await focused(alice) === 'Wolf, Medium Beast · CR 1/4, AC 13'
+    && await list.isVisible() && await list.getByRole('button', { name: 'Choose Wolf', exact: true }).count() === 1,
+    `"wol" finds ${found.join(' and ')}; ArrowDown checks the Dire Wolf, again the Wolf, focus with it, the list still open, its button "Choose Wolf"`)
+  await list.getByRole('button', { name: 'Choose Wolf', exact: true }).click()
+  await animals.waitFor({ timeout: 10_000 })
+  const chosenRow = animals.getByRole('group', { name: 'Creature', exact: true })
+  const rowSays = (await chosenRow.textContent()).replace(/\s+/g, ' ').trim()
+  check(await focused(alice) === 'Change the creature, Wolf' && /Wolf/.test(rowSays) && /Medium Beast · CR 1\/4/.test(rowSays)
+    && await animals.getByRole('radio', { name: /^3rd Level/ }).getAttribute('aria-checked') === 'true'
+    && await animals.getByRole('radio', { name: `${cr(1)}, 2 of them`, exact: true }).getAttribute('aria-checked') === 'true',
+    `Choose Wolf turns back, focus on Change…, the 3rd and its band still chosen: "${rowSays}"`)
+  if (PLAIN) await shootBoth(alice, 'summons-creature-chosen', animals)
+  // Cast: the creature sent, the tray naming it, the card's line.
+  const wolfCast = await sent(() => animals.getByRole('button', { name: 'Cast', exact: true }).click(), 'Conjure Animals as two Wolves')
+  check(sameJson(wolfCast.request.payload.summon, { profile: P1, creature: POOL_UUID('Wolf') }) && wolfCast.request.payload.slot === 'spell3' && wolfCast.made.status === 'done',
+    `cast at the 3rd with the Wolf chosen (${JSON.stringify(wolfCast.request.payload.summon)}, ${wolfCast.made.status})`)
+  const wolfTray = await trayShows(alice, 'places 2 × Wolf in Foundry')
+  check(/Cast at the table · your Gamemaster places 2 × Wolf in Foundry/.test(wolfTray), `the tray: "${wolfTray}"`)
+  const wolfCard = useCard(wolfCast.request.id)
+  const wolfHtml = await drawn(wolfCard)
+  const line = wolfHtml.querySelector('.sending-stone-summon-choice')
+  const lineSays = line?.firstChild?.textContent ?? ''
+  const shift = line?.querySelector('.sending-stone-summon-shift')?.textContent ?? null
+  check(lineSays === `Chosen on Sending Stone: Wolf for 2 × ${cr(1)}` && shift === 'Shift-click Summon to pick another.' && wolfCard.flags['sending-stone'].summon.creature?.uuid === POOL_UUID('Wolf'),
+    `its card: "${lineSays}", and to the Gamemaster "${shift}"`)
+  if (PLAIN) await shootCard(alice, 'summons-card-creature', wolfHtml)
+  // The card's Summon: dnd5e's dialog, its band chosen; the Wolves placed, no browser opened.
+  const browsed = screen.browsed
+  const fetched = screen.fetched.length
+  const summon = await dialogFrom(wolfCard, wolfHtml)
+  check(summon.field('summons.profile') === P1, `the card's Summon opens dnd5e's dialog with the band chosen (${summon.field('summons.profile')})`)
+  await summon.dialog.use()
+  await summon.done
+  const placedWolves = screen.fetched.at(-1)
+  check(screen.browsed === browsed && screen.fetched.length === fetched + 1 && placedWolves?.uuid === POOL_UUID('Wolf') && placedWolves.count === 2,
+    `dnd5e places the Wolf the player chose, two of them, no compendium browser opened (${JSON.stringify(placedWolves)}, browsed ${screen.browsed - browsed})`)
+  // Shift-click: the browser opens, for the Gamemaster to pick another.
+  const opened = screen.summonDialogs.length
+  const shifted = clickSummon(wolfCard, wolfHtml, { shiftKey: true })
+  await until(() => (screen.summonDialogs.length > opened) && (screen.summonDialogs.at(-1).renders > 0), 'dnd5e\'s summoning dialog', 10_000)
+  await screen.summonDialogs.at(-1).use()
+  await shifted
+  check(screen.browsed === browsed + 1 && screen.fetched.length === fetched + 1, `Shift-click Summon opens dnd5e's compendium browser (browsed ${screen.browsed - browsed})`)
+
+  // The list at 390 and at 1280: one column, nothing sideways, Back and Choose keeping focus.
+  const phone = await browse({ device: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, path: '/characters/sheet-thorin', toasts: false })
+  await phone.page.getByRole('navigation', { name: 'Table' }).waitFor({ timeout: 20_000 })
+  await phone.character()
+  for (const who of [phone, alice]) {
+    // A touch at 390, a mouse at 1280.
+    const press = locator => (who === phone ? locator.tap() : locator.click())
+    await who.tab('Spells')
+    await press(button(who, 'Cast Conjure Animals'))
+    const picker = pickerOf(who, 'Conjure Animals')
+    await picker.waitFor({ timeout: 10_000 })
+    await press(picker.getByRole('radio', { name: /^5th Level/ }))
+    await press(picker.getByRole('radio', { name: `${cr(1)}, 4 of them`, exact: true }))
+    await press(picker.getByRole('button', { name: 'Choose a creature', exact: true }))
+    const at = pickerOf(who, 'Choose a creature')
+    await at.getByText('6 creatures of CR 1 or lower', { exact: true }).waitFor({ timeout: 30_000 })
+    const lefts = await at.getByRole('radio').evaluateAll(all => [...new Set(all.map(card => Math.round(card.getBoundingClientRect().left)))])
+    const wide = await sideways(who.page)
+    const backFirst = await focused(who) === 'Back'
+    // Nothing of the list shows below Choose: the strip from its button to the scroll area's edge is
+    // the button's own foot wherever the list overflows, as it does at 390.
+    const below = await at.getByRole('button', { name: /^Choose(?: |$)/ }).evaluate(choose => {
+      let scroller = choose.parentElement
+      while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement
+      const edge = scroller.getBoundingClientRect().top + scroller.clientTop + scroller.clientHeight
+      const { left, right, bottom } = choose.getBoundingClientRect()
+      let cards = 0
+      for (let y = Math.ceil(bottom) + 1; y < edge; y += 2) {
+        if ([left + 4, (left + right) / 2, right - 4].some(x => document.elementFromPoint(x, y)?.closest('[role=radiogroup]'))) cards += 1
+      }
+      return { overflows: scroller.scrollHeight > scroller.clientHeight, strip: Math.round(edge - bottom), cards }
+    })
+    check(below.cards === 0 && (who !== phone || below.overflows),
+      `at ${who.width} nothing of the list shows below Choose, its foot reaching the dialog's edge (${below.strip} px below it, list rows seen there ${below.cards}, the list ${below.overflows ? 'overflowing' : 'whole'})`)
+    if (PLAIN) await shootBoth(who, 'summons-creature-list', at)
+    const direWolf = at.getByRole('radio', { name: /^Dire Wolf,/ })
+    await press(direWolf)
+    const taken = await direWolf.getAttribute('aria-checked') === 'true'
+      && await at.getByRole('button', { name: 'Choose Dire Wolf', exact: true }).isVisible()
+    await press(at.getByRole('button', { name: 'Back', exact: true }))
+    await picker.waitFor({ timeout: 10_000 })
+    const chooseAgain = await focused(who) === 'Choose a creature'
+    check(lefts.length === 1 && wide === 0 && backFirst && taken && chooseAgain,
+      `at ${who.width} the list is one column (${lefts.join(', ')}), nothing sideways (${wide}); focus on Back as it opens; the Dire Wolf checked by a ${who === phone ? 'touch' : 'click'}, its button "Choose Dire Wolf"; on Choose… after Back, nothing chosen`)
+    await who.page.keyboard.press('Escape')
+    await picker.waitFor({ state: 'hidden', timeout: 10_000 })
+  }
+  await phone.view.close()
+
+  // The Gamemaster's seat: no Creature row to choose from; they choose in Foundry.
+  const gm = await browse({ width: 1280, height: 900, path: `/campaigns/${A}/characters/thorin`, toasts: false })
+  await gm.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
+  await gm.tab('Spells')
+  await button(gm, 'Cast Conjure Animals').click()
+  const gmAnimals = pickerOf(gm, 'Conjure Animals')
+  await gmAnimals.waitFor({ timeout: 10_000 })
+  const gmLegends = await gmAnimals.locator('legend').allTextContents()
+  check(await gmAnimals.getByRole('button', { name: 'Choose a creature', exact: true }).count() === 0 && gmLegends.includes('Creature') && !gmLegends.includes('How many'),
+    `at the Gamemaster's seat Conjure Animals' bands are its Creature row, with no Choose… (${gmLegends.join(', ')})`)
+  await gm.view.close()
+} else if (SKEW057) {
+  part('9. module 0.57.0')
+  // Part 4's Conjure Animals, cast at the 5th as its Challenge Rating 2 with no creature chosen: its
+  // card's Summon has dnd5e open its compendium browser, as ever.
+  const card = useCard(conjuredId)
+  const html = await drawn(card)
+  const browsed = screen.browsed
+  const summon = await dialogFrom(card, html)
+  await summon.dialog.use()
+  await summon.done
+  check(creatureRequests() === 0 && !card.flags['sending-stone'].summon?.creature && screen.browsed === browsed + 1,
+    `with module 0.57.0 no request names a creature or lists them, and the card's Summon opens dnd5e's compendium browser (browsed ${screen.browsed - browsed})`)
 }
 
 await alice.view.close()

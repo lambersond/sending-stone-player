@@ -29,8 +29,10 @@ import {
   shapedSheet,
   sheetAction,
   sheetSpell,
+  summonUse,
   TEXTS,
   WAND_LEVELS,
+  wildCompanionAction,
   wolfForm,
 } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
@@ -3607,4 +3609,116 @@ describe('components/character-sheet/actions-tab, spells unprepared, from module
     )
     expect(await unprepareMenuOf('Witch Bolt')).toEqual(['Add to favorites'])
   })
+})
+
+// Module 0.58.0 (ROADMAP items 127 and 129): a row in a table says what a list's row says of how
+// it's used, and is led alike: who finishes a use made as it is in Foundry, its own or one beneath
+// it; and, for a feature used more than one way, the way that spends a use leads.
+describe('a row in a table, as in a list', () => {
+  /** A use the module marks to be made as it is, its card finished in Foundry. */
+  const marked = (id: string, type: 'summon' | 'transform') => ({
+    ...summonUse(id),
+    type,
+    summon: undefined,
+    inFoundry: true as const,
+  })
+  const wolf = sheetAction({
+    id: 'wolf',
+    name: 'Shape of the Wolf',
+    activity: marked('wolfForm', 'transform'),
+  })
+  const lost = sheetAction({
+    id: 'lost',
+    name: 'Call of the Lost',
+    activity: marked('lostCall', 'summon'),
+  })
+  const effect = {
+    id: 'shiftEffect',
+    name: 'Shift',
+    type: 'utility',
+    activation: 'Action',
+    range: null,
+    target: null,
+    toHit: null,
+    save: null,
+    damage: [],
+    uses: null,
+    activity: {
+      ...summonUse('shiftEffect'),
+      type: 'utility',
+      summon: undefined,
+    },
+  } as SheetActivity
+  const beneath = {
+    ...effect,
+    id: 'shiftForm',
+    name: 'Take the Form',
+    type: 'transform',
+    activity: marked('shiftForm', 'transform'),
+  } as SheetActivity
+  const shifting = sheetAction({
+    id: 'shifting',
+    name: 'Shifting Forms',
+    activity: effect.activity,
+    activities: [effect, beneath],
+  })
+  const companion = wildCompanionAction()
+
+  it.each<Layout>(['list', 'table'])(
+    'says who finishes a use made as it is, and leads Wild Companion with Wild Shape, in a %s',
+    async layout => {
+      const user = userEvent.setup()
+      const onUse = jest.fn()
+      render(
+        <ActionsTab
+          characterId='char-1'
+          sheet={toTableSheet(
+            withActions(wolf, lost, shifting, companion),
+            GAME,
+          )}
+          onRoll={jest.fn()}
+          onRollDamage={jest.fn()}
+          onUse={onUse}
+          layout={layout}
+        />,
+      )
+      const scope =
+        layout === 'table'
+          ? within(screen.getByRole('table', { name: 'Actions' }))
+          : within(screen.getByRole('region', { name: 'Actions' }))
+      const row = (name: string) =>
+        scope.getByRole('button', {
+          name: new RegExp(`^${name}`),
+          expanded: false,
+        })
+      expect(row('Shape of the Wolf')).toHaveTextContent(
+        'Gamemaster transforms',
+      )
+      expect(row('Call of the Lost')).toHaveTextContent(
+        'No creature in Foundry',
+      )
+      for (const name of ['Shape of the Wolf', 'Call of the Lost']) {
+        expect(row(name)).not.toHaveTextContent('Used in Foundry')
+      }
+      expect(row('Wild Companion')).toHaveTextContent('Summon with Wild Shape')
+      expect(row('Wild Companion')).toHaveTextContent('1 more')
+
+      await user.click(
+        scope.getByRole('button', {
+          name: 'Use Wild Companion (Summon with Wild Shape)',
+        }),
+      )
+      expect(onUse.mock.calls.map(([action]) => action.activity?.id)).toEqual([
+        'jKEcwnfOpZdxX2JV',
+      ])
+
+      // A use made as it is beneath a row, said so on its own line: a table's row, a list's item.
+      await user.click(row('Shifting Forms'))
+      const form = scope
+        .getByText('Take the Form')
+        .closest(layout === 'table' ? 'tr' : 'li')
+      expect(form).toHaveTextContent('Gamemaster transforms')
+      expect(form).not.toHaveTextContent('Used in Foundry')
+    },
+  )
 })

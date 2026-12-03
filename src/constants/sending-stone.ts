@@ -119,6 +119,8 @@ export const EVENTS = {
  * And from module 0.44.0, the dice a typing player types in for a later roll of a typed roll's
  * run, which the game asks of them: no roll of its own, but the dice of one.
  * And from module 0.49.0, coins added to the character or taken away, no roll either.
+ * And from module 0.58.0, the creatures a summoning by Challenge Rating may summon listed, no roll
+ * either.
  */
 export const ROLL_KINDS = [
   'skill',
@@ -140,12 +142,14 @@ export const ROLL_KINDS = [
   'itemDamage',
   'recharge',
   'endEnchantment',
+  'summonCreatures',
   'endConcentration',
   'endTurn',
   'undoEndTurn',
   'spend',
   'inspiration',
   'spellSlot',
+  'restore',
   'transfer',
   'remove',
   'favorite',
@@ -415,9 +419,11 @@ export const GM_ROLL_MESSAGES = 1
 /**
  * The format of summon activities this app reads, as it tells the module (`summons`): from module
  * 0.54.0, a summon activity's creatures, labelled at each level, types and sizes, which the module
- * sends only then.
+ * sends only then; and from module 0.58.0, at 2, a summoning by Challenge Rating whose creature its
+ * player chooses (`choosable`), with the creatures it may summon listed, which the module marks,
+ * lists and takes only then.
  */
-export const SUMMONS = 1
+export const SUMMONS = 2
 
 /**
  * The format of a use's targets this app sends, as it tells the module (`moreTargets`): from module
@@ -425,6 +431,14 @@ export const SUMMONS = 1
  * (`capped`), which it reads.
  */
 export const MORE_TARGETS = 1
+
+/**
+ * The format of uses finished in Foundry this app reads, as it tells the module (`inFoundry`): from
+ * module 0.58.0, a summoning whose creature isn't in Foundry and a transformation into one set
+ * creature, marked so, used from here as they are for the Gamemaster to finish there, which the
+ * module marks, and takes, only then.
+ */
+export const IN_FOUNDRY = 1
 
 /**
  * A creature type or size's key, as dnd5e names one, such as "fey" or "lg": one a summon activity
@@ -588,8 +602,10 @@ export const MOST_COMPANIONS = 50
  * slot spent or restored, which an NPC's sheet changes in Foundry, nor from module 0.42.1 a spell
  * prepared, which an NPC has prepared already, nor from module 0.44.0 a plain roll, which is the
  * character's own, nor from module 0.49.0 coins added or taken away, as none is known to carry
- * coins. But not hit points, which from module 0.44.0 a player sets for their companion as they
- * could on its sheet. The module's list has `note` and `dish` too, which aren't rolls here.
+ * coins, nor from module 0.58.0 charges restored, as charges spent aren't, nor the creatures a
+ * summoning lists, as a companion's summoning asks how many only. But not hit points,
+ * which from module 0.44.0 a player sets for their companion as they could on its sheet. The
+ * module's list has `note` and `dish` too, which aren't rolls here.
  */
 export const COMPANION_UNTAKEN = [
   'inspiration',
@@ -597,6 +613,8 @@ export const COMPANION_UNTAKEN = [
   'hitDice',
   'plainRoll',
   'spend',
+  'restore',
+  'summonCreatures',
   'spellSlot',
   'transfer',
   'remove',

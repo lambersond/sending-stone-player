@@ -286,6 +286,9 @@ describe('db/table', () => {
           // Changed on purpose (item 98): whether its module lists the Gamemaster's constant
           // companions, from module 0.54.0.
           companionsConstant: true,
+          // Changed on purpose (item 128): whether its module restores uses spent from here, for
+          // Help.
+          restoresUses: true,
         },
       })
       expect(prismaMock.chatMessage.findMany).toHaveBeenCalledWith({

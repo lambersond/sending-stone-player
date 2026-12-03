@@ -1,4 +1,8 @@
 import {
+  choosableOf,
+  creatureCountWords,
+  creatureLineWords,
+  creatureWords,
   labelAt,
   offeredSummons,
   placingOf,
@@ -113,4 +117,46 @@ describe('utils/summons', () => {
     expect(placingOf(animals[0], 3)).toBe('one')
     expect(placingOf(animals[0], 5)).toBe('many')
   })
+})
+
+describe('features/sheet/utils/summons, the creature chosen (module 0.58.0, item 130)', () => {
+  it('says a summoning’s creature may be chosen only where its sheet marks it so', () => {
+    const marked = summonUse('caSummon', { choosable: true }).summon
+    expect(choosableOf(marked)).toBe(true)
+    expect(choosableOf(summonUse('caSummon').summon)).toBe(false)
+    expect(choosableOf(undefined)).toBe(false)
+  })
+
+  it.each([
+    ['Wolf', '2', '2 × Wolf'],
+    ['Wolf', '1', 'Wolf'],
+    ['Owl', null, 'Owl'],
+    ['Wolf', '1d4', '1d4 × Wolf'],
+  ])('words %s, %s of it, as %s', (name, count, words) => {
+    expect(creatureWords(name, count)).toBe(words)
+  })
+
+  it.each<[string | null, string | null, number, string]>([
+    ['Medium', 'Beast', 0.25, 'Medium Beast · CR 1/4'],
+    ['Large', 'Beast', 1, 'Large Beast · CR 1'],
+    [null, 'Fey', 0.5, 'Fey · CR 1/2'],
+    ['Tiny', null, 0, 'Tiny · CR 0'],
+    [null, null, 0.125, 'CR 1/8'],
+  ])('lines %s %s of CR %s as %s', (size, type, cr, words) => {
+    expect(creatureLineWords(size, type, cr)).toBe(words)
+  })
+
+  it.each<[number, number, boolean, number, string]>([
+    [24, 24, false, 1, '24 creatures of CR 1 or lower'],
+    [3, 24, false, 1, '3 of 24 creatures of CR 1 or lower'],
+    [200, 200, true, 6, '200 creatures of CR 6 or lower, and more in Foundry'],
+    [1, 1, false, 0, '1 creature of CR 0'],
+    [2, 8, false, 0.25, '2 of 8 creatures of CR 1/4 or lower'],
+    [0, 1, false, 0, '0 of 1 creature of CR 0'],
+  ])(
+    'counts %s of %s (more %s, CR %s) as %s',
+    (shown, total, more, cr, words) => {
+      expect(creatureCountWords(shown, total, more, cr)).toBe(words)
+    },
+  )
 })

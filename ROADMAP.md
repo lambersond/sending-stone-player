@@ -10,8 +10,8 @@ full when work on it starts. Open questions stay with their version until then. 
 gain items from feedback or bugs. Done work moves to [CHANGELOG.md](CHANGELOG.md), under its
 version.
 
-Released: module v0.56.0 and its app, with v0.55.0, v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0,
-v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0 before it.
+Released: module v0.57.0 and its app, with v0.56.0, v0.55.0, v0.54.0, v0.53.0, v0.52.0, v0.51.0,
+v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0 before it.
 
 ## v0.46 (released, to check at the table)
 
@@ -360,13 +360,13 @@ where a check says so) and Midi-QOL v14.0.x:
    tried at the table. From module 0.57.0 such a cast from the app is refused before it's made; that
    check casts the same Bless from the caster's sheet in Foundry, to see Midi refuse it there.
 
-## v0.57 (release candidate)
+## v0.57 (released, to check at the table)
 
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.57.0-rc entry. These
-checks are made at a real table before module v0.57.0 is tagged.
+Released on 2026-12-01: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.57.0 entry. v0.57 is
+the release candidate for v1.0 after v0.56: it runs at the table for a while before v1.0 is tagged.
 
-**To check at the table before module v0.57.0 is tagged** (built and tested against stand-ins only),
-with dnd5e 5.3.3 (and 6.0.5 where a check says so) and Midi-QOL v14.0.x:
+**To check at the table** (built and tested against stand-ins only), with dnd5e 5.3.3 (and 6.0.5
+where a check says so) and Midi-QOL v14.0.x:
 
 1. **A creature only in a second encounter, under Requires Targets "in combat"** (what rests on the
    table's Midi-QOL reading "in combat" by every encounter Foundry has for the scene the Gamemaster
@@ -401,13 +401,65 @@ with dnd5e 5.3.3 (and 6.0.5 where a check says so) and Midi-QOL v14.0.x:
    Sending Stone 0.57.0 makes this damage as 0.56.0 did; what Midi does with it is what item 126
    asks.
 
+## v0.58 (release candidate)
+
+Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0-rc entry. These
+checks are made at a real table before module v0.58.0 is tagged.
+
+**To check at the table before module v0.58.0 is tagged** (built and tested against stand-ins only),
+with dnd5e 5.3.3 (and 6.0.5 where a check says so):
+
+1. **Wild Companion, its Use and its creature** (what rests on the table's Wild Companion being as
+   dnd5e's, likely the Player's Handbook module's copy, and on dnd5e asking a summoning's own
+   `queryActor` for its creature after its `dnd5e.preSummon` hook, as read from its source;
+   items 127 and 130): in the Gamemaster's console (F12), with the druid's name for NAME, run
+   `const acts = game.actors.getName("NAME").items.getName("Wild Companion").system.activities`,
+   then `acts.map(a => [a.name, a.consumption.targets.map(t => t.target)])` and
+   `acts.map(a => [a.summon?.mode, a.profiles?.map(p => [p.cr, [...p.types]])])`. The way with Wild
+   Shape should name the Wild Shape item's 16-character id, where a `Compendium…` uuid means that
+   way can't find it; the summoning ways should read `"cr"` and `["0", ["beast"]]`; anything else,
+   note what. Then, with Midi-QOL and without, from the app: the row's Use, led by "Summon with Wild
+   Shape", opens its picker, where Choose… lists the creatures that fit from the compendiums under
+   Summoned creatures come from. Choose one and Use: one Wild Shape is spent and no spell slot, the
+   card in Foundry says "Chosen on Sending Stone: …", and the Gamemaster's Summon places that
+   creature without dnd5e's compendium browser; Shift-click Summon on a second such card opens the
+   browser. Again under dnd5e 6.0.5.
+2. **The Player's Handbook's Conjure Animals** (what nothing on disk shows: where the Player's
+   Handbook module's copy points its Spectral Animals; item 129): in the console, run
+   `const s = game.actors.getName("NAME").items.getName("Conjure Animals")`, then
+   `const sum = s.system.activities.find(a => a.type === "summon")` and
+   `sum?.profiles.map(p => [p.uuid, fromUuidSync(p.uuid, { strict: false })?.name ?? null])`. With
+   a name there, the app casts it as any summoning and the card's Summon places the Spectral
+   Animals. With null, the creature isn't in Foundry: the row reads "No creature in Foundry", Cast
+   asks only the level and posts the card, and the tray says the Gamemaster places one by hand;
+   pointing the profile at an actor that exists brings back the app's own Cast, and the card's
+   Summon then places it.
+3. **Restore on a phone** (item 128): with a use of Wild Shape spent, press and hold Wild
+   Companion's Use: the row's menu opens and nothing is used; Restore 1 · Wild Shape gives one back,
+   with "Regains 1 · Wild Shape" in the game's chat. At full, it reads None used, greyed.
+4. **Moonbeam begun as a beast** (what rests on Foundry deleting a form as it was read, and on the
+   Player's Handbook module's spells being dnd5e's; item 76): with Allow Players to use Wild Shape
+   from the app on, a Moon druid in Wild Shape casts Moonbeam and concentrates on it, then returns
+   from the app. Her sheet in Foundry shows the concentration, Moonbeam, its time left as it was on
+   the beast; End on it from her sheet in the app ends it in Foundry, and under Midi-QOL its area
+   with it.
+5. **A beast put to Sleep or knocked Unconscious** (what rests on dnd5e making Prone as a status's
+   rider, as read from its source; items 78 and 137): with the same switch on, put the beast to
+   Sleep from its token's menu in Foundry: Wild Shape ends, and the druid comes back Sleeping and
+   Prone, each once, her tokens put back and Wild Shape's line in chat, with nothing in the console.
+   The same with Unconscious from the token's menu. Again under dnd5e 6.0.5, and there, with
+   Auto-Apply Downed set to Always (in dnd5e's Configure Combat settings), drop the beast to 0 hit
+   points in a fight, best while it concentrates on a spell: she comes back at 0 hit points and
+   Unconscious, as the rules have it. Give her a hit point back on her sheet: Unconscious should go
+   with it, as dnd5e's own does (else item 134).
+
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
-needed may change it as it goes. Batches 1 to 6 and 8 to 13 are done; 7 moved to v1.x; 14 to 18 were
-set on 2026-11-30, on the owner's word. The week of 2026-11-30 aims at batches 12 and 13, and 14 and
-15 as usage allows; the next week's are planned from where it ends.
+needed may change it as it goes. Batches 1 to 6 and 8 to 14 are done (14 as reset on 2026-12-01); 7
+moved to v1.x; 15 to 18 were set on 2026-11-30, on the owner's word. The week of 2026-11-30 aims at
+batches 12 and 13, and 14 and 15 as usage allows; the next week's are planned from where it ends.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -441,10 +493,11 @@ set on 2026-11-30, on the owner's word. The week of 2026-11-30 aims at batches 1
 13. Items 116, 117, 101 and 124, Midi-QOL's targeting edges: its Place Template on an area cast from
     the app, an area's damage after the Gamemaster changes scenes, and its Requires targets "in
     combat" with two encounters on one scene, at no one and past a count: done, in
-    [CHANGELOG.md](CHANGELOG.md)'s v0.57.0-rc.
-14. Items 76, 77 and 78, what the end of Wild Shape keeps and leaves: a spell a druid concentrates
-    on as a beast, an effect changed in place on the form, and status effects that are no condition,
-    whose rule is the owner's to say: set on 2026-11-30, on the owner's word.
+    [CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
+14. Items 127 to 130, the owner's summoning feedback of 2026-12-01: Wild Companion's Use spending
+    Wild Shape, a use restored from the app, a Cast for what Foundry must finish, and the player
+    choosing the creature a summoning brings; and items 76, 77 and 78, what the end of Wild Shape
+    keeps and leaves: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0-rc.
 15. Items 109, 110 and 119, focus and the picker: a toast over the control that has focus, focus
     lost when a favorite's move isn't made, and the picker saying nothing of who can't be ticked:
     set on 2026-11-30, on the owner's word.
@@ -490,22 +543,9 @@ button dropping the first Enter after its menu was opened from the keyboard, key
 favorite moves from one list to the other, and the favorites in one list once Reorder has been
 opened, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.53.0.
 
-76. **What a druid begins in Wild Shape:** a spell a Moon druid casts as a beast and concentrates
-    on, such as Moonbeam or Fount of Moonlight, ends in Foundry when Wild Shape ends. Whether what
-    it kept up, a template on the map or an effect on another creature, ends with the form or is
-    left behind is Foundry's own, not checked here. Item 29 keeps what others put on the form, and
-    leaves this as it was. In batch 14.
-77. **An effect changed in place in Wild Shape:** where the druid already has an effect and the same
-    spell or item is used on the beast again, dnd5e refreshes the beast's copy; the druid comes back
-    with the old one, with its old time left, or still turned off. The same for one a Gamemaster
-    turns off or edits on the form. In batch 14.
-78. **Status effects that are no condition, in Wild Shape:** Sleeping, Dodging, Hiding, Marked and
-    dnd5e's other status effects that are no condition are neither kept nor taken off when Wild
-    Shape ends: one put on the form ends with it, and one the druid already had stays though it was
-    taken off the form. Sleeping put on the wolf ends Wild Shape, as it makes the form
-    Incapacitated, and the druid comes back awake until the Gamemaster puts it on the druid. As
-    before 0.49.0, and as item 29 was built: whether they should come back with the druid as
-    conditions do is the owner's to say. In batch 14.
+Items 76 to 78, what a druid begins in Wild Shape, an effect changed in place in Wild Shape, and
+status effects that are no condition in Wild Shape, are done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.58.0-rc.
 
 Items 79 and 80, End turn's 600 ms counted from when the turn is drawn, and e2e's focus, 600 ms and
 hydration reads made sure under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
@@ -607,7 +647,7 @@ Item 98, constant companions, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.54.0
      item 97. In batch 16.
 
 Item 101, Midi-QOL's Requires targets "in combat" with two encounters on one scene, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.57.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
 
 102. **The module's "a" or "an":** Wild Shape's lines in Foundry's chat ("… uses Wild Shape and
      becomes {aForm}.", "… is no longer {aForm}: Wild Shape ends.") put "an" before every vowel and
@@ -763,7 +803,7 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
 **Found while building Batch 11**
 
 Items 116 and 117, Midi-QOL's Place Template on an area cast from the app and its area damage after
-the Gamemaster changes scenes, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.57.0-rc.
+the Gamemaster changes scenes, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
 
 118. **The module's stand-ins find no item for a chat card:** dnd5e always finds the item a card is
      of (`getAssociatedItem`, in its `module/documents/chat-message.mjs` under 5.3.3 and 6.0.5),
@@ -819,7 +859,7 @@ in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0.
      one-target tick list. In no batch yet.
 
 Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi reads it, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.57.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
 
 **Found while building Batch 13**
 
@@ -828,9 +868,11 @@ Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi rea
      "What waits" row, an ask open across the use's minute and answered 58 seconds after it was
      asked, can find the ask expired before the answer lands on a loaded machine. In two of
      batch 13's full harness runs its `MIDI=1 LIBWRAPPER=1` run failed so ("never a timeout
-     first", 22 of its 61), and in the full run after each it passed, 61 of 61. A clock the harness
-     moves itself, or a smaller scale for the rows that cross a minute, would hold. Found building
-     items 101 and 124. In no batch yet.
+     first", 22 of its 61), and in the full run after each it passed, 61 of 61. It failed so once
+     more in batch 14's final checks, run while the whole e2e pass loaded the machine, and passed
+     all of its 61 run again alone on the same commit and in the whole harness on a quiet machine.
+     A clock the harness moves itself, or a smaller scale for the rows that cross a minute, would
+     hold. Found building items 101 and 124. In no batch yet.
 126. **Midi-QOL's damage at targets on a scene the Gamemaster has left, where Midi keeps the
      cast's:** a single target, an area attack, and an area under Midi's Auto Target on keep the
      Token placeables Midi took as the use was made, and their damage is made as before. Once the
@@ -838,6 +880,60 @@ Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi rea
      applies the damage to them isn't read (Foundry's own code isn't on disk) or tried; coming back
      doesn't change what Midi holds. v0.57's check 4 at the table would show it. Found planning
      item 117. In no batch yet.
+
+**Asked for on 2026-12-01, after testing summoning at the table**
+
+Items 127 to 130, Wild Companion's Use spending a spell slot the sheet never names, a use restored
+from the app, a Cast for what Foundry must finish, and the player choosing the creature a summoning
+brings, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0-rc.
+
+**Found while building Batch 14**
+
+131. **A feature's spell-slot way at a higher level:** a way of a feature that spends a spell slot,
+     such as Wild Companion's "Summon with Spell Slot", spends from the app a slot of its own level
+     only (Wild Companion's 1st): with none of that level left it's refused, though higher slots are
+     left and dnd5e's dialog would let it be used with one. The sheet never names the slot such a
+     way spends (`consumedBy`, the module's `scripts/sheet-rolls.mjs`, reads an item's and an
+     activity's uses and old-style resources, not spell slots). Found planning item 127. In no batch
+     yet.
+132. **Transformations with a choice from the app:** a transformation by Challenge Rating, such as
+     Polymorph, or into one of several creatures, is still used in Foundry, where dnd5e asks which
+     in a window on the client that uses it; from module 0.58.0 only one into one set creature is
+     used from the app, as its card would otherwise carry dnd5e's first choice unasked. The picker
+     could ask, as it asks a summoning's creature, type and size. Found planning item 129. In no
+     batch yet.
+133. **A spell's card from Wild Shape after the return:** a spell a druid casts as a beast and keeps
+     up after Wild Shape ends (module 0.58.0) has a chat card that names the beast's copy of the
+     spell, deleted with the form; its buttons from before the return, a later save or damage, find
+     no spell. The module could point the card at the druid's own copy as it moves the
+     concentration. Found planning item 76. In no batch yet.
+134. **Wild Shape at 0 hit points under dnd5e 6's Auto-Apply Downed:** healed, the druid can stay
+     Unconscious. Under dnd5e 6 with Auto-Apply Downed set to Always (its default is Never), a form
+     dropped to 0 hit points in a fight is made Unconscious by dnd5e, as the form keeps the
+     character's actor type, with dnd5e's mark (`flags.dnd5e.autoDowned`), by which dnd5e takes it
+     off again as hit points rise above 0. The druid comes back at 0 hit points, as the 2024 Wild
+     Shape keeps her own, and so Unconscious, as the rules have it. But where dnd5e's Unconscious
+     reaches the form before the return reads its effects (dnd5e makes it unawaited, and the return
+     reads them at once where there's no concentration to end first), the module can put it on her
+     as a condition gained in form, without dnd5e's mark: healed, she then stays Unconscious until
+     the Gamemaster takes it off her token. Since module 0.40.0. The module could carry the mark
+     over with it, so that healing lifts it as it lifts dnd5e's own; v0.58's check 5 at the table
+     would show it. Found building item 76. In no batch yet.
+135. **A summoning's creature chosen at the Gamemaster's seat:** at a character's sheet in the app,
+     the Gamemaster casts a summoning by Challenge Rating with no creature to choose (its bands read
+     Creature, as before), and picks its creature in Foundry, as listing a summoning's creatures
+     (`summonCreatures`) is the player's alone. The picker could list them at the Gamemaster's seat
+     as it does at the player's. Found building item 130. In no batch yet.
+136. **Tidy-ups found building item 130:** Wild Shape's list of Beasts keeps the latest ask's answer
+     by a guard no test pins (`wild-shape/use-beasts.ts`), where the summoning's like guard is
+     pinned (`use-summon-creatures.test.ts`); and words capitalized by hand outside the summoning
+     (`description-link/utils.ts`, `end-turn.ts`, `move-words.ts`, `table-view.ts`, and a second
+     helper, `capitalize`, in `favorites/utils.ts`) could use the shared `capitalized`
+     (`src/utils/wild-shape-words.ts`). Found building item 130. In no batch yet.
+
+Item 137, Wild Shape's return clashing with dnd5e's own Prone where the beast was put to Sleep or
+knocked Unconscious, which could lose the rest of the return, found building item 78, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.58.0-rc.
 
 ## v1.0
 
@@ -1049,8 +1145,23 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   app: 4.56 gp reads 4.55.
 - A summon activity cast from the app places nothing: the Gamemaster places the creature in Foundry,
   from the Summon button on its card, and it shows as the character's companion once placed.
-- A summoning by Challenge Rating, such as Conjure Animals, is cast from the app at the band the
-  player picks; the Gamemaster picks its creatures in dnd5e's compendium browser as they place them.
+- A summoning by Challenge Rating places as many of one creature as it summons, as dnd5e does: a mix
+  is placed in Foundry by hand. Its creature is chosen from the campaign's Summoned creatures come
+  from, never a world actor; with a module before 0.58.0, the Gamemaster picks it in dnd5e's
+  compendium browser.
+- A companion's summoning, one cast from an item, and one used through another feature ask how many
+  only: the Gamemaster picks the creature in Foundry.
+- Choosing a summoning's creature from the app needs Sending Stone 0.58.0 in Foundry.
+- Players choosing a summoning's creature see every creature that fits in the compendiums ticked
+  under Summoned creatures come from, whatever Foundry's sharing of them.
+- A summoning whose creature isn't in Foundry is cast from the app, but its card's Summon button
+  can't find the creature: the Gamemaster places one by hand.
+- A transformation by Challenge Rating, among several creatures, Wild Shape's own, one of dnd5e 6's
+  forms, or Midi-QOL's own (while its Replace dnd5e activities is on, as by default) is still used
+  in Foundry.
+- A spell's transformation into one creature, cast from the app at a level where it offers anything
+  but that one, is turned down: cast it in Foundry.
+- An activity that uses another the app can't make is still used in Foundry.
 - With Midi-QOL's Auto Remove Summoned Creature, a creature placed from a card's Summon button isn't
   removed as the concentration ends, as in Foundry.
 - A creature a companion summons isn't listed as a companion.
@@ -1110,6 +1221,11 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   in order. No plan to change that unless it's asked for.
 - Spell slots are spent and restored from the app one at a time: several are several taps, each
   asked first.
+- Restore gives back uses, charges and old-style resources, not spell slots (the Spell slots box
+  does), a potion's or scroll's quantity, or a companion's.
+- A feature with uses whose activities name nothing to spend spends none when used from the app, as
+  when it's used in Foundry: tap its uses to spend one, or add the spending to its activity in
+  Foundry.
 - A spell slot's dots can be tapped on the Spells tab, in the Actions tab's Spell slots and on a
   spell-slots favorite; a companion's sheet, a pool of more than nine slots and a pool a module adds
   under a key of its own show the count only.
@@ -1168,13 +1284,15 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 - A party sheet has no Report a bug or Request a feature link. Kept as is unless it's asked for.
 - Only the 2024 Wild Shape is used from the app: a 2014 druid's Wild Shape is used in Foundry, and
   the app follows the form. Kept as is.
-- What a druid begins in Wild Shape isn't carried back: a spell cast as a beast and concentrated on
-  ends with the form, as does an effect of the form's own features, and anything on the form's
-  items. Effects others put on the form are kept on the character, and those taken off it, or run
-  out on it, are taken off the character; one the character already had that is only changed on the
-  form stays as it was, as does one that had already run out before Wild Shape. A status effect that
-  is no condition, such as Sleeping, Dodging, Hiding or Marked, is neither kept nor taken off: one
-  put on the form ends with it, and the character's own stay as they were.
+- What a druid begins in Wild Shape comes back with her: a spell cast as a beast and concentrated
+  on, with its time left and what it keeps up, and effects others put on the form; those taken off
+  it, or run out on it, are taken off her; one of hers changed on it comes back as changed, and one
+  of hers that had already run out before Wild Shape is left as it was. An effect of the form's own
+  features, and anything on the form's items, end with it. Burrowing, Flying and Hovering stay the
+  beast's. A spell cast as a beast goes on, but the buttons on its chat card from before the return
+  don't find it: the Gamemaster rolls its later saves and damage by hand. Where a form is deleted by
+  hand from the sidebar, what a spell begun in it kept up may have gone with it. Under Midi-QOL's
+  auto undo transformations, Midi ends every concentration of the druid's after its return.
 - Bonus Actions are counted only under Midi-QOL's Enforce bonus actions, in a fight: elsewhere
   Change and Return say they take one. A return or an ending made in Foundry isn't counted, as
   Midi-QOL counts none.

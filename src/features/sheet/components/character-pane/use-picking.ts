@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { actionTitle, verbOf } from '../action-entry/utils'
+import { actionTitle, finishingOf, verbOf } from '../action-entry/utils'
 import { asks, enchantPicks, summonPicks } from '../use-picker/utils'
 import { alonePicked, pickedAttack } from './utils'
-import { placingOf, summonOf } from '@/features/sheet/utils/summons'
+import {
+  creatureWords,
+  labelAt,
+  placingOf,
+  summonOf,
+} from '@/features/sheet/utils/summons'
 import { castAtLevel, isItemCast } from '@/utils/casts'
 import { sheetActions } from '@/utils/sheet-actions'
 import type { PaneRoller, PaneTable } from './types'
@@ -30,6 +35,7 @@ export function usePicking({
   entries,
   itemCasts,
   combat,
+  choosing = false,
 }: Readonly<{
   locked: boolean
   lockedNow: RefObject<boolean>
@@ -39,6 +45,11 @@ export function usePicking({
   entries: FavoriteEntry[]
   itemCasts: CastIndex
   combat?: TableCombat
+  /**
+   * Whether a summoning's creature may be chosen here, from module 0.58.0: at the character's own
+   * pane, at its player's seat, where the game lists them.
+   */
+  choosing?: boolean
 }>) {
   const [picking, setPicking] = useState<Picking>()
   if (locked && picking) setPicking(undefined)
@@ -55,7 +66,16 @@ export function usePicking({
   const [lastTarget, setLastTarget] = useState<string>()
   // An attack or a use opens the picker where there's anything to pick, saying whether it did.
   const ask = (asking: Picking) => {
-    if (!asks(asking, combat, sheet.spells, itemCasts, table.selfTargets)) {
+    if (
+      !asks(
+        asking,
+        combat,
+        sheet.spells,
+        itemCasts,
+        table.selfTargets,
+        choosing,
+      )
+    ) {
       return false
     }
     setPicking(asking)
@@ -73,6 +93,10 @@ export function usePicking({
       verbOf(action) === 'Cast',
       isItemCast(action),
       placingFor(action, picked),
+      // From module 0.58.0, what a use made as it is leaves to the Gamemaster, for the tray.
+      finishingOf(action.activity),
+      // From module 0.58.0, the creature its player chose, as many as it summons, for the tray.
+      creatureFor(action, picked),
     )
     // A combat that ended while they picked leaves no one to target; its user, as Self, is still
     // its user, where the game makes a use at them as asked.
@@ -121,6 +145,15 @@ export function usePicking({
     )
     const level = castAtLevel(action, sheet.spells, picked.slot, itemCasts)
     return profile && placingOf(profile, level)
+  }
+  // The creature its player chose for a summoning, as many as it summons there: "2 × Wolf".
+  const creatureFor = (action: SheetAction, picked: Picked) => {
+    const profile = summonOf(action.activity)?.profiles.find(
+      ({ id }) => id === picked.summon?.profile,
+    )
+    if (!profile || !picked.creature || !picked.summon?.creature) return
+    const level = castAtLevel(action, sheet.spells, picked.slot, itemCasts)
+    return creatureWords(picked.creature, labelAt(profile, level).count)
   }
   // Damage on its own's choices, from module 0.41.0, where the game takes them: picked first where
   // there's anything to ask, as an attack's or a use's are, else it goes on at once.

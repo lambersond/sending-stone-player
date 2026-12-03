@@ -52,6 +52,47 @@ describe('utils/lifecycle, follow', () => {
       requestId: 'req-hp',
     })
   })
+  it('keeps the creatures a summoning lists apart, as its listing (module 0.58.0, item 130)', async () => {
+    const summonCreatures = { creatures: [], more: false, cr: 1 }
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(202, { id: 'req-list' }))
+      .mockResolvedValue(
+        respond(200, {
+          id: 'req-list',
+          status: 'done',
+          visible: true,
+          rolls: [],
+          summonCreatures,
+        }),
+      )
+    const update = jest.fn()
+    const listing: RollRequestInput = {
+      kind: 'summonCreatures',
+      summonCreatures: {
+        item: 'conjureAnimals',
+        activity: 'caSummon',
+        profile: 'caCr1',
+        level: 3,
+      },
+      mode: 0,
+      explicit: false,
+      extras: [],
+      dice: [],
+    }
+
+    void follow(api, listing, new AbortController().signal, update, jest.fn())
+    await advance(CHECK_EVERY)
+
+    expect(update).toHaveBeenCalledWith({
+      id: 'req-list',
+      status: 'done',
+      visible: true,
+      rolls: [],
+      summonListed: summonCreatures,
+      requestId: 'req-list',
+    })
+  })
   it('holds its time to be made while the game asks for the dice of a later roll in its run (module 0.44.0)', async () => {
     const held = { id: 'req-ice', status: 'rolling', diceAsked: true }
     jest

@@ -76,6 +76,33 @@ describe('utils/requests/gate', () => {
       ).toBeUndefined()
     })
 
+    it('takes a summoning’s creatures listed only at its player’s own seat, where the game lists them (module 0.58.0, item 130)', () => {
+      const listing = roll({
+        kind: 'summonCreatures',
+        key: undefined,
+        summonCreatures: {
+          item: 'conjureAnimals',
+          activity: 'caSummon',
+          profile: 'caCr1',
+          level: 3,
+        },
+      })
+      const listed = campaign({
+        rollKinds: ['use', 'summonCreatures'],
+        rollFeatures: ['gmRolls'],
+        companionKinds: ['use'],
+      })
+      expect(rollGate(seat(), listing, listed)).toBeUndefined()
+      const refused = { status: 409, reason: 'unavailable' }
+      expect(
+        rollGate(seat({ role: 'gm', characterId: null }), listing, listed),
+      ).toEqual(refused)
+      expect(rollGate(atWolf, listing, listed)).toEqual(refused)
+      expect(
+        rollGate(seat(), listing, campaign({ rollKinds: ['use'] })),
+      ).toEqual(refused)
+    })
+
     it.each([
       ['no campaign', seat(), roll(), null],
       ['rolls off', seat(), roll(), campaign({ rollsEnabled: false })],

@@ -1,9 +1,12 @@
 import {
   asks,
+  creatureListing,
+  creaturesFailedWords,
   leadFor,
   overLine,
   overOf,
   saidLevel,
+  summonChoiceOf,
   summonLine,
   summonPicks,
   tapLead,
@@ -468,4 +471,83 @@ describe('use-picker utils for a spell that takes one cast higher, from module 0
       })
     }
   })
+})
+
+/** Whether an action asks before it's used, at a seat that can list a summoning's creatures. */
+const choosing = (action: SheetAction, canRead: boolean) =>
+  asks(using(action), undefined, sheet.spells, undefined, false, canRead)
+
+describe('use-picker utils for a summoning’s creature chosen, from module 0.58.0 (item 130)', () => {
+  it('opens the picker for a summoning its player may choose the creature of, at a seat that lists them', () => {
+    // Pack of Wolves would cast at one tap: one creature, nothing to choose.
+    expect(ask(wolves())).toBe(false)
+    expect(ask(wolves({ choosable: true }))).toBe(false)
+    expect(choosing(wolves({ choosable: true }), true)).toBe(true)
+    expect(choosing(wolves(), true)).toBe(false)
+    expect(choosing(wolves({ choosable: true }), false)).toBe(false)
+  })
+
+  it('names the creature chosen beside the band, its type and size', () => {
+    const wolf = 'Compendium.dnd5e.monsters.Actor.wolf000000000000'
+    const summon = wolves({
+      types: [{ key: 'fey', label: 'Fey' }],
+    }).activity!.summon!
+    expect(
+      summonChoiceOf(summon, 'wolvesProfile000', { creature: wolf }),
+    ).toEqual({ profile: 'wolvesProfile000', type: 'fey', creature: wolf })
+    expect(summonChoiceOf(summon, 'wolvesProfile000')).toEqual({
+      profile: 'wolvesProfile000',
+      type: 'fey',
+    })
+  })
+
+  it.each<[string, number | null, number | null]>([
+    ['the 5th', 5, 5],
+    ['a cantrip’s 0', 0, null],
+    ['no level, as a feature’s', null, null],
+  ])(
+    'lists a summoning’s creatures by its profile at %s',
+    (_name, level, listed) => {
+      expect(creatureListing(wolves(), 'wolvesProfile000', level)).toEqual({
+        item: 'packOfWolves',
+        activity: wolves().activity!.id,
+        profile: 'wolvesProfile000',
+        level: listed,
+      })
+    },
+  )
+
+  it('lists no creatures with no profile chosen, or no activity', () => {
+    expect(creatureListing(wolves(), undefined, 3)).toBeUndefined()
+    expect(
+      creatureListing(
+        { ...wolves(), activity: undefined },
+        'wolvesProfile000',
+        3,
+      ),
+    ).toBeUndefined()
+  })
+
+  it.each<['player' | 'gm', string, string]>([
+    [
+      'player',
+      'unfollowed',
+      'The creatures couldn’t be read back this time. Try again in a moment.',
+    ],
+    [
+      'player',
+      'activity',
+      'Your Gamemaster’s game couldn’t list the creatures: it can’t be used from Sending Stone.',
+    ],
+    [
+      'player',
+      'not-a-reason',
+      'Your Gamemaster’s game couldn’t list the creatures: something went wrong.',
+    ],
+  ])(
+    'says at the %s’s seat why %s left the creatures unlisted',
+    (role, key, words) => {
+      expect(creaturesFailedWords(role, key)).toBe(words)
+    },
+  )
 })

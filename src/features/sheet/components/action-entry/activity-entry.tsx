@@ -48,7 +48,7 @@ export function ActivityEntry({
   const detail = joinParts(
     ...activityDetail(activity, parent, view.spent, { section, cast }),
   )
-  const { onMenu, menu } = useActivityMenu(other)
+  const { onMenu, menu } = useActivityMenu(other, rows.counter)
   const press = usePressMenu(onMenu)
   return (
     // Its chips wrap under its name where both don't fit, as an action's row's do.
@@ -91,7 +91,13 @@ export function ActivityEntry({
             fold={foldsUses(action, view)}
           />
         )}
-        <ActionChips action={action} view={view} rows={rows} uses={uses} />
+        <ActionChips
+          action={action}
+          view={view}
+          rows={rows}
+          uses={uses}
+          onMenu={onMenu}
+        />
       </span>
       {menu}
     </li>

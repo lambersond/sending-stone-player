@@ -97,6 +97,8 @@ describe('utils/uses', () => {
       false,
     )
     expect(picksTargets(use('utility', { affects: null }))).toBe(false)
+    // From module 0.58.0, one used as it is, at no one, whatever its target says (item 129).
+    expect(picksTargets({ ...use('save'), inFoundry: true })).toBe(false)
     expect(picksTargets(use('utility', { affects: 'object' }))).toBe(false)
     expect(picksTargets(use('utility', { affects: 'space', area: true }))).toBe(
       true,

@@ -133,7 +133,8 @@ export function checkEnchant(
  * as what it summons the Gamemaster places; at a level at which it summons something; and where a
  * creature is chosen, one offered at the level it's cast at, with a creature type and size, where
  * chosen, among those it offers a choice of, none where it offers none. Without a creature chosen,
- * it's cast and the Gamemaster chooses, as in Foundry.
+ * it's cast and the Gamemaster chooses, as in Foundry. From module 0.58.0 the creature its player
+ * chose, only where its sheet marks it `choosable`; the game checks it fits.
  */
 export function checkSummon(
   input: RollRequestInput,
@@ -150,6 +151,8 @@ export function checkSummon(
   if (offered.length === 0) return 'creature'
   const chosen = input.summon
   if (!chosen) return undefined
+  // From module 0.58.0 a creature is chosen only where the sheet says its player may choose one.
+  if (chosen.creature !== undefined && !summon.choosable) return 'creature'
   const fits =
     offered.some(({ id }) => id === chosen.profile) &&
     offersKey(summon.types, chosen.type) &&

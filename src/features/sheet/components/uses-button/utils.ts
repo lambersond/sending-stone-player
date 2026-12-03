@@ -1,5 +1,5 @@
 import { sameCounter } from '@/utils/requests/status'
-import type { SheetCounter, SheetSpend } from '@/types/sending-stone'
+import type { SheetCounter, SheetSpend, SheetUses } from '@/types/sending-stone'
 
 /**
  * Does using an activity spend this counter too, as the module says what it spends? Not where it
@@ -16,4 +16,20 @@ export function spendsToo(
     ({ counter: spent, amount }) =>
       (amount === null || amount > 0) && sameCounter(spent, counter),
   )
+}
+
+/**
+ * What the uses button is called, by what its popover does: "Spend Sorcery Points", "Restore Wild
+ * Shape" (module 0.58.0) where none is left to spend, or "Spend or restore Wild Shape" where both
+ * can be done; then how many are left, ": 1 of 2 left".
+ */
+export function usesButtonName(
+  name: string,
+  uses: Pick<SheetUses, 'value' | 'max'>,
+  can: { spend: boolean; restore: boolean },
+): string {
+  let doing = 'Spend or restore'
+  if (!can.restore) doing = 'Spend'
+  else if (!can.spend) doing = 'Restore'
+  return `${doing} ${name}: ${uses.value} of ${uses.max} left`
 }

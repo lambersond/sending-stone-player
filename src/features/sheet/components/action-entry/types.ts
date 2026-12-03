@@ -6,6 +6,7 @@ import type {
   RollActions,
 } from '@/features/rolling/types'
 import type { AloneChoice } from '@/features/sheet/utils/types'
+import type { ShownCounter } from '@/types/counters'
 import type {
   SheetDamageRoll,
   AloneRow,
@@ -16,6 +17,7 @@ import type {
   SheetActivity,
   SheetUses,
   SheetAction,
+  SheetCounter,
   SheetSpellSection,
   CastIndex,
 } from '@/types/sending-stone'
@@ -123,6 +125,11 @@ export type ActionRows = {
    * Recharge chip to show.
    */
   recharges?: boolean
+  /**
+   * A counter the sheet shows, by how the module names it, and what it's called, from module
+   * 0.58.0: what a row's menu restores is found by it.
+   */
+  counter?: (counter: SheetCounter) => ShownCounter | undefined
 }
 
 /**

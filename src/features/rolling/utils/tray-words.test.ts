@@ -153,3 +153,151 @@ describe('features/rolling/utils/tray-words, a summoning cast (module 0.54.0)', 
     )
   })
 })
+
+// Module 0.58.0 (item 128): a counter's uses spent restored, as the tray's line says it, and why
+// one wasn't, made only from the count the page showed, never past the most.
+describe('features/rolling/utils/tray-words, a summoning’s creature chosen (module 0.58.0, item 130)', () => {
+  const animals: LocalUse = {
+    kind: 'use',
+    id: 'u-ca',
+    label: 'Conjure Animals',
+    spell: true,
+    placing: 'many',
+    creature: '2 × Wolf',
+    at: 0,
+  }
+
+  it.each<[string, LocalUse, 'player' | 'gm', string]>([
+    [
+      'two wolves, at the player’s seat',
+      animals,
+      'player',
+      'Cast at the table · your Gamemaster places 2 × Wolf in Foundry',
+    ],
+    [
+      'one owl, at the Gamemaster’s',
+      {
+        ...animals,
+        placing: 'one',
+        creature: 'Owl',
+        label: 'Wild Companion',
+        spell: false,
+      },
+      'gm',
+      'Used at the table · you place Owl in Foundry',
+    ],
+  ])('names the creature chosen, %s', (_name, roll, role, words) => {
+    expect(usedWords(roll, { status: 'done' }, role)).toBe(words)
+  })
+})
+
+describe('features/rolling/utils/tray-words, charges restored (module 0.58.0)', () => {
+  /** One of Wild Shape restored. */
+  const restored: LocalUse = {
+    kind: 'use',
+    id: 'u-rs',
+    label: 'Wild Shape',
+    spell: false,
+    restored: 1,
+    at: 0,
+  }
+
+  it.each<[string, TableRollState, string]>([
+    ['made', { status: 'done' }, 'Restored 1 at the table'],
+    [
+      'refused at full',
+      { status: 'refused', reason: 'full', restore: true },
+      'Not restored at the table: none is used yet',
+    ],
+    [
+      'refused as changed',
+      { status: 'refused', reason: 'changed', restore: true },
+      'Not restored at the table: the uses changed in Foundry; look again',
+    ],
+  ])('says one %s', (_name, state, words) => {
+    expect(usedWords(restored, state, 'player')).toBe(words)
+  })
+})
+
+// Module 0.58.0 (item 129): a use made as it is says what's left to the Gamemaster in Foundry.
+describe('features/rolling/utils/tray-words, a use finished in Foundry (module 0.58.0)', () => {
+  const lost: LocalUse = {
+    kind: 'use',
+    id: 'u-lost',
+    label: 'Conjure Animals',
+    spell: true,
+    finishing: 'summon',
+    at: 0,
+  }
+  const shape: LocalUse = {
+    ...lost,
+    id: 'u-shape',
+    label: 'Shape of the Wolf',
+    spell: false,
+    finishing: 'transform',
+  }
+
+  it.each<[string, LocalUse, 'player' | 'gm', string]>([
+    [
+      'a summoning, at the player’s seat',
+      lost,
+      'player',
+      'Cast at the table · its creature isn’t in Foundry: your Gamemaster places one by hand',
+    ],
+    [
+      'a summoning, at the Gamemaster’s',
+      lost,
+      'gm',
+      'Cast at the table · its creature isn’t in Foundry: you place one by hand',
+    ],
+    [
+      'a transformation, at the player’s seat',
+      shape,
+      'player',
+      'Used at the table · your Gamemaster transforms from its card in Foundry',
+    ],
+    [
+      'a transformation, at the Gamemaster’s',
+      shape,
+      'gm',
+      'Used at the table · you transform from its card in Foundry',
+    ],
+  ])('says what’s left of %s', (_name, roll, role, words) => {
+    expect(usedWords(roll, { status: 'done' }, role)).toBe(words)
+  })
+
+  // A transformation made as it is is refused "activity" for several causes: a spell's cast at a
+  // level where dnd5e doesn't offer it one creature, or any at its own level (a feature's always
+  // is), where Midi-QOL now makes its uses or the item changed since the sheet was sent. The words
+  // name no cause, at either seat; any other refusal, or a summoning's, as before.
+  it.each<[string, LocalUse, string, string]>([
+    [
+      'a spell’s transformation at a level with a choice',
+      { ...shape, label: 'Shapes of the Pack', spell: true },
+      'activity',
+      'Not cast at the table: it can’t be cast from Sending Stone now, so cast it in Foundry',
+    ],
+    [
+      'a feature’s, at its own level',
+      shape,
+      'activity',
+      'Not used at the table: it can’t be used from Sending Stone now, so use it in Foundry',
+    ],
+    [
+      'a transformation with nothing left',
+      shape,
+      'consume',
+      'Not used at the table: there’s nothing left to use it with',
+    ],
+    [
+      'a summoning',
+      lost,
+      'activity',
+      'Not cast at the table: it can’t be used from Sending Stone',
+    ],
+  ])('says why %s was refused', (_name, roll, reason, words) => {
+    for (const role of ['player', 'gm'] as const) {
+      expect(usedWords(roll, { status: 'failed', reason }, role)).toBe(words)
+    }
+  })
+})

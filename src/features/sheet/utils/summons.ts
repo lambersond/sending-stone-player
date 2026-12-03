@@ -1,4 +1,5 @@
 import { offeredAt } from '@/features/sheet/utils/enchantments'
+import { crWords } from '@/utils/creature-words'
 import type {
   SheetSummon,
   SheetSummonLabel,
@@ -84,4 +85,51 @@ export function placingOf(
 ): 'one' | 'many' {
   const { count } = labelAt(profile, level)
   return count && count !== '1' ? 'many' : 'one'
+}
+
+/**
+ * Whether a summoning's player may choose its creature, from module 0.58.0: one by Challenge Rating
+ * of the character's own, as its sheet marks it.
+ */
+export function choosableOf(summon: SheetSummon | undefined): boolean {
+  return summon?.choosable === true
+}
+
+/**
+ * The creature chosen, as many as it summons, as the tray says it: "2 × Wolf", or "Wolf" alone
+ * where it summons one, or dnd5e writes no number.
+ */
+export function creatureWords(name: string, count: string | null): string {
+  return count && count !== '1' ? `${count} × ${name}` : name
+}
+
+/**
+ * A creature's size, creature type and Challenge Rating, as its card and its row say them, from
+ * module 0.58.0: "Medium Beast · CR 1/4", what the game couldn't name left out.
+ */
+export function creatureLineWords(
+  size: string | null,
+  type: string | null,
+  cr: number,
+): string {
+  const kind = [size, type].filter(Boolean).join(' ')
+  return [kind, `CR ${crWords(cr)}`].filter(Boolean).join(' · ')
+}
+
+/**
+ * How many creatures a summoning's list shows, from module 0.58.0: "24 creatures of CR 1 or
+ * lower", "3 of 24 creatures of CR 1 or lower" while searching, "1 creature of CR 0", and ", and
+ * more in Foundry" where the game had more than it sent.
+ */
+export function creatureCountWords(
+  shown: number,
+  total: number,
+  more: boolean,
+  cr: number,
+): string {
+  const noun = total === 1 ? 'creature' : 'creatures'
+  const count =
+    shown === total ? `${total} ${noun}` : `${shown} of ${total} ${noun}`
+  const band = `CR ${crWords(cr)}${cr > 0 ? ' or lower' : ''}`
+  return `${count} of ${band}${more ? ', and more in Foundry' : ''}`
 }

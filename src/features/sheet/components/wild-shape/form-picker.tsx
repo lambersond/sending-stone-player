@@ -5,7 +5,8 @@ import clsx from 'clsx'
 import { PLAIN } from './constants'
 import { WildShapeContext } from './context'
 import { FormFace } from './form-face'
-import { arrows, cardName } from './utils'
+import { cardName } from './utils'
+import { arrows } from '@/features/sheet/utils/arrows'
 import {
   chipWords,
   knownCountWords,

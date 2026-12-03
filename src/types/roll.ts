@@ -27,6 +27,7 @@ import type {
   HitPointsNow,
   GameDiceAsk,
   CoinsChanged,
+  SummonCreatures,
 } from '@/types/sending-stone'
 import type { DieSides, Advantage } from '@lambersond/3d-dice-core'
 
@@ -108,9 +109,28 @@ export type EnchantChoice = { profile: string; item?: string }
 /**
  * How a summon activity is cast, from module 0.54.0: the creature, its profile's id; and the
  * creature type and size, by key, where it offers a choice of them. The Gamemaster places it in
- * Foundry from the card, with these chosen.
+ * Foundry from the card, with these chosen. From module 0.58.0, for a summoning by Challenge
+ * Rating, the creature its player chose, its compendium Actor's uuid, which the card's Summon
+ * places.
  */
-export type SummonChoice = { profile: string; type?: string; size?: string }
+export type SummonChoice = {
+  profile: string
+  type?: string
+  size?: string
+  creature?: string
+}
+
+/**
+ * The creatures a summoning by Challenge Rating may summon, to be listed, from module 0.58.0: its
+ * item and activity, one of its profiles, and the spell level it would be cast at, null for
+ * anything but a leveled spell.
+ */
+export type SummonCreaturesInput = {
+  item: string
+  activity: string
+  profile: string
+  level: number | null
+}
 
 /**
  * An enchantment on one of the character's items ended, as dnd5e's chat card lets its caster end
@@ -130,6 +150,18 @@ export type SpendSource = {
   kind: 'spend'
   counter: SheetCounter
   count: number
+}
+
+/**
+ * Charges of one of the character's counters restored, from module 0.58.0: the counter, as the
+ * sheet names it, how many, and the uses left the page showed, which the game restores them only
+ * from.
+ */
+export type RestoreSource = {
+  kind: 'restore'
+  counter: SheetCounter
+  count: number
+  from: number
 }
 
 /** Heroic Inspiration used, or gained, from module 0.29.0. */
@@ -369,9 +401,14 @@ export type RollRequestInput = {
   enchantment?: { item: string; effect: string }
   /** For a concentration ended, from module 0.29.0, its effect. */
   concentration?: { effect: string }
-  /** For charges spent directly, from module 0.29.0, the counter they're spent of, and how many. */
+  /**
+   * For charges spent directly, from module 0.29.0, the counter they're spent of, and how many;
+   * and from module 0.58.0, the same of charges restored.
+   */
   counter?: SheetCounter
   count?: number
+  /** For charges restored, from module 0.58.0, the uses left the page showed. */
+  from?: number
   /** For Heroic Inspiration, from module 0.29.0, whether it's used or gained. */
   inspiration?: 'use' | 'gain'
   /**
@@ -392,6 +429,11 @@ export type RollRequestInput = {
   effect?: EffectInput
   /** For Wild Shape, from module 0.40.0: which op, and of which form or Beast. */
   wildShape?: WildShapeInput
+  /**
+   * For the creatures a summoning by Challenge Rating may summon, from module 0.58.0: which
+   * summoning, profile and level.
+   */
+  summonCreatures?: SummonCreaturesInput
   /**
    * For a spell prepared or unprepared, from module 0.42.1: the state wanted, and which spell, by
    * its id on the sheet.
@@ -569,6 +611,11 @@ export type RollRequestView = {
    * which of the character's other coins went, as the game says.
    */
   coins?: CoinsChanged
+  /**
+   * For the creatures a summoning by Challenge Rating may summon, from module 0.58.0, once made:
+   * those the game listed.
+   */
+  summonCreatures?: SummonCreatures
 }
 
 /**
@@ -924,6 +971,16 @@ export type LocalUse = {
    */
   placing?: 'one' | 'many'
   /**
+   * For a summoning by Challenge Rating, from module 0.58.0: the creature its player chose, as many
+   * as it summons, such as "2 × Wolf", which the Gamemaster places in Foundry.
+   */
+  creature?: string
+  /**
+   * For a use made as it is, from module 0.58.0, its card finished in Foundry: a summoning whose
+   * creature isn't there, or a transformation.
+   */
+  finishing?: 'summon' | 'transform'
+  /**
    * An enchantment ended, such as Magic Weapon's on a longsword, rather than anything used, from
    * module 0.21.0: what it's called is the label; or from module 0.29.0, a concentration ended.
    */
@@ -933,6 +990,11 @@ export type LocalUse = {
    * of, such as "Sorcery Points", is the label.
    */
   spent?: number
+  /**
+   * Charges restored, rather than anything used, from module 0.58.0: how many; what they're of,
+   * such as "Wild Shape", is the label.
+   */
+  restored?: number
   /** Heroic Inspiration used, or gained, rather than anything used, from module 0.29.0. */
   inspiration?: 'use' | 'gain'
   /**
@@ -1277,7 +1339,13 @@ export type AttackSource = { item: string; activity: string }
  */
 export type TableRollState = Omit<
   RollRequestView,
-  'id' | 'status' | 'effect' | 'wildShape' | 'alone' | 'hitPoints'
+  | 'id'
+  | 'status'
+  | 'effect'
+  | 'wildShape'
+  | 'alone'
+  | 'hitPoints'
+  | 'summonCreatures'
 > & {
   status: RollStatus | 'refused'
   /** Its id at the table, once the app has taken it. */
@@ -1361,6 +1429,8 @@ export type TableRollState = Omit<
   prepare?: PrepareOp
   /** A spell slot spent or restored (module 0.42.1): which. */
   spellSlot?: SpellSlotOp
+  /** Charges restored (module 0.58.0). */
+  restore?: true
   /**
    * What became of that effect, once made, as the game says (the view's `effect`): kept apart from
    * what was asked, which the line is worded by.
@@ -1375,6 +1445,11 @@ export type TableRollState = Omit<
   wildShaped?: WildShapeOutcome
   /** Hit points set (module 0.44.0), whose refusals have words of their own. */
   hitPoints?: true
+  /**
+   * The creatures a summoning by Challenge Rating may summon, once the game listed them (the
+   * view's `summonCreatures`, module 0.58.0), kept apart as Wild Shape's are.
+   */
+  summonListed?: SummonCreatures
   /**
    * The actor's hit points once set, as the game says (the view's `hitPoints`), kept apart from
    * the marker, as Wild Shape's are.

@@ -51,6 +51,14 @@ export const ROLL_KIND_INFO = {
   itemDamage: { gmLabel: 'Damage', dice: 'free', damage: true, summed: true },
   recharge: { gmLabel: 'A recharge', dice: 'recharge' },
   endEnchantment: { gmLabel: 'An enchantment ended', dice: 'none', gm: false },
+  // From module 0.58.0: the creatures a summoning by Challenge Rating may summon, listed for its
+  // player to choose one, nothing made; the player's alone, of their own character.
+  summonCreatures: {
+    gmLabel: 'Creatures listed',
+    dice: 'none',
+    gm: false,
+    companion: false,
+  },
   endConcentration: { gmLabel: 'Concentration ended', dice: 'none', gm: false },
   endTurn: {
     gmLabel: 'A turn ended',
@@ -75,6 +83,8 @@ export const ROLL_KIND_INFO = {
     dice: 'none',
     companion: false,
   },
+  // From module 0.58.0, charges spent restored, from the count the app showed.
+  restore: { gmLabel: 'Uses restored', dice: 'none', companion: false },
   transfer: {
     gmLabel: 'Items or coins moved',
     dice: 'none',

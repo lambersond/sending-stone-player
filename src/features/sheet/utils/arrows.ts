@@ -1,0 +1,47 @@
+import type { KeyboardEvent } from 'react'
+
+/*
+ * The arrow keys of a roving radiogroup of cards, shared by Wild Shape's forms and Beasts and, from
+ * module 0.58.0, a summoning's creatures: each arrow checks the next card offered, wrapping, and
+ * focuses it.
+ */
+
+/** Which way each arrow key moves through a roving radiogroup. */
+const STEPS: Record<string, 1 | -1> = {
+  ArrowDown: 1,
+  ArrowRight: 1,
+  ArrowUp: -1,
+  ArrowLeft: -1,
+}
+
+/** The card a roving radiogroup's arrow lands on: the next offered, wrapping, either way. */
+function nextOffered(
+  ids: string[],
+  from: string | undefined,
+  key: string,
+): string | undefined {
+  const step = STEPS[key]
+  if (ids.length === 0 || step === undefined) return undefined
+  const at = from === undefined ? -1 : ids.indexOf(from)
+  if (at === -1) return step > 0 ? ids[0] : ids.at(-1)
+  return ids[(at + step + ids.length) % ids.length]
+}
+
+/** Arrow keys on a roving radiogroup: the next offered card checked, and focused. */
+export function arrows(
+  event: KeyboardEvent<HTMLElement>,
+  ids: string[],
+  from: string | undefined,
+  choose: (id: string) => void,
+  attribute: string,
+) {
+  const next = nextOffered(ids, from, event.key)
+  if (next === undefined) return
+  event.preventDefault()
+  choose(next)
+  event.currentTarget
+    .querySelector<HTMLElement>(
+      `[${CSS.escape(attribute)}="${CSS.escape(next)}"]`,
+    )
+    ?.focus()
+}

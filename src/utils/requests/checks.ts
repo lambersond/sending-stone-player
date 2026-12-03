@@ -14,6 +14,7 @@ import {
 } from '@/utils/requests/check-linked'
 import { isDying, sameCounter } from '@/utils/requests/status'
 import { sheetActions } from '@/utils/sheet-actions'
+import { counterOf, shownCounters } from '@/utils/sheet-counters'
 import { allItems } from '@/utils/sheet-texts'
 import { mostTargets, takesMore } from '@/utils/uses'
 import { isShaped } from '@/utils/wild-shape'
@@ -113,8 +114,11 @@ const CHECKS: Partial<
   endConcentration: checkConcentration,
   prepare: checkPrepare,
   spend: checkSpend,
+  restore: checkRestore,
   inspiration: checkInspiration,
   spellSlot: checkSpellSlot,
+  // What a summoning by Challenge Rating may summon, listed.
+  summonCreatures: checkSummonCreatures,
 }
 
 /** What a link in a description asks for, where the roll is from one; nothing where it isn't. */
@@ -234,12 +238,25 @@ function checkSpend(
   sheet: CharacterSheet | undefined,
 ): RollRefusal | undefined {
   const { counter, count = 0 } = input
-  if (!sheet || !counter) return 'uses'
-  const shown = sheetUses(sheet).find(
-    uses => uses.spendable === true && sameCounter(uses.counter, counter),
-  )
+  const shown = sheet && counterOf(sheet, counter)?.uses
   if (!shown) return 'uses'
   return count <= shown.value ? undefined : 'short'
+}
+
+/**
+ * Can charges spent be restored, from module 0.58.0: of a counter the sheet shows that may be spent
+ * from here (`uses`), only while its uses left are still the count the page showed (`changed`), and
+ * never past the most there are (`full`), as the game refuses them.
+ */
+function checkRestore(
+  input: RollRequestInput,
+  sheet: CharacterSheet | undefined,
+): RollRefusal | undefined {
+  const { counter, count = 0, from } = input
+  const shown = sheet && counterOf(sheet, counter)?.uses
+  if (!shown) return 'uses'
+  if (shown.value !== from) return 'changed'
+  return shown.value + count > shown.max ? 'full' : undefined
 }
 
 /**
@@ -346,6 +363,8 @@ function checkUse(
   const casts = castIndex(sheet)
   const slot = checkSlot(input, action, sheet, casts)
   if (slot) return slot
+  // From module 0.58.0 one used as it is chooses nothing and is used at no one, its user neither.
+  if (action.activity.inFoundry) return checkAsIs(input)
   // Only a summon activity summons, from module 0.54.0.
   if (input.summon !== undefined && action.activity.type !== 'summon') {
     return 'unknown'
@@ -371,6 +390,45 @@ function checkUse(
   const more = takesMore(whom, features.includes('moreTargets'))
   if (tooMany(picked, mostTargets(whom, base, level), more)) return 'target'
   return checkTargets(targets, combats)
+}
+
+/**
+ * Can the creatures a summoning by Challenge Rating may summon be listed, from module 0.58.0: one
+ * of the character's own actions, identified, whose summoning its sheet marks `choosable`
+ * (`unknown` else), and one of its profiles, offered at the level asked, where it's asked at one
+ * (`creature` else).
+ */
+function checkSummonCreatures(
+  input: RollRequestInput,
+  sheet: CharacterSheet | undefined,
+): RollRefusal | undefined {
+  const asked = input.summonCreatures
+  if (!asked || !sheet) return 'unknown'
+  const action = sheetActions(sheet).find(
+    ({ id, activity }) => id === asked.item && activity?.id === asked.activity,
+  )
+  const summon = action?.identified ? action.activity?.summon : undefined
+  if (!summon?.choosable) return 'unknown'
+  const profile = summon.profiles.find(({ id }) => id === asked.profile)
+  if (!profile) return 'creature'
+  const { level } = asked
+  const offered =
+    level === null ||
+    ((profile.min === null || level >= profile.min) &&
+      (profile.max === null || level <= profile.max))
+  return offered ? undefined : 'creature'
+}
+
+/**
+ * Can a use made as it is be, from module 0.58.0, its card finished in Foundry: with no creature or
+ * enchantment chosen, as nothing it chooses (`unknown`), and at no one, its user neither
+ * (`target`), as the game refuses.
+ */
+function checkAsIs(input: RollRequestInput): RollRefusal | undefined {
+  if (input.summon !== undefined || input.enchant !== undefined) {
+    return 'unknown'
+  }
+  return input.self || (input.targets ?? []).length > 0 ? 'target' : undefined
 }
 
 /**
@@ -673,25 +731,8 @@ export function isSeatCombatant(
 
 /**
  * Every count of uses the sheet shows: its features', items', spells' and actions', each of their
- * activities', and its favorites', a resource's among them.
+ * activities', and its favorites', a resource's among them, as `shownCounters` reads them.
  */
 function sheetUses(sheet: CharacterSheet): SheetUses[] {
-  const rows: {
-    uses?: SheetUses | null
-    activities?: { uses?: SheetUses | null }[]
-  }[] = [
-    ...sheet.features.flatMap(section => section.features),
-    ...allItems(sheet),
-    ...sheet.spells.flatMap(section => section.spells),
-    ...sheet.actions.flatMap(section => section.actions),
-    ...sheet.favorites.flatMap(favorite =>
-      favorite.type === 'activity' || favorite.type === 'resource'
-        ? [favorite]
-        : [],
-    ),
-  ]
-  return rows.flatMap(row => [
-    ...(row.uses ? [row.uses] : []),
-    ...(row.activities ?? []).flatMap(({ uses }) => (uses ? [uses] : [])),
-  ])
+  return shownCounters(sheet).map(shown => shown.uses)
 }

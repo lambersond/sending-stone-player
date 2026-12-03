@@ -10,6 +10,21 @@ import type { SheetCounter, SpellSlotOp } from '@/types/sending-stone'
  */
 export type ChargeActions = {
   spend?: (counter: SheetCounter, count: number, name: string) => void
+  /**
+   * From module 0.58.0, so many of a counter's charges spent restored, from the uses left the page
+   * showed, which the game restores them only from; where the game takes it from here.
+   */
+  restore?: (
+    counter: SheetCounter,
+    count: number,
+    from: number,
+    name: string,
+  ) => void
+  /**
+   * Whether a counter waits for the game, as a pool of slots does: from a restore sent until the
+   * sheet shows what the game made of it.
+   */
+  restoreWaiting?: (counter: SheetCounter) => boolean
   inspire?: (inspiration: 'use' | 'gain') => void
   /**
    * From module 0.42.1, one of a pool's spell slots spent or restored, from the count of it the

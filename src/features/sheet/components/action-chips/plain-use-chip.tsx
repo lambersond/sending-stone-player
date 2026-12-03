@@ -1,8 +1,11 @@
 'use client'
 
+import clsx from 'clsx'
 import { actionTitle, verbOf } from '../action-entry/utils'
 import { NONE_LEFT } from '../hit-dice/constants'
+import { usePressMenu } from '../press-menu/press-menu'
 import { spendsToo } from '../uses-button/utils'
+import type { MenuPoint } from '@/features/rolling/types'
 import type { DamageModifiers } from '@/types/roll'
 import type { SheetAction, SheetUses } from '@/types/sending-stone'
 
@@ -12,16 +15,21 @@ import type { SheetAction, SheetUses } from '@/types/sending-stone'
  * counter its row shows, from 0.29.0, and none of it is left, it can't be: it says so, and a tap
  * does nothing, as the game would only turn it down.
  * @param uses - The uses its row shows.
+ * @param onMenu - From module 0.58.0, opens its row's menu, as a right-click, a long-press, the
+ *   context menu key or Shift+F10 on the button opens it, a press that opens it using nothing.
  */
 export function PlainUseChip({
   action,
   onUse,
   uses,
+  onMenu,
 }: Readonly<{
   action: SheetAction
   onUse: (modifiers?: DamageModifiers) => void
   uses?: SheetUses | null
+  onMenu?: (anchor: HTMLElement, point?: MenuPoint) => void
 }>) {
+  const press = usePressMenu(onMenu)
   const verb = verbOf(action)
   const spent =
     !!uses &&
@@ -36,7 +44,11 @@ export function PlainUseChip({
       onClick={() => {
         if (!spent) onUse()
       }}
-      className='shrink-0 rounded-lg bg-primary/10 px-2 py-1 text-sm font-semibold text-primary-text transition-colors hover:bg-primary/20 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-primary/10'
+      {...press.props}
+      className={clsx(
+        'shrink-0 rounded-lg bg-primary/10 px-2 py-1 text-sm font-semibold text-primary-text transition-colors hover:bg-primary/20 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-primary/10',
+        press.className,
+      )}
     >
       {verb}
     </button>

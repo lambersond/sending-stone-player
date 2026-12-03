@@ -3935,6 +3935,14 @@ describe('db/roll-requests, a companion’s rolls, from module 0.36.0', () => {
       turn: { combatId: 'cmbt1', round: 1, combatantId: 'cWolf' },
     },
     spend: { ...NO_DICE, kind: 'spend', counter: { item: 'bone' }, count: 1 },
+    // Changed on purpose (item 128): charges restored, from module 0.58.0, a character's alone.
+    restore: {
+      ...NO_DICE,
+      kind: 'restore',
+      counter: { item: 'bone' },
+      count: 1,
+      from: 0,
+    },
     inspiration: { ...NO_DICE, kind: 'inspiration', inspiration: 'use' },
     spellSlot: {
       ...NO_DICE,
@@ -3980,6 +3988,18 @@ describe('db/roll-requests, a companion’s rolls, from module 0.36.0', () => {
       ...NO_DICE,
       kind: 'coins',
       coins: { op: 'add', currency: { gp: 5 } },
+    },
+    // Changed on purpose (item 130): a summoning's creatures listed, from module 0.58.0, a
+    // character's alone.
+    summonCreatures: {
+      ...NO_DICE,
+      kind: 'summonCreatures',
+      summonCreatures: {
+        item: 'conjure',
+        activity: 'summon',
+        profile: 'cr1',
+        level: 3,
+      },
     },
   }
 

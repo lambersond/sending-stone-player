@@ -296,6 +296,7 @@ describe('features/help/utils', () => {
           laterDice,
           companionsAway: true,
           companionsConstant: true,
+          restoresUses: true,
         })
           .find(({ id }) => id === 'typing')
           ?.parts.map(({ lead }) => lead)
@@ -308,13 +309,15 @@ describe('features/help/utils', () => {
       // Changed on purpose (item 18): and the rolls' part on companions elsewhere, from module
       // 0.51.0.
       // Changed on purpose (item 98): and its part on constant companions, from module 0.54.0.
+      // Changed on purpose (item 128): and Rolling's part on restoring a use, from module 0.58.0.
       expect(
         helpSections({
           laterDice: false,
           companionsAway: true,
           companionsConstant: true,
+          restoresUses: true,
         }).map(({ parts }) => parts.length),
-      ).toEqual([10, 7, 1, 7, 3, 3, 10, 16])
+      ).toEqual([11, 7, 1, 7, 3, 3, 10, 16])
     })
   })
 
@@ -329,6 +332,7 @@ describe('features/help/utils', () => {
             laterDice,
             companionsAway,
             companionsConstant: true,
+            restoresUses: true,
           }).flatMap(({ parts }) => parts.map(({ lead }) => lead))
         const shown = leadsOf(true)
         expect(shown[shown.indexOf('Companions and conditions.') + 1]).toBe(
@@ -358,6 +362,7 @@ describe('features/help/utils', () => {
             laterDice,
             companionsAway,
             companionsConstant,
+            restoresUses: true,
           }).flatMap(({ parts }) => parts.map(({ lead }) => lead))
         const shown = leadsOf(true)
         const before = companionsAway
@@ -370,5 +375,48 @@ describe('features/help/utils', () => {
         expect(shown.includes('Companions elsewhere.')).toBe(companionsAway)
       },
     )
+  })
+  // Module 0.58.0 (item 128): restoring a use, after "Spells and features.", only where the module
+  // restores a counter's uses spent from here, whatever the others say.
+  describe('restoring a use', () => {
+    const HOW =
+      'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too:'
+    const RESTORE = `${HOW} your Gamemaster finishes it in Foundry.`
+    it.each([true, false])(
+      'describes it only where the module restores them, every other switch %p',
+      others => {
+        const rollingOf = (restoresUses: boolean) =>
+          helpSections({
+            laterDice: others,
+            companionsAway: others,
+            companionsConstant: others,
+            restoresUses,
+          }).find(({ id }) => id === 'rolling')?.parts ?? []
+        const shown = rollingOf(true)
+        const after = shown.findIndex(
+          ({ lead }) => lead === 'Spells and features.',
+        )
+        expect(shown[after + 1]).toMatchObject({ text: RESTORE, restore: true })
+        expect(rollingOf(false)).toEqual(
+          shown.filter(({ text }) => text !== RESTORE),
+        )
+      },
+    )
+
+    // Module 0.58.0 (item 129): at the Gamemaster's seat, it's they who finish one in Foundry.
+    it('says who finishes a use in Foundry by the seat', () => {
+      const partAt = (gm: boolean) =>
+        helpSections({
+          laterDice: true,
+          companionsAway: true,
+          companionsConstant: true,
+          restoresUses: true,
+          gm,
+        })
+          .flatMap(({ parts }) => parts)
+          .find(({ text }) => text.startsWith(HOW))?.text
+      expect(partAt(false)).toBe(RESTORE)
+      expect(partAt(true)).toBe(`${HOW} you finish it in Foundry.`)
+    })
   })
 })

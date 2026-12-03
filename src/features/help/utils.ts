@@ -29,22 +29,29 @@ export function named(words: string, name: string): string {
  * game can't do, and its words never shift as the switches change. And "Companions elsewhere." only
  * where its module lists companions on every scene, module 0.51.0 or later, as its hello said last
  * (`TableView['companionsAway']`); and "Constant companions." only where it lists the
- * Gamemaster's constant companions, module 0.54.0 or later (`TableView['companionsConstant']`).
+ * Gamemaster's constant companions, module 0.54.0 or later (`TableView['companionsConstant']`); and
+ * restoring a use only where it restores a counter's uses spent from here, module 0.58.0 or later
+ * (`TableView['restoresUses']`). At the Gamemaster's seat, a part says its `gm` words where it has
+ * them, as who finishes a use in Foundry.
  */
 export function helpSections({
   laterDice,
   companionsAway,
   companionsConstant,
+  restoresUses,
+  gm = false,
 }: HelpShown): HelpSection[] {
-  if (laterDice && companionsAway && companionsConstant) return HELP_SECTIONS
   return HELP_SECTIONS.map(section => ({
     ...section,
-    parts: section.parts.filter(
-      part =>
-        (laterDice || !part.later) &&
-        (companionsAway || !part.away) &&
-        (companionsConstant || !part.constant),
-    ),
+    parts: section.parts
+      .filter(
+        part =>
+          (laterDice || !part.later) &&
+          (companionsAway || !part.away) &&
+          (companionsConstant || !part.constant) &&
+          (restoresUses || !part.restore),
+      )
+      .map(part => (gm && part.gm ? { ...part, text: part.gm } : part)),
   }))
 }
 

@@ -591,6 +591,37 @@ describe('utils/roll-requests', () => {
     })
   })
 
+  describe('toRollRequestView for a summoning’s creatures listed, from module 0.58.0 (item 130)', () => {
+    it('passes on the creatures listed, as the game says', () => {
+      const summonCreatures = {
+        creatures: [
+          {
+            uuid: 'Compendium.dnd5e.monsters.Actor.wolf000000000000',
+            name: 'Wolf',
+            img: null,
+            size: 'Medium',
+            type: 'Beast',
+            cr: 0.25,
+            ac: 13,
+            speeds: ['Walk 40 ft'],
+            source: 'Monsters (SRD)',
+          },
+        ],
+        more: false,
+        cr: 1,
+      }
+      expect(shapeChanged({ summonCreatures }, 'done')).toEqual({
+        id: 'req-1',
+        status: 'done',
+        visible: true,
+        total: undefined,
+        rolls: [],
+        summonCreatures,
+      })
+      expect(shapeChanged({}, 'done')).not.toHaveProperty('summonCreatures')
+    })
+  })
+
   describe('toRollRequestView for hit points set, from module 0.44.0', () => {
     it('passes on the hit points the game says the actor has now, apart from any roll', () => {
       const hitPoints = { value: 21, temp: 0, max: 30 }
