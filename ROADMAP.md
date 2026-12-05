@@ -955,16 +955,17 @@ knocked Unconscious, which could lose the rest of the return, found building ite
      higher one isn't is cast with the higher slot, preset. A switch keyed on being out of slots
      (`outOfSlots`) would leave alone the later damage made today without casting again: a spell's
      activity that spends no slot (Spirit Guardians' save in some of dnd5e's builds, and under
-     dnd5e 6 the 2014 Moonbeam's and Call Lightning's), a summoned sphere's own features, Damage on
-     its own with Spend off, and Send to the table off. But where dnd5e puts a spell's later damage
-     in its one slot-spending activity (Moonbeam and Call Lightning under dnd5e 5, and their 2024
-     builds under dnd5e 6, among others), or marks it as spending a slot (dnd5e 6's 2014 Heat
-     Metal's Scorch Object and Moonbeam's Move Moonbeam), turning the Cast off turns that off too:
-     the row could keep its damage, rolled with nothing spent, while the character concentrates on
-     the spell. Left to its planning: whose setting it is (each player's, in the sheet's settings,
-     or the Gamemaster's, for the campaign), whether "at that level" turns off a spell whose own
-     level is empty but a higher one isn't, and the Gamemaster's seat. Item 131 (batch 15) brings a
-     feature's spell-slot way into the same count. In no batch yet.
+     dnd5e 6 the 2014 Moonbeam's and Call Lightning's saves), a summoned sphere's own features,
+     Damage on its own with Spend off, and Send to the table off. But where dnd5e puts a spell's
+     later damage only in activities that cast it, spending a slot (Moonbeam and Call Lightning
+     under dnd5e 5, and their 2024 builds under dnd5e 6, among others), or marks a later round's own
+     activity as spending one (dnd5e 6's 2014 Heat Metal's Scorch Object and Moonbeam's Move
+     Moonbeam), turning the Cast off turns those off too: the row could keep its damage, rolled with
+     nothing spent, while the character concentrates on the spell. Left to its planning: whose
+     setting it is (each player's, in the sheet's settings, or the Gamemaster's, for the campaign),
+     whether "at that level" turns off a spell whose own level is empty but a higher one isn't, and
+     the Gamemaster's seat. Item 131 (batch 15) fades a feature's spell-slot way with none left too,
+     by `featureSlotsOut`, not `outOfSlots`. In no batch yet.
 
 ## v1.0
 
