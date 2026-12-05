@@ -124,8 +124,8 @@ them but for what its code needs beside it: a new module script's line in LAYERS
 needs, and the PROTOCOL.md lines for what it sends or takes, which the module's CLAUDE.md asks for
 with the change and the pass makes whole. Each lane keeps test/README.md's and e2e/README.md's
 counts true as it changes the runs. The new ROADMAP items, under "Found while planning Batch 15",
-are numbered from 139 in landing order: batch 14's merged pull requests name a 138, since folded
-into item 125.
+are numbered from 140 in landing order: batch 14's merged pull requests name a 138, since folded
+into item 125, and 139 is what you asked for on 2026-12-05, in no batch.
 
 ## Protocol and older versions
 
@@ -564,7 +564,7 @@ Outside the table, as the e2e runs in Chromium alone (optional):
   gives it as the module's word, nothing more. `slots` adds none, as `inFoundry` added none.
 - **The v0.58.0 tag's commit** for `e2e/skew.conf` is looked up when its line is written: only
   v0.57.0's is fetched now.
-- **New ROADMAP items**, four, from 139 in landing order: the theme's and Roll results' radio
+- **New ROADMAP items**, four, from 140 in landing order: the theme's and Roll results' radio
   groups (`picker`); a slot given back (`slots`); the turn's toast over the tabs, and menus under
   the toasts (`focus`). Item 135, in no batch, gains a transformation's creature at the
   Gamemaster's seat, the same gap (`transform`'s documents).

@@ -513,8 +513,9 @@ Nothing: no module change. `test/README.md` still counts 55 harnesses and 135 ru
     refused. One with nothing else to choose goes at once out of an encounter, and only an
     attack's card says No target."
   - A new item under "Found while planning Batch 15", a heading new to the ROADMAP, with the next
-    free number, 139, the batch's first (`card`, which lands beside this area, adds none; 137 is
-    done in v0.58.0, and batch 14's merged pull requests name a 138, since folded into item 125):
+    free number, 140, the batch's first (`card`, which lands beside this area, adds none; 137 is
+    done in v0.58.0, batch 14's merged pull requests name a 138, since folded into item 125, and
+    139 was asked for on 2026-12-05):
     "The theme's and Roll results' radio groups don't answer the arrow keys: the theme's Light,
     Dark and System (`src/components/theme-toggle/theme-toggle.tsx`) and the cog's Roll results
     (`sheet-settings.tsx`'s `ResultsSetting`) are radio groups whose every radio is a Tab stop,
@@ -589,7 +590,7 @@ browsers and screen readers treat a radio group, read and not tried there:
   Wild Shape keeps, in the same list as item 119's.
 - **All**: `e2e/regress.sh`'s wants for `uses` and `summons` add up across areas (`slots` and
   `transform` change them too); `CHANGELOG.md`'s v0.59.0-rc; the ROADMAP's Known limits, batch 15
-  entry and "Found while planning Batch 15", whose new items take numbers from 139 in the order
+  entry and "Found while planning Batch 15", whose new items take numbers from 140 in the order
   they land.
 
 ## Size

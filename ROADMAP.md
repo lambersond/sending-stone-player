@@ -942,6 +942,30 @@ Item 137, Wild Shape's return clashing with dnd5e's own Prone where the beast wa
 knocked Unconscious, which could lose the rest of the return, found building item 78, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.58.0.
 
+**Asked for on 2026-12-05**
+
+139. **A setting that turns a spell's Cast off when no slot is left for it:** "the ability for a
+     user to enable a setting to disable the cast action when no spell slots at that level are
+     available", the owner asked, but not so as to stop "damage from concentration spells where the
+     player can apply damage on meeting a condition in later rounds". Today a leveled spell with no
+     slot left at its level or above is faded, "No slots left" (`action-entry/utils.ts`), but its
+     attack, save, damage and Cast chips and the picker's Cast stay pressable, and the app's server
+     refuses the cast before Foundry is asked: "Not cast at the table: you have no spell slots left
+     for it" (`checkSlot`, `src/utils/requests/checks.ts`). One whose own level is empty but a
+     higher one isn't is cast with the higher slot, preset. A switch keyed on being out of slots
+     (`outOfSlots`) would leave alone the later damage made today without casting again: a spell's
+     activity that spends no slot (Spirit Guardians' save in some of dnd5e's builds, and under
+     dnd5e 6 the 2014 Moonbeam's and Call Lightning's), a summoned sphere's own features, Damage on
+     its own with Spend off, and Send to the table off. But where dnd5e puts a spell's later damage
+     in its one slot-spending activity (Moonbeam and Call Lightning under dnd5e 5, and their 2024
+     builds under dnd5e 6, among others), or marks it as spending a slot (dnd5e 6's 2014 Heat
+     Metal's Scorch Object and Moonbeam's Move Moonbeam), turning the Cast off turns that off too:
+     the row could keep its damage, rolled with nothing spent, while the character concentrates on
+     the spell. Left to its planning: whose setting it is (each player's, in the sheet's settings,
+     or the Gamemaster's, for the campaign), whether "at that level" turns off a spell whose own
+     level is empty but a higher one isn't, and the Gamemaster's seat. Item 131 (batch 15) brings a
+     feature's spell-slot way into the same count. In no batch yet.
+
 ## v1.0
 
 The major release of the app and the module, once the work planned before it is done and the

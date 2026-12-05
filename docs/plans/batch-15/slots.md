@@ -603,7 +603,7 @@ after this area and writes those. The new harness gets its row in `test/README.m
   - Known limits (`:1070`) gains the Q1 line (how to let an item scale), a line for Damage on its
     own at a feature's own level, and the Q2 line (a slot given back, used at its own level);
   - a new item, in no batch, under "Found while planning Batch 15", for a slot given back (Font of
-    Magic's Regain Spell Slot at a higher level), numbered from 139 in landing order, after the
+    Magic's Regain Spell Slot at a higher level), numbered from 140 in landing order, after the
     picker's;
   - "To check at the table" for v0.59.
 - **Help:** `src/features/help/constants.ts:49` and `:304`.
