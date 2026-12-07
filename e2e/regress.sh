@@ -64,8 +64,12 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # list's say, Wild Companion led alike. v0.59: the picker's rows of chips radio groups (item 123);
 # Bless's picker saying under its list that only those in the encounter can be targeted, at 390 and
 # 320 wide, and out of an encounter, opened for its slot, why there's no one to target (item 119).
-run uses 189 SHOTS=$O/shots-uses
-run uses 187 MIDI=1 SHOTS=$O/shots-uses
+# And Wild Companion's slot way, "1st-level slot or higher": its picker's "Spell slot" row of his
+# slots, his 1st preset and none he has no slots of; at the 3rd one 3rd spent and no 1st, its card
+# scaled 2; with no 1st left, the 1st not to be chosen and the 2nd preset; at 1280 in a table too
+# (item 131).
+run uses 196 SHOTS=$O/shots-uses
+run uses 194 MIDI=1 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned down;
 # and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text; the
 # transformation Foundry's, in a table too.

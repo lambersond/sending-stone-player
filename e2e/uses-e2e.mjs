@@ -38,6 +38,10 @@
 // sends whether a spell is prepared too, Prepared hiding Witch Bolt and All showing it. Since v0.58
 // (ROADMAP item 127), Wild Companion led by its Wild Shape way: its Use spends one of Wild Shape's
 // uses and no slot, its spell-slot way beneath it with a Use of its own; with module 0.42.0, no Use.
+// Since v0.59 (item 131), that way saying "1st-level slot or higher" beneath the row, its Use
+// opening the picker with a "Spell slot" row of his slots, his 1st preset and the levels he has none
+// of not shown; at the 3rd the game spending one 3rd and no 1st, its card scaled 2; with no 1st left,
+// the 1st not to be chosen and the 2nd preset; and at 1280 in the Table layout the same.
 // And a use restored (item 128): a touch held on Wild Companion's Use opens its row's menu, using
 // nothing, and "Restore 1 · Wild Shape" gives back the one it spent, its line in Foundry's chat and
 // the tray; held again at full, greyed "None used"; at 1280 a right-click on the row opens the same;
@@ -391,13 +395,16 @@ equip(thorin, {
     },
     // Since v0.58 (ROADMAP items 127 and 128): the 2024 druid's Wild Shape, two uses, and Wild
     // Companion (classes24's wild-companion.yml), no uses of its own, two ways to summon a beast:
-    // with a spell slot, which the sheet names nothing of, then with Wild Shape, its target his Wild
-    // Shape by its id, as dnd5e leaves it once remapped from its compendium uuid.
+    // with a spell slot, then with Wild Shape, its target his Wild Shape by its id, as dnd5e leaves
+    // it once remapped from its compendium uuid. Since v0.59 (item 131) as dnd5e has it: its slot
+    // way's target, a 1st-level slot, scales by the slot's level, and its activity allows scaling,
+    // with no most, so that it may spend a higher one.
     { id: 'phbdrdWildShape0', name: 'Wild Shape', type: 'feat', system: { properties: [], uses: { max: 2, spent: 0, recovery: [{ period: 'lr' }] } }, activities: [] },
     {
       id: 'phbdrdWildCompan', name: 'Wild Companion', type: 'feat', system: { properties: [] },
       activities: [
-        { id: 'dnd5eactivity000', name: 'Summon with Spell Slot', consumption: [{ type: 'spellSlots', target: '1', value: '1' }] },
+        { id: 'dnd5eactivity000', name: 'Summon with Spell Slot', scaling: { allowed: true, max: '' },
+          consumption: [{ type: 'spellSlots', target: '1', value: '1', scaling: { mode: 'level' } }] },
         { id: 'jKEcwnfOpZdxX2JV', name: 'Summon with Wild Shape', consumption: [{ type: 'itemUses', target: 'phbdrdWildShape0', value: '1' }] },
       ].map(way => ({
         ...way, type: 'summon', affects: '', activation: { type: 'action', value: 1 }, summon: { mode: 'cr', prompt: true },
@@ -2058,6 +2065,25 @@ await page.getByRole('tab', { name: 'Actions' }).click()
 const companionRow = panel.getByRole('button', { name: /^Wild Companion\b/ }).first()
 const companionUse = panel.getByRole('button', { name: 'Use Wild Companion (Summon with Wild Shape)', exact: true })
 const wildShapeLeft = () => thorin.items.get('phbdrdWildShape0').system.uses.value ?? (2 - thorin.items.get('phbdrdWildShape0').system.uses.spent)
+const companionSlotUse = within => within.getByRole('button', { name: 'Use Wild Companion (Summon with Spell Slot)', exact: true })
+/** His slots of the 1st to the 4th level left, as the game has them (v0.59, item 131). */
+const companionSlots = () => [1, 2, 3, 4].map(level => thorin.system.spells[`spell${level}`].value)
+/** His slots of the 1st to the 4th level set in the game, once the Actions tab's Spell slots shows them. */
+async function setCompanionSlots(values) {
+  await thorin.update(Object.fromEntries(values.map((value, i) => [`system.spells.spell${i + 1}.value`, value])))
+  const shown = values.map((value, i) => `${value} of ${[4, 3, 3, 1][i]} spell slots left`)
+  const block = panel.getByRole('region', { name: 'Spell slots', exact: true })
+  await until(async () => same(await block.locator('.sr-only').filter({ hasText: 'spell slots left' }).allTextContents(), shown),
+    `the sheet to show his slots, ${values.join(', ')}`, 20_000)
+}
+/** Wild Companion's picker, opened from its slot way's Use. */
+async function openCompanionPicker(use) {
+  await use.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await use.click()
+  const picker = page.getByRole('dialog', { name: 'Wild Companion' })
+  await picker.waitFor({ timeout: 10_000 })
+  return picker
+}
 if (!SKEW042) {
   await companionUse.waitFor({ timeout: 20_000 })
   await companionRow.evaluate(el => el.scrollIntoView({ block: 'center' }))
@@ -2082,8 +2108,42 @@ if (!SKEW042) {
   const otherWay = panel.getByRole('list', { name: 'Wild Companion: its other activities' })
   await otherWay.waitFor()
   check(/Summon with Spell Slot/.test(await otherWay.textContent())
-    && await otherWay.getByRole('button', { name: 'Use Wild Companion (Summon with Spell Slot)', exact: true }).count() === 1,
+    && await companionSlotUse(otherWay).count() === 1,
     'opened, "Summon with Spell Slot" is beneath it with a Use of its own')
+
+  // ---- Its slot way at a higher slot (v0.59, ROADMAP item 131) ----
+  // From module 0.59.0, to an app that reads it, the slot way says it spends a 1st-level slot or
+  // higher, and its picker asks which, of the levels he has slots of. His slots are set first, as
+  // uses before this spent some, and set back after.
+  check(/1st-level slot or higher/.test(await otherWay.textContent()),
+    `beneath the row, "Summon with Spell Slot" says "1st-level slot or higher" (${await otherWay.textContent()})`)
+  const slotsHad = companionSlots()
+  await setCompanionSlots([4, 3, 2, 1])
+  const slotPicker = await openCompanionPicker(companionSlotUse(otherWay))
+  const slotRow = slotPicker.getByRole('radiogroup', { name: 'Spell slot' })
+  const fullChips = await chipsOf(slotRow)
+  check(same(fullChips, [
+    ['1st · 4 left', '1st Level, 4 slots left', 'true', true], ['2nd · 3 left', '2nd Level, 3 slots left', 'false', true],
+    ['3rd · 2 left', '3rd Level, 2 slots left', 'false', true], ['4th · 1 left', '4th Level, 1 slot left', 'false', true],
+  ]), `its Use opens the picker with "Spell slot": his slots, his 1st preset, to the 4th, none of the levels he has no slots of (${JSON.stringify(fullChips)})`)
+  await shoot(page, 'phone-wild-companion-slot')
+  await slotRow.getByRole('radio', { name: '3rd Level, 2 slots left' }).click()
+  const atThird = await sent(() => slotPicker.getByRole('button', { name: /^Use/ }).last().click(), "Wild Companion's slot way at the 3rd")
+  check(atThird.request.payload.item === 'phbdrdWildCompan' && atThird.request.payload.activity === 'dnd5eactivity000'
+    && atThird.request.payload.slot === 'spell3' && atThird.made.status === 'done',
+    `the 3rd chosen, its Use sends that slot (${JSON.stringify(atThird.request.payload)}, ${atThird.made.status})`)
+  const thirdCard = useCard(atThird.request.id)
+  check(same(companionSlots(), [4, 3, 1, 1]) && thirdCard?.system.scaling === 2,
+    `the game spends one 3rd-level slot, 2 to 1, and no 1st, its card scaled 2 (${JSON.stringify(companionSlots())}, scaling ${thirdCard?.system.scaling})`)
+  await setCompanionSlots([0, 3, 1, 1])
+  const noFirst = await openCompanionPicker(companionSlotUse(otherWay))
+  const noFirstChips = await chipsOf(noFirst.getByRole('radiogroup', { name: 'Spell slot' }))
+  check(same(noFirstChips.slice(0, 2), [['1st · 0 left', '1st Level, 0 slots left', 'false', false], ['2nd · 3 left', '2nd Level, 3 slots left', 'true', true]]),
+    `with no 1st-level slot left, "1st · 0 left" can't be chosen and the 2nd is preset (${JSON.stringify(noFirstChips)})`)
+  await shoot(page, 'phone-wild-companion-no-first')
+  await page.keyboard.press('Escape')
+  await noFirst.waitFor({ state: 'hidden' })
+  await setCompanionSlots(slotsHad)
   await companionRow.click()
 } else {
   await companionRow.waitFor({ timeout: 20_000 })
@@ -2280,6 +2340,22 @@ if (!SKEW042) {
   }
   await table.getByRole('button', { name: /^Shape of the Wolf\b/ }).first().evaluate(el => el.scrollIntoView({ block: 'center' }))
   await shoot(page, 'wide-table-layout')
+  // Opened, Wild Companion's slot way, in a row of its own beneath it, says what it spends, and its
+  // Use opens the picker with "Spell slot", as in a list (v0.59, item 131).
+  if (!SKEW042) {
+    await table.getByRole('button', { name: /^Wild Companion\b/ }).first().click()
+    const slotWayRow = table.getByRole('row').filter({ has: companionSlotUse(page) })
+    await slotWayRow.waitFor({ timeout: 10_000 })
+    check(/Summon with Spell Slot/.test(await slotWayRow.textContent()) && /1st-level slot or higher/.test(await slotWayRow.textContent()),
+      `in a table, its slot way's row beneath it says "1st-level slot or higher" (${await slotWayRow.textContent()})`)
+    const widePicker = await openCompanionPicker(companionSlotUse(slotWayRow))
+    const wideChips = await chipsOf(widePicker.getByRole('radiogroup', { name: 'Spell slot' }))
+    check(same(wideChips.map(([text]) => text.split(' · ')[0]), ['1st', '2nd', '3rd', '4th']),
+      `at 1280 its Use opens the picker with "Spell slot", the 1st to the 4th (${JSON.stringify(wideChips)})`)
+    await shoot(page, 'wide-wild-companion-slot')
+    await page.keyboard.press('Escape')
+    await widePicker.waitFor({ state: 'hidden' })
+  }
 }
 
 await finish()
