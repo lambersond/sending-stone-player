@@ -2279,7 +2279,7 @@ describe('components/character-sheet/character-pane', () => {
         screen.getByRole('button', { name: 'Cure Wounds healing, 2d8 + 3' }),
       )
       const picker = screen.getByRole('dialog', { name: 'Cure Wounds' })
-      const slots = within(picker).getByRole('group', { name: 'Cast at' })
+      const slots = within(picker).getByRole('radiogroup', { name: 'Cast at' })
       // dnd5e casts it with its own level's slots, where any are left.
       expect(
         within(slots).getByRole('radio', { name: '1st Level, 1 slot left' }),

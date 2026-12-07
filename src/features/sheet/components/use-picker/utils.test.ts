@@ -1,9 +1,13 @@
 import {
+  ammunitionChips,
   asks,
   creatureListing,
   creaturesFailedWords,
   leadFor,
+  levelChips,
+  modeChips,
   overLine,
+  poolChips,
   overOf,
   saidLevel,
   summonChoiceOf,
@@ -20,8 +24,13 @@ import {
   summoningSheet,
 } from '@/mocks/sending-stone'
 import { sheetActions } from '@/utils/sheet-actions'
-import type { Picking, Whom } from './types'
-import type { SheetAction, SheetUse } from '@/types/sending-stone'
+import type { ChipOption, Picking, Whom } from './types'
+import type {
+  SheetAction,
+  SheetCastLevel,
+  SheetUse,
+  SlotPool,
+} from '@/types/sending-stone'
 import type { TableCombat, TableCombatant } from '@/types/table'
 
 // The picker's rules for summon activities, from module 0.54.0: when one asks before it's cast,
@@ -550,4 +559,191 @@ describe('use-picker utils for a summoning’s creature chosen, from module 0.58
       expect(creaturesFailedWords(role, key)).toBe(words)
     },
   )
+})
+
+/** No level but those above the 1st, as one that summons nothing lower. */
+const above1 = (level: number | null) => level !== null && level > 1
+
+describe('use-picker utils for the chips of a row (item 123)', () => {
+  const pools: SlotPool[] = [
+    { id: 'spell1', label: '1st Level', level: 1, value: 2, max: 4 },
+    { id: 'spell2', label: '2nd Level', level: 2, value: 0, max: 3 },
+    { id: 'pact', label: 'Pact Magic — 3rd Level', level: 3, value: 1, max: 2 },
+  ]
+  it.each<
+    [
+      string,
+      boolean,
+      ((level: number | null) => boolean) | undefined,
+      ChipOption[],
+    ]
+  >([
+    [
+      'spending, each with how many are left, none left not to be chosen',
+      true,
+      undefined,
+      [
+        {
+          id: 'spell1',
+          label: '1st Level, 2 slots left',
+          name: '1st',
+          note: '2 left',
+          disabled: false,
+        },
+        {
+          id: 'spell2',
+          label: '2nd Level, 0 slots left',
+          name: '2nd',
+          note: '0 left',
+          disabled: true,
+        },
+        {
+          id: 'pact',
+          label: 'Pact Magic — 3rd Level, 1 slot left',
+          name: 'Pact 3rd',
+          note: '1 left',
+          disabled: false,
+        },
+      ],
+    ],
+    [
+      'spending nothing, as dnd5e labels each, any to be chosen',
+      false,
+      undefined,
+      [
+        { id: 'spell1', label: '1st Level', name: '1st', disabled: false },
+        { id: 'spell2', label: '2nd Level', name: '2nd', disabled: false },
+        {
+          id: 'pact',
+          label: 'Pact Magic — 3rd Level',
+          name: 'Pact 3rd',
+          disabled: false,
+        },
+      ],
+    ],
+    [
+      'spending nothing, at no level it refuses',
+      false,
+      above1,
+      [
+        { id: 'spell1', label: '1st Level', name: '1st', disabled: true },
+        { id: 'spell2', label: '2nd Level', name: '2nd', disabled: false },
+        {
+          id: 'pact',
+          label: 'Pact Magic — 3rd Level',
+          name: 'Pact 3rd',
+          disabled: false,
+        },
+      ],
+    ],
+  ])('draws slot pools %s', (_, spends, choosable, chips) => {
+    expect(poolChips(pools, spends, choosable)).toEqual(chips)
+  })
+
+  it('never offers a pool whose count has gone below none', () => {
+    const [chip] = poolChips([{ ...pools[0], value: -1 }], true)
+    expect(chip.disabled).toBe(true)
+  })
+
+  const levels: SheetCastLevel[] = [
+    { level: 1, charges: 1, short: false },
+    { level: 2, charges: 2, short: true },
+    { level: 3, charges: null, short: false },
+  ]
+
+  it.each<
+    [
+      string,
+      boolean,
+      ((level: number | null) => boolean) | undefined,
+      ChipOption[],
+    ]
+  >([
+    [
+      'spending charges, too few left not to be chosen',
+      true,
+      undefined,
+      [
+        {
+          id: 'spell1',
+          label: '1st Level, 1 charge',
+          name: '1st',
+          note: '1 charge',
+          disabled: false,
+        },
+        {
+          id: 'spell2',
+          label: '2nd Level, 2 charges',
+          name: '2nd',
+          note: '2 charges',
+          disabled: true,
+        },
+        { id: 'spell3', label: '3rd Level', name: '3rd', disabled: false },
+      ],
+    ],
+    [
+      'spending nothing, any to be chosen',
+      false,
+      undefined,
+      [
+        { id: 'spell1', label: '1st Level', name: '1st', disabled: false },
+        { id: 'spell2', label: '2nd Level', name: '2nd', disabled: false },
+        { id: 'spell3', label: '3rd Level', name: '3rd', disabled: false },
+      ],
+    ],
+    [
+      'spending nothing, at no level it refuses',
+      false,
+      above1,
+      [
+        { id: 'spell1', label: '1st Level', name: '1st', disabled: true },
+        { id: 'spell2', label: '2nd Level', name: '2nd', disabled: false },
+        { id: 'spell3', label: '3rd Level', name: '3rd', disabled: false },
+      ],
+    ],
+  ])(
+    'draws the levels a spell an item casts at %s',
+    (_, spends, choosable, chips) => {
+      expect(levelChips(levels, spends, choosable)).toEqual(chips)
+    },
+  )
+
+  const quiver = [
+    { id: 'arrows', name: 'Arrows', quantity: 12 },
+    { id: 'broken', name: 'Broken Arrows', quantity: 0 },
+  ]
+
+  it.each<[string, boolean, boolean]>([
+    ['firing spends it, none left not to be chosen', true, true],
+    ['firing spends none, any to be chosen', false, false],
+  ])('draws ammunition where %s', (_, spends, emptyOut) => {
+    expect(ammunitionChips(quiver, spends)).toEqual([
+      {
+        id: 'arrows',
+        label: 'Arrows, 12 left',
+        name: 'Arrows',
+        note: '12',
+        disabled: false,
+      },
+      {
+        id: 'broken',
+        label: 'Broken Arrows, 0 left',
+        name: 'Broken Arrows',
+        note: '0',
+        disabled: emptyOut,
+      },
+    ])
+  })
+
+  it('draws attack modes by their value, named as dnd5e labels them', () => {
+    expect(
+      modeChips([
+        { value: 'oneHanded', label: 'One-Handed' },
+        { value: 'thrown', label: 'Thrown' },
+      ]),
+    ).toEqual([
+      { id: 'oneHanded', label: 'One-Handed', name: 'One-Handed' },
+      { id: 'thrown', label: 'Thrown', name: 'Thrown' },
+    ])
+  })
 })

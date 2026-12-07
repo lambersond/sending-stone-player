@@ -142,3 +142,18 @@ export type CreatureListing =
  * screen reader is told of it, where that's otherwise.
  */
 export type ProfileOption = { id: string; name: string; label?: string }
+
+/**
+ * A chip in a row of them, of which one is chosen (item 123): its id; what a screen reader is told
+ * of it; what it shows, and the muted part after " · " where it has one, as "1st · 2 left" or
+ * "Arrows · 12"; whether it can't be chosen now; and whether its name is cut short to the row's
+ * width, as a way to enchant's or a creature's may be.
+ */
+export type ChipOption = {
+  id: string
+  label: string
+  name: string
+  note?: string
+  disabled?: boolean
+  truncate?: boolean
+}

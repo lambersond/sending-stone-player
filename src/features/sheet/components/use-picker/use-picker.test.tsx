@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -64,7 +65,7 @@ const fight: TableCombat = {
 
 /** The chips a row offers: their text, whether each is chosen, and whether it can be. */
 const chips = (row: string) =>
-  within(screen.getByRole('group', { name: row }))
+  within(screen.getByRole('radiogroup', { name: row }))
     .getAllByRole('radio')
     .map(radio => [
       radio.textContent,
@@ -376,7 +377,7 @@ describe('components/character-sheet/use-picker', () => {
     })
     const { onPick } = renderPicker(using(aura))
 
-    const levels = screen.getByRole('group', { name: 'At level' })
+    const levels = screen.getByRole('radiogroup', { name: 'At level' })
     expect(
       within(levels)
         .getAllByRole('radio')
@@ -575,6 +576,45 @@ describe('components/character-sheet/use-picker', () => {
     expect(screen.queryByText(/^Over/)).toBeNull()
   })
 
+  it('moves the slot with the arrow keys, Cast at one Tab stop (item 123)', async () => {
+    const user = userEvent.setup()
+    // Slots of 1st to 3rd level, the 2nd used up.
+    const { onPick } = renderPicker(using(cureWounds()))
+    const first = screen.getByRole('radio', { name: '1st Level, 2 slots left' })
+    const third = screen.getByRole('radio', { name: '3rd Level, 1 slot left' })
+    act(() => screen.getByRole('button', { name: 'Close' }).focus())
+    await user.tab()
+    expect(first).toHaveFocus()
+
+    // Right skips the 2nd, with none left, choosing the 3rd: the lead with it.
+    await user.keyboard('{ArrowRight}')
+    expect(third).toHaveFocus()
+    expect(third).toBeChecked()
+    expect(first).not.toBeChecked()
+    expect(
+      screen.getByText('Choose who to cast it at. Up to 1 at 3rd level.'),
+    ).toBeInTheDocument()
+    // Right again wraps to the 1st.
+    await user.keyboard('{ArrowRight}')
+    expect(first).toHaveFocus()
+    expect(first).toBeChecked()
+    expect(
+      screen.getByText('Choose who to cast it at. Up to 1 at 1st level.'),
+    ).toBeInTheDocument()
+
+    // Left goes back to the 3rd; Tab leaves the row for the targets, nothing sent till then.
+    await user.keyboard('{ArrowLeft}')
+    expect(third).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('button', { name: /^Self/ })).toHaveFocus()
+    expect(onPick).not.toHaveBeenCalled()
+    await user.keyboard('{Enter}')
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [fight.combatants[1]],
+      slot: 'spell3',
+    })
+  })
+
   it('turns a one-target spell cast higher into a tick list where the game takes more, and back (module 0.56.0)', async () => {
     const user = userEvent.setup()
     const { onPick } = renderPicker(using(cureWounds()), {
@@ -726,7 +766,9 @@ describe('components/character-sheet/use-picker', () => {
     const { onPick } = renderPicker(using(free))
 
     expect(screen.queryByRole('radio')).toBeNull()
-    expect(screen.queryByRole('group', { name: /Cast at|At level/ })).toBeNull()
+    expect(
+      screen.queryByRole('radiogroup', { name: /Cast at|At level/ }),
+    ).toBeNull()
     expect(
       screen.getByText('Tick who to target. Up to 3 at 1st level.'),
     ).toBeInTheDocument()
@@ -1240,7 +1282,7 @@ describe('components/character-sheet/use-picker', () => {
         casts: castIndex(higher),
       })
 
-      expect(screen.queryByRole('group', { name: 'Cast at' })).toBeNull()
+      expect(screen.queryByRole('radiogroup', { name: 'Cast at' })).toBeNull()
       expect(chips('At level')).toEqual([
         ['1st', 'true', false],
         ['2nd', 'false', false],
@@ -1947,7 +1989,7 @@ describe('components/character-sheet/use-picker for enchant activities, from mod
         ],
       }),
     )
-    const row = screen.getByRole('group', { name: 'Enchantment' })
+    const row = screen.getByRole('radiogroup', { name: 'Enchantment' })
     // A fieldset is as wide as what's in it unless it's let shrink, so its chips never cut a name
     // short and the picker scrolls sideways on a phone: it's let shrink.
     expect(row.tagName).toBe('FIELDSET')
@@ -1970,6 +2012,33 @@ describe('components/character-sheet/use-picker for enchant activities, from mod
       ['2nd · 2 left', 'true', false],
       ['3rd · 1 left', 'false', true],
       ['4th · 1 left', 'false', false],
+    ])
+  })
+
+  it('offers no level an item casts it at where it enchants nothing', () => {
+    renderEnchant({
+      ...enchanting(magicWeapon, {
+        profiles: [
+          { id: 'plusOne', name: 'Magic Weapon, +1', min: null, max: 2 },
+          { id: 'plusTwo', name: 'Magic Weapon, +2', min: 4, max: 5 },
+        ],
+      }),
+      cast: {
+        level: 2,
+        concentration: true,
+        charges: 2,
+        short: false,
+        levels: [2, 3, 4].map(level => ({
+          level,
+          charges: level,
+          short: false,
+        })),
+      },
+    })
+    expect(chips('Cast at')).toEqual([
+      ['2nd · 2 charges', 'true', false],
+      ['3rd · 3 charges', 'false', true],
+      ['4th · 4 charges', 'false', false],
     ])
   })
 
@@ -2105,7 +2174,7 @@ describe('components/character-sheet/use-picker for summon activities, from modu
       ['Fiend', 'false', false],
     ])
     expect(
-      screen.queryByRole('group', { name: 'Size' }),
+      screen.queryByRole('radiogroup', { name: 'Size' }),
     ).not.toBeInTheDocument()
     // It's cast at no one: no one to pick.
     expect(screen.queryByText(/^Choose who/)).not.toBeInTheDocument()
@@ -2320,7 +2389,9 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
   it('chooses the creature from its list, its level and band kept, and casts with it', async () => {
     const user = userEvent.setup()
     const { onPick, readCreatures } = renderChoosing()
-    expect(screen.getByRole('group', { name: 'How many' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('radiogroup', { name: 'How many' }),
+    ).toBeInTheDocument()
     expect(
       screen.getByText('Your Gamemaster chooses in Foundry.'),
     ).toBeInTheDocument()
@@ -2334,9 +2405,9 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
     expect(screen.getByRole('button', { name: 'Back' })).toHaveFocus()
     // The choices stay, hidden, while the list shows in their place.
     expect(screen.queryByRole('button', { name: 'Cast' })).toBeNull()
-    expect(screen.queryByRole('group', { name: 'How many' })).toBeNull()
+    expect(screen.queryByRole('radiogroup', { name: 'How many' })).toBeNull()
     expect(
-      screen.getByRole('group', { name: 'How many', hidden: true }),
+      screen.getByRole('radiogroup', { name: 'How many', hidden: true }),
     ).toBeInTheDocument()
     expect(readCreatures).toHaveBeenCalledWith({
       item: 'conjureAnimals',
@@ -2437,9 +2508,11 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
 
   it('offers no creature to choose where the seat lists none', () => {
     renderChoosing(false)
-    expect(screen.getByRole('group', { name: 'Creature' })).toBeInTheDocument()
     expect(
-      screen.queryByRole('group', { name: 'How many' }),
+      screen.getByRole('radiogroup', { name: 'Creature' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('radiogroup', { name: 'How many' }),
     ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Choose a creature' }),

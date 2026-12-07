@@ -1,7 +1,5 @@
 'use client'
 
-import { chargesOf } from '../action-info/utils'
-import { Chip } from './chip'
 import { ChipRow } from './chip-row'
 import { EnchantWhat } from './enchant-what'
 import { Go } from './go'
@@ -15,17 +13,18 @@ import { useChoices } from './use-choices'
 import { useListFocus } from './use-list-focus'
 import { useSummonCreatures } from './use-summon-creatures'
 import {
+  ammunitionChips,
   creatureChooser,
   creatureListing,
   leadFor,
-  levelLabel,
-  poolLabel,
+  levelChips,
+  modeChips,
+  poolChips,
   sectionsOf,
   tickedOf,
   tickGo,
 } from './utils'
 import { creatureLineWords } from '@/features/sheet/utils/summons'
-import { ordinal, poolName } from '@/utils/action-groups'
 import type { Picked, Picking, Targeting, Whom } from './types'
 import type { SummonCreatureList as CreatureList } from '@/features/rolling/types'
 import type { Belonging } from '@/features/sheet/types'
@@ -135,68 +134,28 @@ export function Choices({
       <div hidden={listing}>
         <div className='flex flex-col gap-4'>
           {pools.length > 0 && (
-            <ChipRow label={spends ? 'Cast at' : 'At level'}>
-              {pools.map(pool => (
-                <Chip
-                  key={pool.id}
-                  selected={pool.id === slot}
-                  disabled={
-                    (spends && pool.value === 0) || !choosableAt(pool.level)
-                  }
-                  onSelect={() => setSlot(pool.id)}
-                  label={spends ? poolLabel(pool) : pool.label}
-                >
-                  {poolName(pool)}
-                  {spends && (
-                    <span className='font-normal text-text-secondary'>
-                      {' '}
-                      · {pool.value} left
-                    </span>
-                  )}
-                </Chip>
-              ))}
-            </ChipRow>
+            <ChipRow
+              label={spends ? 'Cast at' : 'At level'}
+              chips={poolChips(pools, spends, choosableAt)}
+              chosen={slot}
+              onChoose={setSlot}
+            />
           )}
           {levels.length > 0 && (
-            <ChipRow label={spends ? 'Cast at' : 'At level'}>
-              {levels.map(level => (
-                <Chip
-                  key={level.level}
-                  selected={`spell${level.level}` === slot}
-                  disabled={
-                    (spends && level.short) || !choosableAt(level.level)
-                  }
-                  onSelect={() => setSlot(`spell${level.level}`)}
-                  label={levelLabel(level, spends)}
-                >
-                  {ordinal(level.level)}
-                  {spends && level.charges !== null && (
-                    <span className='font-normal text-text-secondary'>
-                      {' '}
-                      · {chargesOf(level.charges)}
-                    </span>
-                  )}
-                </Chip>
-              ))}
-            </ChipRow>
+            <ChipRow
+              label={spends ? 'Cast at' : 'At level'}
+              chips={levelChips(levels, spends, choosableAt)}
+              chosen={slot}
+              onChoose={setSlot}
+            />
           )}
           {ammunition.length > 0 && (
-            <ChipRow label='Ammunition'>
-              {ammunition.map(({ id, name, quantity }) => (
-                <Chip
-                  key={id}
-                  selected={id === ammo}
-                  disabled={quantity <= 0}
-                  onSelect={() => setAmmo(id)}
-                  label={`${name}, ${quantity} left`}
-                >
-                  {name}{' '}
-                  <span className='font-normal text-text-secondary'>
-                    · {quantity}
-                  </span>
-                </Chip>
-              ))}
-            </ChipRow>
+            <ChipRow
+              label='Ammunition'
+              chips={ammunitionChips(ammunition, true)}
+              chosen={ammo}
+              onChoose={setAmmo}
+            />
           )}
           {enchant && (enchant.profiles.length > 1 || offered.length === 0) && (
             <ProfileChoice
@@ -220,18 +179,12 @@ export function Choices({
             }
           />
           {modes.length > 0 && (
-            <ChipRow label='Mode'>
-              {modes.map(({ value, label }) => (
-                <Chip
-                  key={value}
-                  selected={value === mode}
-                  onSelect={() => setMode(value)}
-                  label={label}
-                >
-                  {label}
-                </Chip>
-              ))}
-            </ChipRow>
+            <ChipRow
+              label='Mode'
+              chips={modeChips(modes)}
+              chosen={mode}
+              onChoose={setMode}
+            />
           )}
           <WhomChoice
             whom={whom}

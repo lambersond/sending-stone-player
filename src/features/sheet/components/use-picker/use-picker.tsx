@@ -90,8 +90,8 @@ export function UsePicker({
   // listing, as it's derived from the one it was opened for.
   const [listingOf, setListingOf] = useState<Picking>()
   const listing = picking !== undefined && listingOf === picking
-  // Damage on its own's picker gives focus to the choice made in its first row of chips, or to
-  // its switch where it shows none (module 0.41.0).
+  // Damage on its own's picker gives focus to its first row of chips' stop: the choice made, or
+  // the first chip that can be chosen; else to its switch where it shows none (module 0.41.0).
   const first = useRef<HTMLElement>(null)
   let title = ''
   if (picking) {

@@ -8,7 +8,12 @@ import {
   offeredSummons,
   summonOf,
 } from '@/features/sheet/utils/summons'
-import { slotPools, ordinal, defaultPool } from '@/utils/action-groups'
+import {
+  slotPools,
+  ordinal,
+  defaultPool,
+  poolName,
+} from '@/utils/action-groups'
 import { aloneSelection } from '@/utils/alone-choices'
 import { articleOf } from '@/utils/articles'
 import { castOf, castAtLevel } from '@/utils/casts'
@@ -24,7 +29,7 @@ import {
 } from '@/utils/uses'
 import { articled } from '@/utils/wild-shape'
 import { capitalized } from '@/utils/wild-shape-words'
-import type { Picked, Picking, Section, Whom } from './types'
+import type { ChipOption, Picked, Picking, Section, Whom } from './types'
 import type { AloneChoice } from '@/features/sheet/utils/types'
 import type { AloneSelection, SummonCreaturesInput } from '@/types/roll'
 import type { SeatRole } from '@/types/seats'
@@ -626,6 +631,73 @@ export function levelLabel(level: SheetCastLevel, spends: boolean): string {
   return spends && level.charges !== null
     ? `${name}, ${chargesOf(level.charges)}`
     : name
+}
+
+/** Any level, as one that enchants or summons nothing there isn't. */
+const ANY_LEVEL = () => true
+
+/**
+ * The chips of a row of slot pools (item 123): each as a screen reader is told it, "3rd Level,
+ * 2 slots left", where its use spends one, and with how many are left after its name, none left
+ * then not to be chosen; else as dnd5e labels it, with nothing after; and never at a level
+ * `choosable` refuses, as one an enchantment or a summoning offers nothing at.
+ */
+export function poolChips(
+  pools: SlotPool[],
+  spends: boolean,
+  choosable: (level: number | null) => boolean = ANY_LEVEL,
+): ChipOption[] {
+  return pools.map(pool => ({
+    id: pool.id,
+    label: spends ? poolLabel(pool) : pool.label,
+    name: poolName(pool),
+    ...(spends && { note: `${pool.value} left` }),
+    disabled: (spends && pool.value <= 0) || !choosable(pool.level),
+  }))
+}
+
+/**
+ * The chips of a row of levels a spell an item casts may be cast at (item 123), each by its id,
+ * such as "spell2": as a screen reader is told it (`levelLabel`), with the item's charges it spends
+ * there after its name, where it spends them; one with too few left then not to be chosen; and
+ * never at a level `choosable` refuses.
+ */
+export function levelChips(
+  levels: SheetCastLevel[],
+  spends: boolean,
+  choosable: (level: number | null) => boolean = ANY_LEVEL,
+): ChipOption[] {
+  return levels.map(level => ({
+    id: `spell${level.level}`,
+    label: levelLabel(level, spends),
+    name: ordinal(level.level),
+    ...(spends && level.charges !== null && { note: chargesOf(level.charges) }),
+    disabled: (spends && level.short) || !choosable(level.level),
+  }))
+}
+
+/**
+ * The chips of a row of ammunition (item 123): each named with how much is left, "Arrows, 12
+ * left", the count after its name; one with none left not to be chosen where firing spends it.
+ */
+export function ammunitionChips(
+  ammunition: NonNullable<SheetAction['ammunition']>,
+  spends: boolean,
+): ChipOption[] {
+  return ammunition.map(({ id, name, quantity }) => ({
+    id,
+    label: `${name}, ${quantity} left`,
+    name,
+    note: `${quantity}`,
+    disabled: spends && quantity <= 0,
+  }))
+}
+
+/** The chips of a row of attack modes (item 123), each by its value, named as dnd5e labels it. */
+export function modeChips(
+  modes: NonNullable<SheetAction['attackModes']>,
+): ChipOption[] {
+  return modes.map(({ value, label }) => ({ id: value, label, name: label }))
 }
 
 /**

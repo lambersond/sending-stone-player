@@ -2,8 +2,8 @@
 
 import { useId } from 'react'
 import clsx from 'clsx'
-import { Chip } from './chip'
 import { ChipRow } from './chip-row'
+import { arrows, stopOf } from '@/features/sheet/utils/arrows'
 import type { ProfileOption } from './types'
 
 /**
@@ -17,6 +17,7 @@ const MOST_PROFILE_CHIPS = 4
  * a summon activity may summon there, one of which is chosen, under its `label`: as chips, each
  * name cut short where it's long, the whole of it said; or, for more than a row's worth, listed one
  * under another. That none is offered at that level is said, in its `empty` words, where none is.
+ * Either way, from item 123, a radio group with one Tab stop, the arrow keys moving the choice.
  */
 export function ProfileChoice({
   label,
@@ -36,21 +37,23 @@ export function ProfileChoice({
     return <p className='text-sm text-text-secondary'>{empty}</p>
   }
   if (profiles.length <= MOST_PROFILE_CHIPS) {
+    const chips = profiles.map(({ id, name, label: said }) => ({
+      id,
+      label: said ?? name,
+      name,
+      truncate: true,
+    }))
     return (
-      <ChipRow label={label}>
-        {profiles.map(({ id, name, label: said }) => (
-          <Chip
-            key={id}
-            selected={id === chosen}
-            onSelect={() => onChoose(id)}
-            label={said ?? name}
-          >
-            <span className='block truncate'>{name}</span>
-          </Chip>
-        ))}
-      </ChipRow>
+      <ChipRow
+        label={label}
+        chips={chips}
+        chosen={chosen}
+        onChoose={onChoose}
+      />
     )
   }
+  const ids = profiles.map(({ id }) => id)
+  const stop = stopOf(ids, chosen)
   return (
     <div>
       <p
@@ -62,6 +65,7 @@ export function ProfileChoice({
       <div
         role='radiogroup'
         aria-labelledby={legend}
+        onKeyDown={event => arrows(event, ids, stop, onChoose, 'data-profile')}
         className='flex flex-col gap-1.5'
       >
         {profiles.map(({ id, name, label: said }) => (
@@ -71,6 +75,8 @@ export function ProfileChoice({
             role='radio'
             aria-checked={id === chosen}
             aria-label={said ?? name}
+            tabIndex={id === stop ? 0 : -1}
+            data-profile={id}
             onClick={() => onChoose(id)}
             className={clsx(
               'flex min-h-11 w-full items-center gap-3 rounded-xl border px-3 py-1.5 text-left text-sm font-semibold transition-colors',
