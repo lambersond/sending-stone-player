@@ -588,7 +588,7 @@ async function followed(useId, what) {
 await fireballChip.click()
 const fireballPicker = page.getByRole('dialog', { name: 'Fireball' })
 await fireballPicker.waitFor()
-const castAt = fireballPicker.getByRole('group', { name: 'Cast at' })
+const castAt = fireballPicker.getByRole('radiogroup', { name: 'Cast at' })
 check(await castAt.getByRole('radio', { name: '3rd Level, 2 slots left' }).getAttribute('aria-checked') === 'true'
   && await castAt.getByRole('radio', { name: '4th Level, 1 slot left' }).getAttribute('aria-checked') === 'false',
   'Fireball is cast with its own level, 3rd, unless 4th is chosen')
@@ -646,7 +646,7 @@ await shoot(page, 'phone-activities')
 await panel.getByRole('button', { name: 'Spirit Guardians (Emanation Save), WIS saving throw DC 14' }).click()
 const auraPicker = page.getByRole('dialog', { name: 'Spirit Guardians (Emanation Save)' })
 await auraPicker.waitFor()
-const atLevel = auraPicker.getByRole('group', { name: 'At level' })
+const atLevel = auraPicker.getByRole('radiogroup', { name: 'At level' })
 check(await atLevel.getByRole('radio', { name: '3rd Level' }).getAttribute('aria-checked') === 'true'
   && await atLevel.getByRole('radio', { name: '4th Level' }).isEnabled(),
   "it's used at the spell's own level, or at 4th though no 4th-level slot is left, since it spends none")
@@ -755,7 +755,7 @@ check(requests() === count + 1, 'nothing follows it')
     }
     return seen
   })
-  const castAt = blessPicker.getByRole('group', { name: 'Cast at' })
+  const castAt = blessPicker.getByRole('radiogroup', { name: 'Cast at' })
   /** Opens Cast Bless at 2nd level until its lead reads so, as once the sheet is back it will. */
   const atSecond = lead => until(async () => {
     await panel.getByRole('button', { name: 'Cast Bless' }).click()
@@ -789,6 +789,30 @@ check(requests() === count + 1, 'nothing follows it')
   check(quiet.length === 0 && first,
     `with Bless's count a plain 3, at 2nd level the picker says "Up to 3 at 2nd level." and nothing beneath it (${JSON.stringify(quiet)}); at 1st, "Up to 3 at 1st level."`)
   await castAt.getByRole('radio', { name: /^2nd Level/ }).click()
+  // Item 119: under the list, above the Cast row, the picker says only those in the encounter can
+  // be targeted, inside the dialog at 390 and at 320 wide, with nothing sideways.
+  const onlyLine = () => blessPicker.evaluate(d => {
+    const line = [...d.querySelectorAll('p')].find(p => p.textContent.trim() === 'Only those in the encounter can be targeted.')
+    const list = [...d.querySelectorAll('ul')].at(-1)
+    const go = [...d.querySelectorAll('button')].find(b => /^Cast( at \d+ targets?)?$/.test(b.textContent.trim()))
+    if (!line || !list || !go) return null
+    const box = el => el.getBoundingClientRect()
+    const [l, u, g, dialog] = [box(line), box(list), box(go), box(d)]
+    const scroll = line.closest('.overflow-y-auto')
+    return {
+      under: l.top >= u.bottom - 0.5, above: l.bottom <= g.top + 0.5, inside: l.left >= dialog.left && l.right <= dialog.right + 0.5,
+      sideways: Math.max(scroll.scrollWidth - scroll.clientWidth, document.documentElement.scrollWidth - innerWidth),
+      lines: Math.round(l.height / Number.parseFloat(getComputedStyle(line).lineHeight)), width: Math.round(dialog.width),
+    }
+  })
+  const only390 = await onlyLine()
+  await page.setViewportSize({ width: 320, height: 844 })
+  const only320 = await until(async () => (await onlyLine())?.width < only390?.width, 'the picker at 320 wide', 5_000).then(onlyLine, () => null)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await until(async () => (await blessPicker.boundingBox())?.width > 288, 'the picker at 390 wide', 5_000)
+  const lineFits = row => !!row && row.under && row.above && row.inside && row.sideways <= 0
+  check(lineFits(only390) && lineFits(only320),
+    `under the list and above the Cast row, "Only those in the encounter can be targeted.", inside the dialog at 390 and at 320 wide, nothing sideways (${JSON.stringify({ only390, only320 })})`)
   for (const name of ['Self', 'Vex', 'Goblin']) await box(name).click()
   const over3 = 'Over this spell’s limit of 3 at 2nd level.'
   if (SKEW042) {
@@ -928,7 +952,7 @@ check(requests() === count + 1, 'nothing follows it')
 // 0.42.0, the tap at every level. Its count of 1 is a plain number, no formula to Midi-QOL, which
 // holds it no more than without it.
 {
-  const castAt = curePicker.getByRole('group', { name: 'Cast at' })
+  const castAt = curePicker.getByRole('radiogroup', { name: 'Cast at' })
   const tapAt = level => curePicker.getByText(`Choose who to cast it at. Up to 1 at ${level} level.`, { exact: true })
   const tickAt2 = curePicker.getByText('Tick who to target. Up to 1 at 2nd level.', { exact: true })
   const seen = locator => locator.waitFor({ timeout: 10_000 }).then(() => true, () => false)
@@ -1040,7 +1064,7 @@ await forceD20(12)
 await panel.getByRole('button', { name: 'Longsword attack, +6' }).click()
 const swordPicker = page.getByRole('dialog', { name: 'Longsword attack' })
 await swordPicker.waitFor()
-const modes = swordPicker.getByRole('group', { name: 'Mode' })
+const modes = swordPicker.getByRole('radiogroup', { name: 'Mode' })
 check(await modes.getByRole('radio', { name: 'One-Handed' }).getAttribute('aria-checked') === 'true', 'the longsword is swung one-handed unless chosen otherwise')
 await modes.getByRole('radio', { name: 'Two-Handed' }).click()
 await shoot(page, 'phone-sword-mode')
@@ -1229,7 +1253,7 @@ const mmChip = panel.getByRole('button', { name: 'Wand of Magic Missiles damage,
 await mmChip.click()
 const mmPicker = page.getByRole('dialog', { name: 'Wand of Magic Missiles' })
 await mmPicker.waitFor()
-const mmLevels = mmPicker.getByRole('group', { name: 'Cast at' })
+const mmLevels = mmPicker.getByRole('radiogroup', { name: 'Cast at' })
 const mmChips = await chipsOf(mmLevels)
 check(same(mmChips, [
   ['1st · 1 charge', '1st Level, 1 charge', 'true', true],
@@ -1299,7 +1323,7 @@ check(/1–3 charges$/.test(await fbRow.textContent()) && await chargesShown(fbR
 await panel.getByRole('button', { name: 'Wand of Fireballs, DEX saving throw DC 15' }).click()
 const fbPicker = page.getByRole('dialog', { name: 'Wand of Fireballs' })
 await fbPicker.waitFor()
-const fbLevels = fbPicker.getByRole('group', { name: 'Cast at' })
+const fbLevels = fbPicker.getByRole('radiogroup', { name: 'Cast at' })
 const fbChips = await chipsOf(fbLevels)
 check(same(fbChips.map(([text, , chosen]) => [text, chosen]), [['3rd · 1 charge', 'true'], ['4th · 2 charges', 'false'], ['5th · 3 charges', 'false']]),
   `it's cast at 3rd, 4th or 5th: ${JSON.stringify(fbChips)}`)
@@ -1334,7 +1358,7 @@ check(/1–3 charges$/.test(await boltRow.textContent()) && await chargesShown(b
 await panel.getByRole('button', { name: 'Wand of Lightning Bolts, DEX saving throw DC 15' }).click()
 const boltPicker = page.getByRole('dialog', { name: 'Wand of Lightning Bolts' })
 await boltPicker.waitFor()
-const boltChips = await chipsOf(boltPicker.getByRole('group', { name: 'Cast at' }))
+const boltChips = await chipsOf(boltPicker.getByRole('radiogroup', { name: 'Cast at' }))
 check(same(boltChips.map(([text, , , enabled]) => [text, enabled]), [
   ['3rd · 1 charge', true], ['4th · 2 charges', true], ['5th · 3 charges', true], ['6th · 4 charges', false],
   ['7th · 5 charges', false], ['8th · 6 charges', false], ['9th · 7 charges', false],
@@ -1390,7 +1414,7 @@ await bonusBox.getByRole('button', { name: 'Cast Bardic Flame (Hex)' }).click()
 const hexPicker = page.getByRole('dialog', { name: 'Bardic Flame (Hex)' })
 await hexPicker.waitFor()
 await hexPicker.getByText('Choose who to cast it at.').waitFor()
-check(await hexPicker.getByRole('group').count() === 0, "it's cast at its own level, with nothing to choose but whom")
+check(await hexPicker.getByRole('radiogroup').count() === 0, "it's cast at its own level, with nothing to choose but whom")
 ;({ request, made } = await sent(() => hexPicker.getByRole('button', { name: 'Goblin', exact: true }).click(), 'Hex from the flame'))
 check(request.payload.item === 'flame' && request.payload.activity === 'castHex' && request.payload.slot === null
   && same(request.payload.targets.map(t => t.combatantId), ['cbGob']) && made.status === 'done',
@@ -1403,7 +1427,7 @@ await bonusBox.getByRole('button', { name: 'Hex (Bonus Hex Damage) damage, 1d6' 
 const hexDamagePicker = page.getByRole('dialog', { name: 'Hex (Bonus Hex Damage)' })
 await hexDamagePicker.waitFor()
 await hexDamagePicker.getByText('Choose who to use it at.').waitFor()
-check(await hexDamagePicker.getByRole('group').count() === 0, "its damage is used, not cast, with nothing to choose but whom")
+check(await hexDamagePicker.getByRole('radiogroup').count() === 0, "its damage is used, not cast, with nothing to choose but whom")
 ;({ request, made } = await sent(() => hexDamagePicker.getByRole('button', { name: 'Goblin', exact: true }).click(), "Hex's damage"))
 check(request.kind === 'use' && request.payload.item === 'hex' && request.payload.activity === 'hexDamage' && request.payload.slot === null
   && same(request.payload.targets.map(t => t.combatantId), ['cbGob']) && made.status === 'done',
@@ -1454,6 +1478,28 @@ await chargesBecome(mmRow, '0 of 7', 'the app to show the wand spent')
 check(/No charges left$/.test(await mmRow.textContent()) && /opacity-60/.test(await mmRow.getAttribute('class')),
   `the app shows the wand with none left, faded: "${await mmRow.textContent()}"`)
 await shoot(page, 'phone-wand-spent')
+// Item 119: out of an encounter, Bless's picker, opened for its slot, lists no one and says why
+// above Cast, as Cast's description; Escape closes it, nothing sent.
+{
+  const why = 'No encounter, so there’s no one to target.'
+  const before = requests()
+  await panel.getByRole('button', { name: 'Cast Bless' }).click()
+  await blessPicker.waitFor()
+  const said = await blessPicker.getByText(why, { exact: true }).waitFor({ timeout: 10_000 }).then(() => true, () => false)
+  const placed = await blessPicker.evaluate((d, words) => {
+    const line = [...d.querySelectorAll('p')].find(p => p.textContent.trim() === words)
+    const go = [...d.querySelectorAll('button')].find(b => b.textContent.trim() === 'Cast')
+    return !!line && !!go && line.getBoundingClientRect().bottom <= go.getBoundingClientRect().top + 0.5
+      && go.getAttribute('aria-describedby') === line.id
+  }, why)
+  const noOne = await blessPicker.getByRole('checkbox').count() === 0 && await blessPicker.getByRole('list').count() === 0
+  await shoot(page, 'phone-bless-no-encounter')
+  await page.keyboard.press('Escape')
+  await blessPicker.waitFor({ state: 'hidden' })
+  await wait(1500)
+  check(said && placed && noOne && requests() === before,
+    `out of an encounter, Bless's picker, opened for its slot, lists no one and says "${why}" above Cast, its description; Escape closes it, nothing sent`)
+}
 
 // ---- Old-style resources that stand for features, as favorites (#151, module 0.23.0) ----
 // dnd5e lists Thorin's resources first among his favorites: "Second Wind", his feature's name,

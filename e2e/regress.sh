@@ -61,13 +61,15 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # its Use, a right-click on its row and Wild Shape's count at none; a transformation into one
 # creature used as it is for the Gamemaster to finish, Foundry's under Midi-QOL, its own use counted,
 # greyed at none and restored from its menu; and at 1280 in the Table layout, rows saying what a
-# list's say, Wild Companion led alike.
-run uses 187 SHOTS=$O/shots-uses
-run uses 185 MIDI=1 SHOTS=$O/shots-uses
+# list's say, Wild Companion led alike. v0.59: the picker's rows of chips radio groups (item 123);
+# Bless's picker saying under its list that only those in the encounter can be targeted, at 390 and
+# 320 wide, and out of an encounter, opened for its slot, why there's no one to target (item 119).
+run uses 189 SHOTS=$O/shots-uses
+run uses 187 MIDI=1 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned down;
 # and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text; the
 # transformation Foundry's, in a table too.
-run uses 139 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
+run uses 141 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts
 run prompts 25 MIDI=1 SHOTS=$O/shots-prompts
 run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027
@@ -333,10 +335,11 @@ run quiet 12 TIMEOUT=600 SKEW=049 MODULE=$O/module-0.49.0
 # companionsConstant and the app's companions: 4; the Gamemaster's mark taking a summoned token of
 # dnd5e's copy over; with no token, the pin, the dashed ring and circle, the note, rolls, an attack
 # at no one saying "No target" (MIDI=1: Midi-QOL's workflow at no one), a versatile one's picker
-# offering no one in the fight, a use and hit points on the NPC marked; at 390 and 1280 its ring
-# dashed and round, nothing wider than the page; a token placed, moved to another scene and deleted,
-# the placing and the deleting on the page by its next read; the Gamemaster's card and seat, the
-# keyboard and Help; and module 0.53.0, which keeps none.
+# offering no one in the fight and saying it's not on a scene (v0.59, item 119), a use and hit
+# points on the NPC marked; at 390 and 1280 its ring dashed and round, nothing wider than the page;
+# a token placed, moved to another scene and deleted, the placing and the deleting on the page by
+# its next read; the Gamemaster's card and seat, the keyboard and Help; and module 0.53.0, which
+# keeps none.
 run constant 24 SHOTS=$O/shots-054
 run constant 24 MIDI=1 SHOTS=$O/shots-054
 run constant 24 DND5E6=1 SHOTS=$O/shots-054
@@ -360,9 +363,11 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # Shift-click words; the card's Summon placing the Wolves without dnd5e's compendium browser and
 # Shift-click opening it; the list at 390 and 1280, nothing of it below Choose; the Gamemaster's
 # seat choosing none; and module 0.57.0, its picker's Creature row with no Choose…, nothing listed
-# or sent, the browser opened.
-run summons 54 SHOTS=$O/shots-summons
-run summons 54 MIDI=1
-run summons 54 DND5E6=1
+# or sent, the browser opened. v0.59 (item 123): at 390, Tab reaching only the chosen Creature and
+# Type, then Cast, one stop a row; Right on Bat choosing Cat, focus with it, Left back and Left
+# again wrapping to Owl.
+run summons 55 SHOTS=$O/shots-summons
+run summons 55 MIDI=1
+run summons 55 DND5E6=1
 run summons 5 SKEW=053 MODULE=$O/module-0.53.0
-run summons 36 SKEW=057 MODULE=$O/module-0.57.0
+run summons 37 SKEW=057 MODULE=$O/module-0.57.0

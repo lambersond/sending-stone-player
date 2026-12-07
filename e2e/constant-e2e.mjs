@@ -325,13 +325,16 @@ if (NEW) {
   }
   await rollDamage()
   // Its Slam, whose picker opens for its mode: no one in the fight offered, nor "No target", as out
-  // of a fight; Attack makes it at no one.
+  // of a fight, the picker saying why above Attack (item 119); Attack makes it at no one.
   await panelOf(alice, STEEL).getByRole('button', { name: 'Slam attack, +4', exact: true }).click()
   const slamPicker = alice.page.getByRole('dialog', { name: 'Slam attack' })
   await slamPicker.waitFor({ timeout: 10_000 })
   const offered = await slamPicker.getByRole('button').allTextContents()
-  check(await slamPicker.getByRole('group', { name: 'Mode' }).count() === 1 && !offered.some(text => /Goblin|Thorin|No target/.test(text)),
-    `its Slam's picker offers its modes and no one in the fight (${JSON.stringify(offered)})`)
+  const why = 'Not on a scene, so there’s no one to target.'
+  const whySaid = await slamPicker.getByText(why, { exact: true }).isVisible()
+    && await slamPicker.getByRole('button', { name: 'Attack', exact: true }).getAttribute('aria-describedby') !== null
+  check(await slamPicker.getByRole('radiogroup', { name: 'Mode' }).count() === 1 && !offered.some(text => /Goblin|Thorin|No target/.test(text)) && whySaid,
+    `its Slam's picker offers its modes and no one in the fight, saying "${why}" above Attack (${JSON.stringify(offered)})`)
   const slammed = await sent(() => slamPicker.getByRole('button', { name: 'Attack', exact: true }).click(), 'the Slam')
   check(slammed.request.kind === 'attack' && slammed.request.actorId === STEEL && (slammed.request.payload.targets ?? []).length === 0 && slammed.made.status === 'done',
     `the Slam made at no one (${slammed.made.status}, ${JSON.stringify(slammed.request.payload.targets)})`)

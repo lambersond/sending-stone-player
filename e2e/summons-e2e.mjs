@@ -260,8 +260,11 @@ await alice.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ tim
 /** The button that casts or uses an item, by its exact name. */
 const button = (who, name) => who.page.getByRole('button', { name, exact: true }).first()
 const pickerOf = (who, name) => who.page.getByRole('dialog', { name })
-/** A row of the picker's chips, by its legend: each chip's accessible name, whether it's chosen, and its text. */
-const chips = (picker, legend) => picker.getByRole('group', { name: legend, exact: true }).getByRole('radio')
+/**
+ * A row of the picker's chips, by its legend: each chip's accessible name, whether it's chosen, and its text.
+ * Changed on purpose (item 123): each row is a radio group.
+ */
+const chips = (picker, legend) => picker.getByRole('radiogroup', { name: legend, exact: true }).getByRole('radio')
   .evaluateAll(all => all.map(chip => [chip.getAttribute('aria-label'), chip.getAttribute('aria-checked'), chip.textContent.trim()]))
 const status = who => who.page.getByRole('region', { name: 'Your rolls' }).getByRole('status')
 const trayShows = async (who, text) => {
@@ -341,7 +344,7 @@ if (CASTS) {
   const line = 'Your Gamemaster places it in Foundry from the card.'
   check(same(await chips(picker, 'Creature'), [['Bat', 'true', 'Bat'], ['Cat', 'false', 'Cat'], ['Owl', 'false', 'Owl']])
     && same((await chips(picker, 'Type')).map(([name, chosen]) => [name, chosen]), [['Celestial', 'true'], ['Fey', 'false'], ['Fiend', 'false']])
-    && await picker.getByRole('group', { name: 'Size', exact: true }).count() === 0
+    && await picker.getByRole('radiogroup', { name: 'Size', exact: true }).count() === 0
     && await picker.getByText(line, { exact: true }).count() === 1,
     `its picker: Creature Bat, Cat, Owl; Type Celestial, Fey, Fiend; no Size; and "${line}"`)
   await picker.getByRole('radio', { name: 'Owl', exact: true }).click()
@@ -461,7 +464,7 @@ if (CASTS) {
   const spirit = pickerOf(alice, 'Summon Air Spirit')
   await spirit.waitFor({ timeout: 10_000 })
   const sizes = (await chips(spirit, 'Size')).map(([name, chosen]) => [name, chosen])
-  check(await spirit.getByRole('group', { name: 'Creature', exact: true }).count() === 0 && await spirit.getByRole('group', { name: 'Type', exact: true }).count() === 0
+  check(await spirit.getByRole('radiogroup', { name: 'Creature', exact: true }).count() === 0 && await spirit.getByRole('radiogroup', { name: 'Type', exact: true }).count() === 0
     && same(sizes, [['Medium', 'true'], ['Large', 'false']]),
     `Summon Air Spirit's picker: no Creature or Type, Size ${JSON.stringify(sizes)}`)
   await spirit.getByRole('radio', { name: 'Large', exact: true }).click()
@@ -530,12 +533,29 @@ if (CASTS) {
     if (at === 'Cast') break
     await phone.page.keyboard.press('Tab')
   }
-  const wanted = ['Bat', 'Cat', 'Owl', 'Celestial', 'Fey', 'Fiend', 'Cast']
-  const reached = order.filter(name => wanted.includes(name))
-  check(inside && same(reached, wanted), `focus inside the picker as it opens; Tab reaches each Creature and Type chip, then Cast (${JSON.stringify(order)})`)
+  // Changed on purpose (item 123): each row of chips is one Tab stop, on its chosen chip, so Tab
+  // reaches Bat, the chosen Creature, then Celestial, the chosen Type, then Cast, and no other chip.
+  const wanted = ['Bat', 'Celestial', 'Cast']
+  const reached = order.filter(name => ['Bat', 'Cat', 'Owl', 'Celestial', 'Fey', 'Fiend', 'Cast'].includes(name))
+  check(inside && same(reached, wanted), `focus inside the picker as it opens; Tab reaches Bat, the chosen Creature, then Celestial, the chosen Type, then Cast, one stop a row (${JSON.stringify(order)})`)
   const fits = await phonePicker.evaluate(el => [...el.querySelectorAll('fieldset')].every(set => set.scrollWidth <= set.clientWidth))
   check(fits && await sideways(phone.page) === 0, 'at 390 the chips wrap inside the picker, and nothing scrolls sideways')
   if (PLAIN) await shootBoth(phone, 'summons-familiar-picker', phonePicker)
+  // The arrows choose along the row, with focus, wrapping (item 123).
+  {
+    const creature = name => phonePicker.getByRole('radio', { name, exact: true })
+    const focusedOn = () => phone.page.evaluate(() => document.activeElement?.getAttribute('aria-label'))
+    const step = async (key, name) => {
+      await phone.page.keyboard.press(key)
+      return { focus: await focusedOn(), checked: await creature(name).getAttribute('aria-checked') }
+    }
+    await creature('Bat').focus()
+    const right = await step('ArrowRight', 'Cat')
+    const left = await step('ArrowLeft', 'Bat')
+    const wrapped = await step('ArrowLeft', 'Owl')
+    check(same([right, left, wrapped], [{ focus: 'Cat', checked: 'true' }, { focus: 'Bat', checked: 'true' }, { focus: 'Owl', checked: 'true' }]),
+      `Right on Bat chooses Cat, focus with it; Left goes back to Bat, and Left again wraps to Owl (${JSON.stringify({ right, left, wrapped })})`)
+  }
   await phone.page.keyboard.press('Escape')
   await phonePicker.waitFor({ state: 'hidden', timeout: 10_000 })
   await button(phone, 'Cast Find Familiar (all fourteen)').click()
@@ -552,7 +572,7 @@ if (CASTS) {
   const phoneAnimals = pickerOf(phone, 'Conjure Animals')
   await phoneAnimals.waitFor({ timeout: 10_000 })
   await phoneAnimals.getByRole('radio', { name: /^5th Level/ }).click()
-  const whole = await phoneAnimals.getByRole('group', { name: BAND, exact: true }).getByRole('radio')
+  const whole = await phoneAnimals.getByRole('radiogroup', { name: BAND, exact: true }).getByRole('radio')
     .evaluateAll(all => all.map(chip => [chip.textContent.trim(), [chip, ...chip.querySelectorAll('*')].every(el => el.scrollWidth <= el.clientWidth + 1)]))
   check(whole.length === 4 && whole.every(([, fits]) => fits) && await sideways(phone.page) === 0,
     `at 390 Conjure Animals' chips at the 5th read whole, nothing sideways (${whole.map(([text]) => text).join('; ')})`)
@@ -606,7 +626,7 @@ part('8. a summoning whose creature is lost')
     await lostCast.click()
     const picker = pickerOf(alice, 'Conjure Animals (2024)')
     await picker.waitFor({ timeout: 10_000 })
-    check(await picker.getByRole('group', { name: 'Creature', exact: true }).count() === 0 && await picker.getByRole('checkbox').count() === 0,
+    check(await picker.getByRole('radiogroup', { name: 'Creature', exact: true }).count() === 0 && await picker.getByRole('checkbox').count() === 0,
       'its picker asks only the level: no creature, no one to target')
     await picker.getByRole('radio', { name: /^4th Level/ }).click()
     if (PLAIN) await shootBoth(alice, 'summons-lost-picker', picker)
