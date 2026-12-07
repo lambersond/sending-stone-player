@@ -109,6 +109,7 @@ import type {
   SheetInventory,
   SheetItem,
   SheetSpell,
+  SheetSlotSpend,
   SheetSpend,
   SheetSummon,
   SheetSummonProfile,
@@ -424,6 +425,28 @@ const spendsSchema: z.ZodType<SheetSpend[] | undefined> = listOf(
   .transform(spends => spends.slice(0, MAX_SPENDS))
   .optional()
 
+/** A spell level, 1 to 9, as a slot is spent at. */
+const slotLevelSchema = z.int().min(1).max(9)
+
+/**
+ * The spell slot an activity of anything but a spell spends, from module 0.59.0: its level and how
+ * many, and where it may spend a higher one, the levels it may: two or more, rising, its own among
+ * them. Anything else is no slot named (`leftOut`), the rest of the activity kept.
+ */
+const slotSpendSchema: z.ZodType<SheetSlotSpend> = z
+  .looseObject({
+    level: slotLevelSchema,
+    amount: z.int().min(1),
+    levels: z
+      .array(slotLevelSchema)
+      .min(2)
+      .refine(levels =>
+        levels.every((level, i) => i === 0 || level > levels[i - 1]),
+      )
+      .optional(),
+  })
+  .refine(({ level, levels }) => !levels || levels.includes(level))
+
 /**
  * What else an action is used through in the game, and whom at, from module 0.12.0: one of the
  * kinds of activity the game uses, or none. From module 0.21.0, an activity that asks for a check;
@@ -469,6 +492,8 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
     spends: spendsSchema,
     // From module 0.58.0: used from here as it is, its card finished in Foundry.
     inFoundry: leftOut(z.literal(true)),
+    // From module 0.59.0: the spell slot an activity of anything but a spell spends.
+    spellSlot: leftOut(slotSpendSchema),
   })
   .nullable()
   .optional()

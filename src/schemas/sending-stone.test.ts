@@ -3742,6 +3742,45 @@ describe('uses finished in Foundry, from module 0.58.0', () => {
   })
 })
 
+// Module 0.59.0 (item 131): the spell slot an activity of anything but a spell spends.
+describe('a feature’s spell slot, from module 0.59.0', () => {
+  const targets = {
+    self: false,
+    area: false,
+    count: null,
+    perLevel: null,
+    affects: null,
+  }
+  const slotWay = {
+    id: 'wcSlot',
+    type: 'utility',
+    targets,
+    spellSlot: { level: 1, amount: 1, levels: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
+  }
+
+  it('reads the slot it spends, with the levels it may, and none where it names none', () => {
+    for (const use of readUse(slotWay)) expect(use).toEqual(slotWay)
+    const own = { ...slotWay, spellSlot: { level: 2, amount: 2 } }
+    for (const use of readUse(own)) expect(use).toEqual(own)
+    const none = { ...slotWay, spellSlot: undefined }
+    for (const use of readUse(none)) expect(use.spellSlot).toBeUndefined()
+  })
+
+  it.each([
+    ['a level of 0', { level: 0, amount: 1 }],
+    ['a level of 10', { level: 10, amount: 1 }],
+    ['an amount of 0', { level: 1, amount: 0 }],
+    ['one level among its levels', { level: 1, amount: 1, levels: [1] }],
+    ['levels falling', { level: 1, amount: 1, levels: [2, 1] }],
+    ['levels of fractions', { level: 1, amount: 1, levels: [1, 1.5] }],
+    ['levels without its own', { level: 1, amount: 1, levels: [2, 3] }],
+  ])('drops a slot with %s, the rest of the activity kept', (_name, spend) => {
+    for (const use of readUse({ ...slotWay, spellSlot: spend })) {
+      expect(use).toEqual({ ...slotWay, spellSlot: undefined })
+    }
+  })
+})
+
 describe('summon activities, from module 0.54.0', () => {
   const familiar = summonUse('ffSummon', {
     profiles: [

@@ -853,10 +853,28 @@ export type SheetUse = {
    * worked out by a formula. Absent before, and where it spends none of the character's counters.
    */
   spends?: SheetSpend[]
+  /**
+   * From module 0.59.0, to an app that reads it (`featureSlots`): the spell slot an activity of
+   * anything but a spell spends, such as Wild Companion's "Summon with Spell Slot", and where its
+   * activity in Foundry scales by the slot's level, the levels it may spend. Named `spellSlot` to
+   * keep it apart from a use's `slot`; never among `spends`. Absent otherwise.
+   */
+  spellSlot?: SheetSlotSpend
 }
 
 /** A counter an activity spends as it's used, and how many of it; null where it's a formula's. */
 export type SheetSpend = { counter: SheetCounter; amount: number | null }
+
+/**
+ * The spell slot an activity of anything but a spell spends, from module 0.59.0: the level it
+ * spends at by default and how many; and where it may spend a higher one, as dnd5e's usage dialog
+ * offers, the levels it may spend, two or more, rising, its own among them.
+ */
+export type SheetSlotSpend = {
+  level: number
+  amount: number
+  levels?: number[]
+}
 
 /**
  * What an enchant activity enchants, as dnd5e applies it, such as Magic Weapon on a weapon of the
