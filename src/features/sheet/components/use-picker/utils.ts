@@ -112,6 +112,22 @@ export function targetsFor(
 }
 
 /**
+ * Why an attack, or a use that picks its targets, has no one listed to pick (item 119): a constant
+ * companion with no token on any scene, from module 0.54.0, is on none; with no encounter, there's
+ * none; else no one else is in the one shown. Whom the picker lists, never what the game then does,
+ * as under Midi-QOL it may refuse one that needs a target.
+ * @param targetless - Whether it's a constant companion's with no token on any scene.
+ */
+export function untargetedWords(
+  combat: TableCombat | undefined,
+  targetless: boolean,
+): string {
+  if (targetless) return 'Not on a scene, so there’s no one to target.'
+  if (!combat) return 'No encounter, so there’s no one to target.'
+  return 'No one else in the encounter can be targeted.'
+}
+
+/**
  * How a use made at its user by default is made there where there's no one to pick, as out of a
  * combat: at no one, for one used on its user alone, which the game makes at them; at their own
  * combatant, in the combat; or at `self`, where the game makes it so, from module 0.22.0. None
@@ -778,8 +794,11 @@ export function optionsOf(
  * many as it takes at the level chosen, or from module 0.56.0, where the game takes more (`soft`),
  * more with a warning; one that enchants at no one, with what it enchants; one
  * that summons, from module 0.54.0, at no one; an attack at the one tapped, the last attacked
- * first; and a use as `whomOfUse` has it. An attack with no one to make it at is made at no one.
+ * first; and a use as `whomOfUse` has it. An attack with no one to make it at is made at no one,
+ * saying why no one is listed (item 119).
  * @param base - The level it's cast at by default; `castAt` the level chosen.
+ * @param targetless - Whether it's a constant companion's with no token on any scene, from module
+ *   0.54.0, which lists no one.
  */
 export function whomOf({
   picking,
@@ -795,6 +814,7 @@ export function whomOf({
   areas: boolean
   enchant?: SheetEnchant
   selfTargets: boolean
+  targetless: boolean
   moreTargets: boolean
   preset?: TableCombatant
   helpful: boolean
@@ -818,7 +838,7 @@ export function whomOf({
           verb: 'Attack',
           helps: false,
         }
-      : { kind: 'attack' }
+      : { kind: 'attack', untargeted: untargetedWords(combat, use.targetless) }
   }
   if (enchant) return { kind: 'enchant', enchant, verb: verbOf(action) }
   if (picking.kind === 'use' && summonOf(action.activity)) {
@@ -836,14 +856,15 @@ export function whomOf({
           }),
           last,
         }
-      : { kind: 'attack' }
+      : { kind: 'attack', untargeted: untargetedWords(combat, use.targetless) }
   }
   return whomOfUse(action, { combat, ...use })
 }
 
 /**
  * Whom a use is made at: with no one to pick, at its user where it's made there by default
- * (`selfPick`), else at no one; at one, the one tapped (`tapsOne`), the default marked, the lead
+ * (`selfPick`), else at no one, saying why no one is listed where it picks its targets (item 119);
+ * at one, the one tapped (`tapsOne`), the default marked, the lead
  * naming the level it's cast at as the tick list's does; at more, at one cast higher where the
  * game takes more, or at an area, at those ticked, as many as it takes at the level chosen, or
  * from module 0.56.0, where the game takes more (`soft`), more with a warning.
@@ -853,6 +874,7 @@ function whomOfUse(
   {
     combat,
     selfTargets,
+    targetless,
     moreTargets,
     preset,
     helpful,
@@ -861,6 +883,7 @@ function whomOfUse(
   }: {
     combat?: TableCombat
     selfTargets: boolean
+    targetless: boolean
     moreTargets: boolean
     preset?: TableCombatant
     helpful: boolean
@@ -874,8 +897,18 @@ function whomOfUse(
   const verb = verbOf(action)
   const soft = takesMore(use.targets, moreTargets)
   if (targets.length === 0) {
-    // One made at its user by default goes there, as it says, where it may.
-    return { kind: 'use', verb, at: selfPick(action, combat, selfTargets) }
+    // One made at its user by default goes there, as it says, where it may; else one that picks its
+    // targets says why there's no one to pick.
+    const at = selfPick(action, combat, selfTargets)
+    return {
+      kind: 'use',
+      verb,
+      at,
+      ...(!at &&
+        picksTargets(use) && {
+          untargeted: untargetedWords(combat, targetless),
+        }),
+    }
   }
   if (tapsOne(most, soft, base, castAt)) {
     return {

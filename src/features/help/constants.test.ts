@@ -111,6 +111,12 @@ describe('features/help/constants', () => {
     expect(words.filter(part => !combat.includes(part))).toEqual([])
   })
 
+  it('says in Attacks who can be picked, and so no one out of an encounter (item 119)', () => {
+    expect(textOf('Rolling')).toContain(
+      'Only those in the encounter can be picked, so out of one there’s no one to tap.',
+    )
+  })
+
   it.each([
     ['opening a menu', LONG_PRESS, 500, 'Hold for more', 'half a second'],
     ['ending a turn', END_TURN_HOLD, 1000, 'Combat', 'for a second'],

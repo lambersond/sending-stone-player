@@ -363,8 +363,8 @@ describe('CompanionPane', () => {
     })
 
     // Where its picker opens, for a choice its attack or use asks, it offers no one in the
-    // encounter: an attack goes at no one, as out of a fight, and a use the game makes at its user
-    // goes at Self.
+    // encounter: an attack goes at no one, as out of a fight, saying it's on no scene (item 119),
+    // and a use the game makes at its user goes at Self, saying nothing more.
     it('offers no one in the encounter where its picker opens: an attack at no one, a use at Self', async () => {
       const user = userEvent.setup()
       const modes = biteAction({
@@ -436,6 +436,11 @@ describe('CompanionPane', () => {
       expect(
         within(picker).queryByRole('button', { name: 'No target' }),
       ).toBeNull()
+      expect(
+        within(picker).getByRole('button', { name: 'Attack' }),
+      ).toHaveAccessibleDescription(
+        'Not on a scene, so there’s no one to target.',
+      )
       await user.click(within(picker).getByRole('button', { name: 'Attack' }))
       const attack = posts(asked).find(
         ({ body }) => (body as { kind?: string })?.kind === 'attack',
@@ -449,6 +454,7 @@ describe('CompanionPane', () => {
       )
       picker = await screen.findByRole('dialog', { name: 'Healing Word' })
       expect(within(picker).getByText('At: Self')).toBeInTheDocument()
+      expect(within(picker).queryByText(/no one to target/)).toBeNull()
       expect(
         within(picker).queryByRole('button', { name: /Goblin/ }),
       ).toBeNull()

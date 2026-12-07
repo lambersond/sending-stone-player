@@ -1,5 +1,6 @@
 'use client'
 
+import { useId } from 'react'
 import { ChipRow } from './chip-row'
 import { EnchantWhat } from './enchant-what'
 import { Go } from './go'
@@ -47,6 +48,8 @@ const NO_READ = async (): Promise<CreatureList> => ({ reason: 'unavailable' })
  * takes, kept here so that it stays put as the list beneath changes. From module 0.58.0, where a
  * summoning's player may choose its creature, its list in their place while `listing`, the
  * choices kept, hidden, as they were.
+ * @param targetless - Whether it's a constant companion's with no token on any scene, from module
+ *   0.54.0, which lists no one, and says why.
  */
 export function Choices({
   picking,
@@ -57,6 +60,7 @@ export function Choices({
   last,
   areas,
   selfTargets,
+  targetless,
   moreTargets,
   listing = false,
   onListing,
@@ -71,6 +75,7 @@ export function Choices({
   last?: string
   areas: boolean
   selfTargets: boolean
+  targetless: boolean
   moreTargets: boolean
   /** Whether a summoning's creatures are listed in place of its choices (module 0.58.0). */
   listing?: boolean
@@ -109,6 +114,7 @@ export function Choices({
     last,
     areas,
     selfTargets,
+    targetless,
     moreTargets,
     onPick,
   })
@@ -227,7 +233,7 @@ export function Choices({
 /**
  * Whom at, as `whomOf` has it: those to tick, with the warning where more are ticked than it takes
  * (`over`, from module 0.56.0), one to tap, what to enchant, no one for one that summons, or no one
- * to pick.
+ * to pick, saying why where it would pick (item 119), its button described by it.
  */
 function WhomChoice({
   whom,
@@ -254,6 +260,8 @@ function WhomChoice({
   onPick: (picked: Picked) => void
 }>) {
   const { search, pick } = targeting
+  // The line saying why no one is listed, which describes the button beneath it.
+  const reason = useId()
   switch (whom.kind) {
     case 'tick': {
       return (
@@ -314,21 +322,42 @@ function WhomChoice({
       )
     }
     case 'attack': {
-      return <Go label='Attack' onGo={() => pick([])} />
+      const { untargeted } = whom
+      return (
+        <>
+          {untargeted && <Untargeted id={reason} words={untargeted} />}
+          <Go
+            label='Attack'
+            describedBy={untargeted ? reason : undefined}
+            onGo={() => pick([])}
+          />
+        </>
+      )
     }
     case 'use': {
-      const { at } = whom
+      const { at, untargeted } = whom
       return (
         <>
           {at && <p className='text-sm text-text-secondary'>At: Self</p>}
+          {untargeted && <Untargeted id={reason} words={untargeted} />}
           <Go
             label={whom.verb}
+            describedBy={untargeted ? reason : undefined}
             onGo={() => onPick({ ...(at ?? { targets: [] }), ...options })}
           />
         </>
       )
     }
   }
+}
+
+/** Why no one is listed to pick (item 119), in "At: Self"'s look, by the id its button names. */
+function Untargeted({ id, words }: Readonly<{ id: string; words: string }>) {
+  return (
+    <p id={id} className='text-sm text-text-secondary'>
+      {words}
+    </p>
+  )
 }
 
 /**

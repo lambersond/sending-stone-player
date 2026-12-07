@@ -10,7 +10,8 @@ import type { TableCombatant } from '@/types/table'
 /**
  * Combatants to tap, one of which is the target; or no one, whatever is searched. The last
  * attacked, or the default, is marked, still a tap away; an ally is marked by a shield, not the
- * crosshair.
+ * crosshair. Beneath them, above No target, that only those in the encounter can be targeted
+ * (`Sections`, item 119).
  */
 export function TargetList({
   lead,

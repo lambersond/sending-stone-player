@@ -24,7 +24,8 @@ import type { TableCombat, TableCombatant } from '@/types/table'
  * type and size, as `useSummonChoices` has them; and whom at, as `whomOf` has it, picked by its
  * `targeting`: those ticked, a use made at its user by default with them ticked already, as Self,
  * and what the targets are searched by; and from module 0.56.0 the warning where more are ticked
- * than it takes (`overOf`).
+ * than it takes (`overOf`). Where it lists no one though it would pick, `whom` says why (item 119),
+ * a constant companion with no token (`targetless`) being on no scene.
  */
 export function useChoices({
   picking,
@@ -34,6 +35,7 @@ export function useChoices({
   last,
   areas,
   selfTargets,
+  targetless,
   moreTargets,
   onPick,
 }: {
@@ -44,6 +46,7 @@ export function useChoices({
   last?: string
   areas: boolean
   selfTargets: boolean
+  targetless: boolean
   moreTargets: boolean
   onPick: (picked: Picked) => void
 }) {
@@ -115,6 +118,7 @@ export function useChoices({
     areas,
     enchant,
     selfTargets,
+    targetless,
     moreTargets,
     preset,
     helpful,

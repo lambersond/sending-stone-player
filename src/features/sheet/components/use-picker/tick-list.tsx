@@ -11,7 +11,8 @@ import type { Section } from './types'
 /**
  * Combatants to tick, as many as a use takes, or from module 0.56.0 more, with a warning beside the
  * button, where the game takes them; then made at those ticked. Those ticked stay in the list
- * whatever is searched.
+ * whatever is searched. Beneath them, above the button, that only those in the encounter can be
+ * targeted (`Sections`, item 119).
  */
 export function TickList({
   lead,

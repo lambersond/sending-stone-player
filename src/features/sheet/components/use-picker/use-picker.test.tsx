@@ -1908,6 +1908,139 @@ const ways = (count: number) =>
     max: null,
   }))
 
+/** Whether one element comes before another in the page. */
+const comesBefore = (one: Element, other: Element) =>
+  (one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+
+/** A Longbow, whose ammunition asks, out of an encounter too. */
+const longbow = sheetAction({
+  id: 'bow',
+  name: 'Longbow',
+  type: 'weapon',
+  attackId: 'shoot',
+  toHit: 7,
+  ammunition: [
+    { id: 'arrows', name: 'Arrows', quantity: 12 },
+    { id: 'silver', name: 'Silvered Arrows', quantity: 3 },
+  ],
+})
+
+/** An encounter with only the player in it. */
+const alone: TableCombat = { ...fight, combatants: [fight.combatants[1]] }
+
+describe('components/character-sheet/use-picker, who can be targeted (item 119)', () => {
+  const ONLY = 'Only those in the encounter can be targeted.'
+
+  it('says under the list that only those in the encounter can be targeted, to tap and to tick', async () => {
+    const user = userEvent.setup()
+    renderPicker(attacking(warhammer))
+    const line = screen.getByText(ONLY)
+    expect(
+      comesBefore(
+        screen.getByRole('button', { name: said('Vex, Ally') }),
+        line,
+      ),
+    ).toBe(true)
+    expect(
+      comesBefore(line, screen.getByRole('button', { name: 'No target' })),
+    ).toBe(true)
+    cleanup()
+
+    renderPicker(
+      using(
+        spell('bless', 'Bless', 1, {
+          activity: use('utility', { count: 3, affects: 'ally' }),
+        }),
+      ),
+    )
+    const ticked = screen.getByText(ONLY)
+    expect(
+      comesBefore(screen.getByRole('checkbox', { name: /^Wolf/ }), ticked),
+    ).toBe(true)
+    expect(
+      comesBefore(ticked, screen.getByRole('button', { name: 'Cast' })),
+    ).toBe(true)
+    cleanup()
+
+    // Under "No one matches" too, where a search finds no one.
+    renderPicker(using(heal()), { combat: crowd })
+    await user.type(searchbox()!, 'zzz')
+    const searched = screen.getByText(ONLY)
+    expect(comesBefore(screen.getByText('No one matches'), searched)).toBe(true)
+    expect(
+      comesBefore(searched, screen.getByRole('button', { name: 'No target' })),
+    ).toBe(true)
+  })
+
+  it.each<[string, Picking, TableCombat | null, string, string]>([
+    [
+      'a Longbow out of an encounter',
+      attacking(longbow),
+      null,
+      'Attack',
+      'No encounter, so there’s no one to target.',
+    ],
+    [
+      'Cure Wounds out of one',
+      using(cureWounds()),
+      null,
+      'Cast',
+      'No encounter, so there’s no one to target.',
+    ],
+    [
+      'a Longbow with only the player in the encounter',
+      attacking(longbow),
+      alone,
+      'Attack',
+      'No one else in the encounter can be targeted.',
+    ],
+  ])(
+    'says why no one is listed for %s, its button described by it',
+    (_, picking, combat, verb, words) => {
+      renderPicker(picking, { combat, selfTargets: true })
+      const go = screen.getByRole('button', { name: verb })
+      expect(go).toHaveAccessibleDescription(words)
+      expect(comesBefore(screen.getByText(words), go)).toBe(true)
+      expect(screen.queryByText(ONLY)).toBeNull()
+    },
+  )
+
+  it.each<[string, SheetAction, string]>([
+    [
+      'a potion, At: Self',
+      sheetAction({
+        id: 'potion',
+        name: 'Potion of Healing',
+        type: 'consumable',
+        range: 'Self',
+        activity: use('heal', { count: null, fromSelf: true }),
+      }),
+      'Use',
+    ],
+    [
+      'Shield, on its user alone',
+      spell('shield', 'Shield', 1, {
+        activity: use('utility', { self: true, affects: 'self' }),
+      }),
+      'Cast',
+    ],
+  ])('says nothing more under %s', (_, action, verb) => {
+    renderPicker(using(action), { combat: null, selfTargets: true })
+    expect(screen.getByText('At: Self')).toBeInTheDocument()
+    expect(screen.queryByText(/no one to target|can be targeted/)).toBeNull()
+    expect(
+      screen.getByRole('button', { name: verb }),
+    ).not.toHaveAccessibleDescription()
+  })
+
+  it('lists Self alone for Cure Wounds with only the player in the encounter, the line under it', () => {
+    renderPicker(using(cureWounds()), { combat: alone })
+    expect(lists()).toEqual([[null, ['Self, You']]])
+    expect(screen.getByText(ONLY)).toBeInTheDocument()
+    expect(screen.queryByText(/no one to target|No one else/)).toBeNull()
+  })
+})
+
 describe('components/character-sheet/use-picker for enchant activities, from module 0.21.0', () => {
   const sheet = enchantingSheet()
   const belongings = belongingsOf(sheet)

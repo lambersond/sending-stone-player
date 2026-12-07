@@ -4,6 +4,12 @@
  */
 export const ALONE_SPEND_KEY = 'sending-stone:alone-spend'
 
+/**
+ * The line under a list of targets (item 119): the picker lists only the combatants of the
+ * encounter shown, so a party member outside it can't be picked.
+ */
+export const ONLY_THE_ENCOUNTER = 'Only those in the encounter can be targeted.'
+
 /** What the Spend switch of damage on its own is: on or off. */
 export const SPEND_CHOICES = ['on', 'off'] as const
 

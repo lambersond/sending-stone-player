@@ -72,7 +72,8 @@ export type Section = {
  * the game takes them; one to tap, or no one; for one that enchants, what
  * it enchants; for one that summons, from module 0.54.0, no one, the creature placed in Foundry; an
  * attack with no one to make it at; or a use with no one to pick, at its user where it's made there
- * by default.
+ * by default. Where an attack, or a use that picks its targets, has no one to make it at, why no
+ * one is listed (`untargeted`, item 119).
  */
 export type Whom =
   | {
@@ -101,8 +102,13 @@ export type Whom =
     }
   | { kind: 'enchant'; enchant: SheetEnchant; verb: string }
   | { kind: 'summon'; verb: string }
-  | { kind: 'attack' }
-  | { kind: 'use'; verb: string; at?: Pick<Picked, 'targets' | 'self'> }
+  | { kind: 'attack'; untargeted?: string }
+  | {
+      kind: 'use'
+      verb: string
+      at?: Pick<Picked, 'targets' | 'self'>
+      untargeted?: string
+    }
 
 /**
  * How whom at is picked, as `useChoices` keeps it: what the targets are searched by, those

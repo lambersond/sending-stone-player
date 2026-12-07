@@ -38,7 +38,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         lead: 'Attacks.',
-        text: ' Your attacks are on the Actions tab, and on the Spells, Inventory and Features tabs too. Tap an attack’s bonus, such as +5. Where your Gamemaster’s game makes your attacks, you first choose a spell slot or ammunition where there’s a choice, then tap who you attack, or No target. The attack is made there, with the same dice.',
+        text: ' Your attacks are on the Actions tab, and on the Spells, Inventory and Features tabs too. Tap an attack’s bonus, such as +5. Where your Gamemaster’s game makes your attacks, you first choose a spell slot or ammunition where there’s a choice, then tap who you attack, or No target. Only those in the encounter can be picked, so out of one there’s no one to tap. The attack is made there, with the same dice.',
       },
       {
         lead: 'Damage.',

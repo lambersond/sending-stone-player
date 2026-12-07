@@ -16,6 +16,7 @@ import {
   tapLead,
   tapsOne,
   tickedOf,
+  untargetedWords,
   whomOf,
 } from './utils'
 import {
@@ -349,6 +350,7 @@ describe('use-picker utils for more targets than a count, from module 0.56.0', (
       combat: fight,
       areas: true,
       selfTargets: false,
+      targetless: false,
       moreTargets,
       helpful: false,
       base,
@@ -429,6 +431,7 @@ const cureAt = (
     },
     areas: true,
     selfTargets: false,
+    targetless: false,
     moreTargets,
     helpful: true,
     base: 1,
@@ -745,5 +748,198 @@ describe('use-picker utils for the chips of a row (item 123)', () => {
       { id: 'oneHanded', label: 'One-Handed', name: 'One-Handed' },
       { id: 'thrown', label: 'Thrown', name: 'Thrown' },
     ])
+  })
+})
+
+/** A use of the action, as the picker opens for it. */
+const usedAt = (action: SheetAction) => ({ kind: 'use', action }) as const
+
+/** An attack with the action, as the picker opens for it. */
+const attack = (action: SheetAction) =>
+  ({
+    kind: 'attack',
+    action,
+    request: { label: action.name, modifier: 5 },
+  }) as const
+
+// Who can't be ticked (item 119): the picker lists only the encounter's combatants, and where it
+// lists no one for an attack, or a use that picks its targets, it says why.
+describe('use-picker utils for why no one is listed (item 119)', () => {
+  /** An encounter with only the character in it. */
+  const alone: TableCombat = {
+    id: 'cmbt1',
+    name: null,
+    underWay: true,
+    active: true,
+    round: 1,
+    combatants: [
+      { id: 'me', name: 'Thorin', initiative: 12, defeated: false, side: 'me' },
+    ],
+  }
+  /** The same, with a goblin. */
+  const fought: TableCombat = {
+    ...alone,
+    combatants: [...alone.combatants, ...foes('goblin')],
+  }
+  const ANY = { count: null, perLevel: null, area: false, self: false }
+  const sword = sheetAction({
+    id: 'sword',
+    name: 'Longsword',
+    type: 'weapon',
+    attackId: 'swing',
+    toHit: 5,
+  })
+  const spray = sheetAction({
+    id: 'spray',
+    name: 'Cone of Spray',
+    attackId: 'spray',
+    toHit: 5,
+    attackArea: { count: 3, perLevel: null, affects: 'creature' },
+  })
+  const doing = (
+    id: string,
+    type: SheetUse['type'],
+    targets: Partial<SheetUse['targets']>,
+    range: string | null = null,
+  ) =>
+    sheetAction({
+      id,
+      name: id,
+      range,
+      activity: {
+        id: `${id}Use`,
+        type,
+        targets: { ...ANY, affects: 'creature', ...targets },
+      },
+    })
+  const cure = doing('Cure Wounds', 'heal', { count: 1, affects: 'ally' })
+  const bless = doing('Bless', 'utility', { count: 3, affects: 'ally' })
+  const potion = doing('Potion of Healing', 'heal', { count: 1 }, 'Self')
+  const shield = doing('Shield', 'utility', { self: true, affects: 'self' })
+  const surge = doing('Action Surge', 'utility', { affects: null })
+
+  const whomAt = (
+    picking: Exclude<Picking, { kind: 'alone' }>,
+    combat: TableCombat | undefined,
+    targetless = false,
+  ) =>
+    whomOf({
+      picking,
+      combat,
+      areas: true,
+      selfTargets: true,
+      targetless,
+      moreTargets: false,
+      helpful: false,
+      base: null,
+      castAt: null,
+    })
+  it.each<[string, TableCombat | undefined, boolean, string]>([
+    [
+      'a constant companion with no token',
+      undefined,
+      true,
+      'Not on a scene, so there’s no one to target.',
+    ],
+    [
+      'no encounter',
+      undefined,
+      false,
+      'No encounter, so there’s no one to target.',
+    ],
+    [
+      'an encounter with no one else',
+      alone,
+      false,
+      'No one else in the encounter can be targeted.',
+    ],
+  ])('says why no one is listed for %s', (_, combat, targetless, words) => {
+    expect(untargetedWords(combat, targetless)).toBe(words)
+  })
+
+  it.each<
+    [
+      string,
+      Exclude<Picking, { kind: 'alone' }>,
+      TableCombat | undefined,
+      boolean,
+      string,
+    ]
+  >([
+    [
+      'an attack out of an encounter',
+      attack(sword),
+      undefined,
+      false,
+      'No encounter, so there’s no one to target.',
+    ],
+    [
+      'an area attack out of one',
+      attack(spray),
+      undefined,
+      false,
+      'No encounter, so there’s no one to target.',
+    ],
+    [
+      'an attack with only the character in it',
+      attack(sword),
+      alone,
+      false,
+      'No one else in the encounter can be targeted.',
+    ],
+    [
+      'a use that picks its targets out of one',
+      usedAt(bless),
+      undefined,
+      false,
+      'No encounter, so there’s no one to target.',
+    ],
+    [
+      'Cure Wounds out of one',
+      usedAt(cure),
+      undefined,
+      false,
+      'No encounter, so there’s no one to target.',
+    ],
+    [
+      'a constant companion’s attack with no token',
+      attack(sword),
+      undefined,
+      true,
+      'Not on a scene, so there’s no one to target.',
+    ],
+    [
+      'a constant companion’s use with no token',
+      usedAt(bless),
+      undefined,
+      true,
+      'Not on a scene, so there’s no one to target.',
+    ],
+  ])('says why for %s', (_, picking, combat, targetless, untargeted) => {
+    expect(whomAt(picking, combat, targetless)).toMatchObject({ untargeted })
+  })
+
+  it.each<
+    [
+      string,
+      Exclude<Picking, { kind: 'alone' }>,
+      TableCombat | undefined,
+      Whom['kind'],
+    ]
+  >([
+    ['a potion, At: Self', usedAt(potion), undefined, 'use'],
+    ['Shield, on its user alone', usedAt(shield), undefined, 'use'],
+    ['Action Surge, at no one', usedAt(surge), undefined, 'use'],
+    ['an attack with someone to list', attack(sword), fought, 'tap'],
+    [
+      'Cure Wounds with only the character, which lists Self',
+      usedAt(cure),
+      alone,
+      'tap',
+    ],
+  ])('says nothing more for %s', (_, picking, combat, kind) => {
+    const whom = whomAt(picking, combat)
+    expect(whom.kind).toBe(kind)
+    expect(whom).not.toHaveProperty('untargeted')
   })
 })
