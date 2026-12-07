@@ -441,6 +441,14 @@ export const MORE_TARGETS = 1
 export const IN_FOUNDRY = 1
 
 /**
+ * The format of the spell slot a feature spends this app reads, as it tells the module
+ * (`featureSlots`): from module 0.59.0, the slot an activity of anything but a spell spends
+ * (`spellSlot`), with the levels it may spend where its activity scales by the slot's level, which
+ * the module names, and takes a use's `slot` for, only then.
+ */
+export const FEATURE_SLOTS = 1
+
+/**
  * A creature type or size's key, as dnd5e names one, such as "fey" or "lg": one a summon activity
  * offers, from module 0.54.0.
  */

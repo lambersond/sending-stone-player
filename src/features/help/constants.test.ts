@@ -117,6 +117,15 @@ describe('features/help/constants', () => {
     )
   })
 
+  it('says in Spells and features how a way that spends a spell slot is used, and that it needs module 0.59.0 (item 131)', () => {
+    expect(textOf('Rolling')).toContain(
+      'A way that spends a spell slot says which, and where Foundry lets it spend a higher one, Use asks which.',
+    )
+    expect(textOf('What your Gamemaster turns on')).toContain(
+      'a feature’s spell slot (0.59.0)',
+    )
+  })
+
   it.each([
     ['opening a menu', LONG_PRESS, 500, 'Hold for more', 'half a second'],
     ['ending a turn', END_TURN_HOLD, 1000, 'Combat', 'for a second'],
