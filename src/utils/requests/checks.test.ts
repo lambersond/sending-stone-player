@@ -30,6 +30,7 @@ import {
   summoningSheet,
   TEXTS,
   WAND_LEVELS,
+  wildCompanionAction,
   wolfForm,
 } from '@/mocks/sending-stone'
 import { quillSheet, slimQuillSheet } from '@/mocks/slim-sheet'
@@ -40,6 +41,7 @@ import type {
   CriticalRule,
   SheetAction,
   SheetClass,
+  SheetSlotSpend,
   FoundLink,
 } from '@/types/sending-stone'
 
@@ -3544,6 +3546,109 @@ describe('utils/roll-requests for summon activities, from module 0.54.0', () => 
         summon('findFamiliar', 'ffSummon', 'spell1', undefined, {}, sheet),
       ).toBe('unknown')
     })
+  })
+})
+
+// Module 0.59.0 (item 131): the spell slot an activity of anything but a spell spends, its own or
+// one the player chose.
+describe('utils/roll-requests for a feature’s spell slot, from module 0.59.0', () => {
+  /**
+   * Thorin's sheet with Wild Companion, its slot way spending this, or naming none as from a module
+   * before 0.59.0; his 1st-level slots spent, one 2nd and two 3rd left, and pact magic's two.
+   */
+  const companionSheet = (spellSlot?: SheetSlotSpend): CharacterSheet => {
+    const sheet = summoningSheet()
+    const action = wildCompanionAction()
+    const left: Record<string, number> = { spell1: 0, spell2: 1, spell3: 2 }
+    return {
+      ...sheet,
+      spells: [
+        ...sheet.spells.map(section =>
+          section.id in left
+            ? {
+                ...section,
+                slots: {
+                  value: left[section.id],
+                  max: 4,
+                  level: Number(section.id.slice(5)),
+                },
+              }
+            : section,
+        ),
+        {
+          id: 'pact',
+          label: 'Pact Magic — 3rd Level',
+          slots: { value: 2, max: 2, level: 3 },
+          spells: [],
+        },
+      ],
+      actions: [
+        {
+          id: 'action',
+          label: 'Actions',
+          actions: [
+            { ...action, activity: { ...action.activity!, spellSlot } },
+          ],
+        },
+      ],
+    }
+  }
+  const ANY = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  const slotWay = (sheet: CharacterSheet, slot?: string) =>
+    summon('phbdrdWildCompan', 'dnd5eactivity000', slot, undefined, {}, sheet)
+
+  it.each<
+    [string, SheetSlotSpend | undefined, string | undefined, string | undefined]
+  >([
+    [
+      'none named, its own spent',
+      { level: 1, amount: 1, levels: ANY },
+      undefined,
+      'slots',
+    ],
+    [
+      'none named, its own left',
+      { level: 2, amount: 1, levels: ANY },
+      undefined,
+      undefined,
+    ],
+    [
+      'none named, too few of its own',
+      { level: 2, amount: 2, levels: ANY },
+      undefined,
+      'slots',
+    ],
+    [
+      'a higher one with enough',
+      { level: 1, amount: 1, levels: ANY },
+      'spell2',
+      undefined,
+    ],
+    [
+      'two of a higher one',
+      { level: 1, amount: 2, levels: ANY },
+      'spell3',
+      undefined,
+    ],
+    ['one spent', { level: 1, amount: 1, levels: ANY }, 'spell1', 'slot'],
+    [
+      'one with too few',
+      { level: 1, amount: 2, levels: ANY },
+      'spell2',
+      'slot',
+    ],
+    [
+      'one not offered',
+      { level: 1, amount: 1, levels: [1, 2] },
+      'spell3',
+      'slot',
+    ],
+    ['its own alone, a higher one', { level: 2, amount: 1 }, 'spell3', 'slot'],
+    ['pact magic', { level: 1, amount: 1, levels: ANY }, 'pact', 'slot'],
+    ['none named by an older module, no slot', undefined, undefined, undefined],
+    ['none named by an older module, a slot', undefined, 'spell1', undefined],
+  ])('checks %s', (_name, spellSlot, slot, refusal) => {
+    expect(slotWay(companionSheet(spellSlot), slot)).toBe(refusal)
   })
 })
 

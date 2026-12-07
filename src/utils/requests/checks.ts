@@ -1,4 +1,4 @@
-import { slotPools, outOfSlots } from '@/utils/action-groups'
+import { featureSlotPools, slotPools, outOfSlots } from '@/utils/action-groups'
 import { alonePlan, alonePicks } from '@/utils/alone-choices'
 import { castIndex, castOf, castAtLevel } from '@/utils/casts'
 import { formulaDice } from '@/utils/formulas'
@@ -25,7 +25,9 @@ import type {
   FoundLink,
   SheetAction,
   SheetEnchantment,
+  SheetSlotSpend,
   SheetUses,
+  SlotPool,
   CastIndex,
 } from '@/types/sending-stone'
 import type { RollRefusal } from '@/utils/requests/types'
@@ -587,7 +589,8 @@ function levelsOf(
  * slot, such as Spirit Guardians' save each turn, may be used at any of its pools' levels. A spell
  * an item casts, and each of its activities, is cast at one of the levels the item offers, from
  * module 0.20.0, and never with a slot otherwise; whether the item has the charges for it is the
- * game's to check, as it spends them.
+ * game's to check, as it spends them. An activity of anything but a spell that spends one, from
+ * module 0.59.0, as `checkFeatureSlot` says; one from an older module, which names none, as before.
  */
 function checkSlot(
   input: RollRequestInput,
@@ -603,6 +606,14 @@ function checkSlot(
       !!cast.levels?.some(({ level }) => `spell${level}` === slot)
     return offered ? undefined : 'slot'
   }
+  const spend = action.type === 'spell' ? undefined : action.activity?.spellSlot
+  if (spend) {
+    return checkFeatureSlot(
+      input.slot,
+      spend,
+      featureSlotPools(action, sheet.spells) ?? [],
+    )
+  }
   const pools = slotPools(action, sheet.spells)
   if (!input.slot) return outOfSlots(action, pools) ? 'slots' : undefined
   if (!pools) return undefined
@@ -610,6 +621,26 @@ function checkSlot(
   // An activity used without spending a slot is used at its level, whether any is left or not.
   const spends = action.consumesSlot !== false
   return pool && (pool.value > 0 || !spends) ? undefined : 'slot'
+}
+
+/**
+ * Can an activity of anything but a spell that spends a spell slot be used with the slot chosen,
+ * from module 0.59.0 (item 131): one of the pools it may spend, with as many left as it spends
+ * (`slot` else)? With none chosen, the game spends its own level's: are as many left there
+ * (`slots` else)?
+ */
+function checkFeatureSlot(
+  slot: string | null | undefined,
+  spend: SheetSlotSpend,
+  pools: SlotPool[],
+): RollRefusal | undefined {
+  const enough = (pool?: SlotPool) => !!pool && pool.value >= spend.amount
+  if (!slot) {
+    return enough(pools.find(({ level }) => level === spend.level))
+      ? undefined
+      : 'slots'
+  }
+  return enough(pools.find(({ id }) => id === slot)) ? undefined : 'slot'
 }
 
 /**
