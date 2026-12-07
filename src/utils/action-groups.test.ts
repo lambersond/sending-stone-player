@@ -1,14 +1,26 @@
 import {
   castAtLevel,
   defaultPool,
+  featureDefaultPool,
+  featureSlotPools,
+  featureSlotsOut,
   groupActions,
   ordinal,
   outOfSlots,
   poolName,
   slotPools,
+  slotRowLabel,
 } from './action-groups'
-import { sheetAction, sheetSpell } from '@/mocks/sending-stone'
-import type { SheetSpellSection, SlotPool } from '@/types/sending-stone'
+import {
+  sheetAction,
+  sheetSpell,
+  wildCompanionAction,
+} from '@/mocks/sending-stone'
+import type {
+  SheetSlotSpend,
+  SheetSpellSection,
+  SlotPool,
+} from '@/types/sending-stone'
 
 /** A warlock-wizard's spellbook, in dnd5e's order. */
 const spellbook: SheetSpellSection[] = [
@@ -78,6 +90,15 @@ const pool = (value: number): SlotPool => ({
   value,
   max: 2,
 })
+
+/** Wild Companion, its lead the way that spends this slot, from module 0.59.0. */
+const companion = (spellSlot?: SheetSlotSpend) => {
+  const action = wildCompanionAction()
+  return { ...action, activity: { ...action.activity!, spellSlot } }
+}
+
+/** The ids of these pools, if any. */
+const ids = (pools: SlotPool[] | null) => pools?.map(({ id }) => id) ?? null
 
 /** A pool's short name, from its id, label and level. */
 const named = (id: string, label: string, level: number | null) =>
@@ -370,6 +391,83 @@ describe('utils/action-groups', () => {
           [pool(0)],
         ),
       ).toBe(false)
+    })
+  })
+
+  // Module 0.59.0 (item 131): the slots an activity of anything but a spell spends.
+  describe("a feature's spell slot", () => {
+    const ANY = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    // Its 1st: 0 of 4 left; 2nd: 1 of 3; 3rd: 1 of 2; 4th: none at all; pact magic's 2 of 2.
+    const spent = spellbook.map(section =>
+      section.id === 'spell2' && section.slots
+        ? { ...section, slots: { ...section.slots, value: 0 } }
+        : section,
+    )
+
+    it.each([
+      [
+        'its own level alone',
+        companion({ level: 2, amount: 1 }),
+        spellbook,
+        { pools: ['spell2'], out: false, preset: 'spell2' },
+      ],
+      [
+        'any level from its own, those with no slots and pact magic left out',
+        companion({ level: 1, amount: 1, levels: ANY }),
+        spellbook,
+        { pools: ['spell1', 'spell2', 'spell3'], out: false, preset: 'spell2' },
+      ],
+      [
+        'its own level when enough are left',
+        companion({ level: 2, amount: 1, levels: [2, 3] }),
+        spellbook,
+        { pools: ['spell2', 'spell3'], out: false, preset: 'spell2' },
+      ],
+      [
+        'two at a time, with one left of each',
+        companion({ level: 1, amount: 2, levels: ANY }),
+        spellbook,
+        { pools: ['spell1', 'spell2', 'spell3'], out: true, preset: null },
+      ],
+      [
+        'none left of its own, nor higher',
+        companion({ level: 1, amount: 1, levels: [1, 2] }),
+        spent,
+        { pools: ['spell1', 'spell2'], out: true, preset: null },
+      ],
+      [
+        'a level the character has no slots of',
+        companion({ level: 4, amount: 1 }),
+        spellbook,
+        { pools: [], out: true, preset: null },
+      ],
+      [
+        'nothing named, as from a module before 0.59.0',
+        companion(undefined),
+        spellbook,
+        { pools: null, out: false, preset: null },
+      ],
+      [
+        'a spell, which casts with its own',
+        {
+          ...spell('missile', 'Magic Missile', 1),
+          activity: companion({ level: 1, amount: 1 }).activity,
+        },
+        spellbook,
+        { pools: null, out: false, preset: null },
+      ],
+    ])('%s', (_name, action, book, { pools, out, preset }) => {
+      const found = featureSlotPools(action, book)
+      expect(ids(found)).toEqual(pools)
+      expect(featureSlotsOut(action, found)).toBe(out)
+      expect(featureDefaultPool(action, book)?.id ?? null).toBe(preset)
+    })
+
+    it('calls the row "Spell slot" for anything but a spell, "Cast at" for a spell', () => {
+      expect(slotRowLabel(companion({ level: 1, amount: 1 }))).toBe(
+        'Spell slot',
+      )
+      expect(slotRowLabel(spell('missile', 'Magic Missile', 1))).toBe('Cast at')
     })
   })
 
