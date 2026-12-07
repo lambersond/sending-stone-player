@@ -29,6 +29,7 @@ import {
   sheetSpell,
   summonUse,
   summonProfile,
+  wildCompanionAction,
 } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
 import type { DamageTarget, TableDamage } from './types'
@@ -1521,5 +1522,86 @@ describe('action-entry for summon activities, from module 0.54.0', () => {
   it('marks it used in Foundry where an older module sends no activity for it', () => {
     renderSphere(null)
     expect(rowOf('Flaming Sphere')).toHaveTextContent('Used in Foundry')
+  })
+})
+
+// Module 0.59.0 (item 131): a feature's way that spends a spell slot says which, and fades with
+// none left it can spend.
+/** Rook with Wild Companion alone on his Actions tab, his 1st- and 2nd-level slots so many. */
+const renderCompanion = (first: number, second: number) => {
+  const sheet = checkingSheet()
+  renderRook({
+    sheet: {
+      ...sheet,
+      spells: [
+        ['spell1', '1st Level', 1, first],
+        ['spell2', '2nd Level', 2, second],
+      ].map(([id, label, level, value]) => ({
+        id: id as string,
+        label: label as string,
+        slots: { value: value as number, max: 3, level: level as number },
+        spells: [],
+      })),
+      actions: [
+        { id: 'action', label: 'Actions', actions: [wildCompanionAction()] },
+      ],
+    },
+  })
+}
+
+/** Wild Companion's spell-slot way, beneath its row. */
+const companionSlotWay = () =>
+  within(
+    screen.getByRole('list', {
+      name: 'Wild Companion: its other activities',
+    }),
+  ).getAllByRole('listitem')[0]
+
+describe('action-entry for a feature’s spell slot, from module 0.59.0', () => {
+  afterEach(cleanup)
+
+  it('leads with Wild Shape as before, and says beneath it what slot the other way spends', async () => {
+    const user = userEvent.setup()
+    renderCompanion(0, 1)
+    expect(toggle('Wild Companion')).toHaveTextContent('Summon with Wild Shape')
+    expect(toggle('Wild Companion')).not.toHaveTextContent('slot')
+    await user.click(toggle('Wild Companion'))
+    expect(companionSlotWay()).toHaveTextContent('Summon with Spell Slot')
+    expect(companionSlotWay()).toHaveTextContent('1st-level slot or higher')
+    expect(companionSlotWay()).not.toHaveTextContent('No slots left')
+    expect(companionSlotWay().querySelector('.opacity-60')).toBeNull()
+  })
+
+  it('fades it with none left at any level it may spend', async () => {
+    const user = userEvent.setup()
+    renderCompanion(0, 0)
+    await user.click(toggle('Wild Companion'))
+    expect(companionSlotWay()).toHaveTextContent('No slots left')
+    expect(companionSlotWay().querySelector('.opacity-60')).not.toBeNull()
+  })
+
+  it('lists the slots it may spend in its Info, as a "Spell slot" row', async () => {
+    const user = userEvent.setup()
+    renderCompanion(0, 1)
+    await user.click(toggle('Wild Companion'))
+    await user.click(
+      screen.getByRole('button', {
+        name: 'About Wild Companion (Summon with Spell Slot)',
+      }),
+    )
+    const dialog = screen.getByRole('dialog', {
+      name: 'Summon with Spell Slot',
+    })
+    const row = within(dialog).getByText('Spell slot')
+      .nextElementSibling as HTMLElement
+    expect(
+      within(row)
+        .getAllByRole('listitem')
+        .map(pool => pool.textContent),
+    ).toEqual([
+      '1st 0/31st Level, 0 of 3 slots left',
+      '2nd 1/32nd Level, 1 of 3 slots left',
+    ])
+    expect(within(dialog).queryByText('Cast at')).toBeNull()
   })
 })

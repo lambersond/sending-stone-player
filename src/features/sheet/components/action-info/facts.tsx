@@ -4,7 +4,7 @@ import clsx from 'clsx'
 import { useDescriptionActions } from '../description-actions/use-description-actions'
 import { UsesButton } from '../uses-button/uses-button'
 import { recoveryOf } from './utils'
-import { poolName } from '@/utils/action-groups'
+import { poolName, slotRowLabel } from '@/utils/action-groups'
 import { formatModifier } from '@/utils/format-modifier'
 import { abilityAbbreviation, gameNames } from '@/utils/game-names'
 import type { UsesSpending } from './types'
@@ -13,9 +13,10 @@ import type { ReactNode } from 'react'
 
 /**
  * All there is to know of how an action is used, each with its label, and for a spell cast with
- * slots, the slots it can be cast with. More of its own, such as a spell's duration, follow whom
- * it's used at. Where its row folds its count away, its uses are spent from here in a narrow list,
- * as they are from the count wherever that's shown.
+ * slots, the slots it can be cast with, or from module 0.59.0 for an activity of anything but a
+ * spell that spends one, its "Spell slot", those it may spend. More of its own, such as a spell's
+ * duration, follow whom it's used at. Where its row folds its count away, its uses are spent from
+ * here in a narrow list, as they are from the count wherever that's shown.
  */
 export function Facts({
   action,
@@ -28,7 +29,10 @@ export function Facts({
   action: SheetAction
   /** Its uses, where others are shown in place of its own, as `EntryLook`'s. */
   uses?: SheetUses | null
-  /** For a spell cast with slots, the slots it can be cast with. */
+  /**
+   * For a spell cast with slots, the slots it can be cast with; from module 0.59.0, for anything
+   * else that spends one, those it may spend.
+   */
   pools?: SlotPool[] | null
   more?: { label: string; value: string }[]
   /** Whether it's a spell cast from an item, how it's activated being its casting time. */
@@ -87,7 +91,10 @@ export function Facts({
         </>
       ),
     ],
-    ['Cast at', pools && pools.length > 0 && <CastAt pools={pools} />],
+    [
+      slotRowLabel(action),
+      pools && pools.length > 0 && <CastAt pools={pools} />,
+    ],
   ]
   const shown = facts.filter(([, value]) => Boolean(value))
   if (shown.length === 0) return
@@ -103,7 +110,10 @@ export function Facts({
   )
 }
 
-/** The slots a spell can be cast with, each with how many are left, such as "3rd 1/2". */
+/**
+ * The slots a spell can be cast with, or anything else spends, each with how many are left, such as
+ * "3rd 1/2".
+ */
 function CastAt({ pools }: Readonly<{ pools: SlotPool[] }>) {
   return (
     <ul className='flex flex-wrap gap-1'>

@@ -1724,7 +1724,11 @@ export function wildCompanionAction(
     save: null,
     damage: [],
     uses: null,
-    activity: summonUse('dnd5eactivity000', { profiles: wolf }),
+    // As dnd5e's: a 1st-level slot or higher, its activity scaling by the slot's level (0.59.0).
+    activity: {
+      ...summonUse('dnd5eactivity000', { profiles: wolf }),
+      spellSlot: { level: 1, amount: 1, levels: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
+    },
   }
   const shapeWay: SheetActivity = {
     ...slotWay,
