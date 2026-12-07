@@ -458,9 +458,9 @@ where a check says so):
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
 needed may change it as it goes. Batches 1 to 6 and 8 to 14 are done (14 as reset on 2026-12-01); 7
-moved to v1.x; 15 to 18 were set on 2026-11-30, and 15 and 16 gained items on 2026-12-03, on the
-owner's word. The week of 2026-11-30 aims at batches 12 and 13, and 14 and 15 as usage allows; the
-next week's are planned from where it ends.
+moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03, and 15 one
+more on 2026-12-07, on the owner's word. The week of 2026-11-30 aims at batches 12 and 13, and 14
+and 15 as usage allows; the next week's are planned from where it ends.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -504,8 +504,10 @@ next week's are planned from where it ends.
     set on 2026-11-30, on the owner's word. With them, items 123, 131, 132 and 133, added on
     2026-12-03, on the owner's word: the picker's chip rows and the arrow keys, a feature's
     spell-slot way at a higher level, transformations with a choice from the app, and a spell's card
-    from Wild Shape after the return. Planned on 2026-12-03:
-    [docs/plans/batch-15/README.md](docs/plans/batch-15/README.md).
+    from Wild Shape after the return. And item 140, added on 2026-12-07, on the owner's word: a
+    public device's sign-in that asks who is signing in every time. Planned on 2026-12-03:
+    [docs/plans/batch-15/README.md](docs/plans/batch-15/README.md); item 140 on 2026-12-07:
+    [docs/plans/batch-15/device.md](docs/plans/batch-15/device.md).
 16. Items 69, 99, 100 and 102, the module's tidy-ups: what the import cycle left over, the checks of
     commands that aren't rolls, a description's hash, and its "a" or "an"; and items 94, 108, 118
     and 120, fixes to the harness and the e2e alone: set on 2026-11-30, on the owner's word. With
@@ -966,6 +968,26 @@ knocked Unconscious, which could lose the rest of the return, found building ite
      whether "at that level" turns off a spell whose own level is empty but a higher one isn't, and
      the Gamemaster's seat. Item 131 (batch 15) fades a feature's spell-slot way with none left too,
      by `featureSlotsOut`, not `outOfSlots`. In no batch yet.
+
+**Asked for on 2026-12-07**
+
+140. **A public device's sign-in that asks who is signing in, every time:** "I would like it so
+     that we can have it act as public devices or store a setting if the device is public, so that
+     it keeps asking for a login and it does not auto log them in", the owner asked, and "if the
+     setting for is public device is true, then it should always prompt for login and not auto
+     cache and auto log the last user in". Today the app gives Discord no prompt
+     (`src/auth-providers.ts`), so Better Auth sends `prompt=none`, and Continue with Discord signs
+     in whoever is signed in to discord.com in that browser, with no screen; Google does the same
+     after the first time. And the app's session lasts 30 days (`src/auth-session.ts`), so a
+     device signed in once skips Sign in. The owner chose, on 2026-12-07: a Public device switch
+     on Sign in, kept by that browser; the session as now, 30 days, so that only the sign-in
+     screens change, and a player who forgets to sign out leaves the next one in as them; Discord's
+     own screen, which names the account it will use; and a sixth area of batch 15. With the switch
+     on, Discord shows its authorize screen and Google its account chooser at every sign-in. The
+     app can't sign anyone out of Discord or Google, and Discord can't be made to ask for a
+     password: the next player sees the last Discord account on its screen, and switches it there
+     or signs out of Discord first. In batch 15. Planned on 2026-12-07:
+     [docs/plans/batch-15/device.md](docs/plans/batch-15/device.md).
 
 ## v1.0
 

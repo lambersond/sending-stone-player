@@ -522,17 +522,17 @@ and `transform` take them to 57 harnesses, 143 runs.
     which the favorites take a column of their own (about 1436 px with Combat and Chat beside),
     they're drawn anew, beside the tab or at its top, and keyboard focus on one goes to the page."
   - New items, in no batch, under "Found while planning Batch 15" (the heading the picker's plan
-    starts; numbered from 140 in the order the areas land, as batch 14's merged pull requests name a
-    138, since folded into item 125, and 139 was asked for on 2026-12-05): two. The first: "**The
-    turn's toast over the sheet's row of tabs:** it starts 8 px below the header (`turn-toast.tsx`),
-    so from 1024 px it lies over the sheet's row of tabs for its 5 seconds, or 8 with Undo, and over
-    the top of a phone's Combat pane, where End turn's heading takes focus: a tab reached by the
-    keyboard meanwhile is under it. Item 109 moves the roll toasts alone." The second (focus-Q4 B):
-    "**Menus and popovers under the toasts:** a row's menu and the app's popovers are drawn at
-    `z-50`, under the toasts' 100001, so one opened by a right-click or a long-press where a toast
-    lies is partly under it until the toast goes, or, for one that waits, until its × is pressed;
-    item 109 moves the toasts only for one opened from the keyboard. The cog's settings and the
-    Rolls popover are over them, at 100002."
+    starts; numbered from 141 in the order the areas land, as batch 14's merged pull requests name a
+    138, since folded into item 125, 139 was asked for on 2026-12-05, and 140 is `device`'s, asked
+    for on 2026-12-07): two. The first: "**The turn's toast over the sheet's row of tabs:** it
+    starts 8 px below the header (`turn-toast.tsx`), so from 1024 px it lies over the sheet's row of
+    tabs for its 5 seconds, or 8 with Undo, and over the top of a phone's Combat pane, where End
+    turn's heading takes focus: a tab reached by the keyboard meanwhile is under it. Item 109 moves
+    the roll toasts alone." The second (focus-Q4 B): "**Menus and popovers under the toasts:** a
+    row's menu and the app's popovers are drawn at `z-50`, under the toasts' 100001, so one opened
+    by a right-click or a long-press where a toast lies is partly under it until the toast goes, or,
+    for one that waits, until its × is pressed; item 109 moves the toasts only for one opened from
+    the keyboard. The cog's settings and the Rolls popover are over them, at 100002."
 - **Help** (`src/features/help/constants.ts:218`): the clause above.
 - **README.md, PROTOCOL.md, the module's README and test/README.md:** nothing.
 
@@ -592,15 +592,15 @@ it.
 ## Overlaps with the other areas
 
 - `CHANGELOG.md` (`## v0.59.0-rc`) and `ROADMAP.md` (batch 15's line, the items, Known limits): all
-  five areas.
+  six areas.
 - `e2e/regress.sh`: the wants of `toasts` and `favoriting` here; the other areas change other
   suites' wants in the same file (summons, wildshape, uses, alone, likely).
 - `src/features/help/constants.ts`: the picker (119, who can't be ticked), slots (131) and transform
   (132) add Help text too (`:41`, `:49`, `:52`); the same file, other entries. Its test's "4
   seconds" for Roll results (`constants.test.ts:118`) still holds.
 - `ROADMAP.md`'s "Found while planning Batch 15": the picker's plan starts the heading, and new
-  items take numbers from 140 in the order they land; this area adds two: the turn's toast, and
-  menus and popovers under the toasts.
+  items take numbers from 141 in the order they land (140 is `device`'s, asked for on 2026-12-07);
+  this area adds two: the turn's toast, and menus and popovers under the toasts.
 - The picker (119, 123) works on focus inside the use picker, a modal dialog over the toasts: no
   shared file, but the same e2e suites may hold both (`alone` part 17 is the picker's).
 - `src/features/rolling/`: transform (132) and card (133) may add a toast's words

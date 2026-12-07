@@ -1,8 +1,9 @@
-# Batch 15: focus and the picker, and what batch 14 left (items 109, 110, 119, 123, 131, 132, 133)
+# Batch 15: focus and the picker, and what batch 14 left (items 109, 110, 119, 123, 131 to 133, 140)
 
 Planned on 2026-12-03 (Eastern), from the app at 88bf39b and the module at e14ac92, both on
 `claude/dazzling-dirac-m8cq54`, started again from each one's main once batch 14 (module 0.58.0)
-was merged and released. Work starts the week of 2026-12-07, from this plan.
+was merged and released. Work starts the week of 2026-12-07, from this plan. Its sixth area,
+`device` (item 140), joined on 2026-12-07, and was planned that day from the app at 1256397.
 
 **The items, as you set them:**
 
@@ -14,6 +15,9 @@ was merged and released. Work starts the week of 2026-12-07, from this plan.
   app.
 - On 2026-12-03, later, "add 133 to batch 15 and begin planning batch 15": a spell's card from Wild
   Shape after the return.
+- On 2026-12-07, item 140, which you asked for that day and then put in this batch (device-Q3,
+  "Join batch 15"): a public device's sign-in, so that "it keeps asking for a login and it does not
+  auto log them in".
 
 **Your earlier answers stand.** Placement of a summoned creature stays with the Gamemaster, from the
 card. The player chooses a summoning's creature from the campaign's "Summoned creatures come from"
@@ -24,13 +28,14 @@ transform-Q1 A widens that under Midi-QOL. At 0 hit points or Incapacitated ever
 on a form ends (wildshape-Q2 b).
 
 **What ships.** Three areas change the module (`slots`, `transform`, `card`), so the batch ships as
-module 0.59.0 with its app, under CHANGELOG's `## v0.59.0-rc`. `focus` and `picker` are the app's
-alone and ship with it. `PROTOCOL_VERSION` stays 2.
+module 0.59.0 with its app, under CHANGELOG's `## v0.59.0-rc`. `focus`, `picker` and `device` are
+the app's alone and ship with it. `PROTOCOL_VERSION` stays 2.
 
 **The plans.** Each area's plan is beside this file: [focus.md](focus.md), [picker.md](picker.md),
-[slots.md](slots.md), [transform.md](transform.md) and [card.md](card.md). Each was written,
-reviewed and corrected, then made to agree with the others here. Where a plan names the order
-areas land in, it's this file's.
+[slots.md](slots.md), [transform.md](transform.md), [card.md](card.md) and [device.md](device.md).
+Each was written, reviewed and corrected, then made to agree with the others here: `device`'s on
+2026-12-07, once the picker had landed. Where a plan names the order areas land in, it's this
+file's.
 
 ## The areas
 
@@ -41,6 +46,7 @@ areas land in, it's this file's.
 | slots     | 131      | module and app             | M    | slots-Q1, slots-Q2         |
 | transform | 132      | module and app             | L    | transform-Q1, transform-Q2 |
 | card      | 133      | module, with the app's e2e | M    | none                       |
+| device    | 140      | app                        | S    | device-Q1 to device-Q4     |
 
 ## Order of work
 
@@ -57,15 +63,19 @@ two at once is the most. Three steps, one after another:
    `transform` as the smaller of the two areas that share the module's use path. `focus` shares no
    code with any area. `toasts` is a solo suite (`e2e/lanes/lanes.conf:11`): `focus` runs it only
    while `slots` has no harness or e2e running.
-3. **`transform`, alone.** The largest area, built on the picker's rows and `untargeted`, and on
-   `slots`' reader, sheet options and `prepareUse`. Alone, its four new harness runs, its three new
-   e2e parts and its new skew run have the machine to themselves.
+3. **`transform` and `device`, at once.** `transform` is the largest area, built on the picker's
+   rows and `untargeted`, and on `slots`' reader, sheet options and `prepareUse`. `device` is small
+   and the app's alone, and shares no code with it. It runs no module harness, so `transform`'s
+   four new harness runs are the step's only harness work. Its e2e (`signin`, `help` and the
+   others that open `/login`) takes the machine's one lock, as every lane's e2e does, so it never
+   runs beside `transform`'s three new e2e parts and new skew run. `device` lands whenever it's
+   ready, before or after `transform`.
 
 Then the documents pass, then the final checks. Within a step the two areas land one at a time,
 and the second is landed on top of the first, merging it in where they meet: they share only other
-entries of the same files (Help's constants, `e2e/regress.sh`). Each area builds in its own
-worktrees of both repositories; an app-only area runs its e2e against the module's branch as
-landed.
+entries of the same files (Help's constants, `e2e/regress.sh`; `transform` and `device` also
+`e2e/README.md` and `e2e/lanes/lanes.conf`). Each area builds in its own worktrees of both
+repositories; an app-only area runs its e2e against the module's branch as landed.
 
 ### Files two areas change
 
@@ -79,7 +89,11 @@ landed.
   transformation).
 - **`src/features/help/constants.ts`:** each area its own entry, in landing order: `picker`'s
   Attacks (`:41`); `slots`' Spells and features (`:49`) and its recent-module list (`:304`);
-  `focus`'s Roll results (`:218`); `transform`'s transformations (`:52-53`).
+  `focus`'s Roll results (`:218`); `transform`'s transformations (`:52-53`); and, before or after
+  `transform`'s, `device`'s new last section, Signing in and out, with the count in the list's
+  header (`:26`). Its test, `constants.test.ts`, gains a case from `slots` and one from `device`.
+  The help panel's own list of sections, its test, help-e2e's list and the count of each
+  section's parts in `utils.test.ts` are `device`'s alone.
 - **The sheet's types, schemas, constants and the server's checks** (`src/types/sending-stone.ts`,
   `src/schemas/sending-stone.ts`, `src/constants/sending-stone.ts`, `src/constants/features.ts`,
   `src/utils/requests/checks.ts`, `src/app/api/events/route.test.ts`, the routes' golden
@@ -109,7 +123,10 @@ landed.
   (parts 10 to 12, and `SKEW=058`).
 - **`e2e/wildshape-e2e.mjs`:** `card`; `transform` runs it again.
 - **`e2e/regress.sh`:** each area its suites' wants and comments, in landing order; `transform`
-  adds the 150th run and `e2e/skew.conf`'s 058 line.
+  adds the 150th run and `e2e/skew.conf`'s 058 line; `device` changes `signin`'s alone.
+- **`e2e/README.md` and `e2e/lanes/lanes.conf`:** `transform` the count of runs (`:5`) and the
+  summons lane's time; `device` signin's sessions (`:48-49`) and its time, which grows by part 7's
+  10 s wait at least (Better Auth's limit on sign-in, device.md's e2e).
 - **PROTOCOL.md:** `card`, then `slots`, then `transform`: each "Since module 0.59.0" where its
   thing is described, and its entries under "Additions within protocol 2" in that order, after
   module 0.58.0's. The answer's `features` row (`:24`) gains `featureSlots`, then `transforms`.
@@ -117,6 +134,9 @@ landed.
   `card`'s and `slots`' scripts, two for `transform`'s and the rows it widens) and its CLAUDE.md
   §2 (`slots` layer 1's words, `card` layer 4's, `transform` layers 4 and 6); the app's README.md
   v0.59.0 row, one row for `slots`, `transform` and `card` together.
+- **CHANGELOG.md and ROADMAP.md, in the documents pass:** every area's entries. `device`'s are a
+  Features entry and a Maintenance entry, two Known limits, its table checks and item 140's done
+  line; the item itself is filed already.
 
 **The documents.** CHANGELOG.md, ROADMAP.md, both README.md and PROTOCOL.md's own prose are written
 in one documents pass at the end, as in batch 14, from each plan's Documents section. A lane leaves
@@ -124,13 +144,14 @@ them but for what its code needs beside it: a new module script's line in LAYERS
 needs, and the PROTOCOL.md lines for what it sends or takes, which the module's CLAUDE.md asks for
 with the change and the pass makes whole. Each lane keeps test/README.md's and e2e/README.md's
 counts true as it changes the runs. The new ROADMAP items, under "Found while planning Batch 15",
-are numbered from 140 in landing order: batch 14's merged pull requests name a 138, since folded
-into item 125, and 139 is what you asked for on 2026-12-05, in no batch.
+are numbered from 141 in landing order: batch 14's merged pull requests name a 138, since folded
+into item 125; 139 is what you asked for on 2026-12-05, in no batch; and 140 is `device`'s, which
+you asked for on 2026-12-07, filed with its plan.
 
 ## Protocol and older versions
 
-`focus` and `picker` send and take nothing new. Nothing here is what a listener must adapt to, so
-`PROTOCOL_VERSION` stays 2. Every addition is "Since module 0.59.0".
+`focus`, `picker` and `device` send and take nothing new. Nothing here is what a listener must
+adapt to, so `PROTOCOL_VERSION` stays 2. Every addition is "Since module 0.59.0".
 
 - **`slots`: `featureSlots`, both ways.** The app answers `"featureSlots": 1`. To such an app, an
   activity of anything but a spell with one spell-slot target spending 1 or more carries
@@ -181,7 +202,7 @@ test/README.md's "55 harnesses, 135 runs" becomes "57 harnesses, 143 runs".
 - **`card`:** `wildshape.mjs`'s section 11g, six rows in its three runs, each run's oks up by six
   (45 to 51, 52 to 58, 20 to 26). `dice-core.mjs` gains `ChatMessage.updateDocuments`, and reads a
   speaker again where it changes.
-- **`focus` and `picker`:** none.
+- **`focus`, `picker` and `device`:** none.
 - The import guard reads the four new scripts in LAYERS, and `transform`'s move into
   `pack-creatures.mjs`.
 
@@ -200,13 +221,17 @@ commit. No new suite. Wants in `e2e/regress.sh`, those "as built" set by the lan
   `SKEW=058`, as built.
 - `wildshape` 109 to 111, and `DND5E6=1` 35 to 37. `SKEW=039` 8 stays.
 - `activities`, `constant` and `gmroll`: checks turned or extended, wants unchanged.
-- `e2e/lanes/lanes.conf`: `uses` and `summons` timed again.
+- `signin` 9 to 18 (`device`, its part 7). `help`'s list of sections gains `device`'s, wants
+  unchanged.
+- `e2e/lanes/lanes.conf`: `uses` and `summons` timed again, and `signin`, which grows by part 7's
+  10 s wait at least.
 
 ### Jest
 
 New files: `src/features/sheet/components/favorites/utils.test.ts` (`focus`);
 `use-picker/chip-row.test.tsx` and `use-picker/profile-choice.test.tsx` (`picker`);
-`src/features/sheet/utils/transforms.test.ts` (`transform`).
+`src/features/sheet/utils/transforms.test.ts` (`transform`); `src/auth-public-device.test.ts`,
+`src/app/login/actions.test.ts` and `src/app/login/public-device-switch.test.tsx` (`device`).
 
 Changed:
 
@@ -222,11 +247,13 @@ Changed:
   `roll-request.test.ts`, `checks.test.ts`, `route.test.ts`, the golden snapshot, and the tests of
   the row's and the tray's words.
 - **`card`:** none; no app code changes.
+- **`device`:** `src/app/login/page.test.tsx`, `src/features/help/constants.test.ts`,
+  `src/features/help/utils.test.ts`, `help-panel/help-panel.test.tsx`.
 
 ## Owner questions
 
-Ten, from four areas; `card` asks none. You answered all ten on 2026-12-03, and each answer is
-folded into its area's plan.
+Fourteen, from five areas; `card` asks none. You answered the first ten on 2026-12-03 and
+`device`'s four on 2026-12-07, and each answer is folded into its area's plan.
 
 ### focus-Q1: Toast place
 
@@ -441,11 +468,112 @@ Polymorph too. It leaves Wild Shape's list as you kept it.
 
 Answer: Summoned creatures' list (A), on 2026-12-03.
 
+### device-Q1: Who sets it
+
+The app is getting a "Public device" setting for shared phones and tablets. On such a device, every
+sign-in asks who is signing in, and nobody stays signed in for long. Where should a device be marked
+as public, and who can change it?
+
+- **Switch on Sign in (Recommended):** a "Public device" switch on the Sign in page. That browser
+  keeps it until someone turns it off. Anyone at the device can turn it on or off before signing
+  in. A device that's signed in now must sign out first to reach it. Nothing to set up anywhere
+  else.
+- **Gamemaster's link:** no switch. The Gamemaster opens a set-up link once on each shared device,
+  and another link to undo it. Players can't turn it off by mistake, but the page doesn't show that
+  it's on, and the link needs a route of its own.
+- **Every device:** a server setting makes every device public, for an install used only on shared
+  devices. Every player sees Discord's screen at each sign-in, and is signed out after 12 hours.
+
+Recommended: **Switch on Sign in**: what is public is the device, not the player, so the setting
+belongs to the browser. The Sign in page is where the next player lands, and the switch is one tap.
+A link adds set-up, and a server setting changes things for everyone.
+
+Answer: Switch on Sign in (A), on 2026-12-07. The question's "nobody stays signed in for long" was
+device-Q2's recommendation, which went the other way.
+
+### device-Q2: How long
+
+On a device marked public, how long should a player stay signed in to Sending Stone if they don't
+sign out? Today every device keeps a player signed in for 30 days, pushed back while it's in use.
+Until it ends, whoever picks the device up is in as that player: the sheet has no Sign out of its
+own (it's behind the sheet's arrow, on All characters).
+
+- **Close or 12 hours (Recommended):** signed out 12 hours after signing in, and usually when the
+  browser is closed (phones and tablets often bring their tabs back, and the session with them).
+  The cost: Better Auth then stops caching the session in its cookie, so after the first 5 minutes
+  the table's 3-second poll asks the database each time. That's about 1,200 reads an hour per
+  public device, instead of about 60.
+- **12 hours only:** signed out 12 hours after signing in, whether or not the browser is closed.
+  About one database read and one write a minute per public device, about a tenth of the first
+  choice. A second database hook holds the 12 hours.
+- **Browser close only:** signed out only when the browser closes, which a shared tablet may never
+  do. The same 1,200 reads an hour as the first choice, and up to 30 days signed in.
+- **As now, 30 days:** only the sign-in screens change: Discord and Google always ask. The player
+  stays signed in until they tap Sign out, so if they forget, the next person is in as them.
+
+Recommended: **Close or 12 hours**: the 12-hour end is the promise either way, and closing the
+browser adds what it can on a laptop or a phone closed properly. Its cost is about 4,800 reads in a
+4-hour game per public device, 1 to 2 per cent of the 207k to 367k database calls measured for a
+game of six (ROADMAP item 105). If that's too many, "12 hours only" keeps the 12-hour end for about
+a tenth of the reads.
+
+Answer: As now, 30 days (D), on 2026-12-07, against the recommendation: only the sign-in screens
+change. A public device's session is as any device's, 30 days and pushed back while it's used, until
+Sign out; a player who forgets to sign out leaves the next one in as them. So `device` has no
+`dont_remember`, no 12-hour end and no session hook, and changes neither the session nor Sign out.
+
+### device-Q3: Which batch
+
+Batch 15 is being built now. This change is small and touches only the app: the Sign in page,
+Better Auth's settings, Sign out, a Help section, and the sign-in e2e suite. It shares no code with
+batch 15's five areas. When should it be built?
+
+- **Join batch 15 (Recommended):** add it as a sixth area, `device`, app only. Its e2e is one part
+  added to signin and a name added to help's list of sections, so it can land after the other areas
+  or in any free lane. It ships in v0.59.0.
+- **Batch 16:** batch 15 stays as it is, and this waits for the next batch. Until then, shared
+  devices keep signing in the last player.
+- **Own release first:** build and release it on its own before batch 15 ships, as an app release
+  with no module change. It reaches the table soonest, but needs its own version and CHANGELOG
+  entry ahead of the batch's.
+
+Recommended: **Join batch 15**: it is small, and the only files it shares with the batch's areas
+are CHANGELOG, ROADMAP, and Help's words with help-e2e's list of sections. The problem happens at
+the table now, and batch 15's work starts this week.
+
+Answer: Join batch 15 (A), on 2026-12-07: built in step 3, beside `transform`. With device-Q2's
+answer it no longer touches Sign out.
+
+### device-Q4: Discord step
+
+On a public device, Continue with Discord shows Discord's own screen every time, naming the Discord
+account it will use, with an Authorize button. Google shows its account chooser. No setting can
+make Discord ask for a password, and Sending Stone can't sign anyone out of Discord or Google. So
+if the last player is still signed in to discord.com in that browser, one tap on Authorize signs
+in as them. Is Discord's screen enough?
+
+- **Discord's screen (Recommended):** accept it. The screen names the account. The note on Sign in,
+  Help and a Known limit say to switch account there, or sign out of Discord first. Nothing more to
+  build.
+- **"Not you?" step:** after a public sign-in, Sending Stone shows "Signed in as X (Discord). Not
+  you?" before the characters. Not you signs out here and says to sign out of Discord first. One
+  more tap for every player, and a page with its tests to build.
+- **Private window:** also tell players, in the note and Help, to sign in from a private window,
+  which keeps no Discord sign-in once it's closed. Nothing more to build, but it works only if each
+  player does it.
+
+Recommended: **Discord's screen**: Discord's screen already shows whose account it will use, before
+the sign-in. A "Not you?" step shows the same thing after it, and asks a tap of everyone. Advice to
+use a private window can be added to the words later if players take to it.
+
+Answer: Discord's screen (A), on 2026-12-07.
+
 ## To check at the table (draft)
 
 For v0.59's "To check at the table", which the documents pass writes: built and tested against
 stand-ins only, with dnd5e 5.3.3, and 6.0.5 where a check says so. `focus` and `picker` rest on
-nothing of dnd5e, Foundry or Midi-QOL, and add none.
+nothing of dnd5e, Foundry or Midi-QOL, and add none. `device` rests on none of them either, but on
+Discord's and Google's own screens, which the e2e never reaches: checks 8 to 11.
 
 1. **Wild Companion's spell-slot way at a higher level** (what rests on the table's Wild Companion
    being as dnd5e's, likely the Player's Handbook module's copy; item 131): in the Gamemaster's
@@ -509,6 +637,18 @@ nothing of dnd5e, Foundry or Midi-QOL, and add none.
    use made as the beast is still refused there, as now.
 7. **A long chat log** (item 133): the bridge reads every chat message as a form is deleted. Note
    whether a return is slow in a world with a long chat log.
+8. **Discord's and Google's screens at a public sign-in** (what rests on a comment of 2020, not on
+   Discord's docs; item 140): with Public device on, Continue with Discord shows Discord's
+   authorize screen every time, naming the account. Note whether it offers a way to switch the
+   account; with none, the note on Sign in drops "switch account there". Continue with Google
+   shows its account chooser every time.
+9. **Discord's app installed** (item 140): on a phone and a tablet with Discord's app installed
+   and signed in, note whether Continue with Discord opens the app or stays in the browser, whose
+   account it offers, and whether Discord's screen still shows.
+10. **The app on the Home Screen** (item 140): on an iPhone or an iPad, note whether the app
+    installed to the Home Screen shares Public device with Safari, or must have it turned on too.
+11. **A shared device that's signed in now** (item 140): sign out, turn on Public device on Sign in,
+    and sign in again: Discord's screen shows.
 
 Outside the table, as the e2e runs in Chromium alone (optional):
 
@@ -521,7 +661,8 @@ Outside the table, as the e2e runs in Chromium alone (optional):
 
 ## How the batch is built and checked
 
-- **Before work:** your answers to the ten questions, folded into the plans.
+- **Before work:** your answers to the ten questions, folded into the plans; `device`'s four,
+  before its own work.
 - **Per area:** a builder; an independent reviewer who breaks the code on purpose to prove each
   test catches what it claims; up to three fix rounds, then a round for minor points.
 - **Landing:** a lander puts the area on the branch and runs its checks, the app's commits folded
@@ -549,6 +690,8 @@ Outside the table, as the e2e runs in Chromium alone (optional):
   - `focus`: Safari's keyboard focus, and React moving a row's element (a move put back within one
     list is pinned by the e2e alone).
   - `picker`: how screen readers treat a fieldset as a radio group.
+  - `device`: Discord's screen with `consent`, Discord's app where it's installed, and the app on
+    the Home Screen (checks 8 to 10).
 - **The table's own items:** the Player's Handbook module's Wild Companion and Polymorph aren't on
   disk. slots-Q1 A and checks 1 and 2 say what happens either way. v0.57's and v0.58's table checks
   are still awaited; v0.58's check 1, Wild Companion's data, bears on `slots`.
@@ -564,7 +707,7 @@ Outside the table, as the e2e runs in Chromium alone (optional):
   gives it as the module's word, nothing more. `slots` adds none, as `inFoundry` added none.
 - **The v0.58.0 tag's commit** for `e2e/skew.conf` is looked up when its line is written: only
   v0.57.0's is fetched now.
-- **New ROADMAP items**, four, from 140 in landing order: the theme's and Roll results' radio
-  groups (`picker`); a slot given back (`slots`); the turn's toast over the tabs, and menus under
-  the toasts (`focus`). Item 135, in no batch, gains a transformation's creature at the
-  Gamemaster's seat, the same gap (`transform`'s documents).
+- **New ROADMAP items**, four, from 141 in landing order (item 140 is `device`'s own, added now):
+  the theme's and Roll results' radio groups (`picker`); a slot given back (`slots`); the turn's
+  toast over the tabs, and menus under the toasts (`focus`). Item 135, in no batch, gains a
+  transformation's creature at the Gamemaster's seat, the same gap (`transform`'s documents).
