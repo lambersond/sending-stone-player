@@ -1,13 +1,17 @@
 import {
   ammunitionChips,
   asks,
+  choicesOf,
   creatureListing,
   creaturesFailedWords,
+  defaultSlot,
   leadFor,
   levelChips,
   modeChips,
+  NO_CASTS,
   overLine,
   poolChips,
+  poolRow,
   overOf,
   saidLevel,
   summonChoiceOf,
@@ -23,12 +27,15 @@ import {
   sheetAction,
   summonProfile,
   summoningSheet,
+  wildCompanionAction,
 } from '@/mocks/sending-stone'
 import { sheetActions } from '@/utils/sheet-actions'
 import type { ChipOption, Picking, Whom } from './types'
 import type {
   SheetAction,
   SheetCastLevel,
+  SheetSlotSpend,
+  SheetSpellSection,
   SheetUse,
   SlotPool,
 } from '@/types/sending-stone'
@@ -941,5 +948,115 @@ describe('use-picker utils for why no one is listed (item 119)', () => {
     const whom = whomAt(picking, combat)
     expect(whom.kind).toBe(kind)
     expect(whom).not.toHaveProperty('untargeted')
+  })
+})
+
+// Module 0.59.0 (item 131): the slot an activity of anything but a spell spends, chosen in the
+// picker.
+describe('use-picker utils for a feature’s spell slot, from module 0.59.0', () => {
+  /** A druid's slots: her 1st spent, two 2nd, one 3rd, none of the 4th; pact magic's too. */
+  const book = (values: Record<string, number> = {}): SheetSpellSection[] =>
+    (
+      [
+        ['spell1', '1st Level', 1, 0, 4],
+        ['spell2', '2nd Level', 2, 2, 3],
+        ['spell3', '3rd Level', 3, 1, 2],
+        ['spell4', '4th Level', 4, 0, 0],
+        ['pact', 'Pact Magic — 2nd Level', 2, 2, 2],
+      ] as const
+    ).map(([id, label, level, value, max]) => ({
+      id,
+      label,
+      slots: { value: values[id] ?? value, max, level },
+      spells: [],
+    }))
+  /** Wild Companion, its slot way spending this. */
+  const companion = (spellSlot?: SheetSlotSpend): SheetAction => {
+    const action = wildCompanionAction()
+    return { ...action, activity: { ...action.activity!, spellSlot } }
+  }
+  const ANY = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  const poolsOf = (action: SheetAction, spellbook = book()) =>
+    choicesOf(using(action), spellbook, NO_CASTS).pools.map(({ id }) => id)
+
+  it('offers the levels it may spend that the character has slots of, two or more only, never pact magic', () => {
+    expect(poolsOf(companion({ level: 1, amount: 1, levels: ANY }))).toEqual([
+      'spell1',
+      'spell2',
+      'spell3',
+    ])
+    expect(poolsOf(companion({ level: 1, amount: 1 }))).toEqual([])
+    expect(poolsOf(companion(undefined))).toEqual([])
+  })
+
+  it.each<[string, SheetSlotSpend, Record<string, number>, string | undefined]>(
+    [
+      [
+        'its own, where enough are left',
+        { level: 2, amount: 1, levels: [2, 3] },
+        {},
+        'spell2',
+      ],
+      [
+        'the lowest with enough, its own spent',
+        { level: 1, amount: 1, levels: ANY },
+        {},
+        'spell2',
+      ],
+      [
+        'the lowest with enough, two at a time',
+        { level: 1, amount: 2, levels: ANY },
+        { spell2: 1, spell3: 2 },
+        'spell3',
+      ],
+      [
+        'none, none having enough',
+        { level: 1, amount: 1, levels: [1, 2] },
+        { spell2: 0 },
+        undefined,
+      ],
+    ],
+  )('is preset to %s', (_name, spend, values, slot) => {
+    expect(defaultSlot(companion(spend), book(values))).toBe(slot)
+  })
+
+  it('calls its row "Spell slot", as many left as it spends, its creatures the same at any level', () => {
+    expect(poolRow(companion({ level: 1, amount: 2, levels: ANY }))).toEqual({
+      label: 'Spell slot',
+      least: 2,
+      levelled: false,
+    })
+    const missile = sheetAction({
+      id: 'missile',
+      name: 'Magic Missile',
+      type: 'spell',
+      level: 1,
+    })
+    expect(poolRow(missile)).toEqual({
+      label: 'Cast at',
+      least: 1,
+      levelled: true,
+    })
+    expect(poolRow({ ...missile, consumesSlot: false })).toEqual({
+      label: 'At level',
+      least: 1,
+      levelled: true,
+    })
+  })
+
+  it('never offers a level with fewer left than it spends', () => {
+    const pools: SlotPool[] = [
+      { id: 'spell2', label: '2nd Level', level: 2, value: 1, max: 3 },
+      { id: 'spell3', label: '3rd Level', level: 3, value: 2, max: 2 },
+    ]
+    expect(
+      poolChips(pools, true, undefined, 2).map(chip => [
+        chip.id,
+        chip.disabled,
+      ]),
+    ).toEqual([
+      ['spell2', true],
+      ['spell3', false],
+    ])
   })
 })

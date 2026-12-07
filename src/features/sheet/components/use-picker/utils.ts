@@ -12,7 +12,10 @@ import {
   slotPools,
   ordinal,
   defaultPool,
+  featureDefaultPool,
+  featureSlotPools,
   poolName,
+  slotRowLabel,
 } from '@/utils/action-groups'
 import { aloneSelection } from '@/utils/alone-choices'
 import { articleOf } from '@/utils/articles'
@@ -147,7 +150,8 @@ export function selfPick(
 
 /**
  * The choices an attack or a use offers beyond its targets: slots, or the levels a spell an item
- * casts may be cast at, from module 0.20.0, which has no slots; ammunition and modes.
+ * casts may be cast at, from module 0.20.0, which has no slots; from module 0.59.0 the slots an
+ * activity of anything but a spell may spend (item 131); ammunition and modes.
  */
 export function choicesOf(
   picking: Picking,
@@ -157,7 +161,12 @@ export function choicesOf(
   const { action } = picking
   if (picking.kind === 'alone') return aloneChoicesOf(action, spellbook)
   const levels = castOf(action, casts)?.levels ?? []
-  const pools = levels.length > 0 ? [] : (slotPools(action, spellbook) ?? [])
+  const pools =
+    levels.length > 0
+      ? []
+      : (slotPools(action, spellbook) ??
+        featureSlotPools(action, spellbook) ??
+        [])
   const attack = picking.kind === 'attack'
   return {
     pools: pools.length > 1 ? pools : [],
@@ -653,22 +662,48 @@ export function levelLabel(level: SheetCastLevel, spends: boolean): string {
 const ANY_LEVEL = () => true
 
 /**
+ * A row of slot pools, as the picker shows it: what it's called; how many slots must be left of a
+ * pool for it to be chosen where it spends them (`least`); and whether what it's used with, an
+ * enchantment's ways or a summoning's creatures, hangs on the level chosen (`levelled`). From
+ * module 0.59.0 an activity of anything but a spell that spends a slot (item 131) is "Spell slot",
+ * as many left as it spends, its creatures the same at any; a spell's is "Cast at", or "At level"
+ * for one of its activities used without spending one, one left, and levelled.
+ */
+export function poolRow(action: SheetAction): {
+  label: string
+  least: number
+  levelled: boolean
+} {
+  const spend = action.type === 'spell' ? undefined : action.activity?.spellSlot
+  if (spend) {
+    return { label: slotRowLabel(action), least: spend.amount, levelled: false }
+  }
+  return {
+    label: action.consumesSlot === false ? 'At level' : slotRowLabel(action),
+    least: 1,
+    levelled: true,
+  }
+}
+
+/**
  * The chips of a row of slot pools (item 123): each as a screen reader is told it, "3rd Level,
- * 2 slots left", where its use spends one, and with how many are left after its name, none left
- * then not to be chosen; else as dnd5e labels it, with nothing after; and never at a level
- * `choosable` refuses, as one an enchantment or a summoning offers nothing at.
+ * 2 slots left", where its use spends one, and with how many are left after its name, fewer left
+ * than its row's `least` then not to be chosen, one by default; else as dnd5e labels it, with
+ * nothing after; and never at a level `choosable` refuses, as one an enchantment or a summoning
+ * offers nothing at.
  */
 export function poolChips(
   pools: SlotPool[],
   spends: boolean,
   choosable: (level: number | null) => boolean = ANY_LEVEL,
+  least = 1,
 ): ChipOption[] {
   return pools.map(pool => ({
     id: pool.id,
     label: spends ? poolLabel(pool) : pool.label,
     name: poolName(pool),
     ...(spends && { note: `${pool.value} left` }),
-    disabled: (spends && pool.value <= 0) || !choosable(pool.level),
+    disabled: (spends && pool.value < least) || !choosable(pool.level),
   }))
 }
 
@@ -718,7 +753,9 @@ export function modeChips(
 
 /**
  * The slot an attack or a use is preset to: for a spell an item casts at more than one level, the
- * level it's cast at by default, as "spell" and the level; else the pool dnd5e would choose.
+ * level it's cast at by default, as "spell" and the level; else the pool dnd5e would choose; or
+ * from module 0.59.0, for an activity of anything but a spell that spends one, its own level's
+ * where enough are left, else the lowest with enough, else none (`featureDefaultPool`).
  */
 export function defaultSlot(
   action: SheetAction,
@@ -728,7 +765,8 @@ export function defaultSlot(
   const cast = castOf(action, casts)
   return cast?.levels && cast.levels.length > 0
     ? `spell${cast.level}`
-    : defaultPool(action, spellbook)?.id
+    : (defaultPool(action, spellbook) ?? featureDefaultPool(action, spellbook))
+        ?.id
 }
 
 /**

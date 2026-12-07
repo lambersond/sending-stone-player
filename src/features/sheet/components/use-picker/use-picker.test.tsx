@@ -25,7 +25,9 @@ import {
   sheetAction,
   sheetSpell,
   summoningSheet,
+  summonProfile,
   WAND_LEVELS,
+  wildCompanionAction,
 } from '@/mocks/sending-stone'
 import { castIndex } from '@/utils/casts'
 import { activityActions, itemAction, spellAction } from '@/utils/sheet-actions'
@@ -33,6 +35,7 @@ import type { Picking } from './types'
 import type { TableSeat } from '@/types/character'
 import type {
   SheetAction,
+  SheetSlotSpend,
   SheetSpellSection,
   SheetUse,
   CastIndex,
@@ -2650,5 +2653,116 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
     expect(
       screen.queryByRole('button', { name: 'Choose a creature' }),
     ).not.toBeInTheDocument()
+  })
+})
+
+/** Wild Companion, its slot way spending this, from module 0.59.0. */
+const slotCompanion = (spellSlot: SheetSlotSpend): SheetAction => {
+  const action = wildCompanionAction()
+  return { ...action, activity: { ...action.activity!, spellSlot } }
+}
+
+describe('components/character-sheet/use-picker, a feature’s spell slot, from module 0.59.0 (item 131)', () => {
+  /** A druid's slots: her 1st spent, two 2nd and one 3rd left. */
+  const book: SheetSpellSection[] = [
+    ['spell1', '1st Level', 1, 0, 4],
+    ['spell2', '2nd Level', 2, 2, 3],
+    ['spell3', '3rd Level', 3, 1, 2],
+  ].map(([id, label, level, value, max]) => ({
+    id: id as string,
+    label: label as string,
+    slots: {
+      value: value as number,
+      max: max as number,
+      level: level as number,
+    },
+    spells: [],
+  }))
+  const renderCompanion = (action: SheetAction) => {
+    const onPick = jest.fn()
+    render(
+      <UsePicker
+        picking={using(action)}
+        combat={fight}
+        spellbook={book}
+        onPick={onPick}
+        onClose={jest.fn()}
+      />,
+    )
+    return { onPick }
+  }
+
+  const ANY = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+  it('asks which slot it spends, one with too few left not to be chosen, preset to the lowest with enough', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderCompanion(
+      slotCompanion({ level: 1, amount: 1, levels: ANY }),
+    )
+    expect(chips('Spell slot')).toEqual([
+      ['1st · 0 left', 'false', true],
+      ['2nd · 2 left', 'true', false],
+      ['3rd · 1 left', 'false', false],
+    ])
+    await user.click(screen.getByRole('button', { name: 'Use' }))
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [],
+      slot: 'spell2',
+      summon: { profile: 'wcProfile0000000' },
+    })
+  })
+
+  it('spends two at a time only from a level with two left', () => {
+    renderCompanion(slotCompanion({ level: 1, amount: 2, levels: ANY }))
+    expect(chips('Spell slot')).toEqual([
+      ['1st · 0 left', 'false', true],
+      ['2nd · 2 left', 'true', false],
+      ['3rd · 1 left', 'false', true],
+    ])
+  })
+
+  it('keeps its creatures, and the one chosen, whichever slot is chosen', async () => {
+    const user = userEvent.setup()
+    const action = slotCompanion({ level: 1, amount: 1, levels: ANY })
+    const { onPick } = renderCompanion({
+      ...action,
+      activity: {
+        ...action.activity!,
+        summon: {
+          ...action.activity!.summon!,
+          profiles: [
+            summonProfile('wcProfile0000000', 'Beast'),
+            summonProfile('wcProfileFey0000', 'Fey'),
+          ],
+        },
+      },
+    })
+    await user.click(screen.getByRole('radio', { name: 'Fey' }))
+    await user.click(
+      screen.getByRole('radio', { name: '3rd Level, 1 slot left' }),
+    )
+    expect(chips('Creature')).toEqual([
+      ['Beast', 'false', false],
+      ['Fey', 'true', false],
+    ])
+    await user.click(screen.getByRole('button', { name: 'Use' }))
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [],
+      slot: 'spell3',
+      summon: { profile: 'wcProfileFey0000' },
+    })
+  })
+
+  it('asks nothing of one that may spend its own level alone, and names no slot with none of it left', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderCompanion(slotCompanion({ level: 1, amount: 1 }))
+    expect(
+      screen.queryByRole('radiogroup', { name: 'Spell slot' }),
+    ).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Use' }))
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [],
+      summon: { profile: 'wcProfile0000000' },
+    })
   })
 })

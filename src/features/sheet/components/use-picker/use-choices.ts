@@ -6,6 +6,7 @@ import {
   optionsOf,
   overOf,
   picked,
+  poolRow,
   selfTarget,
   whomOf,
 } from './utils'
@@ -19,7 +20,8 @@ import type { TableCombat, TableCombatant } from '@/types/table'
 
 /**
  * An attack's or a use's choices as they're made: the slot, or the level, the ammunition and the
- * attack mode, each preset as the game would have it; for one that enchants, the way it enchants,
+ * attack mode, each preset as the game would have it, and the slots' row as `poolRow` has it; for
+ * one that enchants, the way it enchants,
  * of those offered at the level chosen; for one that summons, from module 0.54.0, the creature,
  * type and size, as `useSummonChoices` has them; and whom at, as `whomOf` has it, picked by its
  * `targeting`: those ticked, a use made at its user by default with them ticked already, as Self,
@@ -106,10 +108,13 @@ export function useChoices({
   const profile = offered.find(({ id }) => id === chosen) ?? offered[0]
   // The creatures it may summon at the level chosen, from module 0.54.0.
   const summoning = useSummonChoices(summon, castAt)
-  // A level it may enchant no way at, or summon nothing at, isn't one.
+  // A level it may enchant no way at, or summon nothing at, isn't one, where what it's used with
+  // hangs on the level; from module 0.59.0 a feature's creatures don't hang on the slot it spends.
+  const row = poolRow(action)
   const choosableAt = (level: number | null) =>
-    (!enchant || offeredProfiles(enchant, level).length > 0) &&
-    (!summon || offeredSummons(summon, level).length > 0)
+    !row.levelled ||
+    ((!enchant || offeredProfiles(enchant, level).length > 0) &&
+      (!summon || offeredSummons(summon, level).length > 0))
   // Whom at.
   const whom = whomOf({
     picking,
@@ -147,6 +152,7 @@ export function useChoices({
     profile,
     setChosen,
     summoning,
+    row,
     choosableAt,
     whom,
     targeting,

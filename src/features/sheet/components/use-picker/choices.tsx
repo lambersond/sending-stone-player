@@ -102,6 +102,7 @@ export function Choices({
     profile,
     setChosen,
     summoning,
+    row,
     choosableAt,
     whom,
     targeting,
@@ -141,8 +142,8 @@ export function Choices({
         <div className='flex flex-col gap-4'>
           {pools.length > 0 && (
             <ChipRow
-              label={spends ? 'Cast at' : 'At level'}
-              chips={poolChips(pools, spends, choosableAt)}
+              label={row.label}
+              chips={poolChips(pools, spends, choosableAt, row.least)}
               chosen={slot}
               onChoose={setSlot}
             />
