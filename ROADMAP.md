@@ -1056,12 +1056,10 @@ Item 140, a public device's sign-in that asks who is signing in every time, is d
 
 **Found while building Batch 15**
 
-141. **The theme's and Roll results' radio groups don't answer the arrow keys:** the theme's Light,
-     Dark and System (`src/components/theme-toggle/theme-toggle.tsx`) and the cog's Roll results
-     (`sheet-settings.tsx`'s `ResultsSetting`) are radio groups whose every radio is a Tab stop,
-     with no arrow keys, as the picker's rows were before item 123. Each could take the picker's one
-     stop and arrows (`src/features/sheet/utils/arrows.ts`). Found planning item 123. In no batch
-     yet.
+Item 141, the theme's and Roll results' radio groups answering the arrow keys, with the picker's
+one stop and arrows, now in `src/utils/arrows.ts`, is done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.59.0-rc.
+
 142. **cookbook's count of dishes within the minute:** part 10 of `e2e/cookbook-e2e.mjs`, its
      refusals, posts dishes through the link until the app counts five in the last minute
      (`lastMinute`), with a check for each ("another dish within the minute"), so how many it checks
@@ -1132,6 +1130,23 @@ Item 145, a fixed spell level on anything but a spell naming the wrong slot, is 
      run with every change. A cast in that test, as `summons.integration.test.tsx` casts Find
      Familiar and checks what's posted and what the tray says, would catch either. Found building
      item 132. In no batch yet.
+152. **A radio group's arrow keys with a modifier held:** `arrows` (`src/utils/arrows.ts`) reads
+     only the key, never whether Alt, Ctrl or Meta is held, and keeps the key from doing anything
+     else: Alt+Left or Alt+Right on a focused choice, Back and Forward in Chrome on Windows and
+     Linux, moves the choice instead, and may keep the browser from going back. It's older than
+     item 141, in the picker's rows and lists, Wild Shape's forms and Beasts and a summoning's
+     creatures; since then the theme in the site's header, on every page but a character's, and the
+     cog's Roll results do the same. Not tried in a browser. `arrows` could leave a key with a
+     modifier held alone. Found reviewing item 141. In no batch yet.
+153. **Show's All and Prepared, and the Actions layout, drawn as pressed buttons:** the Spells
+     tab's Show (`spells-tab/shown-picker.tsx`) and the cog's Actions layout
+     (`actions-layout/layout-picker.tsx`) are each a choice of one drawn as a group of buttons, the
+     one chosen pressed, every button a Tab stop, with no arrow keys, where the theme and Roll
+     results beside the layout are radio groups with one stop since item 141. By the owner's choice
+     for item 123 on 2026-12-03, that a choice of one is a radio group, one Tab stop, the arrows
+     choosing as they move, they could be too; `e2e/uses-e2e.mjs` checks All and Prepared as two
+     Tab stops. Left out of item 141 by its plan: the owner's to say. Found building item 141. In
+     no batch yet.
 
 ## v1.0
 

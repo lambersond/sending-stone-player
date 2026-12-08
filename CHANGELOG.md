@@ -82,6 +82,15 @@ so an item from it is named with its number when it was built, which may since b
   wrap, as Wild Shape's forms do; a long list of ways or creatures likewise. A screen reader hears
   each as a radio group, as before, and now it answers as one; a summoning's Choose… stays a button.
   Before, every chip was a Tab stop and the arrows did nothing. (app, item 123)
+- **The theme and Roll results answer the arrow keys.** The theme's Light, Dark and System, in the
+  site's header and in the cog, and the cog's Roll results, Toasts and Banner, are each one stop for
+  Tab, on the choice made, and the arrow keys move the choice along, and wrap, focus going with it,
+  as the picker's rows do. So the page takes each theme as you arrow onto it, and arrowing Roll
+  results onto Banner chooses Banner, which clears the toasts showing, as a click on it does; back
+  on Toasts, they don't come back. A screen reader hears each as a radio group, as before, and now
+  it answers as one. Where the theme or Roll results is the cog's first setting, the cog opens with
+  focus on the choice made, not the first. Before, every choice was a Tab stop and the arrows did
+  nothing. (app, item 141)
 - **A spell's card from Wild Shape works after the return.** A spell a druid casts as a beast and
   keeps up after Wild Shape ends (module 0.58.0) has a chat card that named the beast's copy of the
   spell, deleted with the form, so its buttons from before the return, a later save or damage, found
@@ -230,7 +239,13 @@ so an item from it is named with its number when it was built, which may since b
   (`action-entry/utils.test.ts`); the tray's words (`tray-words.test.ts`); each seat, cast from the
   player's alone (`transforms.integration.test.tsx`); the app answering `transforms: 1`, last
   (`route.test.ts` and the routes golden); and Help's words at each seat (`help/utils.test.ts`).
-  (app, items 109, 110, 119, 123, 131, 132 and 140)
+  Others pin the theme's and Roll results' arrow keys (item 141): one Tab stop on the theme chosen,
+  Light on the server, Tab leaving the group, Right, Down, Left and Up choosing and moving focus,
+  wrapping both ways, and an arrow kept from scrolling the page where other keys are left be
+  (`theme-toggle.test.tsx`); and Roll results' one stop, Banner taking focus as the cog opens with
+  it chosen and Tab going on to the theme, the arrows choosing the other way and its words beneath,
+  an arrow kept from scrolling the settings, and the cog opening on the theme chosen, not Light
+  (`sheet-settings.test.tsx`). (app, items 109, 110, 119, 123, 131, 132, 140 and 141)
 - **The module harness.** `feature-slots.mjs`, a new harness, runs S0 to S12 in four runs, under
   dnd5e 5.3.3 and 6.0.5, with and without Midi-QOL (item 131): which apps read a feature's slot
   (`featureSlots`); the sheet byte for byte as before to an older app, and to a reader only each
@@ -281,12 +296,15 @@ so an item from it is named with its number when it was built, which may since b
 - **Refactors.** The rules of which chip can be chosen, kept twice, once in each picker, are one set
   in use-picker's utils (`poolChips`, `levelChips`, `ammunitionChips` and `modeChips`), and a row of
   chips and a long list of ways or creatures share the one Tab stop and the arrows with Wild Shape's
-  Beasts and a summoning's creatures (`stopOf` and `arrows`, `src/features/sheet/utils/arrows.ts`)
-  (item 123); `focusRowIfLost` moves unchanged to the favorites' `utils.ts`, for both their hooks
-  (item 110); and the module's summon pool and its listing's loop move from `command-summon.mjs` to
-  `pack-creatures.mjs` (`summonPoolOf`, `creatureOf` and `creaturesIn`), for a transformation's
-  listing to read them without an import of `command-summon.mjs` (item 132). (app and module, items
-  110, 123 and 132)
+  Beasts and a summoning's creatures (`stopOf` and `arrows`, `src/utils/arrows.ts`) (item 123);
+  `arrows.ts` moves unchanged from the sheet's utils, `src/features/sheet/utils/`, to the app's,
+  `src/utils/`, beside `tab-keys.ts`, for the theme, a shared component, which imports no feature,
+  to take them too, its five importers' lines changed with it (item 141); `focusRowIfLost` moves
+  unchanged to the favorites' `utils.ts`, for both their hooks (item 110); and the module's summon
+  pool and its listing's loop move from `command-summon.mjs` to `pack-creatures.mjs`
+  (`summonPoolOf`, `creatureOf` and `creaturesIn`), for a transformation's listing to read them
+  without an import of `command-summon.mjs` (item 132). (app and module, items 110, 123, 132
+  and 141)
 - **Docs for v0.59.** README.md's supported-versions table gains v0.59.0: a feature's way that names
   the slot it spends and may spend a higher one, a transformation with a choice cast from the app,
   and a spell's card from Wild Shape pointed at the druid's own spell, with what an older module
@@ -492,8 +510,8 @@ so an item from it is named with its number when it was built, which may since b
   the creature checked though a search hides it, ×, a new level dropping the creature, and Cast
   sending it (`use-picker.test.tsx`, `summons.integration.test.tsx`); and the app answering
   `summons: 2` (`route.test.ts` and the routes golden). A roving radiogroup's arrows are shared by
-  Wild Shape's Beasts and the summoning's creatures (`src/features/sheet/utils/arrows.ts`). (app,
-  items 127, 128, 129 and 130)
+  Wild Shape's Beasts and the summoning's creatures (`src/features/sheet/utils/arrows.ts`, moved to
+  `src/utils/arrows.ts` in v0.59.0). (app, items 127, 128, 129 and 130)
 - **The module harness.** `charges.mjs` pins `restore` (item 128): offered in the hello right after
   `spellSlot` wherever players may attack, never among a companion's kinds; Lucky restored from 0
   left, then 2 from 1, its line "Regains 1 · Lucky" posted for everyone and never saying how many
