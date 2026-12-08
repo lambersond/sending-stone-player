@@ -173,16 +173,24 @@ so an item from it is named with its number when it was built, which may since b
   request names a transformation, and a new `SKEW=058` run sees 0.58.0 use Shapes of the Pack and
   Shape of the Wolf as they are. Under `MIDI=1`, `uses`' Shape of the Wolf, Midi's own, now has a
   Use, in its list and in a table, saying nothing of the Gamemaster or Foundry; and `companionsaves`
-  and `laterdice` read the hello's `transforms`, last of its rolls (item 132). So `uses` wants 196,
+  and `laterdice` read the hello's `transforms`, last of its rolls (item 132). `cookbook`'s part 10
+  posts dishes through the link while the app counts fewer than five in the last minute, stopping
+  at a refusal or after five, then checks once that five were counted and each post was a 202,
+  naming how many it posted, so its count of checks no longer hangs on how many of its earlier
+  dishes are still within the minute (item 142). `companionsaves`' part 7 stops the run where the
+  Spirit's prompt doesn't close with its card within 30 s, where it went on silently after 15; and
+  part 8 waits up to 30 s for Thorin's banner to ask his Dexterity save alone, with no "Companions
+  asked" notice, then counts as before, where it counted at once (item 143). So `uses` wants 196,
   194 under Midi-QOL and 141 with module 0.42.0, where it wanted 187, 185 and 139; `summons` 68, 59
   under Midi-QOL, 68 under dnd5e 6.0.5, 6 with module 0.53.0, 38 with module 0.57.0 and 57 with
   module 0.58.0, where it wanted 54 in each of its three runs, 5 and 36; `wildshape` 111, and 37
   under dnd5e 6.0.5, where it wanted 109 and 35; `toasts` 153, where it wanted 149; `favoriting`
-  130, and 96 under dnd5e 6.0.5, where it wanted 123 and 89; and `signin` 18, where it wanted 9.
-  `e2e/lanes/lanes.conf` gives `uses` 637 s, `summons` 331 s and `signin` 31 s, where it gave 619 s,
-  215 s and 19 s, and `e2e/skew.conf` lists module 0.58.0. `e2e/README.md` counts 63 suites and 150
-  runs, where it counted 149, and names signin's sessions `e2e-signin-1` to `e2e-signin-6`. (app,
-  items 109, 110, 119, 123, 131, 132, 133 and 140)
+  130, and 96 under dnd5e 6.0.5, where it wanted 123 and 89; `signin` 18, where it wanted 9; and
+  `cookbook` 99, where it wanted 102. `e2e/lanes/lanes.conf` gives `uses` 637 s, `summons` 331 s
+  and `signin` 31 s, where it gave 619 s, 215 s and 19 s, and `e2e/skew.conf` lists module 0.58.0.
+  `e2e/README.md` counts 63 suites and 150 runs, where it counted 149, and names signin's sessions
+  `e2e-signin-1` to `e2e-signin-6`. (app, items 109, 110, 119, 123, 131, 132, 133, 140, 142
+  and 143)
 - **Jest tests.** `chip-row.test.tsx` and `profile-choice.test.tsx`, new, pin a row of chips as a
   radio group named by its legend and its `aria-labelledby`, its one stop, each arrow, wrapping and
   skipping, the first that can be chosen as the stop, a click, Space and Enter, and `chosenRef`;
@@ -245,7 +253,18 @@ so an item from it is named with its number when it was built, which may since b
   (`theme-toggle.test.tsx`); and Roll results' one stop, Banner taking focus as the cog opens with
   it chosen and Tab going on to the theme, the arrows choosing the other way and its words beneath,
   an arrow kept from scrolling the settings, and the cog opening on the theme chosen, not Light
-  (`sheet-settings.test.tsx`). (app, items 109, 110, 119, 123, 131, 132, 140 and 141)
+  (`sheet-settings.test.tsx`). `transforms.integration.test.tsx` now casts too (item 151):
+  Polymorph from the player's pane under dnd5e and under Midi-QOL, its listing answered, the Wolf
+  chosen and `mockTurnCombat`'s Goblin tapped, the use posted whole, with its 4th-level slot, its
+  target and its `transform`, and the tray's words in full, "Cast at the table · your Gamemaster
+  transforms Goblin into a Wolf from the card", or under Midi-QOL "Cast at the table · Goblin
+  transformed into a Wolf"; and Shape of the Wolf used with nothing to pick, its `transform` filled
+  in as dnd5e's dialog would preset it, the tray saying "Used at the table · your Gamemaster
+  transforms the targets from the card". character-pane's two Bardic Inspiration waits after a
+  poll, for "At the table: 13" and "Not made at the table", wait up to 3000 ms, as the file's other
+  waits after a poll do, where they waited Testing Library's 1000, the time the app waits before it
+  first asks after a request (item 146). (app, items 109, 110, 119, 123, 131, 132, 140, 141, 146
+  and 151)
 - **The module harness.** `feature-slots.mjs`, a new harness, runs S0 to S12 in four runs, under
   dnd5e 5.3.3 and 6.0.5, with and without Midi-QOL (item 131): which apps read a feature's slot
   (`featureSlots`); the sheet byte for byte as before to an older app, and to a reader only each

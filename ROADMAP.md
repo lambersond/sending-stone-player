@@ -1056,26 +1056,11 @@ Item 140, a public device's sign-in that asks who is signing in every time, is d
 
 **Found while building Batch 15**
 
-Item 141, the theme's and Roll results' radio groups answering the arrow keys, with the picker's
-one stop and arrows, now in `src/utils/arrows.ts`, is done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.59.0-rc.
+Items 141 to 143, the theme's and Roll results' radio groups answering the arrow keys, with the
+picker's one stop and arrows, now in `src/utils/arrows.ts`, cookbook's count of dishes within the
+minute, and companionsaves' part 8 straight after part 7's card, under load, are done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
 
-142. **cookbook's count of dishes within the minute:** part 10 of `e2e/cookbook-e2e.mjs`, its
-     refusals, posts dishes through the link until the app counts five in the last minute
-     (`lastMinute`), with a check for each ("another dish within the minute"), so how many it checks
-     hangs on how many of the suite's earlier dishes are still within the minute. In batch 15's
-     whole e2e pass of 2026-12-07 three were, so it posted two, and the run counted 100 of its 102
-     checks though it ended 0; when the card's landing was checked before it, one was, and it posted
-     four. A check after the loop, that the five were reached with a 202 each, would count the same
-     whatever the time. Found in batch 15's whole e2e pass after its first step. In no batch yet.
-143. **companionsaves' part 8 straight after part 7's card, under load:** part 7 of
-     `e2e/companionsaves-e2e.mjs` deletes the Spirit's concentration card and waits up to 15 s for
-     its prompt to close, going on silently where it doesn't (`.catch(() => {})`); part 8 then
-     checks at once, by `count()`, which doesn't wait, that Alice's banner has one Roll Dexterity
-     saving throw and no "Companions asked" notice. In batch 15's whole e2e pass of 2026-12-07,
-     under load, a notice was still there: 33 of its 46, and it passed when rerun. Part 7 could
-     check that the prompt closed, and part 8 wait for the notice to go before it counts. Found in
-     batch 15's whole e2e pass after its first step. In no batch yet.
 144. **A slot given back at a higher level:** a way that gives a spell slot back, such as Font of
      Magic's Regain Spell Slot (Sorcery Points into a slot of the 1st to the 5th), is used from the
      app at its own level, the 1st: the sheet names no slot for it (`spentSlotOf`, the module's
@@ -1085,15 +1070,10 @@ v0.59.0-rc.
      by level shown; Midi-QOL's handling of it isn't read. The owner chose, on 2026-12-03, spent
      slots only for batch 15. Found planning item 131. In no batch yet.
 
-Item 145, a fixed spell level on anything but a spell naming the wrong slot, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+Items 145 and 146, a fixed spell level on anything but a spell naming the wrong slot, and
+character-pane's Bardic Inspiration test under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.59.0-rc.
 
-146. **character-pane's Bardic Inspiration test under load:**
-     `src/features/sheet/__tests__/character-pane.integration.test.tsx`'s "offers Vex’s die on a
-     Strength save, left out, last, and sends none while it stays out", among Bardic Inspiration
-     offered, spent and removed, failed once in a run of the related tests while the machine's load
-     was about 12, and passed alone at the same commit and in the whole Jest. Its cause isn't read;
-     a wait that runs out under load is likeliest. Found building item 131. In no batch yet.
 147. **The turn's toast over the sheet's row of tabs:** it starts just below the page's header
      (`turn-toast.tsx`), so from 1024 px it lies over the sheet's row of tabs for its 5 seconds, or
      8 with Undo, and over the top of a phone's Combat pane, where End turn's heading takes focus: a
@@ -1121,15 +1101,10 @@ Item 145, a fixed spell level on anything but a spell naming the wrong slot, is 
      comes without `choosable`, as Shapes of the Pack does. The module could send the mode, an
      addition to the protocol, for the tray to name a set creature. Found building item 132. In no
      batch yet.
-151. **A transformation's request and tray words, pinned by the e2e alone:** no Jest test fails
-     where a use's `transform` is left off its request, by the character pane's `use-picking.ts` or
-     by `src/features/rolling/hooks/use-table-rolls.ts`, or where the local use's `transforming`,
-     which `use-sheet-roller.ts` keeps for the tray, is dropped: `transforms.integration.test.tsx`
-     checks only which seat has a Cast. `summons` part 10 reads both, the request's `transform` and
-     the tray's "your Gamemaster transforms Gorrak into a Wolf from the card", but the e2e isn't
-     run with every change. A cast in that test, as `summons.integration.test.tsx` casts Find
-     Familiar and checks what's posted and what the tray says, would catch either. Found building
-     item 132. In no batch yet.
+
+Item 151, a transformation's request and tray words, pinned by the e2e alone, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+
 152. **A radio group's arrow keys with a modifier held:** `arrows` (`src/utils/arrows.ts`) reads
      only the key, never whether Alt, Ctrl or Meta is held, and keeps the key from doing anything
      else: Alt+Left or Alt+Right on a focused choice, Back and Forward in Chrome on Windows and

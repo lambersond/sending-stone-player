@@ -229,14 +229,6 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
     where the switch takes focus; and the poll bringing the slot landed before the suite's first
     look at the picker, so `openPicker` took it as ready. Under load more time passes between the
     two (ROADMAP item 108).
-- **Two flaws of the checks' own** (ROADMAP items 142 and 143), each seen once, in batch 15's whole
-  pass, and passing when rerun:
-  - **cookbook**, part 10's "another dish within the minute": it posts dishes until the app counts
-    five in the last minute, a check for each, so how many it checks hangs on the time: 100 against
-    its 102, ending 0, where three earlier dishes were still within the minute and it posted two.
-  - **companionsaves**, part 8's "asks Thorin alone, on his own banner, no companion": it counts,
-    without waiting, straight after part 7 deletes a card whose prompt it waits for silently, and
-    under load that prompt's "Companions asked" notice was still there (33 of 46).
 - **Five pages show a skeleton before their content** (v0.48.0): your characters, your campaigns, a
   character's sheet, the Gamemaster's seat at one and an invite link. Each sends what it knows at
   once (your characters' headings and invite form, a sheet's name in its skeleton's header), a
