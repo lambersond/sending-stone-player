@@ -10,6 +10,7 @@ import { SummonCreatureList } from './summon-creature-list'
 import { SummonGo } from './summon-go'
 import { TargetList } from './target-list'
 import { TickList } from './tick-list'
+import { TransformChoices } from './transform-choices'
 import { useChoices } from './use-choices'
 import { useListFocus } from './use-list-focus'
 import { useSummonCreatures } from './use-summon-creatures'
@@ -20,13 +21,18 @@ import {
   leadFor,
   levelChips,
   modeChips,
+  noCreatureWords,
   poolChips,
   sectionsOf,
   tickedOf,
   tickGo,
+  transformChooser,
+  transformLine,
 } from './utils'
 import { creatureLineWords } from '@/features/sheet/utils/summons'
-import type { Picked, Picking, Targeting, Whom } from './types'
+import { atOnceOf } from '@/features/sheet/utils/transforms'
+import { useTableRole } from '@/hooks/use-table-api'
+import type { Options, Picked, Picking, Targeting, Whom } from './types'
 import type { SummonCreatureList as CreatureList } from '@/features/rolling/types'
 import type { Belonging } from '@/features/sheet/types'
 import type { SummonCreaturesInput } from '@/types/roll'
@@ -47,7 +53,8 @@ const NO_READ = async (): Promise<CreatureList> => ({ reason: 'unavailable' })
  * has it; and, from module 0.56.0, a live line saying the warning where more are ticked than it
  * takes, kept here so that it stays put as the list beneath changes. From module 0.58.0, where a
  * summoning's player may choose its creature, its list in their place while `listing`, the
- * choices kept, hidden, as they were.
+ * choices kept, hidden, as they were; and from module 0.59.0 a transformation's way and creature
+ * likewise, and who transforms them, made only at someone where the game makes it as it's cast.
  * @param targetless - Whether it's a constant companion's with no token on any scene, from module
  *   0.54.0, which lists no one, and says why.
  */
@@ -102,6 +109,7 @@ export function Choices({
     profile,
     setChosen,
     summoning,
+    transforming,
     row,
     choosableAt,
     whom,
@@ -119,17 +127,35 @@ export function Choices({
     moreTargets,
     onPick,
   })
-  // From module 0.58.0, the creature of a summoning by Challenge Rating, chosen from its list.
+  const role = useTableRole()
+  // From module 0.58.0, the creature of a summoning by Challenge Rating, chosen from its list; and
+  // from module 0.59.0 a transformation's.
   const creatures = useSummonCreatures(readCreatures ?? NO_READ)
   const focus = useListFocus(listing)
-  const chooses = creatureChooser(summoning.summon, readCreatures !== undefined)
-  const listed = chooses
-    ? creatureListing(
-        picking.action,
-        summoning.choice?.profile,
-        summoning.level,
-      )
+  const canRead = readCreatures !== undefined
+  const transforms = transformChooser(transforming.transform, canRead)
+  const summonProfile = creatureChooser(summoning.summon, canRead)
+    ? summoning.choice?.profile
     : undefined
+  const listed = creatureListing(
+    picking.action,
+    transforms ? transforming.profile : summonProfile,
+    transforms ? transforming.level : summoning.level,
+  )
+  const chosenCreature = transforms ? transforming.creature : summoning.creature
+  const chooseCreature = transforms
+    ? transforming.chooseCreature
+    : summoning.chooseCreature
+  const chooser = listed
+    ? { choose: focus.choose, change: focus.change, onChoose: () => openList() }
+    : undefined
+  // Where the game transforms them as it's cast, its line is left out while no one is listed, as
+  // Cast is held for that reason alone.
+  const atOnce = atOnceOf(transforming.transform)
+  const line =
+    transforming.transform && !(whom.kind === 'use' && whom.someone)
+      ? transformLine(role, atOnce)
+      : undefined
   const openList = () => {
     if (!listed) return
     creatures.load(listed)
@@ -175,15 +201,12 @@ export function Choices({
           )}
           <SummonChoices
             summoning={summoning}
-            chooser={
-              listed
-                ? {
-                    choose: focus.choose,
-                    change: focus.change,
-                    onChoose: openList,
-                  }
-                : undefined
-            }
+            chooser={transforms ? undefined : chooser}
+          />
+          <TransformChoices
+            transforming={transforming}
+            chooser={transforms ? chooser : undefined}
+            line={line}
           />
           {modes.length > 0 && (
             <ChipRow
@@ -201,6 +224,7 @@ export function Choices({
             profile={profile}
             summon={summoning.choice}
             creature={summoning.creature?.name}
+            held={transforming.held}
             combat={combat}
             belongings={belongings}
             onPick={onPick}
@@ -213,15 +237,16 @@ export function Choices({
       {listing && listed && (
         <SummonCreatureList
           listing={creatures.listing}
-          initial={summoning.creature?.uuid}
+          initial={chosenCreature?.uuid}
+          empty={noCreatureWords(transforms && atOnce)}
           onRetry={() => creatures.load(listed)}
           onTake={each => {
-            summoning.chooseCreature({
+            chooseCreature({
               uuid: each.uuid,
               name: each.name,
               line: creatureLineWords(each.size, each.type, each.cr),
               profile: listed.profile,
-              level: summoning.level,
+              level: transforms ? transforming.level : summoning.level,
             })
             onListing?.(false)
           }}
@@ -234,7 +259,9 @@ export function Choices({
 /**
  * Whom at, as `whomOf` has it: those to tick, with the warning where more are ticked than it takes
  * (`over`, from module 0.56.0), one to tap, what to enchant, no one for one that summons, or no one
- * to pick, saying why where it would pick (item 119), its button described by it.
+ * to pick, saying why where it would pick (item 119), its button described by it. From module
+ * 0.59.0, one that must be made at someone isn't made at no one, and none of it is made while
+ * `held`, as a transformation the game makes as it's cast waits for its creature.
  */
 function WhomChoice({
   whom,
@@ -244,6 +271,7 @@ function WhomChoice({
   profile,
   summon,
   creature,
+  held = false,
   combat,
   belongings,
   onPick,
@@ -251,11 +279,13 @@ function WhomChoice({
   whom: Whom
   targeting: Targeting
   over?: string
-  options: Pick<Picked, 'slot' | 'ammunition' | 'attackMode'>
+  options: Options
   profile?: SheetEnchantProfile
   summon?: Picked['summon']
   /** The name of the creature its player chose, from module 0.58.0. */
   creature?: string
+  /** Whether it waits for its creature to be chosen, from module 0.59.0. */
+  held?: boolean
   combat?: TableCombat
   belongings: ReadonlyMap<string, Belonging>
   onPick: (picked: Picked) => void
@@ -270,6 +300,7 @@ function WhomChoice({
           whom={whom}
           targeting={targeting}
           over={over}
+          held={held}
           combat={combat}
         />
       )
@@ -282,8 +313,9 @@ function WhomChoice({
           {...search}
           last={whom.last}
           preset={whom.preset}
+          held={held}
           onTap={combatant => pick([combatant])}
-          onNone={() => pick([])}
+          onNone={whom.someone ? undefined : () => pick([])}
         />
       )
     }
@@ -343,6 +375,7 @@ function WhomChoice({
           {untargeted && <Untargeted id={reason} words={untargeted} />}
           <Go
             label={whom.verb}
+            disabled={held || whom.someone}
             describedBy={untargeted ? reason : undefined}
             onGo={() => onPick({ ...(at ?? { targets: [] }), ...options })}
           />
@@ -364,17 +397,20 @@ function Untargeted({ id, words }: Readonly<{ id: string; words: string }>) {
 /**
  * Those to tick, as many as a use or an area attack takes at the slot chosen, or the level, named
  * where it's a spell's, or from module 0.56.0 more, with a warning beside the button, where the
- * game takes them; then made at those ticked.
+ * game takes them; then made at those ticked. From module 0.59.0 not made at none where it must be
+ * made at someone, nor while `held`.
  */
 function TickStep({
-  whom: { targets, area, most: takes, level, soft, verb, helps },
+  whom: { targets, area, most: takes, level, soft, verb, helps, someone },
   targeting: { ticked, setTicked, search, pick },
   over,
+  held,
   combat,
 }: Readonly<{
   whom: Extract<Whom, { kind: 'tick' }>
   targeting: Targeting
   over?: string
+  held: boolean
   combat?: TableCombat
 }>) {
   const { most, cap, chosen } = tickedOf(ticked, targets, takes, soft)
@@ -393,6 +429,7 @@ function TickStep({
         )
       }
       go={tickGo(verb, chosen.length)}
+      held={held || (!!someone && chosen.length === 0)}
       over={over}
       onGo={() => pick(targets.filter(({ id }) => chosen.includes(id)))}
     />

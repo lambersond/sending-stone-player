@@ -4,6 +4,7 @@ import type {
   EnchantChoice,
   DamageModifiers,
   SummonChoice,
+  TransformChoice,
 } from '@/types/roll'
 import type {
   SheetAction,
@@ -50,9 +51,12 @@ export type Picked = {
   enchant?: EnchantChoice
   /** For a use of a summon activity, from module 0.54.0, the creature, and its type and size. */
   summon?: SummonChoice
+  /** For a transformation with a choice, from module 0.59.0, its way and creature. */
+  transform?: TransformChoice
   /**
    * For a summoning by Challenge Rating, from module 0.58.0, the name of the creature its player
-   * chose, for the tray.
+   * chose, for the tray; and from module 0.59.0 a transformation's, or under Midi-QOL the way it
+   * transforms into one set creature.
    */
   creature?: string
   /** For damage on its own, from module 0.41.0: spend what its use would, as its switch says. */
@@ -73,7 +77,9 @@ export type Section = {
  * it enchants; for one that summons, from module 0.54.0, no one, the creature placed in Foundry; an
  * attack with no one to make it at; or a use with no one to pick, at its user where it's made there
  * by default. Where an attack, or a use that picks its targets, has no one to make it at, why no
- * one is listed (`untargeted`, item 119).
+ * one is listed (`untargeted`, item 119). From module 0.59.0, a use that must be made at someone,
+ * as a transformation the game makes as it's cast (`someone`): no "No target" to tap, none ticked
+ * not made, and with no one listed, not made at all.
  */
 export type Whom =
   | {
@@ -92,6 +98,7 @@ export type Whom =
       spell: boolean
       verb: string
       helps: boolean
+      someone?: true
     }
   | {
       kind: 'tap'
@@ -99,6 +106,7 @@ export type Whom =
       sections: Section[]
       last?: string
       preset?: string
+      someone?: true
     }
   | { kind: 'enchant'; enchant: SheetEnchant; verb: string }
   | { kind: 'summon'; verb: string }
@@ -108,6 +116,7 @@ export type Whom =
       verb: string
       at?: Pick<Picked, 'targets' | 'self'>
       untargeted?: string
+      someone?: true
     }
 
 /**
@@ -122,7 +131,17 @@ export type Targeting = {
 }
 
 /**
- * The creature its player chose for a summoning by Challenge Rating, from module 0.58.0: its
+ * What an attack or a use is made with beyond whom at: the slot, the ammunition and the attack
+ * mode, and from module 0.59.0 a transformation's way and creature.
+ */
+export type Options = Pick<
+  Picked,
+  'slot' | 'ammunition' | 'attackMode' | 'transform' | 'creature'
+>
+
+/**
+ * The creature its player chose for a summoning by Challenge Rating, from module 0.58.0, or from
+ * module 0.59.0 a transformation's: its
  * compendium Actor's uuid, its name and line ("Medium Beast · CR 1/4"), and the profile and level
  * it was chosen for, as it may not fit another.
  */

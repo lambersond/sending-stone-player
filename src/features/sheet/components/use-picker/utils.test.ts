@@ -20,6 +20,10 @@ import {
   tapLead,
   tapsOne,
   tickedOf,
+  transformCreatureWords,
+  transformLine,
+  transformPicks,
+  transformPresets,
   untargetedWords,
   whomOf,
 } from './utils'
@@ -27,10 +31,13 @@ import {
   sheetAction,
   summonProfile,
   summoningSheet,
+  transformProfile,
+  transformUse,
   wildCompanionAction,
 } from '@/mocks/sending-stone'
 import { sheetActions } from '@/utils/sheet-actions'
-import type { ChipOption, Picking, Whom } from './types'
+import type { ChipOption, ChosenCreature, Picking, Whom } from './types'
+import type { SeatRole } from '@/types/seats'
 import type {
   SheetAction,
   SheetCastLevel,
@@ -149,6 +156,184 @@ describe('use-picker utils for summon activities, from module 0.54.0', () => {
       'Your Gamemaster places it in Foundry from the card.',
     )
     expect(summonLine('gm')).toBe('You place it in Foundry from the card.')
+  })
+})
+
+// The picker's rules for a transformation with a choice, from module 0.59.0 (item 132): when one
+// asks before it's cast, what it's cast with where it asks nothing, and its words.
+
+/** Shapes of the Pack's ways, the horse from the 5th. */
+const PACK = [
+  transformProfile('packWolf0000000', 'Wolf'),
+  transformProfile('packHorse000000', 'Riding Horse', { min: 5 }),
+]
+
+/**
+ * A transformation with a choice, its ways so: a feature with no level, or a spell of the 3rd as
+ * Conjure Animals is on Thorin's sheet.
+ */
+const shapes = (
+  transform: Partial<NonNullable<SheetUse['transform']>> = {},
+  spell = false,
+): SheetAction => {
+  const activity = transformUse('spTransform', { profiles: PACK, ...transform })
+  return spell
+    ? { ...actionOf('conjureAnimals'), activity }
+    : sheetAction({
+        id: 'shapesOfPack',
+        name: 'Shapes of the Pack',
+        type: 'feat',
+        activity,
+      })
+}
+
+describe('use-picker utils for a transformation with a choice, from module 0.59.0', () => {
+  it.each<[string, SheetAction, boolean, boolean]>([
+    ['one way at its level', shapes(), false, false],
+    [
+      'two ways at its level',
+      shapes({ profiles: [PACK[0], { ...PACK[1], min: null }] }),
+      false,
+      true,
+    ],
+    ['no way at its level', shapes({ profiles: [PACK[1]] }), false, true],
+    [
+      'a creature its player may choose, at a seat that can list them',
+      shapes({ choosable: true }),
+      true,
+      true,
+    ],
+    [
+      'a creature its player may choose, at a seat that can’t',
+      shapes({ choosable: true }),
+      false,
+      false,
+    ],
+    [
+      'one way the game makes as it’s cast',
+      shapes({ atOnce: true }),
+      false,
+      true,
+    ],
+  ])('asks for %s: %s', (_name, action, choosing, asked) => {
+    expect(
+      asks(using(action), undefined, sheet.spells, NO_CASTS, false, choosing),
+    ).toBe(asked)
+  })
+
+  it('casts one that asks nothing as dnd5e presets it: its default slot and first way there', () => {
+    expect(transformPresets(shapes(), sheet.spells)).toEqual({
+      transform: { profile: 'packWolf0000000' },
+    })
+    expect(transformPresets(shapes({}, true), sheet.spells)).toEqual({
+      slot: 'spell3',
+      transform: { profile: 'packWolf0000000' },
+    })
+    // No way at its level: cast with none, which the game refuses.
+    expect(
+      transformPresets(shapes({ profiles: [PACK[1]] }, true), sheet.spells),
+    ).toEqual({ slot: 'spell3' })
+    // Nothing for anything else.
+    expect(transformPresets(wolves(), sheet.spells)).toEqual({})
+  })
+
+  const WOLF: ChosenCreature = {
+    uuid: 'Compendium.dnd5e.monsters.Actor.wolf000000000000',
+    name: 'Wolf',
+    line: 'Medium Beast · CR 1/4',
+    profile: 'polymorphCr00000',
+    level: 4,
+  }
+
+  it.each<[string, NonNullable<SheetUse['transform']>, boolean, object]>([
+    [
+      'a creature chosen',
+      { profiles: PACK, choosable: true },
+      true,
+      {
+        transform: { profile: 'polymorphCr00000', creature: WOLF.uuid },
+        creature: 'Wolf',
+      },
+    ],
+    [
+      'none chosen, from the card',
+      { profiles: PACK, choosable: true },
+      false,
+      { transform: { profile: 'polymorphCr00000' } },
+    ],
+    [
+      'a set way the game makes as it’s cast',
+      { profiles: PACK, atOnce: true },
+      false,
+      {
+        transform: { profile: 'polymorphCr00000' },
+        creature: 'Challenge Rating of 4 or lower',
+      },
+    ],
+  ])('casts one with %s', (_name, transform, chosen, picks) => {
+    expect(
+      transformPicks(
+        transform,
+        'polymorphCr00000',
+        'Challenge Rating of 4 or lower',
+        chosen ? WOLF : undefined,
+      ),
+    ).toEqual(picks)
+  })
+
+  it.each<[SeatRole, boolean, string]>([
+    [
+      'player',
+      false,
+      'Your Gamemaster transforms them in Foundry from the card.',
+    ],
+    ['gm', false, 'You transform them in Foundry from the card.'],
+    ['player', true, 'The game transforms them as it’s cast.'],
+    ['gm', true, 'The game transforms them as it’s cast.'],
+  ])('says at the %s’s seat, as it’s cast %p: %s', (role, atOnce, line) => {
+    expect(transformLine(role, atOnce)).toBe(line)
+  })
+
+  it.each<[boolean, boolean, string]>([
+    [false, true, 'Your Gamemaster chooses in Foundry.'],
+    [true, true, 'Choose the creature: the game transforms them as it’s cast.'],
+    [false, false, 'You choose in Foundry from the card.'],
+  ])(
+    'says of its creature, none chosen, as it’s cast %p, at a seat that lists them %p: %s',
+    (atOnce, choosing, words) => {
+      expect(transformCreatureWords(atOnce, choosing)).toBe(words)
+    },
+  )
+
+  // One the game makes as it's cast must be made at someone: where no one is listed, it says why
+  // and is held; where there's someone, the tap can't be made at no one.
+  it('says one made as it’s cast must be made at someone', () => {
+    const whom = (someone: boolean, combat?: TableCombat) =>
+      whomOf({
+        picking: { kind: 'use', action: shapes() },
+        combat,
+        areas: true,
+        selfTargets: false,
+        targetless: false,
+        moreTargets: true,
+        helpful: false,
+        base: null,
+        castAt: null,
+        someone,
+      })
+    expect(whom(true)).toMatchObject({ kind: 'use', someone: true })
+    expect(whom(true)).toHaveProperty('untargeted')
+    expect(whom(false)).not.toHaveProperty('someone')
+    const fight: TableCombat = {
+      id: 'cmbt1',
+      name: null,
+      underWay: true,
+      active: true,
+      round: 1,
+      combatants: foes('a', 'b'),
+    }
+    expect(whom(true, fight)).toMatchObject({ kind: 'tap', someone: true })
+    expect(whom(false, fight)).not.toHaveProperty('someone')
   })
 })
 

@@ -21,17 +21,20 @@ const PLAIN_BUTTON =
  * them from the campaign's compendiums: "Finding creatures…" while it does, why not and Try again
  * where it couldn't; then a search, their count, each as a radio, strongest first, arrows moving
  * the check; and a button at the foot that takes the one checked, named on it ("Choose Wolf")
- * though a search hides it, as Wild Shape's Learn names its Beast.
+ * though a search hides it, as Wild Shape's Learn names its Beast. Where none fits, `empty`.
  */
 export function SummonCreatureList({
   listing,
   initial,
+  empty,
   onRetry,
   onTake,
 }: Readonly<{
   listing?: CreatureListing
   /** The creature chosen already, checked as the list opens. */
   initial?: string
+  /** What it says where no creature fits. */
+  empty: string
   onRetry: () => void
   onTake: (creature: SummonCreature) => void
 }>) {
@@ -66,12 +69,7 @@ export function SummonCreatureList({
   }
   const { creatures, more, cr } = listing.list
   if (creatures.length === 0) {
-    return (
-      <p className='text-sm text-text-secondary'>
-        No creature in your campaign’s compendiums fits. Your Gamemaster chooses
-        in Foundry.
-      </p>
-    )
+    return <p className='text-sm text-text-secondary'>{empty}</p>
   }
   const shown = creatures.filter(each => matchesSearch([each.name], query))
   const ids = shown.map(({ uuid }) => uuid)

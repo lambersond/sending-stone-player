@@ -9,6 +9,13 @@ import {
   summonOf,
 } from '@/features/sheet/utils/summons'
 import {
+  atOnceOf,
+  offeredTransforms,
+  transformChoiceOf,
+  transformChoosable,
+  transformOf,
+} from '@/features/sheet/utils/transforms'
+import {
   slotPools,
   ordinal,
   defaultPool,
@@ -32,7 +39,15 @@ import {
 } from '@/utils/uses'
 import { articled } from '@/utils/wild-shape'
 import { capitalized } from '@/utils/wild-shape-words'
-import type { ChipOption, Picked, Picking, Section, Whom } from './types'
+import type {
+  ChipOption,
+  ChosenCreature,
+  Options,
+  Picked,
+  Picking,
+  Section,
+  Whom,
+} from './types'
 import type { AloneChoice } from '@/features/sheet/utils/types'
 import type { AloneSelection, SummonCreaturesInput } from '@/types/roll'
 import type { SeatRole } from '@/types/seats'
@@ -43,6 +58,7 @@ import type {
   SheetEnchant,
   SheetSpellSection,
   SheetSummon,
+  SheetTransform,
   SheetCastLevel,
   SheetUseTargets,
   SlotPool,
@@ -348,6 +364,15 @@ export function asks(
       creatureChooser(summon, choosing)
     )
   }
+  // From module 0.59.0 a transformation with a choice asks as `transformAsks` says.
+  const transform =
+    picking.kind === 'use' ? transformOf(picking.action.activity) : undefined
+  if (
+    transform &&
+    transformAsks(picking.action, transform, spellbook, casts, choosing)
+  ) {
+    return true
+  }
   const targets =
     picking.kind === 'attack'
       ? targetsOf(combat)
@@ -358,6 +383,28 @@ export function asks(
     levels.length > 0 ||
     ammunition.length > 0 ||
     modes.length > 0
+  )
+}
+
+/**
+ * Whether a transformation with a choice asks before it's cast, beyond whom at, from module 0.59.0:
+ * where it offers other than one way at the level it's cast at by default, where its player may
+ * choose its creature at a seat that can list them (`choosing`), or wherever the game makes it as
+ * it's cast, as it needs someone to make it at.
+ */
+function transformAsks(
+  action: SheetAction,
+  transform: SheetTransform,
+  spellbook: SheetSpellSection[],
+  casts: CastIndex,
+  choosing: boolean,
+): boolean {
+  const slot = defaultSlot(action, spellbook, casts)
+  const level = castAtLevel(action, spellbook, slot, casts)
+  return (
+    offeredTransforms(transform, level).length !== 1 ||
+    transformChooser(transform, choosing) ||
+    atOnceOf(transform)
   )
 }
 
@@ -407,6 +454,48 @@ export function summonPicks(
 }
 
 /**
+ * How a transformation with a choice is cast where nothing is asked, from module 0.59.0, as dnd5e's
+ * dialog would preset it: at the level a spell is cast at by default, with its slot, or for one an
+ * item casts, the level; in the first way it offers there. Nothing for anything else; no way for
+ * one that offers none there, which the game then refuses.
+ */
+export function transformPresets(
+  action: SheetAction,
+  spellbook: SheetSpellSection[],
+  casts: CastIndex = NO_CASTS,
+): Pick<Picked, 'slot' | 'transform'> {
+  const transform = transformOf(action.activity)
+  if (!transform) return {}
+  const slot = defaultSlot(action, spellbook, casts)
+  const level = castAtLevel(action, spellbook, slot, casts)
+  const [profile] = offeredTransforms(transform, level)
+  return {
+    ...(slot && { slot }),
+    ...(profile && { transform: transformChoiceOf(profile.id) }),
+  }
+}
+
+/**
+ * What a transformation with a choice is cast with, from module 0.59.0: the way chosen and the
+ * creature its player chose, where they chose one, for the game; and for the tray, the creature's
+ * name, or, where the game transforms its targets as it's cast, the way's, which is then one set
+ * creature's, as one by Challenge Rating needs its creature.
+ * @param label - The way's name, as dnd5e's dialog writes it at the level it's cast at.
+ */
+export function transformPicks(
+  transform: SheetTransform,
+  profile: string,
+  label: string,
+  creature?: ChosenCreature,
+): Pick<Options, 'transform' | 'creature'> {
+  const name = creature?.name ?? (atOnceOf(transform) ? label : undefined)
+  return {
+    transform: transformChoiceOf(profile, creature?.uuid),
+    ...(name && { creature: name }),
+  }
+}
+
+/**
  * A summon activity's creature as the game is asked for it: with the type and size chosen, else
  * the first it offers a choice of, as dnd5e presets them; none where it offers no choice.
  */
@@ -438,6 +527,17 @@ export function creatureChooser(
   canRead: boolean,
 ): boolean {
   return canRead && choosableOf(summon)
+}
+
+/**
+ * Whether a transformation's picker offers its player the creature to choose, from module 0.59.0:
+ * one its sheet marks choosable, at a seat that can list the creatures.
+ */
+export function transformChooser(
+  transform: SheetTransform | undefined,
+  canRead: boolean,
+): boolean {
+  return canRead && transformChoosable(transform)
 }
 
 /**
@@ -482,6 +582,46 @@ export function creaturesFailedWords(role: SeatRole, key: string): string {
 export function summonLine(role: SeatRole): string {
   const { places } = seatWords(role)
   return `${capitalized(places)} it in Foundry from the card.`
+}
+
+/**
+ * The line above a transformation's button, from module 0.59.0, as the seat reads it: that the
+ * Gamemaster transforms them in Foundry from the card, or the Gamemaster's seat does; or, where the
+ * game transforms them as it's cast (`atOnce`), that it does.
+ */
+export function transformLine(role: SeatRole, atOnce: boolean): string {
+  if (atOnce) return 'The game transforms them as it’s cast.'
+  return `${capitalized(seatWords(role).transforms)} them in Foundry from the card.`
+}
+
+/**
+ * What a transformation's Creature row says while none is chosen, from module 0.59.0: that the
+ * Gamemaster chooses in Foundry; or, where the game transforms them as it's cast (`atOnce`), that
+ * one must be chosen; or, at a seat that can't list them, that it's chosen from its card there, as
+ * one the game transforms as it's cast is used in Foundry from such a seat (`seatedSheet`).
+ * @param choosing - Whether the seat can list the creatures.
+ */
+export function transformCreatureWords(
+  atOnce: boolean,
+  choosing: boolean,
+): string {
+  if (!choosing) return 'You choose in Foundry from the card.'
+  return atOnce
+    ? 'Choose the creature: the game transforms them as it’s cast.'
+    : 'Your Gamemaster chooses in Foundry.'
+}
+
+/**
+ * What a creature list says where no creature in the campaign's compendiums fits, from module
+ * 0.58.0: that the Gamemaster chooses in Foundry; or, from module 0.59.0, for a transformation the
+ * game transforms them by as it's cast (`atOnce`), which can't be cast from here without one, that
+ * it's used in Foundry.
+ */
+export function noCreatureWords(atOnce: boolean): string {
+  const none = 'No creature in your campaign’s compendiums fits'
+  return atOnce
+    ? `${none}, so it’s used in Foundry.`
+    : `${none}. Your Gamemaster chooses in Foundry.`
 }
 
 export function pillOf(
@@ -837,6 +977,8 @@ export function optionsOf(
  * @param base - The level it's cast at by default; `castAt` the level chosen.
  * @param targetless - Whether it's a constant companion's with no token on any scene, from module
  *   0.54.0, which lists no one.
+ * @param someone - Whether a use must be made at someone, from module 0.59.0: a transformation the
+ *   game makes as it's cast.
  */
 export function whomOf({
   picking,
@@ -858,6 +1000,7 @@ export function whomOf({
   helpful: boolean
   base: number | null
   castAt: number | null
+  someone?: boolean
 }): Whom {
   const { action } = picking
   const area =
@@ -905,7 +1048,9 @@ export function whomOf({
  * at one, the one tapped (`tapsOne`), the default marked, the lead
  * naming the level it's cast at as the tick list's does; at more, at one cast higher where the
  * game takes more, or at an area, at those ticked, as many as it takes at the level chosen, or
- * from module 0.56.0, where the game takes more (`soft`), more with a warning.
+ * from module 0.56.0, where the game takes more (`soft`), more with a warning. From module 0.59.0,
+ * one that must be made at someone says so (`someone`), as a transformation the game makes as it's
+ * cast, and says why no one is listed where there's no one to pick.
  */
 function whomOfUse(
   action: SheetAction,
@@ -918,6 +1063,7 @@ function whomOfUse(
     helpful,
     base,
     castAt,
+    someone = false,
   }: {
     combat?: TableCombat
     selfTargets: boolean
@@ -927,6 +1073,7 @@ function whomOfUse(
     helpful: boolean
     base: number | null
     castAt: number | null
+    someone?: boolean
   },
 ): Whom {
   const use = action.activity!
@@ -943,9 +1090,10 @@ function whomOfUse(
       verb,
       at,
       ...(!at &&
-        picksTargets(use) && {
+        (picksTargets(use) || someone) && {
           untargeted: untargetedWords(combat, targetless),
         }),
+      ...(!at && someone && { someone: true as const }),
     }
   }
   if (tapsOne(most, soft, base, castAt)) {
@@ -954,6 +1102,7 @@ function whomOfUse(
       lead: tapLead(verb, saidLevel(use.targets, base, castAt)),
       sections: sectionsOf(targets, combat, { helpful }),
       preset: preset?.id,
+      ...(someone && { someone: true as const }),
     }
   }
   return {
@@ -966,6 +1115,7 @@ function whomOfUse(
     spell: base !== null,
     verb: `${verb} at`,
     helps: helpful,
+    ...(someone && { someone: true as const }),
   }
 }
 

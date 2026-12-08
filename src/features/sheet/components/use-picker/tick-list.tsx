@@ -12,7 +12,8 @@ import type { Section } from './types'
  * Combatants to tick, as many as a use takes, or from module 0.56.0 more, with a warning beside the
  * button, where the game takes them; then made at those ticked. Those ticked stay in the list
  * whatever is searched. Beneath them, above the button, that only those in the encounter can be
- * targeted (`Sections`, item 119).
+ * targeted (`Sections`, item 119). From module 0.59.0 not made while `held`, as at none ticked
+ * where it must be made at someone.
  */
 export function TickList({
   lead,
@@ -23,6 +24,7 @@ export function TickList({
   full,
   onToggle,
   go,
+  held = false,
   over,
   onGo,
 }: Readonly<{
@@ -35,6 +37,8 @@ export function TickList({
   full: boolean
   onToggle: (id: string) => void
   go: string
+  /** Whether it may not be made yet, from module 0.59.0. */
+  held?: boolean
   /**
    * Where more are ticked than it takes, from module 0.56.0, the warning's words, said beside the
    * button.
@@ -83,7 +87,13 @@ export function TickList({
       />
       <div className='mt-3 flex items-center gap-2'>
         {over && <OverLimit words={over} />}
-        <Go label={go} onGo={onGo} className='flex-1' glyph={!over} />
+        <Go
+          label={go}
+          disabled={held}
+          onGo={onGo}
+          className='flex-1'
+          glyph={!over}
+        />
       </div>
     </div>
   )
