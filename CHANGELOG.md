@@ -48,10 +48,10 @@ so an item from it is named with its number when it was built, which may since b
   item 140)
 - **A transformation's form and creature, chosen in the app.** A transformation with a choice is now
   cast from the app: one by Challenge Rating, such as Polymorph, one into one of several creatures,
-  such as Shapes of the Pack, and, under Midi-QOL, Midi's own. Before, each was used in Foundry,
-  where dnd5e asks which. Its picker has a Form row of the ways it offers at the level it's cast at,
-  as dnd5e's usage dialog offers them, Shapes of the Pack's Riding Horse from the 3rd; and for one
-  by Challenge Rating a Creature row, whose Choose… lists the creatures that fit in the campaign's
+  and, under Midi-QOL, Midi's own. Before, each was used in Foundry, where dnd5e asks which. Its
+  picker has a Form row of the ways it offers at the level it's cast at, as dnd5e's usage dialog
+  offers them, one that dnd5e offers only from a higher level listed from there up; and for one by
+  Challenge Rating a Creature row, whose Choose… lists the creatures that fit in the campaign's
   compendiums, as a summoning's does, or leaves it to the Gamemaster: "Your Gamemaster chooses in
   Foundry." Above Cast it says "Your Gamemaster transforms them in Foundry from the card." The card
   says what was chosen, as "Chosen on Sending Stone: Wolf for Challenge Rating of 4 or lower", and
@@ -61,13 +61,13 @@ so an item from it is named with its number when it was built, which may since b
   which transforms the targets as it's cast, the picker says "The game transforms them as it’s
   cast.", Cast waits for the creature of one by Challenge Rating and is made only at someone, and
   the tray says "Gorrak transformed into a Wolf"; Midi's own on its user alone is cast at the
-  character's token. At the Gamemaster's seat and a companion's pane the creature is chosen from the
-  card in Foundry, and Midi's own by Challenge Rating, whose creature only its player chooses in the
-  app, is used in Foundry. One an item casts is cast with its form, never its creature. In Foundry,
-  the setting Summoned creatures come from is now "Summoned and transformed creatures come from".
-  Help says so. Needs Sending Stone 0.59.0 in Foundry; with 0.58.0, Polymorph has no Cast and Shapes
-  of the Pack is used as it is, into the one creature it offers at its own level; with an older one,
-  neither is cast from the app. (app and module, item 132)
+  character's token. At the Gamemaster's seat, at a companion's pane and from an item that casts it,
+  the creature is chosen from the card in Foundry, and Midi's own by Challenge Rating, whose
+  creature only its player chooses in the app, is used in Foundry. In Foundry, the setting Summoned
+  creatures come from is now "Summoned and transformed creatures come from". Help says so. Needs
+  Sending Stone 0.59.0 in Foundry; with 0.58.0, Polymorph has no Cast, and one into one of several
+  creatures that offers one at its own level is used as it is, at a level that offers only that one;
+  with an older one, neither is cast from the app. (app and module, item 132)
 
 ### Fixes
 
@@ -83,7 +83,7 @@ so an item from it is named with its number when it was built, which may since b
   no spell. As the form goes, by any return or by hand, the module now points each card of the
   form's copy of one of her own items at her own copy, and its speaker at her where the beast spoke
   it: the card's Save and its Damage, at the slot it was cast with, find her spell after the return,
-  and the app shows the card as hers. The tray's Damage for her use rolls after the return too,
+  and the app shows the card as hers. The app's Damage for her use rolls after the return too,
   except under Midi-QOL, which keeps the use the beast's. The beast's own Bite's cards are left as
   they were. Done by the Gamemaster's Foundry, where one is connected. Needs Sending Stone 0.59.0 in
   Foundry; with an older one, the Gamemaster rolls such a card's saves and damage by hand. (module,
@@ -132,15 +132,15 @@ so an item from it is named with its number when it was built, which may since b
   the waiting toast, starting the toasts 8 px below it, and Tab on past their place putting them
   back below the row (item 109). `favoriting`'s part 14, in its plain and dnd5e 6.0.5 runs, checks
   at 1366 px Enter on Stealth's roll, first of the second list, starting its toast below it, a click
-  on the header putting them back, and a mouse click leaving its toast over it (item 109); his spell
-  slots' Move down with its order lost put back with focus on them, and focus on the first of the
-  second list kept as the window narrows and widens (item 110); and at 1280 px a damage chip under
-  their place rolled by Enter (item 109), and a Move up with its order lost put back with focus on
-  it, which React keeps, as within one list the row is moved and not drawn anew. `signin`'s new part
-  7 (item 140), its lanes' servers now turning both sign-in providers on, each with a client id and
-  secret no provider knows (`e2e/env.sh`), checks the switch off and its hint; Discord's
-  `prompt=none`, and Google's none, as before; turned on, its cookie `HttpOnly`, `Lax`, on the path
-  `/` and for 400 days, the note, and on after a reload; Discord's `consent`, Google's
+  on the header putting them back, and a mouse click leaving its toast over it (item 109); Thorin's
+  spell slots' Move down with its order lost put back with focus on them, and focus on the first of
+  the second list kept as the window narrows and widens (item 110); and at 1280 px a damage chip
+  under their place rolled by Enter (item 109), and a Move up with its order lost put back with
+  focus on it, which React keeps, as within one list the row is moved and not drawn anew (item 110).
+  `signin`'s new part 7 (item 140), its lanes' servers now turning both sign-in providers on, each
+  with a client id and secret no provider knows (`e2e/env.sh`), checks the switch off and its hint;
+  Discord's `prompt=none`, and Google's none, as before; turned on, its cookie `HttpOnly`, `Lax`, on
+  the path `/` and for 400 days, the note, and on after a reload; Discord's `consent`, Google's
   `select_account`, and `consent` over a page's own prompt; at 320 px; Alice's session
   (`e2e-signin-6`) signed out on All characters with the device's cookie kept; and turned off,
   `prompt=none` again: each sign-in posted from the page and its address read, never followed, with
@@ -263,8 +263,11 @@ so an item from it is named with its number when it was built, which may since b
   (`transform5e.mjs`); `activity5e.mjs`'s click on a card's button is shared. The hello's key order
   in `rolls`, `companion-saves`, `later-dice`, `typed`, `summons` and `targets` now ends with
   `transforms`, and `wildshape.mjs`'s U28 reads the setting's new name. `test/README.md` and
-  `CLAUDE.md` count 57 harnesses and 143 runs, where they counted 55 and 135. (module, items 131,
-  132 and 133)
+  `CLAUDE.md` count 57 harnesses and 143 runs, where they counted 55 and 135. The import guard puts
+  the new `feature-slots.mjs` in the Ground layer, `sheet-transform.mjs` and `wild-shape-cards.mjs`
+  in the Sheets layer and `command-transform.mjs` in the Commands layer (`test/import-layers.mjs`):
+  the module's 92 scripts, 88 in v0.58.0, still stand in seven layers with no loop among their
+  imports. (module, items 131, 132 and 133)
 - **Refactors.** The rules of which chip can be chosen, kept twice, once in each picker, are one set
   in use-picker's utils (`poolChips`, `levelChips`, `ammunitionChips` and `modeChips`), and a row of
   chips and a long list of ways or creatures share the one Tab stop and the arrows with Wild Shape's
@@ -274,6 +277,69 @@ so an item from it is named with its number when it was built, which may since b
   `pack-creatures.mjs` (`summonPoolOf`, `creatureOf` and `creaturesIn`), for a transformation's
   listing to read them without an import of `command-summon.mjs` (item 132). (app and module, items
   110, 123 and 132)
+- **Docs for v0.59.** README.md's supported-versions table gains v0.59.0: a feature's way that names
+  the slot it spends and may spend a higher one, a transformation with a choice cast from the app,
+  and a spell's card from Wild Shape pointed at the druid's own spell, with what an older module
+  does instead; its Tested line gains module 0.58.0, which `e2e/skew.conf` now lists.
+  `e2e/README.md`'s files table says that the summons suite loads, since module 0.59.0, dnd5e's
+  transform activity, the card's Transform and its Shift-click, and with `MIDI=1` Midi-QOL's
+  transformation as it's cast, and it lists two flaws of the checks' own (items 142 and 143). Help
+  says who can be targeted (Attacks), that a feature's way names its slot (Spells and features),
+  where the toasts go with keyboard focus (Roll results), that a transformation such as Polymorph is
+  cast from here, in the Gamemaster's own words at their seat, that a feature's spell slot comes
+  with module 0.59.0 (What your Gamemaster turns on), and, in a new last section, Signing in and
+  out. The module's `PROTOCOL.md` has four "Module 0.59.0" entries: a Wild Shape form's cards
+  pointed at the character's copy as the form is deleted, each sent again in `chat.message.updated`;
+  `featureSlots` and a feature's or an item's `spellSlot`; a `use`'s `slot` for it, refused `"slot"`
+  at any other level; and `transforms`, the sheet's `transform`, a `use`'s `transform`, a
+  transformation's listing, `cr` `null` for no limit, its card's flags, line, Transform and
+  Shift-click. Its Transformations section adds that Midi-QOL's own on its user alone is cast at the
+  user's token, refused `"target"` and `"scene"`. The module's `README.md` gains a Transformations
+  bullet, says a feature's slot way is spent at the level chosen and a form's cards follow the druid
+  after the return, names the setting "Summoned and transformed creatures come from" throughout,
+  adds a behavior note on how a transformation's creature is answered as it's cast, and gives its
+  Layout rows to `feature-slots.mjs`, `sheet-transform.mjs`, `command-transform.mjs` and
+  `wild-shape-cards.mjs`, widening seven more, and its Finished in Foundry bullet says which
+  transformations an older app leaves to Foundry or uses as it is; its `CLAUDE.md`'s layers say what
+  those four hold, it counts 57 harnesses and 143 runs, it says four kinds' runs share
+  `command-charges.mjs`, as they have since 0.58.0, and its rule on what an older app is sent adds
+  that a field sent only to an app that reads it, as a sheet's `inFoundry` and `spellSlot`, says
+  what the module makes too; and its `test/README.md`'s rows for `dice-core.mjs`, `activity5e.mjs`
+  and `transform5e.mjs` say what batch 15 gave them. (app and module, items 109, 119, 131, 132, 133
+  and 140)
+- **ROADMAP kept current.** ROADMAP.md gains a v0.59 section, the release candidate, listing eleven
+  checks to make at the table before module v0.59.0 is tagged: Wild Companion's spell-slot way, a
+  console line saying how the table's copy spends and scales, then its Use at the 2nd from the app;
+  Polymorph's activities, from the console; Polymorph cast from the app, its creature chosen and the
+  card's Transform making it without dnd5e's compendium browser; Polymorph under Midi-QOL,
+  transformed as it's cast, and whether one that leads with a save opens dnd5e's browser; Moonbeam's
+  card after Wild Shape's return, a console line naming whose spell it is before and after, and
+  again under Midi-QOL; a long chat log; and, for Public device, Discord's and Google's screens,
+  Discord's app installed, the app on the Home Screen, and a shared device that's signed in now;
+  with Safari's keyboard focus and screen readers as optional checks outside the table. v0.57's and
+  v0.58's checks stay as they were, not yet tried at the table. Under "Before v1.0", batch 15 reads
+  as done, its eight items taken out with a line saying so where each run of them stood, and the
+  plan's opening says batches 1 to 6 and 8 to 15 are done. Items 141 to 151, under "Found while
+  building Batch 15", are what batch 15 found: the theme's and Roll results' radio groups, which
+  don't answer the arrow keys (141); cookbook's count of dishes within the minute and
+  companionsaves' part 8 straight after part 7's card, flaws of the checks' own (142 and 143); a
+  slot given back at a higher level (144); a fixed spell level on anything but a spell naming the
+  wrong slot (145); character-pane's Bardic Inspiration test under load (146); the turn's toast over
+  the sheet's row of tabs (147); menus and popovers under the toasts (148); one switch, drawn six
+  times (149); the tray not naming, under dnd5e, a set creature chosen as a transformation's Form
+  (150); and a transformation's request and tray words, pinned by the e2e alone (151). Item 120 adds
+  that batch 15's transform pass saw its Fireball check fail at 41 once more, and item 135 widens to
+  a transformation's creature at the Gamemaster's seat. The known limits say that the picker says
+  whom it lists; how a feature's way spends a higher slot, its damage on its own, and that a way
+  that gives a slot back is used at its own level (item 144); where the toasts go with keyboard
+  focus, and where they don't (item 147), and that the favorites are drawn anew as the window gives
+  them a column of their own; that a spell's card from Wild Shape works after the return; what's
+  left to Foundry of transformations, and that under dnd5e one whose set creature isn't found is
+  used from the app as it is; the levels at which a spell's transformation into one creature is
+  turned down; at which seat a transformation's creature is chosen (item 135), from the setting now
+  named "Summoned and transformed creatures come from"; where Midi-QOL's own on its user alone is
+  cast; the tray's words for a set creature (item 150); and what Public device does and doesn't.
+  (app)
 
 ## v0.58.0 — 2026-12-03
 

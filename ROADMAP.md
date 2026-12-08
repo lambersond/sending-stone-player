@@ -453,11 +453,124 @@ where a check says so):
    Unconscious, as the rules have it. Give her a hit point back on her sheet: Unconscious should go
    with it, as dnd5e's own does (else item 134).
 
+## v0.59 (release candidate)
+
+Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc entry. These
+checks are made at a real table before module v0.59.0 is tagged. The picker's rows, who it says can
+be targeted, the toasts and keyboard focus rest on nothing of dnd5e, Foundry or Midi-QOL, and add
+no check; Public device rests on Discord's and Google's own screens, which the end-to-end checks
+never reach (checks 8 to 11).
+
+**To check at the table before module v0.59.0 is tagged** (built and tested against stand-ins only),
+with dnd5e 5.3.3 (and 6.0.5 where a check says so):
+
+1. **Wild Companion's spell-slot way at a higher level** (what rests on the table's Wild Companion
+   being as dnd5e's, likely the Player's Handbook module's copy; item 131): in the Gamemaster's
+   console (F12), with the druid's name for NAME, run:
+
+   ```
+   const acts = game.actors.getName("NAME").items.getName("Wild Companion").system.activities
+   ```
+
+   Then run:
+
+   ```
+   acts.map(a => [a.name, a.consumption.scaling,
+     a.consumption.targets.map(t => [t.type, t.target, t.value, t.scaling?.mode])])
+   ```
+
+   As dnd5e has it, "Summon with Spell Slot" reads `{ allowed: true, max: "" }` and
+   `["spellSlots", "1", "1", "level"]`; note what it reads. Then from the app, with Midi-QOL and
+   without: Wild Companion's row says "1st-level slot or higher" by Summon with Spell Slot
+   ("1st-level slot" where its activity doesn't scale). Its Use's picker has a Spell slot row:
+   choose the 2nd and Use. One 2nd-level slot is spent and no 1st, and the card's Summon places the
+   creature. With the 1st-level slots at 0, "1st · 0 left" can't be chosen and the picker starts at
+   the lowest level with one left; where the way doesn't scale, its row says "No slots left",
+   faded. The Gamemaster's page of the druid says the same, on a phone and in the Table layout
+   at 1280 px. Again under dnd5e 6.0.5.
+
+2. **Polymorph's activities** (what nothing on disk shows: the SRD's and the Player's Handbook
+   module's data; item 132): in the console, with Polymorph's uuid for UUID, run:
+
+   ```
+   const acts = (await fromUuid("UUID")).system.activities.contents
+   ```
+
+   Then run:
+
+   ```
+   acts.map(a => [a.type, a.transform?.mode, a.profiles])
+   ```
+
+   Note which activities it has (a save, then a transformation?), which spends the slot, and its
+   profile's `cr`, types, sizes and movement.
+
+3. **Polymorph cast from the app** (what rests on dnd5e's card and compendium browser as read from
+   its source; item 132): without Midi-QOL, at the player's seat, cast Polymorph from the app at a
+   creature, choosing its creature: Choose… lists those that fit from the compendiums under
+   Summoned and transformed creatures come from; choose a Wolf. The tray says "your Gamemaster
+   transforms NAME into a Wolf from the card", and the card in Foundry says "Chosen on Sending
+   Stone: Wolf for …". With the target's token selected, the card's Transform turns it into the
+   Wolf without dnd5e's compendium browser; Shift-click on a second such card's Transform opens the
+   browser. Restore Transformation brings it back, and the app shows each at both seats. Again
+   under dnd5e 6.0.5.
+4. **Polymorph under Midi-QOL** (what rests on Midi-QOL's source, read on GitHub and not on disk;
+   item 132): cast it from the app at a target, Cast waiting for its creature: choose a Wolf. Note
+   whether its save comes first, or the transformation is made at once whatever the save, as in
+   Foundry. The target is transformed as it's cast, with no browser on your screen, and the tray
+   says "NAME transformed into a Wolf". Where Polymorph leads with a save and Midi uses the
+   transformation as its other activity, note whether dnd5e's browser opens on your screen, as
+   with module 0.58.0; if so, its fix is a later item. At the Gamemaster's seat, Polymorph has no
+   Cast: it's used in Foundry.
+5. **Moonbeam's card after Wild Shape's return** (what rests on Foundry taking the bridge's write
+   and drawing it again at every seat, and on the Player's Handbook module's spells being dnd5e's;
+   item 133): with Allow Players to use Wild Shape from the app on, a Moon druid in Wild Shape
+   casts Moonbeam, from the app and once in Foundry, and concentrates on it. Before the return,
+   with its card the last message in chat, run this in the console:
+
+   ```
+   game.messages.contents.at(-1).flags.dnd5e.item.uuid
+   ```
+
+   It ends with the id of her own Moonbeam (`system.item.uuid` under dnd5e 6.0.5). Return, by the
+   app's Return and by other endings: the same line names her own actor. Save rolls for a token
+   selected, Damage rolls at the slot it was cast with, and Moonlit applied from the card's tray is
+   tied to her concentration: ending hers ends it. Once cast from the app while you view another
+   scene, and checked again after a reload. The app's Damage for her use rolls after the return.
+   Again under dnd5e 6.0.5.
+
+6. **Moonbeam's card under Midi-QOL** (what rests on Midi-QOL's hooks, not on disk; item 133): the
+   same, noting what Midi's own buttons on the card do after the return. The app's Damage for a
+   use made as the beast is still refused there, as before.
+7. **A long chat log** (item 133): the bridge reads every chat message as a form is deleted. Note
+   whether a return is slow in a world with a long chat log.
+8. **Discord's and Google's screens at a public sign-in** (what rests on a comment of 2020, not on
+   Discord's docs; item 140): with Public device on, Continue with Discord shows Discord's
+   authorize screen every time, naming the account. Note whether it offers a way to switch the
+   account; with none, the note on Sign in should drop "switch account there". Continue with
+   Google shows its account chooser every time.
+9. **Discord's app installed** (item 140): on a phone and a tablet with Discord's app installed
+   and signed in, note whether Continue with Discord opens the app or stays in the browser, whose
+   account it offers, and whether Discord's screen still shows.
+10. **The app on the Home Screen** (item 140): on an iPhone or an iPad, note whether the app
+    installed to the Home Screen shares Public device with Safari, or must have it turned on too.
+11. **A shared device that's signed in now** (item 140): sign out, turn on Public device on Sign in,
+    and sign in again: Discord's screen shows.
+
+Outside the table, as the end-to-end checks run in Chromium alone (optional):
+
+- **Safari's keyboard focus** (item 109): in Safari on a Mac at about 1366 px wide, Option+Tab to
+  the first favorite of the second list and press Enter: its toast starts below it.
+- **Screen readers** (item 123): on a phone with VoiceOver or TalkBack, Bless's Cast at reads as a
+  radio group, a swipe goes chip to chip and a double tap chooses. At a desk, Tab into Cast at
+  lands on the chosen level, Right moves it and Tab goes on to the targets; with NVDA or VoiceOver
+  on a Mac, the arrows move the choice.
+
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
-needed may change it as it goes. Batches 1 to 6 and 8 to 14 are done (14 as reset on 2026-12-01); 7
+needed may change it as it goes. Batches 1 to 6 and 8 to 15 are done (14 as reset on 2026-12-01); 7
 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03, and 15 one
 more on 2026-12-07, on the owner's word. The week of 2026-11-30 aims at batches 12 and 13, and 14
 and 15 as usage allows; the next week's are planned from where it ends.
@@ -500,14 +613,11 @@ and 15 as usage allows; the next week's are planned from where it ends.
     choosing the creature a summoning brings; and items 76, 77 and 78, what the end of Wild Shape
     keeps and leaves: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0.
 15. Items 109, 110 and 119, focus and the picker: a toast over the control that has focus, focus
-    lost when a favorite's move isn't made, and the picker saying nothing of who can't be ticked:
-    set on 2026-11-30, on the owner's word. With them, items 123, 131, 132 and 133, added on
-    2026-12-03, on the owner's word: the picker's chip rows and the arrow keys, a feature's
-    spell-slot way at a higher level, transformations with a choice from the app, and a spell's card
-    from Wild Shape after the return. And item 140, added on 2026-12-07, on the owner's word: a
-    public device's sign-in that asks who is signing in every time. Planned on 2026-12-03:
-    [docs/plans/batch-15/README.md](docs/plans/batch-15/README.md); item 140 on 2026-12-07:
-    [docs/plans/batch-15/device.md](docs/plans/batch-15/device.md).
+    lost when a favorite's move isn't made, and the picker saying nothing of who can't be ticked;
+    items 123, 131, 132 and 133, the picker's chip rows and the arrow keys, a feature's spell-slot
+    way at a higher level, transformations with a choice from the app, and a spell's card from Wild
+    Shape after the return; and item 140, a public device's sign-in that asks who is signing in
+    every time: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
 16. Items 69, 99, 100 and 102, the module's tidy-ups: what the import cycle left over, the checks of
     commands that aren't rolls, a description's hash, and its "a" or "an"; and items 94, 108, 118
     and 120, fixes to the harness and the e2e alone: set on 2026-11-30, on the owner's word. With
@@ -955,11 +1065,11 @@ Item 140, a public device's sign-in that asks who is signing in every time, is d
 142. **cookbook's count of dishes within the minute:** part 10 of `e2e/cookbook-e2e.mjs`, its
      refusals, posts dishes through the link until the app counts five in the last minute
      (`lastMinute`), with a check for each ("another dish within the minute"), so how many it checks
-     hangs on how many of the suite's earlier dishes are still within the minute: none in batch 15's
-     whole e2e pass of 2026-12-07, where the run counted 100 of its 102 though it ended 0, and two
-     at the landing before it. A check after the loop, that the five were reached with a 202 each,
-     would count the same whatever the time. Found in batch 15's whole e2e pass after its first
-     step. In no batch yet.
+     hangs on how many of the suite's earlier dishes are still within the minute. In batch 15's
+     whole e2e pass of 2026-12-07 three were, so it posted two, and the run counted 100 of its 102
+     checks though it ended 0; when the card's landing was checked before it, one was, and it posted
+     four. A check after the loop, that the five were reached with a 202 each, would count the same
+     whatever the time. Found in batch 15's whole e2e pass after its first step. In no batch yet.
 143. **companionsaves' part 8 straight after part 7's card, under load:** part 7 of
      `e2e/companionsaves-e2e.mjs` deletes the Spirit's concentration card and waits up to 15 s for
      its prompt to close, going on silently where it doesn't (`.catch(() => {})`); part 8 then
@@ -975,7 +1085,7 @@ Item 140, a public device's sign-in that asks who is signing in every time, is d
      activity spends one. Its row could say it regains a 1st-level slot or higher, and its picker
      ask the level, with no slot left needed, only slots of that level, and its Sorcery Points' cost
      by level shown; Midi-QOL's handling of it isn't read. The owner chose, on 2026-12-03, spent
-     slots only for batch 15 (slots-Q2). Found planning item 131. In no batch yet.
+     slots only for batch 15. Found planning item 131. In no batch yet.
 145. **A fixed spell level on anything but a spell names the wrong slot:** an item that isn't a
      spell but carries dnd5e's fixed spell level (`flags.dnd5e.spellLevel`, as a scroll's, its
      `value` 3 and its `base` 1), with an activity that spends a spell slot scaling by the slot's
@@ -1001,20 +1111,31 @@ Item 140, a public device's sign-in that asks who is signing in every time, is d
      lies is partly under it until the toast goes, or, for one that waits, until its × is pressed;
      item 109 moves the toasts only for one opened from the keyboard. The cog's settings and the
      Rolls popover are over them, at 100002. The owner chose, on 2026-12-03, to leave raising them
-     to a later item (focus-Q4). Found planning item 109. In no batch yet.
+     to a later item. Found planning item 109. In no batch yet.
 149. **One switch, drawn six times:** the app's switches, a hidden checkbox with a track and a knob
      (`peer sr-only`), are each drawn where they're used: Public device on Sign in
      (`src/app/login/public-device-switch.tsx`), the picker's Spend (`spend-switch.tsx`), Modify
      Damage's, the sheet's settings', and the distribute dialog's and the recipient list's. One
      small shared switch component could draw them all, alike; nothing at the table would change.
      Found building item 140. In no batch yet.
-150. **The tray's words for a set creature chosen as a transformation's Form:** under dnd5e, Shapes
-     of the Pack cast at Gorrak as the Riding Horse reads "your Gamemaster transforms Gorrak from
-     the card", without "into a Riding Horse", where under Midi-QOL the tray names it. The app can't
-     tell a transformation into set creatures from one by Challenge Rating, whose way's name,
-     "Challenge Rating of 4 or lower", is no creature: the sheet's `transform` names no mode, and a
-     companion's Polymorph comes without `choosable`, as Shapes of the Pack does. The module could
-     send the mode, an addition to the protocol, for the tray to name a set creature. Found building
+150. **The tray's words for a set creature chosen as a transformation's Form:** under dnd5e, the
+     tray doesn't name it, where under Midi-QOL it does. `summons` part 11 casts its Shapes of the
+     Pack as the Riding Horse at no one, and the tray reads "your Gamemaster transforms the targets
+     from the card", without "into a Riding Horse". No suite casts it at a target, where it would
+     read "your Gamemaster transforms Gorrak from the card". The app can't tell a transformation
+     into set creatures from one by Challenge Rating, whose way's name, "Challenge Rating of 4 or
+     lower", is no creature: the sheet's `transform` names no mode, and a companion's Polymorph
+     comes without `choosable`, as Shapes of the Pack does. The module could send the mode, an
+     addition to the protocol, for the tray to name a set creature. Found building item 132. In no
+     batch yet.
+151. **A transformation's request and tray words, pinned by the e2e alone:** no Jest test fails
+     where a use's `transform` is left off its request, by the character pane's `use-picking.ts` or
+     by `src/features/rolling/hooks/use-table-rolls.ts`, or where the local use's `transforming`,
+     which `use-sheet-roller.ts` keeps for the tray, is dropped: `transforms.integration.test.tsx`
+     checks only which seat has a Cast. `summons` part 10 reads both, the request's `transform` and
+     the tray's "your Gamemaster transforms Gorrak into a Wolf from the card", but the e2e isn't
+     run with every change. A cast in that test, as `summons.integration.test.tsx` casts Find
+     Familiar and checks what's posted and what the tray says, would catch either. Found building
      item 132. In no batch yet.
 
 ## v1.0
@@ -1243,10 +1364,13 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   of them.
 - A summoning whose creature isn't in Foundry is cast from the app, but its card's Summon button
   can't find the creature: the Gamemaster places one by hand.
-- A transformation with a choice, such as Polymorph or Shapes of the Pack, is cast from the app only
-  with Sending Stone 0.59.0 in Foundry; with 0.58.0, one into one set creature is used from the app
-  as it is. Wild Shape's own, one into one of dnd5e 6's forms, one used through another feature, and
-  one whose set creature isn't found are still used in Foundry.
+- A transformation with a choice, such as Polymorph, is cast from the app only with Sending
+  Stone 0.59.0 in Foundry; since 0.58.0, one into one set creature is used from the app as it
+  is. Wild Shape's own, one into one of dnd5e 6's forms, and one used through another feature are
+  still used in Foundry.
+- Under dnd5e, a transformation into one set creature that isn't in Foundry is used from the app as
+  it is, but its card's Transform can't find the creature: fix the creature in Foundry. Midi-QOL's
+  own such transformation is used in Foundry.
 - Under dnd5e, a transformation cast from the app transforms no one as it's cast: the Gamemaster
   selects the tokens and presses Transform on its card, as when it's cast in Foundry. Under
   Midi-QOL, Midi transforms the targets as it's cast, so one by Challenge Rating isn't cast without
@@ -1257,10 +1381,9 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   Challenge Rating is used in Foundry (item 135).
 - Midi-QOL's own transformation on its user alone is cast at the character's token, and refused
   where the Gamemaster's Foundry doesn't show that token, or there's none.
-- Under dnd5e, the tray doesn't name a set creature chosen as a transformation's Form, such as
-  Shapes of the Pack's Riding Horse (item 150).
-- A spell's transformation into one creature, cast from the app at a level where it offers anything
-  but that one, is turned down: cast it in Foundry.
+- Under dnd5e, the tray doesn't name a set creature chosen as a transformation's Form (item 150).
+- A spell's transformation into one creature, cast from the app at a level where it offers none, is
+  turned down, and with Sending Stone 0.58.0 at one where it offers several too: cast it in Foundry.
 - An activity that uses another the app can't make is still used in Foundry.
 - With Midi-QOL's Auto Remove Summoned Creature, a creature placed from a card's Summon button isn't
   removed as the concentration ends, as in Foundry.
