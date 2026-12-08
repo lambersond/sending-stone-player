@@ -1,9 +1,12 @@
-# Batch 15: focus and the picker, and what batch 14 left (items 109, 110, 119, 123, 131 to 133, 140)
+# Batch 15: focus and the picker (items 109, 110, 119, 123, 131 to 133, 140 to 143, 145, 146, 151)
 
 Planned on 2026-12-03 (Eastern), from the app at 88bf39b and the module at e14ac92, both on
 `claude/dazzling-dirac-m8cq54`, started again from each one's main once batch 14 (module 0.58.0)
 was merged and released. Work starts the week of 2026-12-07, from this plan. Its sixth area,
-`device` (item 140), joined on 2026-12-07, and was planned that day from the app at 1256397.
+`device` (item 140), joined on 2026-12-07, and was planned that day from the app at 1256397. Six
+items found building it, 141 to 143, 145, 146 and 151, joined on 2026-12-08, once its six areas
+had landed (the app at 552af1a, the module at 8c431c1), in three areas of their own, `keys`,
+`checks` and `level`: [fixes.md](fixes.md) is their plan.
 
 **The items, as you set them:**
 
@@ -18,6 +21,10 @@ was merged and released. Work starts the week of 2026-12-07, from this plan. Its
 - On 2026-12-07, item 140, which you asked for that day and then put in this batch (device-Q3,
   "Join batch 15"): a public device's sign-in, so that "it keeps asking for a login and it does not
   auto log them in".
+- On 2026-12-08, "add 145, 146, 142, 143, 151 and 141 to batch 15", aiming "to get the fixes going
+  into batch 15 done by this evening": the theme's and Roll results' arrow keys; two flaws of the
+  checks' own, in `cookbook` and `companionsaves`; the slot a fixed spell level spends; and Jest's
+  waits and casts, Bardic Inspiration's and a transformation's.
 
 **Your earlier answers stand.** Placement of a summoned creature stays with the Gamemaster, from the
 card. The player chooses a summoning's creature from the campaign's "Summoned creatures come from"

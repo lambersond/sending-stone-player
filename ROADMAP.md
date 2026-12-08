@@ -571,9 +571,10 @@ Outside the table, as the end-to-end checks run in Chromium alone (optional):
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
 needed may change it as it goes. Batches 1 to 6 and 8 to 15 are done (14 as reset on 2026-12-01); 7
-moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03, and 15 one
-more on 2026-12-07, on the owner's word. The week of 2026-11-30 aims at batches 12 and 13, and 14
-and 15 as usage allows; the next week's are planned from where it ends.
+moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03, 15 one more on
+2026-12-07, and on 2026-12-08 15 six more and 16 one, and 19 to 21 were set, on the owner's word.
+The week of 2026-11-30 aims at batches 12 and 13, and 14 and 15 as usage allows; the next week's are
+planned from where it ends.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -616,16 +617,26 @@ and 15 as usage allows; the next week's are planned from where it ends.
     lost when a favorite's move isn't made, and the picker saying nothing of who can't be ticked;
     items 123, 131, 132 and 133, the picker's chip rows and the arrow keys, a feature's spell-slot
     way at a higher level, transformations with a choice from the app, and a spell's card from Wild
-    Shape after the return; and item 140, a public device's sign-in that asks who is signing in
-    every time: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+    Shape after the return; item 140, a public device's sign-in that asks who is signing in every
+    time; and items 141, 142, 143, 145, 146 and 151, added on 2026-12-08, on the owner's word: the
+    theme's and Roll results' arrow keys, two flaws of the checks' own, the slot a fixed spell level
+    spends, and Jest's waits and casts: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
 16. Items 69, 99, 100 and 102, the module's tidy-ups: what the import cycle left over, the checks of
     commands that aren't rolls, a description's hash, and its "a" or "an"; and items 94, 108, 118
     and 120, fixes to the harness and the e2e alone: set on 2026-11-30, on the owner's word. With
     them, items 125 and 136, added on 2026-12-03, on the owner's word: the module harness's
-    later-dice rows that cross a minute, under load, and tidy-ups found building item 130.
+    later-dice rows that cross a minute, under load, and tidy-ups found building item 130; and item
+    149, added on 2026-12-08, on the owner's word: one switch for the app's switches.
 17. Item 107, guest access to another player's character: set on 2026-11-30, on the owner's word.
 18. Item 106, Ably, changes pushed to the pages and the module instead of polled: set on 2026-11-30,
     on the owner's word, before v1.0.
+19. Items 147 and 148, the toasts and the layers: the turn's toast over the rows of tabs, and menus
+    and popovers under the toasts: set on 2026-12-08, on the owner's word.
+20. Items 150 and 135, a transformation's or a summoning's creature at each seat: the tray's words
+    for a set creature chosen as a transformation's Form, and a creature chosen at the Gamemaster's
+    seat: set on 2026-12-08, on the owner's word.
+21. Items 144 and 139, spell slots: a slot given back at a higher level, and a setting that turns a
+    spell's Cast off when no slot is left for it: set on 2026-12-08, on the owner's word.
 
 **Found while untangling the module's imports**
 
@@ -1012,7 +1023,7 @@ the app, and a spell's card from Wild Shape after the return, are done, in
      at the Gamemaster's seat as it does at the player's. Its Creature row's "Let your Gamemaster
      choose" and "Your Gamemaster chooses in Foundry." (`summon-creature-row.tsx`) would then need
      the Gamemaster's own words, as they don't follow the seat. Found building items 130 and 132. In
-     no batch yet.
+     batch 20.
 136. **Tidy-ups found building item 130:** Wild Shape's list of Beasts keeps the latest ask's answer
      by a guard no test pins (`wild-shape/use-beasts.ts`), where the summoning's like guard is
      pinned (`use-summon-creatures.test.ts`); and words capitalized by hand outside the summoning
@@ -1047,7 +1058,7 @@ knocked Unconscious, which could lose the rest of the return, found building ite
      setting it is (each player's, in the sheet's settings, or the Gamemaster's, for the campaign),
      whether "at that level" turns off a spell whose own level is empty but a higher one isn't, and
      the Gamemaster's seat. Item 131 (batch 15) fades a feature's spell-slot way with none left too,
-     by `featureSlotsOut`, not `outOfSlots`. In no batch yet.
+     by `featureSlotsOut`, not `outOfSlots`. In batch 21.
 
 **Asked for on 2026-12-07**
 
@@ -1068,39 +1079,49 @@ minute, and companionsaves' part 8 straight after part 7's card, under load, are
      activity spends one. Its row could say it regains a 1st-level slot or higher, and its picker
      ask the level, with no slot left needed, only slots of that level, and its Sorcery Points' cost
      by level shown; Midi-QOL's handling of it isn't read. The owner chose, on 2026-12-03, spent
-     slots only for batch 15. Found planning item 131. In no batch yet.
+     slots only for batch 15. Found planning item 131. In batch 21.
 
 Items 145 and 146, a fixed spell level on anything but a spell naming the wrong slot, and
 character-pane's Bardic Inspiration test under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s
 v0.59.0-rc.
 
 147. **The turn's toast over the sheet's row of tabs:** it starts just below the page's header
-     (`turn-toast.tsx`), so from 1024 px it lies over the sheet's row of tabs for its 5 seconds, or
-     8 with Undo, and over the top of a phone's Combat pane, where End turn's heading takes focus: a
-     tab reached by the keyboard meanwhile is under it. Item 109 moves the roll toasts alone. Found
-     planning item 109. In no batch yet.
-148. **Menus and popovers under the toasts:** a row's menu and the app's popovers are drawn at
-     `z-50`, under the toasts' 100001, so one opened by a right-click or a long-press where a toast
-     lies is partly under it until the toast goes, or, for one that waits, until its × is pressed;
-     item 109 moves the toasts only for one opened from the keyboard. The cog's settings and the
-     Rolls popover are over them, at 100002. The owner chose, on 2026-12-03, to leave raising them
-     to a later item. Found planning item 109. In no batch yet.
-149. **One switch, drawn six times:** the app's switches, a hidden checkbox with a track and a knob
-     (`peer sr-only`), are each drawn where they're used: Public device on Sign in
-     (`src/app/login/public-device-switch.tsx`), the picker's Spend (`spend-switch.tsx`), Modify
-     Damage's, the sheet's settings', and the distribute dialog's and the recipient list's. One
-     small shared switch component could draw them all, alike; nothing at the table would change.
-     Found building item 140. In no batch yet.
+     (`turn-toast.tsx`), at 100001, as the roll toasts are, so from 1024 px it lies for its 5
+     seconds, or 8 with Undo, over the companions' row of tabs where a character has companions,
+     each companion's tab under it, and otherwise over the sheet's row of tabs; on a phone, over the
+     top of the Combat pane, where End turn's heading takes focus and is half hidden; and at 768 px
+     over "Next:" and the top of End turn. A tab reached by the keyboard meanwhile is under it. Item
+     109 moves the roll toasts alone. Found planning item 109. In batch 19.
+148. **Menus and popovers under the toasts:** eight are drawn at `z-50`, under the toasts' and the
+     turn's toast's 100001 and the dice's 100000: the menu of a row, a roll, concentration and a
+     description's link (`choice-menu.tsx`), the uses', hit points' and hit dice's menus, Wild
+     Shape's Return, the holdings', a condition's tip and the notes' Move. So one opened by a
+     right-click or a long-press where a toast lies is partly under it until the toast goes, or, for
+     one that waits, until its × is pressed. Item 109 moves the toasts only for one opened from the
+     keyboard: below a row's whole menu, but below only the control with focus in the other
+     popovers, dialogs whose lower part a toast can still lie over. The cog's settings and the Rolls
+     popover are over them, at 100002. The owner chose, on 2026-12-03, to leave raising them to a
+     later item. Found planning item 109. In batch 19.
+149. **One switch, drawn five times:** the app's switches, a track and a knob, are each drawn where
+     they're used: as a hidden checkbox (`peer sr-only`), Public device on Sign in
+     (`src/app/login/public-device-switch.tsx`), the picker's Spend (`spend-switch.tsx`), the
+     sheet's settings' four (`sheet-settings.tsx`) and Modify Damage's Maximum and Critical hit
+     (`modify-damage.tsx`); and as a button, Engulf in Flames' (`enchant-switch.tsx`). The
+     distribute dialog's and the recipient list's are radio and checkbox cards, not switches. One
+     small shared switch component, or its track and knob alone, could draw them all, alike; nothing
+     at the table would change. Found building item 140. In batch 16.
 150. **The tray's words for a set creature chosen as a transformation's Form:** under dnd5e, the
      tray doesn't name it, where under Midi-QOL it does. `summons` part 11 casts its Shapes of the
      Pack as the Riding Horse at no one, and the tray reads "your Gamemaster transforms the targets
      from the card", without "into a Riding Horse". No suite casts it at a target, where it would
      read "your Gamemaster transforms Gorrak from the card". The app can't tell a transformation
      into set creatures from one by Challenge Rating, whose way's name, "Challenge Rating of 4 or
-     lower", is no creature: the sheet's `transform` names no mode, and a companion's Polymorph
-     comes without `choosable`, as Shapes of the Pack does. The module could send the mode, an
-     addition to the protocol, for the tray to name a set creature. Found building item 132. In no
-     batch yet.
+     lower", is no creature: the sheet's `transform` names no mode, and a companion's Polymorph, or
+     a Cast row's, as a staff's, comes without `choosable`, as Shapes of the Pack does. The tray
+     alone leaves it out: the module's card names it ("Chosen on Sending Stone: Riding Horse"). The
+     module could send the mode, an addition to the protocol, for the tray to name a set creature,
+     both where the picker asks (`transformPicks`) and where it asks nothing and the use is preset
+     (`transformPresets`), a second path to the tray. Found building item 132. In batch 20.
 
 Item 151, a transformation's request and tray words, pinned by the e2e alone, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
