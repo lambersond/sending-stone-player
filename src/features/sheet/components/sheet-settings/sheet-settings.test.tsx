@@ -1,5 +1,11 @@
 import { useState } from 'react'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useTheme } from 'next-themes'
 import { LAYOUTS } from '../actions-layout/constants'
@@ -416,6 +422,20 @@ describe('components/character-sheet/sheet-settings', () => {
         expect(settings()).toBeInTheDocument()
       },
     )
+
+    it('S6 keeps an arrow from scrolling the settings, and leaves other keys be', async () => {
+      const user = userEvent.setup()
+      const onChange = jest.fn()
+      render(<SheetSettings toasts={{ on: true, onChange }} />)
+      await user.click(cog())
+      const toasts = within(results()).getByRole('radio', { name: 'Toasts' })
+
+      // fireEvent answers false where the key's default was prevented.
+      expect(fireEvent.keyDown(toasts, { key: 'ArrowDown' })).toBe(false)
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(fireEvent.keyDown(toasts, { key: 'a' })).toBe(true)
+      expect(onChange).toHaveBeenCalledTimes(1)
+    })
   })
 
   describe('damage on its own, from module 0.36.0', () => {

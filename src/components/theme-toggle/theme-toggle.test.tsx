@@ -1,5 +1,5 @@
 import { useState, type SetStateAction } from 'react'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useTheme } from 'next-themes'
 import { renderToString } from 'react-dom/server'
@@ -131,4 +131,16 @@ describe('components/theme-toggle', () => {
       expect(stops()).toEqual([to])
     },
   )
+
+  it('keeps an arrow from scrolling the page, and leaves other keys be', () => {
+    render(<ThemeToggle />)
+
+    // fireEvent answers false where the key's default was prevented.
+    expect(fireEvent.keyDown(radio('System'), { key: 'ArrowDown' })).toBe(false)
+    expect(fireEvent.keyDown(radio('System'), { key: 'ArrowUp' })).toBe(false)
+    expect(setTheme).toHaveBeenCalledTimes(2)
+    expect(fireEvent.keyDown(radio('System'), { key: 'a' })).toBe(true)
+    expect(fireEvent.keyDown(radio('System'), { key: 'Tab' })).toBe(true)
+    expect(setTheme).toHaveBeenCalledTimes(2)
+  })
 })
