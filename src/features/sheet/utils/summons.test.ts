@@ -146,13 +146,16 @@ describe('features/sheet/utils/summons, the creature chosen (module 0.58.0, item
     expect(creatureLineWords(size, type, cr)).toBe(words)
   })
 
-  it.each<[number, number, boolean, number, string]>([
+  it.each<[number, number, boolean, number | null, string]>([
     [24, 24, false, 1, '24 creatures of CR 1 or lower'],
     [3, 24, false, 1, '3 of 24 creatures of CR 1 or lower'],
     [200, 200, true, 6, '200 creatures of CR 6 or lower, and more in Foundry'],
     [1, 1, false, 0, '1 creature of CR 0'],
     [2, 8, false, 0.25, '2 of 8 creatures of CR 1/4 or lower'],
     [0, 1, false, 0, '0 of 1 creature of CR 0'],
+    // Module 0.59.0 (item 132): a transformation with no limit lists every creature, no band.
+    [24, 24, false, null, '24 creatures'],
+    [3, 200, true, null, '3 of 200 creatures, and more in Foundry'],
   ])(
     'counts %s of %s (more %s, CR %s) as %s',
     (shown, total, more, cr, words) => {

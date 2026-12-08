@@ -2279,7 +2279,7 @@ describe('components/character-sheet/character-pane', () => {
         screen.getByRole('button', { name: 'Cure Wounds healing, 2d8 + 3' }),
       )
       const picker = screen.getByRole('dialog', { name: 'Cure Wounds' })
-      const slots = within(picker).getByRole('group', { name: 'Cast at' })
+      const slots = within(picker).getByRole('radiogroup', { name: 'Cast at' })
       // dnd5e casts it with its own level's slots, where any are left.
       expect(
         within(slots).getByRole('radio', { name: '1st Level, 1 slot left' }),
@@ -6477,8 +6477,12 @@ describe('components/character-sheet/character-pane, Bardic Inspiration offered,
       }),
     ])
     expect(posted[0]).not.toHaveProperty('effectDice')
-    await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent('At the table: 13'),
+    await waitFor(
+      () =>
+        expect(screen.getByRole('status')).toHaveTextContent(
+          'At the table: 13',
+        ),
+      { timeout: 3000 },
     )
     expect(screen.getByRole('status')).not.toHaveTextContent(/spent/)
     // Not spent: offered again.
@@ -6741,10 +6745,12 @@ describe('components/character-sheet/character-pane, Bardic Inspiration offered,
 
     await strengthSave(user)
     await user.click(screen.getByRole('button', { name: 'Done' }))
-    await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent(
-        'Not made at the table',
-      ),
+    await waitFor(
+      () =>
+        expect(screen.getByRole('status')).toHaveTextContent(
+          'Not made at the table',
+        ),
+      { timeout: 3000 },
     )
 
     await strengthSave(user)

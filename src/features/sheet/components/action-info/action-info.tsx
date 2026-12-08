@@ -20,7 +20,7 @@ import type {
   DescriptionActions,
   DescriptionOrigin,
 } from '../description-actions/types'
-import type { SheetSpell } from '@/types/sending-stone'
+import type { SheetSpell, SlotPool } from '@/types/sending-stone'
 
 /*
  * All there is to know of an action: its facts, as it shows them once it's open; and, for one of an
@@ -38,12 +38,15 @@ import type { SheetSpell } from '@/types/sending-stone'
 export function ActionInfo({
   info,
   spell,
+  pools,
   characterId,
   actions,
   onClose,
 }: Readonly<{
   info?: ActivityInfo
   spell?: SheetSpell
+  /** From module 0.59.0, the spell slots it may spend, where it spends one. */
+  pools?: SlotPool[] | null
   characterId: string
   actions?: DescriptionActions
   onClose: () => void
@@ -59,7 +62,12 @@ export function ActionInfo({
     >
       {info && (
         <DescriptionLinks actions={actions && closingAfter(actions, onClose)}>
-          <ActivityAbout characterId={characterId} info={info} spell={spell} />
+          <ActivityAbout
+            characterId={characterId}
+            info={info}
+            spell={spell}
+            pools={pools}
+          />
         </DescriptionLinks>
       )}
     </Modal>
@@ -69,17 +77,19 @@ export function ActionInfo({
 /**
  * All there is to read of one of an item's activities: its marks, such as for concentration or no
  * charges left; its facts, a spell's among them where it casts one, with what a reaction answers
- * and how long it lasts; and the spell's description, or its own, or else the item's, under the
- * item's name.
+ * and how long it lasts, and from module 0.59.0 the spell slots it may spend; and the spell's
+ * description, or its own, or else the item's, under the item's name.
  */
 function ActivityAbout({
   characterId,
   info,
   spell,
+  pools,
 }: Readonly<{
   characterId: string
   info: ActivityInfo
   spell?: SheetSpell
+  pools?: SlotPool[] | null
 }>) {
   const headingId = useId()
   const { activity, action, item, foundry } = info
@@ -133,6 +143,7 @@ function ActivityAbout({
       <Facts
         action={spell ? castAs(action, spell) : action}
         casting={!!spell || activity.type === 'cast'}
+        pools={pools}
         more={facts}
       />
       {text && (

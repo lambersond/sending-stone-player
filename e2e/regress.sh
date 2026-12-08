@@ -61,13 +61,19 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # its Use, a right-click on its row and Wild Shape's count at none; a transformation into one
 # creature used as it is for the Gamemaster to finish, Foundry's under Midi-QOL, its own use counted,
 # greyed at none and restored from its menu; and at 1280 in the Table layout, rows saying what a
-# list's say, Wild Companion led alike.
-run uses 187 SHOTS=$O/shots-uses
-run uses 185 MIDI=1 SHOTS=$O/shots-uses
+# list's say, Wild Companion led alike. v0.59: the picker's rows of chips radio groups (item 123);
+# Bless's picker saying under its list that only those in the encounter can be targeted, at 390 and
+# 320 wide, and out of an encounter, opened for its slot, why there's no one to target (item 119).
+# And Wild Companion's slot way, "1st-level slot or higher": its picker's "Spell slot" row of his
+# slots, his 1st preset and none he has no slots of; at the 3rd one 3rd spent and no 1st, its card
+# scaled 2; with no 1st left, the 1st not to be chosen and the 2nd preset; at 1280 in a table too
+# (item 131).
+run uses 196 SHOTS=$O/shots-uses
+run uses 194 MIDI=1 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned down;
 # and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text; the
 # transformation Foundry's, in a table too.
-run uses 139 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
+run uses 141 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts
 run prompts 25 MIDI=1 SHOTS=$O/shots-prompts
 run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027
@@ -85,7 +91,9 @@ run rolling 45 SHOTS=$O/shots-022
 run rolling 47 MIDI=1 SHOTS=$O/shots-022
 run sync 62 SHOTS=$O/shots-022
 run favres 21 SHOTS=$O/shots-023
-run toasts 149 TIMEOUT=900 SHOTS=$O/shots-026
+# Item 109, in T10a at 390 and 768: keyboard focus on the first control in Actions under the
+# waiting toast starts the toasts 8 px below it, and Tab on past their place puts them back.
+run toasts 153 TIMEOUT=900 SHOTS=$O/shots-026
 run gmerr 58 SHOTS=$O/shots-025
 run gmroll 73 SHOTS=$O/shots-026
 run gmroll 6 SKEW=1 MODULE=$O/module-0.22.0 SHOTS=$O/shots-026
@@ -228,15 +236,20 @@ run endturn 5 SKEW=035 MODULE=$O/module-0.35.0 SHOTS=$O/shots-036f
 # toasts show, its move's toast said in the log and not drawn, its name and focus ring in sight, and
 # still not drawn once the order is saved; and, the Staff of Embers made a favorite in Foundry and
 # opened among them, Cast Fireball beneath it, a favorite too, offering Remove from favorites alone
-# there, its own row still moving.
-run favoriting 123 SHOTS=$O/shots-037
-run favoriting 89 DND5E6=1 SHOTS=$O/shots-037
+# there, its own row still moving. And (item 109): at 1366 Enter on Stealth's roll, first of the
+# second list, starts its toast 8 px below it, a click on the header puts them back below the row,
+# and a mouse click leaves its toast over it; at 1280 a damage chip under their place, rolled by
+# Enter, the same. And (item 110): an order lost on its way puts the favorite back with focus on it,
+# across the lists at 1366, and within one at 1280, where React keeps focus on the row it moves; and
+# focus stays on the first of the second list as the window narrows to one list and widens again.
+run favoriting 130 SHOTS=$O/shots-037
+run favoriting 96 DND5E6=1 SHOTS=$O/shots-037
 run favoriting 9 SKEW=036 MODULE=$O/module-0.36.0 SHOTS=$O/shots-037
 run favoriting 6 SKEW=046 MODULE=$O/module-0.46.0 SHOTS=$O/shots-037
 # Module 0.38.0: dishes from the Magical Recipe Book, posted by the cookbook's server with a link
 # code, a card for the Gamemaster in Foundry and an effect on each character chosen; dnd5e 6.0.5
 # (off); and module 0.37.0 (none).
-run cookbook 102 TIMEOUT=600 SHOTS=$O/shots-038
+run cookbook 99 TIMEOUT=600 SHOTS=$O/shots-038
 run cookbook 10 DND5E6=1 SHOTS=$O/shots-038
 run cookbook 10 SKEW=037 MODULE=$O/module-0.37.0 SHOTS=$O/shots-038
 # Module 0.39.0: a player's own effects turned off, on and deleted from the app, by the campaign's
@@ -248,9 +261,10 @@ run effects 7 SKEW=038 MODULE=$O/module-0.38.1 SHOTS=$O/shots-039
 run campaigns 54 SHOTS=$O/shots-039
 # Module 0.40.0: Wild Shape from the app, a 2024 druid's known forms, the shaped seat; dnd5e 6.0.5;
 # and module 0.39.0 (none). Since module 0.49.0 its return keeps the effects others put on the form,
-# and takes off those taken off it; since module 0.54.0, known forms from anywhere, shared or not.
-run wildshape 109 TIMEOUT=900 SHOTS=$O/shots-040
-run wildshape 35 DND5E6=1 SHOTS=$O/shots-040
+# and takes off those taken off it; since module 0.54.0, known forms from anywhere, shared or not;
+# since module 0.59.0, a spell's card from Wild Shape hers after the return, under both releases.
+run wildshape 111 TIMEOUT=900 SHOTS=$O/shots-040
+run wildshape 37 DND5E6=1 SHOTS=$O/shots-040
 run wildshape 8 SKEW=039 MODULE=$O/module-0.39.0 SHOTS=$O/shots-040
 # Module 0.41.0: the saves the game asks of companions, on their own panes; Midi-QOL's; dnd5e 6.0.5;
 # and module 0.40.0 (none).
@@ -286,8 +300,11 @@ run launch 28 SHOTS=$O/shots-launch
 # Item 62, with no Foundry: who is signed in is taken from Better Auth's sealed cookie for a minute.
 # The cookie as the page's first read sets it; signed out in another tab; a session deleted from the
 # database read while its cookie lasts but refused deleting Thorin; its cookie gone, to Sign in; Vex
-# removed, not found at once; and a Server Action that writes no cookie.
-run signin 9
+# removed, not found at once; and a Server Action that writes no cookie. Item 140: a public device,
+# Sign in's switch off, then on, its cookie kept through Sign out; Discord's address asking for
+# consent and Google's for select_account only while it's on, over a page's own prompt too; at 320
+# wide; with a 10 s wait for Better Auth's limit on sign-in.
+run signin 18
 # Module 0.49.0 (items 67 and 68): coins added to a character, taken away and handed out from the
 # app, in world-030's world with dnd5e's rates: the hello and the answer, the Currency row's Add or
 # remove and Give (item 89), a larger coin broken and smaller ones paying, more than the coins are
@@ -333,10 +350,11 @@ run quiet 12 TIMEOUT=600 SKEW=049 MODULE=$O/module-0.49.0
 # companionsConstant and the app's companions: 4; the Gamemaster's mark taking a summoned token of
 # dnd5e's copy over; with no token, the pin, the dashed ring and circle, the note, rolls, an attack
 # at no one saying "No target" (MIDI=1: Midi-QOL's workflow at no one), a versatile one's picker
-# offering no one in the fight, a use and hit points on the NPC marked; at 390 and 1280 its ring
-# dashed and round, nothing wider than the page; a token placed, moved to another scene and deleted,
-# the placing and the deleting on the page by its next read; the Gamemaster's card and seat, the
-# keyboard and Help; and module 0.53.0, which keeps none.
+# offering no one in the fight and saying it's not on a scene (v0.59, item 119), a use and hit
+# points on the NPC marked; at 390 and 1280 its ring dashed and round, nothing wider than the page;
+# a token placed, moved to another scene and deleted, the placing and the deleting on the page by
+# its next read; the Gamemaster's card and seat, the keyboard and Help; and module 0.53.0, which
+# keeps none.
 run constant 24 SHOTS=$O/shots-054
 run constant 24 MIDI=1 SHOTS=$O/shots-054
 run constant 24 DND5E6=1 SHOTS=$O/shots-054
@@ -360,9 +378,18 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # Shift-click words; the card's Summon placing the Wolves without dnd5e's compendium browser and
 # Shift-click opening it; the list at 390 and 1280, nothing of it below Choose; the Gamemaster's
 # seat choosing none; and module 0.57.0, its picker's Creature row with no Choose…, nothing listed
-# or sent, the browser opened.
-run summons 54 SHOTS=$O/shots-summons
-run summons 54 MIDI=1
-run summons 54 DND5E6=1
-run summons 5 SKEW=053 MODULE=$O/module-0.53.0
-run summons 36 SKEW=057 MODULE=$O/module-0.57.0
+# or sent, the browser opened. v0.59 (item 123): at 390, Tab reaching only the chosen Creature and
+# Type, then Cast, one stop a row; Right on Bat choosing Cat, focus with it, Left back and Left
+# again wrapping to Owl. v0.59 (item 132): the hello's transforms and the app's transforms: 1;
+# Polymorph cast from the player, Choose… listing its seven Beasts at the 4th, the Wolf chosen, cast
+# at Gorrak, the tray's "…transforms Gorrak into a Wolf from the card", the card's flag and line;
+# its Transform making Gorrak the Wolf with no browser, Shift-click opening it; the picker at 390
+# and 1280; Shapes of the Pack's Form by level, the arrows, cast as the Riding Horse; under MIDI=1
+# Polymorph Midi-QOL's own, Gorrak transformed as it's cast; and with modules 0.53.0, 0.57.0 and
+# 0.58.0 no Cast for Polymorph, 0.58.0 using Shapes of the Pack and Shape of the Wolf as they are.
+run summons 68 SHOTS=$O/shots-summons
+run summons 59 MIDI=1
+run summons 68 DND5E6=1
+run summons 6 SKEW=053 MODULE=$O/module-0.53.0
+run summons 38 SKEW=057 MODULE=$O/module-0.57.0
+run summons 57 SKEW=058 MODULE=$O/module-0.58.0

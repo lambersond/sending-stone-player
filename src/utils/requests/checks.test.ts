@@ -29,7 +29,10 @@ import {
   SLEIGHT_CHECK,
   summoningSheet,
   TEXTS,
+  transformProfile,
+  transformUse,
   WAND_LEVELS,
+  wildCompanionAction,
   wolfForm,
 } from '@/mocks/sending-stone'
 import { quillSheet, slimQuillSheet } from '@/mocks/slim-sheet'
@@ -40,6 +43,7 @@ import type {
   CriticalRule,
   SheetAction,
   SheetClass,
+  SheetSlotSpend,
   FoundLink,
 } from '@/types/sending-stone'
 
@@ -3547,6 +3551,109 @@ describe('utils/roll-requests for summon activities, from module 0.54.0', () => 
   })
 })
 
+// Module 0.59.0 (item 131): the spell slot an activity of anything but a spell spends, its own or
+// one the player chose.
+describe('utils/roll-requests for a feature’s spell slot, from module 0.59.0', () => {
+  /**
+   * Thorin's sheet with Wild Companion, its slot way spending this, or naming none as from a module
+   * before 0.59.0; his 1st-level slots spent, one 2nd and two 3rd left, and pact magic's two.
+   */
+  const companionSheet = (spellSlot?: SheetSlotSpend): CharacterSheet => {
+    const sheet = summoningSheet()
+    const action = wildCompanionAction()
+    const left: Record<string, number> = { spell1: 0, spell2: 1, spell3: 2 }
+    return {
+      ...sheet,
+      spells: [
+        ...sheet.spells.map(section =>
+          section.id in left
+            ? {
+                ...section,
+                slots: {
+                  value: left[section.id],
+                  max: 4,
+                  level: Number(section.id.slice(5)),
+                },
+              }
+            : section,
+        ),
+        {
+          id: 'pact',
+          label: 'Pact Magic — 3rd Level',
+          slots: { value: 2, max: 2, level: 3 },
+          spells: [],
+        },
+      ],
+      actions: [
+        {
+          id: 'action',
+          label: 'Actions',
+          actions: [
+            { ...action, activity: { ...action.activity!, spellSlot } },
+          ],
+        },
+      ],
+    }
+  }
+  const ANY = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  const slotWay = (sheet: CharacterSheet, slot?: string) =>
+    summon('phbdrdWildCompan', 'dnd5eactivity000', slot, undefined, {}, sheet)
+
+  it.each<
+    [string, SheetSlotSpend | undefined, string | undefined, string | undefined]
+  >([
+    [
+      'none named, its own spent',
+      { level: 1, amount: 1, levels: ANY },
+      undefined,
+      'slots',
+    ],
+    [
+      'none named, its own left',
+      { level: 2, amount: 1, levels: ANY },
+      undefined,
+      undefined,
+    ],
+    [
+      'none named, too few of its own',
+      { level: 2, amount: 2, levels: ANY },
+      undefined,
+      'slots',
+    ],
+    [
+      'a higher one with enough',
+      { level: 1, amount: 1, levels: ANY },
+      'spell2',
+      undefined,
+    ],
+    [
+      'two of a higher one',
+      { level: 1, amount: 2, levels: ANY },
+      'spell3',
+      undefined,
+    ],
+    ['one spent', { level: 1, amount: 1, levels: ANY }, 'spell1', 'slot'],
+    [
+      'one with too few',
+      { level: 1, amount: 2, levels: ANY },
+      'spell2',
+      'slot',
+    ],
+    [
+      'one not offered',
+      { level: 1, amount: 1, levels: [1, 2] },
+      'spell3',
+      'slot',
+    ],
+    ['its own alone, a higher one', { level: 2, amount: 1 }, 'spell3', 'slot'],
+    ['pact magic', { level: 1, amount: 1, levels: ANY }, 'pact', 'slot'],
+    ['none named by an older module, no slot', undefined, undefined, undefined],
+    ['none named by an older module, a slot', undefined, 'spell1', undefined],
+  ])('checks %s', (_name, spellSlot, slot, refusal) => {
+    expect(slotWay(companionSheet(spellSlot), slot)).toBe(refusal)
+  })
+})
+
 /** Find Familiar's creature not in Foundry (module 0.58.0): its summon marked so, no `summon`. */
 const lost = () => {
   const sheet = summoningSheet()
@@ -3680,6 +3787,309 @@ describe('utils/roll-requests for uses finished in Foundry, from module 0.58.0',
       summon('findFamiliar', 'ffSummon', 'spell1', undefined, fields, lost()),
     ).toBe(refusal)
   })
+})
+
+/**
+ * Thorin with Polymorph at the 4th, by Challenge Rating, and Shapes of the Pack at the 3rd, its
+ * horse from the 5th, as module 0.59.0 sends them to an app that reads transformations; Polymorph
+ * marked choosable, and either marked as the game transforming them as it's cast, as given.
+ */
+const transformingSheet = (atOnce = false, choosable = true) => {
+  const sheet = summoningSheet()
+  const flags = {
+    ...(choosable && { choosable: true as const }),
+    ...(atOnce && { atOnce: true as const }),
+  }
+  const polymorph = transformUse('pmTransform', {
+    profiles: [
+      transformProfile('polymorphCr00000', 'Challenge Rating of 4 or lower'),
+    ],
+    ...flags,
+  })
+  const pack = transformUse('spTransform', {
+    profiles: [
+      transformProfile('packWolf0000000', 'Wolf'),
+      transformProfile('packHorse000000', 'Riding Horse', { min: 5 }),
+    ],
+    ...(atOnce && { atOnce: true as const }),
+  })
+  const [model] = sheet.spells[1].spells
+  sheet.spells[2].spells.push({
+    ...model,
+    id: 'shapesOfPack',
+    name: 'Shapes of the Pack',
+    level: 3,
+    activity: pack,
+  })
+  sheet.spells[3].spells = [
+    {
+      ...model,
+      id: 'polymorph',
+      name: 'Polymorph',
+      level: 4,
+      activity: polymorph,
+    },
+  ]
+  return sheet
+}
+
+/**
+ * As `transformingSheet` under Midi-QOL, but Shapes of the Pack used on its user alone, its target
+ * Self, as Shape of the Wolf is.
+ */
+const onItsUserSheet = () => {
+  const sheet = transformingSheet(true)
+  const pack = sheet.spells[2].spells.at(-1)!
+  const use = pack.activity!
+  pack.activity = {
+    ...use,
+    targets: { ...use.targets, self: true, count: null, affects: null },
+  }
+  return sheet
+}
+
+const POLYMORPH = 'polymorphCr00000'
+const WOLF_UUID = 'Compendium.dnd5e.monsters.Actor.wolf000000000000'
+const transformFight = combat({
+  combatants: [
+    combatant({ id: 'c-goblin', name: 'Goblin' }),
+    combatant({ id: 'c-thorin', character: 'actor-thorin' }),
+  ],
+})
+
+/** One of Thorin's transformations cast so, at this slot and at these, on this sheet. */
+const transform = (
+  item: 'polymorph' | 'shapesOfPack',
+  slot: string,
+  chosen?: RollRequestInput['transform'],
+  fields: Partial<RollRequestInput> = {},
+  sheet = transformingSheet(),
+) =>
+  checkRoll(
+    useRequest(
+      item,
+      item === 'polymorph' ? 'pmTransform' : 'spTransform',
+      ['c-goblin'],
+      { slot, ...(chosen && { transform: chosen }), ...fields },
+    ),
+    sheet,
+    [transformFight],
+    'actor-thorin',
+    undefined,
+    ['selfTargets'],
+  )
+
+// Module 0.59.0 (item 132): a transformation with a choice, cast from here in a way it offers at
+// the level it's cast at, its creature chosen only where its sheet marks it choosable.
+describe('utils/roll-requests for a transformation with a choice, from module 0.59.0 (item 132)', () => {
+  it.each<[string, Parameters<typeof transform>, string | undefined]>([
+    ['Polymorph at a goblin, none chosen', ['polymorph', 'spell4'], undefined],
+    [
+      'Polymorph in its way',
+      ['polymorph', 'spell4', { profile: POLYMORPH }],
+      undefined,
+    ],
+    [
+      'Polymorph into a creature its player chose',
+      ['polymorph', 'spell5', { profile: POLYMORPH, creature: WOLF_UUID }],
+      undefined,
+    ],
+    [
+      'Polymorph into a creature, not marked choosable',
+      [
+        'polymorph',
+        'spell4',
+        { profile: POLYMORPH, creature: WOLF_UUID },
+        {},
+        transformingSheet(false, false),
+      ],
+      'creature',
+    ],
+    [
+      'Polymorph in a way it hasn’t',
+      ['polymorph', 'spell4', { profile: 'packWolf0000000' }],
+      'creature',
+    ],
+    [
+      'the pack’s horse at the 5th',
+      ['shapesOfPack', 'spell5', { profile: 'packHorse000000' }],
+      undefined,
+    ],
+    [
+      'the pack’s horse below it',
+      ['shapesOfPack', 'spell3', { profile: 'packHorse000000' }],
+      'creature',
+    ],
+    [
+      'the pack with a creature chosen',
+      [
+        'shapesOfPack',
+        'spell3',
+        { profile: 'packWolf0000000', creature: WOLF_UUID },
+      ],
+      'creature',
+    ],
+    [
+      'Polymorph at no one, from the card',
+      ['polymorph', 'spell4', undefined, { targets: [] }],
+      undefined,
+    ],
+  ])('checks %s', (_name, args, refusal) => {
+    expect(transform(...args)).toBe(refusal)
+  })
+
+  // Under Midi-QOL the game transforms its targets as it's cast: the creature of one by Challenge
+  // Rating must be chosen, and someone transformed.
+  it.each<[string, Parameters<typeof transform>, string | undefined]>([
+    [
+      'Polymorph into a creature chosen, at a goblin',
+      [
+        'polymorph',
+        'spell4',
+        { profile: POLYMORPH, creature: WOLF_UUID },
+        {},
+        transformingSheet(true),
+      ],
+      undefined,
+    ],
+    [
+      'Polymorph at its user',
+      [
+        'polymorph',
+        'spell4',
+        { profile: POLYMORPH, creature: WOLF_UUID },
+        { targets: [], self: true },
+        transformingSheet(true),
+      ],
+      undefined,
+    ],
+    [
+      'Polymorph with no creature',
+      [
+        'polymorph',
+        'spell4',
+        { profile: POLYMORPH },
+        {},
+        transformingSheet(true),
+      ],
+      'creature',
+    ],
+    [
+      'Polymorph with nothing chosen',
+      ['polymorph', 'spell4', undefined, {}, transformingSheet(true)],
+      'creature',
+    ],
+    [
+      'Polymorph at no one',
+      [
+        'polymorph',
+        'spell4',
+        { profile: POLYMORPH, creature: WOLF_UUID },
+        { targets: [] },
+        transformingSheet(true),
+      ],
+      'target',
+    ],
+    [
+      'the pack in a set way, at no one',
+      [
+        'shapesOfPack',
+        'spell3',
+        { profile: 'packWolf0000000' },
+        { targets: [] },
+        transformingSheet(true),
+      ],
+      'target',
+    ],
+    [
+      'the pack in a set way, at a goblin',
+      [
+        'shapesOfPack',
+        'spell3',
+        { profile: 'packWolf0000000' },
+        {},
+        transformingSheet(true),
+      ],
+      undefined,
+    ],
+    // Module 0.59.0: one on its user alone is cast at them, though no one is named.
+    [
+      'the pack on its user alone',
+      [
+        'shapesOfPack',
+        'spell3',
+        { profile: 'packWolf0000000' },
+        { targets: [] },
+        onItsUserSheet(),
+      ],
+      undefined,
+    ],
+    [
+      'the pack on its user alone, at a goblin',
+      [
+        'shapesOfPack',
+        'spell3',
+        { profile: 'packWolf0000000' },
+        {},
+        onItsUserSheet(),
+      ],
+      'target',
+    ],
+  ])('checks, as it’s cast, %s', (_name, args, refusal) => {
+    expect(transform(...args)).toBe(refusal)
+  })
+
+  it('refuses a transformation named for any other use, and one made as it is', () => {
+    expect(
+      summon('findFamiliar', 'ffSummon', 'spell1', undefined, {
+        transform: { profile: POLYMORPH },
+      }),
+    ).toBe('unknown')
+    expect(
+      summon(
+        'findFamiliar',
+        'ffSummon',
+        'spell1',
+        undefined,
+        { transform: { profile: POLYMORPH } },
+        lost(),
+      ),
+    ).toBe('unknown')
+  })
+
+  it.each([
+    [
+      'Polymorph’s creatures',
+      'polymorph',
+      'pmTransform',
+      POLYMORPH,
+      transformingSheet(),
+      undefined,
+    ],
+    [
+      'those of one not marked choosable',
+      'polymorph',
+      'pmTransform',
+      POLYMORPH,
+      transformingSheet(false, false),
+      'unknown',
+    ],
+    [
+      'the pack’s, never choosable',
+      'shapesOfPack',
+      'spTransform',
+      'packWolf0000000',
+      transformingSheet(),
+      'unknown',
+    ],
+  ] as const)(
+    'lists %s, or says why not',
+    (_name, item, activity, profile, sheet, refusal) => {
+      expect(
+        creaturesListed({ item, activity, profile, level: 4 }, sheet),
+      ).toBe(refusal)
+    },
+  )
 })
 
 /** A sheet as this app reads and keeps it, from the post it came in. */

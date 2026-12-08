@@ -1,8 +1,25 @@
 /**
  * @jest-environment node
  */
-import { paneOffers } from './utils'
-import type { CreatureFacts } from '@/types/table'
+import { entryDetail, firstInFoundry, viewOf } from '../action-entry/utils'
+import { paneOffers, seatedSheet, transformingOf } from './utils'
+import {
+  characterSheet,
+  sheetAction,
+  sheetFavorites,
+  sheetItem,
+  sheetSpell,
+  summonUse,
+  transformProfile,
+  transformUse,
+  wildCompanionAction,
+} from '@/mocks/sending-stone'
+import type {
+  SheetAction,
+  SheetActivityFavorite,
+  SheetUse,
+} from '@/types/sending-stone'
+import type { CreatureFacts, TableCombatant, TableSheet } from '@/types/table'
 
 /** Thorin's Wolf, at its own pane. */
 const WOLF: CreatureFacts = {
@@ -35,5 +52,247 @@ describe('features/sheet/components/character-pane/utils, paneOffers', () => {
     expect(
       paneOffers({ prepares: false, role: 'player', shaped: false }).hitPoints,
     ).toBe(false)
+  })
+})
+
+/** Combatants of these names, as the picker gives them. */
+const at = (...names: string[]) =>
+  names.map(name => ({ name }) as TableCombatant)
+
+// Module 0.59.0 (item 132): what the tray says of a transformation with a choice, as it's cast.
+describe('features/sheet/components/character-pane/utils, transformingOf', () => {
+  const use = transformUse('pmTransform')
+  const chosen = { profile: 'polymorphCr00000' }
+  // Midi-QOL's own Shape of the Wolf, on its user alone, its target Self, as the game makes it.
+  const wolf = transformUse('swTransform', {
+    profiles: [transformProfile('wolfShape000000', 'Wolf')],
+    atOnce: true,
+  })
+  const alone: SheetUse = {
+    ...wolf,
+    targets: { ...wolf.targets, self: true, count: null, affects: null },
+  }
+
+  it.each([
+    [
+      'into a creature chosen, at two',
+      use,
+      { targets: at('Gorrak', 'Vex'), transform: chosen, creature: 'Wolf' },
+      { into: 'Wolf', whom: 'Gorrak and Vex', transformed: false },
+    ],
+    [
+      'at its user too, none chosen',
+      use,
+      { targets: at('Gorrak'), self: true as const, transform: chosen },
+      { into: null, whom: 'Thorin and Gorrak', transformed: false },
+    ],
+    [
+      'at no one, as the game makes it',
+      wolf,
+      { targets: [], transform: chosen, creature: 'Riding Horse' },
+      { into: 'Riding Horse', whom: null, transformed: true },
+    ],
+    [
+      'on its user alone, its target Self, at them',
+      alone,
+      {
+        targets: [],
+        transform: { profile: 'wolfShape000000' },
+        creature: 'Wolf',
+      },
+      { into: 'Wolf', whom: 'Thorin', transformed: true },
+    ],
+  ])('says one cast %s', (_name, sheetUse, picked, said) => {
+    expect(transformingOf(sheetUse, picked, 'Thorin')).toEqual(said)
+  })
+
+  it('says nothing of any other use, or one cast in no way', () => {
+    expect(
+      transformingOf(
+        summonUse('wcSummon'),
+        { targets: [], transform: chosen },
+        'Thorin',
+      ),
+    ).toBeUndefined()
+    expect(transformingOf(use, { targets: [] }, 'Thorin')).toBeUndefined()
+  })
+})
+
+describe('features/sheet/components/character-pane/utils, seatedSheet', () => {
+  // Module 0.59.0 (item 132): Polymorph by Challenge Rating, which under Midi-QOL the game
+  // transforms its target by as it's cast, its creature chosen first, at the player's seat alone.
+  const polymorph = transformUse('pmTransform', {
+    choosable: true,
+    atOnce: true,
+  })
+  // Shapes of the Pack, into a set creature, as it's cast: cast from any seat.
+  const pack = transformUse('spTransform', {
+    profiles: [transformProfile('packWolf0000000', 'Wolf')],
+    atOnce: true,
+  })
+  const [base] = wildCompanionAction().activities!
+  /** A row used through one activity, the use's. */
+  const usedThrough = (id: string, activity: SheetUse) => ({
+    activity,
+    activities: [{ ...base, id, name: id, type: 'transform', activity }],
+  })
+  const fireball = sheetFavorites().find(
+    (each): each is SheetActivityFavorite => each.type === 'activity',
+  )!
+  const sheet: TableSheet = characterSheet({
+    actions: [
+      {
+        id: 'action',
+        label: 'Action',
+        actions: [
+          sheetAction({
+            id: 'polymorph',
+            name: 'Polymorph',
+            ...usedThrough('pm', polymorph),
+          }),
+        ],
+      },
+    ],
+    spells: [
+      {
+        id: 'spell4',
+        label: '4th Level',
+        slots: null,
+        spells: [
+          sheetSpell({
+            id: 'polymorph',
+            name: 'Polymorph',
+            level: 4,
+            ...usedThrough('pm', polymorph),
+          }),
+          sheetSpell({
+            id: 'pack',
+            name: 'Shapes of the Pack',
+            ...usedThrough('sp', pack),
+          }),
+        ],
+      },
+    ],
+    features: [
+      {
+        id: 'wizard',
+        label: 'Wizard Features',
+        text: null,
+        features: [
+          {
+            id: 'shift',
+            name: 'Shifting Ward',
+            img: null,
+            kind: 'Class Feature',
+            requirements: null,
+            activation: 'Special',
+            passive: false,
+            uses: null,
+            text: null,
+            ...usedThrough('shift', polymorph),
+          },
+        ],
+      },
+    ],
+    inventory: {
+      ...characterSheet().inventory,
+      sections: [
+        {
+          id: 'equipment',
+          label: 'Equipment',
+          items: [
+            sheetItem({
+              id: 'wand',
+              name: 'Wand of Polymorph',
+              ...usedThrough('wand', polymorph),
+            }),
+          ],
+        },
+      ],
+      containers: [
+        {
+          ...sheetItem({ id: 'bag', name: 'Bag', type: 'container' }),
+          capacity: null,
+          contents: [
+            sheetItem({
+              id: 'staff',
+              name: 'Staff of Polymorph',
+              ...usedThrough('cast', polymorph),
+            }),
+          ],
+        },
+      ],
+    },
+    favorites: [
+      {
+        ...fireball,
+        id: 'cast',
+        itemId: 'staff',
+        activity: polymorph,
+      },
+    ],
+  })
+  const uses = (seated: TableSheet) => {
+    const [row] = seated.actions[0].actions
+    const [spell, shapes] = seated.spells[0].spells
+    const [staff] = seated.inventory.containers[0].contents!
+    const [feature] = seated.features[0].features
+    const [wand] = seated.inventory.sections[0].items
+    const [favorite] = seated.favorites as SheetActivityFavorite[]
+    return [row, spell, shapes, staff, feature, wand, favorite].map(each => [
+      each.activity?.id ?? null,
+      'activities' in each ? (each.activities?.[0].activity?.id ?? null) : '',
+    ])
+  }
+
+  it('leaves the sheet as it came at the seat its player chooses creatures at', () => {
+    const seated = seatedSheet(sheet, true)
+    expect(seated).toBe(sheet)
+    expect(uses(seated)).toEqual([
+      ['pmTransform', 'pmTransform'],
+      ['pmTransform', 'pmTransform'],
+      ['spTransform', 'spTransform'],
+      ['pmTransform', 'pmTransform'],
+      ['pmTransform', 'pmTransform'],
+      ['pmTransform', 'pmTransform'],
+      ['pmTransform', ''],
+    ])
+  })
+
+  it('uses one by Challenge Rating cast as it’s cast in Foundry at any other, wherever it’s listed', () => {
+    const seated = seatedSheet(sheet, false)
+    expect(uses(seated)).toEqual([
+      [null, null],
+      [null, null],
+      ['spTransform', 'spTransform'],
+      [null, null],
+      [null, null],
+      [null, null],
+      [null, ''],
+    ])
+    // Its row says so, as any used only in Foundry, with no Cast, which it has as it came.
+    const using = { onUse: jest.fn(), sendsAlone: false }
+    const shown = (row: SheetAction) => {
+      const view = viewOf(row, [], using)
+      return [
+        firstInFoundry(row),
+        entryDetail(row, { view, cast: undefined, more: 0, uses: null }),
+        view.uses.chip === undefined,
+      ]
+    }
+    expect(shown(seated.actions[0].actions[0])).toEqual([
+      true,
+      'Action · Used in Foundry',
+      true,
+    ])
+    expect(shown(sheet.actions[0].actions[0])).toEqual([false, 'Action', false])
+  })
+
+  it('leaves a sheet with none such as it came', () => {
+    const [level] = sheet.spells
+    const none = characterSheet({
+      spells: [{ ...level, spells: level.spells.slice(1) }],
+    })
+    expect(seatedSheet(none, false)).toBe(none)
   })
 })

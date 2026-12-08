@@ -12,7 +12,9 @@ const ROW_BUTTON =
  * A summoning's Creature row, from module 0.58.0, for one whose player may choose its creature:
  * that their Gamemaster chooses in Foundry, and Choose…, which opens the list; or the creature
  * chosen, its size, type and Challenge Rating under it, with Change… and a way to let their
- * Gamemaster choose after all.
+ * Gamemaster choose after all. From module 0.59.0 a transformation's too, saying otherwise what
+ * happens with none chosen (`empty`), and with no way to let them choose where the game needs one
+ * (no `onDrop`).
  */
 export function SummonCreatureRow({
   creature,
@@ -20,12 +22,15 @@ export function SummonCreatureRow({
   changeRef,
   onChoose,
   onDrop,
+  empty = 'Your Gamemaster chooses in Foundry.',
 }: Readonly<{
   creature?: ChosenCreature
   chooseRef: RefObject<HTMLButtonElement | null>
   changeRef: RefObject<HTMLButtonElement | null>
   onChoose: () => void
-  onDrop: () => void
+  onDrop?: () => void
+  /** What it says while none is chosen. */
+  empty?: string
 }>) {
   return (
     <fieldset className='min-w-0'>
@@ -51,20 +56,20 @@ export function SummonCreatureRow({
           >
             Change…
           </button>
-          <button
-            type='button'
-            aria-label='Let your Gamemaster choose'
-            onClick={onDrop}
-            className='inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-text-secondary hover:bg-primary/5'
-          >
-            <X aria-hidden className='size-4' />
-          </button>
+          {onDrop && (
+            <button
+              type='button'
+              aria-label='Let your Gamemaster choose'
+              onClick={onDrop}
+              className='inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-text-secondary hover:bg-primary/5'
+            >
+              <X aria-hidden className='size-4' />
+            </button>
+          )}
         </div>
       ) : (
         <div className='flex items-center gap-2'>
-          <p className='min-w-0 flex-1 text-sm text-text-secondary'>
-            Your Gamemaster chooses in Foundry.
-          </p>
+          <p className='min-w-0 flex-1 text-sm text-text-secondary'>{empty}</p>
           <button
             ref={chooseRef}
             type='button'

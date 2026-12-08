@@ -1,4 +1,4 @@
-import { slotPools, outOfSlots } from '@/utils/action-groups'
+import { featureSlotPools, slotPools, outOfSlots } from '@/utils/action-groups'
 import { alonePlan, alonePicks } from '@/utils/alone-choices'
 import { castIndex, castOf, castAtLevel } from '@/utils/casts'
 import { formulaDice } from '@/utils/formulas'
@@ -9,6 +9,7 @@ import {
   checkLinked,
   checkEnchant,
   checkSummon,
+  checkTransform,
   checkAloneChoices,
   throws,
 } from '@/utils/requests/check-linked'
@@ -25,7 +26,10 @@ import type {
   FoundLink,
   SheetAction,
   SheetEnchantment,
+  SheetSlotSpend,
+  SheetUse,
   SheetUses,
+  SlotPool,
   CastIndex,
 } from '@/types/sending-stone'
 import type { RollRefusal } from '@/utils/requests/types'
@@ -342,7 +346,8 @@ function checkAttack(
  * no more combatants than it takes at the level it's cast at, or from module 0.56.0 more where the
  * game takes them, all of them combatants its player can see? An enchant activity is used at no
  * one, its user neither, as `checkEnchant` says, and a summon activity, from module 0.54.0, as
- * `checkSummon` says. One made at its user too, from module 0.22.0, is only where the game makes
+ * `checkSummon` says; a transformation with a choice, from module 0.59.0, as `checkTransform` says,
+ * at whom it takes. One made at its user too, from module 0.22.0, is only where the game makes
  * it so, of one with targets beyond its user, whose own combatant isn't among them too, and counts
  * as one of them.
  * Whatever else it spends, such as its uses, the game checks as it would spend it.
@@ -365,19 +370,19 @@ function checkUse(
   if (slot) return slot
   // From module 0.58.0 one used as it is chooses nothing and is used at no one, its user neither.
   if (action.activity.inFoundry) return checkAsIs(input)
-  // Only a summon activity summons, from module 0.54.0.
-  if (input.summon !== undefined && action.activity.type !== 'summon') {
-    return 'unknown'
-  }
+  if (namesOtherChoice(input, action.activity)) return 'unknown'
   if (action.activity.type === 'enchant') {
     // It's used at no one, its user neither, as the game refuses.
     if (input.self) return 'target'
     return checkEnchant(input, action, sheet, casts)
   }
-  // Only an enchant activity enchants.
-  if (input.enchant !== undefined) return 'unknown'
   if (action.activity.type === 'summon') {
     return checkSummon(input, action, sheet, casts)
+  }
+  // From module 0.59.0 a transformation with a choice in a way it offers there, at whom it takes.
+  if (action.activity.transform) {
+    const transformed = checkTransform(input, action, sheet, casts)
+    if (transformed) return transformed
   }
   const targets = input.targets ?? []
   const { base, level } = levelsOf(input, action, sheet, casts)
@@ -393,10 +398,23 @@ function checkUse(
 }
 
 /**
+ * Does a use name a choice its activity doesn't make: an enchantment, of anything but an enchant
+ * activity; from module 0.54.0 a creature summoned, of anything but a summon activity; and from
+ * module 0.59.0 a transformation, of anything but one with a choice?
+ */
+function namesOtherChoice(input: RollRequestInput, use: SheetUse): boolean {
+  return (
+    (input.enchant !== undefined && use.type !== 'enchant') ||
+    (input.summon !== undefined && use.type !== 'summon') ||
+    (input.transform !== undefined && !use.transform)
+  )
+}
+
+/**
  * Can the creatures a summoning by Challenge Rating may summon be listed, from module 0.58.0: one
- * of the character's own actions, identified, whose summoning its sheet marks `choosable`
- * (`unknown` else), and one of its profiles, offered at the level asked, where it's asked at one
- * (`creature` else).
+ * of the character's own actions, identified, whose summoning, or from module 0.59.0 whose
+ * transformation, its sheet marks `choosable` (`unknown` else), and one of its profiles, offered at
+ * the level asked, where it's asked at one (`creature` else).
  */
 function checkSummonCreatures(
   input: RollRequestInput,
@@ -407,9 +425,10 @@ function checkSummonCreatures(
   const action = sheetActions(sheet).find(
     ({ id, activity }) => id === asked.item && activity?.id === asked.activity,
   )
-  const summon = action?.identified ? action.activity?.summon : undefined
-  if (!summon?.choosable) return 'unknown'
-  const profile = summon.profiles.find(({ id }) => id === asked.profile)
+  const use = action?.identified ? action.activity : undefined
+  const choosing = [use?.summon, use?.transform].find(block => block?.choosable)
+  if (!choosing) return 'unknown'
+  const profile = choosing.profiles.find(({ id }) => id === asked.profile)
   if (!profile) return 'creature'
   const { level } = asked
   const offered =
@@ -420,12 +439,16 @@ function checkSummonCreatures(
 }
 
 /**
- * Can a use made as it is be, from module 0.58.0, its card finished in Foundry: with no creature or
- * enchantment chosen, as nothing it chooses (`unknown`), and at no one, its user neither
- * (`target`), as the game refuses.
+ * Can a use made as it is be, from module 0.58.0, its card finished in Foundry: with no creature,
+ * enchantment or, from module 0.59.0, transformation chosen, as nothing it chooses (`unknown`), and
+ * at no one, its user neither (`target`), as the game refuses.
  */
 function checkAsIs(input: RollRequestInput): RollRefusal | undefined {
-  if (input.summon !== undefined || input.enchant !== undefined) {
+  if (
+    input.summon !== undefined ||
+    input.enchant !== undefined ||
+    input.transform !== undefined
+  ) {
     return 'unknown'
   }
   return input.self || (input.targets ?? []).length > 0 ? 'target' : undefined
@@ -587,7 +610,8 @@ function levelsOf(
  * slot, such as Spirit Guardians' save each turn, may be used at any of its pools' levels. A spell
  * an item casts, and each of its activities, is cast at one of the levels the item offers, from
  * module 0.20.0, and never with a slot otherwise; whether the item has the charges for it is the
- * game's to check, as it spends them.
+ * game's to check, as it spends them. An activity of anything but a spell that spends one, from
+ * module 0.59.0, as `checkFeatureSlot` says; one from an older module, which names none, as before.
  */
 function checkSlot(
   input: RollRequestInput,
@@ -603,6 +627,14 @@ function checkSlot(
       !!cast.levels?.some(({ level }) => `spell${level}` === slot)
     return offered ? undefined : 'slot'
   }
+  const spend = action.type === 'spell' ? undefined : action.activity?.spellSlot
+  if (spend) {
+    return checkFeatureSlot(
+      input.slot,
+      spend,
+      featureSlotPools(action, sheet.spells) ?? [],
+    )
+  }
   const pools = slotPools(action, sheet.spells)
   if (!input.slot) return outOfSlots(action, pools) ? 'slots' : undefined
   if (!pools) return undefined
@@ -610,6 +642,26 @@ function checkSlot(
   // An activity used without spending a slot is used at its level, whether any is left or not.
   const spends = action.consumesSlot !== false
   return pool && (pool.value > 0 || !spends) ? undefined : 'slot'
+}
+
+/**
+ * Can an activity of anything but a spell that spends a spell slot be used with the slot chosen,
+ * from module 0.59.0 (item 131): one of the pools it may spend, with as many left as it spends
+ * (`slot` else)? With none chosen, the game spends its own level's: are as many left there
+ * (`slots` else)?
+ */
+function checkFeatureSlot(
+  slot: string | null | undefined,
+  spend: SheetSlotSpend,
+  pools: SlotPool[],
+): RollRefusal | undefined {
+  const enough = (pool?: SlotPool) => !!pool && pool.value >= spend.amount
+  if (!slot) {
+    return enough(pools.find(({ level }) => level === spend.level))
+      ? undefined
+      : 'slots'
+  }
+  return enough(pools.find(({ id }) => id === slot)) ? undefined : 'slot'
 }
 
 /**

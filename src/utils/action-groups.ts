@@ -1,5 +1,6 @@
 import type {
   SheetAction,
+  SheetSlotSpend,
   SheetSpellSection,
   ActionGroup,
   SlotPool,
@@ -206,6 +207,79 @@ export function castAtLevel(
     ? slotPools(action, spellbook)?.find(({ id }) => id === slot)
     : defaultPool(action, spellbook)
   return pool?.level ?? action.level
+}
+
+/**
+ * The spell slot an activity of anything but a spell spends, from module 0.59.0 (`spellSlot`), such
+ * as Wild Companion's "Summon with Spell Slot"; none for a spell, or an activity that spends none.
+ */
+function featureSlotOf(action: SheetAction): SheetSlotSpend | undefined {
+  return action.type === 'spell' ? undefined : action.activity?.spellSlot
+}
+
+/**
+ * The slots an activity of anything but a spell may spend, from module 0.59.0 (item 131), as dnd5e
+ * spends them: the spellbook's spell level sections of each level it may spend at, its own alone
+ * where its activity doesn't scale by the slot's level, of which the character has any, lowest
+ * first. Never pact magic's, which dnd5e never spends for one. Null for a spell, or anything that
+ * spends no slot; none where the character has no slots of those levels.
+ */
+export function featureSlotPools(
+  action: SheetAction,
+  spellbook: SheetSpellSection[],
+): SlotPool[] | null {
+  const spend = featureSlotOf(action)
+  if (!spend) return null
+  const levels = new Set(spend.levels ?? [spend.level])
+  return spellbook
+    .flatMap(({ id, label, slots }) => {
+      const level = spellLevelOf(id)
+      if (!slots || slots.max <= 0 || level === null || !levels.has(level)) {
+        return []
+      }
+      return [{ id, label, level, value: slots.value, max: slots.max }]
+    })
+    .toSorted((a, b) => a.level - b.level)
+}
+
+/**
+ * Has an activity of anything but a spell, from module 0.59.0, no pool with as many slots left as
+ * it spends, or none at all? Then the game refuses it, as dnd5e does: no slots of that level, none
+ * left, or too few. Never for anything that spends no slot.
+ */
+export function featureSlotsOut(
+  action: SheetAction,
+  pools: SlotPool[] | null,
+): boolean {
+  const spend = featureSlotOf(action)
+  if (!spend || !pools) return false
+  return pools.every(pool => pool.value < spend.amount)
+}
+
+/**
+ * The slots an activity of anything but a spell is preset to spend, from module 0.59.0: its own
+ * level's where it has as many left as it spends, else the lowest with enough, else none, which the
+ * game is then asked to use at its own level, and refuses. Null for anything that spends no slot.
+ */
+export function featureDefaultPool(
+  action: SheetAction,
+  spellbook: SheetSpellSection[],
+): SlotPool | null {
+  const spend = featureSlotOf(action)
+  const pools = featureSlotPools(action, spellbook)
+  if (!spend || !pools) return null
+  const enough = pools.filter(pool => pool.value >= spend.amount)
+  return enough.find(pool => pool.level === spend.level) ?? enough[0] ?? null
+}
+
+/**
+ * What a row of slots is called, the picker's and an action's facts alike: "Spell slot" for
+ * anything but a spell, which isn't cast, from module 0.59.0; "Cast at" for a spell.
+ */
+export function slotRowLabel(
+  action: Pick<SheetAction, 'type'>,
+): 'Spell slot' | 'Cast at' {
+  return action.type === 'spell' ? 'Cast at' : 'Spell slot'
 }
 
 /** A pool's short name, such as "3rd" for a spell level's or "Pact 3rd" for pact magic's. */

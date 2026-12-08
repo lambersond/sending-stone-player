@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -24,7 +25,11 @@ import {
   sheetAction,
   sheetSpell,
   summoningSheet,
+  summonProfile,
+  transformProfile,
+  transformUse,
   WAND_LEVELS,
+  wildCompanionAction,
 } from '@/mocks/sending-stone'
 import { castIndex } from '@/utils/casts'
 import { activityActions, itemAction, spellAction } from '@/utils/sheet-actions'
@@ -32,6 +37,7 @@ import type { Picking } from './types'
 import type { TableSeat } from '@/types/character'
 import type {
   SheetAction,
+  SheetSlotSpend,
   SheetSpellSection,
   SheetUse,
   CastIndex,
@@ -64,7 +70,7 @@ const fight: TableCombat = {
 
 /** The chips a row offers: their text, whether each is chosen, and whether it can be. */
 const chips = (row: string) =>
-  within(screen.getByRole('group', { name: row }))
+  within(screen.getByRole('radiogroup', { name: row }))
     .getAllByRole('radio')
     .map(radio => [
       radio.textContent,
@@ -376,7 +382,7 @@ describe('components/character-sheet/use-picker', () => {
     })
     const { onPick } = renderPicker(using(aura))
 
-    const levels = screen.getByRole('group', { name: 'At level' })
+    const levels = screen.getByRole('radiogroup', { name: 'At level' })
     expect(
       within(levels)
         .getAllByRole('radio')
@@ -575,6 +581,45 @@ describe('components/character-sheet/use-picker', () => {
     expect(screen.queryByText(/^Over/)).toBeNull()
   })
 
+  it('moves the slot with the arrow keys, Cast at one Tab stop (item 123)', async () => {
+    const user = userEvent.setup()
+    // Slots of 1st to 3rd level, the 2nd used up.
+    const { onPick } = renderPicker(using(cureWounds()))
+    const first = screen.getByRole('radio', { name: '1st Level, 2 slots left' })
+    const third = screen.getByRole('radio', { name: '3rd Level, 1 slot left' })
+    act(() => screen.getByRole('button', { name: 'Close' }).focus())
+    await user.tab()
+    expect(first).toHaveFocus()
+
+    // Right skips the 2nd, with none left, choosing the 3rd: the lead with it.
+    await user.keyboard('{ArrowRight}')
+    expect(third).toHaveFocus()
+    expect(third).toBeChecked()
+    expect(first).not.toBeChecked()
+    expect(
+      screen.getByText('Choose who to cast it at. Up to 1 at 3rd level.'),
+    ).toBeInTheDocument()
+    // Right again wraps to the 1st.
+    await user.keyboard('{ArrowRight}')
+    expect(first).toHaveFocus()
+    expect(first).toBeChecked()
+    expect(
+      screen.getByText('Choose who to cast it at. Up to 1 at 1st level.'),
+    ).toBeInTheDocument()
+
+    // Left goes back to the 3rd; Tab leaves the row for the targets, nothing sent till then.
+    await user.keyboard('{ArrowLeft}')
+    expect(third).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('button', { name: /^Self/ })).toHaveFocus()
+    expect(onPick).not.toHaveBeenCalled()
+    await user.keyboard('{Enter}')
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [fight.combatants[1]],
+      slot: 'spell3',
+    })
+  })
+
   it('turns a one-target spell cast higher into a tick list where the game takes more, and back (module 0.56.0)', async () => {
     const user = userEvent.setup()
     const { onPick } = renderPicker(using(cureWounds()), {
@@ -726,7 +771,9 @@ describe('components/character-sheet/use-picker', () => {
     const { onPick } = renderPicker(using(free))
 
     expect(screen.queryByRole('radio')).toBeNull()
-    expect(screen.queryByRole('group', { name: /Cast at|At level/ })).toBeNull()
+    expect(
+      screen.queryByRole('radiogroup', { name: /Cast at|At level/ }),
+    ).toBeNull()
     expect(
       screen.getByText('Tick who to target. Up to 3 at 1st level.'),
     ).toBeInTheDocument()
@@ -1240,7 +1287,7 @@ describe('components/character-sheet/use-picker', () => {
         casts: castIndex(higher),
       })
 
-      expect(screen.queryByRole('group', { name: 'Cast at' })).toBeNull()
+      expect(screen.queryByRole('radiogroup', { name: 'Cast at' })).toBeNull()
       expect(chips('At level')).toEqual([
         ['1st', 'true', false],
         ['2nd', 'false', false],
@@ -1866,6 +1913,139 @@ const ways = (count: number) =>
     max: null,
   }))
 
+/** Whether one element comes before another in the page. */
+const comesBefore = (one: Element, other: Element) =>
+  (one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+
+/** A Longbow, whose ammunition asks, out of an encounter too. */
+const longbow = sheetAction({
+  id: 'bow',
+  name: 'Longbow',
+  type: 'weapon',
+  attackId: 'shoot',
+  toHit: 7,
+  ammunition: [
+    { id: 'arrows', name: 'Arrows', quantity: 12 },
+    { id: 'silver', name: 'Silvered Arrows', quantity: 3 },
+  ],
+})
+
+/** An encounter with only the player in it. */
+const alone: TableCombat = { ...fight, combatants: [fight.combatants[1]] }
+
+describe('components/character-sheet/use-picker, who can be targeted (item 119)', () => {
+  const ONLY = 'Only those in the encounter can be targeted.'
+
+  it('says under the list that only those in the encounter can be targeted, to tap and to tick', async () => {
+    const user = userEvent.setup()
+    renderPicker(attacking(warhammer))
+    const line = screen.getByText(ONLY)
+    expect(
+      comesBefore(
+        screen.getByRole('button', { name: said('Vex, Ally') }),
+        line,
+      ),
+    ).toBe(true)
+    expect(
+      comesBefore(line, screen.getByRole('button', { name: 'No target' })),
+    ).toBe(true)
+    cleanup()
+
+    renderPicker(
+      using(
+        spell('bless', 'Bless', 1, {
+          activity: use('utility', { count: 3, affects: 'ally' }),
+        }),
+      ),
+    )
+    const ticked = screen.getByText(ONLY)
+    expect(
+      comesBefore(screen.getByRole('checkbox', { name: /^Wolf/ }), ticked),
+    ).toBe(true)
+    expect(
+      comesBefore(ticked, screen.getByRole('button', { name: 'Cast' })),
+    ).toBe(true)
+    cleanup()
+
+    // Under "No one matches" too, where a search finds no one.
+    renderPicker(using(heal()), { combat: crowd })
+    await user.type(searchbox()!, 'zzz')
+    const searched = screen.getByText(ONLY)
+    expect(comesBefore(screen.getByText('No one matches'), searched)).toBe(true)
+    expect(
+      comesBefore(searched, screen.getByRole('button', { name: 'No target' })),
+    ).toBe(true)
+  })
+
+  it.each<[string, Picking, TableCombat | null, string, string]>([
+    [
+      'a Longbow out of an encounter',
+      attacking(longbow),
+      null,
+      'Attack',
+      'No encounter, so there’s no one to target.',
+    ],
+    [
+      'Cure Wounds out of one',
+      using(cureWounds()),
+      null,
+      'Cast',
+      'No encounter, so there’s no one to target.',
+    ],
+    [
+      'a Longbow with only the player in the encounter',
+      attacking(longbow),
+      alone,
+      'Attack',
+      'No one else in the encounter can be targeted.',
+    ],
+  ])(
+    'says why no one is listed for %s, its button described by it',
+    (_, picking, combat, verb, words) => {
+      renderPicker(picking, { combat, selfTargets: true })
+      const go = screen.getByRole('button', { name: verb })
+      expect(go).toHaveAccessibleDescription(words)
+      expect(comesBefore(screen.getByText(words), go)).toBe(true)
+      expect(screen.queryByText(ONLY)).toBeNull()
+    },
+  )
+
+  it.each<[string, SheetAction, string]>([
+    [
+      'a potion, At: Self',
+      sheetAction({
+        id: 'potion',
+        name: 'Potion of Healing',
+        type: 'consumable',
+        range: 'Self',
+        activity: use('heal', { count: null, fromSelf: true }),
+      }),
+      'Use',
+    ],
+    [
+      'Shield, on its user alone',
+      spell('shield', 'Shield', 1, {
+        activity: use('utility', { self: true, affects: 'self' }),
+      }),
+      'Cast',
+    ],
+  ])('says nothing more under %s', (_, action, verb) => {
+    renderPicker(using(action), { combat: null, selfTargets: true })
+    expect(screen.getByText('At: Self')).toBeInTheDocument()
+    expect(screen.queryByText(/no one to target|can be targeted/)).toBeNull()
+    expect(
+      screen.getByRole('button', { name: verb }),
+    ).not.toHaveAccessibleDescription()
+  })
+
+  it('lists Self alone for Cure Wounds with only the player in the encounter, the line under it', () => {
+    renderPicker(using(cureWounds()), { combat: alone })
+    expect(lists()).toEqual([[null, ['Self, You']]])
+    expect(screen.getByText(ONLY)).toBeInTheDocument()
+    expect(screen.queryByText(/no one to target|No one else/)).toBeNull()
+  })
+})
+
 describe('components/character-sheet/use-picker for enchant activities, from module 0.21.0', () => {
   const sheet = enchantingSheet()
   const belongings = belongingsOf(sheet)
@@ -1947,7 +2127,7 @@ describe('components/character-sheet/use-picker for enchant activities, from mod
         ],
       }),
     )
-    const row = screen.getByRole('group', { name: 'Enchantment' })
+    const row = screen.getByRole('radiogroup', { name: 'Enchantment' })
     // A fieldset is as wide as what's in it unless it's let shrink, so its chips never cut a name
     // short and the picker scrolls sideways on a phone: it's let shrink.
     expect(row.tagName).toBe('FIELDSET')
@@ -1970,6 +2150,33 @@ describe('components/character-sheet/use-picker for enchant activities, from mod
       ['2nd · 2 left', 'true', false],
       ['3rd · 1 left', 'false', true],
       ['4th · 1 left', 'false', false],
+    ])
+  })
+
+  it('offers no level an item casts it at where it enchants nothing', () => {
+    renderEnchant({
+      ...enchanting(magicWeapon, {
+        profiles: [
+          { id: 'plusOne', name: 'Magic Weapon, +1', min: null, max: 2 },
+          { id: 'plusTwo', name: 'Magic Weapon, +2', min: 4, max: 5 },
+        ],
+      }),
+      cast: {
+        level: 2,
+        concentration: true,
+        charges: 2,
+        short: false,
+        levels: [2, 3, 4].map(level => ({
+          level,
+          charges: level,
+          short: false,
+        })),
+      },
+    })
+    expect(chips('Cast at')).toEqual([
+      ['2nd · 2 charges', 'true', false],
+      ['3rd · 3 charges', 'false', true],
+      ['4th · 4 charges', 'false', false],
     ])
   })
 
@@ -2105,7 +2312,7 @@ describe('components/character-sheet/use-picker for summon activities, from modu
       ['Fiend', 'false', false],
     ])
     expect(
-      screen.queryByRole('group', { name: 'Size' }),
+      screen.queryByRole('radiogroup', { name: 'Size' }),
     ).not.toBeInTheDocument()
     // It's cast at no one: no one to pick.
     expect(screen.queryByText(/^Choose who/)).not.toBeInTheDocument()
@@ -2320,7 +2527,9 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
   it('chooses the creature from its list, its level and band kept, and casts with it', async () => {
     const user = userEvent.setup()
     const { onPick, readCreatures } = renderChoosing()
-    expect(screen.getByRole('group', { name: 'How many' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('radiogroup', { name: 'How many' }),
+    ).toBeInTheDocument()
     expect(
       screen.getByText('Your Gamemaster chooses in Foundry.'),
     ).toBeInTheDocument()
@@ -2334,9 +2543,9 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
     expect(screen.getByRole('button', { name: 'Back' })).toHaveFocus()
     // The choices stay, hidden, while the list shows in their place.
     expect(screen.queryByRole('button', { name: 'Cast' })).toBeNull()
-    expect(screen.queryByRole('group', { name: 'How many' })).toBeNull()
+    expect(screen.queryByRole('radiogroup', { name: 'How many' })).toBeNull()
     expect(
-      screen.getByRole('group', { name: 'How many', hidden: true }),
+      screen.getByRole('radiogroup', { name: 'How many', hidden: true }),
     ).toBeInTheDocument()
     expect(readCreatures).toHaveBeenCalledWith({
       item: 'conjureAnimals',
@@ -2437,12 +2646,442 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
 
   it('offers no creature to choose where the seat lists none', () => {
     renderChoosing(false)
-    expect(screen.getByRole('group', { name: 'Creature' })).toBeInTheDocument()
     expect(
-      screen.queryByRole('group', { name: 'How many' }),
+      screen.getByRole('radiogroup', { name: 'Creature' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('radiogroup', { name: 'How many' }),
     ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Choose a creature' }),
     ).not.toBeInTheDocument()
+  })
+})
+
+/** Wild Companion, its slot way spending this, from module 0.59.0. */
+const slotCompanion = (spellSlot: SheetSlotSpend): SheetAction => {
+  const action = wildCompanionAction()
+  return { ...action, activity: { ...action.activity!, spellSlot } }
+}
+
+describe('components/character-sheet/use-picker, a feature’s spell slot, from module 0.59.0 (item 131)', () => {
+  /** A druid's slots: her 1st spent, two 2nd and one 3rd left. */
+  const book: SheetSpellSection[] = [
+    ['spell1', '1st Level', 1, 0, 4],
+    ['spell2', '2nd Level', 2, 2, 3],
+    ['spell3', '3rd Level', 3, 1, 2],
+  ].map(([id, label, level, value, max]) => ({
+    id: id as string,
+    label: label as string,
+    slots: {
+      value: value as number,
+      max: max as number,
+      level: level as number,
+    },
+    spells: [],
+  }))
+  const renderCompanion = (action: SheetAction) => {
+    const onPick = jest.fn()
+    render(
+      <UsePicker
+        picking={using(action)}
+        combat={fight}
+        spellbook={book}
+        onPick={onPick}
+        onClose={jest.fn()}
+      />,
+    )
+    return { onPick }
+  }
+
+  const ANY = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+  it('asks which slot it spends, one with too few left not to be chosen, preset to the lowest with enough', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderCompanion(
+      slotCompanion({ level: 1, amount: 1, levels: ANY }),
+    )
+    expect(chips('Spell slot')).toEqual([
+      ['1st · 0 left', 'false', true],
+      ['2nd · 2 left', 'true', false],
+      ['3rd · 1 left', 'false', false],
+    ])
+    await user.click(screen.getByRole('button', { name: 'Use' }))
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [],
+      slot: 'spell2',
+      summon: { profile: 'wcProfile0000000' },
+    })
+  })
+
+  it('spends two at a time only from a level with two left', () => {
+    renderCompanion(slotCompanion({ level: 1, amount: 2, levels: ANY }))
+    expect(chips('Spell slot')).toEqual([
+      ['1st · 0 left', 'false', true],
+      ['2nd · 2 left', 'true', false],
+      ['3rd · 1 left', 'false', true],
+    ])
+  })
+
+  it('keeps its creatures, and the one chosen, whichever slot is chosen', async () => {
+    const user = userEvent.setup()
+    const action = slotCompanion({ level: 1, amount: 1, levels: ANY })
+    const { onPick } = renderCompanion({
+      ...action,
+      activity: {
+        ...action.activity!,
+        summon: {
+          ...action.activity!.summon!,
+          profiles: [
+            summonProfile('wcProfile0000000', 'Beast'),
+            summonProfile('wcProfileFey0000', 'Fey'),
+          ],
+        },
+      },
+    })
+    await user.click(screen.getByRole('radio', { name: 'Fey' }))
+    await user.click(
+      screen.getByRole('radio', { name: '3rd Level, 1 slot left' }),
+    )
+    expect(chips('Creature')).toEqual([
+      ['Beast', 'false', false],
+      ['Fey', 'true', false],
+    ])
+    await user.click(screen.getByRole('button', { name: 'Use' }))
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [],
+      slot: 'spell3',
+      summon: { profile: 'wcProfileFey0000' },
+    })
+  })
+
+  it('asks nothing of one that may spend its own level alone, and names no slot with none of it left', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderCompanion(slotCompanion({ level: 1, amount: 1 }))
+    expect(
+      screen.queryByRole('radiogroup', { name: 'Spell slot' }),
+    ).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Use' }))
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [],
+      summon: { profile: 'wcProfile0000000' },
+    })
+  })
+})
+
+// Module 0.59.0 (item 132): a transformation with a choice, cast from here: its form, its creature
+// by Challenge Rating chosen from its list, who transforms them, and, where the game transforms
+// them as it's cast, made only at someone once its creature is chosen.
+describe('components/character-sheet/use-picker, a transformation with a choice, from module 0.59.0 (item 132)', () => {
+  const POLYMORPH = 'polymorphCr00000'
+  const LIST = {
+    creatures: [listedCreature('Ape', 0.5), listedCreature('Wolf', 0.25)],
+    more: false,
+    cr: 4,
+  }
+  /** Thorin with Polymorph at the 4th, or another transformation there, as the module sends it. */
+  const transforming = (
+    transform: Partial<NonNullable<SheetUse['transform']>> = {},
+    targets: Partial<SheetUse['targets']> = {},
+  ) => {
+    const sheet = summoningSheet()
+    const activity = transformUse('pmTransform', {
+      profiles: [transformProfile(POLYMORPH, cr('4'))],
+      ...transform,
+    })
+    const spell = {
+      ...sheet.spells[2].spells[0],
+      id: 'polymorph',
+      name: 'Polymorph',
+      level: 4,
+      activity: {
+        ...activity,
+        targets: { ...activity.targets, ...targets },
+      },
+    }
+    sheet.spells[3].spells = [spell]
+    return { sheet, action: spellAction(spell)! }
+  }
+
+  const renderTransform = (
+    { sheet, action }: ReturnType<typeof transforming>,
+    {
+      reads = true,
+      seat,
+      alone = false,
+      list = LIST,
+    }: {
+      reads?: boolean
+      seat?: TableSeat
+      /** With no combat, so no one listed. */
+      alone?: boolean
+      /** The creatures listed. */
+      list?: typeof LIST
+    } = {},
+  ) => {
+    const onPick = jest.fn()
+    const readCreatures = jest.fn(async () => list)
+    const picker = (
+      <UsePicker
+        picking={using(action)}
+        combat={alone ? undefined : fight}
+        spellbook={sheet.spells}
+        readCreatures={reads ? readCreatures : undefined}
+        onPick={onPick}
+        onClose={jest.fn()}
+      />
+    )
+    render(
+      seat ? <TableApiContext value={seat}>{picker}</TableApiContext> : picker,
+    )
+    return { onPick, readCreatures }
+  }
+
+  const GM: TableSeat = { role: 'gm', api: '/api/c', key: 'gm' }
+
+  it('chooses its creature from its list and casts at the one tapped, its Gamemaster transforming them from the card', async () => {
+    const user = userEvent.setup()
+    const { onPick, readCreatures } = renderTransform(
+      transforming({ choosable: true }),
+    )
+    // One way: no Form to choose.
+    expect(screen.queryByRole('radiogroup', { name: 'Form' })).toBeNull()
+    expect(
+      screen.getByText('Your Gamemaster chooses in Foundry.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Your Gamemaster transforms them in Foundry from the card.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'No target' }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Choose a creature' }))
+    expect(readCreatures).toHaveBeenCalledWith({
+      item: 'polymorph',
+      activity: 'pmTransform',
+      profile: POLYMORPH,
+      level: 4,
+    })
+    await user.click(await screen.findByRole('radio', { name: /^Wolf/ }))
+    await user.click(screen.getByRole('button', { name: 'Choose Wolf' }))
+    expect(dialogName()).toBe('Polymorph')
+    // Left to the Gamemaster after all, where they transform them from the card.
+    expect(
+      screen.getByRole('button', { name: 'Let your Gamemaster choose' }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Goblin' }))
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [fight.combatants[0]],
+      slot: 'spell4',
+      transform: { profile: POLYMORPH, creature: LIST.creatures[1].uuid },
+      creature: 'Wolf',
+    })
+  })
+
+  it('drops the creature chosen as the level it’s cast at changes, as it may not fit there', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderTransform(transforming({ choosable: true }))
+    await user.click(screen.getByRole('button', { name: 'Choose a creature' }))
+    await user.click(await screen.findByRole('radio', { name: /^Wolf/ }))
+    await user.click(screen.getByRole('button', { name: 'Choose Wolf' }))
+    expect(
+      screen.getByRole('button', { name: 'Change the creature, Wolf' }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('radio', { name: /^5th/ }))
+    expect(
+      screen.getByText('Your Gamemaster chooses in Foundry.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Choose a creature' }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Goblin' }))
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [fight.combatants[0]],
+      slot: 'spell5',
+      transform: { profile: POLYMORPH },
+    })
+  })
+
+  it.each([
+    ['its Gamemaster choosing in Foundry', false],
+    ['held where the game transforms them as it’s cast', true],
+  ])(
+    'drops the creature chosen as its form changes at the same level, as it may not fit the other, %s',
+    async (_name, atOnce) => {
+      const user = userEvent.setup()
+      const { onPick } = renderTransform(
+        transforming({
+          choosable: true,
+          ...(atOnce && { atOnce }),
+          profiles: [
+            transformProfile(POLYMORPH, cr('4')),
+            transformProfile('polymorphLow0000', cr('2')),
+          ],
+        }),
+      )
+      await user.click(
+        screen.getByRole('button', { name: 'Choose a creature' }),
+      )
+      await user.click(await screen.findByRole('radio', { name: /^Wolf/ }))
+      await user.click(screen.getByRole('button', { name: 'Choose Wolf' }))
+      expect(
+        screen.getByRole('button', { name: 'Change the creature, Wolf' }),
+      ).toBeInTheDocument()
+      await user.click(screen.getByRole('radio', { name: cr('2') }))
+      expect(
+        screen.getByRole('button', { name: 'Choose a creature' }),
+      ).toBeInTheDocument()
+      const goblin = screen.getByRole('button', { name: 'Goblin' })
+      expect(goblin.hasAttribute('disabled')).toBe(atOnce)
+      await user.click(goblin)
+      expect(onPick.mock.calls).toEqual(
+        atOnce
+          ? []
+          : [
+              [
+                {
+                  targets: [fight.combatants[0]],
+                  slot: 'spell4',
+                  transform: { profile: 'polymorphLow0000' },
+                },
+              ],
+            ],
+      )
+    },
+  )
+
+  it.each([
+    [
+      'its Gamemaster choosing in Foundry',
+      false,
+      'No creature in your campaign’s compendiums fits. Your Gamemaster chooses in Foundry.',
+    ],
+    [
+      'used in Foundry where the game transforms them as it’s cast',
+      true,
+      'No creature in your campaign’s compendiums fits, so it’s used in Foundry.',
+    ],
+  ])('says where no creature fits, %s', async (_name, atOnce, words) => {
+    const user = userEvent.setup()
+    renderTransform(
+      transforming({ choosable: true, ...(atOnce && { atOnce }) }),
+      { list: { ...LIST, creatures: [] } },
+    )
+    await user.click(screen.getByRole('button', { name: 'Choose a creature' }))
+    expect(await screen.findByText(words)).toBeInTheDocument()
+  })
+
+  it('offers its forms at the level chosen, one from a level on', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderTransform(
+      transforming({
+        profiles: [
+          transformProfile('packWolf0000000', 'Wolf'),
+          transformProfile('packHorse000000', 'Riding Horse', { min: 5 }),
+        ],
+      }),
+    )
+    expect(chips('Form')).toEqual([['Wolf', 'true', false]])
+    await user.click(screen.getByRole('radio', { name: /^5th/ }))
+    expect(chips('Form')).toEqual([
+      ['Wolf', 'true', false],
+      ['Riding Horse', 'false', false],
+    ])
+    expect(
+      screen.queryByRole('button', { name: 'Choose a creature' }),
+    ).toBeNull()
+    await user.click(screen.getByRole('radio', { name: 'Riding Horse' }))
+    await user.click(screen.getByRole('button', { name: 'No target' }))
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [],
+      slot: 'spell5',
+      transform: { profile: 'packHorse000000' },
+    })
+  })
+
+  it('says the Gamemaster transforms them, and chooses its creature from the card', () => {
+    renderTransform(transforming({ choosable: true }), {
+      reads: false,
+      seat: GM,
+    })
+    expect(
+      screen.getByText('You transform them in Foundry from the card.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('You choose in Foundry from the card.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Choose a creature' }),
+    ).toBeNull()
+  })
+
+  it('holds one the game transforms as it’s cast until its creature is chosen, and makes it only at someone', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderTransform(
+      transforming({ choosable: true, atOnce: true }),
+    )
+    expect(
+      screen.getByText(
+        'Choose the creature: the game transforms them as it’s cast.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('The game transforms them as it’s cast.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'No target' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Goblin' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Choose a creature' }))
+    await user.click(await screen.findByRole('radio', { name: /^Ape/ }))
+    await user.click(screen.getByRole('button', { name: 'Choose Ape' }))
+    // Its creature can be changed, but not left to the Gamemaster.
+    expect(
+      screen.getByRole('button', { name: 'Change the creature, Ape' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Let your Gamemaster choose' }),
+    ).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Goblin' }))
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [fight.combatants[0]],
+      slot: 'spell4',
+      transform: { profile: POLYMORPH, creature: LIST.creatures[0].uuid },
+      creature: 'Ape',
+    })
+  })
+
+  it.each([
+    ['at a creature', {}],
+    // One that lists no one to pick of its own, held as it must be made at someone.
+    ['at no one of its own', { affects: null }],
+  ])(
+    'holds one the game transforms as it’s cast with no one listed, %s, saying why alone',
+    (_name, targets) => {
+      renderTransform(transforming({ atOnce: true }, targets), { alone: true })
+      expect(screen.getByRole('button', { name: 'Cast' })).toBeDisabled()
+      expect(
+        screen.getByText('No encounter, so there’s no one to target.'),
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByText('The game transforms them as it’s cast.'),
+      ).toBeNull()
+    },
+  )
+
+  it('holds one the game transforms as it’s cast at none ticked', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderTransform(
+      transforming({ atOnce: true }, { count: 2 }),
+    )
+    expect(screen.getByRole('button', { name: 'Cast' })).toBeDisabled()
+    await user.click(screen.getByRole('checkbox', { name: 'Goblin' }))
+    await user.click(screen.getByRole('button', { name: 'Cast at 1 target' }))
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [fight.combatants[0]],
+      slot: 'spell4',
+      transform: { profile: POLYMORPH },
+      creature: cr('4'),
+    })
   })
 })

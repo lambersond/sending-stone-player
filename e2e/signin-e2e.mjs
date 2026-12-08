@@ -2,7 +2,7 @@
 // holds it. Who is signed in is taken from Better Auth's cookie cache, `better-auth.session_data`,
 // sealed (JWE) and good for a minute, beside the signed `better-auth.session_token`; every Server
 // Action asks the database. Each part has its own browser context and its own session for Alice
-// (e2e-signin-1 … e2e-signin-5), inserted here and deleted by id; seed.sql's own sessions are never
+// (e2e-signin-1 … e2e-signin-6), inserted here and deleted by id; seed.sql's own sessions are never
 // touched, no token is read from the database, and no cookie's value is printed.
 // 1. The page's first read of the app sets the cookie: HttpOnly, SameSite Lax, Path /, for a
 //    minute; sealed. (Those are the journal's and the recipe card's, as the page loads; the table's
@@ -13,6 +13,20 @@
 // 4. Once its cookie is gone, a deleted session's table goes to Sign in.
 // 5. Removed from the campaign, Vex's table is not found at its next read, cookie or no.
 // 6. A Server Action writes no cookie, so its page isn't read again.
+// 7. A public device (item 140), in a context signed out at first: Sign in's Public device switch
+//    off, described by its hint, and no device cookie; a sign-in's address for Discord with
+//    `prompt=none` and for Google with none, as before; turned on, the app's own cookie, HttpOnly,
+//    Lax, Path / and 400 days, the note, and the switch on after a reload; then Discord's address
+//    with `prompt=consent`, Google's with `prompt=select_account`, and Discord's `consent` over a
+//    page's own `prompt: 'none'`; at 320 wide, the switch, its hint and the note inside the card;
+//    Alice's session (e2e-signin-6) added to the context and signed out on All characters, the
+//    session's cookies gone and the device cookie kept, Sign in showing the switch on with its
+//    note; turned off, the cookie gone and Discord's `prompt=none` again. Every sign-in is posted
+//    from the page, as Continue with posts it, so that the browser's Origin goes with it (Better
+//    Auth refuses a post with cookies and neither Origin nor Referer), and the provider's address it
+//    answers with is read, never followed. The servers run `next start`, so Better Auth limits a
+//    path that starts /sign-in to 3 posts in 10 s, the count starting again only at a post 10 s or
+//    more after the last one allowed: part 7 makes six, and waits 10 s after its third.
 // Parts 3 to 5 delete a row as soon as the cookie is fresh and every read the page asked before it
 // is answered, and `cacheHeld` fails, as "too slow to test the cache", rather than let a check run
 // once the cookie may have lapsed. Run with --import ./fvtt/unref-timers.mjs --import
@@ -37,14 +51,19 @@ const part = name => console.log(`# ${name}, at ${((Date.now() - began) / 1000).
 const browser = await chromium.launch()
 const problems = []
 
-/** A context of its own, signed in as Alice with a session of its own, inserted for it. */
-async function signedIn(n) {
+/** A session of its own for Alice, inserted by id, and the cookie that holds it. */
+async function aliceSession(n) {
   const id = `e2e-signin-${n}`
   const token = `e2e-signin-token-${n}`
   sql(`insert into "session" (id, token, "userId", "expiresAt", "createdAt", "updatedAt")
     values ('${id}', '${token}', 'e2e-user', now() + interval '7 days', now(), now())`)
+  return { id, cookie: await cookieFor(token) }
+}
+/** A context of its own, signed in as Alice with a session of its own, inserted for it. */
+async function signedIn(n) {
+  const { id, cookie } = await aliceSession(n)
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
-  await context.addCookies([await cookieFor(token)])
+  await context.addCookies([cookie])
   const page = await context.newPage()
   page.on('pageerror', e => problems.push(`${id} pageerror: ${e.message}`))
   return { id, context, page, open: openReads(page) }
@@ -212,6 +231,146 @@ check(!wrote && revalidated === null && await said.isVisible() && !held,
   `a Server Action reads the session without writing its cookie, so its page isn't read again (cookie written: ${wrote}, x-action-revalidated: ${revalidated}, cookie held: ${Boolean(held)})`)
 await five.context.close()
 sql(`delete from "session" where id = '${five.id}'`)
+
+// ---- 7. A public device ----
+part('7. a public device')
+const DEVICE = 'sending-stone.public-device'
+const HINT = 'For a phone or tablet the table shares. Discord and Google ask every time you sign in.'
+const NOTE = 'Sign out before you hand the device on, or the next player is in as you.'
+/** Better Auth's window for a path that starts /sign-in, in which it allows 3 posts. */
+const LIMIT_WINDOW = 10_000
+const device = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+const shared = await device.newPage()
+shared.on('pageerror', e => problems.push(`public device pageerror: ${e.message}`))
+const publicSwitch = shared.getByRole('switch', { name: 'Public device', exact: true })
+const deviceCookie = async () => (await device.cookies()).find(c => c.name === DEVICE)
+const noteShown = () => shared.getByText(NOTE, { exact: false }).isVisible()
+/** The switch's description, from the elements its aria-describedby names. */
+const describedAs = () => publicSwitch.evaluate(el => (el.getAttribute('aria-describedby') ?? '').split(' ')
+  .map(id => document.getElementById(id)?.textContent ?? '').join(' '))
+/** The switch turned as a finger does it, on its label, and the answer to its Server Action. */
+async function turnSwitch() {
+  const saved = shared.waitForResponse(r => r.request().method() === 'POST' && Boolean(r.request().headers()['next-action']))
+  await publicSwitch.locator('xpath=ancestor::label[1]').click()
+  return (await saved).status()
+}
+/**
+ * A sign-in posted from the page, as Continue with posts it, so that the browser's own Origin goes
+ * with it: the answer's status, and the provider's address it gives, read and never followed.
+ */
+const signInWith = (provider, additionalParams) => shared.evaluate(async ({ provider, additionalParams }) => {
+  const response = await fetch('/api/auth/sign-in/social', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ provider, callbackURL: '/characters', errorCallbackURL: '/login', ...(additionalParams && { additionalParams }) }),
+  })
+  const body = await response.json().catch(() => ({}))
+  return { status: response.status, url: body.url }
+}, { provider, additionalParams })
+/** The address's host and prompt (null for none), and how the post was answered, a 429 named. */
+const addressOf = ({ status, url }) => {
+  const address = url ? new URL(url) : undefined
+  return {
+    status: status === 429 ? "429, Better Auth's limit on sign-in: 3 posts in 10 s" : status,
+    host: address?.host,
+    prompt: address?.searchParams.get('prompt'),
+  }
+}
+
+await shared.goto(`${BASE}/login`)
+await publicSwitch.waitFor({ state: 'attached' })
+{
+  const described = await describedAs()
+  check(!(await publicSwitch.isChecked()) && described === HINT && !(await deviceCookie()) && !(await noteShown()),
+    `signed out, Sign in shows Public device off, described by its hint, and the browser holds no device cookie (${JSON.stringify(described)})`)
+}
+{
+  const discord = addressOf(await signInWith('discord'))
+  const google = addressOf(await signInWith('google'))
+  check(discord.status === 200 && discord.host === 'discord.com' && discord.prompt === 'none'
+    && google.status === 200 && google.host === 'accounts.google.com' && google.prompt === null,
+    `off, as before: Discord's address has prompt=none and Google's no prompt (${JSON.stringify({ discord, google })})`)
+}
+{
+  const saved = await turnSwitch()
+  await until(async () => Boolean(await deviceCookie()), 'the device cookie', 10_000).catch(() => {})
+  const cookie = await deviceCookie()
+  const days = cookie ? (cookie.expires - Date.now() / 1000) / 86_400 : NaN
+  const shown = await publicSwitch.isChecked() && await noteShown()
+  await shared.reload()
+  await publicSwitch.waitFor({ state: 'attached' })
+  const reloaded = await publicSwitch.isChecked() && await noteShown()
+  const look = cookie && { httpOnly: cookie.httpOnly, sameSite: cookie.sameSite, path: cookie.path, secure: cookie.secure, days: days.toFixed(3) }
+  // Secure as Better Auth's own session cookie is, which over the lanes' http isn't (its name has no __Secure- prefix).
+  check(saved === 200 && cookie?.value === '1' && cookie.httpOnly === true && cookie.sameSite === 'Lax' && cookie.path === '/'
+    && cookie.secure === false && Math.abs(days - 400) < 0.01 && shown && reloaded,
+    `turned on, the app's own cookie: HttpOnly, SameSite Lax, Path /, 400 days; the note shows, and the switch is on after a reload (${saved}, ${JSON.stringify(look)})`)
+}
+let third
+{
+  const discord = addressOf(await signInWith('discord'))
+  third = Date.now()
+  check(discord.status === 200 && discord.host === 'discord.com' && discord.prompt === 'consent',
+    `on, Discord's address has prompt=consent, its authorize screen every time (${JSON.stringify(discord)})`)
+}
+// Better Auth's count starts again at a post 10 s or more after the last one allowed, this third.
+await wait(third + LIMIT_WINDOW + 250 - Date.now())
+{
+  const google = addressOf(await signInWith('google'))
+  check(google.status === 200 && google.host === 'accounts.google.com' && google.prompt === 'select_account',
+    `…and Google's has prompt=select_account, its account chooser every time (${JSON.stringify(google)})`)
+}
+{
+  const discord = addressOf(await signInWith('discord', { prompt: 'none' }))
+  check(discord.status === 200 && discord.prompt === 'consent',
+    `a post that sends its own prompt=none still gets consent: the server sets the prompt (${JSON.stringify(discord)})`)
+}
+{
+  await shared.setViewportSize({ width: 320, height: 720 })
+  const fit = await publicSwitch.evaluate(input => {
+    const block = input.closest('label').parentElement
+    const card = document.querySelector('h1').parentElement.getBoundingClientRect()
+    const parts = [input.closest('label'), ...block.querySelectorAll('p')].map(el => {
+      const { left, right } = el.getBoundingClientRect()
+      return { left: Math.round(left), right: Math.round(right), over: el.scrollWidth - el.clientWidth }
+    })
+    const page = document.documentElement
+    return { card: [Math.round(card.left), Math.round(card.right)], parts, sideways: page.scrollWidth - page.clientWidth }
+  })
+  const inside = fit.parts.every(p => p.left >= fit.card[0] && p.right <= fit.card[1] && p.over <= 0)
+  check(fit.parts.length === 3 && inside && fit.sideways === 0,
+    `at 320 wide, the switch, its hint and the note stay inside the card, and nothing runs off the side (${JSON.stringify(fit)})`)
+  await shared.setViewportSize({ width: 1280, height: 900 })
+}
+const six = await aliceSession(6)
+{
+  await device.addCookies([six.cookie])
+  await shared.goto(`${BASE}/characters`)
+  const signOutButton = shared.getByRole('button', { name: 'Sign out' })
+  await signOutButton.waitFor()
+  const out = shared.waitForResponse(r => r.url().startsWith(`${BASE}/api/auth/sign-out`))
+  await signOutButton.click()
+  const status = (await out).status()
+  await shared.waitForURL(url => url.pathname === '/', { timeout: 15_000 })
+  await until(async () => (await names(device)).length === 0, 'both session cookies gone', 5_000).catch(() => {})
+  const left = await names(device)
+  const kept = Boolean(await deviceCookie())
+  await shared.goto(`${BASE}/login`)
+  await publicSwitch.waitFor({ state: 'attached' })
+  check(status === 200 && sessionRows(six.id) === 0 && left.length === 0 && kept && await publicSwitch.isChecked() && await noteShown(),
+    `Alice signed out on All characters: her session and its cookies gone, the device cookie kept, and Sign in shows the switch on with its note (${status}, ${JSON.stringify(left)})`)
+}
+{
+  const saved = await turnSwitch()
+  await until(async () => !(await deviceCookie()), 'the device cookie gone', 10_000).catch(() => {})
+  const gone = !(await deviceCookie())
+  const off = !(await publicSwitch.isChecked()) && !(await noteShown())
+  const discord = addressOf(await signInWith('discord'))
+  check(saved === 200 && gone && off && discord.status === 200 && discord.prompt === 'none',
+    `turned off, the cookie is gone, and Discord's address has prompt=none again (${saved}, ${JSON.stringify(discord)})`)
+}
+await device.close()
+sql(`delete from "session" where id = '${six.id}'`)
 
 await browser.close()
 if (problems.length) throw new Error(`FAIL: page errors ${JSON.stringify(problems)}`)

@@ -109,9 +109,12 @@ import type {
   SheetInventory,
   SheetItem,
   SheetSpell,
+  SheetSlotSpend,
   SheetSpend,
   SheetSummon,
   SheetSummonProfile,
+  SheetTransform,
+  SheetTransformProfile,
   SummonCreature,
   SheetUse,
   SheetUses,
@@ -250,7 +253,10 @@ const enchantSchema: z.ZodType<SheetEnchant | undefined> = leftOut(
     ),
 )
 
-/** The most creatures a summon activity offers, and levels above a spell's own it's written at. */
+/**
+ * The most creatures a summon activity offers, or from module 0.59.0 ways a transformation does,
+ * and levels above a spell's own either is written at.
+ */
 const MAX_SUMMONS = 20
 const MAX_HIGHER = 8
 
@@ -312,6 +318,53 @@ const summonSchema: z.ZodType<SheetSummon | undefined> = leftOut(
     types: summonOptionsSchema,
     sizes: summonOptionsSchema,
     choosable: z.literal(true).optional().catch(undefined),
+  }),
+)
+
+/**
+ * A way a transformation with a choice transforms, from module 0.59.0: its profile's id, which the
+ * app sends back, its name as dnd5e writes it, the spell levels it's offered at, from `min` to
+ * `max`, each null for no limit, and each level above the spell's own at which dnd5e writes it
+ * otherwise, a malformed one dropped, none where missing. One that can't be read is dropped,
+ * rather than offered at any level.
+ */
+const transformProfileSchema: z.ZodType<SheetTransformProfile> = z
+  .looseObject({
+    id: z.string().regex(DOCUMENT_ID),
+    name: z.string().trim().min(1).max(200),
+    min: z.int().min(0).max(99).nullable(),
+    max: z.int().min(0).max(99).nullable(),
+    higher: listOf(
+      z.looseObject({
+        level: z.int().min(2).max(9),
+        name: z.string().trim().min(1).max(200),
+      }),
+      MAX_HIGHER,
+    ),
+  })
+  .refine(({ min, max }) => min === null || max === null || min <= max)
+
+/**
+ * What a transformation with a choice offers, from module 0.59.0, such as Polymorph or Shapes of
+ * the Pack: its profiles, each once, at least one; whether its player chooses the creature of one
+ * by Challenge Rating, `choosable`; and whether the game transforms its targets as it's cast,
+ * `atOnce`, under Midi-QOL; anything but `true` read as no. A malformed profile is dropped, and so
+ * is the whole where none is left, so that the activity reads as used in Foundry.
+ */
+const transformSchema: z.ZodType<SheetTransform | undefined> = leftOut(
+  z.looseObject({
+    profiles: listOf(transformProfileSchema)
+      .transform(profiles =>
+        profiles
+          .filter(
+            (profile, index) =>
+              profiles.findIndex(({ id }) => id === profile.id) === index,
+          )
+          .slice(0, MAX_SUMMONS),
+      )
+      .refine(profiles => profiles.length > 0),
+    choosable: z.literal(true).optional().catch(undefined),
+    atOnce: z.literal(true).optional().catch(undefined),
   }),
 )
 
@@ -424,11 +477,34 @@ const spendsSchema: z.ZodType<SheetSpend[] | undefined> = listOf(
   .transform(spends => spends.slice(0, MAX_SPENDS))
   .optional()
 
+/** A spell level, 1 to 9, as a slot is spent at. */
+const slotLevelSchema = z.int().min(1).max(9)
+
+/**
+ * The spell slot an activity of anything but a spell spends, from module 0.59.0: its level and how
+ * many, and where it may spend a higher one, the levels it may: two or more, rising, its own among
+ * them. Anything else is no slot named (`leftOut`), the rest of the activity kept.
+ */
+const slotSpendSchema: z.ZodType<SheetSlotSpend> = z
+  .looseObject({
+    level: slotLevelSchema,
+    amount: z.int().min(1),
+    levels: z
+      .array(slotLevelSchema)
+      .min(2)
+      .refine(levels =>
+        levels.every((level, i) => i === 0 || level > levels[i - 1]),
+      )
+      .optional(),
+  })
+  .refine(({ level, levels }) => !levels || levels.includes(level))
+
 /**
  * What else an action is used through in the game, and whom at, from module 0.12.0: one of the
  * kinds of activity the game uses, or none. From module 0.21.0, an activity that asks for a check;
  * and one that enchants, with what it enchants, without which it's none; and from module 0.54.0 one
- * that summons, with what it summons, without which it's none too.
+ * that summons, with what it summons, without which it's none too; and from module 0.59.0 a
+ * transformation with a choice, with what it offers.
  */
 const useSchema: z.ZodType<SheetUse | null | undefined> = z
   .looseObject({
@@ -441,7 +517,7 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
       'check',
       'enchant',
       'summon',
-      // From module 0.58.0, used as it is (`inFoundry`).
+      // From module 0.58.0, used as it is (`inFoundry`); from module 0.59.0, with a choice too.
       'transform',
     ]),
     targets: z.looseObject({
@@ -466,20 +542,24 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
     enchant: enchantSchema,
     // From module 0.54.0, for a summon activity.
     summon: summonSchema,
+    // From module 0.59.0, for a transformation with a choice.
+    transform: transformSchema,
     spends: spendsSchema,
     // From module 0.58.0: used from here as it is, its card finished in Foundry.
     inFoundry: leftOut(z.literal(true)),
+    // From module 0.59.0: the spell slot an activity of anything but a spell spends.
+    spellSlot: leftOut(slotSpendSchema),
   })
   .nullable()
   .optional()
   .catch(null)
   // An enchant activity that can't say what it enchants is used in Foundry, and so is a summon
   // activity that can't say what it summons, but from module 0.58.0 one used as it is; and a
-  // transformation is, but one used as it is.
+  // transformation is, but one used as it is, or from module 0.59.0 one that says what it offers.
   .transform(use =>
     (use?.type === 'enchant' && !use.enchant) ||
     (use?.type === 'summon' && !use.summon && !use.inFoundry) ||
-    (use?.type === 'transform' && !use.inFoundry)
+    (use?.type === 'transform' && !use.transform && !use.inFoundry)
       ? null
       : use,
   )
@@ -2341,7 +2421,8 @@ const commandResultSchema: z.ZodType<CommandResult> = z.object({
     ]),
   ),
   // From module 0.58.0, for the creatures a summoning by Challenge Rating may summon: no more than
-  // the game lists at once, a bad one dropped.
+  // the game lists at once, a bad one dropped; from module 0.59.0 a transformation's too, `cr` null
+  // for one with no limit.
   summonCreatures: leftOut(
     z.object({
       creatures: z
@@ -2349,7 +2430,7 @@ const commandResultSchema: z.ZodType<CommandResult> = z.object({
         .transform(creatures => creatures.slice(0, MOST_FORMS))
         .pipe(listOf(summonCreatureSchema)),
       more: z.boolean(),
-      cr: z.number().min(0),
+      cr: z.number().min(0).nullable(),
     }),
   ),
   // From module 0.41.0, for damage on its own that asked to spend what its use would: what dnd5e

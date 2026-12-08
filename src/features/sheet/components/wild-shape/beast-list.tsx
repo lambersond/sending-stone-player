@@ -7,7 +7,7 @@ import { WildShapeContext } from './context'
 import { Spinner } from './spinner'
 import { beastsFailedWords } from './utils'
 import { SearchField } from '@/components/search-field/search-field'
-import { arrows } from '@/features/sheet/utils/arrows'
+import { arrows } from '@/utils/arrows'
 import { matchesSearch } from '@/utils/search'
 import { beastCountWords } from '@/utils/wild-shape-words'
 

@@ -49,6 +49,7 @@ export function UsePicker({
   last,
   areas = false,
   selfTargets = false,
+  targetless = false,
   moreTargets = false,
   spendKey = ALONE_SPEND_KEY,
   readCreatures,
@@ -68,6 +69,11 @@ export function UsePicker({
   areas?: boolean
   /** Whether the game makes a use at its user as asked, from module 0.22.0. */
   selfTargets?: boolean
+  /**
+   * Whether it's a constant companion's with no token on any scene, from module 0.54.0, which its
+   * picker says where it would otherwise list whom (item 119).
+   */
+  targetless?: boolean
   /**
    * Whether the game makes a use, or an area attack, at more targets than its count, from module
    * 0.56.0.
@@ -90,8 +96,8 @@ export function UsePicker({
   // listing, as it's derived from the one it was opened for.
   const [listingOf, setListingOf] = useState<Picking>()
   const listing = picking !== undefined && listingOf === picking
-  // Damage on its own's picker gives focus to the choice made in its first row of chips, or to
-  // its switch where it shows none (module 0.41.0).
+  // Damage on its own's picker gives focus to its first row of chips' stop: the choice made, or
+  // the first chip that can be chosen; else to its switch where it shows none (module 0.41.0).
   const first = useRef<HTMLElement>(null)
   let title = ''
   if (picking) {
@@ -131,6 +137,7 @@ export function UsePicker({
           last={last}
           areas={areas}
           selfTargets={selfTargets}
+          targetless={targetless}
           moreTargets={moreTargets}
           listing={listing}
           onListing={open => setListingOf(open ? picking : undefined)}

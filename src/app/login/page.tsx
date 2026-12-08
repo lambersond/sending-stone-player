@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation'
+import { PublicDeviceSwitch } from './public-device-switch'
 import { enabledSocialProviders } from '@/auth-providers'
 import { SignInButtons } from '@/components/sign-in-buttons/sign-in-buttons'
 import { JOIN_PATH } from '@/constants/campaign'
+import { isPublicDevice } from '@/lib/public-device'
 import { getCurrentUser } from '@/lib/session'
 import { safeNextPath } from '@/utils/safe-next'
 import type { Metadata } from 'next'
@@ -15,6 +17,8 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
   const returnTo = safeNextPath(next)
   const destination = returnTo ?? '/characters'
   if (await getCurrentUser()) redirect(destination)
+  // This browser's Public device switch (ROADMAP item 140), under the buttons.
+  const publicDevice = await isPublicDevice()
 
   const providers = enabledSocialProviders()
   const joining = returnTo?.startsWith(`${JOIN_PATH}/`)
@@ -35,15 +39,18 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
         )}
         <div className='mt-6'>
           {providers.length > 0 ? (
-            <SignInButtons
-              providers={providers}
-              callbackURL={destination}
-              errorCallbackURL={
-                returnTo
-                  ? `/login?next=${encodeURIComponent(returnTo)}`
-                  : '/login'
-              }
-            />
+            <>
+              <SignInButtons
+                providers={providers}
+                callbackURL={destination}
+                errorCallbackURL={
+                  returnTo
+                    ? `/login?next=${encodeURIComponent(returnTo)}`
+                    : '/login'
+                }
+              />
+              <PublicDeviceSwitch on={publicDevice} />
+            </>
           ) : (
             <p className='rounded-xl border border-dashed border-border p-4 text-sm text-text-secondary'>
               No sign-in providers are set up yet. Set{' '}

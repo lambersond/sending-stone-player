@@ -31,6 +31,19 @@
 //    by the arrows, Choose Wolf; Cast, "…places 2 × Wolf", the card's line; the card's Summon placing
 //    the Wolves without dnd5e's compendium browser, Shift-click opening it; the list at 390 and
 //    1280, nothing of it showing below Choose; the Gamemaster's seat choosing none.
+// 10. Since v0.59 (item 132), Polymorph cast from the app at the 4th: its Creature row and the line saying
+//    the Gamemaster transforms them from the card; Choose…, its seven Beasts of Challenge Rating 4 or
+//    lower; Choose Wolf, Gorrak tapped: the request's transform, the tray's "…transforms Gorrak into a
+//    Wolf from the card", no browser opened as it's cast, the card's flags and line; the card's
+//    Transform with Gorrak's token controlled making him the Wolf, Shift-click opening the browser;
+//    the picker at 390 and 1280, nothing sideways.
+// 11. Since v0.59, Shapes of the Pack's Form: the Wolf alone at the 2nd, the Riding Horse too at the
+//    3rd, the arrows choosing along it; cast at no one as the Riding Horse, the card's line.
+// 12. Since v0.59, under MIDI=1 Polymorph is Midi-QOL's own: its Creature row says the game
+//    transforms them as it's cast, Gorrak not to be tapped and no "No target" until the Wolf is
+//    chosen; cast at Gorrak, Midi transforms him as it's cast, the tray's "Gorrak transformed into a
+//    Wolf". With modules 0.53.0, 0.57.0 and 0.58.0 (SKEW=058), Polymorph with no Cast and no request
+//    naming a transformation; with 0.58.0, Shapes of the Pack and Shape of the Wolf used as they are.
 // MIDI=1: the uses through Midi-QOL's stand-in. DND5E6=1: dnd5e 6.0.5's card and dice. SKEW=053 with
 // MODULE=module-0.53.0: nothing to cast, and no request naming a summon. SKEW=057 with
 // MODULE=module-0.57.0: summonings cast, but Conjure Animals' picker reads "Creature" with no
@@ -41,6 +54,7 @@ import {
   DND5E6, MIDI, SHOTS, W, activeScene, browse, character, check, companion, finish, focusInside, foundryWorld, launch,
   newCampaign, part, place, postsOf, same, sameJson, sceneWorld, settled, shootBoth, sideways, sql, startModule, summoned, until,
 } from './world-030.mjs'
+import { combat, combatant } from './fvtt/stub.mjs'
 import { JSDOM } from 'jsdom'
 import { readFileSync } from 'node:fs'
 import { MODULE } from './env.mjs'
@@ -49,10 +63,14 @@ import { MODULE } from './env.mjs'
 const SKEW053 = process.env.SKEW === '053'
 /** Module 0.57.0, which casts them, its player choosing no creature (the app's ROADMAP item 130). */
 const SKEW057 = process.env.SKEW === '057'
+/** Module 0.58.0, which casts no transformation with a choice from the app (the app's ROADMAP item 132). */
+const SKEW058 = process.env.SKEW === '058'
 /** Summonings cast from the app, from module 0.54.0. */
 const CASTS = !SKEW053
 /** Module 0.58.0: a summoning's creature chosen in the app, and one whose creature is lost cast. */
 const NEW = !SKEW053 && !SKEW057
+/** Module 0.59.0: a transformation with a choice cast from the app. */
+const TRANSFORMS = NEW && !SKEW058
 /** The row of a summoning's bands by Challenge Rating, "How many" where its creature is chosen too. */
 const BAND = NEW ? 'How many' : 'Creature'
 const GAME = 'https://ashlands-summons.forge-vtt.com'
@@ -62,7 +80,8 @@ await launch(GAME)
 const { id: A } = await newCampaign({ title: TITLE, address: 'ashlands-summons.forge-vtt.com', secret: SECRET })
 await foundryWorld({ dice6: DND5E6 })
 await sceneWorld()
-game.modules.get('sending-stone').version = SKEW053 ? '0.53.0' : (SKEW057 ? '0.57.0' : '0.54.0')
+// Changed on purpose (item 132): the module it stands in for is 0.59.0, or the older one a SKEW run names.
+game.modules.get('sending-stone').version = { '053': '0.53.0', '057': '0.57.0', '058': '0.58.0' }[process.env.SKEW] ?? '0.59.0'
 const { clickSummon, screen } = await import('./fvtt/activity5e.mjs')
 const { renderCard } = await import('./fvtt/dish-core.mjs')
 
@@ -100,11 +119,23 @@ globalThis.dnd5e.utils = {
 const FOURTEEN = ['Bat', 'Cat', 'Crab', 'Frog', 'Hawk', 'Lizard', 'Octopus', 'Owl', 'Poisonous Snake', 'Quipper', 'Rat', 'Raven', 'Spider', 'Weasel']
 const CREATURES = Object.fromEntries([...FOURTEEN, 'Wolf', 'Bestial Spirit'].map(name => [`Compendium.dnd5e.monsters.Actor.${name.replace(/\W/g, '').padEnd(16, '0')}`, { name }]))
 const MONSTER = name => Object.keys(CREATURES).find(uuid => CREATURES[uuid].name === name)
+// Since v0.59 (item 132): Shapes of the Pack's and Shape of the Wolf's set creatures, dnd5e's 2024 ones.
+const SET_WOLF = 'Compendium.dnd5e.actors24.Actor.mmWolf0000000000'
+const SET_HORSE = 'Compendium.dnd5e.actors24.Actor.mmRidingHorse000'
+Object.assign(CREATURES, { [SET_WOLF]: { name: 'Wolf' }, [SET_HORSE]: { name: 'Riding Horse' } })
 // Since v0.58 (item 130): the compendium the campaign's players choose a summoning's creature from,
 // transform5e.mjs's stand-in, its index read as Foundry's is: Beasts of Challenge Rating 0 to 2, a
 // Fey, and a summon's spirit in a Summons folder; each saved as dnd5e saves it, its speeds under
 // `movement.speeds` under dnd5e 6.
-const { PackStandIn, packs } = await import('./fvtt/transform5e.mjs')
+// Since v0.59 (item 132): its Transform activity too, registered after Midi-QOL's, which puts its own in
+// its place, with its card's Transform and dnd5e's compendium browser, counted (`port.browsers`).
+const {
+  PackStandIn, packs, clickTransform, getSceneTargets, installTransformActivity, oneFormItem, packShapesItem, polymorphItem,
+  port: transforming,
+} = await import('./fvtt/transform5e.mjs')
+installTransformActivity()
+// utils.mjs's getSceneTargets, which the module's Shift-click on a card's Transform reads.
+globalThis.dnd5e.utils.getSceneTargets = getSceneTargets
 game.packs = packs
 const poolCreature = (_id, name, cr, type, size, { ac = { calc: 'default' }, dex = 10, speeds = { walk: '30' }, folder = null } = {}) => ({
   _id, name, type: 'npc', img: `icons/${_id}.webp`, folder,
@@ -189,6 +220,12 @@ const thorin = character({ id: 'thorin', name: 'Thorin', owners: ['alice'], mods
     { id: 'packOfWolves', name: 'Pack of Wolves', type: 'feat', system: { properties: [], uses: { max: 1, spent: 0, recovery: [{ period: 'lr' }] } },
       activities: [{ id: 'pwSummon', type: 'summon', affects: '', activation: { type: 'action', value: 1 }, consumption: [{ type: 'itemUses', value: '1' }],
         profiles: [profile(P.wolves, { count: '2', uuid: MONSTER('Wolf') })] }] },
+    // Since v0.59 (item 132): Polymorph, by Challenge Rating up to the level cast at; Shapes of the Pack,
+    // the Wolf to the 3rd and the Riding Horse from it; and Shape of the Wolf, into the Wolf alone.
+    ...[polymorphItem(), packShapesItem()].map(spell => ({
+      ...spell, system: { ...spell.system, prepared: 1, canPrepare: true, duration: { units: 'hour', value: 1 } },
+    })),
+    oneFormItem(),
   ],
 })
 thorin.system.details = { ...thorin.system.details, level: 9 }
@@ -213,7 +250,16 @@ const arena = await activeScene('arena')
 // The scene dnd5e's summoning reads as the Gamemaster's (summon.mjs's canvas.scene).
 globalThis.canvas ??= {}
 canvas.scene ??= arena
-await place(arena, thorin, { id: 'tok-thorin', actorLink: true, tell: false })
+const thorinToken = await place(arena, thorin, { id: 'tok-thorin', actorLink: true, tell: false })
+// Since v0.59 (item 132): Gorrak, an orc no player owns, whom Polymorph transforms, on the arena; what
+// dnd5e's transformInto is asked of him, as the module only ever asks it through dnd5e or Midi-QOL.
+const gorrak = companion('gorrak', 'Gorrak', { owners: [], linked: true, ac: 13, npc: { spec: { hp: { value: 15, max: 15, temp: 0 } } } })
+const gorrakToken = await place(arena, gorrak, { id: 'tok-gorrak', actorLink: true, tell: false })
+const transformed = []
+gorrak.transformInto = async source => {
+  transformed.push(source?.name ?? null)
+  return []
+}
 W.gm.targets = new Set()
 await startModule({ campaigns: [{ id: 'camp-ash', title: TITLE, characters: ['thorin'], groups: [], rolls: true, attacks: true, prompts: true, summonPacks: ['pool.beasts'] }], secrets: { 'camp-ash': SECRET } })
 await settled()
@@ -260,8 +306,11 @@ await alice.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ tim
 /** The button that casts or uses an item, by its exact name. */
 const button = (who, name) => who.page.getByRole('button', { name, exact: true }).first()
 const pickerOf = (who, name) => who.page.getByRole('dialog', { name })
-/** A row of the picker's chips, by its legend: each chip's accessible name, whether it's chosen, and its text. */
-const chips = (picker, legend) => picker.getByRole('group', { name: legend, exact: true }).getByRole('radio')
+/**
+ * A row of the picker's chips, by its legend: each chip's accessible name, whether it's chosen, and its text.
+ * Changed on purpose (item 123): each row is a radio group.
+ */
+const chips = (picker, legend) => picker.getByRole('radiogroup', { name: legend, exact: true }).getByRole('radio')
   .evaluateAll(all => all.map(chip => [chip.getAttribute('aria-label'), chip.getAttribute('aria-checked'), chip.textContent.trim()]))
 const status = who => who.page.getByRole('region', { name: 'Your rolls' }).getByRole('status')
 const trayShows = async (who, text) => {
@@ -314,11 +363,15 @@ part('1. the hello')
   // endEnchantment); module 0.57.0 lists none.
   if (CASTS) {
     // Changed on purpose (item 121): from module 0.56.0, moreTargets follows summons, last.
+    // Changed on purpose (item 132): from module 0.59.0, transforms, true, follows it, last; and the
+    // app answers transforms: 1, whichever module.
     const keys = Object.keys(data.features.rolls)
     const kinds = data.features.rolls.kinds ?? []
     const listed = NEW ? kinds.indexOf('summonCreatures') === kinds.indexOf('endEnchantment') + 1 : !kinds.includes('summonCreatures')
-    check(data.features?.rolls?.summons === true && keys.at(-2) === 'summons' && keys.at(-1) === 'moreTargets' && listed && answer.features?.summons === 2,
-      `the hello's rolls end with summons, true, then moreTargets, ${NEW ? 'its kinds listing summonCreatures after endEnchantment' : 'module 0.57.0\'s kinds no summonCreatures'}, and the app answers summons: 2 (${answer.features?.summons})`)
+    const last = TRANSFORMS ? ['summons', 'moreTargets', 'transforms'] : ['summons', 'moreTargets']
+    check(data.features?.rolls?.summons === true && same(keys.slice(-last.length), last) && (!TRANSFORMS || data.features.rolls.transforms === true)
+      && listed && answer.features?.summons === 2 && answer.features?.transforms === 1,
+      `the hello's rolls end with ${last.join(', ')}, ${NEW ? 'its kinds listing summonCreatures after endEnchantment' : 'module 0.57.0\'s kinds no summonCreatures'}, and the app answers summons: 2 and transforms: 1 (${JSON.stringify(keys.slice(-3))}, ${answer.features?.summons}, ${answer.features?.transforms})`)
   } else {
     check(!('summons' in (data.features?.rolls ?? {})) && answer.features?.summons === 2,
       `module 0.53.0's hello says nothing of summons, the app answering summons: 2 all the same (${answer.features?.summons})`)
@@ -341,7 +394,7 @@ if (CASTS) {
   const line = 'Your Gamemaster places it in Foundry from the card.'
   check(same(await chips(picker, 'Creature'), [['Bat', 'true', 'Bat'], ['Cat', 'false', 'Cat'], ['Owl', 'false', 'Owl']])
     && same((await chips(picker, 'Type')).map(([name, chosen]) => [name, chosen]), [['Celestial', 'true'], ['Fey', 'false'], ['Fiend', 'false']])
-    && await picker.getByRole('group', { name: 'Size', exact: true }).count() === 0
+    && await picker.getByRole('radiogroup', { name: 'Size', exact: true }).count() === 0
     && await picker.getByText(line, { exact: true }).count() === 1,
     `its picker: Creature Bat, Cat, Owl; Type Celestial, Fey, Fiend; no Size; and "${line}"`)
   await picker.getByRole('radio', { name: 'Owl', exact: true }).click()
@@ -461,7 +514,7 @@ if (CASTS) {
   const spirit = pickerOf(alice, 'Summon Air Spirit')
   await spirit.waitFor({ timeout: 10_000 })
   const sizes = (await chips(spirit, 'Size')).map(([name, chosen]) => [name, chosen])
-  check(await spirit.getByRole('group', { name: 'Creature', exact: true }).count() === 0 && await spirit.getByRole('group', { name: 'Type', exact: true }).count() === 0
+  check(await spirit.getByRole('radiogroup', { name: 'Creature', exact: true }).count() === 0 && await spirit.getByRole('radiogroup', { name: 'Type', exact: true }).count() === 0
     && same(sizes, [['Medium', 'true'], ['Large', 'false']]),
     `Summon Air Spirit's picker: no Creature or Type, Size ${JSON.stringify(sizes)}`)
   await spirit.getByRole('radio', { name: 'Large', exact: true }).click()
@@ -530,12 +583,29 @@ if (CASTS) {
     if (at === 'Cast') break
     await phone.page.keyboard.press('Tab')
   }
-  const wanted = ['Bat', 'Cat', 'Owl', 'Celestial', 'Fey', 'Fiend', 'Cast']
-  const reached = order.filter(name => wanted.includes(name))
-  check(inside && same(reached, wanted), `focus inside the picker as it opens; Tab reaches each Creature and Type chip, then Cast (${JSON.stringify(order)})`)
+  // Changed on purpose (item 123): each row of chips is one Tab stop, on its chosen chip, so Tab
+  // reaches Bat, the chosen Creature, then Celestial, the chosen Type, then Cast, and no other chip.
+  const wanted = ['Bat', 'Celestial', 'Cast']
+  const reached = order.filter(name => ['Bat', 'Cat', 'Owl', 'Celestial', 'Fey', 'Fiend', 'Cast'].includes(name))
+  check(inside && same(reached, wanted), `focus inside the picker as it opens; Tab reaches Bat, the chosen Creature, then Celestial, the chosen Type, then Cast, one stop a row (${JSON.stringify(order)})`)
   const fits = await phonePicker.evaluate(el => [...el.querySelectorAll('fieldset')].every(set => set.scrollWidth <= set.clientWidth))
   check(fits && await sideways(phone.page) === 0, 'at 390 the chips wrap inside the picker, and nothing scrolls sideways')
   if (PLAIN) await shootBoth(phone, 'summons-familiar-picker', phonePicker)
+  // The arrows choose along the row, with focus, wrapping (item 123).
+  {
+    const creature = name => phonePicker.getByRole('radio', { name, exact: true })
+    const focusedOn = () => phone.page.evaluate(() => document.activeElement?.getAttribute('aria-label'))
+    const step = async (key, name) => {
+      await phone.page.keyboard.press(key)
+      return { focus: await focusedOn(), checked: await creature(name).getAttribute('aria-checked') }
+    }
+    await creature('Bat').focus()
+    const right = await step('ArrowRight', 'Cat')
+    const left = await step('ArrowLeft', 'Bat')
+    const wrapped = await step('ArrowLeft', 'Owl')
+    check(same([right, left, wrapped], [{ focus: 'Cat', checked: 'true' }, { focus: 'Bat', checked: 'true' }, { focus: 'Owl', checked: 'true' }]),
+      `Right on Bat chooses Cat, focus with it; Left goes back to Bat, and Left again wraps to Owl (${JSON.stringify({ right, left, wrapped })})`)
+  }
   await phone.page.keyboard.press('Escape')
   await phonePicker.waitFor({ state: 'hidden', timeout: 10_000 })
   await button(phone, 'Cast Find Familiar (all fourteen)').click()
@@ -552,7 +622,7 @@ if (CASTS) {
   const phoneAnimals = pickerOf(phone, 'Conjure Animals')
   await phoneAnimals.waitFor({ timeout: 10_000 })
   await phoneAnimals.getByRole('radio', { name: /^5th Level/ }).click()
-  const whole = await phoneAnimals.getByRole('group', { name: BAND, exact: true }).getByRole('radio')
+  const whole = await phoneAnimals.getByRole('radiogroup', { name: BAND, exact: true }).getByRole('radio')
     .evaluateAll(all => all.map(chip => [chip.textContent.trim(), [chip, ...chip.querySelectorAll('*')].every(el => el.scrollWidth <= el.clientWidth + 1)]))
   check(whole.length === 4 && whole.every(([, fits]) => fits) && await sideways(phone.page) === 0,
     `at 390 Conjure Animals' chips at the 5th read whole, nothing sideways (${whole.map(([text]) => text).join('; ')})`)
@@ -606,7 +676,7 @@ part('8. a summoning whose creature is lost')
     await lostCast.click()
     const picker = pickerOf(alice, 'Conjure Animals (2024)')
     await picker.waitFor({ timeout: 10_000 })
-    check(await picker.getByRole('group', { name: 'Creature', exact: true }).count() === 0 && await picker.getByRole('checkbox').count() === 0,
+    check(await picker.getByRole('radiogroup', { name: 'Creature', exact: true }).count() === 0 && await picker.getByRole('checkbox').count() === 0,
       'its picker asks only the level: no creature, no one to target')
     await picker.getByRole('radio', { name: /^4th Level/ }).click()
     if (PLAIN) await shootBoth(alice, 'summons-lost-picker', picker)
@@ -813,5 +883,207 @@ if (NEW) {
     `with module 0.57.0 no request names a creature or lists them, and the card's Summon opens dnd5e's compendium browser (browsed ${screen.browsed - browsed})`)
 }
 
+// =================================================================================================
+// 10-12. Transformations with a choice cast from the app (v0.59, ROADMAP item 132)
+// =================================================================================================
+// From module 0.59.0, to an app that answers transforms: 1, Polymorph's player chooses its creature
+// from the campaign's compendium, and the Gamemaster transforms them from the card; Shapes of the
+// Pack's form is chosen at the level cast at; under Midi-QOL the game transforms them as it's cast.
+// With an older module Polymorph has no Cast; 0.58.0 uses Shapes of the Pack as it is.
+const POLY = { item: 'polymorph000000', activity: 'polymorphForm000', profile: 'polymorphCr00000' }
+const PACK = { item: 'packShapes00000', activity: 'packShapesForm00', wolf: 'wolfProfile00000', horse: 'horseProfile0000' }
+const transformRequests = () => Number(sql(`select count(*) from roll_request where "campaignId" = '${A}' and payload::jsonb ? 'transform'`))
+const transformLines = html => [...html.querySelectorAll('.sending-stone-transform-choice')].map(line => [
+  line.firstChild?.textContent ?? '', line.querySelector('.sending-stone-transform-shift')?.textContent ?? null,
+])
+/** The encounter Polymorph is cast in: Thorin and Gorrak, begun, told to the app. */
+async function encounter() {
+  const fight = combat('fight')
+  const join = (id, actor, token, initiative) => combatant(fight, id, actor, { name: actor.name, initiative, token, tokenId: token.id })
+  join('cbThorin', thorin, thorinToken, 16)
+  join('cbGorrak', gorrak, gorrakToken, 12)
+  fight.getCombatantsByActor = actor => fight.combatants.filter(each => each.actor?.id === actor.id)
+  fight.started = true
+  fight.round = 1
+  fight.turn = 0
+  Object.defineProperty(game, 'combat', { get: () => game.combats.get('fight'), configurable: true })
+  await Hooks.callAll('createCombat', fight)
+  await until(() => sql(`select count(*) from combat where "campaignId" = '${A}'`) === '1', 'the app to hear of the fight', 15_000)
+}
+const AT_GORRAK = [{ combatId: 'fight', combatantId: 'cbGorrak' }]
+const BEASTS_4 = ['Giant Elk', 'Brown Bear', 'Dire Wolf', 'Boar', 'Panther', 'Wolf', 'Owl']
+const cr4 = 'Challenge Rating of 4 or lower'
+
+if (TRANSFORMS) await encounter()
+if (TRANSFORMS && !MIDI) {
+  part('10. polymorph')
+  await alice.page.reload()
+  await alice.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
+  await alice.tab('Spells')
+  const cast = button(alice, 'Cast Polymorph')
+  await cast.waitFor({ timeout: 20_000 })
+  const row = cast.locator('xpath=ancestor::li[1]')
+  check(!/Used in Foundry|Gamemaster transforms/.test(await row.textContent()), `Polymorph has Cast, saying nothing of Foundry or the Gamemaster (${(await row.textContent()).replace(/\s+/g, ' ')})`)
+  await cast.click()
+  const picker = pickerOf(alice, 'Polymorph')
+  await picker.waitFor({ timeout: 10_000 })
+  const creatureRow = picker.getByRole('group', { name: 'Creature', exact: true })
+  const line = 'Your Gamemaster transforms them in Foundry from the card.'
+  check(/Your Gamemaster chooses in Foundry\./.test(await creatureRow.textContent()) && await picker.getByRole('button', { name: 'Choose a creature', exact: true }).count() === 1
+    && await picker.getByText(line, { exact: true }).count() === 1 && await picker.getByRole('radiogroup', { name: 'Form', exact: true }).count() === 0
+    && await picker.getByRole('button', { name: /^Gorrak\b/ }).isEnabled() && await picker.getByRole('button', { name: 'No target', exact: true }).count() === 1,
+    `its picker: the Creature row, "Your Gamemaster chooses in Foundry." and Choose…, no Form for its one way, "${line}", Gorrak to tap or No target`)
+  // Its Creature row walked by keyboard: Choose… and Choose Wolf pressed with Enter.
+  const asked = requests()
+  await picker.getByRole('button', { name: 'Choose a creature', exact: true }).focus()
+  await alice.page.keyboard.press('Enter')
+  const list = pickerOf(alice, 'Choose a creature')
+  await list.getByText('7 creatures of CR 4 or lower', { exact: true }).waitFor({ timeout: 30_000 })
+  const listing = rowsSince(asked).filter(each => each.kind === 'summonCreatures')
+  const names = await cardNames(list)
+  check(listing.length === 1 && sameJson(listing[0].payload.summonCreatures, { item: POLY.item, activity: POLY.activity, profile: POLY.profile, level: 4 }) && same(names, BEASTS_4),
+    `Choose… lists Polymorph's creatures at the 4th, its seven Beasts strongest first, no Fey and no summon's spirit (${names.join(', ')}; ${JSON.stringify(listing[0]?.payload?.summonCreatures)})`)
+  if (PLAIN) await shootBoth(alice, 'transform-creature-list', list)
+  await list.getByRole('radio', { name: /^Wolf,/ }).click()
+  await list.getByRole('button', { name: 'Choose Wolf', exact: true }).focus()
+  await alice.page.keyboard.press('Enter')
+  await picker.waitFor({ timeout: 10_000 })
+  check(await focused(alice) === 'Change the creature, Wolf' && await picker.getByRole('button', { name: 'Let your Gamemaster choose', exact: true }).count() === 1,
+    'Choose Wolf turns back to Polymorph, focus on Change…, the Gamemaster still let choose instead')
+  if (PLAIN) await shootBoth(alice, 'transform-picker', picker)
+  const browsed = transforming.browsers.length
+  const before = slots()
+  const { request, made } = await sent(() => picker.getByRole('button', { name: /^Gorrak\b/ }).click(), 'Polymorph at Gorrak')
+  const card = useCard(request.id)
+  check(request.kind === 'use' && sameJson(request.payload.transform, { profile: POLY.profile, creature: POOL_UUID('Wolf') }) && same(request.payload.targets, AT_GORRAK)
+    && request.payload.slot === 'spell4' && made.status === 'done' && made.result?.use?.type === 'transform' && slots().spell4 === before.spell4 - 1
+    && transforming.browsers.length === browsed && card?.flags?.dnd5e?.transform?.uuid === POOL_UUID('Wolf') && transformed.length === 0,
+    `tapping Gorrak casts it at the 4th with the Wolf chosen: a slot spent, its card flagged with the Wolf, no browser opened, no one transformed (${JSON.stringify(request.payload.transform)}, ${made.status})`)
+  const said = await trayShows(alice, 'from the card')
+  check(/Cast at the table · your Gamemaster transforms Gorrak into a Wolf from the card/.test(said), `the tray: "${said}"`)
+  if (PLAIN) await shootBoth(alice, 'transform-tray', tray(alice))
+  const html = await drawn(card)
+  const lines = transformLines(html)
+  check(same(lines, [[`Chosen on Sending Stone: Wolf for ${cr4}`, 'Shift-click Transform to pick another.']]) && !!html.querySelector('[data-action="transformActor"]'),
+    `its card has dnd5e's Transform and the line "${lines[0]?.join(' ')}"`)
+  if (PLAIN) await shootCard(alice, 'transform-card-line', html)
+  // The Gamemaster's Transform, Gorrak's token controlled: he becomes the Wolf, no browser opened;
+  // Shift-click opens it, its Panther taken.
+  canvas.tokens ??= {}
+  const controlled = canvas.tokens.controlled
+  canvas.tokens.controlled = [{ actor: gorrak }]
+  try {
+    await clickTransform(card, html)
+    const plain = [...transformed]
+    transforming.browserPick = POOL_UUID('Panther')
+    await clickTransform(card, html, { shiftKey: true })
+    await until(() => transformed.length > plain.length, 'the Shift-click\'s transformation', 10_000)
+    check(same(plain, ['Wolf']) && transformed.at(-1) === 'Panther' && transforming.browsers.length === browsed + 1,
+      `the card's Transform makes Gorrak the Wolf with no browser; Shift-click opens it, its Panther taken (${transformed.join(', ')})`)
+  } finally {
+    transforming.browserPick = null
+    canvas.tokens.controlled = controlled
+  }
+
+  // The picker at 390 and 1280: nothing sideways, its Creature row and line whole.
+  const phone = await browse({ device: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, path: '/characters/sheet-thorin', toasts: false })
+  await phone.page.getByRole('navigation', { name: 'Table' }).waitFor({ timeout: 20_000 })
+  await phone.character()
+  for (const who of [phone, alice]) {
+    await who.tab('Spells')
+    await (who === phone ? button(who, 'Cast Polymorph').tap() : button(who, 'Cast Polymorph').click())
+    const at = pickerOf(who, 'Polymorph')
+    await at.waitFor({ timeout: 10_000 })
+    const fits = await at.evaluate(el => [...el.querySelectorAll('fieldset')].every(set => set.scrollWidth <= set.clientWidth))
+    const wide = await sideways(who.page)
+    check(fits && wide === 0 && await at.getByText(line, { exact: true }).isVisible(),
+      `at ${who.width} Polymorph's picker fits, nothing sideways (${wide}), its line shown`)
+    if (PLAIN) await shootBoth(who, 'transform-picker', at)
+    await who.page.keyboard.press('Escape')
+    await at.waitFor({ state: 'hidden', timeout: 10_000 })
+  }
+  await phone.view.close()
+
+  part('11. shapes of the pack')
+  // Parts 4 and 9 spent his 3rd-level slots: his three back, as after a long rest.
+  await thorin.update({ 'system.spells.spell3.value': 3 })
+  await button(alice, 'Cast Shapes of the Pack').click()
+  const pack = pickerOf(alice, 'Shapes of the Pack')
+  await pack.waitFor({ timeout: 10_000 })
+  await pack.getByRole('radio', { name: '3rd Level, 3 slots left', exact: true }).waitFor({ timeout: 20_000 })
+  const atSecond = await chips(pack, 'Form')
+  await pack.getByRole('radio', { name: /^3rd Level/ }).click()
+  const atThird = await chips(pack, 'Form')
+  // The arrows choose along the row, focus with them.
+  await pack.getByRole('radio', { name: 'Wolf', exact: true }).focus()
+  await alice.page.keyboard.press('ArrowRight')
+  const moved = [await focused(alice), await pack.getByRole('radio', { name: 'Riding Horse', exact: true }).getAttribute('aria-checked')]
+  check(same(atSecond, [['Wolf', 'true', 'Wolf']]) && same(atThird, [['Wolf', 'true', 'Wolf'], ['Riding Horse', 'false', 'Riding Horse']])
+    && same(moved, ['Riding Horse', 'true']) && await pack.getByRole('group', { name: 'Creature', exact: true }).count() === 0,
+    `its Form: the Wolf alone at the 2nd, the Riding Horse too at the 3rd, Right choosing it with focus; no Creature row (${JSON.stringify({ atSecond, atThird, moved })})`)
+  if (PLAIN) await shootBoth(alice, 'transform-pack-picker', pack)
+  // Cast above its own level it's ticked for, as the game takes more there (item 121): Cast with none.
+  const horse = await sent(() => pack.getByRole('button', { name: 'Cast', exact: true }).click(), 'Shapes of the Pack as the Riding Horse')
+  const horseCard = useCard(horse.request.id)
+  const horseLines = transformLines(await drawn(horseCard))
+  check(sameJson(horse.request.payload.transform, { profile: PACK.horse }) && same(horse.request.payload.targets, []) && horse.request.payload.slot === 'spell3'
+    && horse.made.status === 'done' && horseCard?.flags?.dnd5e?.transform?.uuid === SET_HORSE && same(horseLines, [['Chosen on Sending Stone: Riding Horse', null]]),
+    `cast at no one at the 3rd as the Riding Horse: its card flagged with it, its line "${horseLines[0]?.[0]}" (${JSON.stringify(horse.request.payload.transform)})`)
+  const horseSaid = await trayShows(alice, 'transforms the targets')
+  check(/Cast at the table · your Gamemaster transforms the targets from the card/.test(horseSaid), `the tray: "${horseSaid}"`)
+} else if (TRANSFORMS && MIDI) {
+  part('12. polymorph under midi-qol')
+  await alice.page.reload()
+  await alice.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
+  await alice.tab('Spells')
+  await button(alice, 'Cast Polymorph').click()
+  const picker = pickerOf(alice, 'Polymorph')
+  await picker.waitFor({ timeout: 10_000 })
+  const creatureRow = picker.getByRole('group', { name: 'Creature', exact: true })
+  const line = 'The game transforms them as it’s cast.'
+  const gorrakRow = picker.getByRole('button', { name: /^Gorrak\b/ })
+  check(/Choose the creature: the game transforms them as it’s cast\./.test(await creatureRow.textContent()) && await picker.getByText(line, { exact: true }).count() === 1
+    && await gorrakRow.isDisabled() && await picker.getByRole('button', { name: 'No target', exact: true }).count() === 0,
+    `under Midi-QOL its Creature row says the game transforms them as it's cast, "${line}"; Gorrak not to be tapped until it's chosen, and no "No target"`)
+  await picker.getByRole('button', { name: 'Choose a creature', exact: true }).click()
+  const list = pickerOf(alice, 'Choose a creature')
+  await list.getByText('7 creatures of CR 4 or lower', { exact: true }).waitFor({ timeout: 30_000 })
+  await list.getByRole('radio', { name: /^Wolf,/ }).click()
+  await list.getByRole('button', { name: 'Choose Wolf', exact: true }).click()
+  await picker.waitFor({ timeout: 10_000 })
+  check(await picker.getByRole('button', { name: 'Let your Gamemaster choose', exact: true }).count() === 0 && await gorrakRow.isEnabled(),
+    'the Wolf chosen, it can be changed but not left to the Gamemaster, and Gorrak can be tapped')
+  const browsed = transforming.browsers.length
+  const { request, made } = await sent(() => gorrakRow.click(), 'Polymorph at Gorrak under Midi-QOL')
+  await until(() => transformed.length > 0, 'Midi-QOL to transform Gorrak', 15_000).catch(() => {})
+  check(sameJson(request.payload.transform, { profile: POLY.profile, creature: POOL_UUID('Wolf') }) && same(request.payload.targets, AT_GORRAK)
+    && made.status === 'done' && same(transformed, ['Wolf']) && transforming.browsers.length === browsed,
+    `cast at Gorrak with the Wolf, Midi-QOL transforms him as it's cast, no browser opened (${JSON.stringify(request.payload.transform)}, ${made.status}, ${transformed.join(', ')})`)
+  const said = await trayShows(alice, 'transformed into')
+  check(/Cast at the table · Gorrak transformed into a Wolf/.test(said), `the tray: "${said}"`)
+} else if (!TRANSFORMS) {
+  // Modules 0.53.0, 0.57.0 and 0.58.0 cast no transformation with a choice from here: Polymorph has
+  // no Cast, and no request names a transformation. Module 0.58.0 uses Shapes of the Pack as it is,
+  // into the one creature offered at its own level, the Gamemaster transforming from the card, and
+  // has Shape of the Wolf's Use; older ones neither.
+  const older = SKEW053 ? '0.53.0' : (SKEW057 ? '0.57.0' : '0.58.0')
+  part(`10. module ${older}`)
+  await alice.tab('Spells')
+  const rowOf = name => alice.page.getByRole('tabpanel').getByText(name, { exact: true }).first().locator('xpath=ancestor::li[1]')
+  await rowOf('Polymorph').waitFor({ timeout: 20_000 })
+  const poly = (await rowOf('Polymorph').textContent()).replace(/\s+/g, ' ')
+  const packSays = (await rowOf('Shapes of the Pack').textContent()).replace(/\s+/g, ' ')
+  const packCast = await button(alice, 'Cast Shapes of the Pack').count()
+  check(await button(alice, 'Cast Polymorph').count() === 0 && (SKEW058 ? (packCast === 1 && /Gamemaster transforms/.test(packSays)) : packCast === 0)
+    && transformRequests() === 0,
+    `with module ${older} Polymorph has no Cast; Shapes of the Pack ${SKEW058 ? "0.58.0's, used as it is, the Gamemaster transforming" : 'none either'}; and no request names a transformation (${poly}; ${packSays})`)
+  if (SKEW058) {
+    await alice.tab('Features')
+    const wolfUse = button(alice, 'Use Shape of the Wolf')
+    await wolfUse.waitFor({ timeout: 20_000 })
+    const wolfSays = (await wolfUse.locator('xpath=ancestor::li[1]').textContent()).replace(/\s+/g, ' ')
+    check(/Gamemaster transforms/.test(wolfSays), `Shape of the Wolf has 0.58.0's Use, its row saying the Gamemaster transforms (${wolfSays})`)
+  }
+}
 await alice.view.close()
 await finish()

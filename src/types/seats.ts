@@ -29,6 +29,11 @@ export type SeatWords = {
   placesByHand: string
   /** Who transforms from a transformation's card in Foundry, from module 0.58.0. */
   transformsFromCard: string
+  /**
+   * Who transforms those a transformation with a choice is cast at, from module 0.59.0, from its
+   * card in Foundry: "your Gamemaster transforms", "you transform".
+   */
+  transforms: string
   /** Said of a roll the game made blind. */
   hidden: string
   /** The heading over the saves the game asks for. */

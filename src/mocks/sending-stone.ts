@@ -35,6 +35,7 @@ import type {
   SheetItem,
   SheetSpell,
   SheetSummonProfile,
+  SheetTransformProfile,
   SheetUse,
   SheetUses,
   SheetWildShape,
@@ -1724,7 +1725,11 @@ export function wildCompanionAction(
     save: null,
     damage: [],
     uses: null,
-    activity: summonUse('dnd5eactivity000', { profiles: wolf }),
+    // As dnd5e's: a 1st-level slot or higher, its activity scaling by the slot's level (0.59.0).
+    activity: {
+      ...summonUse('dnd5eactivity000', { profiles: wolf }),
+      spellSlot: { level: 1, amount: 1, levels: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
+    },
   }
   const shapeWay: SheetActivity = {
     ...slotWay,
@@ -1755,6 +1760,37 @@ export const summonProfile = (
   id,
   name,
   count: null,
+  min: null,
+  max: null,
+  higher: [],
+  ...fields,
+})
+
+/**
+ * A transformation with a choice, as the module sends it from 0.59.0 to an app that reads them:
+ * Polymorph's one profile, by Challenge Rating, unless given others. Used at one creature.
+ */
+export const transformUse = (
+  id: string,
+  transform: Partial<NonNullable<SheetUse['transform']>> = {},
+): SheetUse => ({
+  id,
+  type: 'transform',
+  targets: { ...summonTargets, count: 1, affects: 'creature' },
+  transform: {
+    profiles: [transformProfile('polymorphCr00000', challenge('4'))],
+    ...transform,
+  },
+})
+
+/** A way a transformation transforms, as the module sends it from 0.59.0. */
+export const transformProfile = (
+  id: string,
+  name: string,
+  fields: Partial<SheetTransformProfile> = {},
+): SheetTransformProfile => ({
+  id,
+  name,
   min: null,
   max: null,
   higher: [],

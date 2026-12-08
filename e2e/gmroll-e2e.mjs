@@ -587,12 +587,20 @@ await forceD20(page, 15)
 await alice.sheet.getByRole('tabpanel').getByRole('button', { name: 'Longsword attack, +6' }).click()
 await longsword.waitFor()
 const offered = await longsword.getByRole('listitem').allTextContents()
+// Item 119: under the list, above No target, that only those in the encounter can be targeted.
+const onlyUnder = await longsword.evaluate(d => {
+  const line = [...d.querySelectorAll('p')].find(p => p.textContent.trim() === 'Only those in the encounter can be targeted.')
+  const list = [...d.querySelectorAll('ul')].at(-1)
+  const none = [...d.querySelectorAll('button')].find(b => b.textContent.trim() === 'No target')
+  return !!line && !!list && !!none && list.getBoundingClientRect().bottom <= line.getBoundingClientRect().top + 0.5
+    && line.getBoundingClientRect().bottom <= none.getBoundingClientRect().top + 0.5
+})
 ;({ request, made, text } = await alice.rollAtTable(() => longsword.getByRole('button', { name: 'Goblin' }).click(), "Thorin's attack"))
 await unforce(page)
 card1 = messageFor(request.id, 'use')
 roll1 = messageFor(request.id)
-check(offered.includes('Goblin') && !offered.includes('Thorin') && request.kind === 'attack' && request.role === 'gm' && made.result.attack?.outcome === 'hit',
-  `as Thorin, Alice's longsword asks whom to attack, Thorin left out, and hits the goblin (${JSON.stringify(offered)}): "${text}"`)
+check(offered.includes('Goblin') && !offered.includes('Thorin') && onlyUnder && request.kind === 'attack' && request.role === 'gm' && made.result.attack?.outcome === 'hit',
+  `as Thorin, Alice's longsword asks whom to attack, Thorin left out, saying under the list that only those in the encounter can be targeted, and hits the goblin (${JSON.stringify(offered)}): "${text}"`)
 check(same(cardFlags(card1), { use: request.id, by: 'gm' }) && same(ownFlags(roll1), { request: request.id, by: 'gm' })
   && card1.author.id === 'bob' && roll1.author.id === 'bob' && same(await badgeOn(card1), GM_BADGE),
   `its card and roll are made by Bob, as his own attack's would be, flagged and badged as the Gamemaster's (${JSON.stringify([cardFlags(card1), ownFlags(roll1), card1.author.id, roll1.author.id])})`)

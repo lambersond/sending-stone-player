@@ -1,30 +1,41 @@
 import { useState } from 'react'
 import { useSummonChoices } from './use-summon-choices'
+import { useTransformChoices } from './use-transform-choices'
 import {
   choicesOf,
   defaultSlot,
   optionsOf,
   overOf,
   picked,
+  poolRow,
   selfTarget,
   whomOf,
 } from './utils'
 import { enchantOf, offeredProfiles } from '@/features/sheet/utils/enchantments'
 import { offeredSummons, summonOf } from '@/features/sheet/utils/summons'
+import {
+  atOnceOf,
+  offeredTransforms,
+  transformOf,
+} from '@/features/sheet/utils/transforms'
 import { castAtLevel, castOf } from '@/utils/casts'
 import { friendly, selfDefault } from '@/utils/uses'
-import type { Picked, Picking, Targeting } from './types'
+import type { Options, Picked, Picking, Targeting } from './types'
 import type { CastIndex, SheetSpellSection } from '@/types/sending-stone'
 import type { TableCombat, TableCombatant } from '@/types/table'
 
 /**
  * An attack's or a use's choices as they're made: the slot, or the level, the ammunition and the
- * attack mode, each preset as the game would have it; for one that enchants, the way it enchants,
+ * attack mode, each preset as the game would have it, and the slots' row as `poolRow` has it; for
+ * one that enchants, the way it enchants,
  * of those offered at the level chosen; for one that summons, from module 0.54.0, the creature,
- * type and size, as `useSummonChoices` has them; and whom at, as `whomOf` has it, picked by its
+ * type and size, as `useSummonChoices` has them; for a transformation with a choice, from module
+ * 0.59.0, the way and creature, as `useTransformChoices` has them, made with what's chosen, and
+ * where the game makes it as it's cast at someone; and whom at, as `whomOf` has it, picked by its
  * `targeting`: those ticked, a use made at its user by default with them ticked already, as Self,
  * and what the targets are searched by; and from module 0.56.0 the warning where more are ticked
- * than it takes (`overOf`).
+ * than it takes (`overOf`). Where it lists no one though it would pick, `whom` says why (item 119),
+ * a constant companion with no token (`targetless`) being on no scene.
  */
 export function useChoices({
   picking,
@@ -34,6 +45,7 @@ export function useChoices({
   last,
   areas,
   selfTargets,
+  targetless,
   moreTargets,
   onPick,
 }: {
@@ -44,6 +56,7 @@ export function useChoices({
   last?: string
   areas: boolean
   selfTargets: boolean
+  targetless: boolean
   moreTargets: boolean
   onPick: (picked: Picked) => void
 }) {
@@ -82,12 +95,12 @@ export function useChoices({
   const enchant =
     picking.kind === 'use' ? enchantOf(action.activity) : undefined
   const summon = picking.kind === 'use' ? summonOf(action.activity) : undefined
-  const options = optionsOf(
+  const transform =
+    picking.kind === 'use' ? transformOf(action.activity) : undefined
+  const made = optionsOf(
     { pools, levels, ammunition, modes },
-    { slot, ammo, mode, levelled: !!enchant || !!summon },
+    { slot, ammo, mode, levelled: !!enchant || !!summon || !!transform },
   )
-  const pick = (targets: TableCombatant[]) =>
-    onPick({ ...picked(targets), ...options })
   // An activity used without spending a slot, such as Spirit Guardians' save each turn, is used at
   // the level chosen, whether any slot is left or not.
   const spends = action.consumesSlot !== false
@@ -103,10 +116,20 @@ export function useChoices({
   const profile = offered.find(({ id }) => id === chosen) ?? offered[0]
   // The creatures it may summon at the level chosen, from module 0.54.0.
   const summoning = useSummonChoices(summon, castAt)
-  // A level it may enchant no way at, or summon nothing at, isn't one.
+  // The ways it may transform at the level chosen, and its creature, from module 0.59.0, made with
+  // what's chosen.
+  const transforming = useTransformChoices(transform, castAt)
+  const options: Options = { ...made, ...transforming.picks }
+  const pick = (targets: TableCombatant[]) =>
+    onPick({ ...picked(targets), ...options })
+  // A level it may enchant no way at, or summon nothing at, isn't one, where what it's used with
+  // hangs on the level; from module 0.59.0 a feature's creatures don't hang on the slot it spends.
+  const row = poolRow(action)
   const choosableAt = (level: number | null) =>
-    (!enchant || offeredProfiles(enchant, level).length > 0) &&
-    (!summon || offeredSummons(summon, level).length > 0)
+    !row.levelled ||
+    ((!enchant || offeredProfiles(enchant, level).length > 0) &&
+      (!summon || offeredSummons(summon, level).length > 0) &&
+      (!transform || offeredTransforms(transform, level).length > 0))
   // Whom at.
   const whom = whomOf({
     picking,
@@ -115,11 +138,13 @@ export function useChoices({
     areas,
     enchant,
     selfTargets,
+    targetless,
     moreTargets,
     preset,
     helpful,
     base,
     castAt,
+    someone: atOnceOf(transform),
   })
   const targeting: Targeting = { search, ticked, setTicked, pick }
   // The warning, from module 0.56.0, worked out here, above the switch between a list to tap and
@@ -143,6 +168,8 @@ export function useChoices({
     profile,
     setChosen,
     summoning,
+    transforming,
+    row,
     choosableAt,
     whom,
     targeting,

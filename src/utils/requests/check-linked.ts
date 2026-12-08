@@ -160,6 +160,37 @@ export function checkSummon(
   return fits ? undefined : 'creature'
 }
 
+/**
+ * Can the character cast this transformation with a choice so, from module 0.59.0: in a way it
+ * offers at the level it's cast at (`creature` else, as for a summoning; none chosen, the first
+ * offered there, so one must be); a creature only where its sheet marks it `choosable`, the game
+ * checking it fits; and where the game transforms its targets as it's cast (`atOnce`), with the
+ * creature of one by Challenge Rating chosen (`creature`), at someone, or its user (`target`).
+ * One on its user alone, its target Self, is cast at them, as the game finds them, at no one named.
+ */
+export function checkTransform(
+  input: RollRequestInput,
+  action: SheetAction,
+  sheet: CharacterSheet,
+  casts: CastIndex,
+): RollRefusal | undefined {
+  const transform = action.activity?.transform
+  if (!transform) return 'unknown'
+  const offered = transform.profiles.filter(profile =>
+    atProfileLevel(input, action, sheet, casts, profile),
+  )
+  const chosen = input.transform
+  const fits = chosen
+    ? offered.some(({ id }) => id === chosen.profile)
+    : offered.length > 0
+  if (!fits) return 'creature'
+  if (chosen?.creature !== undefined && !transform.choosable) return 'creature'
+  if (!transform.atOnce) return undefined
+  if (transform.choosable && !chosen?.creature) return 'creature'
+  if (action.activity?.targets.self) return undefined
+  return (input.targets ?? []).length > 0 || input.self ? undefined : 'target'
+}
+
 /** Is a creature type or size chosen one of those offered, or is none chosen? */
 function offersKey(
   options: readonly SheetSummonOption[],

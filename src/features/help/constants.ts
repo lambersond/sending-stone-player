@@ -23,7 +23,7 @@ export const GM_NOTE =
   'At your player’s sheet. This is the help your player sees. Here, you roll as {name}, and your rolls are marked GM; the box below says where they go. You can send and remove their items, and add, remove and give their coins too. Ending their turn, favorites, Prepare, effects, Wild Shape, hit points and typing in dice are your player’s alone, from their own page.'
 
 /**
- * The eight sections (H4 B), each part a bold lead and what follows it, which carries its own
+ * The nine sections (H4 B), each part a bold lead and what follows it, which carries its own
  * punctuation. "Dice an item rolls later" is the campaign's module's alone (`later`, H6 B), and
  * restoring a use too, from module 0.58.0 (`restore`).
  */
@@ -38,7 +38,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         lead: 'Attacks.',
-        text: ' Your attacks are on the Actions tab, and on the Spells, Inventory and Features tabs too. Tap an attack’s bonus, such as +5. Where your Gamemaster’s game makes your attacks, you first choose a spell slot or ammunition where there’s a choice, then tap who you attack, or No target. The attack is made there, with the same dice.',
+        text: ' Your attacks are on the Actions tab, and on the Spells, Inventory and Features tabs too. Tap an attack’s bonus, such as +5. Where your Gamemaster’s game makes your attacks, you first choose a spell slot or ammunition where there’s a choice, then tap who you attack, or No target. Only those in the encounter can be picked, so out of one there’s no one to tap. The attack is made there, with the same dice.',
       },
       {
         lead: 'Damage.',
@@ -46,11 +46,11 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         lead: 'Spells and features.',
-        text: ' Tap a spell’s saving throw, such as DEX 14, to cast it: the game asks its targets for their saves. A spell or feature that rolls nothing, such as Bless, has a button that uses it. Where a feature can be used more than one way, such as Wild Companion, its button uses the way that spends a use; the others are listed beneath it. On the Spells tab, and in Spell slots at the top of the Actions tab, tap a filled spell slot dot to spend it, or a hollow one to get it back; it asks first.',
+        text: ' Tap a spell’s saving throw, such as DEX 14, to cast it: the game asks its targets for their saves. A spell or feature that rolls nothing, such as Bless, has a button that uses it. Where a feature can be used more than one way, such as Wild Companion, its button uses the way that spends a use; the others are listed beneath it. A way that spends a spell slot says which, and where Foundry lets it spend a higher one, Use asks which. On the Spells tab, and in Spell slots at the top of the Actions tab, tap a filled spell slot dot to spend it, or a hollow one to get it back; it asks first.',
       },
       {
-        text: 'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too: your Gamemaster finishes it in Foundry.',
-        gm: 'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too: you finish it in Foundry.',
+        text: 'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too: your Gamemaster finishes it in Foundry. A transformation such as Polymorph, where it has Cast, is cast from here too: choose its form and, by Challenge Rating, its creature, and your Gamemaster transforms them from the card, or under Midi-QOL the game as it’s cast.',
+        gm: 'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too: you finish it in Foundry. A transformation such as Polymorph, where it has Cast, is cast from here too: choose its form, and you transform them from the card, choosing there the creature of one by Challenge Rating. Under Midi-QOL the game transforms them as it’s cast, so one by Challenge Rating is used in Foundry: only your player chooses its creature here.',
         restore: true,
       },
       {
@@ -215,7 +215,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         lead: 'Roll results.',
-        text: ' Toasts pop up at the top for 4 seconds, and one you need to act on stays; the button beside the cog lists your recent rolls. Banner keeps them at the foot of the sheet.',
+        text: ' Toasts pop up at the top for 4 seconds, below anything you’ve reached there with the keyboard, and one you need to act on stays; the button beside the cog lists your recent rolls. Banner keeps them at the foot of the sheet.',
       },
       { lead: 'Theme.', text: ' Light, Dark, or System, as your device is.' },
       {
@@ -301,7 +301,22 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         lead: 'No switch, but a recent module',
-        text: ': End turn (0.36.0), Remove… (0.33.0), favorites (0.37.0) and putting them in order (0.47.0), Prepare and spell slot dots (0.42.1), the dice tray made in their game (0.43.0), dice an item rolls later (0.44.0), and restoring a use (0.58.0).',
+        text: ': End turn (0.36.0), Remove… (0.33.0), favorites (0.37.0) and putting them in order (0.47.0), Prepare and spell slot dots (0.42.1), the dice tray made in their game (0.43.0), dice an item rolls later (0.44.0), restoring a use (0.58.0), and a feature’s spell slot (0.59.0).',
+      },
+    ],
+  },
+  // A public device's sign-in (ROADMAP item 140).
+  {
+    id: 'signing-in',
+    title: 'Signing in and out',
+    parts: [
+      {
+        lead: 'Handing the device on.',
+        text: ' Sign out first, or the next player is signed in as you. The arrow at the top of your sheet goes to All characters, and Sign out is at the top there.',
+      },
+      {
+        lead: 'Public device.',
+        text: ' On a phone or tablet the table shares, turn on Public device on the Sign in page. On a device that’s signed in now, sign out first. Discord then shows its screen and Google its account chooser every time you sign in. It doesn’t sign you out: do that yourself when you’re done. Signing out here doesn’t sign you out of Discord or Google.',
       },
     ],
   },

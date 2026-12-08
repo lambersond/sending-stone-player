@@ -111,6 +111,42 @@ describe('features/help/constants', () => {
     expect(words.filter(part => !combat.includes(part))).toEqual([])
   })
 
+  it('says in Attacks who can be picked, and so no one out of an encounter (item 119)', () => {
+    expect(textOf('Rolling')).toContain(
+      'Only those in the encounter can be picked, so out of one there’s no one to tap.',
+    )
+  })
+
+  it('says in Spells and features how a way that spends a spell slot is used, and that it needs module 0.59.0 (item 131)', () => {
+    expect(textOf('Rolling')).toContain(
+      'A way that spends a spell slot says which, and where Foundry lets it spend a higher one, Use asks which.',
+    )
+    expect(textOf('What your Gamemaster turns on')).toContain(
+      'a feature’s spell slot (0.59.0)',
+    )
+  })
+
+  it('says in Settings that the toasts keep below what the keyboard reached (item 109)', () => {
+    expect(textOf('Settings')).toContain(
+      'Toasts pop up at the top for 4 seconds, below anything you’ve reached there with the keyboard,',
+    )
+  })
+
+  it('says in Signing in and out what Public device does, and to sign out before handing the device on (item 140)', () => {
+    const signing = textOf('Signing in and out')
+    const words = [
+      'Handing the device on. Sign out first, or the next player is signed in as you.',
+      'The arrow at the top of your sheet goes to All characters, and Sign out is at the top there.',
+      'turn on Public device on the Sign in page',
+      'On a device that’s signed in now, sign out first.',
+      'Discord then shows its screen and Google its account chooser every time you sign in.',
+      'It doesn’t sign you out',
+      'Signing out here doesn’t sign you out of Discord or Google.',
+    ]
+    expect(words.filter(part => !signing.includes(part))).toEqual([])
+    expect(HELP_SECTIONS.at(-1)?.title).toBe('Signing in and out')
+  })
+
   it.each([
     ['opening a menu', LONG_PRESS, 500, 'Hold for more', 'half a second'],
     ['ending a turn', END_TURN_HOLD, 1000, 'Combat', 'for a second'],

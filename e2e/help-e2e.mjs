@@ -5,7 +5,7 @@
 // 780: the header's ? (after Live, before Full screen) opens Help in the side panel, the whole
 // width, its title focused, subtitled "Playing from Sending Stone", the "In this game, for Thorin" box
 // at the top reading the campaign (typing "Not in this game", no typing rows), then the Go to chips
-// and the eight sections, the paragraph on the dice an item rolls later among them, as the module
+// and the nine sections, the paragraph on the dice an item rolls later among them, as the module
 // is 0.44.0 under dnd5e 5, whatever its switches (round 3's decision 3); the panel's content
 // measured (no section cut short or overlapping, its content scrolling to the last section), nothing
 // to scroll sideways; a chip focuses its section's heading and scrolls it to 12 px from the top,
@@ -61,7 +61,7 @@ const versions = () => sql(`select concat_ws(' ', foundry->'module'->>'version',
 sql(`insert into "character" (id, name, "gameUrl", "campaignTitle", "campaignId", "actorId", "userId", "updatedAt")
   values ('sheet-thorin', 'Thorin', '${GAME}', '${TITLE}', '${A}', 'thorin', 'e2e-user', now())`)
 
-const SECTIONS = ['Rolling', 'Hold for more', 'Dice tray', 'Typing in your own dice', 'Hit points and rests', 'Combat', 'Settings', 'What your Gamemaster turns on']
+const SECTIONS = ['Rolling', 'Hold for more', 'Dice tray', 'Typing in your own dice', 'Hit points and rests', 'Combat', 'Settings', 'What your Gamemaster turns on', 'Signing in and out']
 const LATER = 'Dice an item rolls later.'
 
 /** A page at a width, at twice the pixels, as a phone's or a computer's. */
@@ -202,7 +202,7 @@ if (SKEW042 || DND5E6) {
   await ready(gm)
   await openHelp(gm)
   check(same(await panelOf(gm).locator('section h3').allTextContents(), [`In this game, for ${LONG}`, ...SECTIONS]) && !(await shown(gm, LATER)),
-    "and the Gamemaster's Help has the same eight sections, without that paragraph")
+    "and the Gamemaster's Help has the same nine sections, without that paragraph")
   await finish()
 }
 
@@ -247,13 +247,13 @@ check(await focused(phone) === 'h2 Help' && await panelOf(phone).getByText('Play
   check(versions() === '0.44.0 dnd5e 5.3.3 t' && await shown(phone, LATER) && await panelOf(phone).getByText('Missing something?', { exact: false }).isVisible(),
     `the paragraph on the dice an item rolls later, as the app keeps the module's hello (${versions()}), though the campaign doesn't let players type theirs in; the box says why something may be missing`)
   const chips = await panelOf(phone).getByRole('navigation', { name: 'Go to a section' }).getByRole('button').allTextContents()
-  check(same(chips, SECTIONS) && await panelOf(phone).getByText('Go to', { exact: true }).isVisible(), `a "Go to" label above eight chips: ${chips.join(', ')}`)
+  check(same(chips, SECTIONS) && await panelOf(phone).getByText('Go to', { exact: true }).isVisible(), `a "Go to" label above nine chips: ${chips.join(', ')}`)
   // Check 2: SidePanel's own layout, with every section and the box.
   const names = layout.sections.map(s => s.name)
   const collapsed = layout.sections.filter(s => s.height < 1 || s.height + 0.5 < s.content)
   const overlapping = layout.sections.filter((s, i) => i > 0 && s.top < layout.sections[i - 1].bottom - 0.5)
   check(same(names, ['In this game, for Thorin', ...SECTIONS]) && collapsed.length === 0 && overlapping.length === 0 && layout.scrollHeight > layout.clientHeight,
-    `the panel's content, a ${layout.display} box, holds the box and the eight sections, none cut short or overlapping (heights ${layout.sections.map(s => Math.round(s.height)).join(', ')}), and scrolls: ${layout.scrollHeight} px in ${layout.clientHeight}`)
+    `the panel's content, a ${layout.display} box, holds the box and the nine sections, none cut short or overlapping (heights ${layout.sections.map(s => Math.round(s.height)).join(', ')}), and scrolls: ${layout.scrollHeight} px in ${layout.clientHeight}`)
   const end = await panelOf(phone).evaluate(dialog => {
     const scroller = dialog.querySelector('.overflow-y-auto')
     scroller.scrollTop = scroller.scrollHeight
@@ -430,7 +430,7 @@ await openHelp(gm)
     `its own box: ${JSON.stringify(rows)}`)
   const sections = await panelOf(gm).locator('section h3').allTextContents()
   check(same(sections, [`In this game, for ${LONG}`, ...SECTIONS]) && await shown(gm, LATER),
-    'the same eight sections, with the paragraph on the dice an item rolls later, by the campaign\'s module\'s version')
+    'the same nine sections, with the paragraph on the dice an item rolls later, by the campaign\'s module\'s version')
 }
 await closeHelp(gm)
 check(await focusedOn(gm, 'button Help') === 'button Help', 'Escape gives the Gamemaster\'s ? its focus back')

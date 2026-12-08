@@ -1,6 +1,5 @@
 'use client'
 
-import { Chip } from './chip'
 import { ChipRow } from './chip-row'
 import { ProfileChoice } from './profile-choice'
 import { SummonCreatureRow } from './summon-creature-row'
@@ -39,7 +38,12 @@ export function SummonChoices({
   const rows = [
     { label: 'Type', options: summon.types, chosen: choice?.type, on: setType },
     { label: 'Size', options: summon.sizes, chosen: choice?.size, on: setSize },
-  ].filter(row => row.options.length > 0)
+  ]
+    .filter(row => row.options.length > 0)
+    .map(({ options: offered, ...row }) => ({
+      ...row,
+      chips: offered.map(({ key, label }) => ({ id: key, label, name: label })),
+    }))
   return (
     <>
       {(summon.profiles.length > 1 || options.length === 0) && (
@@ -61,18 +65,13 @@ export function SummonChoices({
         />
       )}
       {rows.map(row => (
-        <ChipRow key={row.label} label={row.label}>
-          {row.options.map(({ key, label }) => (
-            <Chip
-              key={key}
-              selected={key === row.chosen}
-              onSelect={() => row.on(key)}
-              label={label}
-            >
-              {label}
-            </Chip>
-          ))}
-        </ChipRow>
+        <ChipRow
+          key={row.label}
+          label={row.label}
+          chips={row.chips}
+          chosen={row.chosen}
+          onChoose={row.on}
+        />
       ))}
     </>
   )

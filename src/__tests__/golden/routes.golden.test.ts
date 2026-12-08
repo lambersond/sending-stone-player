@@ -96,6 +96,10 @@ jest.mock('@/lib/session', () => ({
 // The browser's sign-in client, which the login page's buttons import: never called here.
 jest.mock('@/clients/auth-client', () => ({ authClient: {} }))
 
+// The Server Action that the login page's Public device switch saves by (item 140), which imports
+// Better Auth itself: never called here.
+jest.mock('@/app/login/actions', () => ({ setPublicDevice: jest.fn() }))
+
 // The pages' address, as Next.js reads it from the request.
 jest.mock('next/headers', () => ({
   headers: async () =>

@@ -5,7 +5,13 @@ import { joinParts } from '../../utils/join-parts'
 import { castCost, chargesOf, spellKind } from '../action-info/utils'
 import { spellOrigin } from '../description-actions/utils'
 import { damageRollOf } from '@/features/rolling/utils/damage-due'
-import { outOfSlots, slotPools } from '@/utils/action-groups'
+import {
+  featureSlotPools,
+  featureSlotsOut,
+  ordinal,
+  outOfSlots,
+  slotPools,
+} from '@/utils/action-groups'
 import { alonePicks, alonePlan, aloneSelection } from '@/utils/alone-choices'
 import { rechargeWords } from '@/utils/creature-words'
 import {
@@ -70,7 +76,8 @@ const KINDS: Record<string, string> = {
 
 /**
  * An action as it's shown, worked out once for a row: its damage or healing and their kinds, for a
- * spell cast with slots, which it can be cast with and whether any are left; and, while the
+ * spell cast with slots, or from module 0.59.0 an activity of anything but a spell that spends one
+ * (item 131), which it can be cast with, or spend, and whether enough are left; and, while the
  * Gamemaster's game takes spells and features, which of its chips use it there: its saving throw's
  * and damage's, for an activity that calls for one or deals it, or else one of its own.
  */
@@ -81,7 +88,8 @@ export function viewOf(
 ) {
   const healing =
     action.damage.length > 0 && action.damage.every(part => part.healing)
-  const pools = slotPools(action, spellbook)
+  const pools =
+    slotPools(action, spellbook) ?? featureSlotPools(action, spellbook)
   const formula = action.damage.map(part => part.formula).join(' + ')
   const use =
     using && action.activity && action.identified ? action.activity : undefined
@@ -107,7 +115,7 @@ export function viewOf(
       ...new Set(action.damage.flatMap(part => (part.type ? [part.type] : []))),
     ],
     pools,
-    spent: outOfSlots(action, pools),
+    spent: outOfSlots(action, pools) || featureSlotsOut(action, pools),
     /** What the chips do in the game, if anything. */
     uses: {
       save: save ? onUse : undefined,
@@ -189,11 +197,16 @@ export function inFoundryNote(
 
 /**
  * What a use made as it is leaves the Gamemaster to finish in Foundry, from module 0.58.0, as the
- * tray says it: placing a summoning's creature, or transforming; nothing for any other use.
+ * tray says it: placing a summoning's creature, or transforming; and from module 0.59.0 a
+ * transformation with a choice too, but where the game transforms them as it's cast (`atOnce`);
+ * nothing for any other use.
  */
 export function finishingOf(
   use: SheetUse | null | undefined,
 ): LocalUse['finishing'] {
+  if (use?.type === 'transform' && use.transform) {
+    return use.transform.atOnce ? undefined : 'transform'
+  }
   if (!use?.inFoundry) return undefined
   return use.type === 'transform' ? 'transform' : 'summon'
 }
@@ -383,9 +396,23 @@ export function firstInFoundry(action: SheetAction): boolean {
 }
 
 /**
+ * The spell slot an activity of anything but a spell spends, from module 0.59.0 (item 131), as its
+ * row says it: "1st-level slot", "2 1st-level slots", or where it may spend a higher one,
+ * "1st-level slot or higher". Nothing for one that spends none.
+ */
+export function slotNote(use: SheetUse | null | undefined): string | undefined {
+  const spend = use?.spellSlot
+  if (!spend) return undefined
+  const slots = `${ordinal(spend.level)}-level ${spend.amount === 1 ? 'slot' : 'slots'}`
+  const counted = spend.amount === 1 ? slots : `${spend.amount} ${slots}`
+  return spend.levels ? `${counted} or higher` : counted
+}
+
+/**
  * What a row says of how it's used, alike in a list's row, a table's and an activity's beneath
- * either: what casting it from an item, or using another, costs; whether it's out of slots; from
- * module 0.58.0, who finishes a use made as it is in Foundry; and whether it's used only there.
+ * either: what casting it from an item, or using another, costs; from module 0.59.0, the spell slot
+ * an activity of anything but a spell spends; whether it's out of slots; from module 0.58.0, who
+ * finishes a use made as it is in Foundry; and whether it's used only there.
  * @param foundry - Whether it's used only in Foundry: an activity's own, or a row's first.
  */
 export function rowNotes(
@@ -399,6 +426,7 @@ export function rowNotes(
   return [
     castNote(cast),
     forwardNote(forward),
+    slotNote(activity),
     spent && 'No slots left',
     inFoundryNote(activity),
     foundry && 'Used in Foundry',

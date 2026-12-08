@@ -1,0 +1,301 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { CharacterPane } from '../components/character-pane/character-pane'
+import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
+import { TableApiContext } from '@/hooks/use-table-api'
+import {
+  counted,
+  mockTurnCombat,
+  sheetSpell,
+  summoningSheet,
+  transformProfile,
+  transformUse,
+} from '@/mocks/sending-stone'
+import { toTableSheet } from '@/utils/table-view'
+import type { TableSeat } from '@/types/character'
+
+/*
+ * Transformations with a choice, from module 0.59.0 (item 132), at each seat: under Midi-QOL, the
+ * game transforms its targets as it's cast, so Polymorph by Challenge Rating needs its creature
+ * chosen first, which only its player can at their own pane. At the Gamemaster's it has no Cast,
+ * used in Foundry; Shapes of the Pack, into a creature set, is cast from either. And, from item
+ * 151, what a cast from the player's pane asks of the game and what the tray then says: Polymorph
+ * as the creature chosen at the one tapped, under dnd5e and under Midi-QOL, and a transformation
+ * with nothing to pick, in the way dnd5e presets.
+ */
+
+// Without WebGL the renderer is never ready, so rolls resolve at once, without dice.
+jest.mock(
+  '@lambersond/3d-dice-react',
+  () => jest.requireActual('@/mocks/dice-renderer').NO_DICE_RENDERER,
+)
+
+const GAME = 'https://my-game.forge-vtt.com'
+
+/**
+ * Thorin's druid, with Polymorph and Shapes of the Pack at the 4th, as Midi-QOL casts them, or
+ * without `atOnce` as dnd5e does, its Gamemaster transforming from the card.
+ */
+const transformingSheet = (atOnce = true) => {
+  const sheet = summoningSheet()
+  const spell = (id: string, name: string, activity = transformUse(id)) =>
+    sheetSpell({ id, name, level: 4, prepared: 1, damage: [], activity })
+  sheet.spells[3].spells = [
+    spell(
+      'polymorph',
+      'Polymorph',
+      transformUse('pmTransform', {
+        choosable: true,
+        ...(atOnce && { atOnce }),
+      }),
+    ),
+    spell(
+      'shapesOfPack',
+      'Shapes of the Pack',
+      transformUse('spTransform', {
+        profiles: [transformProfile('packWolf0000000', 'Wolf')],
+        ...(atOnce && { atOnce }),
+      }),
+    ),
+  ]
+  return toTableSheet(sheet, GAME)
+}
+
+const GM: TableSeat = { role: 'gm', api: '/api/campaigns/c1/gm', key: 'gm' }
+
+describe('a transformation with a choice at each seat, from module 0.59.0', () => {
+  beforeEach(() => {
+    globalThis.localStorage.clear()
+    globalThis.localStorage.setItem(TOASTS_KEY, 'off')
+  })
+
+  it.each<[string, TableSeat | undefined, number]>([
+    ['the player’s', undefined, 1],
+    ['the Gamemaster’s', GM, 0],
+  ])(
+    'casts Polymorph by Challenge Rating as it’s cast from %s seat: %p Cast',
+    async (_seat, seat, polymorphs) => {
+      const user = userEvent.setup()
+      const pane = (
+        <CharacterPane
+          characterId='char-thorin'
+          name='Thorin'
+          sheet={transformingSheet()}
+          rollsToTable={['use', 'summonCreatures']}
+        />
+      )
+      render(
+        seat ? <TableApiContext value={seat}>{pane}</TableApiContext> : pane,
+      )
+      await user.click(screen.getByRole('tab', { name: /^Spells/ }))
+      expect(
+        screen.queryAllByRole('button', { name: 'Cast Polymorph' }),
+      ).toHaveLength(polymorphs)
+      expect(
+        screen.getByRole('button', { name: 'Cast Shapes of the Pack' }),
+      ).toBeEnabled()
+    },
+  )
+})
+
+/**
+ * The game, which makes each request as it answers it by its id: everything posted, in order. One
+ * it hasn't answered is still on its way.
+ */
+const answering = (answers: Record<string, Record<string, unknown>>) => {
+  const posted: Record<string, unknown>[] = []
+  globalThis.fetch = jest.fn(async (url: string, init?: RequestInit) => {
+    if (init?.method === 'POST') {
+      posted.push(JSON.parse(String(init.body)) as Record<string, unknown>)
+      return {
+        ok: true,
+        status: 202,
+        json: async () => ({ id: `req-${posted.length}` }),
+      } as Response
+    }
+    const id = String(url).split('/').at(-1) ?? ''
+    const answer = answers[id] ?? { status: 'pending' }
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({ id, ...answer }),
+    } as Response
+  }) as typeof fetch
+  return posted
+}
+
+/** A transformation cast, as the game made it: its card posted. */
+const CAST = {
+  status: 'done',
+  visible: true,
+  rolls: [],
+  use: { type: 'transform' },
+  damage: null,
+}
+
+const WOLF = 'Compendium.dnd5e.monsters.Actor.poolWolf00000000'
+
+/** The game's listing: Polymorph's Beasts of Challenge Rating 4 or lower, the Wolf among them. */
+const LISTED = {
+  status: 'done',
+  visible: true,
+  rolls: [],
+  summonCreatures: {
+    creatures: [
+      {
+        uuid: WOLF,
+        name: 'Wolf',
+        img: null,
+        size: 'Medium',
+        type: 'Beast',
+        cr: 0.25,
+        ac: 13,
+        speeds: ['Walk 40 ft'],
+        source: 'Monsters (SRD)',
+      },
+    ],
+    more: false,
+    cr: 4,
+  },
+}
+
+/** Thorin with Shape of the Wolf, a feature into the Wolf alone, as dnd5e uses it. */
+const wolfShapeSheet = () => {
+  const sheet = summoningSheet()
+  const [packOfWolves] = sheet.features[0].features
+  sheet.features[0].features.push({
+    ...packOfWolves,
+    id: 'shapeOfTheWolf0',
+    name: 'Shape of the Wolf',
+    uses: counted(1, 1, { item: 'shapeOfTheWolf0' }),
+    activity: transformUse('swTransform', {
+      profiles: [transformProfile('wolfProfile00000', 'Wolf')],
+    }),
+  })
+  return toTableSheet(sheet, GAME)
+}
+
+/** A tab of the sheet, shown. */
+const show = (user: ReturnType<typeof userEvent.setup>, name: string) =>
+  user.click(screen.getByRole('tab', { name: new RegExp(`^${name}`) }))
+
+// The game is asked after a request once a second, which a busy machine may be slow to get to.
+jest.setTimeout(20_000)
+
+describe('a transformation’s request and tray words, from module 0.59.0 (item 151)', () => {
+  beforeEach(() => {
+    globalThis.localStorage.clear()
+    // These test the tray, whose words a roll's toast would say again.
+    globalThis.localStorage.setItem(TOASTS_KEY, 'off')
+  })
+
+  it.each<[string, boolean, string]>([
+    [
+      'dnd5e',
+      false,
+      'Cast at the table · your Gamemaster transforms Goblin into a Wolf from the card',
+    ],
+    ['Midi-QOL', true, 'Cast at the table · Goblin transformed into a Wolf'],
+  ])(
+    'casts Polymorph under %s as the Wolf chosen at the Goblin tapped, and the tray says whom into what',
+    async (_game, atOnce, said) => {
+      const user = userEvent.setup()
+      const posted = answering({ 'req-1': LISTED, 'req-2': CAST })
+      render(
+        <CharacterPane
+          characterId='char-thorin'
+          name='Thorin'
+          sheet={transformingSheet(atOnce)}
+          rollsToTable={['use', 'summonCreatures']}
+          combat={mockTurnCombat()}
+        />,
+      )
+      await show(user, 'Spells')
+      await user.click(screen.getByRole('button', { name: 'Cast Polymorph' }))
+      const picker = screen.getByRole('dialog', { name: 'Polymorph' })
+      await user.click(
+        within(picker).getByRole('button', { name: 'Choose a creature' }),
+      )
+      expect(posted[0]).toEqual({
+        kind: 'summonCreatures',
+        summonCreatures: {
+          item: 'polymorph',
+          activity: 'pmTransform',
+          profile: 'polymorphCr00000',
+          level: 4,
+        },
+        mode: 0,
+        explicit: false,
+        extras: [],
+        dice: [],
+      })
+      await user.click(
+        await within(picker).findByRole(
+          'radio',
+          { name: /^Wolf/ },
+          { timeout: 5000 },
+        ),
+      )
+      await user.click(
+        within(picker).getByRole('button', { name: 'Choose Wolf' }),
+      )
+      await user.click(within(picker).getByRole('button', { name: /^Goblin/ }))
+
+      expect(posted[1]).toEqual({
+        kind: 'use',
+        item: 'polymorph',
+        activity: 'pmTransform',
+        targets: [{ combatId: 'cmbt1', combatantId: 'c-goblin' }],
+        slot: 'spell4',
+        transform: { profile: 'polymorphCr00000', creature: WOLF },
+        mode: 0,
+        explicit: false,
+        extras: [],
+        dice: [],
+      })
+      await waitFor(
+        () => expect(screen.getByRole('status')).toHaveTextContent(said),
+        { timeout: 5000 },
+      )
+    },
+  )
+
+  it('uses Shape of the Wolf at once, with nothing to pick, in its one way, and says the Gamemaster transforms the targets', async () => {
+    const user = userEvent.setup()
+    const posted = answering({ 'req-1': CAST })
+    render(
+      <CharacterPane
+        characterId='char-thorin'
+        name='Thorin'
+        sheet={wolfShapeSheet()}
+        rollsToTable={['use', 'summonCreatures']}
+      />,
+    )
+    await show(user, 'Features')
+
+    await user.click(
+      screen.getByRole('button', { name: 'Use Shape of the Wolf' }),
+    )
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(posted[0]).toEqual({
+      kind: 'use',
+      item: 'shapeOfTheWolf0',
+      activity: 'swTransform',
+      targets: [],
+      slot: null,
+      transform: { profile: 'wolfProfile00000' },
+      mode: 0,
+      explicit: false,
+      extras: [],
+      dice: [],
+    })
+    await waitFor(
+      () =>
+        expect(screen.getByRole('status')).toHaveTextContent(
+          'Used at the table · your Gamemaster transforms the targets from the card',
+        ),
+      { timeout: 5000 },
+    )
+  })
+})

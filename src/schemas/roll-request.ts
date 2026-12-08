@@ -751,6 +751,14 @@ export const rollRequestSchema: z.ZodType<RollRequestInput> = z
         creature: z.string().regex(FORM_UUID).optional(),
       })
       .optional(),
+    // From module 0.59.0: the way a transformation with a choice transforms, and the creature of
+    // one by Challenge Rating its player chose, a compendium Actor's uuid.
+    transform: z
+      .strictObject({
+        profile: z.string().regex(FOUNDRY_ID),
+        creature: z.string().regex(FORM_UUID).optional(),
+      })
+      .optional(),
     concentration: z
       .strictObject({ effect: z.string().regex(FOUNDRY_ID) })
       .optional(),
@@ -1076,10 +1084,19 @@ function enchantRules(request: RollRequestInput, issue: Issue) {
   }
 }
 
-/** A summon activity's use, from module 0.54.0, says which creature it summons, and only it. */
+/**
+ * A summon activity's use, from module 0.54.0, says which creature it summons, and only it; and a
+ * transformation's, from module 0.59.0, how it transforms, and only it.
+ */
 function summonRules(request: RollRequestInput, issue: Issue) {
   if (request.kind !== 'use' && request.summon !== undefined) {
     issue('summon', 'Only a use summons')
+  }
+  if (request.kind !== 'use' && request.transform !== undefined) {
+    issue('transform', 'Only a use transforms')
+  }
+  if (request.summon !== undefined && request.transform !== undefined) {
+    issue('transform', 'A use summons or transforms, not both')
   }
 }
 

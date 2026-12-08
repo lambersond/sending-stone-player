@@ -2,8 +2,11 @@ import type { KeyboardEvent } from 'react'
 
 /*
  * The arrow keys of a roving radiogroup of cards, shared by Wild Shape's forms and Beasts and, from
- * module 0.58.0, a summoning's creatures: each arrow checks the next card offered, wrapping, and
- * focuses it.
+ * module 0.58.0, a summoning's creatures, and from item 123 by the use picker's rows of chips and
+ * its long lists of ways and creatures: each arrow checks the next card offered, wrapping, and
+ * focuses it; and the one Tab stop such a group has. From item 141 among the app's utilities,
+ * beside `tab-keys.ts`, out of the sheet's, for the theme's Light, Dark and System too: a shared
+ * component imports no feature. The cog's Roll results take them as well.
  */
 
 /** Which way each arrow key moves through a roving radiogroup. */
@@ -25,6 +28,14 @@ function nextOffered(
   const at = from === undefined ? -1 : ids.indexOf(from)
   if (at === -1) return step > 0 ? ids[0] : ids.at(-1)
   return ids[(at + step + ids.length) % ids.length]
+}
+
+/**
+ * The one Tab stop of a roving radiogroup: the one chosen, where it's among those offered; else the
+ * first offered; none where none is.
+ */
+export function stopOf(ids: string[], chosen?: string): string | undefined {
+  return chosen !== undefined && ids.includes(chosen) ? chosen : ids[0]
 }
 
 /** Arrow keys on a roving radiogroup: the next offered card checked, and focused. */

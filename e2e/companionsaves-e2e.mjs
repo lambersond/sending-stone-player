@@ -219,8 +219,9 @@ part('1. the hello and the answer')
   // (item 65), its anyAbility, true whatever the rolls; and since module 0.54.0 (item 59) its
   // summons, true whatever the rolls.
   // Changed on purpose (item 121): since module 0.56.0, its moreTargets, last.
-  check(rolls.companionPrompts === true && rolls.prompts === true && rolls.anyAbility === true && same(keys.slice(keys.indexOf('companionPrompts')), ['companionPrompts', 'effectDice', 'keptRerolls', 'diceAsks', 'diceAsksReason', 'anyAbility', 'summons', 'moreTargets']),
-    `features.rolls.companionPrompts true, as prompts is, and last of module 0.41.0's, only 0.42.0's effectDice and keptRerolls, 0.44.0's diceAsks and diceAsksReason, 0.52.0's anyAbility, 0.54.0's summons and 0.56.0's moreTargets after it (${JSON.stringify(keys)})`)
+  // Changed on purpose (module 0.59.0, item 132): its transforms follows, last.
+  check(rolls.companionPrompts === true && rolls.prompts === true && rolls.anyAbility === true && same(keys.slice(keys.indexOf('companionPrompts')), ['companionPrompts', 'effectDice', 'keptRerolls', 'diceAsks', 'diceAsksReason', 'anyAbility', 'summons', 'moreTargets', 'transforms']),
+    `features.rolls.companionPrompts true, as prompts is, and last of module 0.41.0's, only 0.42.0's effectDice and keptRerolls, 0.44.0's diceAsks and diceAsksReason, 0.52.0's anyAbility, 0.54.0's summons, 0.56.0's moreTargets and 0.59.0's transforms after it (${JSON.stringify(keys)})`)
   // Changed on purpose (module 0.51.0, ROADMAP item 18): the app reads companions on every scene too.
   // Changed on purpose (module 0.54.0, ROADMAP item 98): and the Gamemaster's constant companions.
   check(JSON.parse(hello().body ?? '{}').features?.companions === 4, `the app answers companions: 4 (${hello().body})`)
@@ -403,7 +404,8 @@ part('7. the spirit\'s concentration card')
   check(/Concentration check/.test(text) && /Hold Monster/.test(text) && await banner.getByRole('button', { name: /^Roll Concentration/ }).count() >= 1,
     `asked on Alice's Spirit pane: "${text}"`)
   await deleteMessage(card)
-  await until(() => promptRow(id)?.closed, 'its prompt to close with its card', 15_000).catch(() => {})
+  // Its prompt closed with its card, or the run stops here, not on Thorin's banner in part 8.
+  await until(() => promptRow(id)?.closed, 'the Spirit\'s prompt to close with its card', 30_000)
   await choose(alice, 'self')
 }
 
@@ -416,6 +418,11 @@ part('8. a gamemaster\'s request in chat')
   await until(() => promptRow(`${card.id}-thorin`), 'Thorin\'s prompt', 20_000).catch(() => {})
   const banner = bannerOf(alice, 'self')
   await banner.waitFor({ timeout: 30_000 })
+  // Thorin's banner is drawn for a companion's notice alone too, so it may still be part 7's, the
+  // Spirit's notice on it, until a poll brings that prompt's close: his own save asked and the
+  // notice gone are waited for before they're counted.
+  await until(async () => await banner.getByRole('button', { name: /^Roll Dexterity saving throw/ }).count() === 1 && await noticeOf(alice).count() === 0,
+    'Thorin\'s banner to ask his Dexterity save alone, no companion', 30_000).catch(() => {})
   check(same(promptsOf(card.id).map(p => p.actorId), ['thorin']) && await banner.getByRole('button', { name: /^Roll Dexterity saving throw/ }).count() === 1 && await noticeOf(alice).count() === 0,
     `asks Thorin alone, on his own banner, no companion (${JSON.stringify(promptsOf(card.id))})`)
   await deleteMessage(card)

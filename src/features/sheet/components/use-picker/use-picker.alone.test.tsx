@@ -66,7 +66,7 @@ const dialog = () => screen.getByRole('dialog')
 
 /** The chips a row offers: their text, whether each is chosen, and whether it can be. */
 const chips = (row: string) =>
-  within(screen.getByRole('group', { name: row }))
+  within(screen.getByRole('radiogroup', { name: row }))
     .getAllByRole('radio')
     .map(radio => [
       radio.textContent,
@@ -295,7 +295,7 @@ describe('components/character-sheet/use-picker, damage on its own, from module 
       spellbook: pactSpells(),
     })
 
-    expect(within(dialog()).queryByRole('group')).toBeNull()
+    expect(within(dialog()).queryByRole('radiogroup')).toBeNull()
     expect(spend()).toHaveAccessibleName('Spend a pact slot (3rd level)')
     // With no chips, the switch has focus.
     expect(spend()).toHaveFocus()
@@ -442,7 +442,9 @@ describe('components/character-sheet/use-picker, damage on its own, from module 
       const user = userEvent.setup()
       const { onPick } = renderPicker(longbowAction(), { spellbook: [] })
 
-      expect(within(dialog()).queryByRole('group', { name: 'Mode' })).toBeNull()
+      expect(
+        within(dialog()).queryByRole('radiogroup', { name: 'Mode' }),
+      ).toBeNull()
       expect(chips('Ammunition')).toEqual([
         ['Arrows of Fire · 20', 'true', false],
         ['Arrows · 0', 'false', true],
@@ -525,7 +527,7 @@ describe('components/character-sheet/use-picker, damage on its own, from module 
         { spellbook: [] },
       )
 
-      expect(within(dialog()).queryByRole('group')).toBeNull()
+      expect(within(dialog()).queryByRole('radiogroup')).toBeNull()
       expect(spend()).toHaveAccessibleName('Spend an Arrows of Fire')
       await user.click(screen.getByRole('button', { name: 'Roll damage' }))
       expect(onPick).toHaveBeenCalledWith({
@@ -560,7 +562,7 @@ describe('components/character-sheet/use-picker, damage on its own, from module 
       const user = userEvent.setup()
       const { onPick, unmount } = renderPicker(dart(), { spellbook: [] })
 
-      expect(within(dialog()).queryByRole('group')).toBeNull()
+      expect(within(dialog()).queryByRole('radiogroup')).toBeNull()
       expect(spend()).toHaveAccessibleName('Spend the Dart')
       expect(spend()).toBeChecked()
       expect(spend()).toHaveFocus()
@@ -582,7 +584,7 @@ describe('components/character-sheet/use-picker, damage on its own, from module 
         { spellbook: [] },
       )
 
-      expect(within(dialog()).queryByRole('group')).toBeNull()
+      expect(within(dialog()).queryByRole('radiogroup')).toBeNull()
       expect(spend()).toHaveAccessibleName('Spend a use of Battleaxe')
     })
   })

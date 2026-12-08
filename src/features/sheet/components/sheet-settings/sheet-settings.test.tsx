@@ -1,4 +1,11 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { useState } from 'react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useTheme } from 'next-themes'
 import { LAYOUTS } from '../actions-layout/constants'
@@ -33,6 +40,25 @@ const trackOf = (input: HTMLElement) => input.nextElementSibling as HTMLElement
 /** The choice of how rolls show, among the settings. */
 const results = () =>
   within(settings()).getByRole('radiogroup', { name: 'Roll results' })
+
+/** The settings, Roll results first, kept as the sheet keeps it, each choice told `onChange`. */
+function Results({
+  initial,
+  onChange,
+}: Readonly<{ initial: boolean; onChange: (on: boolean) => void }>) {
+  const [on, setOn] = useState(initial)
+  return (
+    <SheetSettings
+      toasts={{
+        on,
+        onChange: next => {
+          setOn(next)
+          onChange(next)
+        },
+      }}
+    />
+  )
+}
 
 describe('components/character-sheet/sheet-settings', () => {
   beforeEach(() => {
@@ -86,14 +112,15 @@ describe('components/character-sheet/sheet-settings', () => {
     expect(within(settings()).queryByRole('switch')).toBeNull()
   })
 
-  it('chooses the theme, its first choice taking focus without the switch', async () => {
+  it('chooses the theme, its chosen one taking focus without the switch', async () => {
     const user = userEvent.setup()
     render(<SheetSettings />)
     await user.click(cog())
 
     const theme = within(settings()).getByRole('radiogroup', { name: 'Theme' })
-    const light = within(theme).getByRole('radio', { name: 'Light' })
-    await waitFor(() => expect(light).toHaveFocus())
+    // Changed on purpose (item 141): the theme is one Tab stop, the one chosen, System here.
+    const system = within(theme).getByRole('radio', { name: 'System' })
+    await waitFor(() => expect(system).toHaveFocus())
     await user.click(within(theme).getByRole('radio', { name: 'Dark' }))
 
     expect(setTheme).toHaveBeenCalledWith('dark')
@@ -337,6 +364,77 @@ describe('components/character-sheet/sheet-settings', () => {
           within(results()).getByRole('radio', { name: 'Toasts' }),
         ).toHaveFocus(),
       )
+    })
+
+    it('S4 is one Tab stop, the way chosen, which takes focus as the cog opens; Tab goes on to the theme', async () => {
+      const user = userEvent.setup()
+      render(<SheetSettings toasts={{ on: false, onChange: jest.fn() }} />)
+      await user.click(cog())
+
+      const banner = within(results()).getByRole('radio', { name: 'Banner' })
+      await waitFor(() => expect(banner).toHaveFocus())
+      expect(
+        within(results())
+          .getAllByRole('radio')
+          .map(way => [way.textContent, way.tabIndex]),
+      ).toEqual([
+        ['Toasts', -1],
+        ['Banner', 0],
+      ])
+      await user.tab()
+      expect(
+        within(settings()).getByRole('radio', { name: 'System' }),
+      ).toHaveFocus()
+      await user.tab({ shift: true })
+      expect(banner).toHaveFocus()
+    })
+
+    it.each([
+      ['Right', true, '{ArrowRight}', 'Banner'],
+      ['Down', true, '{ArrowDown}', 'Banner'],
+      ['Right, wrapping', false, '{ArrowRight}', 'Toasts'],
+      ['Left', false, '{ArrowLeft}', 'Toasts'],
+      ['Up', false, '{ArrowUp}', 'Toasts'],
+      ['Left, wrapping', true, '{ArrowLeft}', 'Banner'],
+    ])(
+      'S5 chooses with %s the other way, and moves focus to it, saying more of it',
+      async (_, initial, key, to) => {
+        const user = userEvent.setup()
+        const onChange = jest.fn()
+        render(<Results initial={initial} onChange={onChange} />)
+        await user.click(cog())
+        const from = within(results()).getByRole('radio', { checked: true })
+        await waitFor(() => expect(from).toHaveFocus())
+
+        await user.keyboard(key)
+
+        expect(onChange).toHaveBeenCalledTimes(1)
+        expect(onChange).toHaveBeenCalledWith(!initial)
+        const way = within(results()).getByRole('radio', { name: to })
+        expect(way).toHaveFocus()
+        expect(way).toHaveAttribute('aria-checked', 'true')
+        expect(way.tabIndex).toBe(0)
+        expect(from).toHaveAttribute('aria-checked', 'false')
+        expect(from.tabIndex).toBe(-1)
+        expect(results()).toHaveAccessibleDescription(
+          to === 'Banner' ? BANNER : TOASTS,
+        )
+        expect(settings()).toBeInTheDocument()
+      },
+    )
+
+    it('S6 keeps an arrow from scrolling the settings, and leaves other keys be', async () => {
+      const user = userEvent.setup()
+      const onChange = jest.fn()
+      render(<SheetSettings toasts={{ on: true, onChange }} />)
+      await user.click(cog())
+      const toasts = within(results()).getByRole('radio', { name: 'Toasts' })
+
+      // fireEvent answers false where the key's default was prevented.
+      expect(fireEvent.keyDown(toasts, { key: 'ArrowDown' })).toBe(false)
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(fireEvent.keyDown(toasts, { key: 'a' })).toBe(true)
+      expect(onChange).toHaveBeenCalledTimes(1)
     })
   })
 

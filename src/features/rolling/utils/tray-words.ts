@@ -8,6 +8,7 @@ import { moveReasons, moveWords } from '@/utils/move-words'
 import { prepareReasons, PREPARE_WORDS } from '@/utils/prepare-words'
 import { reasons, listed } from '@/utils/roll-reasons'
 import { seatWords } from '@/utils/seat-words'
+import { articled } from '@/utils/wild-shape'
 import { wildShapeReasons, WILD_SHAPE_WORDS } from '@/utils/wild-shape-words'
 import type {
   AgainWords,
@@ -473,7 +474,8 @@ function countedVerb(roll: LocalUse, verb: string): string {
  * What a use made at the table says: charges spent, how many; the damage or healing that follows
  * it, where its kind needn't be chosen first; for an enchant activity, the enchantment it applied;
  * and for a summon activity, from module 0.54.0, who places the creature, or creatures, in Foundry,
- * from module 0.58.0 naming the one its player chose, as many as it summons: "2 × Wolf".
+ * from module 0.58.0 naming the one its player chose, as many as it summons: "2 × Wolf"; and from
+ * module 0.59.0 a transformation with a choice, as `transformingWords` says it.
  */
 function usedAt(
   roll: LocalUse,
@@ -493,8 +495,28 @@ function usedAt(
     roll.placing
       ? ` · ${seatWords(role).places} ${roll.creature ?? `the ${creatures}`} in Foundry`
       : '',
-    finishingWords(roll.finishing, role),
+    roll.transforming
+      ? transformingWords(roll.transforming, role)
+      : finishingWords(roll.finishing, role),
   ].join('')
+}
+
+/**
+ * What a transformation with a choice did, from module 0.59.0, as the tray says it after "Cast at
+ * the table": who transforms whom from its card, into the creature its player chose, where they
+ * chose one, "your Gamemaster transforms Gorrak into a Wolf from the card"; or where the game
+ * transformed them as it was cast, "Gorrak transformed into a Wolf".
+ */
+function transformingWords(
+  { into, whom, transformed }: NonNullable<LocalUse['transforming']>,
+  role: SeatRole,
+): string {
+  const as = into ? ` into ${articled(into)}` : ''
+  if (transformed) {
+    if (!into) return ''
+    return whom ? ` · ${whom} transformed${as}` : ` · transformed${as}`
+  }
+  return ` · ${seatWords(role).transforms} ${whom ?? 'the targets'}${as} from the card`
 }
 
 /**
@@ -544,7 +566,8 @@ export function usedWords(
 
 /**
  * Why a transformation made as it is wasn't, from module 0.58.0, where the game says only that it
- * can't be used from here: it's to be used in Foundry. The game gives that one reason for several
+ * can't be used from here: it's to be used in Foundry; and from module 0.59.0 why a transformation
+ * with a choice wasn't, where its creature didn't fit. The game gives that one reason for several
  * causes (a level that doesn't offer one set creature, Midi-QOL now making its uses, an item
  * changed since the sheet was sent), so the words name none of them. Nothing for any other use or
  * reason.
@@ -553,9 +576,14 @@ function finishingReason(
   roll: LocalUse,
   state: TableRollState,
 ): string | undefined {
-  if (roll.finishing !== 'transform') return undefined
+  const reason = state.reason ?? state.status
+  // From module 0.59.0, a transformation with a choice's creature, which the game checks again.
+  if (roll.transforming && reason === 'creature') {
+    return 'that creature can’t be chosen for it at that level'
+  }
+  if (roll.finishing !== 'transform' || roll.transforming) return undefined
   const [done, todo] = roll.spell ? ['cast', 'cast'] : ['used', 'use']
-  return (state.reason ?? state.status) === 'activity'
+  return reason === 'activity'
     ? `it can’t be ${done} from Sending Stone now, so ${todo} it in Foundry`
     : undefined
 }

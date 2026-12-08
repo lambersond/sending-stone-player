@@ -15,8 +15,10 @@
 // skill, End Turn on the wolf's turn, controls hidden, her familiar, a save card asked of the form);
 // time left; a refusal while the game isn't taking Wild Shape; changing while shaped; Return and its
 // confirm, and since module 0.49.0 the effects kept and taken off by it (Shield of Faith, cast on the
-// Black Bear, hers after it until its caster stops concentrating; Bless, taken off the bear, gone);
-// the endings (its hours, 0 hit points) and the banner; the replacement after a Long Rest;
+// Black Bear, hers after it until its caster stops concentrating; Bless, taken off the bear, gone),
+// since 0.58.0 her Moonbeam begun as a beast kept, and since 0.59.0 its card hers after the return,
+// in Foundry and in the app's chat (under both releases); the endings (its hours, 0 hit points) and
+// the banner; the replacement after a Long Rest;
 // the Moon; a Polymorph made in Foundry; the Gamemaster's page; two taps; a Wild Shape made in Foundry
 // and returned from the app; a form deleted by hand; the Favorites strip; known forms put there in
 // Foundry outside the pool, and known forms from anywhere (module 0.54.0), shared or not; the
@@ -301,6 +303,8 @@ async function shieldOfFaithOn(form) {
  * Module 0.58.0 (item 76): her own Moonbeam cast and concentrated on as a form of hers, as dnd5e makes
  * the concentration (its item and activity the form's copy of the spell's), and Moonlit, applied from
  * its card to the form and kept up by it: by `origin` under dnd5e 5, by `system.origin` under 6.
+ * Since module 0.59.0 (item 133) its card too, spoken by the form and naming the form's copy, with
+ * dnd5e 5.3.3's flags under both releases (`saveCard`).
  */
 async function moonbeamBegunOn(form, tag) {
   const id = stem => `${stem}${tag}`.padEnd(16, '0')
@@ -321,7 +325,34 @@ async function moonbeamBegunOn(form, tag) {
       ...(DND5E6 ? { system: { origin: { effect: concUuid, activity } } } : { origin: concUuid }),
     },
   ], { keepId: true })
-  return { concId, litId }
+  const moonbeam = { id: 'elowenMoonbeam00', name: 'Moonbeam', img: 'icons/moonbeam.webp', uuid: item }
+  const card = await saveCard({ by: form, item: moonbeam, dc: 13, abilities: ['con'] })
+  return { concId, litId, cardId: card.id }
+}
+/**
+ * Module 0.59.0's two checks of the card of a spell begun as a beast, after the return: Foundry's card
+ * names her own Moonbeam, its spell and its save, spoken by her; and the app's chat holds it once,
+ * Moonbeam, on her side, its stored item hers. The chat column is put back as it was.
+ */
+async function cardKept(who, begun, from) {
+  const HERS = 'Actor.elowen.Item.elowenMoonbeam00'
+  const card = () => W.messages.get(begun.cardId)
+  await until(() => card()?.flags?.dnd5e?.item?.uuid === HERS, 'the card pointed at her Moonbeam', 20_000).catch(() => {})
+  const flags = card()?.flags?.dnd5e
+  check(flags?.item?.uuid === HERS && flags.activity?.uuid === `${HERS}.Activity.save` && card().speaker?.actor === 'elowen',
+    `0.59.0: the card of her Moonbeam, cast as the ${from}, names her own after the return, its spell and save, spoken by her (${JSON.stringify({ item: flags?.item?.uuid, activity: flags?.activity?.uuid, speaker: card()?.speaker?.actor })})`)
+  const rows = () => JSON.parse(sql(`select coalesce(json_agg(json_build_object('uuid', data->'dnd5e'->'item'->>'uuid', 'name', data->'dnd5e'->'item'->>'name', 'character', data->>'character'))::text, '[]')
+    from chat_message where "campaignId" = '${A}' and "messageId" = '${begun.cardId}'`))
+  await until(() => rows()[0]?.uuid === HERS, "the app's copy of the card, hers", 20_000).catch(() => {})
+  const tabs = who.page.locator('[role="tablist"][aria-label="Combat or chat"] > button')
+  const was = (await who.nav.isVisible()) ? null : ((await tabs.first().getAttribute('aria-selected')) === 'true' ? 'Combat' : 'Chat')
+  await column(who, 'Chat')
+  const lines = who.log.locator('li').filter({ hasText: 'Moonbeam' })
+  await until(async () => (await lines.count()) > 0, 'the card in app chat', 20_000).catch(() => {})
+  const sides = await lines.locator('article').evaluateAll(all => all.map(article => article.getAttribute('data-side')))
+  if (was) await column(who, was)
+  check(sameJson(rows(), [{ uuid: HERS, name: 'Moonbeam', character: 'elowen' }]) && sameJson(sides, ['me']),
+    `0.59.0: the app's chat holds it once, Moonbeam, on her side, its stored item hers (${JSON.stringify({ rows: rows(), sides })})`)
 }
 /**
  * Module 0.58.0's two checks of a spell begun as a beast, after the return: her stored sheet lists the
@@ -649,6 +680,7 @@ if (DND5E6) {
     `0.49.0: Shield of Faith, cast on the Wolf, is on her stored sheet after the return, hers to turn off or delete, its origin in system.origin (${JSON.stringify(kept6()?.ops)})`)
   await rowan.endConcentration(conc6)
   await begunKept(desk, begun6, 'Wolf')
+  await cardKept(desk, begun6, 'Wolf')
 }
 
 // =================================================================================================
@@ -985,6 +1017,8 @@ await phone.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ tim
       await sharp.view.close()
     }
   })
+  // Module 0.59.0 (item 133): its card, posted as the Black Bear, hers after the return.
+  await cardKept(desk, begun5, 'Black Bear')
 }
 
 // =================================================================================================

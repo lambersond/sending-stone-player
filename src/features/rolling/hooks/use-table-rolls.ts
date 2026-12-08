@@ -323,6 +323,8 @@ export function useTableRolls(
           ...(use.enchant && { enchant: use.enchant }),
           // What a summon activity summons, from module 0.54.0.
           ...(use.summon && { summon: use.summon }),
+          // How a transformation with a choice transforms, from module 0.59.0.
+          ...(use.transform && { transform: use.transform }),
           ...NO_DICE,
         },
         {

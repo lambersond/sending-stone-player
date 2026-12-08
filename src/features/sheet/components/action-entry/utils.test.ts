@@ -5,14 +5,21 @@ import {
   inFoundryNote,
   ledAction,
   otherActivities,
+  slotNote,
+  viewOf,
   waysOf,
 } from './utils'
 import {
   sheetAction,
   summonUse,
+  transformUse,
   wildCompanionAction,
 } from '@/mocks/sending-stone'
-import type { SheetAction, SheetActivity } from '@/types/sending-stone'
+import type {
+  SheetAction,
+  SheetActivity,
+  SheetSpellSection,
+} from '@/types/sending-stone'
 
 // A feature with more than one way to use it leads with the way that spends a use (ROADMAP item
 // 127): Wild Companion's Use summons with Wild Shape, its spell-slot way beneath it.
@@ -133,6 +140,72 @@ describe('ledAction', () => {
   })
 })
 
+/** Her slots of the 1st and the 2nd, so many left of each. */
+const book = (first: number, second: number): SheetSpellSection[] =>
+  [
+    ['spell1', '1st Level', 1, first],
+    ['spell2', '2nd Level', 2, second],
+  ].map(([id, label, level, value]) => ({
+    id: id as string,
+    label: label as string,
+    slots: { value: value as number, max: 4, level: level as number },
+    spells: [],
+  }))
+
+// Module 0.59.0 (item 131): what a feature's way says of the spell slot it spends, and whether any
+// is left that it can spend.
+describe('slotNote and viewOf for a feature’s spell slot', () => {
+  it.each([
+    ['one of its own level', { level: 1, amount: 1 }, '1st-level slot'],
+    ['two of its own level', { level: 2, amount: 2 }, '2 2nd-level slots'],
+    [
+      'one of its own level or higher',
+      { level: 1, amount: 1, levels: [1, 2, 3] },
+      '1st-level slot or higher',
+    ],
+  ])('says %s', (_name, spellSlot, words) => {
+    expect(slotNote({ ...slotWay.activity!, spellSlot })).toBe(words)
+  })
+
+  it('says nothing for a way that spends none', () => {
+    expect(slotNote(shapeWay.activity)).toBeUndefined()
+    expect(slotNote(null)).toBeUndefined()
+  })
+
+  it('is spent with none left at any level it may spend, and not with one left at a higher', () => {
+    const view = viewOf(companion, book(0, 1))
+    expect(view.pools?.map(({ id }) => id)).toEqual(['spell1', 'spell2'])
+    expect(view.spent).toBe(false)
+    expect(viewOf(companion, book(0, 0)).spent).toBe(true)
+    expect(viewOf(ledAction(companion), book(0, 0))).toMatchObject({
+      pools: null,
+      spent: false,
+    })
+  })
+
+  // Where a spell would still be cast: some slots left, or uses of its own.
+  it.each<[string, SheetAction, SheetSpellSection[]]>([
+    [
+      'two at a time, with one left of each level',
+      {
+        ...companion,
+        activity: {
+          ...slotWay.activity!,
+          spellSlot: { level: 1, amount: 2, levels: [1, 2] },
+        },
+      },
+      book(1, 1),
+    ],
+    [
+      'none left, with uses of its own',
+      { ...companion, uses: { value: 2, max: 2, recovery: 'Long Rest' } },
+      book(0, 0),
+    ],
+  ])('is spent by the slots it spends: %s', (_name, action, spellbook) => {
+    expect(viewOf(action, spellbook).spent).toBe(true)
+  })
+})
+
 // Module 0.58.0 (item 129): what a row says of a use made as it is, and what the tray says is left.
 describe('inFoundryNote and finishingOf', () => {
   const marked = (type: 'summon' | 'transform') => ({
@@ -162,6 +235,20 @@ describe('inFoundryNote and finishingOf', () => {
       undefined,
     ],
     ['nothing', null, undefined, undefined],
+    // Module 0.59.0 (item 132): one with a choice is cast from here, its row's Cast as any other;
+    // the Gamemaster transforms from its card, but where the game does as it's cast.
+    [
+      'a transformation with a choice',
+      transformUse('use'),
+      undefined,
+      'transform',
+    ],
+    [
+      'a transformation with a choice the game makes as it’s cast',
+      transformUse('use', { atOnce: true }),
+      undefined,
+      undefined,
+    ],
   ])('says of %s: %p, leaving %p', (_name, use, note, finishing) => {
     expect(inFoundryNote(use)).toBe(note)
     expect(finishingOf(use)).toBe(finishing)

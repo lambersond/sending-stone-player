@@ -1,13 +1,11 @@
 'use client'
 
-import { Chip } from './chip'
 import { ChipRow } from './chip-row'
 import { Go } from './go'
 import { SpendSwitch } from './spend-switch'
 import { useAloneChoices } from './use-alone-choices'
-import { alonePicked, poolLabel } from './utils'
+import { alonePicked, ammunitionChips, modeChips, poolChips } from './utils'
 import { useTableRole } from '@/hooks/use-table-api'
-import { poolName } from '@/utils/action-groups'
 import { seatWords } from '@/utils/seat-words'
 import type { Picked, Picking } from './types'
 import type { SheetSpellSection } from '@/types/sending-stone'
@@ -22,8 +20,8 @@ import type { Ref } from 'react'
  * healing, which goes on with what was picked, the slot always where the spell is cast with one.
  * A screen reader hears what the switch spends once a pick changes it, as its name changes out of
  * focus.
- * @param first - What takes focus as it opens: the choice made in its first row of chips, or the
- *   switch where it shows none.
+ * @param first - What takes focus as it opens: its first row of chips' stop, the choice made or
+ *   the first chip that can be chosen; or the switch where it shows none.
  */
 export function AloneChoices({
   picking,
@@ -55,14 +53,14 @@ export function AloneChoices({
     turn,
   } = useAloneChoices({ picking, spellbook, spendKey })
   const what = healing ? 'healing' : 'damage'
-  // The first row of chips shown takes focus as it opens, at its choice; else the switch.
+  // The first row of chips shown takes focus as it opens, at its stop: the choice made, or the
+  // first chip that can be chosen; else the switch.
   const rows = [
     pools.length > 0 && 'pools',
     ammunition.length > 0 && 'ammunition',
     modes.length > 0 && 'modes',
   ].filter(Boolean)
-  const focusOf = (row: string, selected: boolean) =>
-    row === rows[0] && selected ? first : undefined
+  const focusOf = (row: string) => (row === rows[0] ? first : undefined)
   return (
     <div className='flex flex-col gap-4'>
       <p className='text-sm text-text-secondary'>
@@ -70,63 +68,34 @@ export function AloneChoices({
         {role === 'gm' ? 'you' : 'your Gamemaster'} to apply.
       </p>
       {pools.length > 0 && (
-        <ChipRow label='At level'>
-          {pools.map(pool => (
-            <Chip
-              key={pool.id}
-              ref={focusOf('pools', pool.id === picks.slot)}
-              tall
-              selected={pool.id === picks.slot}
-              disabled={slotSpent && pool.value <= 0}
-              onSelect={() => choose({ slot: pool.id })}
-              label={slotSpent ? poolLabel(pool) : pool.label}
-            >
-              {poolName(pool)}
-              {slotSpent && (
-                <span className='font-normal text-text-secondary'>
-                  {' '}
-                  · {pool.value} left
-                </span>
-              )}
-            </Chip>
-          ))}
-        </ChipRow>
+        <ChipRow
+          label='At level'
+          tall
+          chips={poolChips(pools, slotSpent)}
+          chosen={picks.slot ?? undefined}
+          onChoose={slot => choose({ slot })}
+          chosenRef={focusOf('pools')}
+        />
       )}
       {ammunition.length > 0 && (
-        <ChipRow label='Ammunition'>
-          {ammunition.map(({ id, name, quantity }) => (
-            <Chip
-              key={id}
-              ref={focusOf('ammunition', id === picks.ammunition)}
-              tall
-              selected={id === picks.ammunition}
-              disabled={ammoSpent && quantity <= 0}
-              onSelect={() => choose({ ammunition: id })}
-              label={`${name}, ${quantity} left`}
-            >
-              {name}{' '}
-              <span className='font-normal text-text-secondary'>
-                · {quantity}
-              </span>
-            </Chip>
-          ))}
-        </ChipRow>
+        <ChipRow
+          label='Ammunition'
+          tall
+          chips={ammunitionChips(ammunition, ammoSpent)}
+          chosen={picks.ammunition}
+          onChoose={id => choose({ ammunition: id })}
+          chosenRef={focusOf('ammunition')}
+        />
       )}
       {modes.length > 0 && (
-        <ChipRow label='Mode'>
-          {modes.map(({ value, label: name }) => (
-            <Chip
-              key={value}
-              ref={focusOf('modes', value === picks.attackMode)}
-              tall
-              selected={value === picks.attackMode}
-              onSelect={() => choose({ attackMode: value })}
-              label={name}
-            >
-              {name}
-            </Chip>
-          ))}
-        </ChipRow>
+        <ChipRow
+          label='Mode'
+          tall
+          chips={modeChips(modes)}
+          chosen={picks.attackMode}
+          onChoose={attackMode => choose({ attackMode })}
+          chosenRef={focusOf('modes')}
+        />
       )}
       {label && (
         <SpendSwitch
