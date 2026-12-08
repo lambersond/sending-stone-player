@@ -46,7 +46,7 @@ one session each, `e2e-token` and `e2e-bob-token`, valid for 7 days from the res
 of the Lonely Mountain game from before Gamemasters set campaigns up here, with no owner, in which Alice
 already plays Thorin Oakenshield and Vex (gm-e2e binds them again, theme-e2e opens that Thorin).
 Everything else (campaigns, characters, rolls) the suites make themselves. signin adds sessions of its
-own for Alice, `e2e-signin-1` to `e2e-signin-5`, and deletes them, and deletes Vex's character.
+own for Alice, `e2e-signin-1` to `e2e-signin-6`, and deletes them, and deletes Vex's character.
 
 ## Running
 

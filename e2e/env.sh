@@ -59,10 +59,15 @@ need_secret() {
 
 # ---- The app's servers ----
 # The environment `npm run build` and `next start` get, on their command line, so that it wins over any
-# .env and a checkout without one builds and serves: run it in the subshell that starts them.
+# .env and a checkout without one builds and serves: run it in the subshell that starts them. Both
+# sign-in providers are on, each with a client id and secret that no provider knows, so that Sign in
+# shows its buttons and its Public device switch, and a sign-in answers with the provider's address,
+# which signin reads and never follows (item 140).
 app_env() {
   export DB_DATABASE_URL_POOLED="$1" DB_POSTGRES_URL="$1" BETTER_AUTH_URL="$2" \
-    BETTER_AUTH_SECRET="$E2E_AUTH_SECRET" AUTH_GOOGLE_ENABLED=false AUTH_DISCORD_ENABLED=false
+    BETTER_AUTH_SECRET="$E2E_AUTH_SECRET" \
+    AUTH_GOOGLE_ENABLED=true AUTH_GOOGLE_ID=e2e-google-client AUTH_GOOGLE_SECRET=e2e-not-a-secret \
+    AUTH_DISCORD_ENABLED=true AUTH_DISCORD_ID=e2e-discord-client AUTH_DISCORD_SECRET=e2e-not-a-secret
 }
 # Whether .next is missing or older than the sources.
 build_needed() {
