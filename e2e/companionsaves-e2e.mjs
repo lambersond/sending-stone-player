@@ -404,7 +404,8 @@ part('7. the spirit\'s concentration card')
   check(/Concentration check/.test(text) && /Hold Monster/.test(text) && await banner.getByRole('button', { name: /^Roll Concentration/ }).count() >= 1,
     `asked on Alice's Spirit pane: "${text}"`)
   await deleteMessage(card)
-  await until(() => promptRow(id)?.closed, 'its prompt to close with its card', 15_000).catch(() => {})
+  // Its prompt closed with its card, or the run stops here, not on Thorin's banner in part 8.
+  await until(() => promptRow(id)?.closed, 'the Spirit\'s prompt to close with its card', 30_000)
   await choose(alice, 'self')
 }
 
@@ -417,6 +418,11 @@ part('8. a gamemaster\'s request in chat')
   await until(() => promptRow(`${card.id}-thorin`), 'Thorin\'s prompt', 20_000).catch(() => {})
   const banner = bannerOf(alice, 'self')
   await banner.waitFor({ timeout: 30_000 })
+  // Thorin's banner is drawn for a companion's notice alone too, so it may still be part 7's, the
+  // Spirit's notice on it, until a poll brings that prompt's close: his own save asked and the
+  // notice gone are waited for before they're counted.
+  await until(async () => await banner.getByRole('button', { name: /^Roll Dexterity saving throw/ }).count() === 1 && await noticeOf(alice).count() === 0,
+    'Thorin\'s banner to ask his Dexterity save alone, no companion', 30_000).catch(() => {})
   check(same(promptsOf(card.id).map(p => p.actorId), ['thorin']) && await banner.getByRole('button', { name: /^Roll Dexterity saving throw/ }).count() === 1 && await noticeOf(alice).count() === 0,
     `asks Thorin alone, on his own banner, no companion (${JSON.stringify(promptsOf(card.id))})`)
   await deleteMessage(card)
