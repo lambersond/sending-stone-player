@@ -249,7 +249,7 @@ run favoriting 6 SKEW=046 MODULE=$O/module-0.46.0 SHOTS=$O/shots-037
 # Module 0.38.0: dishes from the Magical Recipe Book, posted by the cookbook's server with a link
 # code, a card for the Gamemaster in Foundry and an effect on each character chosen; dnd5e 6.0.5
 # (off); and module 0.37.0 (none).
-run cookbook 102 TIMEOUT=600 SHOTS=$O/shots-038
+run cookbook 99 TIMEOUT=600 SHOTS=$O/shots-038
 run cookbook 10 DND5E6=1 SHOTS=$O/shots-038
 run cookbook 10 SKEW=037 MODULE=$O/module-0.37.0 SHOTS=$O/shots-038
 # Module 0.39.0: a player's own effects turned off, on and deleted from the app, by the campaign's

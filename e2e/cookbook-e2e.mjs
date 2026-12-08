@@ -758,12 +758,17 @@ part('10. refusals')
     const oldest = Number(sql(`select coalesce(extract(epoch from now() - min("createdAt")), 0) from cookbook_dish where "linkId" = '${LINK}' and "createdAt" > now() - interval '60 seconds'`))
     return oldest < 40
   }, 'the minute\'s oldest dish to be recent enough', 75_000)
-  let sent = 0
-  while (lastMinute(LINK) < 5) {
+  // As many as the suite's earlier dishes still within the minute leave room for, so one check
+  // after them, which counts the same whatever the time. A refusal stops it, as it counts no dish,
+  // and so does a fifth post, room enough from none.
+  const statuses = []
+  while (lastMinute(LINK) < 5 && statuses.length < 5 && statuses.every(status => status === 202)) {
     answer = await post(code, dishBody({ recipe: 'Gloom Stew' }))
-    check(answer.status === 202, `another dish within the minute: ${answer.status} (${lastMinute(LINK)} so far)`)
-    sent++
+    statuses.push(answer.status)
   }
+  const sent = statuses.length
+  check(lastMinute(LINK) === 5 && statuses.every(status => status === 202),
+    `five dishes through the link within the minute, the ${sent} posted here each a 202 (${statuses.join(', ') || 'none'}; ${lastMinute(LINK)} counted)`)
   answer = await post(code, dishBody({ recipe: 'Gloom Stew' }))
   check(answer.status === 429 && answer.body?.reason === 'busy' && answer.headers.get('retry-after') === '60' && answer.words === 'That’s a lot of dishes at once. Wait a minute and send again.',
     `with five through the link in the last minute (${sent} of them here), the sixth: ${answer.status} ${answer.body?.reason}, Retry-After ${answer.headers.get('retry-after')}`)
