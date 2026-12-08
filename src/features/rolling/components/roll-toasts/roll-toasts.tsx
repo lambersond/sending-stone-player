@@ -1,8 +1,10 @@
 'use client'
 
+import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { briefOf } from '../../utils/brief'
 import { Toast } from './toast'
+import { useClearOfFocus } from '@/features/rolling/hooks/use-clear-of-focus'
 import { useRollToasts } from '@/features/rolling/hooks/use-roll-toasts'
 import { useToastTop } from '@/features/rolling/hooks/use-toast-top'
 import { needsPlayer } from '@/features/rolling/utils/damage-due'
@@ -29,7 +31,8 @@ import type { LocalRoll, TableRollState } from '@/types/roll'
  * runs off the screen, as on a phone turned sideways. None while the player has the banner, nor
  * before the page has hydrated, as the setting is only known in the browser. A favorite moved from
  * its own menu is said and not drawn, as its row shows the move, unless its order isn't made; it
- * takes none of the three places (ROADMAP item 104).
+ * takes none of the three places (ROADMAP item 104). Where they'd lie over a control with keyboard
+ * focus, its ring showing, they start just below it instead, while it has it (ROADMAP item 109).
  */
 export function RollToasts({
   rolls,
@@ -59,8 +62,9 @@ export function RollToasts({
   const own = useToastTop(on, tabs, header, prompts)
   // From module 0.36.0, below the turn's toast while it shows, which sits under the header.
   const turnFoot = useTurnToastFoot()
-  const top = belowTurn(own, turnFoot)
   const hydrated = useHydrated()
+  const [log, setLog] = useState<HTMLDivElement | null>(null)
+  const top = useClearOfFocus(log, belowTurn(own, turnFoot), on && hydrated)
   // In the tray's words for the seat at the sheet: the Gamemaster's game is their own (#156); and
   // at a creature's pane, why its rolls weren't made as its own (module 0.36.0).
   const role = useTableRole()
@@ -83,6 +87,7 @@ export function RollToasts({
       style={top === undefined ? undefined : { top }}
     >
       <div
+        ref={setLog}
         role='log'
         aria-label='Roll results'
         className='flex w-full flex-col gap-2 sm:max-w-md'

@@ -215,7 +215,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         lead: 'Roll results.',
-        text: ' Toasts pop up at the top for 4 seconds, and one you need to act on stays; the button beside the cog lists your recent rolls. Banner keeps them at the foot of the sheet.',
+        text: ' Toasts pop up at the top for 4 seconds, below anything you’ve reached there with the keyboard, and one you need to act on stays; the button beside the cog lists your recent rolls. Banner keeps them at the foot of the sheet.',
       },
       { lead: 'Theme.', text: ' Light, Dark, or System, as your device is.' },
       {

@@ -87,6 +87,12 @@ const wait = (ms: number) =>
     jest.advanceTimersByTime(ms)
   })
 
+/** Something that moves focus or the page, and the frame that follows it. */
+const then = (move: () => void) => {
+  act(move)
+  wait(16)
+}
+
 describe('components/character-sheet/roll-toasts', () => {
   beforeEach(() => {
     jest.useFakeTimers()
@@ -920,7 +926,7 @@ describe('components/character-sheet/roll-toasts', () => {
 
   describe('C22 where they start', () => {
     const Observer = globalThis.ResizeObserver
-    /** What the layout's observer was asked to watch, and how to say it changed. */
+    /** What the layout's observers were asked to watch, and how to say it changed to each. */
     let watched: Element[]
     let resized: () => void
     let disconnect: jest.Mock
@@ -941,10 +947,13 @@ describe('components/character-sheet/roll-toasts', () => {
 
     beforeEach(() => {
       watched = []
-      resized = () => {}
+      const told: (() => void)[] = []
+      resized = () => {
+        for (const tell of told) tell()
+      }
       disconnect = jest.fn()
       globalThis.ResizeObserver = jest.fn((callback: () => void) => {
-        resized = callback
+        told.push(callback)
         return {
           observe: (element: Element) => watched.push(element),
           unobserve: (element: Element) => {
@@ -985,8 +994,8 @@ describe('components/character-sheet/roll-toasts', () => {
 
       expect(top()).toBe('116px')
       // The row, the pane it tops, which grows or shrinks as anything above it does, and the
-      // header.
-      expect(watched).toEqual([tabs, pane, header])
+      // header; and the toasts' own log, as they come and go (ROADMAP item 109).
+      expect(watched).toEqual([tabs, pane, header, log()])
       // A note above the row, such as the Gamemaster's, wraps.
       at.set(tabs, { top: 104, bottom: 148 })
       act(() => resized())
@@ -1028,7 +1037,7 @@ describe('components/character-sheet/roll-toasts', () => {
         ribbon.remove()
       })
       expect(top()).toBe('116px')
-      expect(watched).toEqual([tabs, pane, header])
+      expect(watched).toEqual([tabs, pane, header, log()])
     })
 
     it('below the header while the row is not shown, as on a phone showing combat or the chat, and at the top of the screen with neither', () => {
@@ -1104,7 +1113,7 @@ describe('components/character-sheet/roll-toasts', () => {
 
       expect(top()).toBe('239px')
       // Watched too, as one answered goes and the rest close up.
-      expect(watched).toEqual([prompts, tabs, pane, header])
+      expect(watched).toEqual([prompts, tabs, pane, header, log()])
       at.set(prompts, { top: 108, bottom: 187 })
       act(() => resized())
       expect(top()).toBe('195px')
@@ -1141,6 +1150,290 @@ describe('components/character-sheet/roll-toasts', () => {
       )
 
       expect(watched).toEqual([])
+      expect(globalThis.ResizeObserver).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('C25 below a control with keyboard focus that their place lies over (ROADMAP item 109)', () => {
+    const Observer = globalThis.ResizeObserver
+    const { innerHeight } = globalThis
+    /** Tells each of the layout's observers that what it watches changed size. */
+    let resized: () => void
+    /** Where each element is laid out, in pixels, as at 1366 wide. */
+    const at = new Map<Element, DOMRect>()
+    const box = (top: number, bottom: number, left = 470, right = 790) =>
+      DOMRect.fromRect({
+        x: left,
+        y: top,
+        width: right - left,
+        height: bottom - top,
+      })
+    const laid = (tag: string, where: DOMRect) => {
+      const element = document.createElement(tag)
+      element.getBoundingClientRect = () => at.get(element) ?? box(0, 0, 0, 0)
+      at.set(element, where)
+      return element
+    }
+    /** How tall the log is drawn, its toasts one under another. */
+    let tall: number
+    let header: HTMLElement
+    let tabs: HTMLElement
+
+    beforeEach(() => {
+      const told: (() => void)[] = []
+      resized = () => {
+        for (const tell of told) tell()
+      }
+      globalThis.ResizeObserver = jest.fn((callback: () => void) => {
+        told.push(callback)
+        return {
+          observe: jest.fn(),
+          unobserve: jest.fn(),
+          disconnect: jest.fn(),
+        }
+      }) as unknown as typeof ResizeObserver
+      tall = 80
+      rings = true
+      header = laid('header', box(0, 64, 0, 1366))
+      tabs = laid('div', box(64, 108, 0, 866))
+      document.body.append(header, tabs)
+    })
+
+    afterEach(() => {
+      globalThis.ResizeObserver = Observer
+      globalThis.innerHeight = innerHeight
+      jest.restoreAllMocks()
+      for (const element of at.keys()) element.remove()
+      at.clear()
+    })
+
+    /** Where the toasts start, as their region is placed. */
+    const top = () => (log().parentElement as HTMLElement).style.top
+    /**
+     * The log laid out where its region starts, 448 wide and centred, as tall as `tall`; and its
+     * toast at the foot of the list, 80 tall, so that the first drawn is.
+     */
+    const drawn = () => {
+      const region = log().parentElement as HTMLElement
+      log().getBoundingClientRect = () => {
+        const from = Number.parseFloat(region.style.top) || 8
+        return box(from, from + tall, 459, 907)
+      }
+      const last = log().lastElementChild as HTMLElement
+      last.getBoundingClientRect = () => box(0, 80)
+    }
+    /** Whether a control with focus shows its ring, as after a key, and not after a pointer. */
+    let rings: boolean
+    /**
+     * A control on the page, laid out there, showing its ring while it has focus where `rings` says
+     * (jsdom may read `:focus-visible` as plain focus, so it's mocked).
+     */
+    const control = (where: DOMRect) => {
+      const button = laid('button', where) as HTMLButtonElement
+      const matches = button.matches.bind(button)
+      jest
+        .spyOn(button, 'matches')
+        .mockImplementation(selector =>
+          selector === ':focus-visible'
+            ? rings && document.activeElement === button
+            : matches(selector),
+        )
+      document.body.append(button)
+      return button
+    }
+    it('8 pixels below it, rounded up; back as focus leaves; on to the next under them; again as the page scrolls, a key is pressed and the toasts change', () => {
+      const first = control(box(130, 174.4))
+      const second = control(box(186, 226))
+      const lower = control(box(210, 250))
+      const { rerender } = render(
+        <RollToasts
+          rolls={[strength]}
+          states={NONE}
+          on
+          tabs={tabs}
+          header={header}
+        />,
+      )
+      drawn()
+      expect(top()).toBe('116px')
+
+      // Under their place, 116 to 196: 8 below its bottom, rounded up.
+      then(() => first.focus())
+      expect(top()).toBe('183px')
+      // Measured again where they'd lie unmoved, so still below it, not back over it.
+      then(resized)
+      expect(top()).toBe('183px')
+      // Focus gone to the page: back below the row of tabs.
+      then(() => first.blur())
+      expect(top()).toBe('116px')
+      // From one under them to the next.
+      then(() => first.focus())
+      then(() => second.focus())
+      expect(top()).toBe('234px')
+      // As the page scrolls it, and as a key moves it, measured again.
+      at.set(second, box(150, 190))
+      then(() => fireEvent.scroll(tabs))
+      expect(top()).toBe('198px')
+      at.set(second, box(140, 180.5))
+      then(() => fireEvent.keyDown(second, { key: 'ArrowUp' }))
+      expect(top()).toBe('189px')
+
+      // Below their place, until a second toast pops up and the log reaches it.
+      then(() => lower.focus())
+      expect(top()).toBe('116px')
+      rerender(
+        <RollToasts
+          rolls={[dexterity, strength]}
+          states={NONE}
+          on
+          tabs={tabs}
+          header={header}
+        />,
+      )
+      drawn()
+      tall = 170
+      then(resized)
+      expect(top()).toBe('258px')
+    })
+
+    it('back as a pointer pressed on it takes its ring away', () => {
+      const first = control(box(130, 174.4))
+      render(
+        <RollToasts
+          rolls={[strength]}
+          states={NONE}
+          on
+          tabs={tabs}
+          header={header}
+        />,
+      )
+      drawn()
+      then(() => first.focus())
+      expect(top()).toBe('183px')
+
+      // Clicked, it keeps focus, but shows its ring no more, as the browser has it.
+      rings = false
+      then(() => fireEvent.pointerDown(first))
+      expect(top()).toBe('116px')
+    })
+
+    it('where they are while none is drawn, measuring nothing but the log', () => {
+      const first = control(box(130, 174.4))
+      const measured = jest.spyOn(first, 'getBoundingClientRect')
+      render(
+        <RollToasts rolls={[]} states={NONE} on tabs={tabs} header={header} />,
+      )
+
+      // The log is 0 pixels tall, as jsdom lays it out.
+      then(() => first.focus())
+      expect(top()).toBe('116px')
+      expect(measured).not.toHaveBeenCalled()
+    })
+
+    it("below the whole of a row's menu, under them, where an item in it has keyboard focus", () => {
+      const menu = laid('div', box(120, 230.5))
+      menu.setAttribute('role', 'menu')
+      menu.style.zIndex = '50'
+      document.body.append(menu)
+      const item = control(box(130, 162))
+      menu.append(item)
+      render(
+        <RollToasts
+          rolls={[strength]}
+          states={NONE}
+          on
+          tabs={tabs}
+          header={header}
+        />,
+      )
+      drawn()
+      // Their region's z-index, read from it, set inline as its class sets it: jsdom has no
+      // Tailwind.
+      const region = log().parentElement as HTMLElement
+      region.style.zIndex = '100001'
+
+      // 231 is the menu's bottom, rounded up, not the item's.
+      then(() => item.focus())
+      expect(top()).toBe('239px')
+    })
+
+    it('where they are while the first toast drawn has no room below it, one said and not drawn above it; below it once the window, resized, has room', () => {
+      // A favorite's own move, said in the log and not drawn, newest and first (ROADMAP item 104).
+      const step: LocalUse = {
+        kind: 'use',
+        id: 'o',
+        label: 'Longsword',
+        spell: false,
+        favorite: 'order',
+        step: true,
+        at: 2,
+      }
+      // A phone turned sideways, its screen 250 pixels tall.
+      globalThis.innerHeight = 250
+      const first = control(box(130, 174.4))
+      render(
+        <RollToasts
+          rolls={[step, strength]}
+          states={ways(['o', { status: 'rolling', favorite: 'order' }])}
+          on
+          tabs={tabs}
+          header={header}
+        />,
+      )
+      drawn()
+      const said = toast('o') as HTMLElement
+      expect(log().firstElementChild).toBe(said)
+      expect(said).toHaveClass('sr-only')
+      // Drawn a pixel square, as `sr-only` is: not the first toast drawn.
+      said.getBoundingClientRect = () => box(116, 117, 459, 460)
+
+      // 183 and the 80 pixels of the first toast drawn reach past 250: they stay.
+      then(() => first.focus())
+      expect(top()).toBe('116px')
+
+      globalThis.innerHeight = 768
+      then(() => globalThis.dispatchEvent(new Event('resize')))
+      expect(top()).toBe('183px')
+    })
+
+    it('below the turn’s toast first, tested where they lie then', () => {
+      const first = control(box(130, 174))
+      const lower = control(box(230, 270))
+      render(
+        <TurnToastContext value={200}>
+          <RollToasts
+            rolls={[strength]}
+            states={NONE}
+            on
+            tabs={tabs}
+            header={header}
+          />
+        </TurnToastContext>,
+      )
+      drawn()
+
+      // Below the turn's toast, at 208, the first is above them: they stay.
+      then(() => first.focus())
+      expect(top()).toBe('208px')
+      then(() => lower.focus())
+      expect(top()).toBe('278px')
+    })
+
+    it('nowhere while toasts are off, listening for nothing', () => {
+      const listening = jest.spyOn(document, 'addEventListener')
+      const first = control(box(130, 174))
+      render(
+        <RollToasts
+          rolls={[strength]}
+          states={NONE}
+          on={false}
+          tabs={tabs}
+          header={header}
+        />,
+      )
+      then(() => first.focus())
+
+      expect(listening.mock.calls.map(([type]) => type)).toEqual([])
       expect(globalThis.ResizeObserver).not.toHaveBeenCalled()
     })
   })

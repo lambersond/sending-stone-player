@@ -126,6 +126,12 @@ describe('features/help/constants', () => {
     )
   })
 
+  it('says in Settings that the toasts keep below what the keyboard reached (item 109)', () => {
+    expect(textOf('Settings')).toContain(
+      'Toasts pop up at the top for 4 seconds, below anything you’ve reached there with the keyboard,',
+    )
+  })
+
   it.each([
     ['opening a menu', LONG_PRESS, 500, 'Hold for more', 'half a second'],
     ['ending a turn', END_TURN_HOLD, 1000, 'Combat', 'for a second'],
