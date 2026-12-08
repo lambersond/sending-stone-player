@@ -6,7 +6,7 @@ import type { KeyboardEvent } from 'react'
  * its long lists of ways and creatures: each arrow checks the next card offered, wrapping, and
  * focuses it; and the one Tab stop such a group has. From item 141 among the app's utilities,
  * beside `tab-keys.ts`, out of the sheet's, for the theme's Light, Dark and System too: a shared
- * component imports no feature.
+ * component imports no feature. The cog's Roll results take them as well.
  */
 
 /** Which way each arrow key moves through a roving radiogroup. */

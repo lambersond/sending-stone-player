@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useTheme } from 'next-themes'
@@ -33,6 +34,25 @@ const trackOf = (input: HTMLElement) => input.nextElementSibling as HTMLElement
 /** The choice of how rolls show, among the settings. */
 const results = () =>
   within(settings()).getByRole('radiogroup', { name: 'Roll results' })
+
+/** The settings, Roll results first, kept as the sheet keeps it, each choice told `onChange`. */
+function Results({
+  initial,
+  onChange,
+}: Readonly<{ initial: boolean; onChange: (on: boolean) => void }>) {
+  const [on, setOn] = useState(initial)
+  return (
+    <SheetSettings
+      toasts={{
+        on,
+        onChange: next => {
+          setOn(next)
+          onChange(next)
+        },
+      }}
+    />
+  )
+}
 
 describe('components/character-sheet/sheet-settings', () => {
   beforeEach(() => {
@@ -339,6 +359,63 @@ describe('components/character-sheet/sheet-settings', () => {
         ).toHaveFocus(),
       )
     })
+
+    it('S4 is one Tab stop, the way chosen, which takes focus as the cog opens; Tab goes on to the theme', async () => {
+      const user = userEvent.setup()
+      render(<SheetSettings toasts={{ on: false, onChange: jest.fn() }} />)
+      await user.click(cog())
+
+      const banner = within(results()).getByRole('radio', { name: 'Banner' })
+      await waitFor(() => expect(banner).toHaveFocus())
+      expect(
+        within(results())
+          .getAllByRole('radio')
+          .map(way => [way.textContent, way.tabIndex]),
+      ).toEqual([
+        ['Toasts', -1],
+        ['Banner', 0],
+      ])
+      await user.tab()
+      expect(
+        within(settings()).getByRole('radio', { name: 'System' }),
+      ).toHaveFocus()
+      await user.tab({ shift: true })
+      expect(banner).toHaveFocus()
+    })
+
+    it.each([
+      ['Right', true, '{ArrowRight}', 'Banner'],
+      ['Down', true, '{ArrowDown}', 'Banner'],
+      ['Right, wrapping', false, '{ArrowRight}', 'Toasts'],
+      ['Left', false, '{ArrowLeft}', 'Toasts'],
+      ['Up', false, '{ArrowUp}', 'Toasts'],
+      ['Left, wrapping', true, '{ArrowLeft}', 'Banner'],
+    ])(
+      'S5 chooses with %s the other way, and moves focus to it, saying more of it',
+      async (_, initial, key, to) => {
+        const user = userEvent.setup()
+        const onChange = jest.fn()
+        render(<Results initial={initial} onChange={onChange} />)
+        await user.click(cog())
+        const from = within(results()).getByRole('radio', { checked: true })
+        await waitFor(() => expect(from).toHaveFocus())
+
+        await user.keyboard(key)
+
+        expect(onChange).toHaveBeenCalledTimes(1)
+        expect(onChange).toHaveBeenCalledWith(!initial)
+        const way = within(results()).getByRole('radio', { name: to })
+        expect(way).toHaveFocus()
+        expect(way).toHaveAttribute('aria-checked', 'true')
+        expect(way.tabIndex).toBe(0)
+        expect(from).toHaveAttribute('aria-checked', 'false')
+        expect(from.tabIndex).toBe(-1)
+        expect(results()).toHaveAccessibleDescription(
+          to === 'Banner' ? BANNER : TOASTS,
+        )
+        expect(settings()).toBeInTheDocument()
+      },
+    )
   })
 
   describe('damage on its own, from module 0.36.0', () => {

@@ -27,6 +27,7 @@ import { HOW_TO_USE } from '@/features/help/constants'
 import { useShowHelp } from '@/features/help/hooks/use-show-help'
 import { usePopover } from '@/hooks/use-popover'
 import { useTableRole } from '@/hooks/use-table-api'
+import { arrows } from '@/utils/arrows'
 import { seatWords } from '@/utils/seat-words'
 import type { SheetSettingsProps } from './types'
 
@@ -314,9 +315,14 @@ const RESULTS = [
   },
 ]
 
+/** The ways, by name, in the order drawn, as the arrow keys step through them. */
+const RESULT_LABELS = RESULTS.map(({ label }) => label)
+
 /**
- * How the player's rolls are shown, as toasts or in the banner, picked as the Actions tab's layout
- * is, and said more of beneath, as the choice made shows them.
+ * How the player's rolls are shown, as toasts or in the banner, drawn as the Actions tab's layouts
+ * are, and said more of beneath, as the choice made shows them. A radio group, from item 141 with
+ * one Tab stop, the way chosen, the arrow keys choosing the other and moving focus to it, as the
+ * theme beneath it does.
  */
 function ResultsSetting({
   on,
@@ -324,12 +330,19 @@ function ResultsSetting({
 }: Readonly<{ on: boolean; onChange: (on: boolean) => void }>) {
   const hintId = useId()
   const chosen = RESULTS.find(({ toasts }) => toasts === on) ?? RESULTS[0]
+  const choose = (label: string) => {
+    const way = RESULTS.find(result => result.label === label)
+    if (way) onChange(way.toasts)
+  }
   return (
     <Setting label='Roll results'>
       <div
         role='radiogroup'
         aria-label='Roll results'
         aria-describedby={hintId}
+        onKeyDown={event =>
+          arrows(event, RESULT_LABELS, chosen.label, choose, 'data-results')
+        }
         className='flex rounded-lg border border-border bg-card p-0.5'
       >
         {RESULTS.map(({ toasts, label, icon: Icon }) => (
@@ -338,6 +351,8 @@ function ResultsSetting({
             type='button'
             role='radio'
             aria-checked={on === toasts}
+            tabIndex={label === chosen.label ? 0 : -1}
+            data-results={label}
             onClick={() => onChange(toasts)}
             className={clsx(
               'flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors',
