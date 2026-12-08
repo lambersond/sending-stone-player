@@ -31,11 +31,16 @@ so an item from it is named with its number when it was built, which may since b
   row of the levels it may spend. Where it may spend more than one of the levels the character has,
   its Use's picker asks which in a Spell slot row, "1st · 4 left" and on, a level with too few left
   greyed, preset to its own where enough are left, else to the lowest with enough; a higher one is
-  spent as dnd5e's usage dialog spends it, its card scaled with it. Before, such a way spent a slot
-  of its own level only, refused with none of that level left, and the sheet never named it. A way
-  that gives a slot back, such as Font of Magic's Regain Spell Slot, is used at its own level, as
-  before. Help's Spells and features says so. Needs Sending Stone 0.59.0 in Foundry; with an older
-  one, such a way spends a slot of its own level only, unnamed. (app and module, item 131)
+  spent as dnd5e's usage dialog spends it, its card scaled with it. An item that isn't a spell but
+  has a fixed spell level, as a scroll written at the 3rd from a spell of the 1st, whose way is
+  given a slot to spend in Foundry, is named the slot dnd5e spends for it, raised as dnd5e raises
+  its use: "3rd-level slot" where the slot scales by its level, "3 1st-level slots" where by how
+  many, faded and checked by those, though dnd5e's own usage dialog in Foundry still names its
+  spell's level (item 145). Before, such a way spent a slot of its own level only, refused with none
+  of that level left, and the sheet never named it. A way that gives a slot back, such as Font of
+  Magic's Regain Spell Slot, is used at its own level, as before. Help's Spells and features says
+  so. Needs Sending Stone 0.59.0 in Foundry; with an older one, such a way spends a slot of its own
+  level only, unnamed. (app and module, items 131 and 145)
 - **Public device.** A switch on the Sign in page, under the "Continue with" buttons, for a phone or
   tablet the table shares: "For a phone or tablet the table shares. Discord and Google ask every
   time you sign in." With it on, Discord always shows its authorize screen and Google its account
@@ -226,14 +231,19 @@ so an item from it is named with its number when it was built, which may since b
   player's alone (`transforms.integration.test.tsx`); the app answering `transforms: 1`, last
   (`route.test.ts` and the routes golden); and Help's words at each seat (`help/utils.test.ts`).
   (app, items 109, 110, 119, 123, 131, 132 and 140)
-- **The module harness.** `feature-slots.mjs`, a new harness, runs S0 to S11 in four runs, under
+- **The module harness.** `feature-slots.mjs`, a new harness, runs S0 to S12 in four runs, under
   dnd5e 5.3.3 and 6.0.5, with and without Midi-QOL (item 131): which apps read a feature's slot
   (`featureSlots`); the sheet byte for byte as before to an older app, and to a reader only each
   `spellSlot` added, Wild Companion's levels 1 to 9, an unscaled copy's own, a most of 2, steps of
   2, a cost of 2, Font of Magic's two ways, a damage feature and a summoning used as it is, and none
   for two targets, a forward, a spell or a Cast; a form's and a companion's sheet alike; sent again
   on a heartbeat's answer that turns it on or off; and the use at the level chosen, refused "slot"
-  or "consume" with nothing spent, or the slot ignored as before, a forward's use unscaled. dnd5e's
+  or "consume" with nothing spent, or the slot ignored as before, a forward's use unscaled. Three
+  scrolls of its own at a fixed spell level, whose way is given a slot to spend (item 145): one
+  written at the 3rd from a spell of the 1st, its activity not scaling, named and spending a 3rd,
+  with no slot sent or "spell3", its card scaled 2, refused "slot" at "spell1" and "consume" with
+  1sts left but no 3rd; one whose slot is raised by how many, three 1sts, refused "consume" with
+  two left; and one written below its spell's level, named its slot's own, never lower. dnd5e's
   activity stand-in's `canScale` follows dnd5e's, its consumption's scaling keeping its most
   (`activity5e.mjs`), and `summons.mjs`'s Wild Companion has its slot way as dnd5e has it, scaling
   by the slot's level. `wildshape.mjs`'s new section 11g pins a form's cards pointed at her own copy
@@ -267,7 +277,7 @@ so an item from it is named with its number when it was built, which may since b
   the new `feature-slots.mjs` in the Ground layer, `sheet-transform.mjs` and `wild-shape-cards.mjs`
   in the Sheets layer and `command-transform.mjs` in the Commands layer (`test/import-layers.mjs`):
   the module's 92 scripts, 88 in v0.58.0, still stand in seven layers with no loop among their
-  imports. (module, items 131, 132 and 133)
+  imports. (module, items 131, 132, 133 and 145)
 - **Refactors.** The rules of which chip can be chosen, kept twice, once in each picker, are one set
   in use-picker's utils (`poolChips`, `levelChips`, `ammunitionChips` and `modeChips`), and a row of
   chips and a long list of ways or creatures share the one Tab stop and the arrows with Wild Shape's

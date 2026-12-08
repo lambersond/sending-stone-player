@@ -1086,15 +1086,10 @@ Item 140, a public device's sign-in that asks who is signing in every time, is d
      ask the level, with no slot left needed, only slots of that level, and its Sorcery Points' cost
      by level shown; Midi-QOL's handling of it isn't read. The owner chose, on 2026-12-03, spent
      slots only for batch 15. Found planning item 131. In no batch yet.
-145. **A fixed spell level on anything but a spell names the wrong slot:** an item that isn't a
-     spell but carries dnd5e's fixed spell level (`flags.dnd5e.spellLevel`, as a scroll's, its
-     `value` 3 and its `base` 1), with an activity that spends a spell slot scaling by the slot's
-     level, is named a 1st-level slot with no higher, as `slotSteps` (the module's
-     `scripts/sheet-rolls.mjs`) never scales such an item; but dnd5e's `_prepareUsageScaling` scales
-     its use by `value - base` before it spends, so a 3rd is spent. The module's own check of its
-     cost (`scaleAsUsed`, `scripts/command-uses.mjs`) already counts it as dnd5e does. Hard to
-     reach: a scroll's activities come from a spell, and a spell names no slot this way. The sheet
-     could name the level dnd5e spends. Found building item 131. In no batch yet.
+
+Item 145, a fixed spell level on anything but a spell naming the wrong slot, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+
 146. **character-pane's Bardic Inspiration test under load:**
      `src/features/sheet/__tests__/character-pane.integration.test.tsx`'s "offers Vex’s die on a
      Strength save, left out, last, and sends none while it stays out", among Bardic Inspiration
