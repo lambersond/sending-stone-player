@@ -119,17 +119,19 @@ export function creatureLineWords(
 /**
  * How many creatures a summoning's list shows, from module 0.58.0: "24 creatures of CR 1 or
  * lower", "3 of 24 creatures of CR 1 or lower" while searching, "1 creature of CR 0", and ", and
- * more in Foundry" where the game had more than it sent.
+ * more in Foundry" where the game had more than it sent; and from module 0.59.0, for a
+ * transformation with no limit (`cr` null), no band: "24 creatures".
  */
 export function creatureCountWords(
   shown: number,
   total: number,
   more: boolean,
-  cr: number,
+  cr: number | null,
 ): string {
   const noun = total === 1 ? 'creature' : 'creatures'
   const count =
     shown === total ? `${total} ${noun}` : `${shown} of ${total} ${noun}`
-  const band = `CR ${crWords(cr)}${cr > 0 ? ' or lower' : ''}`
-  return `${count} of ${band}${more ? ', and more in Foundry' : ''}`
+  const band =
+    cr === null ? '' : ` of CR ${crWords(cr)}${cr > 0 ? ' or lower' : ''}`
+  return `${count}${band}${more ? ', and more in Foundry' : ''}`
 }

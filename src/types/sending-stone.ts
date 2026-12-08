@@ -822,7 +822,8 @@ export type SheetUse = {
    * From module 0.21.0, "check" too, for one that asks for a check, such as Maze; and "enchant",
    * for one that enchants an item, such as Magic Weapon; and from module 0.54.0, "summon", for one
    * that summons a creature, such as Find Familiar; and from module 0.58.0, "transform", for one
-   * that transforms into one set creature, used from here as it is (`inFoundry`).
+   * that transforms into one set creature, used from here as it is (`inFoundry`), and from module
+   * 0.59.0, to an app that reads them, one with a choice, whose profiles are in `transform`.
    */
   type:
     | 'save'
@@ -842,6 +843,12 @@ export type SheetUse = {
   enchant?: SheetEnchant
   /** For a summon activity, the creatures it summons. Module 0.54.0; absent for any other. */
   summon?: SheetSummon
+  /**
+   * For a transformation with a choice, from module 0.59.0 to an app that reads them
+   * (`transforms`): its profiles, and whether its player chooses the creature. Absent for any
+   * other.
+   */
+  transform?: SheetTransform
   /**
    * From module 0.58.0, to an app that reads them: used from here as it is, nothing chosen, its
    * card finished in Foundry by the Gamemaster: a summoning whose creature isn't in Foundry, with
@@ -955,7 +962,8 @@ export type SummonCreature = {
 export type SummonCreatures = {
   creatures: SummonCreature[]
   more: boolean
-  cr: number
+  /** From module 0.59.0, null for a transformation with no limit, which lists every one. */
+  cr: number | null
 }
 
 /**
@@ -983,6 +991,36 @@ export type SheetSummonLabel = {
 
 /** A creature type or size a summon activity offers, its key and its label. Module 0.54.0. */
 export type SheetSummonOption = { key: string; label: string }
+
+/**
+ * What a transformation with a choice offers, from module 0.59.0, such as Polymorph or Shapes of
+ * the Pack: its profiles, at most twenty, at least one; whether its player chooses the creature of
+ * one by Challenge Rating (`choosable`, on the character's own sheet alone); and whether the game
+ * transforms its targets as it's cast (`atOnce`, Midi-QOL's), rather than the Gamemaster from its
+ * card.
+ */
+export type SheetTransform = {
+  profiles: SheetTransformProfile[]
+  choosable?: true
+  atOnce?: true
+}
+
+/**
+ * A way a transformation transforms, from module 0.59.0: its profile's id, which the app sends
+ * back; its name as dnd5e's window writes it at the spell's own level, such as "Challenge Rating
+ * of 4 or lower" or "Riding Horse"; the spell levels it's offered at, from `min` to `max`, each
+ * null for no limit; and each level above the spell's own at which dnd5e writes it otherwise.
+ */
+export type SheetTransformProfile = {
+  id: string
+  name: string
+  min: number | null
+  max: number | null
+  higher: SheetTransformLabel[]
+}
+
+/** How dnd5e's window writes a transformation's profile at a level above the spell's own. */
+export type SheetTransformLabel = { level: number; name: string }
 
 /** An enchantment an enchant activity applied: on which item, its effect's id, and which way. */
 type SheetEnchantApplied = {

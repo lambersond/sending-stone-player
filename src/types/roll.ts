@@ -97,6 +97,8 @@ export type UseSource = {
   enchant?: EnchantChoice
   /** For a summon activity, from module 0.54.0, the creature, and its type and size. */
   summon?: SummonChoice
+  /** For a transformation with a choice, from module 0.59.0, its profile and creature. */
+  transform?: TransformChoice
 }
 
 /**
@@ -117,6 +119,16 @@ export type SummonChoice = {
   profile: string
   type?: string
   size?: string
+  creature?: string
+}
+
+/**
+ * How a transformation with a choice is cast, from module 0.59.0: the way it transforms, its
+ * profile's id; and for one by Challenge Rating, the creature its player chose, its compendium
+ * Actor's uuid, which the card's Transform becomes, or under Midi-QOL the targets as it's cast.
+ */
+export type TransformChoice = {
+  profile: string
   creature?: string
 }
 
@@ -397,6 +409,8 @@ export type RollRequestInput = {
   enchant?: EnchantChoice
   /** For a use of a summon activity, from module 0.54.0, which creature, type and size. */
   summon?: SummonChoice
+  /** For a use of a transformation with a choice, from module 0.59.0, its profile and creature. */
+  transform?: TransformChoice
   /** For an enchantment ended, from module 0.21.0, the item it's on, and its effect. */
   enchantment?: { item: string; effect: string }
   /** For a concentration ended, from module 0.29.0, its effect. */
@@ -977,9 +991,20 @@ export type LocalUse = {
   creature?: string
   /**
    * For a use made as it is, from module 0.58.0, its card finished in Foundry: a summoning whose
-   * creature isn't there, or a transformation.
+   * creature isn't there, or a transformation; and from module 0.59.0 a transformation with a
+   * choice the Gamemaster finishes from its card.
    */
   finishing?: 'summon' | 'transform'
+  /**
+   * For a transformation with a choice, from module 0.59.0: the creature its player chose, such as
+   * "Wolf", or the way chosen, such as "Riding Horse"; and those it's cast at, such as "Gorrak".
+   * The game transforms them as it's cast where `transformed` (Midi-QOL's).
+   */
+  transforming?: {
+    into: string | null
+    whom: string | null
+    transformed: boolean
+  }
   /**
    * An enchantment ended, such as Magic Weapon's on a longsword, rather than anything used, from
    * module 0.21.0: what it's called is the label; or from module 0.29.0, a concentration ended.

@@ -45,6 +45,8 @@ import {
   summoningSheet,
   summonProfile,
   summonUse,
+  transformProfile,
+  transformUse,
   TAKING_DISHES,
   TAKING_EFFECTS,
   TAKING_WILD_SHAPE,
@@ -3993,6 +3995,83 @@ describe('the creature of a summoning chosen, from module 0.58.0 (item 130)', ()
     for (const bad of [{ creatures: [wolf] }, { more: false, cr: 1 }, 'all']) {
       expect(listed(bad)).toBeUndefined()
     }
+  })
+})
+
+// Module 0.59.0 (item 132): a transformation with a choice, to an app that reads them.
+describe('transformations with a choice, from module 0.59.0', () => {
+  const polymorph = transformUse('polymorphCast00', {
+    profiles: [
+      transformProfile('polymorphCr00000', 'Challenge Rating of 4 or lower', {
+        higher: [{ level: 5, name: 'Challenge Rating of 5 or lower' }],
+      }),
+    ],
+    choosable: true,
+  })
+  const pack = transformUse('shapesOfPack000', {
+    profiles: [
+      transformProfile('packWolf0000000', 'Wolf'),
+      transformProfile('packHorse000000', 'Riding Horse', { min: 3 }),
+    ],
+    atOnce: true,
+  })
+
+  it('reads what a transformation offers, its ways at each level, and who transforms them', () => {
+    for (const use of readUse(polymorph)) expect(use).toEqual(polymorph)
+    for (const use of readUse(pack)) expect(use).toEqual(pack)
+  })
+
+  it.each([
+    ['without what it offers', { ...pack, transform: undefined }],
+    ['with what it offers malformed', { ...pack, transform: 'wolf' }],
+    ['with no way', { ...pack, transform: { profiles: [] } }],
+    [
+      'with no way it can read',
+      { ...pack, transform: { profiles: [{ id: 'bad', name: 'Wolf' }] } },
+    ],
+  ])('reads one %s as none, used in Foundry', (_name, use) => {
+    for (const read of readUse(use)) expect(read).toBeNull()
+  })
+
+  it('drops a way it can’t read, or offered twice, or past twenty, keeping the rest', () => {
+    const [wolf, horse] = pack.transform!.profiles
+    const many = Array.from({ length: 21 }, (_, i) =>
+      transformProfile(`packWay${String(i).padStart(8, '0')}`, `Way ${i}`),
+    )
+    const cases: [unknown[], unknown[]][] = [
+      [[{ ...wolf, min: 5, max: 3 }, horse], [horse]],
+      [[{ ...wolf, name: ' ' }, horse], [horse]],
+      [
+        [wolf, { ...wolf, name: 'Again' }, horse],
+        [wolf, horse],
+      ],
+      [many, many.slice(0, 20)],
+    ]
+    for (const [profiles, kept] of cases) {
+      for (const read of readUse({ ...pack, transform: { profiles } })) {
+        expect(read.transform.profiles).toEqual(kept)
+      }
+    }
+  })
+
+  it('reads anything but true as not choosable, and not at once', () => {
+    for (const flag of [false, 'true', 1, null]) {
+      const [read] = readUse({
+        ...polymorph,
+        transform: { ...polymorph.transform, choosable: flag, atOnce: flag },
+      })
+      expect(read.transform).toEqual({
+        profiles: polymorph.transform!.profiles,
+      })
+    }
+  })
+
+  it('reads a transformation’s listing with no limit, its band null', () => {
+    expect(listed({ creatures: [], more: false, cr: null })).toEqual({
+      creatures: [],
+      more: false,
+      cr: null,
+    })
   })
 })
 
