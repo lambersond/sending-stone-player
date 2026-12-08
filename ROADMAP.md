@@ -942,23 +942,8 @@ knocked Unconscious, which could lose the rest of the return, found building ite
 
 **Asked for on 2026-12-07**
 
-140. **A public device's sign-in that asks who is signing in, every time:** "I would like it so
-     that we can have it act as public devices or store a setting if the device is public, so that
-     it keeps asking for a login and it does not auto log them in", the owner asked, and "if the
-     setting for is public device is true, then it should always prompt for login and not auto
-     cache and auto log the last user in". Today the app gives Discord no prompt
-     (`src/auth-providers.ts`), so Better Auth sends `prompt=none`, and Continue with Discord signs
-     in whoever is signed in to discord.com in that browser, with no screen; Google does the same
-     after the first time. And the app's session lasts 30 days (`src/auth-session.ts`), so a
-     device signed in once skips Sign in. The owner chose, on 2026-12-07: a Public device switch
-     on Sign in, kept by that browser; the session as now, 30 days, so that only the sign-in
-     screens change, and a player who forgets to sign out leaves the next one in as them; Discord's
-     own screen, which names the account it will use; and a sixth area of batch 15. With the switch
-     on, Discord shows its authorize screen and Google its account chooser at every sign-in. The
-     app can't sign anyone out of Discord or Google, and Discord can't be made to ask for a
-     password: the next player sees the last Discord account on its screen, and switches it there
-     or signs out of Discord first. In batch 15. Planned on 2026-12-07:
-     [docs/plans/batch-15/device.md](docs/plans/batch-15/device.md).
+Item 140, a public device's sign-in that asks who is signing in every time, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
 
 **Found while building Batch 15**
 
@@ -1018,6 +1003,12 @@ knocked Unconscious, which could lose the rest of the return, found building ite
      item 109 moves the toasts only for one opened from the keyboard. The cog's settings and the
      Rolls popover are over them, at 100002. The owner chose, on 2026-12-03, to leave raising them
      to a later item (focus-Q4). Found planning item 109. In no batch yet.
+149. **One switch, drawn six times:** the app's switches, a hidden checkbox with a track and a knob
+     (`peer sr-only`), are each drawn where they're used: Public device on Sign in
+     (`src/app/login/public-device-switch.tsx`), the picker's Spend (`spend-switch.tsx`), Modify
+     Damage's, the sheet's settings', and the distribute dialog's and the recipient list's. One
+     small shared switch component could draw them all, alike; nothing at the table would change.
+     Found building item 140. In no batch yet.
 
 ## v1.0
 
@@ -1418,3 +1409,9 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   sends what the table sends the game (rolls, moves, hit points, coins and ending a turn among them)
   and notes, for up to a minute (`AUTH_CACHE_MAX_AGE`); joining, choosing, leaving or deleting a
   character and every change on the campaign page ask the database and are refused at once.
+- Signing out of Sending Stone doesn't sign anyone out of Discord or Google, and Discord can't be
+  made to ask for a password. On a shared device, the next player sees whose account Discord or
+  Google offers, and changes it there.
+- Public device changes only the sign-in screens. A player who hands a device on without signing out
+  leaves the next player signed in as them, as on any device. The sheet has no Sign out of its own:
+  it's on All characters, behind the sheet's arrow.

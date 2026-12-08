@@ -36,6 +36,16 @@ so an item from it is named with its number when it was built, which may since b
   that gives a slot back, such as Font of Magic's Regain Spell Slot, is used at its own level, as
   before. Help's Spells and features says so. Needs Sending Stone 0.59.0 in Foundry; with an older
   one, such a way spends a slot of its own level only, unnamed. (app and module, item 131)
+- **Public device.** A switch on the Sign in page, under the "Continue with" buttons, for a phone or
+  tablet the table shares: "For a phone or tablet the table shares. Discord and Google ask every
+  time you sign in." With it on, Discord always shows its authorize screen and Google its account
+  chooser, so neither signs in the last player unasked, and a note says to sign out before handing
+  the device on, and that signing out of Sending Stone doesn't sign anyone out of Discord or Google.
+  Nothing else changes: a player stays signed in until they sign out, as on any device. On a shared
+  device that's signed in now, sign out first, then turn it on. The browser keeps the switch for 400
+  days; where it can't be saved, it turns back and says "Couldn't save that. Try again." Help's new
+  last section, Signing in and out, says where Sign out is and what Public device does. (app,
+  item 140)
 
 ### Fixes
 
@@ -104,8 +114,16 @@ so an item from it is named with its number when it was built, which may since b
   slots' Move down with its order lost put back with focus on them, and focus on the first of the
   second list kept as the window narrows and widens (item 110); and at 1280 px a damage chip under
   their place rolled by Enter (item 109), and a Move up with its order lost put back with focus on
-  it, which React keeps, as within one list the row is moved and not drawn anew. (app, items 109,
-  110, 119, 123, 131 and 133)
+  it, which React keeps, as within one list the row is moved and not drawn anew. `signin`'s new part
+  7 (item 140), its lanes' servers now turning both sign-in providers on, each with a client id and
+  secret no provider knows (`e2e/env.sh`), checks the switch off and its hint; Discord's
+  `prompt=none`, and Google's none, as before; turned on, its cookie `HttpOnly`, `Lax`, on the path
+  `/` and for 400 days, the note, and on after a reload; Discord's `consent`, Google's
+  `select_account`, and `consent` over a page's own prompt; at 320 px; Alice's session
+  (`e2e-signin-6`) signed out on All characters with the device's cookie kept; and turned off,
+  `prompt=none` again: each sign-in posted from the page and its address read, never followed, with
+  a 10 s wait to keep within Better Auth's limit of 3 posts in 10 s. `help` lists nine sections,
+  Signing in and out last (item 140). (app, items 109, 110, 119, 123, 131, 133 and 140)
 - **Jest tests.** `chip-row.test.tsx` and `profile-choice.test.tsx`, new, pin a row of chips as a
   radio group named by its legend and its `aria-labelledby`, its one stop, each arrow, wrapping and
   skipping, the first that can be chosen as the stop, a click, Space and Enter, and `chosenRef`;
@@ -136,7 +154,16 @@ so an item from it is named with its number when it was built, which may since b
   focus given back to a favorite whose move isn't made, an item's or a skill's, never where focus
   went elsewhere, kept as the list draws it anew, forgotten once it's no longer listed, kept on one
   reached from another as by Tab, and never on a row listed inside one open above it
-  (`favorites.integration.test.tsx`). (app, items 109, 110, 119, 123 and 131)
+  (`favorites.integration.test.tsx`). Others pin a public device (item 140): the sign-in's before
+  hook, Discord's `consent` and Google's `select_account` over whatever prompt the page sent, only
+  with the cookie at 1, and its edge cases (`auth-public-device.test.ts`); the switch's Server
+  Action, its cookie set for 400 days, Secure where Better Auth's is (`app/login/actions.test.ts`);
+  the switch, its hint and its note, turning at once and back where saving fails
+  (`public-device-switch.test.tsx`); Sign in drawing it after the buttons (`page.test.tsx`); the
+  page's reader taking the cookie at `1` alone (`src/lib/public-device.test.ts`); Help's ninth
+  section (`help/utils.test.ts`, `constants.test.ts`, `help-panel.test.tsx`); and the routes golden
+  mocking the switch's Server Action, which imports Better Auth, as it mocks the sign-in client.
+  (app, items 109, 110, 119, 123, 131 and 140)
 - **The module harness.** `feature-slots.mjs`, a new harness, runs S0 to S11 in four runs, under
   dnd5e 5.3.3 and 6.0.5, with and without Midi-QOL (item 131): which apps read a feature's slot
   (`featureSlots`); the sheet byte for byte as before to an older app, and to a reader only each
