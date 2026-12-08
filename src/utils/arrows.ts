@@ -5,7 +5,8 @@ import type { KeyboardEvent } from 'react'
  * module 0.58.0, a summoning's creatures, and from item 123 by the use picker's rows of chips and
  * its long lists of ways and creatures: each arrow checks the next card offered, wrapping, and
  * focuses it; and the one Tab stop such a group has. From item 141 among the app's utilities,
- * beside `tab-keys.ts`, out of the sheet's: a shared component imports no feature.
+ * beside `tab-keys.ts`, out of the sheet's, for the theme's Light, Dark and System too: a shared
+ * component imports no feature.
  */
 
 /** Which way each arrow key moves through a roving radiogroup. */

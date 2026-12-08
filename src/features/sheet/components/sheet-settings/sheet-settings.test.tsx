@@ -86,14 +86,15 @@ describe('components/character-sheet/sheet-settings', () => {
     expect(within(settings()).queryByRole('switch')).toBeNull()
   })
 
-  it('chooses the theme, its first choice taking focus without the switch', async () => {
+  it('chooses the theme, its chosen one taking focus without the switch', async () => {
     const user = userEvent.setup()
     render(<SheetSettings />)
     await user.click(cog())
 
     const theme = within(settings()).getByRole('radiogroup', { name: 'Theme' })
-    const light = within(theme).getByRole('radio', { name: 'Light' })
-    await waitFor(() => expect(light).toHaveFocus())
+    // Changed on purpose (item 141): the theme is one Tab stop, the one chosen, System here.
+    const system = within(theme).getByRole('radio', { name: 'System' })
+    await waitFor(() => expect(system).toHaveFocus())
     await user.click(within(theme).getByRole('radio', { name: 'Dark' }))
 
     expect(setTheme).toHaveBeenCalledWith('dark')
