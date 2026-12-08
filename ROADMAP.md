@@ -827,12 +827,10 @@ the Gamemaster changes scenes, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.57
      or `prompts`, finds none. Putting dnd5e's on every message means rerunning every harness and
      the whole e2e regress, adjusting any check that reads a card's label from its flavor or its
      item's name as null, and dropping the e2e's own patches. Found reviewing item 111. In batch 16.
-119. **The picker says nothing of who can't be ticked:** it lists the combatants of the fight shown
-     and no one else (`targetsOf`, `src/features/sheet/components/use-picker/utils.ts`), so a party
-     member who isn't in it, or anyone at all out of a fight, can't be ticked, with no word why.
-     What stopped a fourth for Bless at the table on 2026-11-27 was most likely its plain count of
-     3, found on 2026-11-29, not this. The picker could say that only those in the fight can be
-     targeted, at both seats. Found planning item 114. In batch 15.
+
+Item 119, the picker saying nothing of who can't be ticked, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+
 120. **uses MIDI=1's Fireball check counts below 0 HP:** `e2e/uses-e2e.mjs`'s "Midi has the goblins
      save, and applies the damage" expects the goblin at its 40 HP (`foe()`) less all of Alice's
      nine d6 for Fireball at 4th level, with no floor. The Midi-QOL stand-in, like Foundry, stops at
@@ -857,15 +855,8 @@ in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0.
 
 **Found while building Batch 12**
 
-123. **The picker's chip rows are radio buttons the arrow keys don't move between:** every chip row
-     in the use picker ("Cast at", "At level", "Ammunition", "Mode", the summon rows) is a fieldset
-     of buttons with the role of radio buttons
-     (`src/features/sheet/components/use-picker/chip-row.tsx`, `chip.tsx`), each its own Tab stop,
-     with no arrow keys, so a screen reader announces radio buttons that don't answer the keys a
-     radio group does; Tab and Space or Enter work. One Tab stop for each row, the chosen chip, with
-     the arrows to choose within it, or plain toggle buttons (`aria-pressed`) if every chip should
-     stay a Tab stop. The rows have had this shape since before batch 12. Found walking item 121's
-     one-target tick list. In batch 15.
+Item 123, the picker's chip rows and the arrow keys, is done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.59.0-rc.
 
 Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi reads it, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
@@ -988,6 +979,15 @@ knocked Unconscious, which could lose the rest of the return, found building ite
      password: the next player sees the last Discord account on its screen, and switches it there
      or signs out of Discord first. In batch 15. Planned on 2026-12-07:
      [docs/plans/batch-15/device.md](docs/plans/batch-15/device.md).
+
+**Found while building Batch 15**
+
+141. **The theme's and Roll results' radio groups don't answer the arrow keys:** the theme's Light,
+     Dark and System (`src/components/theme-toggle/theme-toggle.tsx`) and the cog's Roll results
+     (`sheet-settings.tsx`'s `ResultsSetting`) are radio groups whose every radio is a Tab stop,
+     with no arrow keys, as the picker's rows were before item 123. Each could take the picker's one
+     stop and arrows (`src/features/sheet/utils/arrows.ts`). Found planning item 123. In no batch
+     yet.
 
 ## v1.0
 
@@ -1167,8 +1167,11 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   be rolled from the app while the Gamemaster views another scene, or another level than one of its
   targets', unless Allow targets off your screen is on; then Midi applies it only to those their
   screen shows, and the rest are applied from the card.
-- The picker lists only the combatants of the fight shown: a party member who isn't in it can't be
-  ticked, and with no fight a spell is cast at its user or at no one, and nothing says why.
+- The picker lists only the combatants of the encounter shown, and says so: a party member who isn't
+  in it can't be targeted from the app, and with no encounter an attack or a spell goes without a
+  target, or at its user where it's made there by default; under Midi-QOL, where its Requires
+  Targets applies, one that needs a target is refused. One with nothing else to choose goes at once
+  out of an encounter, and only an attack's card says No target.
 - A spell cast from a free-casting row, such as a feat's Bless, is cast at its own level, as dnd5e
   casts a free casting: the picker names that level and offers no slot; cast the spell's own row to
   use one.

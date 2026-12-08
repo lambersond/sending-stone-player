@@ -19,6 +19,47 @@ one. ROADMAP.md began with v0.34, so the versions before it have none, and an it
 version's list names that version, such as v0.44 item 4. v1.x's list is renumbered as it changes,
 so an item from it is named with its number when it was built, which may since be another's.
 
+## v0.59.0-rc
+
+### Fixes
+
+- **The picker's rows of choices answer the arrow keys.** Cast at, At level, Spell slot, Ammunition,
+  Mode, Enchantment, How many, Creature, Type, Size and Form are each one stop for Tab, on the
+  choice made, and the arrow keys move the choice along the row, skipping what can't be chosen, and
+  wrap, as Wild Shape's forms do; a long list of ways or creatures likewise. A screen reader hears
+  each as a radio group, as before, and now it answers as one; a summoning's Choose… stays a button.
+  Before, every chip was a Tab stop and the arrows did nothing. (app, item 123)
+
+### Enhancements
+
+- **The picker says who can be targeted.** Under its list: "Only those in the encounter can be
+  targeted." Where it lists no one for an attack or a use that would have targets, it says why above
+  its button: "No encounter, so there’s no one to target.", "No one else in the encounter can be
+  targeted.", or, for a constant companion with no token, "Not on a scene, so there’s no one to
+  target."; a screen reader hears it with the button. Help's Attacks says so too. At both seats,
+  with any Sending Stone module. (app, item 119)
+
+### Maintenance
+
+- **End-to-end checks.** `uses`, `summons`, `activities`, `constant` and `gmroll` read each of the
+  picker's rows of chips as a radio group, and `summons`' Tab walk at 390 px reaches one stop a row,
+  the chosen Creature and Type, then Cast, Right on Bat choosing Cat with focus, Left going back and
+  Left again wrapping to Owl (item 123). `uses` checks Bless's picker saying under its list, above
+  Cast, that only those in the encounter can be targeted, inside the dialog at 390 px and at 320 px
+  with nothing sideways, and out of an encounter listing no one and saying why above Cast, as Cast's
+  description, with nothing sent; `gmroll`'s longsword says the line under its list, above No
+  target, and `constant`'s Slam that it's not on a scene (item 119). (app, items 119 and 123)
+- **Jest tests.** `chip-row.test.tsx` and `profile-choice.test.tsx`, new, pin a row of chips as a
+  radio group named by its legend and its `aria-labelledby`, its one stop, each arrow, wrapping and
+  skipping, the first that can be chosen as the stop, a click, Space and Enter, and `chosenRef`;
+  `use-picker/utils.test.ts` the chips that can be chosen, now one set of rules for both pickers
+  (`poolChips`, `levelChips`, `ammunitionChips`, `modeChips`), and who can't be targeted, and why
+  (`untargetedWords`, `whomOf`); `use-picker.test.tsx` Cure Wounds' Cast at walked by the arrows and
+  Tab on to the targets, an item's Magic Weapon whose 3rd, which enchants nothing, can't be chosen,
+  the line under a list to tap, to tick and under "No one matches", each reason as its button's
+  description, and none under a potion's or Shield's "At: Self"; the companion pane's Bite saying
+  it's on no scene; and `help/constants.test.ts` Attacks' new sentence. (app, items 119 and 123)
+
 ## v0.58.0 — 2026-12-03
 
 ### Features
