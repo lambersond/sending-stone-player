@@ -3,7 +3,7 @@
 import { useId } from 'react'
 import clsx from 'clsx'
 import { ChipRow } from './chip-row'
-import { arrows, stopOf } from '@/features/sheet/utils/arrows'
+import { arrows, stopOf } from '@/utils/arrows'
 import type { ProfileOption } from './types'
 
 /**

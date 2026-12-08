@@ -6,7 +6,7 @@ import { PLAIN } from './constants'
 import { WildShapeContext } from './context'
 import { FormFace } from './form-face'
 import { cardName } from './utils'
-import { arrows } from '@/features/sheet/utils/arrows'
+import { arrows } from '@/utils/arrows'
 import {
   chipWords,
   knownCountWords,

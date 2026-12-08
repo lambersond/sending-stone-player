@@ -2,7 +2,7 @@
 
 import { useId, type Ref } from 'react'
 import { Chip } from './chip'
-import { arrows, stopOf } from '@/features/sheet/utils/arrows'
+import { arrows, stopOf } from '@/utils/arrows'
 import type { ChipOption } from './types'
 
 /**
