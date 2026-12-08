@@ -902,11 +902,10 @@ brings, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0.
      used from the app, as its card would otherwise carry dnd5e's first choice unasked. The picker
      could ask, as it asks a summoning's creature, type and size. Found planning item 129. In
      batch 15.
-133. **A spell's card from Wild Shape after the return:** a spell a druid casts as a beast and keeps
-     up after Wild Shape ends (module 0.58.0) has a chat card that names the beast's copy of the
-     spell, deleted with the form; its buttons from before the return, a later save or damage, find
-     no spell. The module could point the card at the druid's own copy as it moves the
-     concentration. Found planning item 76. In batch 15.
+
+Item 133, a spell's card from Wild Shape after the return, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+
 134. **Wild Shape at 0 hit points under dnd5e 6's Auto-Apply Downed:** healed, the druid can stay
      Unconscious. Under dnd5e 6 with Auto-Apply Downed set to Always (its default is Never), a form
      dropped to 0 hit points in a fight is made Unconscious by dnd5e, as the form keeps the
@@ -988,6 +987,22 @@ knocked Unconscious, which could lose the rest of the return, found building ite
      with no arrow keys, as the picker's rows were before item 123. Each could take the picker's one
      stop and arrows (`src/features/sheet/utils/arrows.ts`). Found planning item 123. In no batch
      yet.
+142. **cookbook's count of dishes within the minute:** part 10 of `e2e/cookbook-e2e.mjs`, its
+     refusals, posts dishes through the link until the app counts five in the last minute
+     (`lastMinute`), with a check for each ("another dish within the minute"), so how many it checks
+     hangs on how many of the suite's earlier dishes are still within the minute: none in batch 15's
+     whole e2e pass of 2026-12-07, where the run counted 100 of its 102 though it ended 0, and two
+     at the landing before it. A check after the loop, that the five were reached with a 202 each,
+     would count the same whatever the time. Found in batch 15's whole e2e pass after its first
+     step. In no batch yet.
+143. **companionsaves' part 8 straight after part 7's card, under load:** part 7 of
+     `e2e/companionsaves-e2e.mjs` deletes the Spirit's concentration card and waits up to 15 s for
+     its prompt to close, going on silently where it doesn't (`.catch(() => {})`); part 8 then
+     checks at once, by `count()`, which doesn't wait, that Alice's banner has one Roll Dexterity
+     saving throw and no "Companions asked" notice. In batch 15's whole e2e pass of 2026-12-07,
+     under load, a notice was still there: 33 of its 46, and it passed when rerun. Part 7 could
+     check that the prompt closed, and part 8 wait for the notice to go before it counts. Found in
+     batch 15's whole e2e pass after its first step. In no batch yet.
 
 ## v1.0
 
@@ -1346,10 +1361,15 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   it, or run out on it, are taken off her; one of hers changed on it comes back as changed, and one
   of hers that had already run out before Wild Shape is left as it was. An effect of the form's own
   features, and anything on the form's items, end with it. Burrowing, Flying and Hovering stay the
-  beast's. A spell cast as a beast goes on, but the buttons on its chat card from before the return
-  don't find it: the Gamemaster rolls its later saves and damage by hand. Where a form is deleted by
-  hand from the sidebar, what a spell begun in it kept up may have gone with it. Under Midi-QOL's
-  auto undo transformations, Midi ends every concentration of the druid's after its return.
+  beast's. A spell cast as a beast goes on, and with Sending Stone 0.59.0 the cards it left before
+  the return are pointed at her own spell as the form goes, where a Gamemaster's Foundry is
+  connected, so their buttons find it; with an older one, or with none connected, they don't, and
+  the Gamemaster rolls its later saves and damage by hand. The app's Damage for a use made as a
+  beast is refused while she is another form, and under Midi-QOL after the return too; sent straight
+  after the return, before Foundry has written the card, it can be refused once and tapped again.
+  Where a form is deleted by hand from the sidebar, what a spell begun in it kept up may have gone
+  with it. Under Midi-QOL's auto undo transformations, Midi ends every concentration of the druid's
+  after its return.
 - Bonus Actions are counted only under Midi-QOL's Enforce bonus actions, in a fight: elsewhere
   Change and Return say they take one. A return or an ending made in Foundry isn't counted, as
   Midi-QOL counts none.

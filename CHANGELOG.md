@@ -29,6 +29,17 @@ so an item from it is named with its number when it was built, which may since b
   wrap, as Wild Shape's forms do; a long list of ways or creatures likewise. A screen reader hears
   each as a radio group, as before, and now it answers as one; a summoning's Choose… stays a button.
   Before, every chip was a Tab stop and the arrows did nothing. (app, item 123)
+- **A spell's card from Wild Shape works after the return.** A spell a druid casts as a beast and
+  keeps up after Wild Shape ends (module 0.58.0) has a chat card that named the beast's copy of the
+  spell, deleted with the form, so its buttons from before the return, a later save or damage, found
+  no spell. As the form goes, by any return or by hand, the module now points each card of the
+  form's copy of one of her own items at her own copy, and its speaker at her where the beast spoke
+  it: the card's Save and its Damage, at the slot it was cast with, find her spell after the return,
+  and the app shows the card as hers. The tray's Damage for her use rolls after the return too,
+  except under Midi-QOL, which keeps the use the beast's. The beast's own Bite's cards are left as
+  they were. Done by the Gamemaster's Foundry, where one is connected. Needs Sending Stone 0.59.0 in
+  Foundry; with an older one, the Gamemaster rolls such a card's saves and damage by hand. (module,
+  item 133)
 
 ### Enhancements
 
@@ -48,7 +59,10 @@ so an item from it is named with its number when it was built, which may since b
   Cast, that only those in the encounter can be targeted, inside the dialog at 390 px and at 320 px
   with nothing sideways, and out of an encounter listing no one and saying why above Cast, as Cast's
   description, with nothing sent; `gmroll`'s longsword says the line under its list, above No
-  target, and `constant`'s Slam that it's not on a scene (item 119). (app, items 119 and 123)
+  target, and `constant`'s Slam that it's not on a scene (item 119). `wildshape`'s Moonbeam begun as
+  a beast posts its card too, by the form: after each return, under dnd5e 5.3.3 and 6.0.5, Foundry's
+  card names her own Moonbeam and its save, spoken by her, and the app's chat holds it once, on her
+  side, its stored item hers (item 133). (app, items 119, 123 and 133)
 - **Jest tests.** `chip-row.test.tsx` and `profile-choice.test.tsx`, new, pin a row of chips as a
   radio group named by its legend and its `aria-labelledby`, its one stop, each arrow, wrapping and
   skipping, the first that can be chosen as the stop, a click, Space and Enter, and `chosenRef`;
@@ -59,6 +73,19 @@ so an item from it is named with its number when it was built, which may since b
   the line under a list to tap, to tick and under "No one matches", each reason as its button's
   description, and none under a potion's or Shield's "At: Self"; the companion pane's Bite saying
   it's on no scene; and `help/constants.test.ts` Attacks' new sentence. (app, items 119 and 123)
+- **The module harness.** `wildshape.mjs`'s new section 11g pins a form's cards pointed at her own
+  copy (item 133), in each of its three runs: every ending points the form's cards of her Moonbeam
+  at hers, in one batch by the Gamemaster, sent again as `chat.message.updated`; the Wolf's Bite,
+  another character's card, a Polymorph's and her own are left, a card of the form's Moonbeam spoken
+  by Rowan or by an alias alone keeps its speaker, and a use's naming Rowan its `usage.actor`; no
+  uuid is written where a card's release keeps none, and under dnd5e 5.3.3 a card whose
+  `system.item` is dnd5e's getter, naming an item rebuilt on her, is pointed by its flags; Fern's
+  2014 Wild Shape, whose record has no hours, has its card pointed too; a card that can't be written
+  is logged and the rest written; dnd5e finds her spell and activity after the return and rolls its
+  damage; the app's Damage of a use made in form is done after the return, refused under Midi-QOL
+  and while she is another form; and a chain of forms points each form's cards. Foundry's chat
+  stand-in writes messages in a batch, with faults, and passes a message's update options on to
+  `updateChatMessage` (`dice-core.mjs`). (module, item 133)
 
 ## v0.58.0 — 2026-12-03
 
