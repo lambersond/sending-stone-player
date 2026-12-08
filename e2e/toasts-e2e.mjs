@@ -490,6 +490,30 @@ function misplaced(place, under = 'row') {
   return bad
 }
 const placed = place => `${place.under} ends ${Math.round(place.want - 8)}, toasts at ${place.set}, cards ${place.cards.map(c => `${Math.round(c.top)}–${Math.round(c.bottom)}`).join(', ') || 'none'}`
+/**
+ * Where the toasts lie against a control with keyboard focus (item 109): whether it has focus and
+ * shows its ring, the top set on their region and where it should be, 8 pixels below the control's
+ * bottom rounded up, the log's top and its first card's, and whether every point of the control a
+ * finger may land on is its own (`tappable`).
+ */
+const clearOf = async locator => ({
+  ...(await locator.evaluate(el => {
+    const log = document.querySelector('[role=log][aria-label="Roll results"]')
+    const card = log.querySelector('[data-roll-toast]')
+    return {
+      focused: document.activeElement === el,
+      ring: el.matches(':focus-visible'),
+      set: log.parentElement.style.top,
+      want: `${Math.ceil(el.getBoundingClientRect().bottom) + 8}px`,
+      log: log.getBoundingClientRect().top,
+      card: card?.getBoundingClientRect().top ?? null,
+    }
+  })),
+  seen: await tappable(locator),
+})
+/** Whether the toasts lie 8 pixels below the control, as `clearOf` saw them. */
+const clear = look => look.focused && look.ring && look.set === look.want && Math.abs(look.log - Number.parseFloat(look.want)) <= 0.5
+  && look.card !== null && Math.abs(look.card - Number.parseFloat(look.want)) <= 0.5 && look.seen.ok
 /** Forcing the next d20 the app throws, as attacks-e2e does, or Math.random again. */
 const forceD20 = (page, value) => page.evaluate(v => { globalThis.__random ??= Math.random; Math.random = () => (v - 0.5) / 20 }, value)
 const unforce = page => page.evaluate(() => { if (globalThis.__random) Math.random = globalThis.__random })
@@ -856,6 +880,56 @@ for (const { width, height } of [{ width: 390, height: 844 }, { width: 768, heig
   blocked = await untappable(row)
   check(misplaced(place).length === 0 && place.cards.length === 1 && blocked.length === 0,
     `${at}, the waiting toast starts below the tab row too, and the cog, the Rolls button and every tab stay tappable at their centre and each edge: ${placed(place)} (${[...misplaced(place), ...blocked].join('; ')})`)
+
+  // ---- T10a: keyboard focus on a control under it: they start just below it, and go back once it's past (item 109) ----
+  // The first control in the Actions panel that the waiting toast lies over, its ring counted; and
+  // where the panel is scrolled, to put back once focus has gone on past them.
+  const logBox = await log.evaluate(el => {
+    const { left, right, top, bottom } = el.getBoundingClientRect()
+    return { left, right, top, bottom }
+  })
+  const under = await panel.evaluate((panel, box) => {
+    globalThis.__scrolled = new Map([...document.querySelectorAll('*')].filter(el => el.scrollHeight > el.clientHeight).map(el => [el, el.scrollTop]))
+    for (const el of document.querySelectorAll('[data-e2e-under]')) el.removeAttribute('data-e2e-under')
+    const found = [...panel.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]')].find(el => {
+      const b = el.getBoundingClientRect()
+      return el.tabIndex >= 0 && el.checkVisibility() && !el.closest('[inert]') && b.width > 0
+        && b.left - 4 < box.right && b.right + 4 > box.left && b.top - 4 < box.bottom && b.bottom + 4 > box.top
+    })
+    found?.setAttribute('data-e2e-under', '')
+    return found ? (found.getAttribute('aria-label') ?? found.textContent.trim().slice(0, 40)) : null
+  }, logBox)
+  const target = panel.locator('[data-e2e-under]')
+  let stepped = null
+  if (under) {
+    // Given focus, then a Tab away and back, as the keyboard reaches it: its ring shows.
+    await target.focus()
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Shift+Tab')
+    await until(async () => clear(await clearOf(target)), 'the toasts below the control', 3_000).catch(() => {})
+    stepped = await clearOf(target)
+  }
+  check(under !== null && clear(stepped),
+    `${at}, keyboard focus on "${under}", the first control in the Actions panel the waiting toast lies over: the toasts start 8 pixels below it, rounded up, and every point of it is its own (${JSON.stringify({ logBox, ...stepped })})`)
+  // On by Tab, until focus is on a control below their place: back below the row.
+  let past = null
+  for (let i = 0; under && !past && i < 40; i++) {
+    await page.keyboard.press('Tab')
+    past = await page.evaluate(bottom => {
+      const el = document.activeElement
+      if (!el || el === document.body || el.getBoundingClientRect().top - 4 < bottom) return null
+      return el.getAttribute('aria-label') ?? el.textContent.trim().slice(0, 40)
+    }, logBox.bottom)
+  }
+  await until(async () => misplaced(await placeOf(page)).length === 0, 'the toasts back below the row', 3_000).catch(() => {})
+  place = await placeOf(page)
+  check(past !== null && misplaced(place).length === 0 && place.cards.length === 1,
+    `${at}, tabbed on to "${past}", below their place: they start 8 pixels below the row again: ${placed(place)} (${misplaced(place).join('; ')})`)
+  // Focus and the panel as they were, for the taps that follow.
+  await page.evaluate(() => {
+    document.activeElement?.blur()
+    for (const [el, top] of globalThis.__scrolled ?? []) el.scrollTop = top
+  })
   const stickyBox = await sticky.boundingBox()
   // Its body tapped, it stays; and it stays past four seconds, as checks pop up under the cap.
   await page.touchscreen.tap(stickyBox.x + 60, stickyBox.y + 14)

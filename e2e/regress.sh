@@ -91,7 +91,9 @@ run rolling 45 SHOTS=$O/shots-022
 run rolling 47 MIDI=1 SHOTS=$O/shots-022
 run sync 62 SHOTS=$O/shots-022
 run favres 21 SHOTS=$O/shots-023
-run toasts 149 TIMEOUT=900 SHOTS=$O/shots-026
+# Item 109, in T10a at 390 and 768: keyboard focus on the first control in Actions under the
+# waiting toast starts the toasts 8 px below it, and Tab on past their place puts them back.
+run toasts 153 TIMEOUT=900 SHOTS=$O/shots-026
 run gmerr 58 SHOTS=$O/shots-025
 run gmroll 73 SHOTS=$O/shots-026
 run gmroll 6 SKEW=1 MODULE=$O/module-0.22.0 SHOTS=$O/shots-026
@@ -234,9 +236,14 @@ run endturn 5 SKEW=035 MODULE=$O/module-0.35.0 SHOTS=$O/shots-036f
 # toasts show, its move's toast said in the log and not drawn, its name and focus ring in sight, and
 # still not drawn once the order is saved; and, the Staff of Embers made a favorite in Foundry and
 # opened among them, Cast Fireball beneath it, a favorite too, offering Remove from favorites alone
-# there, its own row still moving.
-run favoriting 123 SHOTS=$O/shots-037
-run favoriting 89 DND5E6=1 SHOTS=$O/shots-037
+# there, its own row still moving. And (item 109): at 1366 Enter on Stealth's roll, first of the
+# second list, starts its toast 8 px below it, a click on the header puts them back below the row,
+# and a mouse click leaves its toast over it; at 1280 a damage chip under their place, rolled by
+# Enter, the same. And (item 110): an order lost on its way puts the favorite back with focus on it,
+# across the lists at 1366, and within one at 1280, where React keeps focus on the row it moves; and
+# focus stays on the first of the second list as the window narrows to one list and widens again.
+run favoriting 130 SHOTS=$O/shots-037
+run favoriting 96 DND5E6=1 SHOTS=$O/shots-037
 run favoriting 9 SKEW=036 MODULE=$O/module-0.36.0 SHOTS=$O/shots-037
 run favoriting 6 SKEW=046 MODULE=$O/module-0.46.0 SHOTS=$O/shots-037
 # Module 0.38.0: dishes from the Magical Recipe Book, posted by the cookbook's server with a link

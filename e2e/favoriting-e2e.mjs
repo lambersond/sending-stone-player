@@ -857,6 +857,97 @@ async function putInOrder() {
     const listed = new Set(await sheetKeys(who))
     return stored().map(storedKey).filter(key => listed.has(key))
   }
+  /**
+   * Item 104, at one moment: the toasts in the log, each by its roll's id, words and box; the one
+   * whose words start with `name`; how many are drawn, wider or taller than 1 px; the row that has
+   * focus, its name and its control's box, and whether that shows its ring (item 110); and for that
+   * control and the row's name, at four points each (2 px inside the top edge at the left + 8, the
+   * middle and the right − 8, and the centre), whether the page there is the row's. A drawn toast
+   * takes the pointer, so a point under one is the toast's; one said and not drawn takes none.
+   */
+  const moveLook = (who, name) => who.page.evaluate(name => {
+    const boxOf = el => {
+      const { left, top, right, bottom, width, height } = el.getBoundingClientRect()
+      return { left, top, right, bottom, width, height }
+    }
+    const log = document.querySelector('[role="log"][aria-label="Roll results"]')
+    const toasts = [...(log?.querySelectorAll('[data-roll-toast]') ?? [])].map(toast => ({ id: toast.dataset.rollToast, text: toast.textContent, ...boxOf(toast) }))
+    const active = document.activeElement
+    const row = active?.closest('li') ?? null
+    const label = row?.querySelector('.font-medium') ?? null
+    const points = el => {
+      if (!el || !row) return []
+      const { left, top, right, bottom } = el.getBoundingClientRect()
+      const middle = (left + right) / 2
+      return [[left + 8, top + 2], [middle, top + 2], [right - 8, top + 2], [middle, (top + bottom) / 2]]
+        .map(([x, y]) => row.contains(document.elementFromPoint(x, y)))
+    }
+    return {
+      toasts,
+      toast: toasts.find(toast => toast.text.startsWith(name)) ?? null,
+      drawn: toasts.filter(toast => toast.width > 1 || toast.height > 1).length,
+      focus: { name: label?.textContent ?? null, ...(active && row ? boxOf(active) : {}) },
+      ring: !!row && active.matches(':focus-visible'),
+      control: points(active),
+      label: points(label),
+    }
+  }, name)
+  /** Whether every point `moveLook` tried of the focused control and its row's name is the row's. */
+  const inSight = look => [...look.control, ...look.label].length === 8 && [...look.control, ...look.label].every(Boolean)
+  /** The toast labelled `label`, by the words after its badge, as a check's total comes first. */
+  const toastOf = (who, label) => toastLog(who).locator('[data-roll-toast]').filter({ has: who.page.locator('.font-semibold', { hasText: new RegExp(`^${escapeRe(label)}`) }) }).first()
+  /**
+   * Item 109, once the toasts' slides have ended: the top set on their region; the top they'd have
+   * below the sheet's row, and below what has focus, 8 px under each, rounded up; what has focus,
+   * its name and box and whether it shows its ring; and the box of the toast labelled `label`, by
+   * the words after its badge, or null where none is drawn.
+   */
+  const placeNow = (who, label) => who.page.evaluate(async label => {
+    const log = document.querySelector('[role="log"][aria-label="Roll results"]')
+    await Promise.all([...log.querySelectorAll('[data-roll-toast]')].flatMap(el => el.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    const boxOf = el => {
+      const { left, top, right, bottom, width, height } = el.getBoundingClientRect()
+      return { left, top, right, bottom, width, height }
+    }
+    const below = el => `${Math.ceil(el.getBoundingClientRect().bottom) + 8}px`
+    const toast = [...log.querySelectorAll('[data-roll-toast]')].find(el => el.querySelector('.font-semibold')?.textContent.startsWith(label))
+    const active = document.activeElement
+    const focused = active && active !== document.body ? active : null
+    return {
+      set: log.parentElement.style.top,
+      row: below(document.querySelector('[role=tablist][aria-label="Character sheet"]').parentElement),
+      below: focused && below(focused),
+      name: focused && (focused.getAttribute('aria-label') ?? focused.textContent.slice(0, 40)),
+      ring: focused?.matches(':focus-visible') ?? false,
+      focus: focused && boxOf(focused),
+      toast: toast && toast.getBoundingClientRect().width > 1 ? boxOf(toast) : null,
+    }
+  }, label)
+  /** Whether a box `placeNow` gave starts at a top it gave, to half a pixel. */
+  const startsAt = (box, top) => !!box && top !== null && Math.abs(box.top - Number.parseFloat(top)) <= 0.5
+  /**
+   * A favorite's menu opened from the keyboard: focus on what opens it, Shift+F10, and the down key
+   * until `move` has focus in it.
+   */
+  async function toMove(who, control, title, move) {
+    await control.focus()
+    await who.page.keyboard.press('Shift+F10')
+    const menu = who.page.getByRole('menu', { name: title })
+    await menu.waitFor({ timeout: 5_000 })
+    await focusInside(menu)
+    const { items } = await lookOf(menu)
+    for (let i = 0; i < items.length && (await lookOf(menu)).focused !== move; i++) await who.page.keyboard.press('ArrowDown')
+  }
+  /**
+   * Item 110: the page's posts of rolls held a second, then lost, as where Sending Stone isn't
+   * reached, so that an order sent is put back; and how to let them through again.
+   */
+  async function losePosts(who) {
+    const ROLLS = '**/api/characters/*/rolls'
+    const lose = route => (route.request().method() === 'POST' ? wait(1_000).then(() => route.abort()).catch(() => {}) : route.fallback())
+    await who.page.route(ROLLS, lose)
+    return () => who.page.unroute(ROLLS, lose)
+  }
   const big = await browse({ device: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }, path: '/characters/sheet-thorin' })
   await big.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
   const bigPosts = []
@@ -942,6 +1033,70 @@ async function putInOrder() {
   await until(async () => (await rollLine(big, 'Favorites'))?.includes('Order saved'), 'the rolls\' line to say the order is saved', 15_000).catch(() => {})
   const line = await rollLine(big, 'Favorites')
   check(line?.includes('Order saved'), `the rolls' line: "${line}"`)
+
+  // Item 109 at 1280, his favorites one list at the top of Actions, the toasts over the right of
+  // its first rows: the Longsword's damage chip among them scrolled to lie under their place,
+  // reached by Tab and rolled by Enter. Its toast starts 8 px below the chip, rounded up; the chip
+  // under their place, where they'd lie, or the check fails.
+  await toastsGone(big)
+  await paced()
+  const chip = column.getByRole('button', { name: /^Longsword damage/ }).first()
+  const chipShown = await chip.waitFor({ timeout: 5_000 }).then(() => true, () => false)
+  if (chipShown) {
+    await chip.evaluate(el => {
+      let scroller = el.parentElement
+      while (scroller && !(scroller.scrollHeight > scroller.clientHeight && /auto|scroll/.test(getComputedStyle(scroller).overflowY))) scroller = scroller.parentElement
+      scroller ??= document.scrollingElement
+      const row = document.querySelector('[role=tablist][aria-label="Character sheet"]').parentElement
+      scroller.scrollTop += el.getBoundingClientRect().top - (Math.ceil(row.getBoundingClientRect().bottom) + 8 + 10)
+    })
+    await chip.focus()
+    await big.page.keyboard.press('Shift+Tab')
+    await big.page.keyboard.press('Tab')
+    await big.page.keyboard.press('Enter')
+  }
+  const chipToast = chipShown && await toastOf(big, 'Longsword damage').waitFor({ timeout: 8_000 }).then(() => true, () => false)
+  let chipLook = chipToast ? await placeNow(big, 'Longsword damage') : null
+  if (chipToast) await until(async () => (chipLook = await placeNow(big, 'Longsword damage')).set === chipLook.below, 'the toasts below the chip', 3_000).catch(() => {})
+  const onChip = chipShown && await chip.evaluate(el => el === document.activeElement)
+  {
+    const { focus, toast, row } = chipLook ?? {}
+    const from = row && Number.parseFloat(row)
+    const under = !!focus && !!toast && focus.top - 4 < from + toast.height && focus.bottom + 4 > from && focus.left - 4 < toast.right && focus.right + 4 > toast.left
+    check(chipToast && onChip && chipLook.ring && chipLook.set === chipLook.below && startsAt(toast, chipLook.below) && under,
+      `at 1280, the Longsword's damage chip among his favorites, under the toasts' place, reached by Tab and rolled by Enter: its toast starts 8 px below the chip, rounded up (${JSON.stringify({ chipShown, onChip, ...chipLook })})`)
+  }
+  await big.page.evaluate(() => document.activeElement?.blur())
+
+  // Item 110 at 1280, one list: Move up from the keyboard on a favorite not first, its order lost on
+  // its way: one place up at once, then back, focus on its row's control there, its ring in sight,
+  // its toast drawn saying the order isn't saved, and no order stored. Within one list its row is
+  // moved, not drawn anew, and React gives focus back to the element it moves as it commits: this
+  // guards that, as `useRowFocus` gives focus only to a row drawn anew.
+  await toastsGone(big)
+  const upAt = keyed.findIndex((name, i) => i > 0 && WITH_MENUS.includes(name))
+  const upName = keyed[upAt]
+  const wentUp = [...keyed]
+  wentUp.splice(upAt - 1, 2, keyed[upAt], keyed[upAt - 1])
+  await toMove(big, panelTarget(big, upName), upName, 'Move up')
+  await paced()
+  const lostFrom = orders().length
+  const letThrough = await losePosts(big)
+  await big.page.keyboard.press('Enter')
+  const upFirst = await until(async () => same(await namesIn(column), ['Ki', ...wentUp]), `${upName} up`, 2_000).then(() => true, () => false)
+  await until(async () => same(await namesIn(column), ['Ki', ...keyed]), `${upName} back`, 8_000).catch(() => {})
+  const putBack = await namesIn(column)
+  let upBack = null
+  await until(async () => {
+    upBack = await moveLook(big, upName)
+    return upBack.focus.name === upName && upBack.toasts.some(toast => toast.text.includes('Order not saved') && toast.width > 1)
+  }, `focus back on ${upName}, its order not saved`, 8_000).catch(() => {})
+  await wait(500)
+  const lostTo = orders().length
+  await letThrough()
+  check(upFirst && same(putBack, ['Ki', ...keyed]) && upBack?.focus.name === upName && upBack.ring && inSight(upBack)
+    && upBack.toasts.some(toast => toast.text.includes('Order not saved') && toast.width > 1) && lostTo === lostFrom,
+  `at 1280, Move up from the keyboard on ${upName}, its order lost on its way: one place up at once, then back, focus on its row there, its ring and name in sight, its toast drawn saying "Order not saved", and no order stored (${JSON.stringify({ upFirst, putBack, focus: upBack?.focus, ring: upBack?.ring, control: upBack?.control, label: upBack?.label, toasts: upBack?.toasts.map(toast => toast.text), stored: lostTo - lostFrom })})`)
 
   // Move up and Move down at 390, in a favorite's menu.
   const small = await browse({ device: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, path: '/characters/sheet-thorin' })
@@ -1113,6 +1268,13 @@ async function putInOrder() {
   /** The names in each of the strip's own lists, in order: one list, or two side by side. */
   const listsOf = () => top.evaluate(panel => [...panel.querySelectorAll('ul')].filter(list => !list.closest('li'))
     .map(list => [...list.children].map(row => row.querySelector('.font-medium')?.textContent)))
+  /** What has focus: its tag, its row's name, and which of the strip's lists that row is in, from 0. */
+  const focusAt = () => top.evaluate(panel => {
+    const active = document.activeElement
+    const row = active?.closest('li')
+    const lists = [...panel.querySelectorAll('ul')].filter(list => !list.closest('li'))
+    return { tag: active?.tagName ?? null, name: row?.querySelector('.font-medium')?.textContent ?? null, list: row ? lists.indexOf(row.parentElement) : -1 }
+  })
   const all = await namesIn(top)
   const half = Math.ceil(all.length / 2)
   await until(async () => (await listsOf()).length === 2, 'two lists at 1366', 10_000).catch(() => {})
@@ -1164,24 +1326,29 @@ async function putInOrder() {
     `Reorder's order saved: two lists at once, in the new order; made, and Foundry keeps it (${JSON.stringify({ lists, made: made.status, reason: made.result?.reason })})`)
   await toastsGone(wide)
   await shoot(wide, 'favorites-two-lists', top)
+  // Item 110: focus on the first of the second list, Stealth's roll, from the keyboard, as the card
+  // is drawn anew in one list and in two again.
+  await top.getByRole('button', { name: /^Stealth check/ }).focus()
+  const focusedTwo = await focusAt()
   await wide.page.setViewportSize({ width: 1024, height: 768 })
   await until(async () => (await listsOf()).length === 1, 'one list at 1024', 5_000).catch(() => {})
   const narrowed = await listsOf()
+  await until(async () => (await focusAt()).name === 'Stealth', 'focus on Stealth in one list', 3_000).catch(() => {})
+  const focusedOne = await focusAt()
   await wide.page.setViewportSize({ width: 1366, height: 768 })
   await until(async () => same(await listsOf(), twoLists), 'two lists at 1366 again', 5_000).catch(() => {})
   lists = await listsOf()
+  await until(async () => (await focusAt()).list === 1, 'focus on Stealth in the second list', 3_000).catch(() => {})
+  const focusedAgain = await focusAt()
+  await wide.page.evaluate(() => document.activeElement?.blur())
   check(narrowed.length === 1 && same(lists, twoLists), `narrowed to 1024, one list; widened to 1366 again, two: the card drawn after Reorder is watched (${JSON.stringify({ narrowed: narrowed.length, lists })})`)
+  const onStealth = list => ({ tag: 'BUTTON', name: 'Stealth', list })
+  check(same(focusedTwo, onStealth(1)) && same(focusedOne, onStealth(0)) && same(focusedAgain, onStealth(1)),
+    `focus on Stealth's roll, first of the second list, stays on it as the card is drawn anew: in the one list at 1024, and in the second again at 1366 (${JSON.stringify({ focusedTwo, focusedOne, focusedAgain })})`)
 
   // Item 74: a favorite moved from the keyboard to the other list keeps focus there, as one moved
   // within a list does: an item's from its own menu, a skill's from its roll's, spell slots' from
   // theirs. Each move made, and Foundry keeping its order.
-  /** What has focus: its tag, its row's name, and which of the strip's lists that row is in, from 0. */
-  const focusAt = () => top.evaluate(panel => {
-    const active = document.activeElement
-    const row = active?.closest('li')
-    const lists = [...panel.querySelectorAll('ul')].filter(list => !list.closest('li'))
-    return { tag: active?.tagName ?? null, name: row?.querySelector('.font-medium')?.textContent ?? null, list: row ? lists.indexOf(row.parentElement) : -1 }
-  })
   /**
    * A move from the keyboard: focus on what opens the row's menu, Shift+F10, the down key to the
    * move and Enter; `watch`, where given, right then, before the order is made; until the order it
@@ -1189,13 +1356,7 @@ async function putInOrder() {
    */
   async function keyMove(control, title, move, watch) {
     await toastsGone(wide)
-    await control.focus()
-    await wide.page.keyboard.press('Shift+F10')
-    const menu = wide.page.getByRole('menu', { name: title })
-    await menu.waitFor({ timeout: 5_000 })
-    await focusInside(menu)
-    const { items } = await lookOf(menu)
-    for (let i = 0; i < items.length && (await lookOf(menu)).focused !== move; i++) await wide.page.keyboard.press('ArrowDown')
+    await toMove(wide, control, title, move)
     await paced()
     const sent = orders().length
     await wide.page.keyboard.press('Enter')
@@ -1204,40 +1365,6 @@ async function putInOrder() {
     await until(async () => same(await foundryKeys(wide), done.payload.favorite.order.map(keyOf)), `Foundry's favorites after ${move}`, 15_000).catch(() => {})
     return { done, kept: same(await foundryKeys(wide), done.payload.favorite.order.map(keyOf)), seen }
   }
-  /**
-   * Item 104, at one moment: the toasts in the log, each by its roll's id, words and box; the one
-   * whose words start with `name`; how many are drawn, wider or taller than 1 px; the row that has
-   * focus, its name and its control's box; and for that control and the row's name, at four points
-   * each (2 px inside the top edge at the left + 8, the middle and the right − 8, and the centre),
-   * whether the page there is the row's. A drawn toast takes the pointer, so a point under one is
-   * the toast's; one said and not drawn takes none.
-   */
-  const moveLook = (who, name) => who.page.evaluate(name => {
-    const boxOf = el => {
-      const { left, top, right, bottom, width, height } = el.getBoundingClientRect()
-      return { left, top, right, bottom, width, height }
-    }
-    const log = document.querySelector('[role="log"][aria-label="Roll results"]')
-    const toasts = [...(log?.querySelectorAll('[data-roll-toast]') ?? [])].map(toast => ({ id: toast.dataset.rollToast, text: toast.textContent, ...boxOf(toast) }))
-    const active = document.activeElement
-    const row = active?.closest('li') ?? null
-    const label = row?.querySelector('.font-medium') ?? null
-    const points = el => {
-      if (!el || !row) return []
-      const { left, top, right, bottom } = el.getBoundingClientRect()
-      const middle = (left + right) / 2
-      return [[left + 8, top + 2], [middle, top + 2], [right - 8, top + 2], [middle, (top + bottom) / 2]]
-        .map(([x, y]) => row.contains(document.elementFromPoint(x, y)))
-    }
-    return {
-      toasts,
-      toast: toasts.find(toast => toast.text.startsWith(name)) ?? null,
-      drawn: toasts.filter(toast => toast.width > 1 || toast.height > 1).length,
-      focus: { name: label?.textContent ?? null, ...(active && row ? boxOf(active) : {}) },
-      control: points(active),
-      label: points(label),
-    }
-  }, name)
   /**
    * Right after a move of `name` from its own menu: until its toast is in the log, found by its
    * label alone, whatever its words say then, and focus is on its row, polled every 100 ms for up
@@ -1316,6 +1443,51 @@ async function putInOrder() {
   after = await afterMove('Stealth')
   check(byKey.done.status === 'done' && byKey.kept && same(after.lists, splitPage()) && after.lists[1][0] === 'Stealth' && same(after.focus, { tag: 'BUTTON', name: 'Stealth', list: 1 }),
     `Move down on Stealth, now last of the first list, puts it first in the second, focus on its roll there (${JSON.stringify({ made: byKey.done.status, kept: byKey.kept, ...after })})`)
+  // Item 109: Enter on Stealth's roll, where Reorder's toast lay, rolls it, and its toast starts 8 px
+  // below the roll, its name and ring in sight; a click on the page's header, and they're back below
+  // the row; the roll clicked with the mouse, and its toast lies at its place, over it (focus-Q2 A).
+  const stealthRoll = top.getByRole('button', { name: /^Stealth check/ })
+  await paced()
+  await wide.page.keyboard.press('Enter')
+  const keyToast = await toastOf(wide, 'Stealth check').waitFor({ timeout: 8_000 }).then(() => true, () => false)
+  let byEnter = await placeNow(wide, 'Stealth check')
+  if (keyToast) await until(async () => (byEnter = await placeNow(wide, 'Stealth check')).set === byEnter.below, 'the toasts below Stealth\'s roll', 3_000).catch(() => {})
+  {
+    const look = await moveLook(wide, 'Stealth')
+    const { focus } = look
+    const under = drawnBox !== null && focus.top < drawnBox.bottom && focus.left < drawnBox.right && focus.right > drawnBox.left
+    check(keyToast && focus.name === 'Stealth' && look.ring && byEnter.set === byEnter.below && startsAt(byEnter.toast, byEnter.below) && inSight(look) && under,
+      `Enter on Stealth's roll, under the toasts' place, rolls it, and its toast starts 8 px below the roll, rounded up, its name and focus ring in sight at every point (${JSON.stringify({ keyToast, ...byEnter, control: look.control, label: look.label, drawnBox })})`)
+  }
+  const blank = await wide.page.evaluate(() => {
+    const header = document.querySelector('a[aria-label="All characters"], a[aria-label="Your campaigns"]')?.closest('header') ?? document.querySelector('header')
+    if (!header) return null
+    const { left, right, top, bottom } = header.getBoundingClientRect()
+    const y = (top + bottom) / 2
+    for (let x = left + 4; x < right; x += 8) {
+      const at = document.elementFromPoint(x, y)
+      if (at && header.contains(at) && !at.closest('a, button, input, select, textarea, summary, label, [tabindex]')) return { x, y }
+    }
+    return null
+  })
+  if (blank) await wide.page.mouse.click(blank.x, blank.y)
+  let byHeader = await placeNow(wide, 'Stealth check')
+  await until(async () => (byHeader = await placeNow(wide, 'Stealth check')).set === byHeader.row, 'the toasts back below the row', 3_000).catch(() => {})
+  check(blank !== null && byHeader.focus === null && byHeader.set === byHeader.row && (byHeader.toast === null || startsAt(byHeader.toast, byHeader.row)),
+    `a click on the page's header, and the toasts are back 8 px below the row (${JSON.stringify({ blank, ...byHeader })})`)
+  await toastsGone(wide)
+  await paced()
+  await stealthRoll.click()
+  const mouseToast = await toastOf(wide, 'Stealth check').waitFor({ timeout: 8_000 }).then(() => true, () => false)
+  await wait(300)
+  const byMouse = await placeNow(wide, 'Stealth check')
+  const onRoll = await stealthRoll.evaluate(el => el === document.activeElement)
+  {
+    const { focus, toast } = byMouse
+    const over = !!focus && !!toast && toast.top < focus.bottom && toast.bottom > focus.top && toast.left < focus.right && toast.right > focus.left
+    check(mouseToast && onRoll && byMouse.set === byMouse.row && startsAt(toast, byMouse.row) && over,
+      `Stealth's roll clicked with the mouse: its toast lies at its place, 8 px below the row, over the roll (${JSON.stringify({ mouseToast, onRoll, ...byMouse })})`)
+  }
   byKey = await keyMove(panelTarget(wide, '1st Level'), '1st Level', 'Move up')
   step('1st Level', -1)
   after = await afterMove('1st Level')
@@ -1326,6 +1498,32 @@ async function putInOrder() {
   after = await afterMove('1st Level')
   check(byKey.done.status === 'done' && byKey.kept && same(after.lists, splitPage()) && after.lists[0].at(-1) === '1st Level' && after.lists[1][0] === 'Longsword' && same(after.focus, { tag: 'DIV', name: '1st Level', list: 0 }),
     `Move up on his 1st Level slots, first of the second list, puts them last of the first, focus on their row there (${JSON.stringify({ made: byKey.done.status, kept: byKey.kept, ...after })})`)
+  // Item 110: Move down on them again from the keyboard, its order lost on its way: first of the
+  // second list at once, then back last of the first, focus on their row there, its ring in sight,
+  // its toast drawn saying the order isn't saved, and no order stored.
+  {
+    await toastsGone(wide)
+    await toMove(wide, panelTarget(wide, '1st Level'), '1st Level', 'Move down')
+    await paced()
+    const from = orders().length
+    const letThrough = await losePosts(wide)
+    await wide.page.keyboard.press('Enter')
+    const crossed = await until(async () => (await listsOf())[1]?.[0] === '1st Level', 'his slots first of the second list', 2_000).then(() => true, () => false)
+    await until(async () => same(await listsOf(), splitPage()), 'his slots back', 8_000).catch(() => {})
+    const back = await listsOf()
+    let look = null
+    await until(async () => {
+      look = await moveLook(wide, '1st Level')
+      return look.focus.name === '1st Level' && look.toasts.some(toast => toast.text.includes('Order not saved') && toast.width > 1)
+    }, 'focus back on his slots, their order not saved', 8_000).catch(() => {})
+    const focus = await focusAt()
+    await wait(500)
+    const to = orders().length
+    await letThrough()
+    check(crossed && same(back, splitPage()) && back[0].at(-1) === '1st Level' && same(focus, { tag: 'DIV', name: '1st Level', list: 0 }) && look?.ring && inSight(look)
+      && look.toasts.some(toast => toast.text.includes('Order not saved') && toast.width > 1) && to === from,
+    `Move down on his slots from the keyboard, its order lost on its way: first of the second list at once, then back last of the first, focus on their row there, its ring and name in sight, its toast drawn saying "Order not saved", and no order stored (${JSON.stringify({ crossed, back, focus, ring: look?.ring, control: look?.control, label: look?.label, toasts: look?.toasts.map(toast => toast.text), stored: to - from })})`)
+  }
 
   // Item 74: one open to its description stays open as Favorites is hidden and shown, and as it's
   // moved to the other list by the mouse, focus following it there.
