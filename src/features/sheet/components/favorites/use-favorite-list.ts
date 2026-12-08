@@ -8,9 +8,10 @@ import {
   useState,
   type RefObject,
 } from 'react'
+import { useRowFocus } from './use-row-focus'
+import { focusRowIfLost } from './utils'
 import { FavoriteOrderContext } from '@/features/sheet/components/favoriting/use-favorite-choice'
 import { movable, stepOrders } from '@/features/sheet/utils/favorite-order'
-import { rowControlOf } from '@/utils/focus-beside'
 import type { FavoriteMoves } from '@/features/sheet/components/favoriting/types'
 import type { FavoriteEntry } from '@/types/sending-stone'
 
@@ -18,26 +19,14 @@ import type { FavoriteEntry } from '@/types/sending-stone'
 const REORDERED = 'Favorites'
 
 /**
- * Gives a favorite's row focus where focus was lost, as it is with the row it was on, drawn anew
- * in the other of two lists (ROADMAP item 74); never where focus is somewhere else. What takes it
- * is the row's own control (`rowControlOf`), as its own menu opens from it: what opens it, the row
- * itself where it takes focus for its menu, as spell slots' does, or its first button, an action's
- * name or a check's roll; never a row listed inside it once it's open.
- * @param row - The favorite's row, by its place among the card's rows.
- */
-function focusRowIfLost(row: Element | undefined): void {
-  const active = document.activeElement
-  if (active && active !== document.body && active.isConnected) return
-  rowControlOf(row)?.focus()
-}
-
-/**
  * The favorites as their list shows them, from module 0.47.0: in the order on its way, if one is,
  * else the sheet's; which may move, where the pane takes orders and two or more may; whether
  * Reorder is open; and where each row's menu may move it, Move up or Move down, each sent at once.
  * Reorder closed, focus goes back to its button. A favorite moved from its menu keeps focus where
  * it's drawn next, in the other of two lists too (ROADMAP item 74), where the list shows the move
- * at once and focus was lost with its row.
+ * at once and focus was lost with its row. That move given focus first, a favorite that had focus
+ * keeps it wherever the list draws it anew for any other reason, as its move put back where its
+ * order isn't made (item 110, `useRowFocus`).
  * @param reorder - Reorder's button, beneath the list.
  * @param card - The card the rows are in, each favorite one row of its lists, in order.
  * @returns the entries in order, those that move, whether reordering is offered and open, `open`,
@@ -76,6 +65,7 @@ export function useFavoriteList(
     const at = arranged.findIndex(entry => entry.key === held.key)
     focusRowIfLost(card?.querySelectorAll(':scope > ul > li')[at])
   })
+  useRowFocus(card, arranged)
 
   const movesOf = useCallback(
     (key: string, name: string): FavoriteMoves | undefined => {

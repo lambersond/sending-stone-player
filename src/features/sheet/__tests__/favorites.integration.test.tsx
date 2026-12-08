@@ -1258,8 +1258,8 @@ describe('components/character-sheet/favorites, removed from the app, from modul
 /** Reorder, beneath the favorites, from module 0.47.0. */
 const reorder = () => screen.getByRole('button', { name: 'Reorder favorites' })
 
-/** Shows an order of the favorites, by key. */
-type ShowOrder = (keys: string[]) => void
+/** Shows an order of the favorites, by key; none, the sheet's own again, as one not made. */
+type ShowOrder = (keys?: string[]) => void
 
 /**
  * The strip of this sheet's favorites, after a button elsewhere on the page, inside a pane that
@@ -1306,6 +1306,26 @@ const settle = () =>
     await new Promise(resolve => setTimeout(resolve, 0))
   })
 
+/**
+ * Watches sizes as a browser does: each watch told of a change to its element's size until it
+ * ends. How to tell them all.
+ */
+const watchSizes = () => {
+  const watching = new Set<() => void>()
+  globalThis.ResizeObserver = jest.fn((callback: () => void) => {
+    const told = () => callback()
+    watching.add(told)
+    return {
+      observe: jest.fn(),
+      unobserve: jest.fn(),
+      disconnect: () => watching.delete(told),
+    }
+  }) as unknown as typeof ResizeObserver
+  return () => {
+    for (const told of watching) told()
+  }
+}
+
 /** The favorites' card's lists, as they're laid out: one, or two side by side. */
 const listsIn = () => [
   ...screen
@@ -1317,6 +1337,25 @@ const listsIn = () => [
 const warhammerName = () =>
   screen.getByRole('button', { name: /^Warhammer/, expanded: false })
 
+/** Perception's roll, which rolls its check and opens its menu. */
+const perceptionRoll = () =>
+  screen.getByRole('button', { name: /^Perception check/ })
+/** The sheet with Misty Step among its actions, as a spell that's prepared is listed. */
+const withMistyAction = (sheet: CharacterSheet) => {
+  sheet.actions.push({
+    id: 'prepared',
+    label: 'Actions',
+    actions: [
+      sheetAction({
+        id: 'misty',
+        name: 'Misty Step',
+        type: 'spell',
+        level: 2,
+      }),
+    ],
+  })
+  return sheet
+}
 /** Opens a favorite's menu from what has focus for it, and chooses a move there. */
 const moveFrom = async (
   control: () => HTMLElement,
@@ -1404,19 +1443,7 @@ describe('components/character-sheet/favorites, put in order, from module 0.47.0
     const user = userEvent.setup()
     // As a browser does: each watch told of a change to its element's size until it ends, and an
     // element gone from the page 0 wide.
-    const watching = new Set<() => void>()
-    globalThis.ResizeObserver = jest.fn((callback: () => void) => {
-      const told = () => callback()
-      watching.add(told)
-      return {
-        observe: jest.fn(),
-        unobserve: jest.fn(),
-        disconnect: () => watching.delete(told),
-      }
-    }) as unknown as typeof ResizeObserver
-    const report = () => {
-      for (const told of watching) told()
-    }
+    const report = watchSizes()
     jest
       .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
       .mockImplementation(function (this: HTMLElement) {
@@ -1591,6 +1618,258 @@ describe('components/character-sheet/favorites, put in order, from module 0.47.0
     await moveFrom(warhammerName, 'Warhammer', 'Move down')
 
     expect(screen.getByRole('button', { name: 'Elsewhere' })).toHaveFocus()
+    expect(listsIn()[1]).toContainElement(warhammerName())
+  })
+
+  /** Orders sent, each shown at once and put back when called, as one whose order isn't made. */
+  const putBack: (() => void)[] = []
+  const showThenPutBack = (keys: string[], show: ShowOrder) => {
+    show(keys)
+    putBack.push(() => show())
+  }
+  afterEach(() => {
+    putBack.length = 0
+  })
+
+  it.each([
+    [
+      'an item moved from its own menu',
+      warhammerName,
+      'Warhammer',
+      'Move down',
+      [0, 1],
+    ],
+    [
+      "a skill moved from its roll's menu",
+      perceptionRoll,
+      /^Perception check/,
+      'Move up',
+      [1, 0],
+    ],
+  ])(
+    "gives focus back to %s whose move isn't made, where it's put back (ROADMAP item 110)",
+    async (_what, control, menu, move, [from, to]) => {
+      wide(720)
+      renderMoving(
+        withFavorites([fireball, bless, warhammer, perception, tools, slots]),
+        showThenPutBack,
+      )
+      await moveFrom(control, menu, move)
+      expect(control()).toHaveFocus()
+      expect(listsIn()[to]).toContainElement(control())
+
+      // Not made: the sheet's own order shows again, and it's drawn anew where it was.
+      act(() => putBack.shift()?.())
+      await settle()
+
+      expect(listsIn()[from]).toContainElement(control())
+      expect(control()).toHaveFocus()
+    },
+  )
+
+  it.each([
+    [
+      'elsewhere meanwhile',
+      () => screen.getByRole('button', { name: 'Elsewhere' }).focus(),
+      () => screen.getByRole('button', { name: 'Elsewhere' }),
+    ],
+    [
+      'to the page',
+      () => (document.activeElement as HTMLElement).blur(),
+      () => document.body,
+    ],
+  ])(
+    "never gives focus back to a favorite whose move isn't made where focus went %s (ROADMAP item 110)",
+    async (_where, go, there) => {
+      wide(720)
+      renderMoving(
+        withFavorites([fireball, bless, warhammer, perception, tools, slots]),
+        showThenPutBack,
+      )
+      await moveFrom(warhammerName, 'Warhammer', 'Move down')
+      act(go)
+      await settle()
+
+      act(() => putBack.shift()?.())
+      await settle()
+
+      expect(listsIn()[0]).toContainElement(warhammerName())
+      expect(there()).toHaveFocus()
+    },
+  )
+
+  const misty = item('misty', 'spell')
+  const rope = item('rope', 'loot')
+  /** How a test draws the list anew: with a new sheet, or with its card's width changed. */
+  type Redraw = {
+    sheet: (sheet: CharacterSheet) => void
+    width: (width: number) => void
+  }
+  it.each<
+    [
+      string,
+      SheetFavorite[],
+      () => HTMLElement,
+      (redraw: Redraw) => void,
+      number,
+    ]
+  >([
+    [
+      'an order made in Foundry or on another device, moving it to the other list',
+      [fireball, bless, warhammer, perception, tools, slots],
+      warhammerName,
+      redraw =>
+        redraw.sheet(
+          withFavorites([fireball, bless, perception, warhammer, tools, slots]),
+        ),
+      1,
+    ],
+    [
+      'the card narrowed from two lists to one',
+      [fireball, bless, warhammer, perception, tools, slots],
+      perceptionRoll,
+      redraw => redraw.width(700),
+      0,
+    ],
+    [
+      'a favorite added before it, moving it to the other list',
+      [fireball, bless, warhammer, perception, tools],
+      warhammerName,
+      redraw =>
+        redraw.sheet(
+          withFavorites([fireball, bless, rope, warhammer, perception, tools]),
+        ),
+      1,
+    ],
+    [
+      'a spell drawn as an action in its place, once prepared',
+      [fireball, bless, misty, perception, tools, slots],
+      () => openerOf('Misty Step'),
+      redraw =>
+        redraw.sheet(
+          withMistyAction(
+            withFavorites([fireball, bless, misty, perception, tools, slots]),
+          ),
+        ),
+      0,
+    ],
+  ])(
+    'keeps focus on a favorite the list draws anew, for %s (ROADMAP item 110)',
+    async (_what, favorites, control, change, list) => {
+      const report = watchSizes()
+      const width = wide(720)
+      const { rerender } = renderMoving(withFavorites(favorites))
+      act(() => control().focus())
+      const was = control()
+
+      change({
+        sheet: sheet => rerender(<Moving sheet={sheet} onSave={showAtOnce} />),
+        width: wider => {
+          width.mockReturnValue(wider)
+          act(report)
+        },
+      })
+      await settle()
+
+      expect(control()).not.toBe(was)
+      expect(control()).toHaveFocus()
+      expect(listsIn()[list]).toContainElement(control())
+    },
+  )
+
+  it('forgets a favorite with focus once it’s no longer listed, giving it none as it’s listed again (ROADMAP item 110)', async () => {
+    wide(720)
+    const favorites = [fireball, bless, warhammer, perception, tools, slots]
+    const { rerender } = renderMoving(withFavorites(favorites))
+    act(() => perceptionRoll().focus())
+
+    // Removed in Foundry, its row goes with focus in it, and focus is on the page.
+    rerender(
+      <Moving
+        sheet={withFavorites(favorites.filter(one => one !== perception))}
+        onSave={showAtOnce}
+      />,
+    )
+    await settle()
+    expect(
+      screen.queryByRole('button', { name: /^Perception check/ }),
+    ).toBeNull()
+    expect(document.body).toHaveFocus()
+
+    // Its removal put back: listed again, and focus stays where it is.
+    rerender(<Moving sheet={withFavorites(favorites)} onSave={showAtOnce} />)
+    await settle()
+
+    expect(perceptionRoll()).not.toHaveFocus()
+    expect(document.body).toHaveFocus()
+  })
+
+  it('keeps focus on a favorite reached from another, as by Tab, as the list draws it anew (ROADMAP item 110)', async () => {
+    wide(720)
+    const favorites = [fireball, bless, warhammer, perception, tools, slots]
+    const { rerender } = renderMoving(withFavorites(favorites))
+    // An order made elsewhere: Perception last of the first list, Warhammer first of the second.
+    rerender(
+      <Moving
+        sheet={withFavorites([
+          fireball,
+          bless,
+          perception,
+          warhammer,
+          tools,
+          slots,
+        ])}
+        onSave={showAtOnce}
+      />,
+    )
+    await settle()
+    // From one favorite to the next, as Tab goes, focus never leaving the card.
+    act(() => perceptionRoll().focus())
+    act(() => warhammerName().focus())
+    await settle()
+    const was = warhammerName()
+
+    // The sheet's own order again, which draws it anew in the first list.
+    rerender(<Moving sheet={withFavorites(favorites)} onSave={showAtOnce} />)
+    await settle()
+
+    expect(warhammerName()).not.toBe(was)
+    expect(warhammerName()).toHaveFocus()
+    expect(listsIn()[0]).toContainElement(warhammerName())
+  })
+
+  it('keeps focus on a favorite the list draws anew, never on a row listed inside one open above it (ROADMAP item 110)', async () => {
+    wide(720)
+    const backpack = item('backpack', 'container', 'Backpack')
+    const { rerender } = renderMoving(
+      withFavorites([fireball, backpack, warhammer, perception, tools, slots]),
+    )
+    // Open in the first list, the Backpack lists what it holds, rows of its own.
+    await userEvent.setup().click(openerOf('Backpack'))
+    expect(
+      within(favoriteIn('Backpack')).getAllByRole('listitem'),
+    ).toHaveLength(2)
+    act(() => warhammerName().focus())
+    const was = warhammerName()
+
+    // An order made elsewhere, which draws it anew in the second list.
+    rerender(
+      <Moving
+        sheet={withFavorites([
+          fireball,
+          backpack,
+          perception,
+          warhammer,
+          tools,
+          slots,
+        ])}
+        onSave={showAtOnce}
+      />,
+    )
+    await settle()
+
+    expect(warhammerName()).not.toBe(was)
+    expect(warhammerName()).toHaveFocus()
     expect(listsIn()[1]).toContainElement(warhammerName())
   })
 
