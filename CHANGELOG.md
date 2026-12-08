@@ -46,6 +46,28 @@ so an item from it is named with its number when it was built, which may since b
   days; where it can't be saved, it turns back and says "Couldn't save that. Try again." Help's new
   last section, Signing in and out, says where Sign out is and what Public device does. (app,
   item 140)
+- **A transformation's form and creature, chosen in the app.** A transformation with a choice is now
+  cast from the app: one by Challenge Rating, such as Polymorph, one into one of several creatures,
+  such as Shapes of the Pack, and, under Midi-QOL, Midi's own. Before, each was used in Foundry,
+  where dnd5e asks which. Its picker has a Form row of the ways it offers at the level it's cast at,
+  as dnd5e's usage dialog offers them, Shapes of the Pack's Riding Horse from the 3rd; and for one
+  by Challenge Rating a Creature row, whose Choose… lists the creatures that fit in the campaign's
+  compendiums, as a summoning's does, or leaves it to the Gamemaster: "Your Gamemaster chooses in
+  Foundry." Above Cast it says "Your Gamemaster transforms them in Foundry from the card." The card
+  says what was chosen, as "Chosen on Sending Stone: Wolf for Challenge Rating of 4 or lower", and
+  its Transform turns the tokens the Gamemaster selects into that creature without dnd5e's
+  compendium browser; Shift-click Transform to pick another. The tray says "your Gamemaster
+  transforms Gorrak into a Wolf from the card", or why the creature was refused. Under Midi-QOL,
+  which transforms the targets as it's cast, the picker says "The game transforms them as it’s
+  cast.", Cast waits for the creature of one by Challenge Rating and is made only at someone, and
+  the tray says "Gorrak transformed into a Wolf"; Midi's own on its user alone is cast at the
+  character's token. At the Gamemaster's seat and a companion's pane the creature is chosen from the
+  card in Foundry, and Midi's own by Challenge Rating, whose creature only its player chooses in the
+  app, is used in Foundry. One an item casts is cast with its form, never its creature. In Foundry,
+  the setting Summoned creatures come from is now "Summoned and transformed creatures come from".
+  Help says so. Needs Sending Stone 0.59.0 in Foundry; with 0.58.0, Polymorph has no Cast and Shapes
+  of the Pack is used as it is, into the one creature it offers at its own level; with an older one,
+  neither is cast from the app. (app and module, item 132)
 
 ### Fixes
 
@@ -123,7 +145,30 @@ so an item from it is named with its number when it was built, which may since b
   (`e2e-signin-6`) signed out on All characters with the device's cookie kept; and turned off,
   `prompt=none` again: each sign-in posted from the page and its address read, never followed, with
   a 10 s wait to keep within Better Auth's limit of 3 posts in 10 s. `help` lists nine sections,
-  Signing in and out last (item 140). (app, items 109, 110, 119, 123, 131, 133 and 140)
+  Signing in and out last (item 140). `summons`' new parts 10 to 12 (item 132) cast Polymorph from
+  the player at the 4th: its Creature row and the line saying the Gamemaster transforms them from
+  the card; Choose…, by keyboard, listing its seven Beasts of Challenge Rating 4 or lower; the Wolf
+  cast at Gorrak, an orc no player owns, the request's `transform`, the tray's "…transforms Gorrak
+  into a Wolf from the card", no browser opened as it's cast, and the card's flags and line; the
+  card's Transform, Gorrak's token controlled, making him the Wolf, and a Shift-click opening the
+  browser; and the picker at 390 and 1280 px, nothing sideways. Shapes of the Pack's Form offers the
+  Wolf alone at the 2nd and the Riding Horse too at the 3rd, the arrows choosing along it, cast as
+  the Riding Horse; and under `MIDI=1` Polymorph is Midi-QOL's own, Cast held until the Wolf is
+  chosen and made only at someone, Gorrak transformed as it's cast and the tray saying "Gorrak
+  transformed into a Wolf". With modules 0.53.0, 0.57.0 and 0.58.0, Polymorph has no Cast and no
+  request names a transformation, and a new `SKEW=058` run sees 0.58.0 use Shapes of the Pack and
+  Shape of the Wolf as they are. Under `MIDI=1`, `uses`' Shape of the Wolf, Midi's own, now has a
+  Use, in its list and in a table, saying nothing of the Gamemaster or Foundry; and `companionsaves`
+  and `laterdice` read the hello's `transforms`, last of its rolls (item 132). So `uses` wants 196,
+  194 under Midi-QOL and 141 with module 0.42.0, where it wanted 187, 185 and 139; `summons` 68, 59
+  under Midi-QOL, 68 under dnd5e 6.0.5, 6 with module 0.53.0, 38 with module 0.57.0 and 57 with
+  module 0.58.0, where it wanted 54 in each of its three runs, 5 and 36; `wildshape` 111, and 37
+  under dnd5e 6.0.5, where it wanted 109 and 35; `toasts` 153, where it wanted 149; `favoriting`
+  130, and 96 under dnd5e 6.0.5, where it wanted 123 and 89; and `signin` 18, where it wanted 9.
+  `e2e/lanes/lanes.conf` gives `uses` 637 s, `summons` 331 s and `signin` 31 s, where it gave 619 s,
+  215 s and 19 s, and `e2e/skew.conf` lists module 0.58.0. `e2e/README.md` counts 63 suites and 150
+  runs, where it counted 149, and names signin's sessions `e2e-signin-1` to `e2e-signin-6`. (app,
+  items 109, 110, 119, 123, 131, 132, 133 and 140)
 - **Jest tests.** `chip-row.test.tsx` and `profile-choice.test.tsx`, new, pin a row of chips as a
   radio group named by its legend and its `aria-labelledby`, its one stop, each arrow, wrapping and
   skipping, the first that can be chosen as the stop, a click, Space and Enter, and `chosenRef`;
@@ -163,7 +208,24 @@ so an item from it is named with its number when it was built, which may since b
   page's reader taking the cookie at `1` alone (`src/lib/public-device.test.ts`); Help's ninth
   section (`help/utils.test.ts`, `constants.test.ts`, `help-panel.test.tsx`); and the routes golden
   mocking the switch's Server Action, which imports Better Auth, as it mocks the sign-in client.
-  (app, items 109, 110, 119, 123, 131 and 140)
+  Others pin a transformation with a choice (item 132): the sheet's `transform`, its ways at each
+  level, `choosable` and `atOnce` read as true alone, a way it can't read, offered twice or past
+  twenty dropped, and a listing with no limit (`sending-stone.test.ts`), counted with no band
+  (`summons.test.ts`); the ways offered at a level, as dnd5e's dialog labels them there, and the
+  seats it's cast from (`transforms.test.ts`); a use's `transform`, with a creature or none, taken
+  on a use alone (`roll-request.test.ts`); the checks refusing a transformation named for another
+  use or one made as it is, a way not offered at the level cast, a creature for one not choosable,
+  and one the game transforms as it's cast with no creature or at no one, Midi-QOL's own on its user
+  alone let through (`checks.test.ts`); the picker's Form at the level chosen, its creature chosen
+  from its list and dropped as the level changes, the line saying who transforms them, and one the
+  game transforms as it's cast held until its creature is chosen and made only at someone
+  (`use-picker.test.tsx`, `use-picker/utils.test.ts`); the sheet seated, one by Challenge Rating the
+  game transforms as it's cast used in Foundry at any seat but its player's, and what the tray is
+  told (`seatedSheet` and `transformingOf`, `character-pane/utils.test.ts`), its row's Cast
+  (`action-entry/utils.test.ts`); the tray's words (`tray-words.test.ts`); each seat, cast from the
+  player's alone (`transforms.integration.test.tsx`); the app answering `transforms: 1`, last
+  (`route.test.ts` and the routes golden); and Help's words at each seat (`help/utils.test.ts`).
+  (app, items 109, 110, 119, 123, 131, 132 and 140)
 - **The module harness.** `feature-slots.mjs`, a new harness, runs S0 to S11 in four runs, under
   dnd5e 5.3.3 and 6.0.5, with and without Midi-QOL (item 131): which apps read a feature's slot
   (`featureSlots`); the sheet byte for byte as before to an older app, and to a reader only each
@@ -186,13 +248,32 @@ so an item from it is named with its number when it was built, which may since b
   damage; the app's Damage of a use made in form is done after the return, refused under Midi-QOL
   and while she is another form; and a chain of forms points each form's cards. Foundry's chat
   stand-in writes messages in a batch, with faults, and passes a message's update options on to
-  `updateChatMessage` (`dice-core.mjs`). (module, items 131 and 133)
+  `updateChatMessage` (`dice-core.mjs`). `transforms.mjs`, a new harness, runs T1 to T9 in four
+  runs, under dnd5e 5.3.3 and 6.0.5, with and without Midi-QOL (item 132): which apps read
+  transformations with a choice (`transforms`), and the hello's rolls ending with it; the sheet's
+  `transform` blocks, labelled at each level, `choosable` on a character's own by Challenge Rating
+  alone and `atOnce` on Midi-QOL's own, and none to an older app; the listing, `cr` null where
+  there's no limit; the card's flags and its line, just before its buttons' row and once on a card
+  drawn twice; its Transform turning the selected tokens into the creature chosen, without dnd5e's
+  browser, and a Shift-click opening the browser at the level cast; the refusals "activity",
+  "creature", "target", "scene" and "invalid", with nothing spent; Midi-QOL transforming as it's
+  cast, its own on its user alone at the user's token; and two characters' uses at once. dnd5e's
+  transformation stand-in ports dnd5e's card Transform, a `queryActor` a case answers, which notes
+  the level, Midi-QOL's transformation as it's used, and Polymorph and Shapes of the Pack
+  (`transform5e.mjs`); `activity5e.mjs`'s click on a card's button is shared. The hello's key order
+  in `rolls`, `companion-saves`, `later-dice`, `typed`, `summons` and `targets` now ends with
+  `transforms`, and `wildshape.mjs`'s U28 reads the setting's new name. `test/README.md` and
+  `CLAUDE.md` count 57 harnesses and 143 runs, where they counted 55 and 135. (module, items 131,
+  132 and 133)
 - **Refactors.** The rules of which chip can be chosen, kept twice, once in each picker, are one set
   in use-picker's utils (`poolChips`, `levelChips`, `ammunitionChips` and `modeChips`), and a row of
   chips and a long list of ways or creatures share the one Tab stop and the arrows with Wild Shape's
   Beasts and a summoning's creatures (`stopOf` and `arrows`, `src/features/sheet/utils/arrows.ts`)
   (item 123); `focusRowIfLost` moves unchanged to the favorites' `utils.ts`, for both their hooks
-  (item 110). (app, items 110 and 123)
+  (item 110); and the module's summon pool and its listing's loop move from `command-summon.mjs` to
+  `pack-creatures.mjs` (`summonPoolOf`, `creatureOf` and `creaturesIn`), for a transformation's
+  listing to read them without an import of `command-summon.mjs` (item 132). (app and module, items
+  110, 123 and 132)
 
 ## v0.58.0 — 2026-12-03
 

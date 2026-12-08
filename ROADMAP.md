@@ -831,7 +831,8 @@ Item 119, the picker saying nothing of who can't be ticked, is done, in
      "saved with 19 + 1, Thorin takes half…" has the same flaw for its 40-HP goblin shaman, should
      it fail its save under Fireball's 8d6 at 41 or more. Proof: with Fireball's d6 forced to sixes,
      the old check fails every time and the new one passes, with RETRY=0 under load; then unforced
-     runs. No product change. Found in batch 11's final e2e pass. In batch 16.
+     runs. No product change. Found in batch 11's final e2e pass; batch 15's transform pass saw it
+     once more, with 41 ([5,6,5,6,2,4,6,6,1]), and passed in its next three. In batch 16.
 
 **Asked for on 2026-11-29, after testing Bless in Foundry**
 
@@ -874,17 +875,8 @@ brings, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0.
 
 **Found while building Batch 14**
 
-Item 131, a feature's spell-slot way at a higher level, is done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.59.0-rc.
-
-132. **Transformations with a choice from the app:** a transformation by Challenge Rating, such as
-     Polymorph, or into one of several creatures, is still used in Foundry, where dnd5e asks which
-     in a window on the client that uses it; from module 0.58.0 only one into one set creature is
-     used from the app, as its card would otherwise carry dnd5e's first choice unasked. The picker
-     could ask, as it asks a summoning's creature, type and size. Found planning item 129. In
-     batch 15.
-
-Item 133, a spell's card from Wild Shape after the return, is done, in
+Items 131 to 133, a feature's spell-slot way at a higher level, transformations with a choice from
+the app, and a spell's card from Wild Shape after the return, are done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
 
 134. **Wild Shape at 0 hit points under dnd5e 6's Auto-Apply Downed:** healed, the druid can stay
@@ -899,11 +891,18 @@ Item 133, a spell's card from Wild Shape after the return, is done, in
      the Gamemaster takes it off her token. Since module 0.40.0. The module could carry the mark
      over with it, so that healing lifts it as it lifts dnd5e's own; v0.58's check 5 at the table
      would show it. Found building item 76. In no batch yet.
-135. **A summoning's creature chosen at the Gamemaster's seat:** at a character's sheet in the app,
-     the Gamemaster casts a summoning by Challenge Rating with no creature to choose (its bands read
-     Creature, as before), and picks its creature in Foundry, as listing a summoning's creatures
-     (`summonCreatures`) is the player's alone. The picker could list them at the Gamemaster's seat
-     as it does at the player's. Found building item 130. In no batch yet.
+135. **A summoning's or a transformation's creature chosen at the Gamemaster's seat:** at a
+     character's sheet in the app, the Gamemaster casts a summoning by Challenge Rating with no
+     creature to choose (its bands read Creature, as before), and picks its creature in Foundry, as
+     listing a summoning's creatures (`summonCreatures`) is the player's alone. Since batch 15 a
+     transformation by Challenge Rating is the same: under dnd5e it's cast there with its form
+     alone, its Creature row saying "You choose in Foundry from the card.", and the Gamemaster picks
+     the creature in dnd5e's browser from the card's Transform; under Midi-QOL, which transforms the
+     targets as it's cast, it has no Cast there and is used in Foundry. The picker could list them
+     at the Gamemaster's seat as it does at the player's. Its Creature row's "Let your Gamemaster
+     choose" and "Your Gamemaster chooses in Foundry." (`summon-creature-row.tsx`) would then need
+     the Gamemaster's own words, as they don't follow the seat. Found building items 130 and 132. In
+     no batch yet.
 136. **Tidy-ups found building item 130:** Wild Shape's list of Beasts keeps the latest ask's answer
      by a guard no test pins (`wild-shape/use-beasts.ts`), where the summoning's like guard is
      pinned (`use-summon-creatures.test.ts`); and words capitalized by hand outside the summoning
@@ -1009,6 +1008,14 @@ Item 140, a public device's sign-in that asks who is signing in every time, is d
      Damage's, the sheet's settings', and the distribute dialog's and the recipient list's. One
      small shared switch component could draw them all, alike; nothing at the table would change.
      Found building item 140. In no batch yet.
+150. **The tray's words for a set creature chosen as a transformation's Form:** under dnd5e, Shapes
+     of the Pack cast at Gorrak as the Riding Horse reads "your Gamemaster transforms Gorrak from
+     the card", without "into a Riding Horse", where under Midi-QOL the tray names it. The app can't
+     tell a transformation into set creatures from one by Challenge Rating, whose way's name,
+     "Challenge Rating of 4 or lower", is no creature: the sheet's `transform` names no mode, and a
+     companion's Polymorph comes without `choosable`, as Shapes of the Pack does. The module could
+     send the mode, an addition to the protocol, for the tray to name a set creature. Found building
+     item 132. In no batch yet.
 
 ## v1.0
 
@@ -1224,19 +1231,34 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 - A summon activity cast from the app places nothing: the Gamemaster places the creature in Foundry,
   from the Summon button on its card, and it shows as the character's companion once placed.
 - A summoning by Challenge Rating places as many of one creature as it summons, as dnd5e does: a mix
-  is placed in Foundry by hand. Its creature is chosen from the campaign's Summoned creatures come
-  from, never a world actor; with a module before 0.58.0, the Gamemaster picks it in dnd5e's
-  compendium browser.
+  is placed in Foundry by hand. Its creature is chosen from the campaign's Summoned and transformed
+  creatures come from, never a world actor; with a module before 0.58.0, the Gamemaster picks it in
+  dnd5e's compendium browser.
 - A companion's summoning, one cast from an item, and one used through another feature ask how many
   only: the Gamemaster picks the creature in Foundry.
-- Choosing a summoning's creature from the app needs Sending Stone 0.58.0 in Foundry.
-- Players choosing a summoning's creature see every creature that fits in the compendiums ticked
-  under Summoned creatures come from, whatever Foundry's sharing of them.
+- Choosing a summoning's creature from the app needs Sending Stone 0.58.0 in Foundry, and a
+  transformation's form or creature 0.59.0.
+- Players choosing a summoning's or a transformation's creature see every creature that fits in the
+  compendiums ticked under Summoned and transformed creatures come from, whatever Foundry's sharing
+  of them.
 - A summoning whose creature isn't in Foundry is cast from the app, but its card's Summon button
   can't find the creature: the Gamemaster places one by hand.
-- A transformation by Challenge Rating, among several creatures, Wild Shape's own, one of dnd5e 6's
-  forms, or Midi-QOL's own (while its Replace dnd5e activities is on, as by default) is still used
-  in Foundry.
+- A transformation with a choice, such as Polymorph or Shapes of the Pack, is cast from the app only
+  with Sending Stone 0.59.0 in Foundry; with 0.58.0, one into one set creature is used from the app
+  as it is. Wild Shape's own, one into one of dnd5e 6's forms, one used through another feature, and
+  one whose set creature isn't found are still used in Foundry.
+- Under dnd5e, a transformation cast from the app transforms no one as it's cast: the Gamemaster
+  selects the tokens and presses Transform on its card, as when it's cast in Foundry. Under
+  Midi-QOL, Midi transforms the targets as it's cast, so one by Challenge Rating isn't cast without
+  its creature.
+- A transformation's creature is chosen in the app at the player's own seat alone. At the
+  Gamemaster's seat, at a companion's pane and from an item, one by Challenge Rating is cast with
+  its form alone, the Gamemaster choosing the creature from the card, and Midi-QOL's own by
+  Challenge Rating is used in Foundry (item 135).
+- Midi-QOL's own transformation on its user alone is cast at the character's token, and refused
+  where the Gamemaster's Foundry doesn't show that token, or there's none.
+- Under dnd5e, the tray doesn't name a set creature chosen as a transformation's Form, such as
+  Shapes of the Pack's Riding Horse (item 150).
 - A spell's transformation into one creature, cast from the app at a level where it offers anything
   but that one, is turned down: cast it in Foundry.
 - An activity that uses another the app can't make is still used in Foundry.
