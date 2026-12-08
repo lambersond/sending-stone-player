@@ -23,7 +23,7 @@ export const GM_NOTE =
   'At your player’s sheet. This is the help your player sees. Here, you roll as {name}, and your rolls are marked GM; the box below says where they go. You can send and remove their items, and add, remove and give their coins too. Ending their turn, favorites, Prepare, effects, Wild Shape, hit points and typing in dice are your player’s alone, from their own page.'
 
 /**
- * The eight sections (H4 B), each part a bold lead and what follows it, which carries its own
+ * The nine sections (H4 B), each part a bold lead and what follows it, which carries its own
  * punctuation. "Dice an item rolls later" is the campaign's module's alone (`later`, H6 B), and
  * restoring a use too, from module 0.58.0 (`restore`).
  */
@@ -302,6 +302,21 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         lead: 'No switch, but a recent module',
         text: ': End turn (0.36.0), Remove… (0.33.0), favorites (0.37.0) and putting them in order (0.47.0), Prepare and spell slot dots (0.42.1), the dice tray made in their game (0.43.0), dice an item rolls later (0.44.0), restoring a use (0.58.0), and a feature’s spell slot (0.59.0).',
+      },
+    ],
+  },
+  // A public device's sign-in (ROADMAP item 140).
+  {
+    id: 'signing-in',
+    title: 'Signing in and out',
+    parts: [
+      {
+        lead: 'Handing the device on.',
+        text: ' Sign out first, or the next player is signed in as you. The arrow at the top of your sheet goes to All characters, and Sign out is at the top there.',
+      },
+      {
+        lead: 'Public device.',
+        text: ' On a phone or tablet the table shares, turn on Public device on the Sign in page. On a device that’s signed in now, sign out first. Discord then shows its screen and Google its account chooser every time you sign in. It doesn’t sign you out: do that yourself when you’re done. Signing out here doesn’t sign you out of Discord or Google.',
       },
     ],
   },

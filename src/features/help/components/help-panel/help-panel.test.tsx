@@ -22,6 +22,8 @@ const SECTIONS = [
   'Combat',
   'Settings',
   'What your Gamemaster turns on',
+  // Changed on purpose (item 140): signing in and out, on a public device too.
+  'Signing in and out',
 ]
 
 const renderPanel = (
@@ -47,7 +49,7 @@ describe('features/help/components/help-panel', () => {
     localStorage.clear()
   })
 
-  it('opens at its title for the player: the box, then the Go to chips and the eight sections', () => {
+  it('opens at its title for the player: the box, then the Go to chips and the nine sections', () => {
     renderPanel({
       shown: view({ rollsToTable: ['skill', 'dice'], laterDice: true }),
     })

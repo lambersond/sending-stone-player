@@ -132,6 +132,21 @@ describe('features/help/constants', () => {
     )
   })
 
+  it('says in Signing in and out what Public device does, and to sign out before handing the device on (item 140)', () => {
+    const signing = textOf('Signing in and out')
+    const words = [
+      'Handing the device on. Sign out first, or the next player is signed in as you.',
+      'The arrow at the top of your sheet goes to All characters, and Sign out is at the top there.',
+      'turn on Public device on the Sign in page',
+      'On a device that’s signed in now, sign out first.',
+      'Discord then shows its screen and Google its account chooser every time you sign in.',
+      'It doesn’t sign you out',
+      'Signing out here doesn’t sign you out of Discord or Google.',
+    ]
+    expect(words.filter(part => !signing.includes(part))).toEqual([])
+    expect(HELP_SECTIONS.at(-1)?.title).toBe('Signing in and out')
+  })
+
   it.each([
     ['opening a menu', LONG_PRESS, 500, 'Hold for more', 'half a second'],
     ['ending a turn', END_TURN_HOLD, 1000, 'Combat', 'for a second'],

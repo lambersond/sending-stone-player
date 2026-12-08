@@ -310,6 +310,7 @@ describe('features/help/utils', () => {
       // 0.51.0.
       // Changed on purpose (item 98): and its part on constant companions, from module 0.54.0.
       // Changed on purpose (item 128): and Rolling's part on restoring a use, from module 0.58.0.
+      // Changed on purpose (item 140): and the last section, Signing in and out, with its two.
       expect(
         helpSections({
           laterDice: false,
@@ -317,7 +318,7 @@ describe('features/help/utils', () => {
           companionsConstant: true,
           restoresUses: true,
         }).map(({ parts }) => parts.length),
-      ).toEqual([11, 7, 1, 7, 3, 3, 10, 16])
+      ).toEqual([11, 7, 1, 7, 3, 3, 10, 16, 2])
     })
   })
 
