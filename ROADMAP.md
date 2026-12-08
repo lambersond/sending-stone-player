@@ -459,7 +459,11 @@ Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.59.
 checks are made at a real table before module v0.59.0 is tagged. The picker's rows, who it says can
 be targeted, the toasts and keyboard focus rest on nothing of dnd5e, Foundry or Midi-QOL, and add
 no check; Public device rests on Discord's and Google's own screens, which the end-to-end checks
-never reach (checks 8 to 11).
+never reach (checks 8 to 11); and the theme's and Roll results' arrow keys are pinned in Jest
+alone, pressed in no end-to-end check (check 12). Item 145, the slot a fixed spell level spends,
+rests on dnd5e's own scaling, read in its source and pinned by the module's harness under both dnd5e
+releases and Midi-QOL, and adds no check: dnd5e gives a scroll's way no spell-slot target, so a
+table meets it only where a Gamemaster adds one by hand, or another module's item brings one.
 
 **To check at the table before module v0.59.0 is tagged** (built and tested against stand-ins only),
 with dnd5e 5.3.3 (and 6.0.5 where a check says so):
@@ -556,15 +560,21 @@ with dnd5e 5.3.3 (and 6.0.5 where a check says so):
     installed to the Home Screen shares Public device with Safari, or must have it turned on too.
 11. **A shared device that's signed in now** (item 140): sign out, turn on Public device on Sign in,
     and sign in again: Discord's screen shows.
+12. **The theme's and Roll results' arrow keys** (what rests on Jest's page, not a browser's;
+    item 141): on a page with the site's header, Tab reaches the theme once, on the theme chosen;
+    Right and Down choose the next, Left and Up the one before, wrapping, each taken at once, the
+    page not scrolling, and Tab leaves it. In a character's cog, Roll results is one stop too, on
+    the way chosen: with a hit's toast showing, which waits for its damage rather than going in 4
+    seconds, arrow onto Banner, and the toast goes; back on Toasts, it doesn't come back.
 
 Outside the table, as the end-to-end checks run in Chromium alone (optional):
 
 - **Safari's keyboard focus** (item 109): in Safari on a Mac at about 1366 px wide, Option+Tab to
   the first favorite of the second list and press Enter: its toast starts below it.
-- **Screen readers** (item 123): on a phone with VoiceOver or TalkBack, Bless's Cast at reads as a
-  radio group, a swipe goes chip to chip and a double tap chooses. At a desk, Tab into Cast at
-  lands on the chosen level, Right moves it and Tab goes on to the targets; with NVDA or VoiceOver
-  on a Mac, the arrows move the choice.
+- **Screen readers** (items 123 and 141): on a phone with VoiceOver or TalkBack, Bless's Cast at
+  reads as a radio group, a swipe goes chip to chip and a double tap chooses. At a desk, Tab into
+  Cast at lands on the chosen level, Right moves it and Tab goes on to the targets; with NVDA or
+  VoiceOver on a Mac, the arrows move the choice, and the theme's and Roll results' alike.
 
 ## Before v1.0
 
@@ -572,7 +582,7 @@ All the work planned before v1.0, by number, kept under where each item came fro
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
 needed may change it as it goes. Batches 1 to 6 and 8 to 15 are done (14 as reset on 2026-12-01); 7
 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03, 15 one more on
-2026-12-07, and on 2026-12-08 15 six more and 16 one, and 19 to 21 were set, on the owner's word.
+2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the owner's word.
 The week of 2026-11-30 aims at batches 12 and 13, and 14 and 15 as usage allows; the next week's are
 planned from where it ends.
 
@@ -1067,8 +1077,8 @@ Item 140, a public device's sign-in that asks who is signing in every time, is d
 
 **Found while building Batch 15**
 
-Items 141 to 143, the theme's and Roll results' radio groups answering the arrow keys, with the
-picker's one stop and arrows, now in `src/utils/arrows.ts`, cookbook's count of dishes within the
+Items 141 to 143, the theme's and Roll results' radio groups answering the arrow keys (by the
+picker's one stop and arrows, now in `src/utils/arrows.ts`), cookbook's count of dishes within the
 minute, and companionsaves' part 8 straight after part 7's card, under load, are done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
 
@@ -1092,13 +1102,15 @@ v0.59.0-rc.
      top of the Combat pane, where End turn's heading takes focus and is half hidden; and at 768 px
      over "Next:" and the top of End turn. A tab reached by the keyboard meanwhile is under it. Item
      109 moves the roll toasts alone. Found planning item 109. In batch 19.
-148. **Menus and popovers under the toasts:** eight are drawn at `z-50`, under the toasts' and the
+148. **Menus and popovers under the toasts:** seven are drawn at `z-50`, under the toasts' and the
      turn's toast's 100001 and the dice's 100000: the menu of a row, a roll, concentration and a
-     description's link (`choice-menu.tsx`), the uses', hit points' and hit dice's menus, Wild
-     Shape's Return, the holdings', a condition's tip and the notes' Move. So one opened by a
-     right-click or a long-press where a toast lies is partly under it until the toast goes, or, for
-     one that waits, until its × is pressed. Item 109 moves the toasts only for one opened from the
-     keyboard: below a row's whole menu, but below only the control with focus in the other
+     description's link (`choice-menu.tsx`), the uses', hit points' and hit dice's popovers, Wild
+     Shape's Return, the holdings', and a condition's tip; the notes' Move, at `z-50` too, opens in
+     the journal's dialog, over the toasts. So one of the seven opened where a toast lies, by a
+     click, a tap, a right-click or a long-press, or a condition's tip shown there on hover, is
+     partly under it until the toast goes, or, for one that waits, until its × is pressed. Item 109
+     moves the toasts only for one opened from the keyboard: below a row's whole menu, but below
+     only the control with focus in the uses', hit points', hit dice's, Return's and holdings'
      popovers, dialogs whose lower part a toast can still lie over. The cog's settings and the Rolls
      popover are over them, at 100002. The owner chose, on 2026-12-03, to leave raising them to a
      later item. Found planning item 109. In batch 19.
@@ -1109,7 +1121,8 @@ v0.59.0-rc.
      (`modify-damage.tsx`); and as a button, Engulf in Flames' (`enchant-switch.tsx`). The
      distribute dialog's and the recipient list's are radio and checkbox cards, not switches. One
      small shared switch component, or its track and knob alone, could draw them all, alike; nothing
-     at the table would change. Found building item 140. In batch 16.
+     at the table would change, so long as each keeps what it does now with Enter, its name, its
+     height and its disabled look. Found building item 140. In batch 16.
 150. **The tray's words for a set creature chosen as a transformation's Form:** under dnd5e, the
      tray doesn't name it, where under Midi-QOL it does. `summons` part 11 casts its Shapes of the
      Pack as the Riding Horse at no one, and the tray reads "your Gamemaster transforms the targets
@@ -1121,7 +1134,9 @@ v0.59.0-rc.
      alone leaves it out: the module's card names it ("Chosen on Sending Stone: Riding Horse"). The
      module could send the mode, an addition to the protocol, for the tray to name a set creature,
      both where the picker asks (`transformPicks`) and where it asks nothing and the use is preset
-     (`transformPresets`), a second path to the tray. Found building item 132. In batch 20.
+     (`transformPresets`), a second path to the tray, where `transforms.integration.test.tsx`'s
+     Shape of the Wolf, used with nothing to pick (item 151), now pins the words without "into a
+     Wolf". Found building item 132. In batch 20.
 
 Item 151, a transformation's request and tray words, pinned by the e2e alone, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
@@ -1131,18 +1146,18 @@ Item 151, a transformation's request and tray words, pinned by the e2e alone, is
      else: Alt+Left or Alt+Right on a focused choice, Back and Forward in Chrome on Windows and
      Linux, moves the choice instead, and may keep the browser from going back. It's older than
      item 141, in the picker's rows and lists, Wild Shape's forms and Beasts and a summoning's
-     creatures; since then the theme in the site's header, on every page but a character's, and the
-     cog's Roll results do the same. Not tried in a browser. `arrows` could leave a key with a
-     modifier held alone. Found reviewing item 141. In no batch yet.
+     creatures; since then the theme, in the site's header on every page but a character's and in a
+     character's cog, and the cog's Roll results do the same. Not tried in a browser. `arrows` could
+     leave a key with a modifier held alone. Found reviewing item 141. In no batch yet.
 153. **Show's All and Prepared, and the Actions layout, drawn as pressed buttons:** the Spells
      tab's Show (`spells-tab/shown-picker.tsx`) and the cog's Actions layout
      (`actions-layout/layout-picker.tsx`) are each a choice of one drawn as a group of buttons, the
      one chosen pressed, every button a Tab stop, with no arrow keys, where the theme and Roll
      results beside the layout are radio groups with one stop since item 141. By the owner's choice
      for item 123 on 2026-12-03, that a choice of one is a radio group, one Tab stop, the arrows
-     choosing as they move, they could be too; `e2e/uses-e2e.mjs` checks All and Prepared as two
-     Tab stops. Left out of item 141 by its plan: the owner's to say. Found building item 141. In
-     no batch yet.
+     choosing as they move, they could be too; `e2e/uses-e2e.mjs` checks All and Prepared as two Tab
+     stops. Left out of item 141 by its plan: the owner's to say. Found planning item 141. In no
+     batch yet.
 
 ## v1.0
 
@@ -1459,7 +1474,10 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   the app only where its activity allows it as dnd5e's usage dialog does: on its Consumption tab in
   Foundry, Allow Scaling on and the spell slot's Scaling at Slot Level. Otherwise it spends a slot
   of its own level, refused with none of that level left, as in Foundry; with a module before 0.59.0
-  it always does, and the sheet doesn't name the slot.
+  it always does, and the sheet doesn't name the slot. An item at a fixed spell level, as a scroll
+  written above its spell's, is offered no higher one: it spends its slot as dnd5e raises its use,
+  at a higher level or more of them, which the sheet names with module 0.59.0, though dnd5e's own
+  usage dialog in Foundry names the slot unraised.
 - Damage on its own from a feature's way that spends a spell slot is rolled, and with Spend on
   spends its slot, at the feature's own level: Use it for a higher one.
 - A way that gives a spell slot back, such as Font of Magic's Regain Spell Slot, is used from the

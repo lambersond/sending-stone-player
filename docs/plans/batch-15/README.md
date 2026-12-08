@@ -4,9 +4,10 @@ Planned on 2026-12-03 (Eastern), from the app at 88bf39b and the module at e14ac
 `claude/dazzling-dirac-m8cq54`, started again from each one's main once batch 14 (module 0.58.0)
 was merged and released. Work starts the week of 2026-12-07, from this plan. Its sixth area,
 `device` (item 140), joined on 2026-12-07, and was planned that day from the app at 1256397. Six
-items found building it, 141 to 143, 145, 146 and 151, joined on 2026-12-08, once its six areas
-had landed (the app at 552af1a, the module at 8c431c1), in three areas of their own, `keys`,
-`checks` and `level`: [fixes.md](fixes.md) is their plan.
+items found building it, 141 to 143, 145, 146 and 151, joined on 2026-12-08, once its six areas had
+landed (the app at 552af1a, the module at 8c431c1), in three areas of their own: `level` changes the
+module, and `keys` and `checks` are the app's alone, all shipping in module 0.59.0 with its app.
+[fixes.md](fixes.md) is their plan, and the rest of this file plans the first six areas.
 
 **The items, as you set them:**
 

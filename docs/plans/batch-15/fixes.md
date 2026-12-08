@@ -5,8 +5,8 @@ tested this evening. Batch 15's six areas are landed and pushed (app 552af1a, mo
 whole checks passed, and its documents are written; module 0.59.0 is not tagged and no PR is open.
 These six were found building it (ROADMAP.md "Found while building Batch 15") and were sized against
 the code on 2026-12-08: a reader and a skeptic per item, with the file:line evidence, the hidden
-scope the skeptic found and the corrections to the reader. Where the two disagreed, the skeptic's
-corrections were checked against the code and won.
+scope the skeptic found and the corrections to the reader. Where the two disagree, the skeptic's
+corrections were checked against the code and win.
 
 No item asks a design question. The calls below settle the small choices the sizing left open; they
 are final.
