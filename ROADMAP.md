@@ -785,24 +785,9 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
      `timing-load-3` among them. The check could close and reopen the picker once the sheet with
      both levels is in, before its first look, so that the focus it reads is the one the picker gave
      with the rows there. Found in batch 10's load runs. In batch 16.
-109. **A toast over the control that has focus:** the toasts lie centered on the window from just
-     below the sheet's tabs, over whatever is there, for four seconds, or until its damage is rolled
-     for an attack that waits for it. A control with focus there is under them while they show: at
-     about 1296 to 1435 px, a roll made from the keyboard on the first favorite of the second list,
-     or Prepare, Remove from favorites or Send to… chosen there; on a phone, a row just under the
-     tabs. Its edges show as a rule, but one shorter than a toast, such as a damage chip, can be
-     hidden whole. Item 104 left a favorite's own move's toast unseen; every other toast stays where
-     it is. Read from the code and item 104's pictures, not measured. Found planning item 104.
-     In batch 15.
-110. **Focus lost when a favorite's move isn't made:** where the favorites lie in two lists (1366
-     px), Move down from the keyboard on the first list's last favorite puts it first in the second,
-     focus on it (item 74). If its order isn't made (Sending Stone not reached, refused, or too
-     slow), the favorite goes back to the first list and focus goes nowhere: no row has it and no
-     ring shows, while its toast says why. `useFavoriteList`
-     (`src/features/sheet/components/favorites/use-favorite-list.ts`) gives focus to the move alone,
-     never to the row put back. The known limits list one such case, its move refused because
-     Foundry's sheet changed meanwhile. Seen in Chromium with Sending Stone not reached. Found
-     fixing item 104's review. In batch 15.
+
+Items 109 and 110, a toast over the control that has focus and focus lost when a favorite's move
+isn't made, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
 
 **Asked for on 2026-11-28, after the session of 2026-11-27**
 
@@ -1022,6 +1007,17 @@ knocked Unconscious, which could lose the rest of the return, found building ite
      offered, spent and removed, failed once in a run of the related tests while the machine's load
      was about 12, and passed alone at the same commit and in the whole Jest. Its cause isn't read;
      a wait that runs out under load is likeliest. Found building item 131. In no batch yet.
+147. **The turn's toast over the sheet's row of tabs:** it starts just below the page's header
+     (`turn-toast.tsx`), so from 1024 px it lies over the sheet's row of tabs for its 5 seconds, or
+     8 with Undo, and over the top of a phone's Combat pane, where End turn's heading takes focus: a
+     tab reached by the keyboard meanwhile is under it. Item 109 moves the roll toasts alone. Found
+     planning item 109. In no batch yet.
+148. **Menus and popovers under the toasts:** a row's menu and the app's popovers are drawn at
+     `z-50`, under the toasts' 100001, so one opened by a right-click or a long-press where a toast
+     lies is partly under it until the toast goes, or, for one that waits, until its × is pressed;
+     item 109 moves the toasts only for one opened from the keyboard. The cog's settings and the
+     Rolls popover are over them, at 100002. The owner chose, on 2026-12-03, to leave raising them
+     to a later item (focus-Q4). Found planning item 109. In no batch yet.
 
 ## v1.0
 
@@ -1356,10 +1352,10 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   A wizard's book works as it is. A 2014 domain spell added by hand comes in not prepared, is
   offered Prepare, and counts toward the cleric's prepared spells once prepared.
 - After Prepare or Unprepare, where the next sheet draws the spell's row anew (a utility spell such
-  as Bless, a favorite that turns from a spell's row to an action's, or a spell unprepared on the
-  Actions tab, which leaves it), keyboard focus goes to the page, as after Remove from favorites
-  among the favorites; under the Spells tab's Prepared, a spell unprepared leaves the list and focus
-  goes to the next spell's row.
+  as Bless, or a spell unprepared on the Actions tab, which leaves it), keyboard focus goes to the
+  page, as after Remove from favorites among the favorites; among the favorites, a spell drawn anew,
+  as one turned from a spell's row to an action's, keeps it. Under the Spells tab's Prepared, a
+  spell unprepared leaves the list and focus goes to the next spell's row.
 - Under the Spells tab's Prepared, a wizard's ritual left unprepared, which the rules let them cast
   from their book, is hidden, as dnd5e's own Prepared filter hides it; one set to Ritual Only in
   Foundry stays.
@@ -1367,10 +1363,15 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   though the Actions tab may list it.
 - The Spells tab's All or Prepared, and whether the Actions tab's Spell slots is folded, are kept
   for each character on each device: another device starts at All, unfolded.
-- Where the favorites lie in two lists, a favorite with keyboard focus that goes to the other list
-  for any reason but its own Move up or Move down leaves focus on the page: its move refused because
-  Foundry's sheet changed meanwhile, an order made in Foundry or on another device, a favorite added
-  or removed, or the window resized.
+- A roll's toast steps below the control with keyboard focus, but not below one clicked or tapped:
+  at about 1296 to 1435 px a click's toast lies over the first favorite of the second list for its 4
+  seconds.
+- On a screen too short for a toast below the control with keyboard focus, as a phone turned
+  sideways, the toasts stay over it.
+- The turn's toast, below the header, doesn't move for focus (item 147).
+- Where the window crosses the width at which the favorites take a column of their own (about 1436
+  px with Combat and Chat beside), they're drawn anew, beside the tab or at its top, and keyboard
+  focus on one goes to the page.
 - Dishes from the Magical Recipe Book need dnd5e 5 for now (dnd5e 6 is planned for v2.0).
 - A dish's effect ends with world time: a table that never advances time keeps it until the next
   dish replaces it or the Gamemaster deletes it.

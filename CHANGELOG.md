@@ -56,6 +56,18 @@ so an item from it is named with its number when it was built, which may since b
   they were. Done by the Gamemaster's Foundry, where one is connected. Needs Sending Stone 0.59.0 in
   Foundry; with an older one, the Gamemaster rolls such a card's saves and damage by hand. (module,
   item 133)
+- **Toasts keep clear of what has keyboard focus.** Where a roll's toast would lie over the control
+  you've reached or used from the keyboard, as the first favorite of the second list on a laptop
+  1296 to 1435 px wide, or a row just under the tabs on a phone, the toasts start 8 px below it
+  instead, below the whole of a row's menu opened from the keyboard, and go back once focus moves
+  on. A click or a tap leaves them where they are, and on a screen too short for a toast below the
+  control they stay over it. Help's Roll results says so. (app, item 109)
+- **Focus stays on a favorite the list draws anew.** Where your favorites lie in two lists, one
+  moved from the keyboard to the other list whose order isn't saved, as when Sending Stone can't be
+  reached, goes back with focus on it, where focus went to the page. And a favorite with focus keeps
+  it as the list draws it anew for any other reason: an order made in Foundry or on another device,
+  one added or removed, the window resized from one list to two or back, or a spell turned to an
+  action by Prepare; the sheet scrolls to it. (app, item 110)
 
 ### Enhancements
 
@@ -84,18 +96,27 @@ so an item from it is named with its number when it was built, which may since b
   slots from "1st · 4 left", preset, to "4th · 1 left", none of the levels he has no slots of; at
   the 3rd the game spends one 3rd and no 1st, its card scaled 2; with no 1st left, "1st · 0 left"
   can't be chosen and the 2nd is preset; and at 1280 px in the Table layout the same (item 131).
-  (app, items 119, 123, 131 and 133)
+  `toasts`' new T10a, at 390 and 768 px, finds keyboard focus on the first control in Actions, under
+  the waiting toast, starting the toasts 8 px below it, and Tab on past their place putting them
+  back below the row (item 109). `favoriting`'s part 14, in its plain and dnd5e 6.0.5 runs, checks
+  at 1366 px Enter on Stealth's roll, first of the second list, starting its toast below it, a click
+  on the header putting them back, and a mouse click leaving its toast over it (item 109); his spell
+  slots' Move down with its order lost put back with focus on them, and focus on the first of the
+  second list kept as the window narrows and widens (item 110); and at 1280 px a damage chip under
+  their place rolled by Enter (item 109), and a Move up with its order lost put back with focus on
+  it, which React keeps, as within one list the row is moved and not drawn anew. (app, items 109,
+  110, 119, 123, 131 and 133)
 - **Jest tests.** `chip-row.test.tsx` and `profile-choice.test.tsx`, new, pin a row of chips as a
   radio group named by its legend and its `aria-labelledby`, its one stop, each arrow, wrapping and
   skipping, the first that can be chosen as the stop, a click, Space and Enter, and `chosenRef`;
-  `use-picker/utils.test.ts` the chips that can be chosen, now one set of rules for both pickers
-  (`poolChips`, `levelChips`, `ammunitionChips`, `modeChips`), and who can't be targeted, and why
-  (`untargetedWords`, `whomOf`); `use-picker.test.tsx` Cure Wounds' Cast at walked by the arrows and
-  Tab on to the targets, an item's Magic Weapon whose 3rd, which enchants nothing, can't be chosen,
-  the line under a list to tap, to tick and under "No one matches", each reason as its button's
-  description, and none under a potion's or Shield's "At: Self"; the companion pane's Bite saying
-  it's on no scene; and `help/constants.test.ts` Attacks' new sentence. Others pin a feature's spell
-  slot (item 131): the sheet's `spellSlot` read, and dropped where it's malformed, the activity kept
+  `use-picker/utils.test.ts` the chips that can be chosen (`poolChips`, `levelChips`,
+  `ammunitionChips`, `modeChips`), and who can't be targeted, and why (`untargetedWords`, `whomOf`);
+  `use-picker.test.tsx` Cure Wounds' Cast at walked by the arrows and Tab on to the targets, an
+  item's Magic Weapon whose 3rd, which enchants nothing, can't be chosen, the line under a list to
+  tap, to tick and under "No one matches", each reason as its button's description, and none under a
+  potion's or Shield's "At: Self"; the companion pane's Bite saying it's on no scene; and
+  `help/constants.test.ts` Attacks' new sentence. Others pin a feature's spell slot (item 131): the
+  sheet's `spellSlot` read, and dropped where it's malformed, the activity kept
   (`sending-stone.test.ts`); the levels a way may spend, never pact magic's, when none has enough
   left, the one preset, and the row named Spell slot (`featureSlotPools`, `featureSlotsOut`,
   `featureDefaultPool` and `slotRowLabel`, `action-groups.test.ts`); its note beneath the row and
@@ -103,7 +124,19 @@ so an item from it is named with its number when it was built, which may since b
   (`action-entry/utils.test.ts`, `action-entry.test.tsx`); the picker's Spell slot row and the slot
   it sends (`use-picker.test.tsx`, `use-picker/utils.test.ts`); the checks "slots" and "slot"
   (`checks.test.ts`); the app answering `featureSlots: 1` (`route.test.ts` and the routes golden);
-  and Help's Spells and features (`constants.test.ts`). (app, items 119, 123 and 131)
+  and Help's Spells and features (`constants.test.ts`). Others pin the toasts clear of keyboard
+  focus (item 109): where they start, each edge of a control's ring, and a log with nothing drawn
+  crossed by a control (`clearOfFocus`, U26), and the control under them, by their region's own
+  z-index, read from it (`keyboardFocusUnder`, U27, `roll-toasts.test.ts`); and, through the toasts
+  themselves, 8 px below a focused control, rounded up, back as focus leaves or a pointer takes its
+  ring away, again on a scroll, a key, the log's size and the window's resize, their own where the
+  first toast has no room below, below the whole of a row's menu, and nothing measured while none is
+  drawn (C25, `roll-toasts.test.tsx`), with Help's Roll results (`constants.test.ts`). Others pin a
+  favorite drawn anew keeping focus (item 110): `focusRowIfLost` (`favorites/utils.test.ts`); and
+  focus given back to a favorite whose move isn't made, an item's or a skill's, never where focus
+  went elsewhere, kept as the list draws it anew, forgotten once it's no longer listed, kept on one
+  reached from another as by Tab, and never on a row listed inside one open above it
+  (`favorites.integration.test.tsx`). (app, items 109, 110, 119, 123 and 131)
 - **The module harness.** `feature-slots.mjs`, a new harness, runs S0 to S11 in four runs, under
   dnd5e 5.3.3 and 6.0.5, with and without Midi-QOL (item 131): which apps read a feature's slot
   (`featureSlots`); the sheet byte for byte as before to an older app, and to a reader only each
@@ -127,6 +160,12 @@ so an item from it is named with its number when it was built, which may since b
   and while she is another form; and a chain of forms points each form's cards. Foundry's chat
   stand-in writes messages in a batch, with faults, and passes a message's update options on to
   `updateChatMessage` (`dice-core.mjs`). (module, items 131 and 133)
+- **Refactors.** The rules of which chip can be chosen, kept twice, once in each picker, are one set
+  in use-picker's utils (`poolChips`, `levelChips`, `ammunitionChips` and `modeChips`), and a row of
+  chips and a long list of ways or creatures share the one Tab stop and the arrows with Wild Shape's
+  Beasts and a summoning's creatures (`stopOf` and `arrows`, `src/features/sheet/utils/arrows.ts`)
+  (item 123); `focusRowIfLost` moves unchanged to the favorites' `utils.ts`, for both their hooks
+  (item 110). (app, items 110 and 123)
 
 ## v0.58.0 — 2026-12-03
 
