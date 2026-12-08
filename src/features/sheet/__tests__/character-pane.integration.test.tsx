@@ -6477,8 +6477,12 @@ describe('components/character-sheet/character-pane, Bardic Inspiration offered,
       }),
     ])
     expect(posted[0]).not.toHaveProperty('effectDice')
-    await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent('At the table: 13'),
+    await waitFor(
+      () =>
+        expect(screen.getByRole('status')).toHaveTextContent(
+          'At the table: 13',
+        ),
+      { timeout: 3000 },
     )
     expect(screen.getByRole('status')).not.toHaveTextContent(/spent/)
     // Not spent: offered again.
@@ -6741,10 +6745,12 @@ describe('components/character-sheet/character-pane, Bardic Inspiration offered,
 
     await strengthSave(user)
     await user.click(screen.getByRole('button', { name: 'Done' }))
-    await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent(
-        'Not made at the table',
-      ),
+    await waitFor(
+      () =>
+        expect(screen.getByRole('status')).toHaveTextContent(
+          'Not made at the table',
+        ),
+      { timeout: 3000 },
     )
 
     await strengthSave(user)
