@@ -1302,6 +1302,50 @@ describe('a summoning’s creature chosen, from module 0.58.0 (item 130)', () =>
     ])
   })
 })
+// Module 0.59.0 (item 132): a transformation with a choice, cast in a way it offers, and for one
+// by Challenge Rating the creature its player chose.
+describe('a transformation with a choice, from module 0.59.0 (item 132)', () => {
+  const wolf = 'Compendium.dnd5e.monsters.Actor.wolf000000000000'
+  const transform = { profile: 'polymorphCr00000', creature: wolf }
+  const polymorph = {
+    ...summoning,
+    item: 'polymorph',
+    activity: 'pmTransform',
+    slot: 'spell4',
+    summon: undefined,
+    transform,
+  }
+
+  it('takes a use saying how it transforms, with a creature or none', () => {
+    expect(parseKind(polymorph, {}).success).toBe(true)
+    expect(
+      parseKind(polymorph, { transform: { profile: 'packWolf0000000' } })
+        .success,
+    ).toBe(true)
+    expect(parseKind(polymorph, { transform: undefined }).success).toBe(true)
+  })
+
+  it.each([
+    ['a way that isn’t an id', { profile: 'Riding Horse' }],
+    ['no way', { creature: wolf }],
+    [
+      'a creature that isn’t a compendium Actor',
+      { ...transform, creature: 'Actor.wolf000000000000' },
+    ],
+    ['anything else', { ...transform, count: 2 }],
+  ])('refuses a use transforming with %s', (_name, chosen) => {
+    expect(parseKind(polymorph, { transform: chosen }).success).toBe(false)
+  })
+
+  it('takes how it transforms only on a use, and not with a creature summoned', () => {
+    expect(issuesOf(perception, { transform })).toEqual([
+      ['transform', 'Only a use transforms'],
+    ])
+    expect(issuesOf(polymorph, { summon: summoning.summon })).toEqual([
+      ['transform', 'A use summons or transforms, not both'],
+    ])
+  })
+})
 
 describe('a use at its user, from module 0.22.0', () => {
   it('takes a use at its user, besides its targets, or none', () => {

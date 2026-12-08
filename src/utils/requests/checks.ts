@@ -9,6 +9,7 @@ import {
   checkLinked,
   checkEnchant,
   checkSummon,
+  checkTransform,
   checkAloneChoices,
   throws,
 } from '@/utils/requests/check-linked'
@@ -26,6 +27,7 @@ import type {
   SheetAction,
   SheetEnchantment,
   SheetSlotSpend,
+  SheetUse,
   SheetUses,
   SlotPool,
   CastIndex,
@@ -344,7 +346,8 @@ function checkAttack(
  * no more combatants than it takes at the level it's cast at, or from module 0.56.0 more where the
  * game takes them, all of them combatants its player can see? An enchant activity is used at no
  * one, its user neither, as `checkEnchant` says, and a summon activity, from module 0.54.0, as
- * `checkSummon` says. One made at its user too, from module 0.22.0, is only where the game makes
+ * `checkSummon` says; a transformation with a choice, from module 0.59.0, as `checkTransform` says,
+ * at whom it takes. One made at its user too, from module 0.22.0, is only where the game makes
  * it so, of one with targets beyond its user, whose own combatant isn't among them too, and counts
  * as one of them.
  * Whatever else it spends, such as its uses, the game checks as it would spend it.
@@ -367,19 +370,19 @@ function checkUse(
   if (slot) return slot
   // From module 0.58.0 one used as it is chooses nothing and is used at no one, its user neither.
   if (action.activity.inFoundry) return checkAsIs(input)
-  // Only a summon activity summons, from module 0.54.0.
-  if (input.summon !== undefined && action.activity.type !== 'summon') {
-    return 'unknown'
-  }
+  if (namesOtherChoice(input, action.activity)) return 'unknown'
   if (action.activity.type === 'enchant') {
     // It's used at no one, its user neither, as the game refuses.
     if (input.self) return 'target'
     return checkEnchant(input, action, sheet, casts)
   }
-  // Only an enchant activity enchants.
-  if (input.enchant !== undefined) return 'unknown'
   if (action.activity.type === 'summon') {
     return checkSummon(input, action, sheet, casts)
+  }
+  // From module 0.59.0 a transformation with a choice in a way it offers there, at whom it takes.
+  if (action.activity.transform) {
+    const transformed = checkTransform(input, action, sheet, casts)
+    if (transformed) return transformed
   }
   const targets = input.targets ?? []
   const { base, level } = levelsOf(input, action, sheet, casts)
@@ -395,10 +398,23 @@ function checkUse(
 }
 
 /**
+ * Does a use name a choice its activity doesn't make: an enchantment, of anything but an enchant
+ * activity; from module 0.54.0 a creature summoned, of anything but a summon activity; and from
+ * module 0.59.0 a transformation, of anything but one with a choice?
+ */
+function namesOtherChoice(input: RollRequestInput, use: SheetUse): boolean {
+  return (
+    (input.enchant !== undefined && use.type !== 'enchant') ||
+    (input.summon !== undefined && use.type !== 'summon') ||
+    (input.transform !== undefined && !use.transform)
+  )
+}
+
+/**
  * Can the creatures a summoning by Challenge Rating may summon be listed, from module 0.58.0: one
- * of the character's own actions, identified, whose summoning its sheet marks `choosable`
- * (`unknown` else), and one of its profiles, offered at the level asked, where it's asked at one
- * (`creature` else).
+ * of the character's own actions, identified, whose summoning, or from module 0.59.0 whose
+ * transformation, its sheet marks `choosable` (`unknown` else), and one of its profiles, offered at
+ * the level asked, where it's asked at one (`creature` else).
  */
 function checkSummonCreatures(
   input: RollRequestInput,
@@ -409,9 +425,10 @@ function checkSummonCreatures(
   const action = sheetActions(sheet).find(
     ({ id, activity }) => id === asked.item && activity?.id === asked.activity,
   )
-  const summon = action?.identified ? action.activity?.summon : undefined
-  if (!summon?.choosable) return 'unknown'
-  const profile = summon.profiles.find(({ id }) => id === asked.profile)
+  const use = action?.identified ? action.activity : undefined
+  const choosing = [use?.summon, use?.transform].find(block => block?.choosable)
+  if (!choosing) return 'unknown'
+  const profile = choosing.profiles.find(({ id }) => id === asked.profile)
   if (!profile) return 'creature'
   const { level } = asked
   const offered =
@@ -422,12 +439,16 @@ function checkSummonCreatures(
 }
 
 /**
- * Can a use made as it is be, from module 0.58.0, its card finished in Foundry: with no creature or
- * enchantment chosen, as nothing it chooses (`unknown`), and at no one, its user neither
- * (`target`), as the game refuses.
+ * Can a use made as it is be, from module 0.58.0, its card finished in Foundry: with no creature,
+ * enchantment or, from module 0.59.0, transformation chosen, as nothing it chooses (`unknown`), and
+ * at no one, its user neither (`target`), as the game refuses.
  */
 function checkAsIs(input: RollRequestInput): RollRefusal | undefined {
-  if (input.summon !== undefined || input.enchant !== undefined) {
+  if (
+    input.summon !== undefined ||
+    input.enchant !== undefined ||
+    input.transform !== undefined
+  ) {
     return 'unknown'
   }
   return input.self || (input.targets ?? []).length > 0 ? 'target' : undefined
