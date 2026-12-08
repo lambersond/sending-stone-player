@@ -21,6 +21,22 @@ so an item from it is named with its number when it was built, which may since b
 
 ## v0.59.0-rc
 
+### Features
+
+- **A feature's spell slot: named, and a higher one where Foundry allows.** A way of a feature that
+  spends a spell slot, such as Wild Companion's Summon with Spell Slot, now says which beneath its
+  row: "1st-level slot or higher" where its activity in Foundry scales by the slot's level,
+  "1st-level slot" where it doesn't, or "2 2nd-level slots" for one that spends two; with none left
+  that it can spend, "No slots left", faded, as a spell out of slots is. Its Info has a Spell slot
+  row of the levels it may spend. Where it may spend more than one of the levels the character has,
+  its Use's picker asks which in a Spell slot row, "1st · 4 left" and on, a level with too few left
+  greyed, preset to its own where enough are left, else to the lowest with enough; a higher one is
+  spent as dnd5e's usage dialog spends it, its card scaled with it. Before, such a way spent a slot
+  of its own level only, refused with none of that level left, and the sheet never named it. A way
+  that gives a slot back, such as Font of Magic's Regain Spell Slot, is used at its own level, as
+  before. Help's Spells and features says so. Needs Sending Stone 0.59.0 in Foundry; with an older
+  one, such a way spends a slot of its own level only, unnamed. (app and module, item 131)
+
 ### Fixes
 
 - **The picker's rows of choices answer the arrow keys.** Cast at, At level, Spell slot, Ammunition,
@@ -62,7 +78,13 @@ so an item from it is named with its number when it was built, which may since b
   target, and `constant`'s Slam that it's not on a scene (item 119). `wildshape`'s Moonbeam begun as
   a beast posts its card too, by the form: after each return, under dnd5e 5.3.3 and 6.0.5, Foundry's
   card names her own Moonbeam and its save, spoken by her, and the app's chat holds it once, on her
-  side, its stored item hers (item 133). (app, items 119, 123 and 133)
+  side, its stored item hers (item 133). `uses` sets Wild Companion's slot way as dnd5e has it, its
+  target scaling by the slot's level and its activity allowing scaling, with no most: beneath the
+  row it says "1st-level slot or higher", and its Use opens the picker with Spell slot, Thorin's
+  slots from "1st · 4 left", preset, to "4th · 1 left", none of the levels he has no slots of; at
+  the 3rd the game spends one 3rd and no 1st, its card scaled 2; with no 1st left, "1st · 0 left"
+  can't be chosen and the 2nd is preset; and at 1280 px in the Table layout the same (item 131).
+  (app, items 119, 123, 131 and 133)
 - **Jest tests.** `chip-row.test.tsx` and `profile-choice.test.tsx`, new, pin a row of chips as a
   radio group named by its legend and its `aria-labelledby`, its one stop, each arrow, wrapping and
   skipping, the first that can be chosen as the stop, a click, Space and Enter, and `chosenRef`;
@@ -72,10 +94,29 @@ so an item from it is named with its number when it was built, which may since b
   Tab on to the targets, an item's Magic Weapon whose 3rd, which enchants nothing, can't be chosen,
   the line under a list to tap, to tick and under "No one matches", each reason as its button's
   description, and none under a potion's or Shield's "At: Self"; the companion pane's Bite saying
-  it's on no scene; and `help/constants.test.ts` Attacks' new sentence. (app, items 119 and 123)
-- **The module harness.** `wildshape.mjs`'s new section 11g pins a form's cards pointed at her own
-  copy (item 133), in each of its three runs: every ending points the form's cards of her Moonbeam
-  at hers, in one batch by the Gamemaster, sent again as `chat.message.updated`; the Wolf's Bite,
+  it's on no scene; and `help/constants.test.ts` Attacks' new sentence. Others pin a feature's spell
+  slot (item 131): the sheet's `spellSlot` read, and dropped where it's malformed, the activity kept
+  (`sending-stone.test.ts`); the levels a way may spend, never pact magic's, when none has enough
+  left, the one preset, and the row named Spell slot (`featureSlotPools`, `featureSlotsOut`,
+  `featureDefaultPool` and `slotRowLabel`, `action-groups.test.ts`); its note beneath the row and
+  its fading, `viewOf`'s `spent` where `featureSlotsOut` alone decides it, and its Info row
+  (`action-entry/utils.test.ts`, `action-entry.test.tsx`); the picker's Spell slot row and the slot
+  it sends (`use-picker.test.tsx`, `use-picker/utils.test.ts`); the checks "slots" and "slot"
+  (`checks.test.ts`); the app answering `featureSlots: 1` (`route.test.ts` and the routes golden);
+  and Help's Spells and features (`constants.test.ts`). (app, items 119, 123 and 131)
+- **The module harness.** `feature-slots.mjs`, a new harness, runs S0 to S11 in four runs, under
+  dnd5e 5.3.3 and 6.0.5, with and without Midi-QOL (item 131): which apps read a feature's slot
+  (`featureSlots`); the sheet byte for byte as before to an older app, and to a reader only each
+  `spellSlot` added, Wild Companion's levels 1 to 9, an unscaled copy's own, a most of 2, steps of
+  2, a cost of 2, Font of Magic's two ways, a damage feature and a summoning used as it is, and none
+  for two targets, a forward, a spell or a Cast; a form's and a companion's sheet alike; sent again
+  on a heartbeat's answer that turns it on or off; and the use at the level chosen, refused "slot"
+  or "consume" with nothing spent, or the slot ignored as before, a forward's use unscaled. dnd5e's
+  activity stand-in's `canScale` follows dnd5e's, its consumption's scaling keeping its most
+  (`activity5e.mjs`), and `summons.mjs`'s Wild Companion has its slot way as dnd5e has it, scaling
+  by the slot's level. `wildshape.mjs`'s new section 11g pins a form's cards pointed at her own copy
+  (item 133), in each of its three runs: every ending points the form's cards of her Moonbeam at
+  hers, in one batch by the Gamemaster, sent again as `chat.message.updated`; the Wolf's Bite,
   another character's card, a Polymorph's and her own are left, a card of the form's Moonbeam spoken
   by Rowan or by an alias alone keeps its speaker, and a use's naming Rowan its `usage.actor`; no
   uuid is written where a card's release keeps none, and under dnd5e 5.3.3 a card whose
@@ -85,7 +126,7 @@ so an item from it is named with its number when it was built, which may since b
   damage; the app's Damage of a use made in form is done after the return, refused under Midi-QOL
   and while she is another form; and a chain of forms points each form's cards. Foundry's chat
   stand-in writes messages in a batch, with faults, and passes a message's update options on to
-  `updateChatMessage` (`dice-core.mjs`). (module, item 133)
+  `updateChatMessage` (`dice-core.mjs`). (module, items 131 and 133)
 
 ## v0.58.0 — 2026-12-03
 

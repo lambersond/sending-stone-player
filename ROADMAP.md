@@ -889,13 +889,9 @@ brings, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0.
 
 **Found while building Batch 14**
 
-131. **A feature's spell-slot way at a higher level:** a way of a feature that spends a spell slot,
-     such as Wild Companion's "Summon with Spell Slot", spends from the app a slot of its own level
-     only (Wild Companion's 1st): with none of that level left it's refused, though higher slots are
-     left and dnd5e's dialog would let it be used with one. The sheet never names the slot such a
-     way spends (`consumedBy`, the module's `scripts/sheet-rolls.mjs`, reads an item's and an
-     activity's uses and old-style resources, not spell slots). Found planning item 127. In
-     batch 15.
+Item 131, a feature's spell-slot way at a higher level, is done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.59.0-rc.
+
 132. **Transformations with a choice from the app:** a transformation by Challenge Rating, such as
      Polymorph, or into one of several creatures, is still used in Foundry, where dnd5e asks which
      in a window on the client that uses it; from module 0.58.0 only one into one set creature is
@@ -1003,6 +999,29 @@ knocked Unconscious, which could lose the rest of the return, found building ite
      under load, a notice was still there: 33 of its 46, and it passed when rerun. Part 7 could
      check that the prompt closed, and part 8 wait for the notice to go before it counts. Found in
      batch 15's whole e2e pass after its first step. In no batch yet.
+144. **A slot given back at a higher level:** a way that gives a spell slot back, such as Font of
+     Magic's Regain Spell Slot (Sorcery Points into a slot of the 1st to the 5th), is used from the
+     app at its own level, the 1st: the sheet names no slot for it (`spentSlotOf`, the module's
+     `scripts/sheet-rolls.mjs`, names only a slot spent), and a use's slot is taken only where its
+     activity spends one. Its row could say it regains a 1st-level slot or higher, and its picker
+     ask the level, with no slot left needed, only slots of that level, and its Sorcery Points' cost
+     by level shown; Midi-QOL's handling of it isn't read. The owner chose, on 2026-12-03, spent
+     slots only for batch 15 (slots-Q2). Found planning item 131. In no batch yet.
+145. **A fixed spell level on anything but a spell names the wrong slot:** an item that isn't a
+     spell but carries dnd5e's fixed spell level (`flags.dnd5e.spellLevel`, as a scroll's, its
+     `value` 3 and its `base` 1), with an activity that spends a spell slot scaling by the slot's
+     level, is named a 1st-level slot with no higher, as `slotSteps` (the module's
+     `scripts/sheet-rolls.mjs`) never scales such an item; but dnd5e's `_prepareUsageScaling` scales
+     its use by `value - base` before it spends, so a 3rd is spent. The module's own check of its
+     cost (`scaleAsUsed`, `scripts/command-uses.mjs`) already counts it as dnd5e does. Hard to
+     reach: a scroll's activities come from a spell, and a spell names no slot this way. The sheet
+     could name the level dnd5e spends. Found building item 131. In no batch yet.
+146. **character-pane's Bardic Inspiration test under load:**
+     `src/features/sheet/__tests__/character-pane.integration.test.tsx`'s "offers Vex’s die on a
+     Strength save, left out, last, and sends none while it stays out", among Bardic Inspiration
+     offered, spent and removed, failed once in a run of the related tests while the machine's load
+     was about 12, and passed alone at the same commit and in the whole Jest. Its cause isn't read;
+     a wait that runs out under load is likeliest. Found building item 131. In no batch yet.
 
 ## v1.0
 
@@ -1298,6 +1317,15 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 - A feature with uses whose activities name nothing to spend spends none when used from the app, as
   when it's used in Foundry: tap its uses to spend one, or add the spending to its activity in
   Foundry.
+- A feature's way that spends a spell slot, such as Wild Companion's, may spend a higher one from
+  the app only where its activity allows it as dnd5e's usage dialog does: on its Consumption tab in
+  Foundry, Allow Scaling on and the spell slot's Scaling at Slot Level. Otherwise it spends a slot
+  of its own level, refused with none of that level left, as in Foundry; with a module before 0.59.0
+  it always does, and the sheet doesn't name the slot.
+- Damage on its own from a feature's way that spends a spell slot is rolled, and with Spend on
+  spends its slot, at the feature's own level: Use it for a higher one.
+- A way that gives a spell slot back, such as Font of Magic's Regain Spell Slot, is used from the
+  app at its own level: use it in Foundry for a higher one (item 144).
 - A spell slot's dots can be tapped on the Spells tab, in the Actions tab's Spell slots and on a
   spell-slots favorite; a companion's sheet, a pool of more than nine slots and a pool a module adds
   under a key of its own show the count only.
