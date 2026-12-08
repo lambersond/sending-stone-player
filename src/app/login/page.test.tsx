@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { redirect } from 'next/navigation'
 import LoginPage from './page'
 import { enabledSocialProviders } from '@/auth-providers'
+import { isPublicDevice } from '@/lib/public-device'
 import { getCurrentUser } from '@/lib/session'
 
 jest.mock('next/navigation', () => ({
@@ -11,6 +12,10 @@ jest.mock('next/navigation', () => ({
 }))
 jest.mock('@/auth-providers', () => ({ enabledSocialProviders: jest.fn() }))
 jest.mock('@/lib/session', () => ({ getCurrentUser: jest.fn() }))
+jest.mock('@/lib/public-device', () => ({ isPublicDevice: jest.fn() }))
+jest.mock('./public-device-switch', () => ({
+  PublicDeviceSwitch: ({ on }: any) => <p>public device: {String(on)}</p>,
+}))
 jest.mock('@/components/sign-in-buttons/sign-in-buttons', () => ({
   SignInButtons: ({ providers, callbackURL, errorCallbackURL }: any) => (
     <p>
@@ -28,6 +33,7 @@ describe('app/login/page', () => {
   beforeEach(() => {
     jest.mocked(getCurrentUser).mockResolvedValue(undefined)
     jest.mocked(enabledSocialProviders).mockReturnValue(['google', 'discord'])
+    jest.mocked(isPublicDevice).mockResolvedValue(false)
   })
 
   it('offers the enabled providers', async () => {
@@ -55,7 +61,23 @@ describe('app/login/page', () => {
     expect(
       screen.getByText(/No sign-in providers are set up yet/),
     ).toBeInTheDocument()
+    // Item 140: no Public device switch with no provider to ask.
+    expect(screen.queryByText(/^public device:/)).not.toBeInTheDocument()
   })
+
+  it.each([false, true])(
+    'gives the Public device switch the device’s state, %p, under the buttons (item 140)',
+    async on => {
+      jest.mocked(isPublicDevice).mockResolvedValue(on)
+      render(await LoginPage(props()))
+
+      const buttons = screen.getByText(/^providers:/)
+      const device = screen.getByText(`public device: ${on}`)
+      expect(buttons.compareDocumentPosition(device)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      )
+    },
+  )
 
   it('sends someone already signed in to their characters', async () => {
     jest.mocked(getCurrentUser).mockResolvedValue({ id: 'user-1' } as any)
