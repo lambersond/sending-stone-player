@@ -449,6 +449,15 @@ export const IN_FOUNDRY = 1
 export const FEATURE_SLOTS = 1
 
 /**
+ * The format of transformations with a choice this app reads, as it tells the module
+ * (`transforms`): from module 0.59.0, a transformation by Challenge Rating, or into one of several
+ * set creatures, and Midi-QOL's own, cast from here with the way it transforms chosen, and the
+ * creature of one by Challenge Rating listed for its player to choose, which the module sends,
+ * lists and takes only then.
+ */
+export const TRANSFORMS = 1
+
+/**
  * A creature type or size's key, as dnd5e names one, such as "fey" or "lg": one a summon activity
  * offers, from module 0.54.0.
  */

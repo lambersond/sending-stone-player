@@ -110,6 +110,9 @@ const FEATURES = {
   // Changed on purpose (item 131): from module 0.59.0, the spell slot a feature's way spends, and a
   // higher one sent where it may.
   featureSlots: 1,
+  // Changed on purpose (item 132): from module 0.59.0, transformations with a choice cast from the
+  // app, and a creature by Challenge Rating chosen.
+  transforms: 1,
 }
 const world = { id: 'erebor', title: 'Return to Erebor' }
 const campaign = { id: 'camp-a', title: 'The Lonely Mountain' }
@@ -864,7 +867,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 121): `moreTargets` follows, last.
         // Changed on purpose (item 129): `inFoundry` follows, last.
         // Changed on purpose (item 131): `featureSlots` follows, last.
-        expect(Object.keys(features).slice(-16, -8)).toEqual([
+        // Changed on purpose (item 132): `transforms` follows, last.
+        expect(Object.keys(features).slice(-17, -9)).toEqual([
           'favorites',
           'dishes',
           'effects',
@@ -897,7 +901,8 @@ describe('app/api/events', () => {
       // Changed on purpose (item 121): `moreTargets` follows, last.
       // Changed on purpose (item 129): `inFoundry` follows, last.
       // Changed on purpose (item 131): `featureSlots` follows, last.
-      expect(Object.keys(features).slice(0, -13)).toEqual([
+      // Changed on purpose (item 132): `transforms` follows, last.
+      expect(Object.keys(features).slice(0, -14)).toEqual([
         'commands',
         'slimSheets',
         'maxBytes',
@@ -934,7 +939,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 121): `moreTargets` follows, last.
         // Changed on purpose (item 129): `inFoundry` follows, last.
         // Changed on purpose (item 131): `featureSlots` follows, last.
-        expect(Object.keys(features).slice(-14, -12)).toEqual([
+        // Changed on purpose (item 132): `transforms` follows, last.
+        expect(Object.keys(features).slice(-15, -13)).toEqual([
           'effects',
           'wildShape',
         ])
@@ -964,7 +970,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 121): `moreTargets` follows, last.
         // Changed on purpose (item 129): `inFoundry` follows, last.
         // Changed on purpose (item 131): `featureSlots` follows, last.
-        expect(Object.keys(features).slice(-13, -11)).toEqual([
+        // Changed on purpose (item 132): `transforms` follows, last.
+        expect(Object.keys(features).slice(-14, -12)).toEqual([
           'wildShape',
           'aloneChoices',
         ])
@@ -998,7 +1005,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 121): `moreTargets` follows, last.
         // Changed on purpose (item 129): `inFoundry` follows, last.
         // Changed on purpose (item 131): `featureSlots` follows, last.
-        expect(Object.keys(features).slice(-12, -10)).toEqual([
+        // Changed on purpose (item 132): `transforms` follows, last.
+        expect(Object.keys(features).slice(-13, -11)).toEqual([
           'aloneChoices',
           'hitPoints',
         ])
@@ -1024,7 +1032,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 121): `moreTargets` follows, last.
         // Changed on purpose (item 129): `inFoundry` follows, last.
         // Changed on purpose (item 131): `featureSlots` follows, last.
-        expect(Object.keys(features).slice(-11, -9)).toEqual([
+        // Changed on purpose (item 132): `transforms` follows, last.
+        expect(Object.keys(features).slice(-12, -10)).toEqual([
           'hitPoints',
           'diceAsks',
         ])
@@ -1049,7 +1058,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 121): `moreTargets` follows, last.
         // Changed on purpose (item 129): `inFoundry` follows, last.
         // Changed on purpose (item 131): `featureSlots` follows, last.
-        expect(Object.keys(features).slice(-10, -8)).toEqual([
+        // Changed on purpose (item 132): `transforms` follows, last.
+        expect(Object.keys(features).slice(-11, -9)).toEqual([
           'diceAsks',
           'coins',
         ])
@@ -1074,7 +1084,11 @@ describe('app/api/events', () => {
         // Changed on purpose (item 121): `moreTargets` follows, last.
         // Changed on purpose (item 129): `inFoundry` follows, last.
         // Changed on purpose (item 131): `featureSlots` follows, last.
-        expect(Object.keys(features).slice(-9, -7)).toEqual(['coins', 'health'])
+        // Changed on purpose (item 132): `transforms` follows, last.
+        expect(Object.keys(features).slice(-10, -8)).toEqual([
+          'coins',
+          'health',
+        ])
         // The module describes another creature's health only to a listener whose answer says
         // `"health": 1`, a whole number of 1 or more.
         expect(features.health).toBe(1)
@@ -1095,7 +1109,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 121): `moreTargets` follows, last.
         // Changed on purpose (item 129): `inFoundry` follows, last.
         // Changed on purpose (item 131): `featureSlots` follows, last.
-        expect(Object.keys(features).slice(-8, -6)).toEqual(['health', 'quiet'])
+        // Changed on purpose (item 132): `transforms` follows, last.
+        expect(Object.keys(features).slice(-9, -7)).toEqual(['health', 'quiet'])
         // The module sends and takes `quiet` only for a listener whose answer says `"quiet": 1`, a
         // whole number of 1 or more.
         expect(features.quiet).toBe(1)
@@ -1115,7 +1130,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 121): `moreTargets` follows, last.
         // Changed on purpose (item 129): `inFoundry` follows, last.
         // Changed on purpose (item 131): `featureSlots` follows, last.
-        expect(Object.keys(features).slice(-7, -5)).toEqual([
+        // Changed on purpose (item 132): `transforms` follows, last.
+        expect(Object.keys(features).slice(-8, -6)).toEqual([
           'quiet',
           'anyAbility',
         ])
@@ -1137,7 +1153,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 121): `moreTargets` follows, last.
         // Changed on purpose (item 129): `inFoundry` follows, last.
         // Changed on purpose (item 131): `featureSlots` follows, last.
-        expect(Object.keys(features).slice(-6, -4)).toEqual([
+        // Changed on purpose (item 132): `transforms` follows, last.
+        expect(Object.keys(features).slice(-7, -5)).toEqual([
           'anyAbility',
           'gmRollMessages',
         ])
@@ -1159,7 +1176,8 @@ describe('app/api/events', () => {
         // Changed on purpose (item 121): `moreTargets` follows, last.
         // Changed on purpose (item 129): `inFoundry` follows, last.
         // Changed on purpose (item 131): `featureSlots` follows, last.
-        expect(Object.keys(features).slice(-5, -3)).toEqual([
+        // Changed on purpose (item 132): `transforms` follows, last.
+        expect(Object.keys(features).slice(-6, -4)).toEqual([
           'gmRollMessages',
           'summons',
         ])
@@ -1181,7 +1199,8 @@ describe('app/api/events', () => {
         const { features } = await response.json()
         // Changed on purpose (item 129): `inFoundry` follows, last.
         // Changed on purpose (item 131): `featureSlots` follows, last.
-        expect(Object.keys(features).slice(-4, -2)).toEqual([
+        // Changed on purpose (item 132): `transforms` follows, last.
+        expect(Object.keys(features).slice(-5, -3)).toEqual([
           'summons',
           'moreTargets',
         ])
@@ -1203,7 +1222,8 @@ describe('app/api/events', () => {
         )
         const { features } = await response.json()
         // Changed on purpose (item 131): `featureSlots` follows, last.
-        expect(Object.keys(features).slice(-3, -1)).toEqual([
+        // Changed on purpose (item 132): `transforms` follows, last.
+        expect(Object.keys(features).slice(-4, -2)).toEqual([
           'moreTargets',
           'inFoundry',
         ])
@@ -1223,7 +1243,8 @@ describe('app/api/events', () => {
           envelope(type, { characters: [], combats: [] }),
         )
         const { features } = await response.json()
-        expect(Object.keys(features).slice(-2)).toEqual([
+        // Changed on purpose (item 132): `transforms` follows, last.
+        expect(Object.keys(features).slice(-3, -1)).toEqual([
           'inFoundry',
           'featureSlots',
         ])
@@ -1232,6 +1253,27 @@ describe('app/api/events', () => {
         // of 1 or more.
         expect(features.featureSlots).toBe(1)
         expect(Number.isInteger(features.featureSlots)).toBe(true)
+      }
+    })
+
+    // Module 0.59.0 (item 132): transformations with a choice, last.
+    it('says it reads transformations with a choice, from module 0.59.0, after the spell slot a feature spends, last, as a whole number', async () => {
+      jest.mocked(findEventCampaign).mockResolvedValue({ id: 'c1' })
+
+      for (const type of ['bridge.hello', 'bridge.heartbeat']) {
+        const response = await post(
+          envelope(type, { characters: [], combats: [] }),
+        )
+        const { features } = await response.json()
+        expect(Object.keys(features).slice(-2)).toEqual([
+          'featureSlots',
+          'transforms',
+        ])
+        // The module sends a transformation with a choice, lists its creatures and takes its
+        // `transform` only for a listener whose answer says `"transforms": 1`, a whole number of 1
+        // or more.
+        expect(features.transforms).toBe(1)
+        expect(Number.isInteger(features.transforms)).toBe(true)
       }
     })
 

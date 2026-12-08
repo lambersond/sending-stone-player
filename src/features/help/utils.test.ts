@@ -382,7 +382,13 @@ describe('features/help/utils', () => {
   describe('restoring a use', () => {
     const HOW =
       'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too:'
-    const RESTORE = `${HOW} your Gamemaster finishes it in Foundry.`
+    // Changed on purpose (module 0.59.0, item 132): a transformation with a choice is cast from
+    // here, where it has Cast, which the same part says after it, by the seat: its creature chosen
+    // here at the player's alone, so under Midi-QOL one by Challenge Rating is used in Foundry at
+    // the Gamemaster's.
+    const CAST =
+      'A transformation such as Polymorph, where it has Cast, is cast from here too: choose its form'
+    const RESTORE = `${HOW} your Gamemaster finishes it in Foundry. ${CAST} and, by Challenge Rating, its creature, and your Gamemaster transforms them from the card, or under Midi-QOL the game as it’s cast.`
     it.each([true, false])(
       'describes it only where the module restores them, every other switch %p',
       others => {
@@ -417,7 +423,9 @@ describe('features/help/utils', () => {
           .flatMap(({ parts }) => parts)
           .find(({ text }) => text.startsWith(HOW))?.text
       expect(partAt(false)).toBe(RESTORE)
-      expect(partAt(true)).toBe(`${HOW} you finish it in Foundry.`)
+      expect(partAt(true)).toBe(
+        `${HOW} you finish it in Foundry. ${CAST}, and you transform them from the card, choosing there the creature of one by Challenge Rating. Under Midi-QOL the game transforms them as it’s cast, so one by Challenge Rating is used in Foundry: only your player chooses its creature here.`,
+      )
     })
   })
 })

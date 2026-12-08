@@ -24,6 +24,7 @@ import {
   SLIM_SHEETS,
   SUMMONS,
   TRANSFERS,
+  TRANSFORMS,
   WILD_SHAPE,
 } from '@/constants/sending-stone'
 
@@ -88,7 +89,9 @@ export const BRIDGE_SWITCHES = [
  * 0.58.0 spells and features used from here for the Gamemaster to finish in Foundry (`inFoundry`),
  * which the module marks only then; and from module 0.59.0 the spell slot a feature spends
  * (`featureSlots`), and a higher one where its activity scales, which the module names, and takes,
- * only then.
+ * only then; and from module 0.59.0 transformations with a choice cast from here, the way chosen
+ * and a creature by Challenge Rating listed for its player (`transforms`), which the module sends,
+ * lists and takes only then.
  */
 export const FEATURES = {
   commands: true,
@@ -117,6 +120,7 @@ export const FEATURES = {
   moreTargets: MORE_TARGETS,
   inFoundry: IN_FOUNDRY,
   featureSlots: FEATURE_SLOTS,
+  transforms: TRANSFORMS,
 }
 
 /**
