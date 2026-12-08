@@ -380,9 +380,16 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # seat choosing none; and module 0.57.0, its picker's Creature row with no Choose…, nothing listed
 # or sent, the browser opened. v0.59 (item 123): at 390, Tab reaching only the chosen Creature and
 # Type, then Cast, one stop a row; Right on Bat choosing Cat, focus with it, Left back and Left
-# again wrapping to Owl.
-run summons 55 SHOTS=$O/shots-summons
-run summons 55 MIDI=1
-run summons 55 DND5E6=1
-run summons 5 SKEW=053 MODULE=$O/module-0.53.0
-run summons 37 SKEW=057 MODULE=$O/module-0.57.0
+# again wrapping to Owl. v0.59 (item 132): the hello's transforms and the app's transforms: 1;
+# Polymorph cast from the player, Choose… listing its seven Beasts at the 4th, the Wolf chosen, cast
+# at Gorrak, the tray's "…transforms Gorrak into a Wolf from the card", the card's flag and line;
+# its Transform making Gorrak the Wolf with no browser, Shift-click opening it; the picker at 390
+# and 1280; Shapes of the Pack's Form by level, the arrows, cast as the Riding Horse; under MIDI=1
+# Polymorph Midi-QOL's own, Gorrak transformed as it's cast; and with modules 0.53.0, 0.57.0 and
+# 0.58.0 no Cast for Polymorph, 0.58.0 using Shapes of the Pack and Shape of the Wolf as they are.
+run summons 68 SHOTS=$O/shots-summons
+run summons 59 MIDI=1
+run summons 68 DND5E6=1
+run summons 6 SKEW=053 MODULE=$O/module-0.53.0
+run summons 38 SKEW=057 MODULE=$O/module-0.57.0
+run summons 57 SKEW=058 MODULE=$O/module-0.58.0

@@ -230,6 +230,12 @@ if (MIDI) installMidi()
 // Midi-QOL's, which puts its own in its place.
 const { installTransformActivity, oneFormItem } = await import('./fvtt/transform5e.mjs')
 installTransformActivity()
+// Since v0.59 (item 132): the Wolf that Shape of the Wolf becomes, as dnd5e's 2024 compendium holds it,
+// found as Foundry's fromUuidSync finds it: the module casts Midi-QOL's own from here only into a
+// creature it finds.
+const SHAPE_WOLF = 'Compendium.dnd5e.actors24.Actor.mmWolf0000000000'
+const foundSync = globalThis.fromUuidSync
+globalThis.fromUuidSync = (uuid, options) => ((uuid === SHAPE_WOLF) ? { name: 'Wolf', uuid } : (foundSync?.(uuid, options) ?? null))
 
 // What dnd5e labels a part of damage or healing with, for the sheet.
 const hits = (formula, type) => ({ formula, damageType: type, label: `${formula} ${capital(type)}` })
@@ -2260,8 +2266,10 @@ if (!SKEW042) {
 // ---- A transformation finished in Foundry (v0.58, ROADMAP item 129) ----
 // From module 0.58.0, to an app that reads them, a transformation into one set creature is used from
 // here as it is: its row says the Gamemaster transforms, its Use posts its card, flagged with the
-// Wolf, and nothing is transformed; the Gamemaster presses Transform on it in Foundry. Under
-// Midi-QOL, and with module 0.42.0, it's Foundry's, as before, with no Use.
+// Wolf, and nothing is transformed; the Gamemaster presses Transform on it in Foundry. With module
+// 0.42.0 it's Foundry's, as before, with no Use.
+// Changed on purpose (module 0.59.0, item 132): under Midi-QOL it's Midi's own, cast from here and
+// transformed as it's cast: a Use, its row saying nothing of the Gamemaster.
 {
   await page.getByRole('tab', { name: 'Actions' }).click()
   const wolfRow = panel.getByRole('button', { name: /^Shape of the Wolf\b/ }).first()
@@ -2301,10 +2309,17 @@ if (!SKEW042) {
       `its use counted, 0 of 1 once used, and "Restore 1 · Shape of the Wolf" gives it back, from 0 (${JSON.stringify(back.request.payload)})`)
     await until(async () => (await wolfUse.getAttribute('aria-disabled')) === null, 'its Use to be offered again', 20_000)
     check(true, 'restored, its Use is offered again')
+  } else if (MIDI) {
+    await wolfUse.waitFor({ timeout: 20_000 }).catch(() => {})
+    const said = await wolfRow.textContent()
+    const sheet = JSON.parse(sql(`select coalesce(s.data::text, 'null') from actor_sheet s join campaign c on c.id = s."campaignId" where c.title = 'Ashlands' and s."actorId" = 'thorin'`) || 'null')
+    const listed = (sheet?.actions ?? []).flatMap(section => section.actions ?? []).find(action => action.id === 'shapeOfTheWolf0')
+    check(await wolfUse.count() === 1 && !/Gamemaster transforms|Used in Foundry/.test(said),
+      `under Midi-QOL, Shape of the Wolf has a Use, its row saying nothing of the Gamemaster or Foundry (${said}; ${JSON.stringify(listed?.activity ?? null)})`)
   } else {
     const said = await wolfRow.textContent()
     check(!/Gamemaster transforms/.test(said) && await panel.getByRole('button', { name: /^Use Shape of the Wolf\b/ }).count() === 0,
-      `${MIDI ? 'under Midi-QOL' : 'with module 0.42.0'}, Shape of the Wolf is Foundry's, as before: no Use, nothing said of the Gamemaster (${said})`)
+      `with module 0.42.0, Shape of the Wolf is Foundry's, as before: no Use, nothing said of the Gamemaster (${said})`)
   }
 }
 
@@ -2328,6 +2343,11 @@ if (!SKEW042) {
   if (!MIDI && !SKEW042) {
     check(/Gamemaster transforms/.test(wolfSays) && !/Used in Foundry/.test(wolfSays),
       `in a table at 1280, Shape of the Wolf's row says "Gamemaster transforms" (${wolfSays})`)
+  } else if (MIDI) {
+    // Changed on purpose (module 0.59.0, item 132): Midi-QOL's own, with a Use, as its list row.
+    check(!/Gamemaster transforms|Used in Foundry/.test(wolfSays)
+      && await table.getByRole('button', { name: 'Use Shape of the Wolf', exact: true }).count() === 1,
+      `under Midi-QOL, in a table Shape of the Wolf has a Use, as its list row, saying nothing of the Gamemaster or Foundry (${wolfSays})`)
   } else {
     check(!/Gamemaster transforms/.test(wolfSays), `in a table, Shape of the Wolf's row says nothing of the Gamemaster, as its list row (${wolfSays})`)
   }
