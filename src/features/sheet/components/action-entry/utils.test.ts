@@ -12,6 +12,7 @@ import {
 import {
   sheetAction,
   summonUse,
+  transformUse,
   wildCompanionAction,
 } from '@/mocks/sending-stone'
 import type {
@@ -234,6 +235,20 @@ describe('inFoundryNote and finishingOf', () => {
       undefined,
     ],
     ['nothing', null, undefined, undefined],
+    // Module 0.59.0 (item 132): one with a choice is cast from here, its row's Cast as any other;
+    // the Gamemaster transforms from its card, but where the game does as it's cast.
+    [
+      'a transformation with a choice',
+      transformUse('use'),
+      undefined,
+      'transform',
+    ],
+    [
+      'a transformation with a choice the game makes as it’s cast',
+      transformUse('use', { atOnce: true }),
+      undefined,
+      undefined,
+    ],
   ])('says of %s: %p, leaving %p', (_name, use, note, finishing) => {
     expect(inFoundryNote(use)).toBe(note)
     expect(finishingOf(use)).toBe(finishing)

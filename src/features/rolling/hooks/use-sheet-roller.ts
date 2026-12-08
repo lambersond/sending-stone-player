@@ -568,6 +568,7 @@ export function useSheetRoller(
       placing?: LocalUse['placing'],
       finishing?: LocalUse['finishing'],
       creature?: string,
+      transforming?: LocalUse['transforming'],
     ): LocalUse =>
       keep('use', {
         label,
@@ -576,6 +577,7 @@ export function useSheetRoller(
         ...(placing && { placing }),
         ...(finishing && { finishing }),
         ...(creature && { creature }),
+        ...(transforming && { transforming }),
       }),
     [keep],
   )

@@ -197,11 +197,16 @@ export function inFoundryNote(
 
 /**
  * What a use made as it is leaves the Gamemaster to finish in Foundry, from module 0.58.0, as the
- * tray says it: placing a summoning's creature, or transforming; nothing for any other use.
+ * tray says it: placing a summoning's creature, or transforming; and from module 0.59.0 a
+ * transformation with a choice too, but where the game transforms them as it's cast (`atOnce`);
+ * nothing for any other use.
  */
 export function finishingOf(
   use: SheetUse | null | undefined,
 ): LocalUse['finishing'] {
+  if (use?.type === 'transform' && use.transform) {
+    return use.transform.atOnce ? undefined : 'transform'
+  }
   if (!use?.inFoundry) return undefined
   return use.type === 'transform' ? 'transform' : 'summon'
 }

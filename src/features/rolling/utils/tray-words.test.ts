@@ -301,3 +301,81 @@ describe('features/rolling/utils/tray-words, a use finished in Foundry (module 0
     }
   })
 })
+// Module 0.59.0 (item 132): a transformation with a choice cast from here says whom it transforms,
+// into what, and who does: the Gamemaster from its card, or the game as it was cast.
+describe('features/rolling/utils/tray-words, a transformation with a choice (module 0.59.0)', () => {
+  const polymorph: LocalUse = {
+    kind: 'use',
+    id: 'u-poly',
+    label: 'Polymorph',
+    spell: true,
+    finishing: 'transform',
+    transforming: { into: 'Wolf', whom: 'Gorrak', transformed: false },
+    at: 0,
+  }
+  const cast = (transforming: LocalUse['transforming']): LocalUse => ({
+    ...polymorph,
+    finishing: transforming?.transformed ? undefined : 'transform',
+    transforming,
+  })
+
+  it.each<[string, LocalUse, 'player' | 'gm', string]>([
+    [
+      'into a creature chosen, at the player’s seat',
+      polymorph,
+      'player',
+      'Cast at the table · your Gamemaster transforms Gorrak into a Wolf from the card',
+    ],
+    [
+      'into a creature chosen, at the Gamemaster’s',
+      polymorph,
+      'gm',
+      'Cast at the table · you transform Gorrak into a Wolf from the card',
+    ],
+    [
+      'with none chosen, at no one',
+      cast({ into: null, whom: null, transformed: false }),
+      'player',
+      'Cast at the table · your Gamemaster transforms the targets from the card',
+    ],
+    [
+      'as it was cast',
+      cast({ into: 'Ape', whom: 'Gorrak and Vex', transformed: true }),
+      'player',
+      'Cast at the table · Gorrak and Vex transformed into an Ape',
+    ],
+    [
+      'as it was cast, at its user',
+      cast({ into: 'Riding Horse', whom: null, transformed: true }),
+      'gm',
+      'Cast at the table · transformed into a Riding Horse',
+    ],
+    [
+      'as it was cast, into nothing named',
+      cast({ into: null, whom: 'Gorrak', transformed: true }),
+      'player',
+      'Cast at the table',
+    ],
+  ])('says one cast %s', (_name, roll, role, words) => {
+    expect(usedWords(roll, { status: 'done' }, role)).toBe(words)
+  })
+
+  it.each<[string, string, string]>([
+    [
+      'a creature the game found didn’t fit',
+      'creature',
+      'Not cast at the table: that creature can’t be chosen for it at that level',
+    ],
+    [
+      'an activity it no longer takes, naming no transformation as it is',
+      'activity',
+      'Not cast at the table: it can’t be used from Sending Stone',
+    ],
+  ])('says why one was refused: %s', (_name, reason, words) => {
+    for (const role of ['player', 'gm'] as const) {
+      expect(usedWords(polymorph, { status: 'failed', reason }, role)).toBe(
+        words,
+      )
+    }
+  })
+})

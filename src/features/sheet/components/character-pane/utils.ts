@@ -7,17 +7,29 @@ import {
   Sparkles,
   UserRound,
 } from 'lucide-react'
+import {
+  needsCreature,
+  transformOf,
+  transformUsableAt,
+} from '@/features/sheet/utils/transforms'
 import { isItemCast } from '@/utils/casts'
 import { rollsAny } from '@/utils/favorites'
-import { reasons } from '@/utils/roll-reasons'
+import { listed, reasons } from '@/utils/roll-reasons'
 import { seatWords } from '@/utils/seat-words'
+import { sheetActions } from '@/utils/sheet-actions'
 import type { PaneTable, SheetTab, TabEntry } from './types'
 import type { SheetSettingsProps } from '../sheet-settings/types'
 import type { Picked, Picking } from '../use-picker/types'
 import type { useCookbookEntry } from '@/features/cookbook/hooks/use-cookbook-entry'
-import type { RollKind, RollSource, SheetRoll } from '@/types/roll'
+import type { LocalUse, RollKind, RollSource, SheetRoll } from '@/types/roll'
 import type { SeatRole } from '@/types/seats'
-import type { FavoriteEntry, SheetAction } from '@/types/sending-stone'
+import type {
+  FavoriteEntry,
+  SheetAction,
+  SheetContainer,
+  SheetItem,
+  SheetUse,
+} from '@/types/sending-stone'
 import type { CreatureFacts, TableCombat, TableSheet } from '@/types/table'
 
 /** Why the game takes neither, as the tray says it, by what a description's link asks of it. */
@@ -295,5 +307,106 @@ export function paneOffers({
     effects: effects === true && player && !shaped,
     wildShape: wildShape === true && player,
     hitPoints: hitPoints === true && role === 'player',
+  }
+}
+
+/**
+ * What the tray says of a transformation with a choice, from module 0.59.0, as it's cast: the
+ * creature its player chose, or under Midi-QOL the one set creature it transforms into; those it's
+ * cast at, by name, its user by the character's, as one on its user alone is (its target Self),
+ * none where it's cast at no one; and whether the game transforms them as it's cast. None for any
+ * other use.
+ */
+export function transformingOf(
+  use: SheetUse | null | undefined,
+  picked: Pick<Picked, 'targets' | 'self' | 'transform' | 'creature'>,
+  name: string,
+): LocalUse['transforming'] {
+  const transform = transformOf(use)
+  if (!transform || !picked.transform) return undefined
+  const names = [
+    ...(picked.self || use?.targets.self ? [name] : []),
+    ...picked.targets.map(target => target.name),
+  ]
+  return {
+    into: picked.creature ?? null,
+    whom: names.length > 0 ? listed(names) : null,
+    transformed: transform.atOnce === true,
+  }
+}
+
+/** A row, or an activity beneath one, its use dropped where its seat can't cast it from here. */
+function seatedUse<T extends Pick<SheetAction, 'activity'>>(
+  row: T,
+  choosing: boolean,
+): T {
+  return transformUsableAt(transformOf(row.activity), choosing)
+    ? row
+    : { ...row, activity: null }
+}
+
+/** A row and the activities beneath it, each as `seatedUse` has it. */
+function seatedRow<T extends Pick<SheetAction, 'activity' | 'activities'>>(
+  row: T,
+  choosing: boolean,
+): T {
+  const seated = seatedUse(row, choosing)
+  const activities = row.activities?.map(each => seatedUse(each, choosing))
+  return activities ? { ...seated, activities } : seated
+}
+
+/** An item, and what a container holds, each as `seatedRow` has it. */
+function seatedItem<T extends SheetItem | SheetContainer>(
+  item: T,
+  choosing: boolean,
+): T {
+  const seated = seatedRow(item, choosing)
+  if (!('contents' in item) || !item.contents) return seated
+  return {
+    ...seated,
+    contents: item.contents.map(inner => seatedItem(inner, choosing)),
+  }
+}
+
+/**
+ * The sheet as a seat uses it, from module 0.59.0: at one its player doesn't choose creatures at
+ * (`choosing`), as the Gamemaster's or a companion's pane, a transformation by Challenge Rating the
+ * game transforms its targets into as it's cast is used in Foundry, wherever the sheet lists it,
+ * as it has no use here; as it came at any other, or where it has none.
+ */
+export function seatedSheet(sheet: TableSheet, choosing: boolean): TableSheet {
+  if (choosing) return sheet
+  const held = sheetActions(sheet).some(action =>
+    needsCreature(transformOf(action.activity)),
+  )
+  if (!held) return sheet
+  const { actions, spells, features, inventory, favorites } = sheet
+  return {
+    ...sheet,
+    actions: actions.map(section => ({
+      ...section,
+      actions: section.actions.map(action => seatedRow(action, choosing)),
+    })),
+    spells: spells.map(section => ({
+      ...section,
+      spells: section.spells.map(spell => seatedRow(spell, choosing)),
+    })),
+    features: features.map(section => ({
+      ...section,
+      features: section.features.map(feature => seatedRow(feature, choosing)),
+    })),
+    inventory: {
+      ...inventory,
+      sections: inventory.sections.map(section => ({
+        ...section,
+        items: section.items.map(item => seatedItem(item, choosing)),
+      })),
+      containers: inventory.containers.map(container =>
+        seatedItem(container, choosing),
+      ),
+    },
+    favorites: favorites.map(favorite =>
+      favorite.type === 'activity' ? seatedUse(favorite, choosing) : favorite,
+    ),
   }
 }

@@ -1,13 +1,19 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { actionTitle, finishingOf, verbOf } from '../action-entry/utils'
-import { asks, enchantPicks, summonPicks } from '../use-picker/utils'
-import { alonePicked, pickedAttack } from './utils'
+import {
+  asks,
+  enchantPicks,
+  summonPicks,
+  transformPresets,
+} from '../use-picker/utils'
+import { alonePicked, pickedAttack, transformingOf } from './utils'
 import {
   creatureWords,
   labelAt,
   placingOf,
   summonOf,
 } from '@/features/sheet/utils/summons'
+import { transformOf } from '@/features/sheet/utils/transforms'
 import { castAtLevel, isItemCast } from '@/utils/casts'
 import { sheetActions } from '@/utils/sheet-actions'
 import type { PaneRoller, PaneTable } from './types'
@@ -36,6 +42,7 @@ export function usePicking({
   itemCasts,
   combat,
   choosing = false,
+  name,
 }: Readonly<{
   locked: boolean
   lockedNow: RefObject<boolean>
@@ -50,6 +57,8 @@ export function usePicking({
    * pane, at its player's seat, where the game lists them.
    */
   choosing?: boolean
+  /** The character's name, as the tray names them where a use is made at them, from 0.59.0. */
+  name: string
 }>) {
   const [picking, setPicking] = useState<Picking>()
   if (locked && picking) setPicking(undefined)
@@ -97,6 +106,8 @@ export function usePicking({
       finishingOf(action.activity),
       // From module 0.58.0, the creature its player chose, as many as it summons, for the tray.
       creatureFor(action, picked),
+      // From module 0.59.0, what a transformation with a choice transforms, and whom, for the tray.
+      transformingOf(action.activity, picked, name),
     )
     // A combat that ended while they picked leaves no one to target; its user, as Self, is still
     // its user, where the game makes a use at them as asked.
@@ -121,13 +132,15 @@ export function usePicking({
         slot: picked.slot,
         ...(picked.enchant && { enchant: picked.enchant }),
         ...(picked.summon && { summon: picked.summon }),
+        ...(picked.transform && { transform: picked.transform }),
       },
       modifiers,
     )
   }
   // An enchant activity used without asking is used as dnd5e would use it, in the first way it
   // may enchant; and from module 0.54.0 a summon activity cast without asking, as dnd5e's dialog
-  // presets it, its first creature at the level it's cast at.
+  // presets it, its first creature at the level it's cast at; and from module 0.59.0 a
+  // transformation with a choice, in the first way it offers there.
   const withPresets = (action: SheetAction, chose: Picked): Picked => {
     const type = action.activity?.type
     if (type === 'enchant' && !chose.enchant) {
@@ -135,6 +148,9 @@ export function usePicking({
     }
     if (type === 'summon' && !chose.summon) {
       return { ...chose, ...summonPicks(action, sheet.spells, itemCasts) }
+    }
+    if (transformOf(action.activity) && !chose.transform) {
+      return { ...chose, ...transformPresets(action, sheet.spells, itemCasts) }
     }
     return chose
   }

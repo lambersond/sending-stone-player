@@ -32,7 +32,7 @@ import { usePromptAnswers } from './use-prompt-answers'
 import { useSheetTabs } from './use-sheet-tabs'
 import { useTrayTriggers } from './use-tray-triggers'
 import { useTypedRolls } from './use-typed-rolls'
-import { paneOffers, paneSettings, showsRolls } from './utils'
+import { paneOffers, paneSettings, seatedSheet, showsRolls } from './utils'
 import { useCookbookEntry } from '@/features/cookbook/hooks/use-cookbook-entry'
 import { useDiceEntry } from '@/features/rolling/components/dice-entry/use-dice-entry'
 import { RollToasts } from '@/features/rolling/components/roll-toasts/roll-toasts'
@@ -58,7 +58,7 @@ import type { TableRolls } from '@/features/rolling/types'
 export function CharacterPane({
   characterId,
   name,
-  sheet,
+  sheet: given,
   combat,
   rollsToTable,
   rollFeatures,
@@ -91,6 +91,16 @@ export function CharacterPane({
   companionNotice,
 }: Readonly<CharacterPaneProps>) {
   const table = useTableRolls(characterId, rollsToTable, rollFeatures)
+  const role = useTableRole()
+  // From module 0.58.0, a summoning's creatures are listed for its player to choose one, and from
+  // module 0.59.0 a transformation's: at the character's own pane, at the player's seat, where the
+  // game lists them. A transformation by Challenge Rating the game transforms its targets into as
+  // it's cast is used in Foundry at any other.
+  const choosesCreatures = !creature && role === 'player'
+  const sheet = useMemo(
+    () => seatedSheet(given, choosesCreatures),
+    [given, choosesCreatures],
+  )
   // Whether its rolls are locked now, as a gone companion's are (module 0.36.0), for what was
   // opened before it went, such as a description's menu, to roll nothing after.
   const { lockedNow, unlessLocked } = usePaneLock(locked)
@@ -98,7 +108,6 @@ export function CharacterPane({
   // app's dice.
   const typing = manualDice?.on === true
   const entry = useDiceEntry()
-  const role = useTableRole()
   const { waiting, answering } = usePromptAnswers(prompts)
   const triggers = useTrayTriggers()
   const { roller, spent } = useTypedRolls({
@@ -159,10 +168,8 @@ export function CharacterPane({
   // Who its attacks and uses may be at: the encounter's, but none for a constant companion with no
   // token (module 0.54.0), whose Combat tab still shows it.
   const pickFrom = targetless ? undefined : combat
-  // From module 0.58.0, a summoning's creatures listed for its player to choose one: at the
-  // character's own pane, at the player's seat, where the game lists them.
   const readCreatures =
-    !creature && role === 'player' && table.takes('summonCreatures')
+    choosesCreatures && table.takes('summonCreatures')
       ? table.readSummonCreatures
       : undefined
   const picking = usePicking({
@@ -175,6 +182,7 @@ export function CharacterPane({
     itemCasts,
     combat: pickFrom,
     choosing: readCreatures !== undefined,
+    name,
   })
   const { tab, tabs, show, scroller } = useSheetTabs({ sheet, creature, notes })
   const [body, setBody] = useState<HTMLDivElement | null>(null)
