@@ -637,7 +637,8 @@ planned from where it ends.
     and 120, fixes to the harness and the e2e alone: set on 2026-11-30, on the owner's word. With
     them, items 125 and 136, added on 2026-12-03, on the owner's word: the module harness's
     later-dice rows that cross a minute, under load, and tidy-ups found building item 130; and item
-    149, added on 2026-12-08, on the owner's word: one switch for the app's switches.
+    149, added on 2026-12-08, on the owner's word: one switch for the app's switches. Planned on
+    2026-12-08: [docs/plans/batch-16/README.md](docs/plans/batch-16/README.md).
 17. Item 107, guest access to another player's character: set on 2026-11-30, on the owner's word.
 18. Item 106, Ably, changes pushed to the pages and the module instead of polled: set on 2026-11-30,
     on the owner's word, before v1.0.
