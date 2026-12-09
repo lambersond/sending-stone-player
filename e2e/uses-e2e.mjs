@@ -68,6 +68,7 @@ const SKEW042 = process.env.SKEW === '042'
 const cookie = await cookieFor('e2e-token')
 const check = (cond, msg) => { if (!cond) throw new Error('FAIL: ' + msg); console.log('ok -', msg) }
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 async function until(test, what, ms = 30_000) {
   const end = Date.now() + ms
   while (!(await test())) {
@@ -1238,7 +1239,6 @@ check(earlier.some(row => /^Fireballcast· at the table$/.test(row)) && earlier.
 await tray.getByText(/^Earlier rolls/).click()
 
 // ---- Wands that cast their spells higher, for more of their charges ----
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 /** An item's row, by the button that opens it, whether it's open or not. */
 const rowButton = (name, within = panel) => within.locator('button[aria-expanded]').filter({ hasText: name })
 /**

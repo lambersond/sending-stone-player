@@ -26,7 +26,7 @@
 // --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { JSDOM } from 'jsdom'
 import {
-  BASE, DND5E6, MIDI, MODULE, SHOTS_041, SKEW035, SKEW040, W, browse, call, character, check, escapeRe, finish, foundryWorld, launch,
+  BASE, DND5E6, MIDI, MODULE, SHOTS_041, SKEW035, SKEW040, W, browse, call, capital, character, check, escapeRe, finish, foundryWorld, launch,
   manualDice, newCampaign, note, npc, part, posted, same, sameJson, settled, shoot, shootBoth, sideways, sql, startModule, theme, until,
   wait,
 } from './world-030.mjs'
@@ -105,7 +105,6 @@ if (DND5E6) {
 }
 
 // ---- The world ----
-const capital = text => text.charAt(0).toUpperCase() + text.slice(1)
 const hits = (formula, type) => ({ formula, damageType: type, label: `${formula} ${capital(type)}` })
 const recharge = (spent, formula = '5', max = 1) => ({ max, spent, recovery: [{ period: 'recharge', type: 'recoverAll', formula }] })
 const ACTION = { type: 'action', value: 1 }

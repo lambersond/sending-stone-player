@@ -211,6 +211,8 @@ const rollsBefore = await tray.getByRole('status').textContent()
 await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
 await wait(750)
 const longMenu = page.getByRole('menu', { name: 'Athletics check +7' })
+// The page opens it from its own 500 ms timer: later under load. The finger stays down.
+await longMenu.waitFor({ timeout: 5_000 }).catch(() => {})
 check(await longMenu.isVisible(), 'a long-press on a skill opens its menu')
 const longBox = await longMenu.boundingBox()
 const above = point.y - (longBox.y + longBox.height)
@@ -262,8 +264,15 @@ await page.getByRole('navigation', { name: 'Table' }).waitFor()
 check(await chatButton.getAttribute('aria-current') === null && (await chatButton.textContent()).includes('1 unread'), 'the unread badge survives a reload')
 await chatButton.click()
 await page.getByRole('region', { name: 'Chat' }).getByText('The goblins charge!').waitFor()
-await wait(800)
-check(sql(`select "chatReadAt" is not null from "character" where id = 'sheet-thorin'`) === 't', 'reading the chat saves how far the player has read')
+/** Whether the read saved reaches the Gamemaster's message, the newest, as the click saves it. */
+const readSaved = () =>
+  sql(`select coalesce(c."chatReadAt" >= m."sentAt", false) from "character" c
+    join chat_message m on m."campaignId" = c."campaignId" and m."messageId" = 'm-gm'
+    where c.id = 'sheet-thorin'`)
+// The page saves it from an effect, by a Server Action: waited for, 10 s at most by the clock.
+const readBy = Date.now() + 10_000
+while (readSaved() !== 't' && Date.now() < readBy) await wait(200)
+check(readSaved() === 't', 'reading the chat saves how far the player has read')
 await page.getByRole('navigation', { name: 'Table' }).getByRole('button', { name: 'Character' }).click()
 await page.reload()
 await page.getByRole('navigation', { name: 'Table' }).waitFor()

@@ -81,7 +81,7 @@
 import { mkdirSync, readFileSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
 import {
-  BOB, DND5E6, MIDI, MODULE, SHOTS, SHOTS_033, SHOTS_042, SKEW031, SKEW041, SKEW042, VARIANT, W, actors, browse, call, character, check, faces, finish, foundryWorld,
+  BOB, DND5E6, MIDI, MODULE, SHOTS, SHOTS_033, SHOTS_042, SKEW031, SKEW041, SKEW042, VARIANT, W, actors, browse, call, capital, character, check, faces, finish, foundryWorld,
   launch, manualDice, midiCritical, newCampaign, note, npc, part, posted, postsOf, same, sameJson, setPermissions, settings, settled, shoot,
   shootBoth, sideways, sql, startModule, theme, until, wait,
 } from './world-030.mjs'
@@ -103,7 +103,6 @@ game.users.get('alice').role = 2
 game.users.get('bob').role = 1
 
 // ---- The world ----
-const capital = text => text.charAt(0).toUpperCase() + text.slice(1)
 const hits = (formula, type) => ({ formula, damageType: type, label: `${formula} ${capital(type)}` })
 // dnd5e 5.3.3's enriched links, as fvtt/texts.mjs and links-e2e.mjs have them: an inline roll, a
 // damage link and a save link.

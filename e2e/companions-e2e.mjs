@@ -22,7 +22,7 @@
 // with MODULE=module-0.50.0: the summons on another scene marked gone, as before. Synthetic characters only. Run with
 // --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  BASE, BOB, DND5E6, MIDI, MODULE, SKEW035, SKEW050, W, activeScene, actors, browse, call, character, check, companion,
+  BASE, BOB, DND5E6, MIDI, MODULE, SKEW035, SKEW050, W, activeScene, actors, browse, call, capital, character, check, companion,
   finish, foundryWorld, launch, startFetching, stopFetching, newCampaign, note, npc, part, place, posted, postsOf, same, sceneWorld, settings,
   settled, shoot, shootBoth, sideways, sql, startModule, summoned, until, wait,
 } from './world-030.mjs'
@@ -64,7 +64,6 @@ Hooks.on('dnd5e.preConfigureInitiative', (actor, config) => {
 }
 
 // ---- The world ----
-const capital = text => text.charAt(0).toUpperCase() + text.slice(1)
 const hits = (formula, type) => ({ formula, damageType: type, label: `${formula} ${capital(type)}` })
 const ACTION = { type: 'action', value: 1 }
 const SECRET_TEXT = 'A secret of the Gamemaster’s drake.'

@@ -500,6 +500,8 @@ const finger = { x: toolsBox.x + toolsBox.width / 3, y: toolsBox.y + toolsBox.he
 await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [finger] })
 await wait(750)
 const toolsMenu = page.getByRole('menu', { name: "Thieves' Tools check +5" })
+// The page opens it from its own 500 ms timer: later under load. The finger stays down.
+await toolsMenu.waitFor({ timeout: 5_000 }).catch(() => {})
 check(await toolsMenu.isVisible(), 'a long-press on her tools offers other ways to roll, as on a skill')
 await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
 await wait(300)

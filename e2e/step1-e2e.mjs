@@ -367,7 +367,6 @@ await tabs.getByRole('tab', { name: 'Character' }).click()
 const viewsBefore = views.length
 await Hooks.callAll('createChatMessage', message('m-gm', { content: '<p>The goblins charge!</p>' }))
 await idle()
-await page.waitForFunction(n => true, undefined, { timeout: 100 }).catch(() => {})
 for (let i = 0; i < 20 && views.length === viewsBefore; i++) await page.waitForTimeout(500)
 const afterChat = views.at(-1)
 check(afterChat && afterChat.query.includes('sheet=') && afterChat.view && !('sheet' in afterChat.view) && afterChat.view.sheetVersion, `after a chat message, the page gets the chat but not the unchanged sheet (${JSON.stringify(afterChat?.view && Object.keys(afterChat.view))})`)

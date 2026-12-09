@@ -33,7 +33,7 @@
 // asked nor shown. Synthetic characters only. Run with
 // --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  BOB, DND5E6, MIDI, SKEW042, W, actors, browse, character, check, faces, finish, foundryTab, foundryWorld, launch, manualDice,
+  BOB, DND5E6, MIDI, SKEW042, W, actors, browse, capital, character, check, faces, finish, foundryTab, foundryWorld, launch, manualDice,
   newCampaign, note, npc, part, postsOf, same, settled, shootBoth, sideways, sql, startFetching, startModule, stopFetching,
   until, wait,
 } from './world-030.mjs'
@@ -54,7 +54,6 @@ game.users.get('alice').role = 2
 game.users.get('bob').role = 2
 
 // ---- The world ----
-const capital = text => text.charAt(0).toUpperCase() + text.slice(1)
 const hits = (formula, type) => ({ formula, damageType: type, label: `${formula} ${capital(type)}` })
 const spell = (id, name, level, activities, system = {}) => ({
   id, name, type: 'spell', system: { level, method: 'spell', prepared: 1, canPrepare: true, properties: [], duration: { units: 'inst' }, ...system }, activities,

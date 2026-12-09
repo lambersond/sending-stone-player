@@ -403,13 +403,19 @@ async function trayShows(label, total) {
   return status.textContent()
 }
 const cdp = await phone.newCDPSession(page)
-/** Hold a finger on a button, as long as a long-press takes and more; then lift it. Whether its menu was open. */
+/**
+ * Hold a finger on a button, as long as a long-press takes and more, waiting for its menu, with the
+ * finger down, 5 s at most; with none named, held its 750 ms alone; then lift it. Whether its menu
+ * was open.
+ */
 async function longPress(button, itsMenu) {
   await button.scrollIntoViewIfNeeded()
   const { x, y, width, height } = await button.boundingBox()
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x + width / 2, y: y + height / 2 }] })
   await wait(750)
-  const opened = await itsMenu.isVisible()
+  // The page opens it from its own 500 ms timer: later under load. The finger stays down.
+  await itsMenu?.waitFor({ timeout: 5_000 }).catch(() => {})
+  const opened = (await itsMenu?.isVisible()) ?? false
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   await wait(300)
   return opened

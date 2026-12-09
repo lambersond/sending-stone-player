@@ -45,7 +45,7 @@
 // result, it answers it 400 on the app's behalf, so the module's log warns that the app couldn't
 // read it and dropped it, "a bug in Sending Stone": the loss, not a bug.
 import {
-  BASE, BOB, DND5E6, SKEW036, W, activeScene, actors, browse, call, character, check, companion, embedded, escapeRe,
+  BASE, BOB, DND5E6, SKEW036, W, activeScene, actors, browse, call, capital, character, check, companion, embedded, escapeRe,
   favoring, finish, focusInside, foundryWorld, group, launch, newCampaign, note, part, place, posted, postsOf, relay, same, sceneWorld,
   settled, shoot, shootBoth, sideways, sql, startFetching, startModule, stopFetching, theme, until, wait,
 } from './world-030.mjs'
@@ -96,7 +96,6 @@ const releaseResults = () => {
 }
 
 // ---- The world ----
-const capital = text => text.charAt(0).toUpperCase() + text.slice(1)
 const hits = (formula, type) => ({ formula, damageType: type, label: `${formula} ${capital(type)}` })
 const POTION = 'Compendium.dnd5e.items.Item.phb-potion'
 const DRINK = [{ id: 'drink', type: 'heal', affects: 'self', range: 'self', healing: { number: 2, denomination: 4, bonus: '2', types: ['healing'] }, labels: { damage: [hits('2d4 + 2', 'healing')] } }]
