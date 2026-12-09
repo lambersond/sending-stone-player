@@ -191,22 +191,14 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
 - **CPU load.** Three Chromiums render dice in software, beside three Nodes, three app servers and
   Postgres: a load average of 6–12 on 4 cores. The timing checks hold there (rolls at 31 s, gmerr's
   retries, the heartbeats), except toasts' and quiet's, which run alone.
-- **A known miscount and a known race**, neither caused by the lanes; each failed once and passed when
-  rerun:
-  - **uses MIDI=1**, "Midi has the goblins save, and applies the damage: N to the goblin…": not a
-    race but the check's sum (ROADMAP item 120). It wants the goblin at its 40 HP less all of
-    Fireball's nine d6, below 0 where they come to 41 or more, where the Midi stand-in, like
-    Foundry, stops at 0 (`WorkflowState_AllRollsComplete`, `test/fvtt/midi-fake.mjs`). So it fails
-    about one run in 25 (3.9%), loaded or not, and a rerun throws new dice: N over 40 in the FAIL
-    line is this. The HP is set well before the app has the damage done (278–586 ms in 18 probed
-    runs), so no wait would mend it.
+- **A known race**, not caused by the lanes; it failed once and passed when rerun:
   - **manualdice**, "ticked and saved, Erebor keeps it…": `hello()` takes the last hello by when its
     fetch _finished_, and a resent hello from before the tick can finish after the new one.
 
   If a run fails only in lanes, read its FAIL line before blaming the lanes. Rerun it with `ONLY=name`,
   serially, or with `RETRY=1`. Never loosen the check.
 
-- **Four known load races**, each failed only on a loaded machine and passed when rerun alone:
+- **Three known load races**, each failed only on a loaded machine and passed when rerun alone:
   - **transfers DND5E6=1**, "the module fetches for moves with rolls off, and no 60 s wait holds it
     after the hello's answer": the check gives the module 1.5 s from the hello's answer to begin a
     fetch for commands. Under load none had begun by then, and none had been answered with a 60 s
@@ -223,12 +215,6 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
     game answering each check before the fourth lands; under load its answer came after. It runs alone
     already (`solo`), and failed so twice in a row there, straight after a pass's lanes, then passed
     when rerun with `ONLY=toasts`.
-  - **alone, its DND5E6=1, plain and MIDI=1 runs**, part 17's deferred "as it opens, focus on the
-    chip picked in its first row": focus was on the Spend switch. The picker opened on the page's
-    sheet from before Thorin's 2nd-level slot reached it, with one level and so no row of levels,
-    where the switch takes focus; and the poll bringing the slot landed before the suite's first
-    look at the picker, so `openPicker` took it as ready. Under load more time passes between the
-    two (ROADMAP item 108).
 - **Five pages show a skeleton before their content** (v0.48.0): your characters, your campaigns, a
   character's sheet, the Gamemaster's seat at one and an invite link. Each sends what it knows at
   once (your characters' headings and invite form, a sheet's name in its skeleton's header), a
