@@ -309,8 +309,8 @@ Kept exported, as the harness or the e2e imports them: the 32 such names at the 
 `test/fvtt/wildshape.mjs:4861-4863` checks is still exported). A declaration keeps its `/** … */`
 block. Nothing is renamed, so no harness or e2e import line changes.
 
-If the owner answers imports-Q1 A or C, `CLAUDE.md` §6 gains the rule with part 3, and on C the
-check with it (see "Documents").
+The owner answered imports-Q1 A: `CLAUDE.md` §6 gains the rule in the documents pass, and no
+check is made (see "Documents").
 
 ### No new script
 
@@ -395,7 +395,8 @@ kept already; C's list of the e2e's names, kept in the module, would fail the mo
 a suite began importing a name, and go stale unseen when one stopped. It changes what contributors
 may write, which is why it is asked.
 
-Answer: pending
+Answer: A, on 2026-12-09 ("A, add the rule"): §6's line, written in the documents pass. No
+check.
 
 ## Tests
 
@@ -472,11 +473,9 @@ another area changes them.
     guard,** which follows those too. No script holds one."
   - §3, `:81-82`: "… as `later-dice.mjs` calls `dice-plan.mjs`'s `registerLaterDice`."
   - §5: unchanged (it names neither).
-  - §6, with part 3 and only on imports-Q1 A or C, after "Exports are named, …" (`:110-111`):
-    "**A name is exported only once another script, the harness or the app's e2e imports it;**
-    the rest are the script's own." On C, a clause naming the check and its list of the e2e's
-    names, the check itself, `npm test`'s line in `package.json`, and a row in `test/README.md`
-    beside the guard's; this plan would then gain that check's own proofs.
+  - §6, imports-Q1 being answered A, after "Exports are named, …" (`:110-111`), in the
+    documents pass: "**A name is exported only once another script, the harness or the app's e2e
+    imports it;** the rest are the script's own." No check.
 - **The module's `README.md` Layout:** `command-links.mjs` (`:1497`): "Finding the link a player's
   command names in its character's descriptions, as the module sent them: above the sheet and its
   texts, which it imports, and apart from what calls it, as the harness wraps it"; `dice-plan.mjs`

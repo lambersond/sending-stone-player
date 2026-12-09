@@ -584,8 +584,9 @@ of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs 
 needed may change it as it goes. Batches 1 to 6 and 8 to 15 are done (14 as reset on 2026-12-01); 7
 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03, 15 one more on
 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the owner's word.
-The week of 2026-11-30 aims at batches 12 and 13, and 14 and 15 as usage allows; the next week's are
-planned from where it ends.
+On 2026-12-09, 16 gained eight more and v1.x's item 4, on the owner's word. The week of 2026-11-30
+aims at batches 12 and 13, and 14 and 15 as usage allows; the next week's are planned from where it
+ends.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -636,9 +637,14 @@ planned from where it ends.
     commands that aren't rolls, a description's hash, and its "a" or "an"; and items 94, 108, 118
     and 120, fixes to the harness and the e2e alone: set on 2026-11-30, on the owner's word. With
     them, items 125 and 136, added on 2026-12-03, on the owner's word: the module harness's
-    later-dice rows that cross a minute, under load, and tidy-ups found building item 130; and item
-    149, added on 2026-12-08, on the owner's word: one switch for the app's switches. Planned on
-    2026-12-08: [docs/plans/batch-16/README.md](docs/plans/batch-16/README.md).
+    later-dice rows that cross a minute, under load, and tidy-ups found building item 130; item 149,
+    added on 2026-12-08, on the owner's word: one switch for the app's switches; and items 152, 155
+    to 161 and v1.x item 4, added on 2026-12-09, on the owner's word: a radio group's arrow keys
+    with a modifier held, the module harness's fixed waits and clock races, the e2e's races and
+    fixed waits, the dnd5e release tags typed by hand, the module's small rules kept in several
+    copies, the app's unused exports and copies, its config and packages, module.zip's CLAUDE.md,
+    and default.env's session lifetime. Planned on 2026-12-08, and its added lanes on 2026-12-09:
+    [docs/plans/batch-16/README.md](docs/plans/batch-16/README.md).
 17. Item 107, guest access to another player's character: set on 2026-11-30, on the owner's word.
 18. Item 106, Ably, changes pushed to the pages and the module instead of polled: set on 2026-11-30,
     on the owner's word, before v1.0.
@@ -1150,7 +1156,7 @@ Item 151, a transformation's request and tray words, pinned by the e2e alone, is
      item 141, in the picker's rows and lists, Wild Shape's forms and Beasts and a summoning's
      creatures; since then the theme, in the site's header on every page but a character's and in a
      character's cog, and the cog's Roll results do the same. Not tried in a browser. `arrows` could
-     leave a key with a modifier held alone. Found reviewing item 141. In no batch yet.
+     leave a key with a modifier held alone. Found reviewing item 141. In batch 16.
 153. **Show's All and Prepared, and the Actions layout, drawn as pressed buttons:** the Spells
      tab's Show (`spells-tab/shown-picker.tsx`) and the cog's Actions layout
      (`actions-layout/layout-picker.tsx`) are each a choice of one drawn as a group of buttons, the
@@ -1160,6 +1166,172 @@ Item 151, a transformation's request and tray words, pinned by the e2e alone, is
      choosing as they move, they could be too; `e2e/uses-e2e.mjs` checks All and Prepared as two Tab
      stops. Left out of item 141 by its plan: the owner's to say. Found planning item 141. In no
      batch yet.
+
+**Found while building Batch 16**
+
+154. **The switches' keys and names, not alike:** Spend and Public device turn with Enter as with
+     Space, and Engulf in Flames, a button, with either; the sheet's settings' four don't, as
+     nothing handles Enter there; and Modify damage's Maximum and Critical hit are named with their
+     hint, "Critical hit Every die twice.", where the others' hints describe them, and Enter there
+     rolls, as in any field of its form (read, not tried in a browser). Item 149 kept each as it
+     was. They could turn alike, and be named alike. The owner's to say. Found planning item 149. In
+     no batch yet.
+155. **The module harness's fixed waits and clock races left after items 94 and 125:** the module's
+     `test/fvtt/later-dice.mjs` runs the module on a clock a hundred times as fast (`SCALE`, `:57`),
+     so an ask's minute is 600 ms of real time, and three of its rows don't stop that clock while
+     they wait on the module. "Answers refused" (`:1295-1340`) makes twenty refusals and then two
+     answers, the use's ask open throughout. The "computer threw" loop (`:1242-1258`) gives each ask
+     5 seconds, 50 ms of real time, in which each case must see its ask and set Foundry's computer
+     dice, and its "skipped" answer (`:1245`) come through a fetch. "Never asked while a typed use
+     waits" (`:1104-1149`) awaits seven rolls and the Gamemaster's use, then `pass(20_000)`
+     (`:1137`), all within its first ask's 600 ms. `test/fvtt/wildshape.mjs` waits a fixed real
+     `settle(160)` after each of its three deletions by hand (`:1009`; `everyEnding`'s, `:1352`,
+     with `:1365` and `:2116`; `:1534`) for the sweep that notes the ending. And seven harnesses ask
+     whether the module fetches commands by counting the stand-in app's polls over a fixed 150 ms
+     (`polling`: `coins.mjs:778`, `effects.mjs:292`, `favoriting.mjs:448`, `hitpoints.mjs:287`,
+     `removals.mjs:531`, `transfers.mjs:486`, `wildshape.mjs:3002`), nineteen of their checks
+     wanting a poll or two more. Each passes on a quiet machine and can fail on a loaded one: with
+     each fetch 30 ms late, "Answers refused" fails "still waiting", its ask closed as expired, and
+     with each 120 ms late the "skipped" close fails as expired. A run that fails so is run again by
+     hand, and a run-for-run comparison of `npm test` can show a difference that isn't one. The
+     later-dice rows could stop the clock short of the ask's end, or run it at real time, until the
+     module has closed the ask, as item 125's four rows do with `stopAt`, `goOn` and `answerAt`; the
+     wildshape rows could wait for the ending the sweep notes, as item 94's own row does (`:2443`);
+     and the nineteen could wait for their polls, up to each harness's `until` of 4 seconds, while
+     the nineteen that want none keep their 150 ms. Found sweeping for cleanup on 2026-12-09. In
+     batch 16.
+156. **The e2e's races and fixed waits:** manualdice's wait for the hello after its switch is saved
+     (`e2e/manualdice-e2e.mjs:353`) timed out once, and e2e/README.md's known race puts it down to a
+     hello resent from before the tick finishing after the new one. That can't happen: the module
+     posts one event at a time and awaits each (its `scripts/transport.mjs:478-523`), and the
+     suite's wrapper records a hello (`manualdice-e2e.mjs:101`) before the module's fetch of it
+     returns, so `hello()` reads the hello sent last. Its cause isn't known, and the suite logs
+     nothing that would show it. transfers waits a fixed 1.5 s after the hello's answer
+     (`transfers-e2e.mjs:296`), then counts a fetch for commands begun within 3 s of it
+     (`:299-301`): under `DND5E6=1` and load none had begun by 1.5 s and none had been told to wait
+     60 s, the module slow, not held (e2e/README.md:202-205), and the check failed short of the 3 s
+     it names. Five suites read a long-press's menu once, 750 ms after the finger goes down, where
+     the page opens it from its own 500 ms timer (`LONG_PRESS`,
+     `src/features/rolling/constants.ts:5`): `sheet-e2e.mjs:211-214`, `favorites-e2e.mjs:500-503`
+     and the `longPress` helpers of attacks (`:537-546`), links (`:845-855`) and rolling
+     (`:407-416`), where removals and givetake wait for theirs (`removals-e2e.mjs:307`,
+     `givetake-e2e.mjs:355`). sheet checks, 800 ms after the chat shows, only that some chat read is
+     saved (`sheet-e2e.mjs:264-266`), which the page's first visit saved already, the epoch for an
+     empty chat (`src/features/table/hooks/use-chat-read.ts:6`, `:40-46`): the check passes whether
+     or not opening the chat saves anything. step1 waits on a function that is true at once
+     (`step1-e2e.mjs:370`), which waits for nothing. And seven suites that import `world-030.mjs`
+     keep their own copy of its `capital` (such as `alone-e2e.mjs:108`), quiet its own `same`
+     (`quiet-e2e.mjs:81`), and uses declares its `same` at `:1241`, far below its other helpers. A
+     race or a fixed wait fails a pass under load on the check, not on the app, or spends time for
+     nothing, and a check true from the start proves nothing. manualdice's wait could log what it
+     saw when it times out; transfers could wait up to the 3 s it names; each menu could be waited
+     for, with a bound, and sheet's check could read the click's own save, waited for; the no-op
+     could go, and the suites import the shared helpers. Found sweeping for cleanup on 2026-12-09.
+     In batch 16.
+157. **The dnd5e release tags typed by hand outside test/pins.env:** the module's `test/pins.env`
+     pins dnd5e's two releases by tag (`:5`, `:7`), and `test/dnd5e.sh` fetches each into
+     `.cache/dnd5e/<tag>`, but three readers of that folder type the tags themselves:
+     `test/harness-all.sh:10`, whose check that dnd5e is there `test/run.sh` makes too;
+     `test/fvtt/paths.mjs:11` and `:13`, the `DND5E5` and `DND5E6` that 42 of the harness's
+     scripts import, as do 18 of the app's e2e files through `e2e/fvtt`; and the app's
+     `e2e/env.sh:23`, in `module_ready`. So a pin moved in `pins.env` alone, as the module's
+     test/README.md ("Moving a pin") and CLAUDE.md say it is, has `npm run test:setup` fetch the
+     new release while the old one stays in `.cache`: the checks pass on it, and every harness and
+     e2e suite loads the old dnd5e, with nothing to say so. Each reader could take the tags from
+     `pins.env`: the two shell scripts by sourcing it, as `dnd5e.sh` and `old-module.sh` do (env.sh
+     in a subshell, so that its names stay out of the scripts that source env.sh), and `paths.mjs`
+     by reading its `KEY=value` lines beside it. Found sweeping for cleanup on 2026-12-09. In
+     batch 16.
+158. **The module's small rules kept in several copies:** five small rules are written more than
+     once in the module's `scripts/`. dnd5e's generation: `dnd5eGeneration()`
+     (`dnd5e-generation.mjs:16`) has five importers, while seven scripts parse `game.system.version`
+     by hand, three ways (`sheet-rolls.mjs:1209`, `command-texts.mjs:75`,
+     `sheet-effect-dice.mjs:126`, `later-dice.mjs:286`, `chat-data.mjs:828`,
+     `foundry-settings.mjs:263`, and `wild-shape.mjs:812`, by `startsWith("6")`). `isObject`,
+     exported by `command-checks.mjs:114`, has private copies at `journals.mjs:1332` and
+     `tidy-journal.mjs:446`, and `command-summon.mjs:272` spells it out. `isCreature` is there
+     twice, word for word (`command-summon.mjs:289`, `command-transform.mjs:172`). `midiAverages` is
+     there twice (`later-dice.mjs:651`, `command-uses.mjs:1479`), the second without the first's
+     check that Midi-QOL is active. And an error's text,
+     `(err instanceof Error) ? err.message : String(err)`, is five functions named `messageOf`
+     (`command-transfers.mjs:990` exported for command-coins) and twelve inline sites in the
+     commands' layer. Every copy answers alike today, but a rule changed in one stays as it was in
+     the rest, as the generation's three spellings and `midiAverages`' check already show. Each
+     could be kept once, no higher than its lowest reader, and imported, with no script moving
+     between layers: `dnd5eGeneration` everywhere, reading `game.system?.version` as three of the
+     seven do; `isObject` from command-checks; one `isCreature`, exported by command-transform; one
+     `midiAverages`, exported by later-dice; and an error's text beside `failedResult` in
+     `command-rolls.mjs`. `sheet-slim.mjs:334`'s `isObject`, kept so that the script imports
+     nothing, and `dice-plan.mjs`'s and `transport.mjs`'s error texts, below the commands' layer,
+     could stay as they are. Found sweeping for cleanup on 2026-12-09. In batch 16.
+159. **The app's unused exports, a dead test helper and copies of small helpers:** fourteen exports
+     are read only in their own file: `HelpPart` (`src/features/help/types.ts:11`), `plainRollOf`
+     (`dice-tray/utils.ts:56`), `RESTORE_REASONS` (`tray-words.ts:67`), `poolLabel` and `levelLabel`
+     (`use-picker/utils.ts:786`, `:794`), `isTurnOf` (`table/utils/combat.ts:72`),
+     `SheetTransformLabel` and `DiceAskTerm` (`src/types/sending-stone.ts:1023`, `:2010`),
+     `ABILITY_KEY` (`src/utils/game-names.ts:13`), `tidyTitle` (`src/utils/notes/tidy.ts:19`), and
+     `LONGEST_TEXT`, `inventorySchema`, `rollSchema` and `combatantSchema`
+     (`src/schemas/sending-stone.ts:162`, `:918`, `:1601`, `:2497`). The test kit's `markup`
+     (`src/utils/test-utils.ts:209-210`) is called by nothing, and `normalizeIds` (`:147-165`) is
+     read only by it and its own test. `src/types/table.ts:654` declares a second `SaveOutcome`, the
+     same as `src/types/sending-stone.ts:2224`'s. Small helpers are written more than once: `listed`
+     (`src/utils/roll-reasons.ts:5-9`, which doesn't read it) again as `joinedAnd`
+     (`feature-words.ts:263-266`), `namesOf` (`cookbook-dish-list/utils.ts:45-48`) and inline in
+     `hit-dice/utils.ts:84-87`; `ordinal` (`src/utils/action-groups.ts:297-299`, right up to 20)
+     beside Wild Shape's words' own (`wild-shape-words.ts:95-101`); `initials`
+     (`src/utils/initials.ts:10-18`) beside sheet-tiles' (`sheet-tiles/utils.ts:20-27`) and
+     `initialsOf` (`campaign-order.ts:97-106`); `formatModifier` by hand in `attackWords`
+     (`wild-shape-words.ts:231-237`); `pause` in the commands route (`route.ts:309-319`) and
+     `src/utils/lifecycle.ts:193-203`; `isTaken` in `src/db/characters.ts:144-146`,
+     `cookbook.ts:148-150` and `notes.ts:346-348`; `pick` and `classesOf` in
+     `src/lib/note-html.ts:124-132` and `sheet-html.ts:201-203` and `:254-258`; and `rethrown`
+     (`local-rolls.ts:286-290`) as `tray-words.ts`' `thrownAgain` (`:639-643`). Engulf in Flames'
+     test reads the switch's `aria-checked` and never its track
+     (`enchantments.integration.test.tsx:343`, `:356`), so a track drawn the wrong way passes. And
+     `use-sheet-roller.ts:165` and `:390` give their `sonarjs/cognitive-complexity` suppressions the
+     reason "held: v0.44 item 1 rewrites it", where that item, typed dice for every roll an item
+     makes, shipped in v0.44.0 and left both functions over the rule's 15. Dead code is read and
+     kept for nothing, copies drift apart, and a reason that isn't true hides the real one. The
+     exports could be dropped, the dead helper deleted, one copy of each helper kept where all its
+     readers can reach it, the track pinned and the reasons reworded. Found sweeping for cleanup
+     on 2026-12-09. In batch 16.
+160. **The app's config and packages:** no `.prettierignore` leaves out the e2e's `.mjs`, which
+     ESLint leaves out (`eslint.config.mjs:477-478`) and which are written in another style, so
+     `prettier --check` on the repo warns on them. Tailwind reads every file of the checkout for
+     class names (`src/app/globals.css:1` names no source), `docs/` and the Markdown too: the built
+     CSS holds `left-[1.125rem]`, which only `docs/plans/batch-16/tidy.md` names. `next.config.ts`
+     allows images from `lh3.googleusercontent.com` (`:34-43`), and nothing uses `next/image`;
+     `tsconfig.json`'s `@/prisma/*` (`:23`) is imported by nothing. Twelve packages are neither
+     imported nor run: `@hookform/resolvers`, `@vercel/analytics`, `@vercel/speed-insights`,
+     `lodash` and `react-hook-form` (`package.json:30`, `:35`, `:36`, `:39`, `:45`), and
+     `@types/js-cookie`, `@types/lodash`, `eslint-config-prettier`, `lint-staged`,
+     `node-mocks-http`, `tailwind-scrollbar` and `ts-jest` (`:58`, `:59`, `:68`, `:83`, `:84`,
+     `:88`, `:90`), with lint-staged's block (`:95-97`) and no git hook to run it. `db:seed` (`:9`)
+     runs a `prisma/seed.ts` that isn't there, and `vercel-build:seed` (`:25`) runs `db:seed`; `dev`
+     (`:10`) passes `--turbopack`, Next 16's default. Each is read, installed or scanned for
+     nothing, and says the app uses what it doesn't. A `.prettierignore` could leave out the e2e's
+     scripts and Tailwind's sources `docs/` and the Markdown; the image host, the alias, the twelve
+     packages, the two scripts and the flag could go, the lockfile regenerated by npm and `npm ci`
+     run in every checkout after. Found sweeping for cleanup on 2026-12-09. In batch 16.
+161. **module.zip ships the contributors' CLAUDE.md:** the module's
+     `.github/workflows/release.yml:40-42` zips its whole tree less what it lists, `.git`,
+     `.github`, `tools`, `test`, the package files, `node_modules` and `.cache` among them, the
+     harness and its package files named as development tools (`:39`). CLAUDE.md, the rules for
+     changing the module, isn't listed, so every release's module.zip, and every install, has it
+     beside module.json. Foundry reads none of it, a Gamemaster has no use for it, and it goes stale
+     as a release ages. `CLAUDE.md` could join the `-x` list, the comment naming it a development
+     tool too. Found sweeping for cleanup on 2026-12-09. In batch 16.
+162. **The sheet's roll and damage, past the cognitive complexity allowed:** `roll` and `rollDamage`
+     in `src/features/rolling/hooks/use-sheet-roller.ts` (`:164`, `:389`) are each over the 15
+     `sonarjs/cognitive-complexity` allows (`eslint.config.mjs:354`); ESLint without their
+     suppressions (`:165`, `:390`) counts 32 and 19. The reason they gave, "held: v0.44 item 1
+     rewrites it", isn't true: the refactor of v0.43.0 held both over 15 for v0.44's item 1, typed
+     dice for every roll an item makes, which shipped in v0.44.0 and left them over 15. Item 159
+     rewords the reasons to point here. Each holds the whole way of a roll from the sheet in one
+     callback, its dice, extras, effects and the request, so a change to one step is read beside
+     every other. Each could be split into its steps, the rules among them moved to utilities beside
+     the hook and tested alone, until neither needs its suppression. Found sweeping for cleanup on
+     2026-12-09. In no batch yet.
 
 ## v1.0
 
@@ -1189,7 +1361,8 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 4. **default.env's session lifetime** (item 87 before v1.0, moved on 2026-11-27, on the owner's
    word): its note says a session lasts 7 days unless `AUTH_MAX_AGE` says otherwise, with 604800 as
    its example; `src/auth.ts` has made it 30 days since 81a8278 (now `src/auth-session.ts`). The
-   note could say 30 days, with 2592000. Found planning item 62.
+   note could say 30 days, with 2592000. Found planning item 62. In batch 16, on the owner's word
+   (2026-12-09).
 5. **A session in daily use is likely to end 30 days after its cookie was last set** (item 88 before
    v1.0, moved on 2026-11-27, on the owner's word): Better Auth pushes a session's end back once a
    day, on whichever read of it comes first. After a day away that is usually a page opened afresh,
