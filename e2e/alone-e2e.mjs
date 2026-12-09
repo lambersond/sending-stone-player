@@ -384,18 +384,28 @@ async function setSpend(dialog, on) {
 }
 /**
  * A chip's picker, opened once the page's sheet has what it's to show (`ready`, of its look), as the
- * page hears of a change in Foundry at its next poll: closed and opened again until then.
+ * page hears of a change in Foundry at its next poll: closed and opened again until then. Once a
+ * look shows it ready, it is closed and opened once more, at once, and that opening is the one
+ * returned, its look ready too (item 108). A picker gives focus as it opens, from the sheet it
+ * opens on: a poll that lands while it's open changes what it shows, such as a row of levels, but
+ * not where it put focus. The page's sheet never goes back, so the second opening is drawn from a
+ * sheet that has what `ready` wants, and every focus it gave was given there. After 20 s it returns
+ * what it has, for the checks after it to say what they see.
  */
 async function openPicker(who, rowChip, title, ready = () => true) {
   const picker = pickerOf(who, title)
   const end = Date.now() + 20_000
+  // Whether the last opening's look showed the page's sheet with what it's to show.
+  let had = false
   for (;;) {
     await rowChip.click()
     await picker.waitFor({ timeout: 10_000 })
-    if (ready(await pickerLook(picker)) || Date.now() > end) return picker
+    const now = ready(await pickerLook(picker))
+    if ((had && now) || Date.now() > end) return picker
+    had = now
     await who.page.keyboard.press('Escape')
     await picker.waitFor({ state: 'hidden', timeout: 10_000 })
-    await wait(1000)
+    if (!now) await wait(1000)
   }
 }
 /** What has focus on a page, by its accessible name. */
