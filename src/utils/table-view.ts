@@ -18,6 +18,7 @@ import type {
   HitPointsNow,
   MessageAsk,
   RollSummary,
+  SaveOutcome,
   SerializedMessage,
   SheetContainer,
   SheetInventory,
@@ -38,7 +39,6 @@ import type {
   TableTarget,
   Viewer,
   LinkedMessages,
-  SaveOutcome,
 } from '@/types/table'
 
 /**

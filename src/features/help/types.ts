@@ -8,7 +8,7 @@ import type { TableView } from '@/types/table'
  * decision 3); `away` marks "Companions elsewhere.", shown only where its module lists companions
  * on every scene (module 0.51.0).
  */
-export type HelpPart = {
+type HelpPart = {
   lead?: string
   text: string
   later?: true

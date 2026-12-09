@@ -1020,7 +1020,7 @@ export type SheetTransformProfile = {
 }
 
 /** How dnd5e's window writes a transformation's profile at a level above the spell's own. */
-export type SheetTransformLabel = { level: number; name: string }
+type SheetTransformLabel = { level: number; name: string }
 
 /** An enchantment an enchant activity applied: on which item, its effect's id, and which way. */
 type SheetEnchantApplied = {
@@ -2007,7 +2007,7 @@ export type PromptSource = (typeof PROMPT_SOURCES)[number]
 export type DiceAskPurpose = (typeof DICE_ASK_PURPOSES)[number]
 
 /** One of a dice ask's rolls' dice terms: its die, and how many. Module 0.44.0. */
-export type DiceAskTerm = {
+type DiceAskTerm = {
   faces: (typeof DICE_ASK_FACES)[number]
   /** 1 to 40. */
   number: number

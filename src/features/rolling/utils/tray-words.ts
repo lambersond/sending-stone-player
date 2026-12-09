@@ -64,7 +64,7 @@ export const SLOT_REASONS: Record<string, string> = {
  * Why charges weren't restored, from module 0.58.0, in words, where it differs from why a roll
  * wasn't made: made only from the uses left the page showed, never past the most there are.
  */
-export const RESTORE_REASONS: Record<string, string> = {
+const RESTORE_REASONS: Record<string, string> = {
   full: 'none is used yet',
   changed: 'the uses changed in Foundry; look again',
 }

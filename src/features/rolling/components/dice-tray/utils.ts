@@ -53,10 +53,7 @@ export function iconSides(sides: DieSides): IconSides {
 }
 
 /** What the tray rolls, as the game is sent it: each size and how many, and any number added. */
-export function plainRollOf(
-  dice: readonly TrayDie[],
-  bonus: number,
-): PlainRollInput {
+function plainRollOf(dice: readonly TrayDie[], bonus: number): PlainRollInput {
   return {
     terms: dice.map(({ sides, count }) => ({ faces: sides, count })),
     ...(bonus !== 0 && { bonus }),

@@ -783,7 +783,7 @@ export function saidLevel(
 }
 
 /** A pool of slots, as a screen reader is told: such as "3rd Level, 2 slots left". */
-export function poolLabel(pool: SlotPool): string {
+function poolLabel(pool: SlotPool): string {
   return `${pool.label}, ${pool.value} ${pool.value === 1 ? 'slot' : 'slots'} left`
 }
 
@@ -791,7 +791,7 @@ export function poolLabel(pool: SlotPool): string {
  * A level a spell an item casts may be cast at, as a screen reader is told: such as "2nd Level,
  * 2 charges", for one that spends them; or "2nd Level".
  */
-export function levelLabel(level: SheetCastLevel, spends: boolean): string {
+function levelLabel(level: SheetCastLevel, spends: boolean): string {
   const name = `${ordinal(level.level)} Level`
   return spends && level.charges !== null
     ? `${name}, ${chargesOf(level.charges)}`

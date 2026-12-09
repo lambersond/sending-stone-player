@@ -10,9 +10,9 @@ import { act } from '@testing-library/react'
 
 /*
  * The jsdom suites' test kit (v0.43): fetch's answers, fake timers moved on, the requests a test
- * made, a roll server, times and broken images, the normalizers that make a page's markup the
- * same from run to run and machine to machine, and a page's content as it streams in (v0.48.0).
- * Tests import it; nothing else does.
+ * made, a roll server, times and broken images, the normalizer that makes the times a page prints
+ * the same from run to run and machine to machine, and a page's content as it streams in
+ * (v0.48.0). Tests import it; nothing else does.
  */
 
 /** A fetch answer: its status, `ok` as the status says, and what `json()` reads. */
@@ -143,27 +143,6 @@ export const brokenImages = () => {
   })
 }
 
-/** An id React's `useId` made: 19.1's on (`_r_3_`, `_R_1H2_`), 19.0's (`«r3»`), 18's (`:r3:`). */
-const REACT_ID =
-  /_r_[\da-z]+_|_R_[\da-z]+(?:H[\da-z]+)?_|«r[\da-z]+»|:r[\da-z]+:/g
-
-/**
- * Markup with each id React made named by where it first appears: `id-1`, `id-2` and so on, the
- * same id the same name wherever it's used, inside another value too (`_r_3_-panel` →
- * `id-1-panel`). Ids a pane gives itself, such as `creature-wolf-sheet-tab-actions`, stay.
- */
-export const normalizeIds = (html: string) => {
-  const names = new Map<string, string>()
-  return html.replaceAll(REACT_ID, id => {
-    let name = names.get(id)
-    if (name === undefined) {
-      name = `id-${names.size + 1}`
-      names.set(id, name)
-    }
-    return name
-  })
-}
-
 /** What's shown inside a `<time>`, its `dateTime` aside. */
 const TIME_TEXT = /(<time\b[^>]*>)[^<]+(<\/time>)/g
 /** A clock time: `7:30 PM` (a space, or the narrow one some locales print, or none), `19:30`. */
@@ -204,10 +183,6 @@ export const atFixedTime = (iso: string) => {
   jest.useFakeTimers({ now })
   return now.getTime()
 }
-
-/** The page's markup, portals included, its React ids and times normalized. */
-export const markup = () =>
-  normalizeTimes(normalizeIds(document.body.innerHTML))
 
 /**
  * A value as JSON, one space a level, its keys in the order they're in: the only way a snapshot

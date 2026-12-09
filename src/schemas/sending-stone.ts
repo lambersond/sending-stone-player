@@ -159,7 +159,7 @@ const rollMode = z.union([z.literal(-1), z.literal(0), z.literal(1)]).catch(0)
 export const TEXT_HASH = /^[0-9a-f]{14}$/
 
 /** The longest description kept. The module cuts them at 100,000 characters. */
-export const LONGEST_TEXT = 200_000
+const LONGEST_TEXT = 200_000
 
 /** A description's hash, or null; anything else is taken as no description. */
 const textRef = orNull(z.string().regex(TEXT_HASH))
@@ -915,7 +915,7 @@ const containerSchema: z.ZodType<SheetContainer> = z.lazy(() =>
   }),
 )
 
-export const inventorySchema: z.ZodType<SheetInventory> = z
+const inventorySchema: z.ZodType<SheetInventory> = z
   .looseObject({
     sections: listOf(
       z.looseObject({
@@ -1598,7 +1598,7 @@ const companionsSchema: z.ZodType<CompanionEntry[]> = listOf(
     .slice(0, MOST_COMPANIONS),
 )
 
-export const rollSchema: z.ZodType<RollSummary> = z.looseObject({
+const rollSchema: z.ZodType<RollSummary> = z.looseObject({
   formula: z.string().catch(''),
   total: orNull(z.number()),
   dice: z
@@ -2494,7 +2494,7 @@ const hitPointsSchema: z.ZodType<HitPointsNow | null | undefined> = z
   .optional()
   .catch(null)
 
-export const combatantSchema: z.ZodType<CombatantSummary> = z.looseObject({
+const combatantSchema: z.ZodType<CombatantSummary> = z.looseObject({
   id: z.string(),
   name: z.string().catch(''),
   initiative: orNull(z.number()),

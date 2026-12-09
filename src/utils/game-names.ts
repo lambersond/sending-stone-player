@@ -10,7 +10,7 @@ import type { GameNames } from '@/types/sending-stone'
  */
 
 /** An ability's key, as dnd5e's and a world's own are, and as a skill's is. */
-export const ABILITY_KEY = /^[A-Za-z][\w-]{0,31}$/
+const ABILITY_KEY = /^[A-Za-z][\w-]{0,31}$/
 
 /**
  * Is this an ability's key, any the game may have, and not a name every object answers to, such as
