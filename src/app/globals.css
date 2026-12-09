@@ -1,4 +1,7 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+/* Class names come from the app's code, not from the plans and notes written about it. */
+@source not '../../docs';
+@source not '../../**/*.md';
 
 /* Dark mode follows the `dark` class next-themes sets on <html>, not only the device setting. */
 @custom-variant dark (&:where(.dark, .dark *));
