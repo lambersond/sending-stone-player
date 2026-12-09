@@ -142,7 +142,7 @@ const A = sql(`select id from campaign where title = 'Ashlands'`)
 // ---- Foundry, with dnd5e's dice, actors, concentration and activities, and Midi-QOL ----
 globalThis.document ??= { hidden: false }
 globalThis.DOMParser = new JSDOM('').window.DOMParser
-const { messages, associateItems } = await import('./fvtt/dice-core.mjs')
+const { messages } = await import('./fvtt/dice-core.mjs')
 const { default: BasicDie } = await import(`${DND5E}/basic-die.mjs`)
 const { default: BasicRoll } = await import(`${DND5E}/basic-roll.mjs`)
 const { default: D20Die } = await import(`${DND5E}/d20-die.mjs`)
@@ -198,9 +198,6 @@ globalThis.dnd5e = {
   },
 }
 globalThis.Item = { implementation: class { constructor(data) { Object.assign(this, data); this.system ??= {} } } }
-// dnd5e's ChatMessage5e finds the item a message is of (dice-core.mjs's associateItems), whose name
-// the module sends: since module 0.55.0's names, a card used with no rolls is labeled by it.
-associateItems()
 globalThis.fromUuidSync = uuid => {
   const [type, id, embedded, embeddedId] = String(uuid).split('.')
   if (type !== 'Actor') return null
