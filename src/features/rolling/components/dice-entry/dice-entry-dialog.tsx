@@ -28,6 +28,7 @@ import { dieWords } from '@/features/rolling/utils/effect-dice'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { useSecondsLeft } from '@/hooks/use-seconds-left'
 import { clock } from '@/utils/countdown'
+import { modifierHeld } from '@/utils/held-keys'
 import type { DiceKey } from './types'
 import type { DiceEntry, DiceEntrySides } from '@/types/dice-entry'
 
@@ -400,7 +401,7 @@ function Entry({
 
   /** A keyboard's keys, typed as the keypad's are; anything else typed dropped. */
   const onKeyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.ctrlKey || event.metaKey || event.altKey) return
+    if (modifierHeld(event)) return
     if (event.nativeEvent.isComposing) return
     const { key } = event
     if (/^[0-9]$/.test(key)) {

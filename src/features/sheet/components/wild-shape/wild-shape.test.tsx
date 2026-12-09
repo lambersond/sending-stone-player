@@ -1,4 +1,11 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ActionsTab } from '../actions-tab/actions-tab'
 import { FeaturesTab } from '../features-tab/features-tab'
@@ -510,6 +517,23 @@ describe('components/character-sheet/wild-shape: the picker, from module 0.40.0'
     expect(
       within(dialog()).getByRole('button', { name: 'Become a Panther' }),
     ).toBeVisible()
+  })
+
+  it('leaves an arrow with Alt, Ctrl or Cmd held to the browser (item 152)', async () => {
+    const user = userEvent.setup()
+    renderPane({ sheet: shapedSheet() })
+
+    await openPicker(user)
+    const chosen = screen.getByRole('radio', { checked: true })
+    expect(chosen).toHaveFocus()
+    for (const held of ['altKey', 'ctrlKey', 'metaKey']) {
+      for (const key of ['ArrowUp', 'ArrowDown']) {
+        // True: the key's default isn't prevented.
+        expect(fireEvent.keyDown(chosen, { key, [held]: true })).toBe(true)
+      }
+    }
+    expect(screen.getByRole('radio', { checked: true })).toBe(chosen)
+    expect(chosen).toHaveFocus()
   })
 
   it('marks each card not offered, and says each is used only in Foundry: outside the rules, outside the compendiums, not found, and Now', async () => {
@@ -1169,6 +1193,52 @@ describe('components/character-sheet/wild-shape: the Known forms manager, from m
         name: 'Learn a form…',
       })[1],
     ).toHaveFocus()
+  })
+
+  it('moves the check among the Beasts with an arrow, and leaves one with Alt, Ctrl or Cmd held to the browser (item 152)', async () => {
+    const user = userEvent.setup()
+    const listed = beastsResult().wildShape
+    if (listed?.op !== 'forms') throw new Error('Beasts expected')
+    renderPane(
+      {
+        tab: 'features',
+        sheet: druidSheet({
+          wildShape: wildShapeBlock({ known: [KNOWN_FORMS.wolf] }),
+        }),
+      },
+      async () => ({ forms: listed.forms, more: false, limits: listed.limits }),
+    )
+
+    await user.click(
+      within(wildRow()).getByRole('button', { name: 'Known forms…' }),
+    )
+    await user.click(
+      within(dialog('Known forms')).getAllByRole('button', {
+        name: 'Learn a form…',
+      })[0],
+    )
+    const beasts = await within(dialog('Learn a form')).findByRole(
+      'radiogroup',
+      { name: 'Beasts' },
+    )
+    // The Wolf, known, isn't offered: the arrows pass it by.
+    const [first, second] = within(beasts)
+      .getAllByRole('radio')
+      .filter(beast => beast.getAttribute('aria-disabled') !== 'true')
+    await user.click(first)
+    await user.keyboard('{ArrowDown}')
+    expect(second).toHaveAttribute('aria-checked', 'true')
+    expect(second).toHaveFocus()
+
+    for (const held of ['altKey', 'ctrlKey', 'metaKey']) {
+      for (const key of ['ArrowUp', 'ArrowDown']) {
+        // True: the key's default isn't prevented.
+        expect(fireEvent.keyDown(second, { key, [held]: true })).toBe(true)
+      }
+    }
+    expect(second).toHaveAttribute('aria-checked', 'true')
+    expect(first).toHaveAttribute('aria-checked', 'false')
+    expect(second).toHaveFocus()
   })
 
   it.each([

@@ -14,6 +14,7 @@ import { useSwitcherLayout } from '@/features/companions/hooks/use-switcher-layo
 import { describe, shownName } from '@/features/companions/utils'
 import { useImageFallback } from '@/hooks/use-image-fallback'
 import { tintOf } from '@/utils/companion-row'
+import { modifierHeld } from '@/utils/held-keys'
 import { initials } from '@/utils/initials'
 import { seatWords } from '@/utils/seat-words'
 import { tabStep } from '@/utils/tab-keys'
@@ -53,6 +54,7 @@ export function CreatureSwitcher({
     useSwitcherLayout(creatures, chosen)
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (modifierHeld(event)) return
     const at = creatures.findIndex(({ key }) => key === chosen)
     const next = tabStep(event.key, at, creatures.length)
     if (next === undefined) return

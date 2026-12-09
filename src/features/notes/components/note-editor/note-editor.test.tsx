@@ -478,6 +478,25 @@ describe('components/notes/note-editor', () => {
       expect(write).toHaveAttribute('aria-selected', 'true')
     })
 
+    it('leaves an arrow with Alt, Ctrl or Cmd held to the browser (item 152)', () => {
+      const preview = jest.fn()
+      render(
+        <Harness initial={draftOf({ body: '### Loot' })} preview={preview} />,
+      )
+      const write = screen.getByRole('tab', { name: 'Write' })
+      act(() => write.focus())
+
+      for (const held of ['altKey', 'ctrlKey', 'metaKey']) {
+        for (const key of ['ArrowLeft', 'ArrowRight']) {
+          // True: the key's default, such as Back for Alt+Left, isn't prevented.
+          expect(fireEvent.keyDown(write, { key, [held]: true })).toBe(true)
+        }
+      }
+      expect(write).toHaveAttribute('aria-selected', 'true')
+      expect(write).toHaveFocus()
+      expect(preview).not.toHaveBeenCalled()
+    })
+
     it('previews the note as the server renders it, saying it’s loading meanwhile', async () => {
       const user = userEvent.setup()
       let rendered:

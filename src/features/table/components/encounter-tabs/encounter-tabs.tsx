@@ -4,6 +4,7 @@ import { useRef, type KeyboardEvent } from 'react'
 import clsx from 'clsx'
 import { encounterLabels, encounterNews } from './utils'
 import { SWITCH_TAB, SWITCH_TAB_OFF, SWITCH_TAB_ON } from '@/constants/buttons'
+import { modifierHeld } from '@/utils/held-keys'
 import { tabStep } from '@/utils/tab-keys'
 import type { TableCombat } from '@/types/table'
 
@@ -30,6 +31,7 @@ export function EncounterTabs({
   const labels = encounterLabels(combats)
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (modifierHeld(event)) return
     const at = combats.findIndex(({ id }) => id === shown)
     const next = tabStep(event.key, at, combats.length)
     if (next === undefined) return

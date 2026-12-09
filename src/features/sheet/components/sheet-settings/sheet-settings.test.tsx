@@ -436,6 +436,25 @@ describe('components/character-sheet/sheet-settings', () => {
       expect(fireEvent.keyDown(toasts, { key: 'a' })).toBe(true)
       expect(onChange).toHaveBeenCalledTimes(1)
     })
+
+    it('leaves an arrow with Alt, Ctrl or Cmd held to the browser (item 152)', async () => {
+      const user = userEvent.setup()
+      const onChange = jest.fn()
+      render(<Results initial={true} onChange={onChange} />)
+      await user.click(cog())
+      const from = within(results()).getByRole('radio', { checked: true })
+      await waitFor(() => expect(from).toHaveFocus())
+
+      for (const held of ['altKey', 'ctrlKey', 'metaKey']) {
+        for (const key of ['ArrowLeft', 'ArrowRight']) {
+          // True: the key's default, such as Back for Alt+Left, isn't prevented.
+          expect(fireEvent.keyDown(from, { key, [held]: true })).toBe(true)
+        }
+      }
+      expect(onChange).not.toHaveBeenCalled()
+      expect(from).toHaveAttribute('aria-checked', 'true')
+      expect(from).toHaveFocus()
+    })
   })
 
   describe('damage on its own, from module 0.36.0', () => {

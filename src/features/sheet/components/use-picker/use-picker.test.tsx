@@ -2589,6 +2589,29 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
     })
   })
 
+  it('leaves an arrow with Alt, Ctrl or Cmd held to the browser in the creatures (item 152)', async () => {
+    const user = userEvent.setup()
+    renderChoosing()
+    await user.click(screen.getByRole('button', { name: 'Choose a creature' }))
+    const group = await screen.findByRole('radiogroup', { name: 'Creatures' })
+    const [first] = within(group).getAllByRole('radio')
+    await user.click(first)
+    expect(first).toHaveFocus()
+
+    for (const held of ['altKey', 'ctrlKey', 'metaKey']) {
+      for (const key of ['ArrowUp', 'ArrowDown']) {
+        // True: the key's default isn't prevented.
+        expect(fireEvent.keyDown(first, { key, [held]: true })).toBe(true)
+      }
+    }
+    expect(
+      within(group)
+        .getAllByRole('radio')
+        .map(card => card.getAttribute('aria-checked')),
+    ).toEqual(['true', 'false', 'false'])
+    expect(first).toHaveFocus()
+  })
+
   it('lets the Gamemaster choose after all, and turns Back to Choose…', async () => {
     const user = userEvent.setup()
     const { onPick } = renderChoosing()
