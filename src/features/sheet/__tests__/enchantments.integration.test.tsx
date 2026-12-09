@@ -341,6 +341,8 @@ describe('enchant activities at the table, from module 0.21.0', () => {
         name: 'Flame Tongue (Engulf in Flames)',
       })
       expect(flames).toBeChecked()
+      // Its track, the button's one child, drawn on with the switch (item 159).
+      expect(flames.firstElementChild).toHaveClass('bg-primary')
       await user.click(flames)
 
       expect(screen.queryByRole('dialog')).toBeNull()
@@ -354,6 +356,7 @@ describe('enchant activities at the table, from module 0.21.0', () => {
       })
       // Out, as the game said, though the sheet still has it alight.
       await waitFor(() => expect(flames).not.toBeChecked(), { timeout: 5000 })
+      expect(flames.firstElementChild).toHaveClass('bg-border')
       expect(screen.getByRole('status')).toHaveTextContent(
         'AblazeEnded at the table',
       )
