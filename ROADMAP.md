@@ -10,8 +10,8 @@ full when work on it starts. Open questions stay with their version until then. 
 gain items from feedback or bugs. Done work moves to [CHANGELOG.md](CHANGELOG.md), under its
 version.
 
-Released: module v0.58.0 and its app, with v0.57.0, v0.56.0, v0.55.0, v0.54.0, v0.53.0, v0.52.0,
-v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0 before it.
+Released: module v0.59.0 and its app, with v0.58.0, v0.57.0, v0.56.0, v0.55.0, v0.54.0, v0.53.0,
+v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0 before it.
 
 ## v0.46 (released, to check at the table)
 
@@ -453,20 +453,21 @@ where a check says so):
    Unconscious, as the rules have it. Give her a hit point back on her sheet: Unconscious should go
    with it, as dnd5e's own does (else item 134).
 
-## v0.59 (release candidate)
+## v0.59 (released, to check at the table)
 
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc entry. These
-checks are made at a real table before module v0.59.0 is tagged. The picker's rows, who it says can
-be targeted, the toasts and keyboard focus rest on nothing of dnd5e, Foundry or Midi-QOL, and add
-no check; Public device rests on Discord's and Google's own screens, which the end-to-end checks
-never reach (checks 8 to 11); and the theme's and Roll results' arrow keys are pinned in Jest
-alone, pressed in no end-to-end check (check 12). Item 145, the slot a fixed spell level spends,
-rests on dnd5e's own scaling, read in its source and pinned by the module's harness under both dnd5e
-releases and Midi-QOL, and adds no check: dnd5e gives a scroll's way no spell-slot target, so a
-table meets it only where a Gamemaster adds one by hand, or another module's item brings one.
+Released on 2026-12-08: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0 entry. v0.59 is
+the release candidate for v1.0 after v0.58: it runs at the table for a while before v1.0 is tagged.
+The picker's rows, who it says can be targeted, the toasts and keyboard focus rest on nothing of
+dnd5e, Foundry or Midi-QOL, and add no check; Public device rests on Discord's and Google's own
+screens, which the end-to-end checks never reach (checks 8 to 11); and the theme's and Roll results'
+arrow keys are pinned in Jest alone, pressed in no end-to-end check (check 12). Item 145, the slot a
+fixed spell level spends, rests on dnd5e's own scaling, read in its source and pinned by the
+module's harness under both dnd5e releases and Midi-QOL, and adds no check: dnd5e gives a scroll's
+way no spell-slot target, so a table meets it only where a Gamemaster adds one by hand, or another
+module's item brings one.
 
-**To check at the table before module v0.59.0 is tagged** (built and tested against stand-ins only),
-with dnd5e 5.3.3 (and 6.0.5 where a check says so):
+**To check at the table** (built and tested against stand-ins only), with dnd5e 5.3.3 (and 6.0.5
+where a check says so):
 
 1. **Wild Companion's spell-slot way at a higher level** (what rests on the table's Wild Companion
    being as dnd5e's, likely the Player's Handbook module's copy; item 131): in the Gamemaster's
@@ -630,7 +631,7 @@ planned from where it ends.
     Shape after the return; item 140, a public device's sign-in that asks who is signing in every
     time; and items 141, 142, 143, 145, 146 and 151, added on 2026-12-08, on the owner's word: the
     theme's and Roll results' arrow keys, two flaws of the checks' own, the slot a fixed spell level
-    spends, and Jest's waits and casts: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+    spends, and Jest's waits and casts: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 16. Items 69, 99, 100 and 102, the module's tidy-ups: what the import cycle left over, the checks of
     commands that aren't rolls, a description's hash, and its "a" or "an"; and items 94, 108, 118
     and 120, fixes to the harness and the e2e alone: set on 2026-11-30, on the owner's word. With
@@ -918,7 +919,7 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
      with the rows there. Found in batch 10's load runs. In batch 16.
 
 Items 109 and 110, a toast over the control that has focus and focus lost when a favorite's move
-isn't made, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+isn't made, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
 **Asked for on 2026-11-28, after the session of 2026-11-27**
 
@@ -945,7 +946,7 @@ the Gamemaster changes scenes, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.57
      item's name as null, and dropping the e2e's own patches. Found reviewing item 111. In batch 16.
 
 Item 119, the picker saying nothing of who can't be ticked, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
 120. **uses MIDI=1's Fireball check counts below 0 HP:** `e2e/uses-e2e.mjs`'s "Midi has the goblins
      save, and applies the damage" expects the goblin at its 40 HP (`foe()`) less all of Alice's
@@ -973,7 +974,7 @@ in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0.
 **Found while building Batch 12**
 
 Item 123, the picker's chip rows and the arrow keys, is done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.59.0-rc.
+v0.59.0.
 
 Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi reads it, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
@@ -1008,7 +1009,7 @@ brings, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0.
 
 Items 131 to 133, a feature's spell-slot way at a higher level, transformations with a choice from
 the app, and a spell's card from Wild Shape after the return, are done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
 134. **Wild Shape at 0 hit points under dnd5e 6's Auto-Apply Downed:** healed, the druid can stay
      Unconscious. Under dnd5e 6 with Auto-Apply Downed set to Always (its default is Never), a form
@@ -1073,14 +1074,14 @@ knocked Unconscious, which could lose the rest of the return, found building ite
 **Asked for on 2026-12-07**
 
 Item 140, a public device's sign-in that asks who is signing in every time, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
 **Found while building Batch 15**
 
 Items 141 to 143, the theme's and Roll results' radio groups answering the arrow keys (by the
 picker's one stop and arrows, now in `src/utils/arrows.ts`), cookbook's count of dishes within the
 minute, and companionsaves' part 8 straight after part 7's card, under load, are done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
 144. **A slot given back at a higher level:** a way that gives a spell slot back, such as Font of
      Magic's Regain Spell Slot (Sorcery Points into a slot of the 1st to the 5th), is used from the
@@ -1093,7 +1094,7 @@ minute, and companionsaves' part 8 straight after part 7's card, under load, are
 
 Items 145 and 146, a fixed spell level on anything but a spell naming the wrong slot, and
 character-pane's Bardic Inspiration test under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.59.0-rc.
+v0.59.0.
 
 147. **The turn's toast over the sheet's row of tabs:** it starts just below the page's header
      (`turn-toast.tsx`), at 100001, as the roll toasts are, so from 1024 px it lies for its 5
@@ -1139,7 +1140,7 @@ v0.59.0-rc.
      Wolf". Found building item 132. In batch 20.
 
 Item 151, a transformation's request and tray words, pinned by the e2e alone, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
 152. **A radio group's arrow keys with a modifier held:** `arrows` (`src/utils/arrows.ts`) reads
      only the key, never whether Alt, Ctrl or Meta is held, and keeps the key from doing anything
