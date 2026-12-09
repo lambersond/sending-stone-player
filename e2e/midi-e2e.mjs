@@ -841,6 +841,7 @@ await picker.getByRole('checkbox', { name: 'Goblin Shaman' }).click()
 await picker.getByRole('checkbox', { name: /^Self/ }).click()
 const thorinBefore = hp(thorin)
 const goblinBefore = hp(goblin)
+const appliedFrom = midi.applied.length
 count = opened().length
 const castAt = requests()
 await picker.getByRole('button', { name: 'Cast at 2 targets' }).click()
@@ -867,8 +868,14 @@ const fireTotal = fire.reduce((sum, d) => sum + d, 0)
 const goblinSaved = fireFlow.saves.has(tokens.goblin)
 check(rollRow(use.id).status === 'done' && damage?.status === 'done' && answered.made.status === 'done' && same(closesOf(prompt.id), ['answered']),
   'his use, its damage and his answer are each made, his answer not held behind his own spell')
-check(fireFlow.saves.has(tokens.thorin) && hp(thorin) === thorinBefore - Math.floor(fireTotal / 2) && hp(goblin) === goblinBefore - (goblinSaved ? Math.floor(fireTotal / 2) : fireTotal),
-  `saved with 19 + 1, Thorin takes half of Alice's ${fireTotal} fire, the goblin shaman ${goblinSaved ? 'half, saving' : 'all of it, failing'} its own save, as Midi rolls it`)
+// Hit points stop at 0, as Foundry's and the Midi stand-in's do; what Midi applied keeps the amount
+// exact there (item 120). Its order is the order it walks its targets in: sorted.
+const half = Math.floor(fireTotal / 2)
+const shamanTakes = goblinSaved ? half : fireTotal
+const applied = midi.applied.slice(appliedFrom).map(({ target, amount }) => [target, amount]).sort()
+check(fireFlow.saves.has(tokens.thorin) && hp(thorin) === Math.max(0, thorinBefore - half) && hp(goblin) === Math.max(0, goblinBefore - shamanTakes)
+  && same(applied, [[tokens.goblin.id, shamanTakes], [tokens.thorin.id, half]]),
+  `saved with 19 + 1, Thorin takes half of Alice's ${fireTotal} fire (${thorinBefore} → ${hp(thorin)}), the goblin shaman ${goblinSaved ? 'half, saving' : 'all of it, failing'} its own save, as Midi rolls it (${goblinBefore} → ${hp(goblin)}); applied ${JSON.stringify(applied)}`)
 await until(async () => (await banner.count()) === 0, 'the banner to go', 15_000)
 check(await overflow(page) <= 0, 'at 390 pixels nothing runs off the side')
 

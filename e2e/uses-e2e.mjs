@@ -617,6 +617,8 @@ await fireballPicker.getByRole('checkbox', { name: 'Goblin', exact: true }).clic
 await fireballPicker.getByRole('checkbox', { name: 'Hobgoblin' }).click()
 await shoot(page, 'phone-fireball-picker')
 const gobBefore = hp(goblin.actor)
+const hobBefore = hp(hobgoblin.actor)
+const appliedFrom = MIDI ? midi.applied.length : 0
 let { request, made } = await sent(() => fireballPicker.getByRole('button', { name: 'Cast at 2 targets' }).click(), 'Fireball')
 check(request.kind === 'use' && request.payload.item === 'fireball' && request.payload.activity === 'blast' && request.payload.slot === 'spell4'
   && JSON.stringify(request.payload.targets) === JSON.stringify([{ combatId: 'fight', combatantId: 'cbGob' }, { combatId: 'fight', combatantId: 'cbHob' }])
@@ -635,8 +637,13 @@ const fireTotal = sum(fire.results)
 if (MIDI) {
   const workflow = midi.made.at(-1)
   check(workflow.damageRolls?.[0]?.dice[0].results.map(r => r.result).join() === fire.results.join(), "Midi's workflow goes on with Alice's d6")
-  check(hp(goblin.actor) === gobBefore - fireTotal && hp(hobgoblin.actor) === 40 - Math.floor(fireTotal / 2),
-    `Midi has the goblins save, and applies the damage: ${fireTotal} to the goblin, which failed, half to the hobgoblin, which made it`)
+  // Hit points stop at 0, as Foundry's and the Midi stand-in's do; what Midi applied keeps the
+  // amount exact there (item 120). Its order is the order it walks its targets in: sorted.
+  const half = Math.floor(fireTotal / 2)
+  const applied = midi.applied.slice(appliedFrom).map(({ target, amount }) => [target, amount]).sort()
+  check(hp(goblin.actor) === Math.max(0, gobBefore - fireTotal) && hp(hobgoblin.actor) === Math.max(0, hobBefore - half)
+    && JSON.stringify(applied) === JSON.stringify([[goblin.token.id, fireTotal], [hobgoblin.token.id, half]]),
+    `Midi has the goblins save, and applies the damage: ${fireTotal} to the goblin, which failed (${gobBefore} → ${hp(goblin.actor)}), half to the hobgoblin, which made it (${hobBefore} → ${hp(hobgoblin.actor)}); applied ${JSON.stringify(applied)}`)
   check(hp(ogre.actor) === 40 && hp(vex) === 10, 'no one else is hurt')
   check([...users.get('gm').targets].length === 1 && users.get('gm').targets.has(ogre.token.object), "the Gamemaster's own target is theirs again")
 } else {
