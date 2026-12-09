@@ -19,11 +19,11 @@ import { SpellSlots } from '../spell-slots/spell-slots'
 import { slotsLive } from '../spell-slots/utils'
 import { SpellEntry } from '../spells-tab/spell-entry'
 import { UsesButton } from '../uses-button/uses-button'
-import { capitalize } from './utils'
 import { RollButton } from '@/features/rolling/components/roll-button/roll-button'
 import { PROFICIENCY } from '@/features/sheet/constants'
 import { classLevels } from '@/features/sheet/utils/class-line'
 import { checkLabel, detailWords } from '@/features/sheet/utils/roll-labels'
+import { capitalized } from '@/utils/capitals'
 import { rechargeWords } from '@/utils/creature-words'
 import { resourceNote } from '@/utils/favorites'
 import { formatModifier } from '@/utils/format-modifier'
@@ -346,7 +346,7 @@ function CheckEntry({
           <span className='block truncate text-xs text-text-secondary'>
             {joinParts(
               ability?.label,
-              proficiency && capitalize(proficiency),
+              proficiency && capitalized(proficiency),
               check.passive !== null && `Passive ${check.passive}`,
             ) ?? 'Check'}
           </span>

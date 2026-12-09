@@ -4,6 +4,7 @@ import {
   isMyTurn,
   seatTurn,
 } from '@/features/table/utils/combat'
+import { capitalized } from '@/utils/capitals'
 import { reasons } from '@/utils/roll-reasons'
 import { seatWords } from '@/utils/seat-words'
 import type { Followed, Sent } from '@/features/table/types'
@@ -252,7 +253,7 @@ export function turnRefusedLine(
 
 /** A reason's fragment as a sentence of its own, as a toast's line says it. */
 export function reasonSentence(fragment: string): string {
-  return `${fragment.charAt(0).toUpperCase()}${fragment.slice(1)}.`
+  return `${capitalized(fragment)}.`
 }
 
 /** What a hold's toast says under its words, while it's held. */

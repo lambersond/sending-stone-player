@@ -1,6 +1,7 @@
 import { askTitle } from './ask-words'
 import { withoutTags } from './beyond-tags'
 import { ABILITIES, DAMAGE_TYPE_LABELS, SKILLS } from '@/constants/dnd5e'
+import { capitalized } from '@/utils/capitals'
 import { MAX_CHECKS, toolOrSkillName } from '@/utils/description-links'
 import { DND5E_NAMES, isAbilityKey } from '@/utils/game-names'
 import { ownName } from '@/utils/own-name'
@@ -529,7 +530,7 @@ function kindLabel(
   if (poolOf(type) === 'none') return 'No damage'
   if (label) return label
   if (Object.hasOwn(DAMAGE_TYPE_LABELS, type)) return DAMAGE_TYPE_LABELS[type]
-  return type.charAt(0).toUpperCase() + type.slice(1)
+  return capitalized(type)
 }
 
 type DamagePart = { roll: TableRoll; marks: RollMarks }

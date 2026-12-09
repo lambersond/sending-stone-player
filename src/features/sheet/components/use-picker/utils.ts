@@ -26,6 +26,7 @@ import {
 } from '@/utils/action-groups'
 import { aloneSelection } from '@/utils/alone-choices'
 import { articleOf } from '@/utils/articles'
+import { capitalized } from '@/utils/capitals'
 import { castOf, castAtLevel } from '@/utils/casts'
 import { listed, reasons } from '@/utils/roll-reasons'
 import { seatWords } from '@/utils/seat-words'
@@ -38,7 +39,6 @@ import {
   takesMore,
 } from '@/utils/uses'
 import { articled } from '@/utils/wild-shape'
-import { capitalized } from '@/utils/wild-shape-words'
 import type {
   ChipOption,
   ChosenCreature,

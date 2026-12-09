@@ -1,3 +1,4 @@
+import { capitalized } from '@/utils/capitals'
 import { crWords } from '@/utils/creature-words'
 import { seatWords } from '@/utils/seat-words'
 import { articled, hoursWords } from '@/utils/wild-shape'
@@ -26,11 +27,6 @@ export function tempWords(temp: number): string {
 /** Temporary hit points that last, the verb agreeing: "5 temporary hit points stay". */
 export function tempStayWords(temp: number): string {
   return `${tempWords(temp)} ${temp === 1 ? 'stays' : 'stay'}`
-}
-
-/** A sentence's first letter in capitals, as "your Gamemaster’s game" starting one. */
-export function capitalized(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 /** The header's line, the ribbon's heading: "In Wild Shape · Wolf", "Transformed · Giant Ape". */

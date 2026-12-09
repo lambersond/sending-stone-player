@@ -4,6 +4,7 @@ import { formulaOf } from '@/features/rolling/utils/damage-words'
 import { choiceItem } from '@/features/rolling/utils/menu-points'
 import { toAdvantage } from '@/features/rolling/utils/roll-mode'
 import { rollOf } from '@/features/rolling/utils/sheet-rolls'
+import { capitalized } from '@/utils/capitals'
 import {
   EVERY_DIE_TWICE,
   changes,
@@ -422,7 +423,7 @@ export function modeWord(mode: number): string {
 
 /** A reason as a sentence of its own, such as under a menu item. */
 function sentence(reason: string): string {
-  return `${reason.charAt(0).toUpperCase()}${reason.slice(1)}.`
+  return `${capitalized(reason)}.`
 }
 
 /**
