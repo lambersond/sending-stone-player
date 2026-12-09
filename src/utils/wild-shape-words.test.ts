@@ -1,5 +1,6 @@
 import {
   aboutWords,
+  attackWords,
   badgeOf,
   beastCountWords,
   changeRefusedWords,
@@ -57,6 +58,15 @@ describe('utils/wild-shape-words, from module 0.40.0', () => {
       'Medium · CR 1/4 · Darkvision 60 ft',
     )
     expect(formLineOf({ size: 'Large', cr: null }, [])).toBe('Large')
+  })
+
+  it('signs a form’s attack with a true minus, and leaves out a to-hit it hasn’t', () => {
+    expect(attackWords({ name: 'Slam', toHit: -1, damage: '1d4' })).toBe(
+      'Slam −1 · 1d4',
+    )
+    expect(attackWords({ name: 'Slam', toHit: null, damage: '1d4' })).toBe(
+      'Slam · 1d4',
+    )
   })
 
   it('names the game as the seat reads it, a sentence’s first letter in capitals', () => {

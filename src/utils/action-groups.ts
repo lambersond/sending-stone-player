@@ -293,9 +293,13 @@ export function poolName(pool: SlotPool): string {
   return pool.label
 }
 
-/** Such as 1st, 2nd, 3rd or 4th, for a spell level, 1 to 9. */
+/** Such as 1st, 2nd, 3rd, 4th or 11th: a spell level, or any count. */
 export function ordinal(level: number): string {
-  return `${level}${['th', 'st', 'nd', 'rd'][level] ?? 'th'}`
+  const teen = level % 100 >= 11 && level % 100 <= 13
+  const suffix = teen
+    ? 'th'
+    : ({ 1: 'st', 2: 'nd', 3: 'rd' }[level % 10] ?? 'th')
+  return `${level}${suffix}`
 }
 
 /** The level of a spell level's spellbook section, such as 3 for "spell3"; null for any other. */

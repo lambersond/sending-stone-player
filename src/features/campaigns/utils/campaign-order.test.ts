@@ -1,7 +1,6 @@
 import {
   attentionOf,
   campaignFlag,
-  initialsOf,
   seatsOf,
   sortCampaigns,
 } from './campaign-order'
@@ -189,19 +188,6 @@ describe('utils/campaign-order, the campaign page (v0.39)', () => {
     })
   })
 
-  describe('initialsOf', () => {
-    it.each([
-      ['Alice', 'A'],
-      ['alice smith', 'AS'],
-      ['Mary Jane Watson', 'MJ'],
-      ['  Bob   Brown ', 'BB'],
-      ['Éowyn of Rohan', 'ÉO'],
-      ['', ''],
-    ])('draws %j as %j', (name, letters) => {
-      expect(initialsOf(name)).toBe(letters)
-    })
-  })
-
   describe('seatsOf', () => {
     it('draws each chosen character’s player as two letters, and those not chosen as none', () => {
       expect(
@@ -221,6 +207,12 @@ describe('utils/campaign-order, the campaign page (v0.39)', () => {
         chosen: 2,
         total: 3,
       })
+    })
+
+    it('draws no letters, not a “?”, for a player whose name has none (item 159)', () => {
+      expect(
+        seatsOf({ characters: [character('Thorin', '  ')] }).shown,
+      ).toEqual([{ character: 'Thorin', player: '  ', initials: '' }])
     })
 
     it('shows five seats at most, counting every character', () => {

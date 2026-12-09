@@ -1,10 +1,4 @@
 import { randomUUID } from 'node:crypto'
-import {
-  Prisma,
-  type JournalNote,
-  type JournalOrder,
-  type JournalWrite,
-} from '@prisma/client'
 import prisma from '@/clients/prisma'
 import {
   MOST_BOOK_TEXT,
@@ -16,6 +10,7 @@ import {
   BRIDGE_POLLED_WITHIN,
   ROLL_ANSWER_WITHIN,
 } from '@/constants/sending-stone'
+import { isTaken } from '@/db/taken'
 import { noteHtml } from '@/lib/note-html'
 import { convertNoteMarkdown, hasBigHeading } from '@/lib/note-markdown'
 import { checkChange } from '@/schemas/notes'
@@ -53,6 +48,12 @@ import type {
 } from '@/types/notes'
 import type { ConnectedCharacter } from '@/types/sending-stone'
 import type { HeldBook } from '@/utils/notes/types'
+import type {
+  JournalNote,
+  JournalOrder,
+  JournalWrite,
+  Prisma,
+} from '@prisma/client'
 
 // A seat's journal notes (round 0.34.0 §8.5-§8.8), from module 0.34.0: a character's own book, or a
 // party's, kept here first and sent to Foundry when the Gamemaster's game next takes them. Every
@@ -341,11 +342,6 @@ function fits(
     return { ok: false, status: 422, reason: 'full' }
   }
 }
-
-/** A key the database already holds, as a second change made at once meets. */
-const isTaken = (error: unknown) =>
-  error instanceof Prisma.PrismaClientKnownRequestError &&
-  error.code === 'P2002'
 
 /**
  * The book's last change that leaves no note to show it (round 0.35.0 §2.6): who, when, and

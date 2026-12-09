@@ -198,7 +198,7 @@ function linkWalk() {
 }
 
 /** The classes in a class attribute. */
-function classesOf(className: string | undefined): string[] {
+export function classesOf(className: string | undefined): string[] {
   return (className ?? '').split(/\s+/).filter(Boolean)
 }
 
@@ -251,7 +251,8 @@ export function gameUrl(
   }
 }
 
-function pick(attribs: sanitizeHtml.Attributes, names: string[]) {
+/** The attributes of these names that it has. */
+export function pick(attribs: sanitizeHtml.Attributes, names: string[]) {
   return Object.fromEntries(
     names.flatMap(name => (name in attribs ? [[name, attribs[name]]] : [])),
   )

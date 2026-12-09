@@ -5,6 +5,7 @@ import {
   hitDiceFormula,
   atFullHitPoints,
 } from '@/utils/formulas'
+import { listed } from '@/utils/word-lists'
 import type { HitDieSpending } from './types'
 import type { HitDiceCount, SheetFormulaRoll, HitDicePool } from '@/types/roll'
 import type { TableSheet } from '@/types/table'
@@ -81,9 +82,5 @@ export function spentOf(counts: HitDiceCount[], total: number): string {
   if (total === 1) return spentOne(spent[0].die, 1)
   const dice = spent.map(({ die, count }) => `${count}${die}`)
   if (dice.length === 0) return ' hit dice'
-  const listed =
-    dice.length > 1
-      ? `${dice.slice(0, -1).join(', ')} and ${dice.at(-1)}`
-      : dice[0]
-  return ` hit dice: ${listed}`
+  return ` hit dice: ${listed(dice)}`
 }

@@ -1,4 +1,5 @@
 import { numberedNames } from '@/utils/companion-row'
+import { listed } from '@/utils/word-lists'
 import type { OwnedCampaign } from '@/types/campaign'
 
 /**
@@ -237,10 +238,10 @@ export function constantText({ characters, foundry }: OwnedCampaign): string {
   const how =
     'A constant companion shows beside its character in the app with no token on a scene. Mark one on the campaign’s Companions tab in Sending Stone’s settings in Foundry.'
   if (kept.size === 0) return `None yet. ${how}`
-  const listed = [...kept.values()]
-    .map(({ name, of }) => `${name}, ${joinedAnd(of)}`)
+  const owned = [...kept.values()]
+    .map(({ name, of }) => `${name}, ${listed(of)}`)
     .join('; ')
-  return `${COUNT_WORDS[kept.size - 1] ?? kept.size} in Foundry: ${listed}. ${how}`
+  return `${COUNT_WORDS[kept.size - 1] ?? kept.size} in Foundry: ${owned}. ${how}`
 }
 
 /** The first Sending Stone in Foundry that keeps constant companions. */
@@ -258,12 +259,6 @@ const COUNT_WORDS = [
   'Eight',
   'Nine',
 ] as const
-
-/** Names in a sentence: "Thorin’s", "Thorin’s and Vex’s", "Thorin’s, Vex’s and Mira’s". */
-function joinedAnd(names: readonly string[]): string {
-  if (names.length < 2) return names.join('')
-  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
-}
 
 /**
  * Is a module's version, as its hello said it, known to be before this one? One it doesn't say,
@@ -295,7 +290,7 @@ export function companionsLine(
     companions.map(({ name }, index) => ({ key: String(index), name })),
     new Map(),
   )
-  const listed = companions.map(({ kind, away, unplaced }, index) => {
+  const shown = companions.map(({ kind, away, unplaced }, index) => {
     const marks = [
       kind === 'summoned' && 'summoned',
       kind === 'constant' && 'constant',
@@ -306,5 +301,5 @@ export function companionsLine(
       .join(', ')
     return `${names.get(String(index))}${marks ? ` (${marks})` : ''}`
   })
-  return `Companions: ${listed.join(', ')}`
+  return `Companions: ${shown.join(', ')}`
 }

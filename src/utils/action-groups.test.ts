@@ -535,12 +535,21 @@ describe('utils/action-groups', () => {
     expect(named('pact', 'Pact Magic — 2nd Level', 2)).toBe('Pact 2nd')
     expect(named('pact', 'Pact Magic', null)).toBe('Pact')
     expect(named('arcane', 'Arcane Slots', 5)).toBe('Arcane Slots')
-    expect([1, 2, 3, 4, 9].map(level => ordinal(level))).toEqual([
+    expect(
+      [1, 2, 3, 4, 9, 11, 12, 13, 21, 22, 23, 111].map(level => ordinal(level)),
+    ).toEqual([
       '1st',
       '2nd',
       '3rd',
       '4th',
       '9th',
+      '11th',
+      '12th',
+      '13th',
+      '21st',
+      '22nd',
+      '23rd',
+      '111th',
     ])
   })
 })

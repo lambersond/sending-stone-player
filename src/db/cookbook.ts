@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto'
-import { Prisma } from '@prisma/client'
 import prisma from '@/clients/prisma'
 import {
   DISH_ATTEMPTS,
@@ -14,6 +13,7 @@ import { NO_DICE } from '@/constants/roll-kinds'
 import { ROLL_ANSWER_WITHIN } from '@/constants/sending-stone'
 import { due as pruneDue } from '@/db/commands'
 import { PRUNE_EVERY } from '@/db/constants'
+import { isTaken } from '@/db/taken'
 import { generateCookbookCode, hashCookbookCode } from '@/lib/cookbook-code'
 import { isLive } from '@/utils/live'
 import type {
@@ -31,6 +31,7 @@ import type {
   DishCommand,
 } from '@/types/cookbook'
 import type { CommandResult } from '@/types/sending-stone'
+import type { Prisma } from '@prisma/client'
 
 // Dishes from the Magical Recipe Book, from module 0.38.0: a player's link code names their seat,
 // and each dish the cookbook's server posts with it is kept here for its campaign. A dish rides to
@@ -144,10 +145,6 @@ const pruneDishes = (campaignId: string, now: number) =>
   prisma.cookbookDish.deleteMany({
     where: { campaignId, updatedAt: { lt: new Date(now - DISHES_KEPT_FOR) } },
   })
-
-const isTaken = (error: unknown) =>
-  error instanceof Prisma.PrismaClientKnownRequestError &&
-  error.code === 'P2002'
 
 /**
  * Make a link code for one of the user's characters, while it plays a character of a campaign:

@@ -1,8 +1,8 @@
 'use client'
 
 import clsx from 'clsx'
-import { initials } from './utils'
 import { useImageFallback } from '@/hooks/use-image-fallback'
+import { initials } from '@/utils/initials'
 
 /**
  * A character's or creature's portrait, or its initials where it has none or it won't load.
@@ -30,7 +30,7 @@ export function Portrait({
           'flex items-center justify-center text-lg font-bold text-primary-text',
         )}
       >
-        {initials(name)}
+        {initials(name, '')}
       </span>
     )
   }

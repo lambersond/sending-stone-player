@@ -2,14 +2,16 @@ import { NOT_MADE } from '@/constants/lifecycle'
 import { AGAIN_WORDS, LEFT_WORDS } from '@/features/rolling/constants'
 import { choicesOf } from '@/features/rolling/utils/damage-due'
 import { favoriteReasons } from '@/features/rolling/utils/favorite-words'
+import { rethrown } from '@/features/rolling/utils/local-rolls'
 import { effectReasons, EFFECT_WORDS } from '@/utils/effect-words'
 import { hitPointsReasons, hitPointsWords } from '@/utils/hit-point-words'
 import { moveReasons, moveWords } from '@/utils/move-words'
 import { prepareReasons, PREPARE_WORDS } from '@/utils/prepare-words'
-import { reasons, listed } from '@/utils/roll-reasons'
+import { reasons } from '@/utils/roll-reasons'
 import { seatWords } from '@/utils/seat-words'
 import { articled } from '@/utils/wild-shape'
 import { wildShapeReasons, WILD_SHAPE_WORDS } from '@/utils/wild-shape-words'
+import { listed } from '@/utils/word-lists'
 import type {
   AgainWords,
   Creature,
@@ -24,7 +26,6 @@ import type {
   LocalRoll,
   LocalFormula,
   LocalUse,
-  LocalExtra,
   LocalDamage,
   OfferSpend,
 } from '@/types/roll'
@@ -628,18 +629,11 @@ export function thrownAgainThere(
   state?: TableRollState,
 ): boolean {
   if (!state || NOT_MADE.has(state.status)) return false
-  if (roll.kind === 'formula') return thrownAgain(roll.terms)
+  if (roll.kind === 'formula') return rethrown(roll.terms)
   if (roll.kind === 'damage') {
-    return roll.parts.some(part => thrownAgain(part.terms))
+    return roll.parts.some(part => rethrown(part.terms))
   }
   return false
-}
-
-/** Was a die of these terms thrown again, rerolled or exploded, as Foundry throws one? */
-function thrownAgain(terms: LocalExtra[]): boolean {
-  return terms.some(({ thrown }) =>
-    thrown?.some(die => die.rerolled || die.exploded),
-  )
 }
 
 /**

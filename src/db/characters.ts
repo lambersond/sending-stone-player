@@ -1,8 +1,9 @@
-import { Prisma } from '@prisma/client'
 import prisma from '@/clients/prisma'
+import { isTaken } from '@/db/taken'
 import type { ChoiceProblem } from '@/db/types'
 import type { Character } from '@/types/character'
 import type { ConnectedCharacter } from '@/types/sending-stone'
+import type { Prisma } from '@prisma/client'
 
 // Every query is scoped to the user who owns the characters, so one user can never read or
 // change another's by guessing an id.
@@ -139,11 +140,6 @@ export async function deleteCharacter(
 
 const findActor = (characters: unknown, actorId: string) =>
   (characters as ConnectedCharacter[]).find(({ id }) => id === actorId)
-
-/** Another player chose that character first: each is one player's. */
-const isTaken = (error: unknown) =>
-  error instanceof Prisma.PrismaClientKnownRequestError &&
-  error.code === 'P2002'
 
 /**
  * Note that a player has read their character's chat up to a moment. It only ever moves forward,
