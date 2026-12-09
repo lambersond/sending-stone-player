@@ -278,15 +278,17 @@ describe('components/character-sheet/use-picker, damage on its own, from module 
     expect(spend()).toBeChecked()
   })
 
-  it('turns the switch with Space and Enter, as a tap does', async () => {
+  it('turns the switch with Space and Enter, as a tap does, drawn as it is', async () => {
     const user = userEvent.setup()
     renderPicker(burningHandsAction())
 
     spend().focus()
     await user.keyboard(' ')
     expect(spend()).not.toBeChecked()
+    expect(spend().nextElementSibling).toHaveClass('bg-border')
     await user.keyboard('{Enter}')
     expect(spend()).toBeChecked()
+    expect(spend().nextElementSibling).toHaveClass('bg-primary')
   })
 
   it('casts a pact-only warlock’s spell at its pact slot, with no chips, naming the pact slot', async () => {

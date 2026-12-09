@@ -1,8 +1,8 @@
 'use client'
 
 import { useId } from 'react'
-import clsx from 'clsx'
 import { usePublicDevice } from './use-public-device'
+import { SwitchTrack } from '@/components/switch-track/switch-track'
 import type { PublicDeviceSwitchProps } from './types'
 
 /**
@@ -33,20 +33,7 @@ export function PublicDeviceSwitch({ on }: Readonly<PublicDeviceSwitchProps>) {
           aria-describedby={described}
           className='peer sr-only'
         />
-        <span
-          aria-hidden
-          className={clsx(
-            'relative h-5 w-9 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary',
-            device.on ? 'bg-primary' : 'bg-border',
-          )}
-        >
-          <span
-            className={clsx(
-              'absolute top-0.5 size-4 rounded-full bg-card shadow-sm transition-[left]',
-              device.on ? 'left-4.5' : 'left-0.5',
-            )}
-          />
-        </span>
+        <SwitchTrack on={device.on} />
         Public device
       </label>
       <p id={hint} className='pl-12 text-xs text-text-secondary'>

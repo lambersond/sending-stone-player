@@ -1,10 +1,10 @@
 'use client'
 
-import clsx from 'clsx'
 import { actionTitle } from '../action-entry/utils'
 import { useEnchanting } from '../enchantments/use-enchanting'
 import { useHeld } from './use-held'
 import { profileName } from './utils'
+import { SwitchTrack } from '@/components/switch-track/switch-track'
 import { onItsWay } from '@/utils/lifecycle'
 import type { DamageModifiers } from '@/types/roll'
 import type { SheetAction, SheetEnchant } from '@/types/sending-stone'
@@ -71,20 +71,7 @@ export function EnchantSwitch({
       onClick={turn}
       className='flex shrink-0 items-center rounded-lg p-1.5 transition-colors hover:bg-primary/5 disabled:opacity-40'
     >
-      <span
-        aria-hidden
-        className={clsx(
-          'relative h-5 w-9 rounded-full transition-colors',
-          on ? 'bg-primary' : 'bg-border',
-        )}
-      >
-        <span
-          className={clsx(
-            'absolute top-0.5 size-4 rounded-full bg-card shadow-sm transition-[left]',
-            on ? 'left-[1.125rem]' : 'left-0.5',
-          )}
-        />
-      </span>
+      <SwitchTrack on={on} />
     </button>
   )
 }
