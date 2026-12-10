@@ -95,6 +95,20 @@ so an item from it is named with its number when it was built, which may since b
   Engulf in Flames', each keeping its label, its input or button, its name, its height and its
   disabled look; Engulf in Flames' knob sits at the shared `left-4.5`, the same 18 pixels as before
   (item 149). (app, items 136 and 149)
+- **What the module's import cycle left over.** Four declarations nothing called are gone
+  (`summarizeCharacter`, `NOTE_KINDS`, `forgetWithheld` and `settingsReader`), and 98 of the 906
+  names the scripts exported, in 37 of them, are no longer exported, as no other script, harness or
+  e2e suite imports them, 26 in `command-rolls.mjs` and `command-uses.mjs`, where item 69 counted
+  20; `command-uses.mjs` no longer imports two names it never used. `findLink` (`command-links.mjs`)
+  imports the sheet and its texts as any script does, where it loaded them as it was called, by the
+  module's last two `import()`; and the hello reads a campaign's open dice asks from
+  `later-dice.mjs`'s `openDiceAsks`, where `dice-plan.mjs` held a slot for them that
+  `later-dice.mjs` filled. The import guard (`test/import-layers.mjs`) names a failure at the line
+  of the path an import names, never at a comment's above it; counts a script's lines once; and
+  fails on `import defer`, `import source`, `import.defer(` and `import.source(`, which Node 22
+  refuses and it doesn't follow; its header says it checks the imports alone. Nothing the module
+  sends, takes or shows changes: every harness run ends as it did before this work, line for line.
+  (module, item 69)
 - **Jest tests.** `use-beasts.test.ts`, new, pins Wild Shape's list of Beasts keeping the latest
   ask's answer, as `use-summon-creatures.test.ts` does a summoning's: with two asks out the second's
   list is kept and an earlier answer coming after it is dropped, and a refusal is kept as why unless

@@ -658,26 +658,8 @@ ends.
 
 **Found while untangling the module's imports**
 
-69. **Left over from the module's import cycle:** small things item 24 left as they were, as it
-    moved code without rewriting it; none changes what the module does; they are in batch 16.
-    `summarizeCharacter` (`character-sync.mjs`) is called by nothing and could go. Twenty
-    names are still exported that nothing outside their own script reads now: eleven kinds' checks
-    and `isKey`, `isOptional` and `isRolled` in `command-rolls.mjs`, and `castFromItem`,
-    `dnd5eEnchant`, `midiEnchantNow`, `workflowSettled`, `currentTargets` and `setTargets` in
-    `command-uses.mjs`, which also imports two names it never uses (`DND5E_ACTIVITIES` and
-    `ownDamageConfig`, unused before the move too). Two things made to keep a script out of the
-    loop are no longer needed for that: `findLink`'s two `import()` in `command-links.mjs` could be
-    plain imports, and the hello could read the open dice asks by a plain import in place of the
-    slot `later-dice.mjs` fills (`registerDiceAsks` in `dice-plan.mjs`). And the guard,
-    `test/import-layers.mjs`, reads text, not syntax, and its header says what that costs. It
-    reads only `.mjs` files under `scripts/` and the forms of import Node 22 reads (`import defer`
-    and `import source` are to be tried again when `.nvmrc` moves). It fails on some text that
-    imports nothing, such as an import spelt out in a comment or a JSDoc type, or `import's`
-    before a later apostrophe on its line, which is answered by rewording the text. A failure can
-    name the line of a comment above the import it means. Its time grows as the square of the text
-    in three ways, none near the module's scripts (the 77 of item 24 took 0.04 seconds), one with a
-    fix tried and not taken. And it doesn't check two rules the module's `CLAUDE.md` keeps by review
-    alone: state written in one script, and nothing run as a script loads outside `module.mjs`.
+Item 69, what the module's import cycle left over, is done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.60.0-rc.
 
 **Moved from the next slice**
 
