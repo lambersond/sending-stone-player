@@ -692,7 +692,8 @@ Item 86, e2e's toasts tap check under load, is done, in [CHANGELOG.md](CHANGELOG
 **Found while building Batch 4**
 
 Items 87 and 88, default.env's session lifetime and a session in daily use likely to end 30 days
-after its cookie was last set, moved to v1.x on 2026-11-27, as its items 4 and 5.
+after its cookie was last set, moved to v1.x on 2026-11-27, as its items 4 and 5; item 87 is done,
+in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc, and item 88 is now v1.x's item 4.
 
 **Moved from v1.x on 2026-11-13**
 
@@ -763,7 +764,7 @@ in the list rather than in a toast, are done, in [CHANGELOG.md](CHANGELOG.md)'s 
 
 **Asked for on 2026-11-25**
 
-Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
+Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its item 5.
 
 106. **Ably, changes pushed to the pages and the module instead of polled:** the app publishes each
      change to Ably after its database write, rendered for each seat on a channel only that seat's
@@ -775,7 +776,7 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
      roll as one read and one write and its result and chat line in one batch, 4k to 5k / 13k to
      19k. Each range runs from a session of saves alone, the profile the stand-in drove, to the
      real-play estimate. These count Prisma calls: if Prisma bills statements (the baseline of
-     item 105, v1.x's item 6), stage A is about 1.3 times as much, and stage C built the plain
+     item 105, v1.x's item 5), stage A is about 1.3 times as much, and stage C built the plain
      Prisma way about 28k to 31k at heavy. Under 25k a session at heavy in real play needs stage C,
      though stage B with item 105's card-edit change comes near it; under 12k at heavy is not robust
      with any transport, as the writes alone for 2,400 rolls come to about 10k. The design keeps
@@ -1052,14 +1053,9 @@ Item 149, one switch drawn five times, is done, in [CHANGELOG.md](CHANGELOG.md)'
 Item 151, a transformation's request and tray words, pinned by the e2e alone, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
-152. **A radio group's arrow keys with a modifier held:** `arrows` (`src/utils/arrows.ts`) reads
-     only the key, never whether Alt, Ctrl or Meta is held, and keeps the key from doing anything
-     else: Alt+Left or Alt+Right on a focused choice, Back and Forward in Chrome on Windows and
-     Linux, moves the choice instead, and may keep the browser from going back. It's older than
-     item 141, in the picker's rows and lists, Wild Shape's forms and Beasts and a summoning's
-     creatures; since then the theme, in the site's header on every page but a character's and in a
-     character's cog, and the cog's Roll results do the same. Not tried in a browser. `arrows` could
-     leave a key with a modifier held alone. Found reviewing item 141. In batch 16.
+Item 152, a radio group's arrow keys with a modifier held, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+
 153. **Show's All and Prepared, and the Actions layout, drawn as pressed buttons:** the Spells
      tab's Show (`spells-tab/shown-picker.tsx`) and the cog's Actions layout
      (`actions-layout/layout-picker.tsx`) are each a choice of one drawn as a group of buttons, the
@@ -1261,12 +1257,7 @@ campaigns, their secrets and every flag under it, and installs follow its manife
    own, for which `/sw.js` is left free. A fairly large update: what's kept on a device and for whom
    (cleared on sign-out, so a shared device keeps nothing), how long it's kept, and how a note
    changed both offline and in Foundry meanwhile is settled.
-4. **default.env's session lifetime** (item 87 before v1.0, moved on 2026-11-27, on the owner's
-   word): its note says a session lasts 7 days unless `AUTH_MAX_AGE` says otherwise, with 604800 as
-   its example; `src/auth.ts` has made it 30 days since 81a8278 (now `src/auth-session.ts`). The
-   note could say 30 days, with 2592000. Found planning item 62. In batch 16, on the owner's word
-   (2026-12-09).
-5. **A session in daily use is likely to end 30 days after its cookie was last set** (item 88 before
+4. **A session in daily use is likely to end 30 days after its cookie was last set** (item 88 before
    v1.0, moved on 2026-11-27, on the owner's word): Better Auth pushes a session's end back once a
    day, on whichever read of it comes first. After a day away that is usually a page opened afresh,
    a Server Component, which can't set a cookie (Next allows that only in a Server Action or Route
@@ -1277,7 +1268,7 @@ campaigns, their secrets and every flag under it, and installs follow its manife
    `integrations/next-js.mjs:67-69, 91-95`, not tried. It was so before item 62; since it, a Server
    Action no longer pushes the end back either (its read passes `disableRefresh`), and the table's
    polls still do. Found planning item 62.
-6. **The quick wins, fewer database calls without a new service** (item 105 before v1.0, moved on
+5. **The quick wins, fewer database calls without a new service** (item 105 before v1.0, moved on
    2026-11-27, on the owner's word): the owner's figure is 400k to 1M Prisma Postgres operations for
    a 4-hour session of six. Today's code, measured live against the stand-in Foundry with the real
    module and projected to 4 hours, makes 207k Prisma calls light and 337k to 367k heavy (five

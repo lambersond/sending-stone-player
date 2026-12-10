@@ -192,17 +192,17 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
   Postgres: a load average of 6–12 on 4 cores. The timing checks hold there (rolls at 31 s, gmerr's
   retries, the heartbeats), except toasts' and quiet's, which run alone.
 - **A known race**, not caused by the lanes; it failed once and passed when rerun:
-  - **manualdice**, "ticked and saved, Erebor keeps it…": `hello()` takes the last hello by when its
-    fetch _finished_, and a resent hello from before the tick can finish after the new one.
+  - **manualdice**, "ticked and saved, Erebor keeps it…": the wait for the hello saying players
+    may, after the switch is saved, timed out at 15 s. `hello()` reads the hello sent last, as the
+    module posts one at a time, so a stale hello isn't the cause, and the cause isn't known. Since
+    v0.60.0 (item 156) a timeout logs, as a `note -` line, each hello so far, those given up on too,
+    with its id, when it began and ended, its status or error and its `manualDice`, and the
+    campaign's features: read it, and file what it shows.
 
   If a run fails only in lanes, read its FAIL line before blaming the lanes. Rerun it with `ONLY=name`,
   serially, or with `RETRY=1`. Never loosen the check.
 
-- **Three known load races**, each failed only on a loaded machine and passed when rerun alone:
-  - **transfers DND5E6=1**, "the module fetches for moves with rolls off, and no 60 s wait holds it
-    after the hello's answer": the check gives the module 1.5 s from the hello's answer to begin a
-    fetch for commands. Under load none had begun by then, and none had been answered with a 60 s
-    wait either: the module was slow to fetch, not held.
+- **Two known load races**, each failed only on a loaded machine and passed when rerun alone:
   - **companions DND5E6=1**, "a portrait changed in Foundry after one failed: … never a broken image
     drawn": a count of animation frames watches Thorin's header as his new portrait, which the game
     answers no image for, is tried, and allows the broken image one frame before his initials take
@@ -268,6 +268,11 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
     that opening, so part 17's "as it opens, focus on the chip picked in its first row" reads the
     focus the picker gave with Thorin's two levels there, never the Spend switch's, given on the
     sheet from before his 2nd-level slot reached the page.
+  - A long-press's menu opens from the page's own 500 ms timer, later under load (v0.60.0,
+    item 156): sheet, favorites, attacks, links and rolling hold the finger down until it shows, or
+    5 s on, before reading it, as removals and givetake already did; and sheet waits up to 10 s for
+    the chat read the page saves from an effect, by a Server Action, and reads the one the click on
+    Chat saves, not the epoch its first visit saved.
 - **The launch page leaves as it is read** (v0.49.0, `launch-e2e.mjs`): its own script hands over to
   your characters at once, so the document never says it has loaded. Open `/launch` with
   `waitUntil: 'commit'`, and never wait for its load. While the suite holds its first page by a

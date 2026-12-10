@@ -38,6 +38,13 @@ so an item from it is named with its number when it was built, which may since b
   found in the game any more", never rolled as another. Renaming a tool, a kind of vehicle or a
   healing type sends none: no link is read by their names. Needs Sending Stone 0.60.0 in Foundry,
   which sends every description once more after the upgrade. (module, item 100)
+- **Alt, Ctrl or Cmd with an arrow key is left to the browser.** On a choice of one, the theme's
+  Light, Dark and System, the cog's Roll results, a row of chips or a cast's profiles in the picker,
+  a summoning's creatures, and Wild Shape's forms and Beasts, and on a row of tabs, the creatures
+  above a sheet, the Combat tab's encounters and a note's Write and Preview, an arrow key held with
+  Alt, Ctrl or Cmd, and on a row of tabs Home or End, no longer moves the choice: the browser does
+  with it what it does, so Alt+Left goes Back in Chrome on Windows and Linux, where it moved the
+  choice and could keep the browser from going back. The keys alone move as before. (app, item 152)
 - **A command that isn't a roll names only its own fields.** Sending Stone in Foundry refuses a
   command that isn't a roll, a plain roll or a dice answer that names a field only a roll or another
   kind of command names, as hit points given a roll's `critical`. Before, each kind refused some
@@ -81,10 +88,20 @@ so an item from it is named with its number when it was built, which may since b
   (item 108). `uses`' and `midi`'s Fireball checks want each target's hit points at what they were
   less its share, never below 0, and what Midi-QOL applied since the cast, the whole to the target
   that failed its save and half to the one that saved: `uses` under `MIDI=1` failed about one run in
-  25, whenever the nine d6 came to 41 or more against its goblin's 40 HP (item 120). `e2e/README.md`
-  drops both from its known races, and says under the moments the suites had wrong under load how a
-  dialog's first focus is read. No check's words or want changes: 63 suites and 150 runs, as before.
-  (app, items 108, 118 and 120)
+  25, whenever the nine d6 came to 41 or more against its goblin's 40 HP (item 120). `transfers`
+  waits for a fetch for commands up to the 3 s its check names, where it read the check a fixed
+  1.5 s after the hello's answer; `sheet`, `favorites`, `attacks`, `links` and `rolling` wait for a
+  long-press's menu with the finger down, 5 s at most, where each read it once at 750 ms; `sheet`
+  waits up to 10 s for the chat read the click on Chat saves, and checks that it reaches the newest
+  message, where it read only that some read was saved, which the first visit's already was;
+  `manualdice`, whose known race's cause isn't known, logs each hello it sent, with when it began
+  and ended and its answer, and the campaign's features, when its wait for the hello times out;
+  `step1`'s wait for what was true at once goes; and seven suites that import `world-030.mjs` take
+  its `capital`, and `quiet` its `same`, where each kept its own (item 156). `e2e/README.md` drops
+  alone's, uses' and transfers' rows from its known races, says that the cause of manualdice's isn't
+  known and what its note logs, and says under the moments the suites had wrong under load how a
+  dialog's first focus and a long-press's menu are read. No check's words or want changes: 63 suites
+  and 150 runs, as before. (app, items 108, 118, 120 and 156)
 - **Refactors.** `capitalized`, the app's one way to start a sentence with a capital, moves
   unchanged from Wild Shape's words to `src/utils/capitals.ts`, and the five places that capitalized
   by hand use it: a menu's reason under Ask the table, the turn toast's line, a move made with no
@@ -94,7 +111,18 @@ so an item from it is named with its number when it was built, which may since b
   the picker's Spend, the sheet's settings' four, Modify damage's Maximum and Critical hit, and
   Engulf in Flames', each keeping its label, its input or button, its name, its height and its
   disabled look; Engulf in Flames' knob sits at the shared `left-4.5`, the same 18 pixels as before
-  (item 149). (app, items 136 and 149)
+  (item 149). Fourteen exports read only in their own file aren't exported, and the Jest kit's
+  `markup`, called by nothing, goes with `normalizeIds`; `src/types/table.ts`' second `SaveOutcome`
+  gives way to `src/types/sending-stone.ts`'. One copy is kept of each small helper written more
+  than once: `listed`, now in `src/utils/word-lists.ts`, for the feature words, the cookbook's
+  eaters and the hit dice; `ordinal` (`src/utils/action-groups.ts`), right past 20 now, for Wild
+  Shape's words; `initials` (`src/utils/initials.ts`), told what to give for a name with no letters,
+  for a portrait and a campaign's seats; `formatModifier` for a form's attack; `pause`
+  (`src/utils/lifecycle.ts`) for the commands route; `isTaken`, now `src/db/taken.ts`, for
+  characters, the cookbook and notes; `pick` and `classesOf` (`src/lib/sheet-html.ts`) for a note's
+  HTML; and `rethrown` for the tray's words. The roller's two `sonarjs/cognitive-complexity`
+  suppressions say why they stand, and point at ROADMAP item 162 (item 159). (app, items 136, 149
+  and 159)
 - **What the module's import cycle left over.** Four declarations nothing called are gone
   (`summarizeCharacter`, `NOTE_KINDS`, `forgetWithheld` and `settingsReader`), and 98 of the 906
   names the scripts exported, in 37 of them, are no longer exported, as no other script, harness or
@@ -109,14 +137,36 @@ so an item from it is named with its number when it was built, which may since b
   refuses and it doesn't follow; its header says it checks the imports alone. Nothing the module
   sends, takes or shows changes: every harness run ends as it did before this work, line for line.
   (module, item 69)
+- **Packages and config.** Twelve packages nothing imported or ran are dropped:
+  `@hookform/resolvers`, `@types/js-cookie`, `@types/lodash`, `@vercel/analytics`,
+  `@vercel/speed-insights`, `eslint-config-prettier`, `lint-staged` with its block, `lodash`,
+  `node-mocks-http`, `react-hook-form`, `tailwind-scrollbar` and `ts-jest`, and the 27 reached only
+  through them: the lockfile's 931 entries become 892. So are the `db:seed` and `vercel-build:seed`
+  scripts, which ran a seed file that isn't there, and `dev`'s `--turbopack`, Next 16's default.
+  `next.config.ts`' image host and `tsconfig.json`'s `@/prisma/*` alias, both unused, go; Tailwind
+  reads no class names from `docs/` or the Markdown, so a class only a plan named is no longer
+  built; and `.prettierignore` leaves out the e2e's scripts, written in a style of their own. Run
+  `npm ci` after pulling: a `node_modules` installed before keeps the packages that went. (app,
+  item 160)
+- **default.env's session lifetime.** Its note says a session lasts 30 days unless `AUTH_MAX_AGE`
+  says otherwise, as `src/auth-session.ts` has it, with 2592000 as its example, where it said 7 days
+  and 604800. (app, v1.x item 4 when it was built)
 - **Jest tests.** `use-beasts.test.ts`, new, pins Wild Shape's list of Beasts keeping the latest
   ask's answer, as `use-summon-creatures.test.ts` does a summoning's: with two asks out the second's
   list is kept and an earlier answer coming after it is dropped, and a refusal is kept as why unless
   a later ask is still out; `capitals.test.ts`, new, pins `capitalized` in five rows (item 136).
   `switch-track.test.tsx`, new, pins the track on and off, a place given it, and on and off its
   focus ring and `shrink-0`; and `public-device-switch.test.tsx`, `use-picker.alone.test.tsx` and
-  `description-link.test.tsx` read their switch's track, off and on (item 149). (app, items 136
-  and 149)
+  `description-link.test.tsx` read their switch's track, off and on (item 149). `held-keys.test.ts`,
+  new, pins which keys are held, in five rows; a case for each of the ten radio groups and rows of
+  tabs leaves an arrow with Alt, Ctrl or Cmd held to the browser, the choice and focus unchanged,
+  and on a row of tabs Home and End too; and the drag handle's test, which pinned Alt alone, presses
+  with each of the three held (item 152). `word-lists.test.ts`, new, pins `listed`;
+  `initials.test.ts`, new, takes `initials`' rows from the chat log's and campaign-order's tests,
+  and `portrait.test.tsx`, new, draws a name with no letters and no image as an empty box; `ordinal`
+  gains rows past 10 and past 20; a form's attack is pinned with a negative to-hit, "Slam −1 ·
+  1d4"; and Engulf in Flames' track is read on and off with its switch
+  (`enchantments.integration.test.tsx`) (item 159). (app, items 136, 149, 152 and 159)
 
 ## v0.59.0 — 2026-12-08
 
