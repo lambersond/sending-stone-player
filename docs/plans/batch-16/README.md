@@ -1,4 +1,4 @@
-# Batch 16: the module's tidy-ups and the checks' own flaws (items 69, 94, 99, 100, 102, 108, 118, 120, 125, 136, 149, 152, 155 to 161, v1.x item 4)
+# Batch 16: the module's tidy-ups and the checks' own flaws (items 69, 94, 99, 100, 102, 108, 118, 120, 125, 136, 149, 152, 153, 155 to 161, v1.x item 4)
 
 Planned on 2026-12-08 (Eastern), from the app at b3b1d5b ("docs: v0.59.0 released", one commit
 beyond main) and the module at 6ff963e (its main, module 0.59.0), both on
@@ -9,6 +9,10 @@ made to agree here.
 Two more areas, `module-tidy` and `app-tidy`, were planned on 2026-12-09 (Eastern), from the app at
 9e634d1 and the module at 264d61f, with the `imports` area's worktree at c17ddad read where it
 bears. Each plan was reviewed twice and corrected, and this file brought into step with them.
+
+One more, `radios`, was planned on 2026-12-10 (Eastern), from the app at e3d99f2, once the other
+seven areas had landed and the batch's documents were written, for item 153, which joined the batch
+that morning. It was built, reviewed and landed alone, and this file brought into step with it.
 
 **The items, as you set them:**
 
@@ -28,10 +32,16 @@ bears. Each plan was reviewed twice and corrected, and this file brought into st
   the documents pass. They are items 152 and 155 to 161, v1.x item 4 and the echo listener's
   header, and the ROADMAP's two stale passages, which the documents pass takes (your decisions of
   2026-12-09, below).
+- On 2026-12-10, about 9:00 AM, "Let's add 153 to batch 16": Show's All and Prepared, and the
+  Actions layout, drawn as pressed buttons, found planning item 141, in a last area, `radios`.
 
-**Your earlier answers stand.** None bears on these items: nothing here changes what a player or a
-Gamemaster may do. The batch list changes only on your word, so the one item found planning it
-(154, from `tidy`) goes in no batch. Pull requests are opened only on your word.
+**Your earlier answers stand.** One bears on these items: item 153 keeps your rule for item 123
+(batch 15's picker-Q2, answered A on 2026-12-03), that a choice of one is a radio group, one Tab
+stop, the arrows choosing as they move. Nothing here changes what a player or a Gamemaster may do;
+items 152 and 153 change only which keys reach and make a choice, and item 153 what a screen reader
+hears Show and the Actions layout as: radio groups, not pressed buttons. The batch list changes
+only on your word, so the one item found planning it (154, from `tidy`) goes in no batch. Pull
+requests are opened only on your word.
 
 **Your decisions of 2026-12-09,** each as you chose it:
 
@@ -55,26 +65,28 @@ Gamemaster may do. The batch list changes only on your word, so the one item fou
   `src/features/rolling/hooks/use-sheet-roller.ts` (`:165`, `:390`) get true reasons (item 159),
   the rewrite they point at filed as a new item, 162, in no batch.
 - **imports-Q1,** "A, add the rule" (Owner questions, below).
-- **Not taken:** items 153 and 134, v1.x items 5 and 6, and the rest the sweep didn't recommend:
-  the Spend switch's words; Jest's three real-clock sleeps; `wildshape.mjs`'s other fixed waits
-  after a deletion; `toasts`' long-press, batch 19's; `conditions`' two waits on animations;
-  `toasts`' T7 and `companions`' portrait count under `DND5E6=1`; roll commands taking other
-  kinds' fields; a committed test of the import guard; `LoadingStone`'s removal; style sweeps;
-  Prettier over the e2e's suites; `later-dice.mjs`'s timers and `unref`, and `prompts.mjs`'
-  ten-minute card; and one reader for Midi-QOL's settings, with one `escapeHTML`.
+- **Not taken:** item 134 (and item 153, until your word of 2026-12-10), v1.x items 5 and 6, and the
+  rest the sweep didn't recommend: the Spend switch's words; Jest's three real-clock sleeps;
+  `wildshape.mjs`'s other fixed waits after a deletion; `toasts`' long-press, batch 19's;
+  `conditions`' two waits on animations; `toasts`' T7 and `companions`' portrait count under
+  `DND5E6=1`; roll commands taking other kinds' fields; a committed test of the import guard;
+  `LoadingStone`'s removal; style sweeps; Prettier over the e2e's suites; `later-dice.mjs`'s timers
+  and `unref`, and `prompts.mjs`' ten-minute card; and one reader for Midi-QOL's settings, with one
+  `escapeHTML`.
 
 **What ships.** `imports` and `commands` change the module's scripts, `harness` its harness and
 stand-ins, and `module-tidy` scripts, harness files and the release workflow, so the batch ships as
-module 0.60.0 with its app, under CHANGELOG's `## v0.60.0-rc`. `e2e`, `tidy` and `app-tidy` are the
-app's alone and ship with it, as does `module-tidy`'s one app commit. `PROTOCOL_VERSION` stays 2.
-At the table, only three things change: Wild Shape's lines in Foundry's chat say "a" or "an" as a
-form's name is said, every description is sent once under a new hash, and an arrow key held with
-Alt, Ctrl or Cmd on a choice or a row of tabs is left to the browser.
+module 0.60.0 with its app, under CHANGELOG's `## v0.60.0-rc`. `e2e`, `tidy`, `app-tidy` and
+`radios` are the app's alone and ship with it, as does `module-tidy`'s one app commit.
+`PROTOCOL_VERSION` stays 2. At the table, only four things change: Wild Shape's lines in Foundry's
+chat say "a" or "an" as a form's name is said, every description is sent once under a new hash, an
+arrow key held with Alt, Ctrl or Cmd on a choice or a row of tabs is left to the browser, and Show's
+All and Prepared, and the Actions layout, are each one Tab stop, the arrow keys choosing.
 
 **The plans.** Each area's plan is beside this file: [imports.md](imports.md),
 [commands.md](commands.md), [harness.md](harness.md), [e2e.md](e2e.md), [tidy.md](tidy.md),
-[module-tidy.md](module-tidy.md) and [app-tidy.md](app-tidy.md). Where a plan names the order areas
-land in, it's this file's.
+[module-tidy.md](module-tidy.md), [app-tidy.md](app-tidy.md) and [radios.md](radios.md). Where a
+plan names the order areas land in, it's this file's.
 
 ## The areas
 
@@ -87,11 +99,12 @@ land in, it's this file's.
 | tidy        | 136, 149                        | app                         | S    | none            |
 | module-tidy | 155, 157, 158, 161              | module, app's `e2e/env.sh`  | M    | none            |
 | app-tidy    | 152, 156, 159, 160, v1.x item 4 | app                         | M    | none            |
+| radios      | 153                             | app                         | S    | none            |
 
 ## Order of work
 
 Every area runs the module harness or e2e suites, so every lane is heavy: two at once is the most.
-Four steps, one after another:
+Four steps, one after another, and a fifth once the batch's documents and final checks were done:
 
 1. **`e2e` and `harness`, at once.** They fix the checks' own flaws, so they go first: every later
    lane's runs of `alone`, `uses` and `midi`, and every later `npm test` with its `later-dice` and
@@ -137,13 +150,23 @@ Then the documents pass, then the final checks. Within a step the two areas land
 second on top of the first, merging it in where they meet. Each area builds in its own worktrees of
 both repositories; an app-only area runs its e2e against the module's branch as landed.
 
+**The fifth step, `radios`, alone, after the documents pass and the final checks.** Item 153 joined
+the batch on 2026-12-10, once both were done. Its lane was planned on the batch's head, e3d99f2,
+then built, reviewed and landed with the fifteen runs of the six e2e suites it changes, at their
+wants ([radios.md](radios.md)). The final checks are made again on its head, fbdb69d, as its own
+documents pass is written, on the batch's own call, as that plan asks for those runs alone: the
+whole e2e on a fresh build, the look at the built CSS, and the app's checks but Prettier, which that
+pass runs on what it writes. The module's harness isn't run again, as nothing in the module but its
+Markdown has changed since its `npm test` passed in them.
+
 **Item 118's rerun.** Item 118 asks for every harness and the whole e2e regress to be run again
-once dnd5e's item is on every message. That is the batch's final checks, after the last lane: the
+once dnd5e's item is on every message. That is the batch's final checks, after step 4's lanes: the
 whole harness on a quiet machine and the whole e2e, 150 runs. So the `harness` lane's landing runs
 the whole harness, as every module landing does, but not the whole e2e: only a pass of the suites
 item 118 changes most (the fourteen that found no item, `damagecard`, `feedback` and `midi`, with
 their skew runs), beside which its `later-dice` and `wildshape` runs are made under load
-([harness.md](harness.md), Runs). The whole e2e is run once.
+([harness.md](harness.md), Runs). The whole e2e is run at the final checks, and again when they
+are made again after `radios`.
 
 ### Files two areas change
 
@@ -220,20 +243,32 @@ their skew runs), beside which its `later-dice` and `wildshape` runs are made un
   `module_ready` (`:23`) reads dnd5e's tags from the module's `test/pins.env` (item 157).
 - **`e2e/uses-e2e.mjs`:** `e2e` changes it (`:619-639`); `harness`' default gives its cards their
   items. The second of step 1 runs it with both, as above. In step 4 `app-tidy` moves its `same`
-  (`:1241`) up beside `check` and `wait` (`:69-70`), and runs it plain.
+  (`:1241`) up beside `check` and `wait` (`:69-70`), and runs it plain. In step 5 `radios` reads
+  Show and the Actions layout as radio groups, S1 walking Show as one Tab stop, at lines apart from
+  theirs (`:33-40`, `:1694-1697`, `:1773-1793`, `:1936-1939`, `:1976` and `:2342` at e3d99f2).
 - **`e2e/alone-e2e.mjs`:** `e2e` changes it (`openPicker`, `:385-400`). `tidy`'s `SwitchTrack` is
   drawn inside the labels its helpers read (`:324-384`), changing nothing they read. `tidy`, in
   step 2, runs `alone` with both. In step 4 `app-tidy` takes its `capital` (`:108`) from
-  `world-030.mjs`, and runs it plain.
+  `world-030.mjs`, and runs it plain. In step 5 `radios` reads the Actions layout as a radio group
+  (`:1215`).
 - **`e2e/world-030.mjs`, `e2e/damagecard-e2e.mjs`, `e2e/feedback-e2e.mjs`:** `harness` alone.
 - **Fifteen more suites,** `manualdice`, `transfers`, `sheet`, `favorites`, `attacks`, `links`,
   `rolling`, `step1`, `companions`, `constant`, `endturn`, `favoriting`, `laterdice`, `typed` and
-  `quiet`: `app-tidy` alone (item 156).
+  `quiet`: `app-tidy` (item 156), and then, in `favorites` (`:608`, `:666`) and `favoriting`
+  (`:755`, `:776`), `radios`, reading the Actions layout as a radio group, at lines apart.
+- **`e2e/phone-e2e.mjs` and `e2e/organize-e2e.mjs`:** `radios` alone.
 - **The e2e's counts and wants:** none change. 63 suites, 150 runs, every want in `e2e/regress.sh`
-  as it is; `e2e/regress.sh`, `e2e/lanes/lanes.conf` and `e2e/skew.conf` don't change.
+  as it is; `e2e/regress.sh` gains only a comment line on `uses` (`radios`), and
+  `e2e/lanes/lanes.conf` and `e2e/skew.conf` don't change.
 - **`src/`:** `tidy` (step 2), then `app-tidy` (step 4), read at 9e634d1 with `tidy` in: both
   change `src/utils/wild-shape-words.ts`, `src/utils/table-view.ts` and the picker's
-  `use-picker/utils.ts`, at lines apart.
+  `use-picker/utils.ts`, at lines apart. Then `radios` (step 5), on their head: in
+  `src/utils/arrows.ts` three signatures around `app-tidy`'s `modifierHeld` line, and the header's
+  last lines, which end with `app-tidy`'s sentence (item 152), rewrapped with a clause of its own
+  before it; and in `sheet-settings.test.tsx`, where `app-tidy` added Roll results' case with a
+  modifier held, the Actions layout's lookups and a case of its own. Its other files, the two
+  pickers, `spells-tab.tsx` with a new `spells-tab/constants.ts`, and four more Jest files, are its
+  alone.
 - **`package.json`, `package-lock.json`, `.prettierignore` (new), `next.config.ts`,
   `tsconfig.json`, `src/app/globals.css` and `default.env`:** `app-tidy` alone (item 160 and v1.x
   item 4). Once it lands, `npm ci` in the app's main checkout and every app worktree.
@@ -253,14 +288,17 @@ lines where they stand together (items 99 and 100 before item 101's line; 118 an
 side of 119's; 108 beside 109 and 110's). e2e/README.md loses its known miscount and alone's known
 load race and gains a "Moments" entry (`e2e`). The new ROADMAP items stand under a new "Found while
 building Batch 16": `tidy`'s 154, in no batch; the added lanes' 155 to 161, in this batch; and
-162, the roller's rewrite, in no batch.
+162, the roller's rewrite, in no batch. `radios`, which came after that pass, has one of its own,
+from its plan's Documents section: item 153's lines added to what the pass wrote, and items 152 and
+153 done under one ROADMAP line; and items 165 and 166, found building and reviewing it, under
+"Found while building Batch 16", in no batch.
 
 **The added lanes' own lines,** in the same pass, as their plans draft them:
 
-- **CHANGELOG.md:** under Fixes, "Alt, Ctrl or Cmd with an arrow key is the browser's" (item 152);
-  under Maintenance, "The release archive." (item 161 and the echo listener's header), "Packages
-  and config." (item 160, which asks for `npm ci` after pulling) and "default.env's session
-  lifetime" (v1.x item 4); and "ROADMAP kept current", naming items 154 to 162.
+- **CHANGELOG.md:** under Fixes, "Alt, Ctrl or Cmd with an arrow key is left to the browser"
+  (item 152); under Maintenance, "The release archive." (item 161 and the echo listener's header),
+  "Packages and config." (item 160, which asks for `npm ci` after pulling) and "default.env's
+  session lifetime" (v1.x item 4); and "ROADMAP kept current", naming items 154 to 162.
 - **ROADMAP.md:** item 152's text gives way to a done line under "Found while building Batch 15",
   and items 155 to 161 give way to one done line under "Found while building Batch 16", the two
   lanes' together, as batch 15's 141 to 143 have one, where 154 and 162 stay, in no batch. v1.x
@@ -309,7 +347,9 @@ change. Every addition is "Since module 0.60.0".
   got. `harness`, `e2e` and `tidy` change no module script. In the e2e's skew runs, which pair
   older modules with the current stand-ins (`e2e/skew.conf`), cards now find their items, as those
   modules would at the table: `uses SKEW=042`, `links SKEW=051`, `gmroll SKEW=1` and `SKEW=024`,
-  `manualdice SKEW=031` (`midi SKEW=026` had it already). Their wants stay.
+  `manualdice SKEW=031` (`midi SKEW=026` had it already). Their wants stay. `radios` keeps the
+  choice of what Show lists and of the layout in the browser, as before, and no feature gates it:
+  `uses SKEW=042`, which reads both, keeps its want.
 
 ## Tests the batch adds
 
@@ -341,7 +381,7 @@ alone.
   `release-5.3.9` in a scratch copy, which every reader then follows; item 158 by the whole harness,
   run for run against `imports`' head, and a mutation of each shared rule that fails a named row;
   item 161 by the archive's listing with and without the change.
-- **`e2e`, `tidy` and `app-tidy`:** none.
+- **`e2e`, `tidy`, `app-tidy` and `radios`:** none.
 
 Every ok count a lane moves is set as built; the run-for-run comparisons (`harness`' against batch
 15's last full log, `imports`' at its base and head, `module-tidy`'s against `imports`' head) say
@@ -369,6 +409,13 @@ e2e/README.md's "63 suites, 150 runs" stays. No suite, run, skew run or want is 
   when it times out; `step1`'s wait for nothing goes; and the suites that import `world-030.mjs`
   use its `capital` and `same`. Each check that changes is proved by a fault in a scratch copy,
   old against new; then twenty-four runs at their wants, `RETRY=0`.
+- **`radios`:** six suites change, and no want or count (item 153). `uses` reads Show as a radio
+  group, its first check of it saying All is chosen, not pressed, and S1 walks it as one Tab stop:
+  Tab from the search to All, Right to Prepared and Left back to All, focus and the list going with
+  each, then Tab on past Show. `alone`, `favorites`, `favoriting`, `organize`, `phone` and `uses`
+  read the Actions layout as a radio group, `organize`'s counts of none on a phone among them.
+  `e2e/regress.sh` gains a comment line on `uses`. S1 is proved by a build with Show's old keys, on
+  which it fails; then the six suites' fifteen runs at their wants, `RETRY=0`.
 
 ### Jest
 
@@ -379,18 +426,25 @@ three suites, twelve tests.
 
 `app-tidy`'s: `src/utils/held-keys.test.ts` (five rows), `src/utils/word-lists.test.ts` (five) and
 `src/utils/initials.test.ts`, which takes eleven rows from the chat log's and campaign-order's
-tests; a case in each of the ten tests of a radio group or a row of tabs (item 152); `ordinal`'s
-rows past 10 and Engulf in Flames' track (item 159); and `sheet-tiles/utils.test.ts` and
-`normalizeIds`' four rows gone. With its fixes, `sheet-tiles/portrait.test.tsx`, new, a name with no
-letters and no image drawn as an empty box; `ordinal`'s rows past 20; a form's attack with a
-negative to-hit; and the drag handle pressed with each of Alt, Ctrl and Cmd held. Four suites more
-and one fewer, and eighteen tests more.
+tests; a case in each of the ten tests of a radio group or a row of tabs that took the arrows before
+item 153 (item 152); `ordinal`'s rows past 10 and Engulf in Flames' track (item 159); and
+`sheet-tiles/utils.test.ts` and `normalizeIds`' four rows gone. With its fixes,
+`sheet-tiles/portrait.test.tsx`, new, a name with no letters and no image drawn as an empty box;
+`ordinal`'s rows past 20; a form's attack with a negative to-hit; and the drag handle pressed with
+each of Alt, Ctrl and Cmd held. Four suites more and one fewer, and eighteen tests more.
 
-No area but these two changes the app's `src/`, and no document counts Jest.
+`radios`' (item 153): the five files that read Show or the Actions layout,
+`storage.golden.test.tsx`, found by the build, among them, read radios where they read buttons, and
+four of them a radio group where they read a group, three of those reading which is checked where
+they read which was pressed; and ten tests in `actions-layout.test.tsx`, seven in
+`spells-tab.test.tsx` and one in `sheet-settings.test.tsx` pin the one Tab stop and the arrows. No
+suite more, and eighteen tests more.
+
+No area but these three changes the app's `src/`, and no document counts Jest.
 
 ## Owner questions
 
-One, from `imports`, answered on 2026-12-09; the other six areas ask none.
+One, from `imports`, answered on 2026-12-09; the other seven areas ask none.
 
 ### imports-Q1: Export rule
 
@@ -424,8 +478,8 @@ are as `imports` planned them without one. `module-tidy`'s three new exports, `i
 
 For v0.60's "To check at the table", which the documents pass writes: built and tested against
 stand-ins only, with dnd5e 5.3.3, and 6.0.5 where the harness runs it. Only `commands` (its checks
-A to C) and `app-tidy` (one, the fourth) change anything at the table; the other five areas add
-none.
+A to C), `app-tidy` (one, the fourth) and `radios` (one, the fifth) change anything at the table;
+the other five areas add none.
 
 1. **Descriptions under new hashes** (item 100; what rests on dnd5e localizing its labels once, as
    the game loads, read in both pinned releases): after updating to module 0.60.0, every
@@ -442,6 +496,16 @@ none.
 4. **An arrow with Alt, Ctrl or Cmd held** (item 152; what rests on Jest's keys, no browser tried):
    in Chrome on Windows or Linux, on a character's cog, focus Roll results' chosen choice and press
    Alt+Left: the browser goes Back, and the choice stays.
+5. **Show's and the Actions layout's arrow keys** (item 153; what rests on Jest's page for the
+   layout, and on Chromium alone for Show): on a character's Spells tab with five spells or more,
+   one of them not prepared, Tab from the search reaches Show once, on the choice made; on All,
+   Right chooses Prepared, the spells not prepared going at once, and Left brings them back; Tab
+   goes on to the spells. On the Actions tab of a sheet wide enough for a table, in the cog, Tab
+   reaches the Actions layout once, on the layout chosen; the arrows step through those offered,
+   wrapping, the Actions tab laid out anew behind the cog at each step, the page not scrolling.
+
+Outside the table (optional), as v0.59 has one for items 123 and 141: with VoiceOver or TalkBack,
+Show and the Actions layout read as radio groups, All named with its count of spells (item 153).
 
 ## How the batch is built and checked
 
@@ -452,7 +516,13 @@ none.
   run against module 6ff963e, the stand-ins slowed or made late, Fireball's dice fixed at sixes
   and the sheet's reads held, the Jest mutations; in the added lanes, a pin moved in a scratch
   copy, the shared rules' mutations, a long-press's menu made late, the chat read's write held and
-  the built CSS's classes compared); up to three fix rounds, then a round for minor points.
+  the built CSS's classes compared; in `radios`, S1 run on a build with Show's old keys, the build's
+  thirteen faults in Jest, in the two pickers, the Spells tab, `arrows` and what the cog offers, and
+  the review's twenty-one: nineteen caught, one that changes nothing in a group of two, `SHOWN`'s
+  order reversed, and one, the cog given the first layout offered for the one kept, caught by
+  `phone` and `organize` alone until its fix started the cog's case on Table kept, which catches it
+  in Jest, with three of them made in e2e builds too, failing `uses`' S1, `phone` and `organize`);
+  up to three fix rounds, then a round for minor points.
 - **Landing:** a lander puts the area on the branch, the module's commits before the app's, and
   runs its checks: the whole harness for a module lane, the e2e suites its plan names, the app's
   commits folded so that each passes Jest and ESLint alone. An independent verifier checks the
@@ -466,7 +536,9 @@ none.
   suites, 150 runs, each at its want), which is item 118's whole regress; the app's checks (prisma
   generate, Jest, typegen, tsc, ESLint, Prettier on the documents, `next build`, with `tidy`'s look
   at the built CSS); the whole module harness on a quiet machine (`npm test`: the import guard
-  silent, 144 runs, each exit 0), which is item 118's every harness.
+  silent, 144 runs, each exit 0), which is item 118's every harness. Made again once `radios` has
+  landed, all but two: Prettier, which its documents pass runs, and the module harness, as the
+  module has changed since only in its Markdown (Order of work).
 - **Pull requests:** the module's first, each naming the other, opened on your word.
 
 ## Open points
@@ -502,6 +574,9 @@ none.
   - `app-tidy`: what a browser does with Alt+Left on a radio (check 4 above); Tailwind 4.3.3
     taking a glob in `@source not`, which the class diff of two builds shows; and manualdice's
     race's cause, which its new log shows the next time it fails.
+  - `radios`: the Actions layout's keys in a browser, pinned on Jest's page alone, and Show's in
+    browsers other than Chromium (check 5 above); what a screen reader says of either, left to an
+    optional check outside the table.
 - **Found, not raised:** `commands` raises no item for a roll that names another kind's field (made,
   the field ignored, the app refusing it first) or for a condition's page. `module-tidy` raises
   none for `wildshape.mjs`'s three other deletions by hand with a fixed wait (`:3924-3926`,
@@ -513,6 +588,12 @@ none.
 - **Item 162,** the roller's `roll` and `rollDamage` over the cognitive complexity allowed, the
   rewrite the two lint suppressions' old reason pointed at: filed in no batch, under the same
   heading. `app-tidy` rewords the suppressions to point at it and builds nothing of it.
+- **Items 165 and 166,** from `radios`, both older than this batch, filed in no batch under the same
+  heading, for you to place: the arrow rows' titles in the theme's, Roll results' and the chip row's
+  tests, which say Left and Up choose the next, or run ", wrapping" into the words after it, where
+  item 153's rows now say where each key goes (found reviewing it); and `uses`' world, which sets no
+  enricher, so the module warns in each of `uses`' runs that it could not enrich Bardic
+  Inspiration's description, and sends it as it's stored (seen building it).
 - **Known races left:** e2e/README.md's load races of `companions` under `DND5E6=1` and of
   `toasts`' T7, and `manualdice`'s race, stay; none is in this batch. `app-tidy`'s item 156 takes
   `transfers`' under `DND5E6=1`, and has `manualdice`'s wait log what it saw when it times out, so
