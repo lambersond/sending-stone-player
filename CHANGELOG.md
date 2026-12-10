@@ -19,6 +19,29 @@ one. ROADMAP.md began with v0.34, so the versions before it have none, and an it
 version's list names that version, such as v0.44 item 4. v1.x's list is renumbered as it changes,
 so an item from it is named with its number when it was built, which may since be another's.
 
+## v0.60.0-rc
+
+### Maintenance
+
+- **The module harness.** `wildshape.mjs` holds the bridge's sweep after a form is deleted until
+  what it sweeps is there, Rowan's concentration gone or her copy made, then lets it run and waits
+  for it (`holdSettle` and `letSettleGo`), in its Midi-QOL row of a copy made too late, the deletion
+  by hand beside it and 12c, where each waited a fixed 160 ms, or 60 and 100 (item 94).
+  `later-dice.mjs`'s clock, which runs the module's time a hundred times as fast, can be stopped at
+  a time a row names and set going again (`stopAt`, `reach` and `goOn`), and `answerAt` lands an
+  answer with the clock stopped there: "What waits", "A die thrown again" and "Its run is over, five
+  minutes after its roll" no longer find their ask's minute run out before the answer lands on a
+  loaded machine (item 125). The stand-ins give every chat message the item its card is of, as
+  dnd5e's `getAssociatedItem` does (`dice-core.mjs`), where only `chat-rolls.mjs` and
+  `wildshape.mjs`'s 11g turned it on; `chat6.mjs` checks dnd5e 6's attack sent with the Battleaxe's
+  name, and with none once the axe is deleted, one ok more under dnd5e 6.0.5 (item 118). (module,
+  items 94, 118 and 125)
+- **End-to-end checks.** The suites' own ways of giving a card its item go, as the module's
+  stand-ins now give every message its item: `foundryWorld()`'s patch (`world-030.mjs`),
+  `damagecard`'s and `feedback`'s, and `midi`'s call to `associateItems()`. The fourteen suites that
+  found no item, such as `rolls`, `uses` and `prompts`, now find theirs (item 118). No check's words
+  or want changes: 63 suites and 150 runs, as before. (app, item 118)
+
 ## v0.59.0 — 2026-12-08
 
 ### Features

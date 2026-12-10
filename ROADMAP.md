@@ -748,17 +748,8 @@ same), is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.51.0.
 Items 92 and 93, Midi-QOL's checks in an encounter the Gamemaster doesn't have up and a Gamemaster's
 message past the twentieth, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.53.0.
 
-94. **The module harness's wait for a druid's copy made late, under load:**
-    `test/fvtt/wildshape.mjs` (line 1171), under `MIDI=1`, "her copy made too late: Rowan's
-    concentration gone, and nothing of it left on her", turns the wolf back into Elowen with the
-    copy of an effect Rowan concentrates on held back eight turns (`port.faults.slowEffects = 8`),
-    then waits a fixed 160 ms (`settle(160)`) for the bridge to sweep the copy off her. It found the
-    copy still on her once (`[false, 1]`, where it wants `[false, 0]`; 16 of 33), in the companions
-    landing's full harness, run beside that landing's e2e on three lanes, a load average near 6 on
-    four cores, and passed when the full harness ran again at once on the same head (122 of 122),
-    and alone three times (33 of 33 each). Neither the check nor the module's Wild Shape scripts
-    have changed since v0.50.0. Of a kind with item 90. The check could wait until the sweep has
-    run, or allow more than its 160 ms. Found landing item 18. In batch 16.
+Item 94, the module harness's wait for a druid's copy made late under load, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 
 **Found in Batch 3's last checks**
 
@@ -938,19 +929,8 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
 Items 116 and 117, Midi-QOL's Place Template on an area cast from the app and its area damage after
 the Gamemaster changes scenes, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
 
-118. **The module's stand-ins find no item for a chat card:** dnd5e always finds the item a card is
-     of (`getAssociatedItem`, in its `module/documents/chat-message.mjs` under 5.3.3 and 6.0.5),
-     whose name the module sends and the app labels the card by. The module's stand-ins give their
-     messages none unless a harness or suite asks. The module's harnesses find none but
-     `chat-rolls.mjs`, which calls `associateItems()` (`test/fvtt/dice-core.mjs`); the rest read
-     cards with no item name, labeled by their flavor or title as they never are at the table
-     (`chat6.mjs` asserts `name: null`). In the app's e2e, the suites that build their world with
-     `foundryWorld()` (`e2e/world-030.mjs`) find one by its id on the actor, as `damagecard` and
-     `feedback` do by a patch of their own; `gm` and `layout` give their messages one, and `midi`
-     finds one as dnd5e does, through `associateItems()`. Any other suite, such as `rolls`, `uses`
-     or `prompts`, finds none. Putting dnd5e's on every message means rerunning every harness and
-     the whole e2e regress, adjusting any check that reads a card's label from its flavor or its
-     item's name as null, and dropping the e2e's own patches. Found reviewing item 111. In batch 16.
+Item 118, the module's stand-ins finding no item for a chat card, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 
 Item 119, the picker saying nothing of who can't be ticked, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
@@ -988,16 +968,9 @@ Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi rea
 
 **Found while building Batch 13**
 
-125. **The module harness's later-dice rows that cross a minute, under load:**
-     `test/fvtt/later-dice.mjs` runs the module's clock at 100 times real time (`SCALE`), so its
-     "What waits" row, an ask open across the use's minute and answered 58 seconds after it was
-     asked, can find the ask expired before the answer lands on a loaded machine. In two of
-     batch 13's full harness runs its `MIDI=1 LIBWRAPPER=1` run failed so ("never a timeout
-     first", 22 of its 61), and in the full run after each it passed, 61 of 61. It failed so once
-     more in batch 14's final checks, run while the whole e2e pass loaded the machine, and passed
-     all of its 61 run again alone on the same commit and in the whole harness on a quiet machine.
-     A clock the harness moves itself, or a smaller scale for the rows that cross a minute, would
-     hold. Found building items 101 and 124. In batch 16.
+Item 125, the module harness's later-dice rows that cross a minute under load, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+
 126. **Midi-QOL's damage at targets on a scene the Gamemaster has left, where Midi keeps the
      cast's:** a single target, an area attack, and an area under Midi's Auto Target on keep the
      Token placeables Midi took as the use was made, and their damage is made as before. Once the
