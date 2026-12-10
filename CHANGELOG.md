@@ -50,6 +50,24 @@ so an item from it is named with its number when it was built, which may since b
   drops both from its known races, and says under the moments the suites had wrong under load how a
   dialog's first focus is read. No check's words or want changes: 63 suites and 150 runs, as before.
   (app, items 108, 118 and 120)
+- **Refactors.** `capitalized`, the app's one way to start a sentence with a capital, moves
+  unchanged from Wild Shape's words to `src/utils/capitals.ts`, and the five places that capitalized
+  by hand use it: a menu's reason under Ask the table, the turn toast's line, a move made with no
+  mover named, a kind of damage known by its key alone, and a favorite check's proficiency, where
+  the favorites' own `capitalize` goes; every word reads as it did (item 136). Every switch's track
+  and knob is drawn by one `SwitchTrack` (`src/components/switch-track/`): Public device on Sign in,
+  the picker's Spend, the sheet's settings' four, Modify damage's Maximum and Critical hit, and
+  Engulf in Flames', each keeping its label, its input or button, its name, its height and its
+  disabled look; Engulf in Flames' knob sits at the shared `left-4.5`, the same 18 pixels as before
+  (item 149). (app, items 136 and 149)
+- **Jest tests.** `use-beasts.test.ts`, new, pins Wild Shape's list of Beasts keeping the latest
+  ask's answer, as `use-summon-creatures.test.ts` does a summoning's: with two asks out the second's
+  list is kept and an earlier answer coming after it is dropped, and a refusal is kept as why unless
+  a later ask is still out; `capitals.test.ts`, new, pins `capitalized` in five rows (item 136).
+  `switch-track.test.tsx`, new, pins the track on and off, a place given it, and on and off its
+  focus ring and `shrink-0`; and `public-device-switch.test.tsx`, `use-picker.alone.test.tsx` and
+  `description-link.test.tsx` read their switch's track, off and on (item 149). (app, items 136
+  and 149)
 
 ## v0.59.0 — 2026-12-08
 

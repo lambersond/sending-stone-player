@@ -991,12 +991,9 @@ the app, and a spell's card from Wild Shape after the return, are done, in
      choose" and "Your Gamemaster chooses in Foundry." (`summon-creature-row.tsx`) would then need
      the Gamemaster's own words, as they don't follow the seat. Found building items 130 and 132. In
      batch 20.
-136. **Tidy-ups found building item 130:** Wild Shape's list of Beasts keeps the latest ask's answer
-     by a guard no test pins (`wild-shape/use-beasts.ts`), where the summoning's like guard is
-     pinned (`use-summon-creatures.test.ts`); and words capitalized by hand outside the summoning
-     (`description-link/utils.ts`, `end-turn.ts`, `move-words.ts`, `table-view.ts`, and a second
-     helper, `capitalize`, in `favorites/utils.ts`) could use the shared `capitalized`
-     (`src/utils/wild-shape-words.ts`). Found building item 130. In batch 16.
+
+Item 136, the tidy-ups found building item 130, is done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.60.0-rc.
 
 Item 137, Wild Shape's return clashing with dnd5e's own Prone where the beast was put to Sleep or
 knocked Unconscious, which could lose the rest of the return, found building item 78, is done, in
@@ -1071,15 +1068,9 @@ v0.59.0.
      popovers, dialogs whose lower part a toast can still lie over. The cog's settings and the Rolls
      popover are over them, at 100002. The owner chose, on 2026-12-03, to leave raising them to a
      later item. Found planning item 109. In batch 19.
-149. **One switch, drawn five times:** the app's switches, a track and a knob, are each drawn where
-     they're used: as a hidden checkbox (`peer sr-only`), Public device on Sign in
-     (`src/app/login/public-device-switch.tsx`), the picker's Spend (`spend-switch.tsx`), the
-     sheet's settings' four (`sheet-settings.tsx`) and Modify Damage's Maximum and Critical hit
-     (`modify-damage.tsx`); and as a button, Engulf in Flames' (`enchant-switch.tsx`). The
-     distribute dialog's and the recipient list's are radio and checkbox cards, not switches. One
-     small shared switch component, or its track and knob alone, could draw them all, alike; nothing
-     at the table would change, so long as each keeps what it does now with Enter, its name, its
-     height and its disabled look. Found building item 140. In batch 16.
+
+Item 149, one switch drawn five times, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+
 150. **The tray's words for a set creature chosen as a transformation's Form:** under dnd5e, the
      tray doesn't name it, where under Midi-QOL it does. `summons` part 11 casts its Shapes of the
      Pack as the Riding Horse at no one, and the tray reads "your Gamemaster transforms the targets
