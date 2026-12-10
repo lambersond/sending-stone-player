@@ -904,17 +904,8 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
 
 **Found while building Batch 10**
 
-108. **e2e's first focus in alone part 17's picker, under load:** part 17 of `e2e/alone-e2e.mjs`,
-     its deferred "as it opens, focus on the chip picked in its first row", can find focus on the
-     Spend switch. `openPicker` takes the picker as ready once a look at it shows two levels, but
-     the focus it reads was given as the picker opened, on the page's sheet from before Thorin's
-     2nd-level slot reached it: one level, so no row of levels, where the switch takes focus. Seen
-     under load in the plain, `MIDI=1` and `DND5E6=1` runs; `e2e/README.md` lists it among the known
-     load races. Batch 10 saw it twice: in `timing-load-1`'s `MIDI=1` run and in the review's
-     `timing-rv1-load` plain run. It passed in the area's four other load runs, `timing-load-2` and
-     `timing-load-3` among them. The check could close and reopen the picker once the sheet with
-     both levels is in, before its first look, so that the focus it reads is the one the picker gave
-     with the rows there. Found in batch 10's load runs. In batch 16.
+Item 108, e2e's first focus in alone part 17's picker under load, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 
 Items 109 and 110, a toast over the control that has focus and focus lost when a favorite's move
 isn't made, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
@@ -935,23 +926,8 @@ Item 118, the module's stand-ins finding no item for a chat card, is done, in
 Item 119, the picker saying nothing of who can't be ticked, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
-120. **uses MIDI=1's Fireball check counts below 0 HP:** `e2e/uses-e2e.mjs`'s "Midi has the goblins
-     save, and applies the damage" expects the goblin at its 40 HP (`foe()`) less all of Alice's
-     nine d6 for Fireball at 4th level, with no floor. The Midi-QOL stand-in, like Foundry, stops at
-     0 (`hp.value = Math.max(0, hp.value - amount)`, `WorkflowState_AllRollsComplete` in
-     `test/fvtt/midi-fake.mjs`). So the check fails whenever the dice come to 41 or more, in 3.9% of
-     runs, whatever the load. Batch 11's final pass did so with 41 ([6,5,3,3,5,4,5,5,5]); its rerun
-     threw 34 and passed. `e2e/README.md` had called it a race of the check against the stand-in's
-     damage, but probes at the check found the HP set 278–586 ms before the app marked the damage
-     done, the workflow already ended; module 0.54.0 with the app before batch 11 fails the same way
-     with the dice forced to sixes. The check could expect `Math.max(0, gobBefore - fireTotal)`,
-     and, to keep the amount exact at 0, check that `midi.applied` since the cast is `fireTotal` for
-     `tok-goblin` and half for `tok-hobgoblin`, naming both HPs in its message. `e2e/midi-e2e.mjs`'s
-     "saved with 19 + 1, Thorin takes half…" has the same flaw for its 40-HP goblin shaman, should
-     it fail its save under Fireball's 8d6 at 41 or more. Proof: with Fireball's d6 forced to sixes,
-     the old check fails every time and the new one passes, with RETRY=0 under load; then unforced
-     runs. No product change. Found in batch 11's final e2e pass; batch 15's transform pass saw it
-     once more, with 41 ([5,6,5,6,2,4,6,6,1]), and passed in its next three. In batch 16.
+Item 120, uses MIDI=1's Fireball check counting below 0 HP, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 
 **Asked for on 2026-11-29, after testing Bless in Foundry**
 

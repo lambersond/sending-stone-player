@@ -261,6 +261,13 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
     `animations: 'disabled'` finishes a fade at once: a toast photographed then is drawn clear.
     `lookOf` (`toasts-e2e.mjs`) says so, and toasts brought up on several pages are brought up,
     and looked at, one page at a time.
+  - A focus a dialog gives as it opens is read from one opened once the page has the sheet the check
+    wants (v0.60.0, item 108). A dialog gives focus once, as it opens, from the sheet it opens on: a
+    poll that lands while it's open changes what it shows but not where it put focus. alone's
+    `openPicker`, once a look shows the picker ready, closes it and opens it once more, and returns
+    that opening, so part 17's "as it opens, focus on the chip picked in its first row" reads the
+    focus the picker gave with Thorin's two levels there, never the Spend switch's, given on the
+    sheet from before his 2nd-level slot reached the page.
 - **The launch page leaves as it is read** (v0.49.0, `launch-e2e.mjs`): its own script hands over to
   your characters at once, so the document never says it has loaded. Open `/launch` with
   `waitUntil: 'commit'`, and never wait for its load. While the suite holds its first page by a

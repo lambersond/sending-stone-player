@@ -39,8 +39,17 @@ so an item from it is named with its number when it was built, which may since b
 - **End-to-end checks.** The suites' own ways of giving a card its item go, as the module's
   stand-ins now give every message its item: `foundryWorld()`'s patch (`world-030.mjs`),
   `damagecard`'s and `feedback`'s, and `midi`'s call to `associateItems()`. The fourteen suites that
-  found no item, such as `rolls`, `uses` and `prompts`, now find theirs (item 118). No check's words
-  or want changes: 63 suites and 150 runs, as before. (app, item 118)
+  found no item, such as `rolls`, `uses` and `prompts`, now find theirs (item 118). `alone`'s
+  `openPicker`, once a look shows the picker ready, closes it and opens it once more, and returns
+  that opening: part 17's "as it opens, focus on the chip picked in its first row" no longer reads a
+  focus given on the page's sheet from before Thorin's 2nd-level slot reached it, the Spend switch's
+  (item 108). `uses`' and `midi`'s Fireball checks want each target's hit points at what they were
+  less its share, never below 0, and what Midi-QOL applied since the cast, the whole to the target
+  that failed its save and half to the one that saved: `uses` under `MIDI=1` failed about one run in
+  25, whenever the nine d6 came to 41 or more against its goblin's 40 HP (item 120). `e2e/README.md`
+  drops both from its known races, and says under the moments the suites had wrong under load how a
+  dialog's first focus is read. No check's words or want changes: 63 suites and 150 runs, as before.
+  (app, items 108, 118 and 120)
 
 ## v0.59.0 — 2026-12-08
 
