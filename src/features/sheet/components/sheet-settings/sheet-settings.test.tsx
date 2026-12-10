@@ -135,7 +135,7 @@ describe('components/character-sheet/sheet-settings', () => {
     await user.click(cog())
     // Changed on purpose (round 0.39.0 §3.4): the cog has a Help group now, at its end.
     expect(
-      within(settings()).queryByRole('group', { name: 'Actions layout' }),
+      within(settings()).queryByRole('radiogroup', { name: 'Actions layout' }),
     ).toBeNull()
 
     rerender(
@@ -144,21 +144,21 @@ describe('components/character-sheet/sheet-settings', () => {
         layouts={{ offered, layout: 'list', choose }}
       />,
     )
-    const picker = within(settings()).getByRole('group', {
+    const picker = within(settings()).getByRole('radiogroup', {
       name: 'Actions layout',
     })
     expect(
       within(picker)
-        .getAllByRole('button')
-        .map(button => [
-          button.textContent,
-          button.getAttribute('aria-pressed'),
+        .getAllByRole('radio')
+        .map(choice => [
+          choice.textContent,
+          choice.getAttribute('aria-checked'),
         ]),
     ).toEqual([
       ['List', 'true'],
       ['Table', 'false'],
     ])
-    await user.click(within(picker).getByRole('button', { name: 'Table' }))
+    await user.click(within(picker).getByRole('radio', { name: 'Table' }))
 
     expect(choose).toHaveBeenCalledWith('table')
     expect(settings()).toBeInTheDocument()
@@ -170,6 +170,60 @@ describe('components/character-sheet/sheet-settings', () => {
     expect(theme.compareDocumentPosition(picker)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     )
+  })
+
+  it('the Actions layout is one Tab stop, on the layout kept, after the theme; an arrow chooses, the settings staying open', async () => {
+    const user = userEvent.setup()
+    const choose = jest.fn()
+    // Table kept, not the first offered: the layout given is the one checked, the stop and where
+    // the arrows start.
+    render(
+      <SheetSettings
+        layouts={{
+          offered: LAYOUTS.filter(({ id }) => id !== 'columns'),
+          layout: 'table',
+          choose,
+        }}
+      />,
+    )
+    await user.click(cog())
+    const picker = within(settings()).getByRole('radiogroup', {
+      name: 'Actions layout',
+    })
+    const table = within(picker).getByRole('radio', { name: 'Table' })
+    expect(
+      within(picker)
+        .getAllByRole('radio')
+        .map(choice => [
+          choice.textContent,
+          choice.getAttribute('aria-checked'),
+          choice.tabIndex,
+        ]),
+    ).toEqual([
+      ['List', 'false', -1],
+      ['Table', 'true', 0],
+    ])
+
+    await waitFor(() =>
+      expect(
+        within(settings()).getByRole('radio', { name: 'System' }),
+      ).toHaveFocus(),
+    )
+    await user.tab()
+    expect(table).toHaveFocus()
+    await user.tab()
+    expect(picker).not.toContainElement(document.activeElement as HTMLElement)
+    expect(
+      within(settings()).getByRole('group', { name: 'Help' }),
+    ).toContainElement(document.activeElement as HTMLElement)
+    await user.tab({ shift: true })
+    expect(table).toHaveFocus()
+
+    await user.keyboard('{ArrowLeft}')
+    expect(choose).toHaveBeenCalledTimes(1)
+    expect(choose).toHaveBeenCalledWith('list')
+    expect(within(picker).getByRole('radio', { name: 'List' })).toHaveFocus()
+    expect(settings()).toBeInTheDocument()
   })
 
   it('closes on Escape, giving the cog back its focus', async () => {
@@ -730,7 +784,9 @@ describe('components/character-sheet/sheet-settings', () => {
       )
       expect(
         favoritesSwitch().compareDocumentPosition(
-          within(settings()).getByRole('group', { name: 'Actions layout' }),
+          within(settings()).getByRole('radiogroup', {
+            name: 'Actions layout',
+          }),
         ),
       ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     })
@@ -766,7 +822,7 @@ describe('components/character-sheet/sheet-settings', () => {
       expect(item).toHaveAttribute('aria-haspopup', 'dialog')
       expect(item).toHaveClass('min-h-11')
       // After the Actions layout, and before Help, the settings' last.
-      const layout = within(settings()).getByRole('group', {
+      const layout = within(settings()).getByRole('radiogroup', {
         name: 'Actions layout',
       })
       const help = within(settings()).getByRole('group', { name: 'Help' })

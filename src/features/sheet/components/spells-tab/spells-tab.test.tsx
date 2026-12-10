@@ -29,6 +29,7 @@ import {
   wolfForm,
 } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
+import type { SpellsShown } from './types'
 import type { TableRollState } from '@/types/roll'
 import type { SeatRole } from '@/types/seats'
 import type {
@@ -1313,7 +1314,7 @@ describe('components/character-sheet/spells-tab, spells prepared and unprepared,
     localStorage.setItem(SHOWN, 'prepared')
     const { redraw } = renderPreparing(shielded(1, 1, 1))
     // Nothing not prepared: no Show, and every spell listed.
-    expect(screen.queryByRole('group', { name: 'Show spells' })).toBeNull()
+    expect(screen.queryByRole('radiogroup', { name: 'Show spells' })).toBeNull()
 
     await unprepareShield(user)
     redraw(
@@ -1322,11 +1323,11 @@ describe('components/character-sheet/spells-tab, spells prepared and unprepared,
     )
     await act(async () => {})
     expect(
-      within(screen.getByRole('group', { name: 'Show spells' })).getByRole(
-        'button',
+      within(screen.getByRole('radiogroup', { name: 'Show spells' })).getByRole(
+        'radio',
         { name: 'Prepared' },
       ),
-    ).toHaveAttribute('aria-pressed', 'true')
+    ).toHaveAttribute('aria-checked', 'true')
     expect(screen.queryByText('Shield')).toBeNull()
     // Alarm, prepared here, is the next row.
     expect(rowOf('Alarm')).toHaveFocus()
@@ -1569,12 +1570,26 @@ describe('components/character-sheet/spells-tab, how many are prepared, from mod
   })
 })
 
-/** Which of All and Prepared is pressed. */
-const pressed = () =>
-  within(screen.getByRole('group', { name: 'Show spells' }))
-    .getAllByRole('button')
-    .filter(button => button.getAttribute('aria-pressed') === 'true')
-    .map(button => button.textContent)
+/** Which of All and Prepared is chosen. */
+const chosen = () =>
+  within(screen.getByRole('radiogroup', { name: 'Show spells' }))
+    .getAllByRole('radio')
+    .filter(choice => choice.getAttribute('aria-checked') === 'true')
+    .map(choice => choice.textContent)
+
+/** One of Show's choices, All or Prepared, by its name. */
+const showRadio = (name: string | RegExp) =>
+  within(screen.getByRole('radiogroup', { name: 'Show spells' })).getByRole(
+    'radio',
+    { name },
+  )
+
+/** Show's choices that are a Tab stop, by text. */
+const showStops = () =>
+  within(screen.getByRole('radiogroup', { name: 'Show spells' }))
+    .getAllByRole('radio')
+    .filter(choice => choice.tabIndex === 0)
+    .map(choice => choice.textContent)
 
 /** Thorin's spellbook with only these spells, one section of each id and its slots. */
 const only = (...sections: CharacterSheet['spells']) =>
@@ -1605,18 +1620,19 @@ describe('components/character-sheet/spells-tab, All or Prepared (v0.55; All fir
         })),
       }),
     )
-    expect(screen.queryByRole('group', { name: 'Show spells' })).toBeNull()
+    expect(screen.queryByRole('radiogroup', { name: 'Show spells' })).toBeNull()
     cleanup()
 
     // Alarm not prepared, among enough spells to search: beside the search, in one row.
     renderShown()
     const search = screen.getByRole('searchbox')
-    const group = screen.getByRole('group', { name: 'Show spells' })
-    const [all, prepared] = within(group).getAllByRole('button')
+    const group = screen.getByRole('radiogroup', { name: 'Show spells' })
+    const [all, prepared] = within(group).getAllByRole('radio')
     expect(all).toHaveTextContent(/^All \(5\)$/)
     expect(all).toHaveAccessibleName('All, 5 spells')
     expect(prepared).toHaveAccessibleName('Prepared')
-    expect(pressed()).toEqual(['All (5)'])
+    expect([all.tabIndex, prepared.tabIndex]).toEqual([0, -1])
+    expect(chosen()).toEqual(['All (5)'])
     expect(group.closest('.flex-wrap')?.contains(search)).toBe(true)
     // Show is seen beside it but not read, the group's own name saying it.
     expect(group.previousElementSibling).toHaveTextContent(/^Show$/)
@@ -1635,7 +1651,7 @@ describe('components/character-sheet/spells-tab, All or Prepared (v0.55; All fir
       }),
     )
     expect(screen.queryByRole('searchbox')).toBeNull()
-    expect(pressed()).toEqual(['All (2)'])
+    expect(chosen()).toEqual(['All (2)'])
     expect(screen.getByText('Alarm')).toBeInTheDocument()
   })
 
@@ -1644,24 +1660,24 @@ describe('components/character-sheet/spells-tab, All or Prepared (v0.55; All fir
     renderShown()
     expect(screen.queryByText(/spells? hidden/)).toBeNull()
 
-    await user.click(screen.getByRole('button', { name: 'Prepared' }))
-    expect(pressed()).toEqual(['Prepared'])
+    await user.click(screen.getByRole('radio', { name: 'Prepared' }))
+    expect(chosen()).toEqual(['Prepared'])
     expect(screen.queryByText('Alarm')).toBeNull()
     expect(screen.getByText('Shield')).toBeInTheDocument()
     expect(screen.getByText('Cure Wounds')).toBeInTheDocument()
     expect(
-      within(screen.getByRole('group', { name: 'Show spells' })).queryByText(
-        /hidden/,
-      ),
+      within(
+        screen.getByRole('radiogroup', { name: 'Show spells' }),
+      ).queryByText(/hidden/),
     ).toBeNull()
-    // Told a screen reader as Prepared is pressed.
+    // Told a screen reader as Prepared is chosen.
     expect(screen.getByText('1 spell hidden')).toHaveAttribute(
       'aria-live',
       'polite',
     )
 
-    await user.click(screen.getByRole('button', { name: 'All, 5 spells' }))
-    expect(pressed()).toEqual(['All (5)'])
+    await user.click(screen.getByRole('radio', { name: 'All, 5 spells' }))
+    expect(chosen()).toEqual(['All (5)'])
     expect(screen.getByText('Alarm')).toBeInTheDocument()
     expect(screen.queryByText(/spells? hidden/)).toBeNull()
   })
@@ -1681,7 +1697,7 @@ describe('components/character-sheet/spells-tab, All or Prepared (v0.55; All fir
     )
     expect(screen.queryByRole('searchbox')).toBeNull()
 
-    await user.click(screen.getByRole('button', { name: 'Prepared' }))
+    await user.click(screen.getByRole('radio', { name: 'Prepared' }))
     expect(screen.getByText('1 spell hidden')).toHaveAttribute(
       'aria-live',
       'polite',
@@ -1701,7 +1717,7 @@ describe('components/character-sheet/spells-tab, All or Prepared (v0.55; All fir
         })),
       }),
     )
-    expect(screen.queryByRole('group', { name: 'Show spells' })).toBeNull()
+    expect(screen.queryByRole('radiogroup', { name: 'Show spells' })).toBeNull()
     expect(screen.queryByText(/spells? hidden/)).toBeNull()
 
     // A search said, then cleared: the line falls quiet, as with no Show at all.
@@ -1720,23 +1736,23 @@ describe('components/character-sheet/spells-tab, All or Prepared (v0.55; All fir
   it('keeps the choice for that character on this device, and no other', async () => {
     const user = userEvent.setup()
     renderShown()
-    await user.click(screen.getByRole('button', { name: 'Prepared' }))
+    await user.click(screen.getByRole('radio', { name: 'Prepared' }))
     cleanup()
 
     renderShown()
-    expect(pressed()).toEqual(['Prepared'])
+    expect(chosen()).toEqual(['Prepared'])
     expect(screen.queryByText('Alarm')).toBeNull()
     cleanup()
 
     renderShown(fullerSheet(), 'char-2')
-    expect(pressed()).toEqual(['All (5)'])
+    expect(chosen()).toEqual(['All (5)'])
     expect(screen.getByText('Alarm')).toBeInTheDocument()
   })
 
   it('All says how many spells there are, whatever is searched or chosen', async () => {
     const user = userEvent.setup()
     renderShown()
-    const all = screen.getByRole('button', { name: /^All\b/ })
+    const all = screen.getByRole('radio', { name: /^All\b/ })
     const search = screen.getByRole('searchbox', {
       name: 'Search spells by name',
     })
@@ -1745,7 +1761,7 @@ describe('components/character-sheet/spells-tab, All or Prepared (v0.55; All fir
     expect(all).toHaveTextContent(/^All \(5\)$/)
 
     // Under Prepared, only the one it hides matches.
-    await user.click(screen.getByRole('button', { name: 'Prepared' }))
+    await user.click(screen.getByRole('radio', { name: 'Prepared' }))
     await user.clear(search)
     await user.type(search, 'alarm')
     expect(all).toHaveTextContent(/^All \(5\)$/)
@@ -1793,8 +1809,11 @@ describe('components/character-sheet/spells-tab, All or Prepared (v0.55; All fir
     expect(screen.getByText('No spells found, 1 hidden')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Show all' }))
-    expect(pressed()).toEqual(['All (5)'])
-    expect(screen.getByRole('button', { name: 'All, 5 spells' })).toHaveFocus()
+    expect(chosen()).toEqual(['All (5)'])
+    expect(screen.getByRole('radio', { name: 'All, 5 spells' })).toHaveFocus()
+    // The one stop moved with the choice.
+    expect(showStops()).toEqual(['All (5)'])
+    expect(screen.getByRole('radio', { name: 'Prepared' }).tabIndex).toBe(-1)
     expect(screen.getByText('Alarm')).toBeInTheDocument()
   })
 
@@ -1812,6 +1831,98 @@ describe('components/character-sheet/spells-tab, All or Prepared (v0.55; All fir
     expect(screen.getByText('No prepared spells.')).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Show all' }))
     expect(screen.getByText('Alarm')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'All, 1 spell' })).toHaveFocus()
+    expect(screen.getByRole('radio', { name: 'All, 1 spell' })).toHaveFocus()
+    expect(showStops()).toEqual(['All (1)'])
+    expect(screen.getByRole('radio', { name: 'Prepared' }).tabIndex).toBe(-1)
+  })
+
+  it('is one Tab stop, on the choice made, Tab going from the search to it and on past Show', async () => {
+    const user = userEvent.setup()
+    renderShown()
+    const group = screen.getByRole('radiogroup', { name: 'Show spells' })
+    expect(showStops()).toEqual(['All (5)'])
+
+    await user.click(screen.getByRole('searchbox'))
+    await user.tab()
+    expect(showRadio(/^All\b/)).toHaveFocus()
+    await user.tab()
+    // On to the spells: neither Prepared nor the page.
+    expect(group).not.toContainElement(document.activeElement as HTMLElement)
+    expect(document.body).not.toHaveFocus()
+    cleanup()
+
+    // Prepared kept from before: Tab from the search reaches it.
+    localStorage.setItem(SHOWN, 'prepared')
+    renderShown()
+    expect(showStops()).toEqual(['Prepared'])
+    await user.click(screen.getByRole('searchbox'))
+    await user.tab()
+    expect(showRadio('Prepared')).toHaveFocus()
+  })
+
+  it.each<[string, SpellsShown, string, SpellsShown]>([
+    ['Right the other', 'all', '{ArrowRight}', 'prepared'],
+    ['Left the other, wrapping', 'all', '{ArrowLeft}', 'prepared'],
+    ['Down the other, wrapping', 'prepared', '{ArrowDown}', 'all'],
+    ['Up the other', 'prepared', '{ArrowUp}', 'all'],
+  ])(
+    'chooses with %s, and moves focus to it, the list following',
+    async (_, from, key, to) => {
+      const user = userEvent.setup()
+      const names: Record<SpellsShown, string | RegExp> = {
+        all: /^All\b/,
+        prepared: 'Prepared',
+      }
+      localStorage.setItem(SHOWN, from)
+      renderShown()
+      const before = showRadio(names[from])
+      expect(before).toBeChecked()
+
+      await user.click(screen.getByRole('searchbox'))
+      await user.tab()
+      expect(before).toHaveFocus()
+      await user.keyboard(key)
+
+      const after = showRadio(names[to])
+      expect(after).toHaveFocus()
+      expect(after).toBeChecked()
+      expect(after.tabIndex).toBe(0)
+      expect(before).not.toBeChecked()
+      expect(before.tabIndex).toBe(-1)
+      // Alarm, not prepared, hidden under Prepared and listed under All.
+      if (to === 'prepared') expect(screen.queryByText('Alarm')).toBeNull()
+      else expect(screen.getByText('Alarm')).toBeInTheDocument()
+      // Kept for the character on this device, as a click keeps it.
+      expect(localStorage.getItem(SHOWN)).toBe(to)
+    },
+  )
+
+  it('keeps an arrow from scrolling the tab, and leaves other keys be', () => {
+    renderShown()
+    const all = showRadio(/^All\b/)
+
+    // fireEvent answers false where the key's default was prevented.
+    expect(fireEvent.keyDown(all, { key: 'ArrowDown' })).toBe(false)
+    expect(chosen()).toEqual(['Prepared'])
+    expect(fireEvent.keyDown(all, { key: 'a' })).toBe(true)
+    expect(fireEvent.keyDown(all, { key: 'Tab' })).toBe(true)
+    expect(chosen()).toEqual(['Prepared'])
+  })
+
+  it('leaves an arrow with Alt, Ctrl or Cmd held to the browser (item 152)', () => {
+    renderShown()
+    const all = showRadio(/^All\b/)
+    all.focus()
+
+    for (const held of ['altKey', 'ctrlKey', 'metaKey']) {
+      for (const key of ['ArrowLeft', 'ArrowRight']) {
+        // True: the key's default, such as Back for Alt+Left, isn't prevented.
+        expect(fireEvent.keyDown(all, { key, [held]: true })).toBe(true)
+      }
+    }
+    expect(chosen()).toEqual(['All (5)'])
+    expect(all).toHaveFocus()
+    expect(localStorage.getItem(SHOWN)).toBeNull()
+    expect(screen.getByText('Alarm')).toBeInTheDocument()
   })
 })

@@ -220,9 +220,9 @@ describe('golden C7: storage', () => {
       await user().click(screen.getByRole('tab', { name: 'Actions' }))
       const steps: [string, string][] = [['mounted', stored()]]
       const dialog = await settings()
-      await user().click(within(dialog).getByRole('button', { name: 'Table' }))
+      await user().click(within(dialog).getByRole('radio', { name: 'Table' }))
       steps.push(['table chosen', stored()])
-      await user().click(within(dialog).getByRole('button', { name: 'List' }))
+      await user().click(within(dialog).getByRole('radio', { name: 'List' }))
       steps.push(['list chosen', stored()])
       await user().keyboard('{Escape}')
       await user().click(screen.getByRole('button', { name: /^Weapons/ }))

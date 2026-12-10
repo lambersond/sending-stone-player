@@ -1,10 +1,15 @@
 'use client'
 
 import clsx from 'clsx'
+import { arrows, stopOf } from '@/utils/arrows'
 import type { LAYOUTS } from './constants'
 import type { Layout } from './types'
 
-/** The layouts to choose from, each a button pressed while it's the one chosen. */
+/**
+ * The layouts offered, to choose one from: a radio group, from item 153 with one Tab stop, the
+ * layout chosen, the arrow keys choosing the next offered or the one before, wrapping, and moving
+ * focus to it, as Roll results and the theme above it do.
+ */
 export function LayoutPicker({
   layouts,
   layout,
@@ -14,17 +19,23 @@ export function LayoutPicker({
   layout: Layout
   onChange: (layout: Layout) => void
 }>) {
+  const ids = layouts.map(({ id }) => id)
+  const stop = stopOf(ids, layout)
   return (
     <div
-      role='group'
+      role='radiogroup'
       aria-label='Actions layout'
+      onKeyDown={event => arrows(event, ids, stop, onChange, 'data-layout')}
       className='flex rounded-lg border border-border bg-card p-0.5'
     >
       {layouts.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
           type='button'
-          aria-pressed={layout === id}
+          role='radio'
+          aria-checked={layout === id}
+          tabIndex={id === stop ? 0 : -1}
+          data-layout={id}
           onClick={() => onChange(id)}
           className={clsx(
             'flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors',

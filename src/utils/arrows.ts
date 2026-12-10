@@ -7,8 +7,9 @@ import type { KeyboardEvent } from 'react'
  * its long lists of ways and creatures: each arrow checks the next card offered, wrapping, and
  * focuses it; and the one Tab stop such a group has. From item 141 among the app's utilities,
  * beside `tab-keys.ts`, out of the sheet's, for the theme's Light, Dark and System too: a shared
- * component imports no feature. The cog's Roll results take them as well. A key with Alt, Ctrl or
- * Meta held is left to the browser (item 152).
+ * component imports no feature. The cog's Roll results take them as well, and from item 153 the
+ * Spells tab's Show and the cog's Actions layout. A key with Alt, Ctrl or Meta held is left to the
+ * browser (item 152).
  */
 
 /** Which way each arrow key moves through a roving radiogroup. */
@@ -20,11 +21,11 @@ const STEPS: Record<string, 1 | -1> = {
 }
 
 /** The card a roving radiogroup's arrow lands on: the next offered, wrapping, either way. */
-function nextOffered(
-  ids: string[],
-  from: string | undefined,
+function nextOffered<T extends string>(
+  ids: readonly T[],
+  from: T | undefined,
   key: string,
-): string | undefined {
+): T | undefined {
   const step = STEPS[key]
   if (ids.length === 0 || step === undefined) return undefined
   const at = from === undefined ? -1 : ids.indexOf(from)
@@ -36,16 +37,19 @@ function nextOffered(
  * The one Tab stop of a roving radiogroup: the one chosen, where it's among those offered; else the
  * first offered; none where none is.
  */
-export function stopOf(ids: string[], chosen?: string): string | undefined {
+export function stopOf<T extends string>(
+  ids: readonly T[],
+  chosen?: T,
+): T | undefined {
   return chosen !== undefined && ids.includes(chosen) ? chosen : ids[0]
 }
 
 /** Arrow keys on a roving radiogroup: the next offered card checked, and focused. */
-export function arrows(
+export function arrows<T extends string>(
   event: KeyboardEvent<HTMLElement>,
-  ids: string[],
-  from: string | undefined,
-  choose: (id: string) => void,
+  ids: readonly T[],
+  from: T | undefined,
+  choose: (id: T) => void,
   attribute: string,
 ) {
   if (modifierHeld(event)) return
