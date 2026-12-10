@@ -471,15 +471,15 @@ for (const { width, height, mobile = false, touch = false, onePane = true } of [
   // ---- The Actions tab's layout, where the sheet is wide enough ----
   await cog.click()
   await settings.waitFor()
-  const layouts = settings.getByRole('group', { name: 'Actions layout' })
+  const layouts = settings.getByRole('radiogroup', { name: 'Actions layout' })
   if (width <= 390) {
     check(await settings.getByText('Theme', { exact: true }).isVisible() && await layouts.count() === 0 && await settings.getByText('Actions layout').count() === 0,
       `${at}, too narrow for more than a list, the settings offer no layouts`)
     await page.keyboard.press('Escape')
   } else {
-    const offered = await layouts.getByRole('button').evaluateAll(all => all.map(button => [button.textContent, button.getAttribute('aria-pressed')]))
+    const offered = await layouts.getByRole('radio').evaluateAll(all => all.map(radio => [radio.textContent, radio.getAttribute('aria-checked')]))
     check(same(offered, [['List', 'true'], ['Table', 'false']]), `${at}, the sheet ${Math.round(m.sheet.width)} pixels wide, the settings offer a list or a table, listed to start with (${JSON.stringify(offered)})`)
-    await layouts.getByRole('button', { name: 'Table', exact: true }).click()
+    await layouts.getByRole('radio', { name: 'Table', exact: true }).click()
     await page.keyboard.press('Escape')
     await settings.waitFor({ state: 'detached' })
     await tabs.getByRole('tab', { name: 'Actions' }).click()
@@ -491,7 +491,7 @@ for (const { width, height, mobile = false, touch = false, onePane = true } of [
     await tabs.getByRole('tab', { name: 'Actions' }).click()
     await panel.getByRole('table', { name: 'Actions', exact: true }).waitFor({ timeout: 5_000 })
     await cog.click()
-    check(await layouts.getByRole('button', { name: 'Table', exact: true }).getAttribute('aria-pressed') === 'true', `${at}, and it is still a table after a reload`)
+    check(await layouts.getByRole('radio', { name: 'Table', exact: true }).getAttribute('aria-checked') === 'true', `${at}, and it is still a table after a reload`)
     await page.keyboard.press('Escape')
   }
   await settings.waitFor({ state: 'detached' })

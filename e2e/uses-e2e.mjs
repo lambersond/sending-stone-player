@@ -30,14 +30,16 @@
 // be ticked on with the warning, or with module 0.42.0 the tap again; and the Wand of Magic
 // Missiles' darts ticked past their count with the warning, or, with module 0.42.0, not. And the
 // Spells tab's Show: All, reading how many spells he has, every one it lists, then Prepared on its
-// right and next from the keyboard, All pressed the first time while Witch Bolt isn't prepared, and
-// gone once it is; All counting one fewer while his Wand of Fireballs isn't identified, and about
-// as wide; Prepared hiding Witch Bolt and keeping every level with slots, All still reading the
-// same, kept after a reload with Witch Bolt never drawn, a spell unprepared under it from the
-// keyboard leaving with focus on the next, and All showing it again; with module 0.42.0, which
-// sends whether a spell is prepared too, Prepared hiding Witch Bolt and All showing it. Since v0.58
-// (ROADMAP item 127), Wild Companion led by its Wild Shape way: its Use spends one of Wild Shape's
-// uses and no slot, its spell-slot way beneath it with a Use of its own; with module 0.42.0, no Use.
+// right, All chosen the first time while Witch Bolt isn't prepared, and gone once it is; since item
+// 153 a radio group, one Tab stop, Tab from the search reaching All, Right choosing Prepared and
+// Left All again, focus with each, and Tab going on past it; All counting one fewer while his Wand
+// of Fireballs isn't identified, and about as wide; Prepared hiding Witch Bolt and keeping every
+// level with slots, All still reading the same, kept after a reload with Witch Bolt never drawn, a
+// spell unprepared under it from the keyboard leaving with focus on the next, and All showing it
+// again; with module 0.42.0, which sends whether a spell is prepared too, Prepared hiding Witch
+// Bolt and All showing it. Since v0.58 (ROADMAP item 127), Wild Companion led by its Wild Shape
+// way: its Use spends one of Wild Shape's uses and no slot, its spell-slot way beneath it with a
+// Use of its own; with module 0.42.0, no Use.
 // Since v0.59 (item 131), that way saying "1st-level slot or higher" beneath the row, its Use
 // opening the picker with a "Spell slot" row of his slots, his 1st preset and the levels he has none
 // of not shown; at the 3rd the game spending one 3rd and no 1st, its card scaled 2; with no 1st left,
@@ -1691,10 +1693,11 @@ preparing: {
     && (item.system.level > 0) && (item.system.prepared === 1) && CONFIG.DND5E.spellcasting[item.system.method]?.prepares).length
   const countIs = n => ({ shown: `${n} / ${PREPARE_MAX}`, said: `Prepared ${n} of ${PREPARE_MAX}` })
   const countReads = async n => same(await preparedFact(), countIs(n))
-  // The Spells tab's Show: All or Prepared (v0.55), offered while a spell isn't prepared.
-  const showGroup = panel.getByRole('group', { name: 'Show spells', exact: true })
-  const showPrepared = showGroup.getByRole('button', { name: 'Prepared', exact: true })
-  const showAll = showGroup.getByRole('button', { name: /^All\b/ })
+  // The Spells tab's Show: All or Prepared (v0.55), offered while a spell isn't prepared; a radio
+  // group from item 153.
+  const showGroup = panel.getByRole('radiogroup', { name: 'Show spells', exact: true })
+  const showPrepared = showGroup.getByRole('radio', { name: 'Prepared', exact: true })
+  const showAll = showGroup.getByRole('radio', { name: /^All\b/ })
   /**
    * Every spell's row the Spells tab lists, and nothing else: the By class list has a name, the
    * favorites' rows are in their own boxes, and an open row holds no section.
@@ -1770,27 +1773,39 @@ preparing: {
   check(unmarked?.marks === 1 && unmarked.visible && unmarked.width >= 20 && unmarked.opacity === '0.6' && fits.page <= 0 && fits.scroller <= 0 && fits.past <= 0.5,
     `collapsed, Witch Bolt's row says "Not prepared" where it's seen, faded as before, and the tab is no wider than the phone (${JSON.stringify({ unmarked, fits })})`)
   await shoot(page, 'phone-not-prepared')
-  check(await showGroup.isVisible() && await showAll.getAttribute('aria-pressed') === 'true' && await showPrepared.getAttribute('aria-pressed') === 'false',
-    'with Witch Bolt not prepared, the Spells tab offers "Show spells", All or Prepared, All pressed the first time (v0.55)')
-  // S1. All first, saying how many spells he has, every row the tab lists; Prepared on its right,
-  //     and next from the keyboard (v0.56). Step 1 has just found the tab no wider than the phone.
+  check(await showGroup.isVisible() && await showAll.getAttribute('aria-checked') === 'true' && await showPrepared.getAttribute('aria-checked') === 'false',
+    'with Witch Bolt not prepared, the Spells tab offers "Show spells", All or Prepared, All chosen the first time (v0.55)')
+  // S1. All first, saying how many spells he has, every row the tab lists; Prepared on its right
+  //     (v0.56). Since item 153 Show is a radio group, one Tab stop, the one chosen: Tab from the
+  //     search reaches All, Right chooses Prepared and Left All again, focus going with each and
+  //     the list following, and Tab goes on past Show. Step 1 has just found the tab no wider than
+  //     the phone.
   {
     const owned = [...thorin.items.values()].filter(item => item.type === 'spell').length
     const rows = await spellRows().count()
-    const buttons = await showGroup.getByRole('button').evaluateAll(list => list.map(button => {
-      const box = button.getBoundingClientRect()
-      return { text: button.textContent, name: button.getAttribute('aria-label') ?? button.textContent, left: box.left, right: box.right, top: box.top }
+    const radios = await showGroup.getByRole('radio').evaluateAll(list => list.map(radio => {
+      const box = radio.getBoundingClientRect()
+      return { text: radio.textContent, name: radio.getAttribute('aria-label') ?? radio.textContent, left: box.left, right: box.right, top: box.top }
     }))
+    const focused = choice => choice.evaluate(el => el === document.activeElement)
+    const witchListed = async () => (await anchorOf('Witch Bolt', level1).count()) === 1
     await page.getByRole('searchbox', { name: 'Search spells by name' }).focus()
     await page.keyboard.press('Tab')
-    const allNext = await showAll.evaluate(el => el === document.activeElement)
+    const allFirst = await focused(showAll)
+    await page.keyboard.press('ArrowRight')
+    await until(async () => (await showPrepared.getAttribute('aria-checked')) === 'true' && !(await witchListed()), 'Right to choose Prepared, hiding Witch Bolt', 10_000).catch(() => {})
+    const right = { checked: await showPrepared.getAttribute('aria-checked'), focused: await focused(showPrepared), witch: await witchListed() }
+    await page.keyboard.press('ArrowLeft')
+    await until(async () => (await showAll.getAttribute('aria-checked')) === 'true' && await witchListed(), 'Left to choose All again, listing Witch Bolt', 10_000).catch(() => {})
+    const left = { checked: await showAll.getAttribute('aria-checked'), focused: await focused(showAll), witch: await witchListed() }
     await page.keyboard.press('Tab')
-    const preparedNext = await showPrepared.evaluate(el => el === document.activeElement)
+    const past = await showGroup.evaluate(group => ({ inside: group.contains(document.activeElement), page: !document.activeElement || document.activeElement === document.body }))
     await page.evaluate(() => document.activeElement?.blur())
-    const [all, prepared] = buttons
-    check(rows === owned && buttons.length === 2 && all.text === `All (${owned})` && all.name === `All, ${owned} spells` && prepared.name === 'Prepared'
-      && all.right <= prepared.left + 0.5 && Math.abs(all.top - prepared.top) <= 1 && allNext && preparedNext,
-      `Show reads All first, "All (${owned})", read "All, ${owned} spells", every spell he has and every row the tab lists, then Prepared on its right on the same line, and Tab from the search goes to All, then Prepared (v0.56) (${JSON.stringify({ rows, owned, buttons, allNext, preparedNext })})`)
+    const [all, prepared] = radios
+    const keys = allFirst && right.checked === 'true' && right.focused && !right.witch && left.checked === 'true' && left.focused && left.witch && !past.inside && !past.page
+    check(rows === owned && radios.length === 2 && all.text === `All (${owned})` && all.name === `All, ${owned} spells` && prepared.name === 'Prepared'
+      && all.right <= prepared.left + 0.5 && Math.abs(all.top - prepared.top) <= 1 && keys,
+      `Show reads All first, "All (${owned})", read "All, ${owned} spells", every spell he has and every row the tab lists, then Prepared on its right on the same line; Show is one Tab stop, All, chosen: Tab from the search goes to All, Right chooses Prepared and Left All again, focus with each, and Tab goes on past Show (item 153) (${JSON.stringify({ rows, owned, radios, allFirst, right, left, past })})`)
     await shoot(page, 'phone-show-all')
   }
   // S2. All follows his spells as they change, and stays about as wide (tabular figures, v0.56):
@@ -1933,10 +1948,10 @@ preparing: {
     await page.getByRole('tab', { name: 'Spells' }).click()
     await level1.waitFor()
     await anchorOf('Bless', level1).waitFor({ timeout: 20_000 })
-    const pressedAgain = await showPrepared.getAttribute('aria-pressed')
+    const chosenAgain = await showPrepared.getAttribute('aria-checked')
     const saw = await page.evaluate(() => globalThis.__sawWitch)
-    check(pressedAgain === 'true' && saw === false && await anchorOf('Witch Bolt', level1).count() === 0,
-      `after a reload, the Spells tab opens on Prepared, kept on this device, and never draws Witch Bolt's row (${JSON.stringify({ pressedAgain, saw })})`)
+    check(chosenAgain === 'true' && saw === false && await anchorOf('Witch Bolt', level1).count() === 0,
+      `after a reload, the Spells tab opens on Prepared, kept on this device, and never draws Witch Bolt's row (${JSON.stringify({ chosenAgain, saw })})`)
 
     // P3. Under Prepared, Chromatic Orb unprepared from the keyboard: its row leaves, focus going on.
     await paced()
@@ -1973,7 +1988,7 @@ preparing: {
     const orbOn = await sent(() => orbAgain.getByRole('menuitem', { name: 'Prepare', exact: true }).click(), 'Chromatic Orb prepared again')
     await until(() => countReads(5), 'the count back at 5 / 10', 20_000).catch(() => {})
     check(orbLook?.marks === 1 && sameJson(orbOn.request.payload.prepare, { op: 'prepare', id: 'orb' }) && orbOn.made.status === 'done' && preparedIn('orb') === 1
-      && await countReads(5) && await showAll.getAttribute('aria-pressed') === 'true',
+      && await countReads(5) && await showAll.getAttribute('aria-checked') === 'true',
       `All shows Chromatic Orb again, "Not prepared"; its menu's Prepare prepares it, the count back to "5 / 10", All left chosen (${JSON.stringify(orbLook)})`)
   }
 
@@ -2339,7 +2354,7 @@ if (!SKEW042) {
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   const settings = page.getByRole('dialog', { name: 'Settings' })
   await settings.waitFor()
-  await settings.getByRole('group', { name: 'Actions layout' }).getByRole('button', { name: 'Table', exact: true }).click()
+  await settings.getByRole('radiogroup', { name: 'Actions layout' }).getByRole('radio', { name: 'Table', exact: true }).click()
   await page.keyboard.press('Escape')
   await settings.waitFor({ state: 'detached' })
   const table = panel.getByRole('table', { name: 'Actions', exact: true })

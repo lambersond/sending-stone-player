@@ -1212,7 +1212,7 @@ for (const [width, height] of [[360, 780], [390, 844], [768, 1024], [1280, 800]]
   }
   if (width === 1280) {
     const { dialog } = await cog(view)
-    await dialog.getByRole('group', { name: 'Actions layout' }).getByRole('button', { name: 'Table' }).click()
+    await dialog.getByRole('radiogroup', { name: 'Actions layout' }).getByRole('radio', { name: 'Table' }).click()
     await closeCog(view)
     await spendBreath()
     await view.page.getByRole('button', { name: BREATH_CHIP, exact: true }).waitFor({ timeout: 30_000 })

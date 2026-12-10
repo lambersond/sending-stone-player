@@ -427,7 +427,7 @@ const openSettings = async page => {
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   const settings = page.getByRole('dialog', { name: 'Settings' })
   await settings.waitFor()
-  return { settings, picker: settings.getByRole('group', { name: 'Actions layout' }) }
+  return { settings, picker: settings.getByRole('radiogroup', { name: 'Actions layout' }) }
 }
 /** Close the sheet's settings, as Escape does. */
 const closeSettings = async page => {
@@ -437,8 +437,8 @@ const closeSettings = async page => {
 /** Choose a layout for the Actions tab in the sheet's settings, and close them. */
 const chooseLayout = async (page, name) => {
   const { picker } = await openSettings(page)
-  await picker.getByRole('button', { name, exact: true }).click()
-  if (await picker.getByRole('button', { name, exact: true }).getAttribute('aria-pressed') !== 'true') throw new Error(`FAIL: ${name} is chosen in the sheet's settings, which stay open`)
+  await picker.getByRole('radio', { name, exact: true }).click()
+  if (await picker.getByRole('radio', { name, exact: true }).getAttribute('aria-checked') !== 'true') throw new Error(`FAIL: ${name} is chosen in the sheet's settings, which stay open`)
   await closeSettings(page)
 }
 
@@ -483,7 +483,7 @@ const reactionGroups = await groupsOf(panel, 'Reactions')
 check(same(reactionGroups, [['Innate Spellcasting', ['Hellish Rebuke']], ['1st Level', ['Shield']]]) && same(await captionsOf(panel, 'Reactions'), ['Innate Spellcasting1, 1 action', '1st Level1, 1 action3/43 of 4 spell slots left']),
   `reactions: her innate spell, then a 1st-level one with its slots: ${JSON.stringify(reactionGroups)}`)
 let { settings: phoneSettings } = await openSettings(page)
-check(await phoneSettings.getByRole('group', { name: 'Actions layout' }).count() === 0 && await page.getByRole('group', { name: /Layout/i }).count() === 0,
+check(await phoneSettings.getByRole('radiogroup', { name: 'Actions layout' }).count() === 0 && await page.getByRole('radiogroup', { name: /Layout/i }).count() === 0,
   "on a phone there are no layouts to choose, in the sheet's settings or on the tab; the list scrolls as before")
 await closeSettings(page)
 check(same(await dimmed(panel), []), 'with a pact slot left, every spell can be cast')
@@ -535,7 +535,7 @@ check(true, 'turned sideways, the phone offers the layouts, and shows a table')
 await page.setViewportSize({ width: 390, height: 844 })
 await panel.locator('[role=group] li').first().waitFor()
 ;({ settings: phoneSettings } = await openSettings(page))
-check(await panel.getByRole('table').count() === 0 && await phoneSettings.getByRole('group', { name: 'Actions layout' }).count() === 0, 'turned back, it lists them again, with no layouts to choose')
+check(await panel.getByRole('table').count() === 0 && await phoneSettings.getByRole('radiogroup', { name: 'Actions layout' }).count() === 0, 'turned back, it lists them again, with no layouts to choose')
 await closeSettings(page)
 await page.setViewportSize({ width: 844, height: 390 })
 await panel.getByRole('table', { name: 'Actions', exact: true }).waitFor({ timeout: 5_000 })
@@ -545,7 +545,7 @@ await view.close()
 // ---- On a tablet, upright ----
 ;({ view, page, sheet, panel, showActions } = await openActions({ width: 820, height: 1180, mobile: true, name: 'tablet' }))
 const { picker } = await openSettings(page)
-check(same(await picker.getByRole('button').evaluateAll(all => all.map(button => [button.textContent, button.getAttribute('aria-pressed')])), [['List', 'true'], ['Columns', 'false'], ['Table', 'false']]),
+check(same(await picker.getByRole('radio').evaluateAll(all => all.map(radio => [radio.textContent, radio.getAttribute('aria-checked')])), [['List', 'true'], ['Columns', 'false'], ['Table', 'false']]),
   "on a tablet she can lay her actions out three ways, in the sheet's settings, listed to start with")
 await closeSettings(page)
 if (SHOTS) await shoot(page, 'tablet-list')
@@ -585,7 +585,7 @@ await sheet.getByRole('button', { name: /^Intelligence check/ }).waitFor()
 await showActions()
 await panel.getByRole('table', { name: 'Actions', exact: true }).waitFor()
 const { picker: kept } = await openSettings(page)
-check(await kept.getByRole('button', { name: 'Table', exact: true }).getAttribute('aria-pressed') === 'true', 'the tablet remembers the table')
+check(await kept.getByRole('radio', { name: 'Table', exact: true }).getAttribute('aria-checked') === 'true', 'the tablet remembers the table')
 await closeSettings(page)
 
 const tableWeapons = groupToggle(panel.getByRole('table', { name: 'Actions', exact: true }), 'Weapons')
@@ -604,7 +604,7 @@ await view.close()
 ;({ view, page, sheet, panel } = await openActions({ width: 1024, height: 768, mobile: true, name: 'tablet sideways', stored: 'columns' }))
 const sheetWidth = await sheet.evaluate(region => Math.round(region.getBoundingClientRect().width))
 const { picker: narrowPicker } = await openSettings(page)
-check(same(await narrowPicker.getByRole('button').evaluateAll(all => all.map(button => [button.textContent, button.getAttribute('aria-pressed')])), [['List', 'true'], ['Table', 'false']]),
+check(same(await narrowPicker.getByRole('radio').evaluateAll(all => all.map(radio => [radio.textContent, radio.getAttribute('aria-checked')])), [['List', 'true'], ['Table', 'false']]),
   `beside the chat the sheet is ${sheetWidth} pixels wide, too narrow for two columns, so columns aren't offered, and her actions are listed`)
 await closeSettings(page)
 ;[actions, bonus] = await boxes(panel, ['Actions', 'Bonus Actions'])

@@ -68,6 +68,7 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # slots, his 1st preset and none he has no slots of; at the 3rd one 3rd spent and no 1st, its card
 # scaled 2; with no 1st left, the 1st not to be chosen and the 2nd preset; at 1280 in a table too
 # (item 131).
+# v0.60: Show's All and Prepared a radio group, one Tab stop, the arrows choosing (item 153).
 run uses 196 SHOTS=$O/shots-uses
 run uses 194 MIDI=1 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned down;
