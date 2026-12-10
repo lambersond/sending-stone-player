@@ -21,6 +21,31 @@ so an item from it is named with its number when it was built, which may since b
 
 ## v0.60.0-rc
 
+### Fixes
+
+- **"becomes a Unicorn".** Wild Shape's lines in Foundry's chat, which the app's chat shows too,
+  such as "Elowen uses Wild Shape and becomes a Wolf." and "Elowen is no longer a Wolf: Wild Shape
+  ends.", put "a" or "an" before a form's name as it's said, by the app's own rule: a name that
+  begins with a "u" said "you", with "eu" or with the word "one" takes "a", one with a silent "h"
+  takes "an", as does a number said with a vowel, as 8 or 11. So a world's Unicorn form reads
+  "becomes a Unicorn", where it read "becomes an Unicorn", and an Honor Guard "becomes an Honor
+  Guard", where it read "a Honor Guard". Needs Sending Stone 0.60.0 in Foundry. (module, item 102)
+- **A description's links follow a world's own names.** A world that renames an ability, a skill, a
+  damage type or a condition, adds a condition, or puts the game into or out of English changes
+  which text in a description is a link or a condition, and may move which roll each link after it
+  is. Descriptions are now sent again after such a change, once Foundry reloads, so a link rolls
+  what it shows, and one tapped on a description from before the change is refused, "it can’t be
+  found in the game any more", never rolled as another. Renaming a tool, a kind of vehicle or a
+  healing type sends none: no link is read by their names. Needs Sending Stone 0.60.0 in Foundry,
+  which sends every description once more after the upgrade. (module, item 100)
+- **A command that isn't a roll names only its own fields.** Sending Stone in Foundry refuses a
+  command that isn't a roll, a plain roll or a dice answer that names a field only a roll or another
+  kind of command names, as hit points given a roll's `critical`. Before, each kind refused some
+  such fields and made the command, ignoring the rest. A field no kind names, such as a label, is
+  still ignored. The app sends none of them, so no one at the table meets the refusal: only an app
+  before v0.33.0, which put `typed` on a move, would, and none is deployed. Needs Sending
+  Stone 0.60.0 in Foundry. (module, item 99)
+
 ### Maintenance
 
 - **The module harness.** `wildshape.mjs` holds the bridge's sweep after a form is deleted until
@@ -34,8 +59,18 @@ so an item from it is named with its number when it was built, which may since b
   loaded machine (item 125). The stand-ins give every chat message the item its card is of, as
   dnd5e's `getAssociatedItem` does (`dice-core.mjs`), where only `chat-rolls.mjs` and
   `wildshape.mjs`'s 11g turned it on; `chat6.mjs` checks dnd5e 6's attack sent with the Battleaxe's
-  name, and with none once the axe is deleted, one ok more under dnd5e 6.0.5 (item 118). (module,
-  items 94, 118 and 125)
+  name, and with none once the axe is deleted, one ok more under dnd5e 6.0.5 (item 118).
+  `checks.mjs`, a new harness of one run, checks each of the twenty-one kinds of command that aren't
+  rolls, and a dice answer, refused for each field a roll or another kind names, and taken with each
+  such field null and with a field no kind names, in 23 oks; `later-dice.mjs`'s "Answers refused"
+  adds an answer naming a removal's field and one naming a plain roll's, and takes its first answer
+  with a label (item 99). `links.mjs` pins format 10 with the words from `plainTextWords`: every
+  hash new where an ability's, a skill's or a damage type's label is renamed or a condition added or
+  renamed, none where a kind of vehicle's name or a healing type's label is, and a link refused
+  "gone" once Wisdom is renamed; `groups.mjs` reads format 10 (item 100). `wildshape.mjs` checks the
+  chat lines' "a" or "an" against every row of the app's own table, one ok more in the two runs that
+  reach it (item 102). `test/README.md` and `CLAUDE.md` count 58 harnesses and 144 runs, where they
+  counted 57 and 143. (module, items 94, 99, 100, 102, 118 and 125)
 - **End-to-end checks.** The suites' own ways of giving a card its item go, as the module's
   stand-ins now give every message its item: `foundryWorld()`'s patch (`world-030.mjs`),
   `damagecard`'s and `feedback`'s, and `midi`'s call to `associateItems()`. The fourteen suites that

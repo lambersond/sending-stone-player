@@ -767,33 +767,14 @@ Item 98, constant companions, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.54.0
 
 **Found while building Batch 8**
 
-99. **The checks of commands that aren't rolls let other kinds' fields by:** `prepare`, `hitPoints`
-    and `coins`, whose own words say they name nothing else, let a roll's `use`, `types`,
-    `modifiers`, `critical`, `combatId`, `denomination`, `hitDice`, `attackMode`, `ammunition` and
-    `consume`, and a dice answer's `diceAsk`, by. The older checks refuse only the kinds that came
-    before them: `effect`, `wildShape`, `favorite` and `remove` let most later kinds' fields by.
-    `spellSlot`, `inspiration`, `endConcentration` and `spend` call only `namesRollFields` and let
-    nearly every field by. The module makes the command and ignores them (the module's
-    `scripts/command-rolls.mjs`, each `check<Kind>Command` and its list of other kinds' fields; hit
-    points' in `scripts/command-checks.mjs`). The app's request schemas refuse every one first, so
-    no player meets it. Found planning item 83. In batch 16.
-100. **A description's hash misses labels changed in place:** a description's hash holds the keys of
-     the game's abilities, skills, tools, kinds of vehicle, and damage and healing types
-     (`textFormat`, the module's `scripts/sheet-texts.mjs`), never their labels. So a module that
-     renames an ability, skill or damage type in place moves which plain English text is a link and
-     renumbers every later link under the same hash. A condition type added or renamed changes which
-     text is a condition, though no number moves: condition spans carry no `data-n`. Found planning
-     item 97. In batch 16.
+Items 99 and 100, the checks of commands that aren't rolls letting other kinds' fields by and a
+description's hash missing labels changed in place, are done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.60.0-rc.
 
 Item 101, Midi-QOL's Requires targets "in combat" with two encounters on one scene, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
 
-102. **The module's "a" or "an":** Wild Shape's lines in Foundry's chat ("… uses Wild Shape and
-     becomes {aForm}.", "… is no longer {aForm}: Wild Shape ends.") put "an" before every vowel and
-     "a" before everything else (`articled`, the module's `scripts/command-wildshape.mjs`), so a
-     world's Unicorn form reads "becomes an Unicorn", and one named for Honor "a Honor". The app's
-     rule (`articleOf`, `src/utils/articles.ts`) could be the module's too. Module only, small.
-     Found building item 96. In batch 16.
+Item 102, the module's "a" or "an", is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 
 Items 103 and 104, Move up and Move down only on a favorite's own row, and a favorite's move shown
 in the list rather than in a toast, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
