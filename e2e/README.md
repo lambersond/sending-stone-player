@@ -24,6 +24,11 @@ They run locally, on Linux, from this checkout and the module's. Nothing here ru
   scripts don't.
 - **Playwright's Chromium**: `npm ci` here installs Playwright 1.56.1; `npm run e2e:browsers` fetches
   its Chromium, or `PLAYWRIGHT_BROWSERS_PATH` points at one already installed.
+- **This checkout's own `node_modules`**, from `npm ci` here. A `git worktree` whose `node_modules`
+  links to another checkout's won't build: `next build` under Turbopack refuses a `node_modules`
+  symlink that points outside the project. `npm ci` also writes the dice's textures and sounds to
+  `public/3d-dice` (`postinstall`'s `3d-dice-engine copy-assets`; the `.gitignore` leaves them out):
+  without them, the console's 404s fail `sheet` at "the fight and what Thorin says reach the app".
 - **Linux** (`flock`, `setsid`, `/proc/net/tcp`), `psql`, `curl`, and 4 cores for three lanes.
 
 `e2e.env.example` lists these variables with placeholders.
@@ -192,12 +197,12 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
   Postgres: a load average of 6–12 on 4 cores. The timing checks hold there (rolls at 31 s, gmerr's
   retries, the heartbeats), except toasts' and quiet's, which run alone.
 - **A known race**, not caused by the lanes; it failed once and passed when rerun:
-  - **manualdice**, "ticked and saved, Erebor keeps it…": the wait for the hello saying players
-    may, after the switch is saved, timed out at 15 s. `hello()` reads the hello sent last, as the
-    module posts one at a time, so a stale hello isn't the cause, and the cause isn't known. Since
-    v0.60.0 (item 156) a timeout logs, as a `note -` line, each hello so far, those given up on too,
-    with its id, when it began and ended, its status or error and its `manualDice`, and the
-    campaign's features: read it, and file what it shows.
+  - **manualdice**, "ticked and saved, Erebor keeps it…": the wait for the hello saying players may,
+    after the switch is saved, timed out at 15 s. `hello()` reads the hello sent last, as the module
+    posts one at a time, so a stale hello isn't the cause, and the cause isn't known. Since v0.60.0
+    (item 156) a timeout logs, as a `note -` line, each hello so far, those given up on too, with
+    its id, when it began and ended, its status or error and its `manualDice`, and the campaign's
+    features: read it, and file what it shows.
 
   If a run fails only in lanes, read its FAIL line before blaming the lanes. Rerun it with `ONLY=name`,
   serially, or with `RETRY=1`. Never loosen the check.

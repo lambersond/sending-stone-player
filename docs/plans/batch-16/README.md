@@ -125,8 +125,8 @@ Four steps, one after another:
      module fetches, three runs each while the machine is loaded, by `app-tidy`'s e2e or by busy
      loops. Its fault proofs, its mutations and its whole `npm test`, compared run for run with
      `imports`' head, run under the batch's lock for heavy runs, with no e2e and no loaded run
-     beside them. It lands its four module commits, then its one app commit, `e2e/env.sh`, with
-     `rolling`, `step2` and `links` run at their wants.
+     beside them. It lands its four module commits and the six of its minor fixes, then its one app
+     commit, `e2e/env.sh`, with `rolling`, `step2` and `links` run at their wants.
    - `app-tidy`: two `next build`s with its lanes down, before its e2e, for the class diff of
      Tailwind's sources; then twenty-four e2e runs at their wants, `RETRY=0`, in lanes; and Jest,
      tsc and ESLint. Its new lockfile wants `npm ci` in every app checkout once it lands.
@@ -332,14 +332,15 @@ alone.
   `chat6.mjs` gains one ok, the Battleaxe's name sent, and none once it is deleted.
 - **`imports`:** none. Its proofs are scratch trees of the guard and of `scripts/`, given in its
   commit messages, and the whole harness the same, line for line.
-- **`module-tidy`:** none, and no ok gained or lost. Item 155's rows wait on the module's own close
-  of an ask, on the ending the bridge's sweep notes, or for the polls, where they waited a fixed
-  real time. Each is proved by a fault in a scratch copy (fetches and asks made late, rolls slowed,
-  the sweep slowed, polls left uncounted), the old row failing and the new passing, then by three
-  runs each under load. Item 157 is proved by a pin moved to `release-5.3.9` in a scratch copy,
-  which every reader then follows; item 158 by the whole harness, run for run against `imports`'
-  head, and a mutation of each shared rule that fails a named row; item 161 by the archive's
-  listing with and without the change.
+- **`module-tidy`:** one ok, from its minor fixes: `uses MIDI=1 SLIM_CHECK=1`'s Magic Missile used
+  through Midi-QOL, its damage averaged, none due (item 158); no other ok gained or lost. Item 155's
+  rows wait on the module's own close of an ask, on the ending the bridge's sweep notes, or for the
+  polls, where they waited a fixed real time. Each is proved by a fault in a scratch copy (fetches
+  and asks made late, rolls slowed, the sweep slowed, polls left uncounted), the old row failing and
+  the new passing, then by three runs each under load. Item 157 is proved by a pin moved to
+  `release-5.3.9` in a scratch copy, which every reader then follows; item 158 by the whole harness,
+  run for run against `imports`' head, and a mutation of each shared rule that fails a named row;
+  item 161 by the archive's listing with and without the change.
 - **`e2e`, `tidy` and `app-tidy`:** none.
 
 Every ok count a lane moves is set as built; the run-for-run comparisons (`harness`' against batch
@@ -373,13 +374,17 @@ e2e/README.md's "63 suites, 150 runs" stays. No suite, run, skew run or want is 
 
 Three new files of `tidy`'s: `src/features/sheet/components/wild-shape/use-beasts.test.ts` (two
 cases), `src/utils/capitals.test.ts` (five rows) and
-`src/components/switch-track/switch-track.test.tsx` (three cases): three suites, ten tests.
+`src/components/switch-track/switch-track.test.tsx` (three cases, five tests with its minor fixes):
+three suites, twelve tests.
 
 `app-tidy`'s: `src/utils/held-keys.test.ts` (five rows), `src/utils/word-lists.test.ts` (five) and
 `src/utils/initials.test.ts`, which takes eleven rows from the chat log's and campaign-order's
 tests; a case in each of the ten tests of a radio group or a row of tabs (item 152); `ordinal`'s
 rows past 10 and Engulf in Flames' track (item 159); and `sheet-tiles/utils.test.ts` and
-`normalizeIds`' four rows gone. Three suites more and one fewer, and about fifteen tests more.
+`normalizeIds`' four rows gone. With its fixes, `sheet-tiles/portrait.test.tsx`, new, a name with no
+letters and no image drawn as an empty box; `ordinal`'s rows past 20; a form's attack with a
+negative to-hit; and the drag handle pressed with each of Alt, Ctrl and Cmd held. Four suites more
+and one fewer, and eighteen tests more.
 
 No area but these two changes the app's `src/`, and no document counts Jest.
 
@@ -468,8 +473,9 @@ none.
 
 - **Counts set as built:** the sweep's names (99 at the head once part 1 is in; 98 expected, as
   `articled` stays exported for `commands`' table), which CHANGELOG's entry says as found; the oks
-  of `checks.mjs` (about 23) and of the rows `commands` adds. No e2e want moves. The added lanes
-  set none: neither adds or drops a harness, run, ok, suite or want.
+  of `checks.mjs` (about 23) and of the rows `commands` adds. No e2e want moves. Of the added lanes,
+  `module-tidy`'s minor fixes add one ok, to `uses MIDI=1 SLIM_CHECK=1`; neither adds or drops a
+  harness, run, suite or want.
 - **imports-Q1:** closed, answered A on 2026-12-09: §6's line, in the documents pass. No check, no
   hand-kept list and no row in test/README.md are added.
 - **Item 118's suites read, not run:** the fourteen that found no item are run at the `harness`

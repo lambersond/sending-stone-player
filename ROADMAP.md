@@ -577,6 +577,35 @@ Outside the table, as the end-to-end checks run in Chromium alone (optional):
   Cast at lands on the chosen level, Right moves it and Tab goes on to the targets; with NVDA or
   VoiceOver on a Mac, the arrows move the choice, and the theme's and Roll results' alike.
 
+## v0.60 (release candidate)
+
+Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc entry. These
+checks are made at a real table before module v0.60.0 is tagged. Only the descriptions' new hashes,
+Wild Shape's "a" or "an" and an arrow key with Alt, Ctrl or Cmd held change anything at the table,
+and the commands refused for another kind's field must change nothing there (check 3); the harness,
+the e2e, the tidy-ups, the packages and default.env's note add no check.
+
+**To check at the table before module v0.60.0 is tagged** (built and tested against stand-ins only),
+with dnd5e 5.3.3 (and 6.0.5 where a check says so):
+
+1. **Descriptions under new hashes** (what rests on dnd5e localizing its labels once, as the game
+   loads, read in both pinned releases; item 100): after updating to module 0.60.0, every
+   description is sent again once, under a new hash, with the next hello. A feature's description
+   opens in the app, and a save in it rolls the save it says. Again under dnd5e 6.0.5.
+2. **"a" or "an"** (item 102): a druid's Wild Shape into a Wolf and into an Ape reads "becomes a
+   Wolf" and "becomes an Ape" in Foundry's chat and the app's, as before, and its end "is no longer
+   a Wolf: Wild Shape ends."; where the world has a form such as a Unicorn, "becomes a Unicorn".
+   Again under dnd5e 6.0.5.
+3. **Nothing refused that was made** (what rests on the app sending none of the fields now refused,
+   read in every builder of a command and driven by the e2e; item 99): a week's play in which
+   nothing that was made before is refused: a move, a removal, a favorite, a note, coins, hit
+   points, End Turn and its undo, a spell slot, Heroic Inspiration, a spend and a restore, a
+   concentration or an enchantment ended, Wild Shape, a dish, a plain roll and a typed later die.
+4. **An arrow key with Alt, Ctrl or Cmd held** (what rests on Jest's keys, no browser tried;
+   item 152): in Chrome on Windows or Linux, open a character from your characters, so the browser
+   has a page to go back to; on its cog, focus Roll results' chosen choice and press Alt+Left: the
+   browser goes Back to your characters, and the choice stays.
+
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
@@ -1091,6 +1120,26 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      every other. Each could be split into its steps, the rules among them moved to utilities beside
      the hook and tested alone, until neither needs its suppression. Found sweeping for cleanup on
      2026-12-09. In no batch yet.
+163. **The companions harness's averaged-damage rows pin nothing of the module's:** under `MIDI=1`,
+     the module's `test/fvtt/companions.mjs`, "Midi's averaged damage" (`:1092-1106`), passes whole
+     with `midiAverages` (`scripts/later-dice.mjs`) made to answer no for every caller, for
+     `command-uses.mjs` alone or for `later-dice.mjs` alone. Its rows are attacks, and Midi-QOL's
+     stand-in averages their damage by its own setting, so the workflow has ended, with no damage
+     due, before the module first looks, whichever way it answers; its message, "under npc, Brakka's
+     attack has no damage due", claims what the module doesn't decide there. Item 158's row in
+     `uses.mjs`, Magic Missile used through Midi with its damage averaged, pins the module's answer
+     for a use, and `later-dice.mjs` under `MIDI=1` for the damage of a run of later dice. The rows
+     could say what they pin, or be dropped. Older than batch 16. Found reviewing item 158. In no
+     batch yet.
+164. **The app's tree doesn't pass Prettier whole:** `npx prettier --check .` warns on seven files
+     batch 16 didn't touch, `.github/ISSUE_TEMPLATE/bug_report.yml` and `feature_request.yml`,
+     `.vscode/extensions.json` and `settings.json`, `CLAUDE.md`, `local/docker-compose.yaml` and
+     `src/utils/slim-sheet.fixture.json`, and exits 1, so only files named one by one can be
+     checked. A check of files named one by one, such as a change's, fails on those Prettier has no
+     parser for (`.prettierignore`, `default.env`, `e2e/env.sh`) unless it's given
+     `--ignore-unknown`. Writing the seven as Prettier writes them, or leaving them out in
+     `.prettierignore`, would let the whole tree be checked; neither changes what the app does.
+     Found reviewing item 160. In no batch yet.
 
 ## v1.0
 

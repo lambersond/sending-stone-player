@@ -720,7 +720,8 @@ passes `page.getByRole('menu')` today; the plan drops it, so the wait doesn't le
   reports (32 and 19 by the sweep's count). Restored, ESLint passes.
 - **Counts:** Jest grows by three suites (`held-keys`, `word-lists`, `initials`) and loses one
   (`sheet-tiles/utils`); by about fifteen tests (five, ten and five added; four of `normalizeIds`'
-  and the sheet-tiles row gone; eleven rows moved). No document counts Jest.
+  and the sheet-tiles row gone; eleven rows moved). As built, with its fixes: four suites more,
+  `sheet-tiles/portrait` too, and one fewer, and eighteen tests more. No document counts Jest.
 
 ### Config and packages (item 160)
 

@@ -392,7 +392,8 @@ shown by the fixed one.
   and half to one that saved, naming each one's hit points before and after; where they wanted the
   goblin below 0 once the dice came to 41 or more, one run in 25 of `uses` (item 120). Their wants
   are as they were." And in the documents entry: `e2e/README.md` lists one known race, manualdice's,
-  and three known load races, and says how a first focus is read once the page has the sheet.
+  and three known load races (two as the batch landed, companions' and toasts', since `app-tidy`'s
+  item 156 took transfers' away), and says how a first focus is read once the page has the sheet.
   Items 108 and 120 join its "(app, items …)" list.
 - **README.md:** no row or limit: nothing at the table changes.
 - **PROTOCOL.md, the module's `CLAUDE.md`, README.md and `test/README.md`:** no change from this

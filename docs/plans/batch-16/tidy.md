@@ -349,19 +349,22 @@ None.
   (`wild-shape-words.test.ts:62-67`, "isn't taking Wild Shape now"). The words golden fails too, on
   its moves and turn toasts (`src/__tests__/golden/words.golden.test.tsx`): the mutation is run
   without `-u`, so no snapshot is written. Restored, all pass.
-- **`src/components/switch-track/switch-track.test.tsx`** (new), three cases. Proved: with the on
-  and off classes swapped in `SwitchTrack`, it fails, and so does
+- **`src/components/switch-track/switch-track.test.tsx`** (new), three cases, five tests with its
+  minor fixes. Proved: with the on and off classes swapped in `SwitchTrack`, it fails, and so does
   `sheet-settings.test.tsx:615-633`, which now reads the shared track through the cog; restored,
   both pass.
-- **No other test file changes.** Every case that finds these switches, or reads these words, holds
-  as it is (What happens now): a change that only moves code changes no assertion. If one must
-  change, something at the table changed, and the reviewer sends it back.
+- **No assertion in another test file changes.** Every case that finds these switches, or reads
+  these words, holds as it is (What happens now): a change that only moves code changes no
+  assertion. If one must change, something at the table changed, and the reviewer sends it back. As
+  built, with its minor fixes, three read their switch's track as well:
+  `public-device-switch.test.tsx` and `use-picker.alone.test.tsx` off and on, and
+  `description-link.test.tsx` Critical hit's on, level with its label's first line.
 - **What the reviewer checks besides,** in `src`: no `charAt(0).toUpperCase` or `[0].toUpperCase`
   left in a `.ts` or `.tsx` file but `capitals.ts` and the fixture at `table-view.test.ts:139`; no
   `h-5 w-9` but in `switch-track.tsx` and its test; and in the built CSS (`next build`), `left-4.5`
   as `calc(var(--spacing) * 4.5)` with `--spacing` 0.25rem, the 18 pixels Engulf in Flames' knob
   had.
-- Jest grows by three suites and ten tests. No document counts Jest.
+- Jest grows by three suites and twelve tests with its minor fixes. No document counts Jest.
 
 ### The module harness
 

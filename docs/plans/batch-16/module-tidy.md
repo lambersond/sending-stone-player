@@ -663,8 +663,12 @@ compared with is run again alone before the difference counts.
       (`scripts/wild-shape.mjs:837`, `:846`).
   - `isCreature`'s name limit 200 made 2: `summons X=1 SLIM_CHECK=1` (27) and
     `transforms X=1 SLIM_CHECK=1` (8) fail, both cards' creatures refused.
-  - `midiAverages` always false: `later-dice MIDI=1` (60, `:1587-1592`) and `companions MIDI=1`
-    (110, `:1093-1104`) fail.
+  - `midiAverages` always false: `later-dice MIDI=1` (60, `:1587-1592`) fails. `companions MIDI=1`
+    (110, `:1093-1104`) passes, as built: its attack's workflow has ended, Midi's stand-in averaging
+    its damage by its own setting, before the module first looks, whichever way it answers (ROADMAP
+    item 163). Since the lane's minor fixes `uses MIDI=1 SLIM_CHECK=1` (50) fails too, at its row of
+    Magic Missile used through Midi with its damage averaged, with `midiAverages` false for
+    `command-uses.mjs` alone.
   - `isObject` answering false to one caller alone, read from `new Error().stack` as the
     generation's is, and as before to every other. One run for each script whose copy goes. At the
     lane's head each fails at the row named below, or at an earlier row of the same script's
