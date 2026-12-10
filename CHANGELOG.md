@@ -46,6 +46,15 @@ so an item from it is named with its number when it was built, which may since b
   the browser does with it what it does, so Alt+Left goes Back in Chrome on Windows and Linux, where
   it moved the choice and could keep the browser from going back. The keys alone move as before.
   (app, item 152)
+- **Show and the Actions layout answer the arrow keys.** On the Spells tab, Show's All and
+  Prepared, and in the cog, the Actions layout's List, Columns and Table, are each one stop for Tab,
+  on the choice made, and the arrow keys move the choice along, and wrap, focus going with it, as
+  the theme and Roll results do. So arrowing Show onto Prepared hides the spells not prepared at
+  once, as a click does, and the Actions tab is laid out anew behind the cog as you arrow through
+  the layouts offered. A screen reader hears each as a radio group, where it heard pressed buttons,
+  and now it answers as one; an arrow with Alt, Ctrl or Cmd held is the browser's, as on the others.
+  Each looks and is named as before. Before, every choice was a Tab stop and the arrows did nothing.
+  (app, item 153)
 
 ### Maintenance
 
@@ -109,12 +118,20 @@ so an item from it is named with its number when it was built, which may since b
   `step1`'s wait for what was true at once goes; and seven suites that import `world-030.mjs` take
   its `capital`, and `quiet` its `same`, where each kept its own (item 156). `e2e/env.sh`'s
   `module_ready` reads dnd5e's release tags from the module's `test/pins.env`, where it typed them
-  (item 157). `e2e/README.md` drops uses' known miscount and alone's and transfers' known races,
+  (item 157). `uses` reads Show as a radio group, one Tab stop: Tab from the search reaches All,
+  Right chooses Prepared and Left All again, focus going with each and Witch Bolt hidden and listed
+  again, and Tab goes on past Show, where it went to All, then Prepared; and `alone`, `favorites`,
+  `favoriting`, `organize`, `phone` and `uses` find the Actions layout's radios in its radio group,
+  where they found buttons in a group, `organize` and `phone` reading which is checked, where they
+  read which was pressed, and `organize`'s counts of no layouts on a phone counting radio groups
+  (item 153). `e2e/README.md` drops uses' known miscount and alone's and transfers' known races,
   says that the cause of manualdice's race isn't known and what its wait logs when it times out, and
   says under the moments the suites had wrong under load how a dialog's first focus and a
   long-press's menu are read. No want changes, and no check's words but those of `uses`' and
   `midi`'s Fireball checks, which now also name each target's hit points before and after and what
-  Midi applied: 63 suites and 150 runs, as before. (app, items 108, 118, 120, 156 and 157)
+  Midi applied, and of three of `uses`' checks of Show, two of which now say chosen where they said
+  pressed, and one that Show is one Tab stop: 63 suites and 150 runs, as before. (app, items 108,
+  118, 120, 153, 156 and 157)
 - **Jest tests.** `use-beasts.test.ts`, new, pins Wild Shape's list of Beasts keeping the latest
   ask's answer, as `use-summon-creatures.test.ts` does a summoning's: with two asks out the second's
   list is kept and an earlier answer coming after it is dropped, and a refusal is kept as why unless
@@ -123,15 +140,26 @@ so an item from it is named with its number when it was built, which may since b
   focus ring and `shrink-0`; `public-device-switch.test.tsx` and `use-picker.alone.test.tsx` read
   their switch's track off and on; and `description-link.test.tsx` reads Critical hit's on, level
   with its label's first line (item 149). `held-keys.test.ts`, new, pins which keys are held, in
-  five rows; a case for each of the ten radio groups and rows of tabs leaves an arrow with Alt, Ctrl
-  or Cmd held to the browser, the choice and focus unchanged, and on the creatures above a sheet and
-  the Combat tab's encounters Home and End too; and the drag handle's test, which pinned Alt alone,
-  presses with each of the three held (item 152). `word-lists.test.ts`, new, pins `listed`;
-  `initials.test.ts`, new, takes `initials`' rows from the chat log's and campaign-order's tests,
-  and `portrait.test.tsx`, new, draws a name with no letters and no image as an empty box; `ordinal`
-  gains rows past 10 and past 20; a form's attack is pinned with a negative to-hit, "Slam −1 · 1d4";
-  and Engulf in Flames' track is read on and off with its switch
-  (`enchantments.integration.test.tsx`) (item 159). (app, items 136, 149, 152 and 159)
+  five rows; a case for each of the ten radio groups and rows of tabs that took the arrows before
+  item 153 leaves an arrow with Alt, Ctrl or Cmd held to the browser, the choice and focus
+  unchanged, and on the creatures above a sheet and the Combat tab's encounters Home and End too;
+  and the drag handle's test, which pinned Alt alone, presses with each of the three held
+  (item 152). `actions-layout.test.tsx` and `spells-tab.test.tsx` pin the Actions layout and Show as
+  one Tab stop each, on the choice made, Tab leaving the group, the arrows choosing and moving
+  focus, wrapping, the layout only among those offered and its stop on the first where the one given
+  isn't, Show's list following and its choice kept, Show all moving Show's stop to All, an arrow
+  kept from scrolling and one with Alt, Ctrl or Cmd held left to the browser;
+  `sheet-settings.test.tsx` the layout kept, Table, not the first offered, as the cog's one stop
+  after the theme, an arrow choosing there with the cog left open; they and
+  `character-pane.integration.test.tsx` find Show's or the layout's radios in a radio group, where
+  they found buttons in a group, the three reading which is checked, where they read which was
+  pressed; and `storage.golden.test.tsx` clicks Table and List as radios, where it clicked buttons
+  (item 153). `word-lists.test.ts`, new, pins `listed`; `initials.test.ts`, new, takes `initials`'
+  rows from the chat log's and campaign-order's tests, and `portrait.test.tsx`, new, draws a name
+  with no letters and no image as an empty box; `ordinal` gains rows past 10 and past 20; a form's
+  attack is pinned with a negative to-hit, "Slam −1 · 1d4"; and Engulf in Flames' track is read on
+  and off with its switch (`enchantments.integration.test.tsx`) (item 159). (app, items 136, 149,
+  152, 153 and 159)
 - **The module harness.** `wildshape.mjs` holds the bridge's sweep after a form is deleted until
   what it sweeps is there, Rowan's concentration gone or Elowen's copy made, then lets it run and
   waits for it (`holdSettle` and `letSettleGo`), in its Midi-QOL row of a copy made too late, the
@@ -179,25 +207,29 @@ so an item from it is named with its number when it was built, which may since b
   the picker's Spend, the sheet's settings' four, Modify damage's Maximum and Critical hit, and
   Engulf in Flames', each keeping its label, its input or button, its name, its height and its
   disabled look; Engulf in Flames' knob sits at the shared `left-4.5`, the same 18 pixels as before
-  (item 149). Fourteen exports read only in their own file aren't exported, and the Jest kit's
-  `markup`, called by nothing, goes with `normalizeIds`; `src/types/table.ts`' second `SaveOutcome`
-  gives way to `src/types/sending-stone.ts`'. One copy is kept of each small helper written more
-  than once: `listed`, now in `src/utils/word-lists.ts`, for the feature words, the cookbook's
-  eaters and the hit dice; `ordinal` (`src/utils/action-groups.ts`), right past 20 now, for Wild
-  Shape's words; `initials` (`src/utils/initials.ts`), told what to give for a name with no letters,
-  for a portrait and a campaign's seats; `formatModifier` for a form's attack; `pause`
-  (`src/utils/lifecycle.ts`) for the commands route; `isTaken`, now `src/db/taken.ts`, for
-  characters, the cookbook and notes; `pick` and `classesOf` (`src/lib/sheet-html.ts`) for a note's
-  HTML; and `rethrown` for the tray's words. The roller's two `sonarjs/cognitive-complexity`
-  suppressions say why they stand, and point at ROADMAP item 162 (item 159). The module keeps five
-  small rules once each: dnd5e's generation in `dnd5e-generation.mjs`, which seven more scripts read
-  where they parsed the system's version by hand; whether a value is a plain object in
-  `command-checks.mjs`, for `journals.mjs` and `tidy-journal.mjs` too; whether a card names a
-  creature in `command-transform.mjs`, for a summoning's card too; whether Midi-QOL averages an
-  actor's damage in `later-dice.mjs`, for `command-uses.mjs` too; and an error's text, `errorText`,
-  beside `failedResult` in `command-rolls.mjs`, for every script that fails a command on one, where
-  five kept a `messageOf` of their own and twelve spelt it out (item 158). (app and module, items
-  136, 149, 158 and 159)
+  (item 149). `arrows` and `stopOf` (`src/utils/arrows.ts`) take their choices' own type, in a list
+  they only read, so Show and the Actions layout pass their `onChange` as it is; what each does is
+  as it was, and their seven other readers are unchanged; and the Spells tab's choices, `SHOWN`,
+  move to its own `constants.ts`, for the choice kept and Show's arrows alike (item 153). Fourteen
+  exports read only in their own file aren't exported, and the Jest kit's `markup`, called by
+  nothing, goes with `normalizeIds`; `src/types/table.ts`' second `SaveOutcome` gives way to
+  `src/types/sending-stone.ts`'. One copy is kept of each small helper written more than once:
+  `listed`, now in `src/utils/word-lists.ts`, for the feature words, the cookbook's eaters and the
+  hit dice; `ordinal` (`src/utils/action-groups.ts`), right past 20 now, for Wild Shape's words;
+  `initials` (`src/utils/initials.ts`), told what to give for a name with no letters, for a portrait
+  and a campaign's seats; `formatModifier` for a form's attack; `pause` (`src/utils/lifecycle.ts`)
+  for the commands route; `isTaken`, now `src/db/taken.ts`, for characters, the cookbook and notes;
+  `pick` and `classesOf` (`src/lib/sheet-html.ts`) for a note's HTML; and `rethrown` for the tray's
+  words. The roller's two `sonarjs/cognitive-complexity` suppressions say why they stand, and point
+  at ROADMAP item 162 (item 159). The module keeps five small rules once each: dnd5e's generation in
+  `dnd5e-generation.mjs`, which seven more scripts read where they parsed the system's version by
+  hand; whether a value is a plain object in `command-checks.mjs`, for `journals.mjs` and
+  `tidy-journal.mjs` too; whether a card names a creature in `command-transform.mjs`, for a
+  summoning's card too; whether Midi-QOL averages an actor's damage in `later-dice.mjs`, for
+  `command-uses.mjs` too; and an error's text, `errorText`, beside `failedResult` in
+  `command-rolls.mjs`, for every script that fails a command on one, where five kept a `messageOf`
+  of their own and twelve spelt it out (item 158). (app and module, items 136, 149, 153, 158
+  and 159)
 - **Docs for v0.60.** README.md's supported-versions table gains v0.60.0: descriptions sent again
   after a world renames an ability, skill, damage type or condition, or adds a condition, so a link
   rolls what it shows, and Wild Shape's chat lines with "a" or "an" before a form's name as it's
@@ -211,38 +243,44 @@ so an item from it is named with its number when it was built, which may since b
   `node_modules`, from `npm ci`, as `next build` under Turbopack refuses one linked from another
   checkout, with the dice's textures and sounds that `npm ci` writes to `public/3d-dice`, which
   `sheet` fails without. Help is as it was: none of its words speaks of a description's hash, Wild
-  Shape's chat lines, the checks of commands that aren't rolls or an arrow key with a modifier held.
-  The module's `PROTOCOL.md` has three "Module 0.60.0" entries: a command that isn't a roll, a
-  `plainRoll` and a `dice` answer refused for another kind's field, in Rolls from the app and each
-  kind's own section; descriptions in format 10, their hash also of the words plain text is read by,
-  with its known limit as it now stands; and Wild Shape's "a" or "an", nothing sent or accepted
-  changing. Its `README.md` quotes Wild Shape's chat line with "a" or "an", names 0.60.0 among the
-  modules that send every description again and what a world changes that sends one again since,
-  says the release archive leaves out `CLAUDE.md` and is checked before it's released, and gives its
-  Layout rows for `sheet-links.mjs`, `command-rolls.mjs`, `command-checks.mjs`, `command-links.mjs`,
-  `dnd5e-generation.mjs`, `command-transform.mjs`, `command-wildshape.mjs`, `dice-plan.mjs` and
-  `later-dice.mjs` as they now are. Its `CLAUDE.md` says that the guard refuses the four newer
-  spellings Node 22 refuses and names the line of an import's path, or of its word for an `import(`
-  it can't follow or a newer spelling, that it checks the imports alone, that no script holds an
-  `import()`, that `later-dice.mjs` calls `dice-plan.mjs`'s `registerLaterDice`, that a name is
-  exported only once something outside its script imports it, and that a kind that isn't a roll
-  lists its own fields in `OWN_FIELDS` and asks `namesOtherKinds`; and it counts 58 harnesses and
-  144 runs, as its `test/README.md` does. That says that `npm test` runs `pins-check.sh` before the
-  harnesses, gives `pins-check.sh` a row, widens `paths.mjs`'s, says that a pin moved in `pins.env`
-  needs nothing else edited, and says in its `dice-core.mjs` and guard rows what batch 16 gave them.
-  (app and module, items 69, 99, 100, 102, 108, 118, 120, 156, 157, 158 and 161)
-- **ROADMAP kept current.** ROADMAP.md gains a v0.60 section, the release candidate, listing four
+  Shape's chat lines, the checks of commands that aren't rolls, an arrow key with a modifier held or
+  the keys of Show and the Actions layout. The module's `PROTOCOL.md` has three "Module 0.60.0"
+  entries: a command that isn't a roll, a `plainRoll` and a `dice` answer refused for another kind's
+  field, in Rolls from the app and each kind's own section; descriptions in format 10, their hash
+  also of the words plain text is read by, with its known limit as it now stands; and Wild Shape's
+  "a" or "an", nothing sent or accepted changing. Its `README.md` quotes Wild Shape's chat line with
+  "a" or "an", names 0.60.0 among the modules that send every description again and what a world
+  changes that sends one again since, says the release archive leaves out `CLAUDE.md` and is checked
+  before it's released, and gives its Layout rows for `sheet-links.mjs`, `command-rolls.mjs`,
+  `command-checks.mjs`, `command-links.mjs`, `dnd5e-generation.mjs`, `command-transform.mjs`,
+  `command-wildshape.mjs`, `dice-plan.mjs` and `later-dice.mjs` as they now are. Its `CLAUDE.md`
+  says that the guard refuses the four newer spellings Node 22 refuses and names the line of an
+  import's path, or of its word for an `import(` it can't follow or a newer spelling, that it checks
+  the imports alone, that no script holds an `import()`, that `later-dice.mjs` calls
+  `dice-plan.mjs`'s `registerLaterDice`, that a name is exported only once something outside its
+  script imports it, and that a kind that isn't a roll lists its own fields in `OWN_FIELDS` and asks
+  `namesOtherKinds`; and it counts 58 harnesses and 144 runs, as its `test/README.md` does. That
+  says that `npm test` runs `pins-check.sh` before the harnesses, gives `pins-check.sh` a row,
+  widens `paths.mjs`'s, says that a pin moved in `pins.env` needs nothing else edited, and says in
+  its `dice-core.mjs` and guard rows what batch 16 gave them. (app and module, items 69, 99, 100,
+  102, 108, 118, 120, 156, 157, 158 and 161)
+- **ROADMAP kept current.** ROADMAP.md gains a v0.60 section, the release candidate, listing five
   checks to make at the table before module v0.60.0 is tagged: every description sent again once
   under a new hash, a save in a feature's description rolling the save it says, under dnd5e 5.3.3
   and again under 6.0.5 (item 100); Wild Shape's chat lines with "a" or "an", a Wolf and an Ape, and
   a Unicorn where the world has one, again under 6.0.5 (item 102); a week's play in which nothing
-  that was made before is refused (item 99); and Alt+Left on Roll results' chosen choice in Chrome
-  on Windows or Linux, the browser going Back and the choice staying (item 152). v0.57's, v0.58's
-  and v0.59's checks stay as they were, not yet tried at the table. Under "Before v1.0", batch 16
-  reads as done, its twenty items taken out with a line saying so where each run of them stood, and
-  its plan's link goes; the plan's opening says batches 1 to 6 and 8 to 16 are done, and that on
-  2026-12-09 batch 16 gained eight more and item 87 from v1.x, its item 4 then, on the owner's word,
-  and its sentence on the week of 2026-11-30 gives way to "The batches left follow in this order, as
+  that was made before is refused (item 99); Alt+Left on Roll results' chosen choice in Chrome on
+  Windows or Linux, the browser going Back and the choice staying (item 152); and Show's and the
+  Actions layout's arrow keys, each one Tab stop on the choice made, Show's arrows hiding the spells
+  not prepared and bringing them back, and the layout's arrows laying the Actions tab out anew
+  behind the cog at each step, the page not scrolling (item 153); with screen readers on Show and
+  the Actions layout as an optional check outside the table. v0.57's, v0.58's and v0.59's checks
+  stay as they were, not yet tried at the table. Under "Before v1.0", batch 16 reads as done, its
+  twenty-one items taken out with a line saying so where each run of them stood, items 152 and 153
+  with one line in "Found while building Batch 15", and its plan's link goes; the plan's opening
+  says batches 1 to 6 and 8 to 16 are done, and that on 2026-12-09 batch 16 gained eight more and
+  item 87 from v1.x, its item 4 then, and on 2026-12-10 one more, item 153, on the owner's word, and
+  its sentence on the week of 2026-11-30 gives way to "The batches left follow in this order, as
   usage allows." v1.x's items 5 and 6 are now its items 4 and 5, and the lines that cite them say
   so. The quick wins' passage says that a real session at the table is to be baselined before
   they're planned, where it named a Friday now past. Under "Found while building Batch 16", the
@@ -251,10 +289,13 @@ so an item from it is named with its number when it was built, which may since b
   app's unused exports and copies (159), its config and packages (160) and `module.zip` shipping
   `CLAUDE.md` (161), which joined batch 16 on 2026-12-09, are done, under one line; the switches'
   keys and names, not alike (154), found planning item 149, and the sheet's roll and damage past the
-  cognitive complexity allowed (162), found sweeping for cleanup, are filed there in no batch; and
-  items 163 and 164 are what batch 16's reviews found: the module's companions harness's
-  averaged-damage rows, which pin nothing of the module's (163), and the app's tree, which doesn't
-  pass Prettier whole (164), in no batch yet. The known limits are as they were. (app)
+  cognitive complexity allowed (162), found sweeping for cleanup, are filed there in no batch;
+  items 163 to 165 are what batch 16's reviews found: the module's companions harness's
+  averaged-damage rows, which pin nothing of the module's (163), the app's tree, which doesn't pass
+  Prettier whole (164), and the titles of the theme's, Roll results' and the chip row's arrow rows,
+  which don't say where each key goes (165); and, seen building item 153, `uses`' world, which has
+  no enricher, so that Bardic Inspiration's description is sent as it's stored, with a warning
+  (166). The four are in no batch yet. The known limits are as they were. (app)
 
 ## v0.59.0 — 2026-12-08
 
