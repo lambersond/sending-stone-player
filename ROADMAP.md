@@ -581,12 +581,11 @@ Outside the table, as the end-to-end checks run in Chromium alone (optional):
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
-needed may change it as it goes. Batches 1 to 6 and 8 to 15 are done (14 as reset on 2026-12-01); 7
+needed may change it as it goes. Batches 1 to 6 and 8 to 16 are done (14 as reset on 2026-12-01); 7
 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03, 15 one more on
 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the owner's word.
-On 2026-12-09, 16 gained eight more and v1.x's item 4, on the owner's word. The week of 2026-11-30
-aims at batches 12 and 13, and 14 and 15 as usage allows; the next week's are planned from where it
-ends.
+On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, on the owner's word. The
+batches left follow in this order, as usage allows.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -634,17 +633,16 @@ ends.
     theme's and Roll results' arrow keys, two flaws of the checks' own, the slot a fixed spell level
     spends, and Jest's waits and casts: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 16. Items 69, 99, 100 and 102, the module's tidy-ups: what the import cycle left over, the checks of
-    commands that aren't rolls, a description's hash, and its "a" or "an"; and items 94, 108, 118
-    and 120, fixes to the harness and the e2e alone: set on 2026-11-30, on the owner's word. With
-    them, items 125 and 136, added on 2026-12-03, on the owner's word: the module harness's
-    later-dice rows that cross a minute, under load, and tidy-ups found building item 130; item 149,
-    added on 2026-12-08, on the owner's word: one switch for the app's switches; and items 152, 155
-    to 161 and v1.x item 4, added on 2026-12-09, on the owner's word: a radio group's arrow keys
-    with a modifier held, the module harness's fixed waits and clock races, the e2e's races and
-    fixed waits, the dnd5e release tags typed by hand, the module's small rules kept in several
-    copies, the app's unused exports and copies, its config and packages, module.zip's CLAUDE.md,
-    and default.env's session lifetime. Planned on 2026-12-08, and its added lanes on 2026-12-09:
-    [docs/plans/batch-16/README.md](docs/plans/batch-16/README.md).
+    commands that aren't rolls, a description's hash, and its "a" or "an"; items 94, 108, 118 and
+    120, fixes to the harness and the e2e alone; items 125 and 136, added on 2026-12-03, on the
+    owner's word: the module harness's later-dice rows that cross a minute, under load, and tidy-ups
+    found building item 130; item 149, added on 2026-12-08, on the owner's word: one switch for the
+    app's switches; and items 152 and 155 to 161, and item 87 from v1.x, its item 4 then, added on
+    2026-12-09, on the owner's word: a radio group's arrow keys with a modifier held, the module
+    harness's fixed waits and clock races, the e2e's races and fixed waits, the dnd5e release tags
+    typed by hand, the module's small rules kept in several copies, the app's unused exports and
+    copies, its config and packages, module.zip's CLAUDE.md, and default.env's session lifetime:
+    done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 17. Item 107, guest access to another player's character: set on 2026-11-30, on the owner's word.
 18. Item 106, Ably, changes pushed to the pages and the module instead of polled: set on 2026-11-30,
     on the owner's word, before v1.0.
@@ -1142,15 +1140,15 @@ campaigns, their secrets and every flag under it, and installs follow its manife
    spent), combat, more follow reads, and at heavy extra phones, long waits and presence marks from
    several running copies of the app, is estimated at about 245k light and 415k to 580k heavy. The
    owner's figures fit code from before v0.48, whose real play projects to about 370k light and 540k
-   to 740k heavy. Before this is planned, the owner baselines a real session at the table on Friday
-   2026-11-27: the Prisma console's count for it against its projection. That can also settle
-   whether Prisma bills SQL statements (about 1.29 a Prisma call, measured) or Prisma calls, as the
-   app has been on the database's pooler since v0.55.0's work went live (through Accelerate a
-   Prisma call was one operation), but only if the app counts its own calls, which it doesn't today;
-   without that count, Friday may only narrow it. The changes take light from 207k to 68k, and heavy
-   from 337k (367k at most) to 165k (187k at most), projected; in real play about 100k light and
-   233k heavy, the heavy figure before extra phones and long waits. Each change below gives its
-   saving on top of those before it (light / heavy, projected), then its cost to players:
+   to 740k heavy. Before this is planned, a real session at the table is to be baselined: the Prisma
+   console's count for it against its projection. That can also settle whether Prisma bills SQL
+   statements (about 1.29 a Prisma call, measured) or Prisma calls, as the app has been on the
+   database's pooler since v0.55.0's work went live (through Accelerate a Prisma call was one
+   operation), but only if the app counts its own calls, which it doesn't today; without that count,
+   a baseline may only narrow it. The changes take light from 207k to 68k, and heavy from 337k (367k
+   at most) to 165k (187k at most), projected; in real play about 100k light and 233k heavy, the
+   heavy figure before extra phones and long waits. Each change below gives its saving on top of
+   those before it (light / heavy, projected), then its cost to players:
    - The session cookie cache at 15 minutes, not 60 s (`AUTH_CACHE_MAX_AGE=900`, an environment
      variable read in `src/auth-session.ts`): 2.8k / 2.8k; a session ended elsewhere still reads
      pages for up to 15 minutes, loosening v0.50's sign-in checks (owner's call).
