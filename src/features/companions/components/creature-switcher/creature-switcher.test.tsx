@@ -254,6 +254,24 @@ describe('CreatureSwitcher', () => {
     expect(focusedAs).toEqual(['brakka', 'b1', 'self', 'b1', 'self', 'b1'])
   })
 
+  it('leaves an arrow, Home or End with Alt, Ctrl or Cmd held to the browser (item 152)', () => {
+    const onChoose = jest.fn()
+    render(
+      <Choosing creatures={[thorin, brakka, bat('b1')]} onChoose={onChoose} />,
+    )
+    act(() => tabs()[0].focus())
+
+    for (const held of ['altKey', 'ctrlKey', 'metaKey']) {
+      for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+        // True: the key's default, such as Back for Alt+Left, isn't prevented.
+        expect(fireEvent.keyDown(tabs()[0], { key, [held]: true })).toBe(true)
+      }
+    }
+    expect(onChoose).not.toHaveBeenCalled()
+    expect(tabs()[0]).toHaveAttribute('aria-selected', 'true')
+    expect(tabs()[0]).toHaveFocus()
+  })
+
   it('shows each kind by its icon and says it in its description', () => {
     renderSwitcher([
       thorin,

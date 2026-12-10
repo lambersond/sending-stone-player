@@ -20,6 +20,7 @@ import {
 import { LayoutPicker } from '../actions-layout/layout-picker'
 import { aloneHint } from './utils'
 import { HelpLinks } from '@/components/help-links/help-links'
+import { SwitchTrack } from '@/components/switch-track/switch-track'
 import { ThemeToggle } from '@/components/theme-toggle/theme-toggle'
 import { ICON_TARGET } from '@/constants/buttons'
 import { CONFIGURE_COOKBOOK } from '@/features/cookbook/constants'
@@ -276,20 +277,7 @@ function SwitchSetting({
           aria-describedby={hintId}
           className='peer sr-only'
         />
-        <span
-          aria-hidden
-          className={clsx(
-            'relative h-5 w-9 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary',
-            shown ? 'bg-primary' : 'bg-border',
-          )}
-        >
-          <span
-            className={clsx(
-              'absolute top-0.5 size-4 rounded-full bg-card shadow-sm transition-[left]',
-              shown ? 'left-4.5' : 'left-0.5',
-            )}
-          />
-        </span>
+        <SwitchTrack on={shown} />
         {label}
       </label>
       <p id={hintId} className='pl-12 text-xs text-text-secondary'>

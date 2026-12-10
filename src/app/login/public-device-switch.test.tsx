@@ -18,15 +18,20 @@ describe('app/login/public-device-switch', () => {
     save.mockResolvedValue()
   })
 
-  it.each([false, true])(
-    'is a switch named Public device, described by its hint, checked %p as given',
-    on => {
+  it.each([
+    [false, 'bg-border'],
+    [true, 'bg-primary'],
+  ])(
+    'is a switch named Public device, described by its hint, checked %p as given and drawn so',
+    (on, colour) => {
       render(<PublicDeviceSwitch on={on} />)
 
       expect(deviceSwitch()).toHaveAccessibleDescription(
         on ? `${HINT} ${NOTE}` : HINT,
       )
       expect(deviceSwitch()).toHaveProperty('checked', on)
+      // Its track, just after it.
+      expect(deviceSwitch().nextElementSibling).toHaveClass(colour)
     },
   )
 

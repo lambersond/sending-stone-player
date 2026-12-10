@@ -531,7 +531,8 @@ check(made.status === 'done' && axeRoll?.options.isCritical === true && axeRoll.
   `the game rolls it critical, 3d12 + 3 + 1d6, with Alice's dice (${twelves}; ${sixes}): ${axeRoll?.total}`)
 const cdp = await phone.newCDPSession(page)
 /**
- * Hold a finger on a button, as long as a long-press takes and more; then lift it. Whether its menu
+ * Hold a finger on a button, as long as a long-press takes and more, waiting for its menu, with the
+ * finger down, 5 s at most; with none named, held its 750 ms alone; then lift it. Whether its menu
  * was open while the finger was down.
  */
 async function longPress(button, itsMenu) {
@@ -539,7 +540,9 @@ async function longPress(button, itsMenu) {
   const { x, y, width, height } = await button.boundingBox()
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x + width / 2, y: y + height / 2 }] })
   await wait(750)
-  const opened = await itsMenu.isVisible()
+  // The page opens it from its own 500 ms timer: later under load. The finger stays down.
+  await itsMenu?.waitFor({ timeout: 5_000 }).catch(() => {})
+  const opened = (await itsMenu?.isVisible()) ?? false
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   await wait(300)
   return opened
@@ -724,7 +727,7 @@ const punchHit = request.id
 const punchReduced = tray.getByRole('button', { name: 'Roll damage' })
 await punchReduced.waitFor({ timeout: 30_000 })
 unforgedReduced = requests()
-await longPress(punchReduced, page.getByRole('menu'))
+await longPress(punchReduced)
 await wait(1000)
 check(await page.getByRole('menu').count() === 0 && requests() === unforgedReduced, 'a long-press on its damage in the tray offers nothing, with no die to change and none to roll at its highest, and rolls nothing')
 await shoot(page, 'phone-unarmed-reduced')

@@ -24,6 +24,11 @@ They run locally, on Linux, from this checkout and the module's. Nothing here ru
   scripts don't.
 - **Playwright's Chromium**: `npm ci` here installs Playwright 1.56.1; `npm run e2e:browsers` fetches
   its Chromium, or `PLAYWRIGHT_BROWSERS_PATH` points at one already installed.
+- **This checkout's own `node_modules`**, from `npm ci` here. A `git worktree` whose `node_modules`
+  links to another checkout's won't build: `next build` under Turbopack refuses a `node_modules`
+  symlink that points outside the project. `npm ci` also writes the dice's textures and sounds to
+  `public/3d-dice` (`postinstall`'s `3d-dice-engine copy-assets`; the `.gitignore` leaves them out):
+  without them, the console's 404s fail `sheet` at "the fight and what Thorin says reach the app".
 - **Linux** (`flock`, `setsid`, `/proc/net/tcp`), `psql`, `curl`, and 4 cores for three lanes.
 
 `e2e.env.example` lists these variables with placeholders.
@@ -191,26 +196,18 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
 - **CPU load.** Three Chromiums render dice in software, beside three Nodes, three app servers and
   Postgres: a load average of 6–12 on 4 cores. The timing checks hold there (rolls at 31 s, gmerr's
   retries, the heartbeats), except toasts' and quiet's, which run alone.
-- **A known miscount and a known race**, neither caused by the lanes; each failed once and passed when
-  rerun:
-  - **uses MIDI=1**, "Midi has the goblins save, and applies the damage: N to the goblin…": not a
-    race but the check's sum (ROADMAP item 120). It wants the goblin at its 40 HP less all of
-    Fireball's nine d6, below 0 where they come to 41 or more, where the Midi stand-in, like
-    Foundry, stops at 0 (`WorkflowState_AllRollsComplete`, `test/fvtt/midi-fake.mjs`). So it fails
-    about one run in 25 (3.9%), loaded or not, and a rerun throws new dice: N over 40 in the FAIL
-    line is this. The HP is set well before the app has the damage done (278–586 ms in 18 probed
-    runs), so no wait would mend it.
-  - **manualdice**, "ticked and saved, Erebor keeps it…": `hello()` takes the last hello by when its
-    fetch _finished_, and a resent hello from before the tick can finish after the new one.
+- **A known race**, not caused by the lanes; it failed once and passed when rerun:
+  - **manualdice**, "ticked and saved, Erebor keeps it…": the wait for the hello saying players may,
+    after the switch is saved, timed out at 15 s. `hello()` reads the hello sent last, as the module
+    posts one at a time, so a stale hello isn't the cause, and the cause isn't known. Since v0.60.0
+    (item 156) a timeout logs, as a `note -` line, each hello so far, those given up on too, with
+    its id, when it began and ended, its status or error and its `manualDice`, and the campaign's
+    features: read it, and file what it shows.
 
   If a run fails only in lanes, read its FAIL line before blaming the lanes. Rerun it with `ONLY=name`,
   serially, or with `RETRY=1`. Never loosen the check.
 
-- **Four known load races**, each failed only on a loaded machine and passed when rerun alone:
-  - **transfers DND5E6=1**, "the module fetches for moves with rolls off, and no 60 s wait holds it
-    after the hello's answer": the check gives the module 1.5 s from the hello's answer to begin a
-    fetch for commands. Under load none had begun by then, and none had been answered with a 60 s
-    wait either: the module was slow to fetch, not held.
+- **Two known load races**, each failed only on a loaded machine and passed when rerun alone:
   - **companions DND5E6=1**, "a portrait changed in Foundry after one failed: … never a broken image
     drawn": a count of animation frames watches Thorin's header as his new portrait, which the game
     answers no image for, is tried, and allows the broken image one frame before his initials take
@@ -223,12 +220,6 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
     game answering each check before the fourth lands; under load its answer came after. It runs alone
     already (`solo`), and failed so twice in a row there, straight after a pass's lanes, then passed
     when rerun with `ONLY=toasts`.
-  - **alone, its DND5E6=1, plain and MIDI=1 runs**, part 17's deferred "as it opens, focus on the
-    chip picked in its first row": focus was on the Spend switch. The picker opened on the page's
-    sheet from before Thorin's 2nd-level slot reached it, with one level and so no row of levels,
-    where the switch takes focus; and the poll bringing the slot landed before the suite's first
-    look at the picker, so `openPicker` took it as ready. Under load more time passes between the
-    two (ROADMAP item 108).
 - **Five pages show a skeleton before their content** (v0.48.0): your characters, your campaigns, a
   character's sheet, the Gamemaster's seat at one and an invite link. Each sends what it knows at
   once (your characters' headings and invite form, a sheet's name in its skeleton's header), a
@@ -275,6 +266,18 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
     `animations: 'disabled'` finishes a fade at once: a toast photographed then is drawn clear.
     `lookOf` (`toasts-e2e.mjs`) says so, and toasts brought up on several pages are brought up,
     and looked at, one page at a time.
+  - A focus a dialog gives as it opens is read from one opened once the page has the sheet the check
+    wants (v0.60.0, item 108). A dialog gives focus once, as it opens, from the sheet it opens on: a
+    poll that lands while it's open changes what it shows but not where it put focus. alone's
+    `openPicker`, once a look shows the picker ready, closes it and opens it once more, and returns
+    that opening, so part 17's "as it opens, focus on the chip picked in its first row" reads the
+    focus the picker gave with Thorin's two levels there, never the Spend switch's, given on the
+    sheet from before his 2nd-level slot reached the page.
+  - A long-press's menu opens from the page's own 500 ms timer, later under load (v0.60.0,
+    item 156): sheet, favorites, attacks, links and rolling hold the finger down until it shows, or
+    5 s on, before reading it, as removals and givetake already did; and sheet waits up to 10 s for
+    the chat read the page saves from an effect, by a Server Action, and reads the one the click on
+    Chat saves, not the epoch its first visit saved.
 - **The launch page leaves as it is read** (v0.49.0, `launch-e2e.mjs`): its own script hands over to
   your characters at once, so the document never says it has loaded. Open `/launch` with
   `waitUntil: 'commit'`, and never wait for its load. While the suite holds its first page by a

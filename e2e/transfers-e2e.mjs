@@ -293,10 +293,13 @@ await until(() => enabled(), 'the app to take moves', 15_000)
 await until(() => helloAnswers.some(t => t >= switchedAt), "the hello's answer", 15_000)
 {
   const answeredAt = helloAnswers.find(t => t >= switchedAt)
-  await wait(1500)
+  /** A fetch for commands begun within 3 s of the hello's answer: the wake the check is for. */
+  const wakes = () => fetchStarts.some(t => (t >= answeredAt - 20) && (t - answeredAt < 3000))
+  // Item 156: read once one has begun, or at the end of the 3 s, never short of it.
+  await until(wakes, "a fetch begun within 3 s of the hello's answer", Math.max(0, answeredAt + 3000 - Date.now())).catch(() => {})
   const since = posted.filter(p => p.url.endsWith('/api/bridge/commands') && posted.indexOf(p) >= posted.indexOf(onHello) - 5)
   const waited = since.filter(p => { try { return JSON.parse(p.body).wait >= 60_000 } catch { return false } })
-  const woken = fetchStarts.some(t => (t >= answeredAt - 20) && (t - answeredAt < 3000))
+  const woken = wakes()
   check((waited.length === 0 || woken) && fetchStarts.some(t => t >= switchedAt),
     `the module fetches for moves with rolls off, and no 60 s wait holds it after the hello's answer (${waited.length} answered with a wait, ${woken ? 'a fetch began' : 'none began'} within 3 s of the answer)`)
 }

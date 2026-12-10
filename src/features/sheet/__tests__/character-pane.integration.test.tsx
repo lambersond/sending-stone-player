@@ -3934,15 +3934,15 @@ describe('components/character-sheet/character-pane', () => {
         renderPane(sheet)
 
         const settings = await openSettings(user)
-        const picker = within(settings).queryByRole('group', {
+        const picker = within(settings).queryByRole('radiogroup', {
           name: 'Actions layout',
         })
 
         expect(
           picker
             ? within(picker)
-                .getAllByRole('button')
-                .map(button => button.textContent)
+                .getAllByRole('radio')
+                .map(choice => choice.textContent)
             : [],
         ).toEqual(offered)
       },
@@ -3957,7 +3957,7 @@ describe('components/character-sheet/character-pane', () => {
 
       // Changed on purpose (round 0.39.0 §3.4): the cog has a Help group now, at its end.
       expect(
-        within(settings).queryByRole('group', { name: 'Actions layout' }),
+        within(settings).queryByRole('radiogroup', { name: 'Actions layout' }),
       ).toBeNull()
     })
 
@@ -3967,7 +3967,7 @@ describe('components/character-sheet/character-pane', () => {
       renderPane()
 
       const settings = await openSettings(user)
-      await user.click(within(settings).getByRole('button', { name: 'Table' }))
+      await user.click(within(settings).getByRole('radio', { name: 'Table' }))
       expect(localStorage.getItem('sending-stone:actions-layout')).toBe('table')
       await user.keyboard('{Escape}')
       await show('Actions')

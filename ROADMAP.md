@@ -10,8 +10,8 @@ full when work on it starts. Open questions stay with their version until then. 
 gain items from feedback or bugs. Done work moves to [CHANGELOG.md](CHANGELOG.md), under its
 version.
 
-Released: module v0.58.0 and its app, with v0.57.0, v0.56.0, v0.55.0, v0.54.0, v0.53.0, v0.52.0,
-v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0 before it.
+Released: module v0.59.0 and its app, with v0.58.0, v0.57.0, v0.56.0, v0.55.0, v0.54.0, v0.53.0,
+v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0 before it.
 
 ## v0.46 (released, to check at the table)
 
@@ -453,20 +453,21 @@ where a check says so):
    Unconscious, as the rules have it. Give her a hit point back on her sheet: Unconscious should go
    with it, as dnd5e's own does (else item 134).
 
-## v0.59 (release candidate)
+## v0.59 (released, to check at the table)
 
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc entry. These
-checks are made at a real table before module v0.59.0 is tagged. The picker's rows, who it says can
-be targeted, the toasts and keyboard focus rest on nothing of dnd5e, Foundry or Midi-QOL, and add
-no check; Public device rests on Discord's and Google's own screens, which the end-to-end checks
-never reach (checks 8 to 11); and the theme's and Roll results' arrow keys are pinned in Jest
-alone, pressed in no end-to-end check (check 12). Item 145, the slot a fixed spell level spends,
-rests on dnd5e's own scaling, read in its source and pinned by the module's harness under both dnd5e
-releases and Midi-QOL, and adds no check: dnd5e gives a scroll's way no spell-slot target, so a
-table meets it only where a Gamemaster adds one by hand, or another module's item brings one.
+Released on 2026-12-08: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0 entry. v0.59 is
+the release candidate for v1.0 after v0.58: it runs at the table for a while before v1.0 is tagged.
+The picker's rows, who it says can be targeted, the toasts and keyboard focus rest on nothing of
+dnd5e, Foundry or Midi-QOL, and add no check; Public device rests on Discord's and Google's own
+screens, which the end-to-end checks never reach (checks 8 to 11); and the theme's and Roll results'
+arrow keys are pinned in Jest alone, pressed in no end-to-end check (check 12). Item 145, the slot a
+fixed spell level spends, rests on dnd5e's own scaling, read in its source and pinned by the
+module's harness under both dnd5e releases and Midi-QOL, and adds no check: dnd5e gives a scroll's
+way no spell-slot target, so a table meets it only where a Gamemaster adds one by hand, or another
+module's item brings one.
 
-**To check at the table before module v0.59.0 is tagged** (built and tested against stand-ins only),
-with dnd5e 5.3.3 (and 6.0.5 where a check says so):
+**To check at the table** (built and tested against stand-ins only), with dnd5e 5.3.3 (and 6.0.5
+where a check says so):
 
 1. **Wild Companion's spell-slot way at a higher level** (what rests on the table's Wild Companion
    being as dnd5e's, likely the Player's Handbook module's copy; item 131): in the Gamemaster's
@@ -576,15 +577,60 @@ Outside the table, as the end-to-end checks run in Chromium alone (optional):
   Cast at lands on the chosen level, Right moves it and Tab goes on to the targets; with NVDA or
   VoiceOver on a Mac, the arrows move the choice, and the theme's and Roll results' alike.
 
+## v0.60 (release candidate)
+
+Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc entry. These
+checks are made at a real table before module v0.60.0 is tagged. Only the descriptions' new hashes,
+Wild Shape's "a" or "an", an arrow key with Alt, Ctrl or Cmd held, and Show's and the Actions
+layout's arrow keys change anything at the table, and the commands refused for another kind's field
+must change nothing there (check 3); the harness, the e2e, the tidy-ups, the packages and
+default.env's note add no check.
+
+**To check at the table before module v0.60.0 is tagged** (built and tested against stand-ins only),
+with dnd5e 5.3.3 (and 6.0.5 where a check says so):
+
+1. **Descriptions under new hashes** (what rests on dnd5e localizing its labels once, as the game
+   loads, read in both pinned releases; item 100): after updating to module 0.60.0, every
+   description is sent again once, under a new hash, with the next hello. A feature's description
+   opens in the app, and a save in it rolls the save it says. Again under dnd5e 6.0.5.
+2. **"a" or "an"** (item 102): a druid's Wild Shape into a Wolf and into an Ape reads "becomes a
+   Wolf" and "becomes an Ape" in Foundry's chat and the app's, as before, and its end "is no longer
+   a Wolf: Wild Shape ends."; where the world has a form such as a Unicorn, "becomes a Unicorn".
+   Again under dnd5e 6.0.5.
+3. **Nothing refused that was made** (what rests on the app sending none of the fields now refused,
+   read in every builder of a command and driven by the e2e; item 99): a week's play in which
+   nothing that was made before is refused: a move, a removal, a favorite, a note, coins, hit
+   points, End Turn and its undo, a spell slot, Heroic Inspiration, a spend and a restore, a
+   concentration or an enchantment ended, Wild Shape, a dish, a plain roll and a typed later die.
+4. **An arrow key with Alt, Ctrl or Cmd held** (what rests on Jest's keys, no browser tried;
+   item 152): in Chrome on Windows or Linux, open a character from your characters, so the browser
+   has a page to go back to; on its cog, focus Roll results' chosen choice and press Alt+Left: the
+   browser goes Back to your characters, and the choice stays.
+5. **Show's and the Actions layout's arrow keys** (what rests on Jest's page for the layout, and on
+   Chromium alone for Show; item 153): on a character's Spells tab with five spells or more, one of
+   them not prepared, Tab from the search reaches Show once, on the choice made; on All, Right
+   chooses Prepared, the spells not prepared going at once, and Left brings them back; Tab goes on
+   to the spells. On the Actions tab of a sheet wide enough for a table, in the cog, Tab reaches the
+   Actions layout once, on the layout chosen; the arrows step through those offered, wrapping, the
+   Actions tab laid out anew behind the cog at each step, the page not scrolling.
+
+Outside the table, as the end-to-end checks run in Chromium alone (optional):
+
+- **Screen readers** (item 153): on a phone with VoiceOver or TalkBack, Show on the Spells tab reads
+  as a radio group, All named with its count of spells, as "All, 12 spells", and checked while
+  chosen; a swipe goes from All to Prepared and a double tap chooses. On a tablet, or the phone
+  turned sideways, the Actions layout in the cog reads as a radio group too, the layout chosen
+  checked: held upright, the phone offers no layouts.
+
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
-needed may change it as it goes. Batches 1 to 6 and 8 to 15 are done (14 as reset on 2026-12-01); 7
+needed may change it as it goes. Batches 1 to 6 and 8 to 16 are done (14 as reset on 2026-12-01); 7
 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03, 15 one more on
 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the owner's word.
-The week of 2026-11-30 aims at batches 12 and 13, and 14 and 15 as usage allows; the next week's are
-planned from where it ends.
+On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, and on 2026-12-10 one
+more, item 153, each on the owner's word. The batches left follow in this order, as usage allows.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -630,13 +676,19 @@ planned from where it ends.
     Shape after the return; item 140, a public device's sign-in that asks who is signing in every
     time; and items 141, 142, 143, 145, 146 and 151, added on 2026-12-08, on the owner's word: the
     theme's and Roll results' arrow keys, two flaws of the checks' own, the slot a fixed spell level
-    spends, and Jest's waits and casts: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+    spends, and Jest's waits and casts: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 16. Items 69, 99, 100 and 102, the module's tidy-ups: what the import cycle left over, the checks of
-    commands that aren't rolls, a description's hash, and its "a" or "an"; and items 94, 108, 118
-    and 120, fixes to the harness and the e2e alone: set on 2026-11-30, on the owner's word. With
-    them, items 125 and 136, added on 2026-12-03, on the owner's word: the module harness's
-    later-dice rows that cross a minute, under load, and tidy-ups found building item 130; and item
-    149, added on 2026-12-08, on the owner's word: one switch for the app's switches.
+    commands that aren't rolls, a description's hash, and its "a" or "an"; items 94, 108, 118 and
+    120, fixes to the harness and the e2e alone; items 125 and 136, added on 2026-12-03, on the
+    owner's word: the module harness's later-dice rows that cross a minute, under load, and tidy-ups
+    found building item 130; item 149, added on 2026-12-08, on the owner's word: one switch for the
+    app's switches; items 152 and 155 to 161, and item 87 from v1.x, its item 4 then, added on
+    2026-12-09, on the owner's word: a radio group's arrow keys with a modifier held, the module
+    harness's fixed waits and clock races, the e2e's races and fixed waits, the dnd5e release tags
+    typed by hand, the module's small rules kept in several copies, the app's unused exports and
+    copies, its config and packages, module.zip's CLAUDE.md, and default.env's session lifetime;
+    and item 153, added on 2026-12-10, on the owner's word: Show and the Actions layout as radio
+    groups: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 17. Item 107, guest access to another player's character: set on 2026-11-30, on the owner's word.
 18. Item 106, Ably, changes pushed to the pages and the module instead of polled: set on 2026-11-30,
     on the owner's word, before v1.0.
@@ -650,26 +702,8 @@ planned from where it ends.
 
 **Found while untangling the module's imports**
 
-69. **Left over from the module's import cycle:** small things item 24 left as they were, as it
-    moved code without rewriting it; none changes what the module does; they are in batch 16.
-    `summarizeCharacter` (`character-sync.mjs`) is called by nothing and could go. Twenty
-    names are still exported that nothing outside their own script reads now: eleven kinds' checks
-    and `isKey`, `isOptional` and `isRolled` in `command-rolls.mjs`, and `castFromItem`,
-    `dnd5eEnchant`, `midiEnchantNow`, `workflowSettled`, `currentTargets` and `setTargets` in
-    `command-uses.mjs`, which also imports two names it never uses (`DND5E_ACTIVITIES` and
-    `ownDamageConfig`, unused before the move too). Two things made to keep a script out of the
-    loop are no longer needed for that: `findLink`'s two `import()` in `command-links.mjs` could be
-    plain imports, and the hello could read the open dice asks by a plain import in place of the
-    slot `later-dice.mjs` fills (`registerDiceAsks` in `dice-plan.mjs`). And the guard,
-    `test/import-layers.mjs`, reads text, not syntax, and its header says what that costs. It
-    reads only `.mjs` files under `scripts/` and the forms of import Node 22 reads (`import defer`
-    and `import source` are to be tried again when `.nvmrc` moves). It fails on some text that
-    imports nothing, such as an import spelt out in a comment or a JSDoc type, or `import's`
-    before a later apostrophe on its line, which is answered by rewording the text. A failure can
-    name the line of a comment above the import it means. Its time grows as the square of the text
-    in three ways, none near the module's scripts (the 77 of item 24 took 0.04 seconds), one with a
-    fix tried and not taken. And it doesn't check two rules the module's `CLAUDE.md` keeps by review
-    alone: state written in one script, and nothing run as a script loads outside `module.mjs`.
+Item 69, what the module's import cycle left over, is done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.60.0-rc.
 
 **Moved from the next slice**
 
@@ -702,7 +736,8 @@ Item 86, e2e's toasts tap check under load, is done, in [CHANGELOG.md](CHANGELOG
 **Found while building Batch 4**
 
 Items 87 and 88, default.env's session lifetime and a session in daily use likely to end 30 days
-after its cookie was last set, moved to v1.x on 2026-11-27, as its items 4 and 5.
+after its cookie was last set, moved to v1.x on 2026-11-27, as its items 4 and 5; item 87 is done,
+in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc, and item 88 is now v1.x's item 4.
 
 **Moved from v1.x on 2026-11-13**
 
@@ -740,17 +775,8 @@ same), is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.51.0.
 Items 92 and 93, Midi-QOL's checks in an encounter the Gamemaster doesn't have up and a Gamemaster's
 message past the twentieth, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.53.0.
 
-94. **The module harness's wait for a druid's copy made late, under load:**
-    `test/fvtt/wildshape.mjs` (line 1171), under `MIDI=1`, "her copy made too late: Rowan's
-    concentration gone, and nothing of it left on her", turns the wolf back into Elowen with the
-    copy of an effect Rowan concentrates on held back eight turns (`port.faults.slowEffects = 8`),
-    then waits a fixed 160 ms (`settle(160)`) for the bridge to sweep the copy off her. It found the
-    copy still on her once (`[false, 1]`, where it wants `[false, 0]`; 16 of 33), in the companions
-    landing's full harness, run beside that landing's e2e on three lanes, a load average near 6 on
-    four cores, and passed when the full harness ran again at once on the same head (122 of 122),
-    and alone three times (33 of 33 each). Neither the check nor the module's Wild Shape scripts
-    have changed since v0.50.0. Of a kind with item 90. The check could wait until the sweep has
-    run, or allow more than its 160 ms. Found landing item 18. In batch 16.
+Item 94, the module harness's wait for a druid's copy made late under load, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 
 **Found in Batch 3's last checks**
 
@@ -768,40 +794,21 @@ Item 98, constant companions, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.54.0
 
 **Found while building Batch 8**
 
-99. **The checks of commands that aren't rolls let other kinds' fields by:** `prepare`, `hitPoints`
-    and `coins`, whose own words say they name nothing else, let a roll's `use`, `types`,
-    `modifiers`, `critical`, `combatId`, `denomination`, `hitDice`, `attackMode`, `ammunition` and
-    `consume`, and a dice answer's `diceAsk`, by. The older checks refuse only the kinds that came
-    before them: `effect`, `wildShape`, `favorite` and `remove` let most later kinds' fields by.
-    `spellSlot`, `inspiration`, `endConcentration` and `spend` call only `namesRollFields` and let
-    nearly every field by. The module makes the command and ignores them (the module's
-    `scripts/command-rolls.mjs`, each `check<Kind>Command` and its list of other kinds' fields; hit
-    points' in `scripts/command-checks.mjs`). The app's request schemas refuse every one first, so
-    no player meets it. Found planning item 83. In batch 16.
-100. **A description's hash misses labels changed in place:** a description's hash holds the keys of
-     the game's abilities, skills, tools, kinds of vehicle, and damage and healing types
-     (`textFormat`, the module's `scripts/sheet-texts.mjs`), never their labels. So a module that
-     renames an ability, skill or damage type in place moves which plain English text is a link and
-     renumbers every later link under the same hash. A condition type added or renamed changes which
-     text is a condition, though no number moves: condition spans carry no `data-n`. Found planning
-     item 97. In batch 16.
+Items 99 and 100, the checks of commands that aren't rolls letting other kinds' fields by and a
+description's hash missing labels changed in place, are done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.60.0-rc.
 
 Item 101, Midi-QOL's Requires targets "in combat" with two encounters on one scene, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
 
-102. **The module's "a" or "an":** Wild Shape's lines in Foundry's chat ("… uses Wild Shape and
-     becomes {aForm}.", "… is no longer {aForm}: Wild Shape ends.") put "an" before every vowel and
-     "a" before everything else (`articled`, the module's `scripts/command-wildshape.mjs`), so a
-     world's Unicorn form reads "becomes an Unicorn", and one named for Honor "a Honor". The app's
-     rule (`articleOf`, `src/utils/articles.ts`) could be the module's too. Module only, small.
-     Found building item 96. In batch 16.
+Item 102, the module's "a" or "an", is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 
 Items 103 and 104, Move up and Move down only on a favorite's own row, and a favorite's move shown
 in the list rather than in a toast, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
 
 **Asked for on 2026-11-25**
 
-Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
+Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its item 5.
 
 106. **Ably, changes pushed to the pages and the module instead of polled:** the app publishes each
      change to Ably after its database write, rendered for each seat on a channel only that seat's
@@ -813,7 +820,7 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
      roll as one read and one write and its result and chat line in one batch, 4k to 5k / 13k to
      19k. Each range runs from a session of saves alone, the profile the stand-in drove, to the
      real-play estimate. These count Prisma calls: if Prisma bills statements (the baseline of
-     item 105, v1.x's item 6), stage A is about 1.3 times as much, and stage C built the plain
+     item 105, v1.x's item 5), stage A is about 1.3 times as much, and stage C built the plain
      Prisma way about 28k to 31k at heavy. Under 25k a session at heavy in real play needs stage C,
      though stage B with item 105's card-edit change comes near it; under 12k at heavy is not robust
      with any transport, as the writes alone for 2,400 rolls come to about 10k. The design keeps
@@ -905,20 +912,11 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6.
 
 **Found while building Batch 10**
 
-108. **e2e's first focus in alone part 17's picker, under load:** part 17 of `e2e/alone-e2e.mjs`,
-     its deferred "as it opens, focus on the chip picked in its first row", can find focus on the
-     Spend switch. `openPicker` takes the picker as ready once a look at it shows two levels, but
-     the focus it reads was given as the picker opened, on the page's sheet from before Thorin's
-     2nd-level slot reached it: one level, so no row of levels, where the switch takes focus. Seen
-     under load in the plain, `MIDI=1` and `DND5E6=1` runs; `e2e/README.md` lists it among the known
-     load races. Batch 10 saw it twice: in `timing-load-1`'s `MIDI=1` run and in the review's
-     `timing-rv1-load` plain run. It passed in the area's four other load runs, `timing-load-2` and
-     `timing-load-3` among them. The check could close and reopen the picker once the sheet with
-     both levels is in, before its first look, so that the focus it reads is the one the picker gave
-     with the rows there. Found in batch 10's load runs. In batch 16.
+Item 108, e2e's first focus in alone part 17's picker under load, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 
 Items 109 and 110, a toast over the control that has focus and focus lost when a favorite's move
-isn't made, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+isn't made, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
 **Asked for on 2026-11-28, after the session of 2026-11-27**
 
@@ -930,40 +928,14 @@ Items 111 to 115, the session of 2026-11-27's feedback, are done, in
 Items 116 and 117, Midi-QOL's Place Template on an area cast from the app and its area damage after
 the Gamemaster changes scenes, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
 
-118. **The module's stand-ins find no item for a chat card:** dnd5e always finds the item a card is
-     of (`getAssociatedItem`, in its `module/documents/chat-message.mjs` under 5.3.3 and 6.0.5),
-     whose name the module sends and the app labels the card by. The module's stand-ins give their
-     messages none unless a harness or suite asks. The module's harnesses find none but
-     `chat-rolls.mjs`, which calls `associateItems()` (`test/fvtt/dice-core.mjs`); the rest read
-     cards with no item name, labeled by their flavor or title as they never are at the table
-     (`chat6.mjs` asserts `name: null`). In the app's e2e, the suites that build their world with
-     `foundryWorld()` (`e2e/world-030.mjs`) find one by its id on the actor, as `damagecard` and
-     `feedback` do by a patch of their own; `gm` and `layout` give their messages one, and `midi`
-     finds one as dnd5e does, through `associateItems()`. Any other suite, such as `rolls`, `uses`
-     or `prompts`, finds none. Putting dnd5e's on every message means rerunning every harness and
-     the whole e2e regress, adjusting any check that reads a card's label from its flavor or its
-     item's name as null, and dropping the e2e's own patches. Found reviewing item 111. In batch 16.
+Item 118, the module's stand-ins finding no item for a chat card, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 
 Item 119, the picker saying nothing of who can't be ticked, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
-120. **uses MIDI=1's Fireball check counts below 0 HP:** `e2e/uses-e2e.mjs`'s "Midi has the goblins
-     save, and applies the damage" expects the goblin at its 40 HP (`foe()`) less all of Alice's
-     nine d6 for Fireball at 4th level, with no floor. The Midi-QOL stand-in, like Foundry, stops at
-     0 (`hp.value = Math.max(0, hp.value - amount)`, `WorkflowState_AllRollsComplete` in
-     `test/fvtt/midi-fake.mjs`). So the check fails whenever the dice come to 41 or more, in 3.9% of
-     runs, whatever the load. Batch 11's final pass did so with 41 ([6,5,3,3,5,4,5,5,5]); its rerun
-     threw 34 and passed. `e2e/README.md` had called it a race of the check against the stand-in's
-     damage, but probes at the check found the HP set 278–586 ms before the app marked the damage
-     done, the workflow already ended; module 0.54.0 with the app before batch 11 fails the same way
-     with the dice forced to sixes. The check could expect `Math.max(0, gobBefore - fireTotal)`,
-     and, to keep the amount exact at 0, check that `midi.applied` since the cast is `fireTotal` for
-     `tok-goblin` and half for `tok-hobgoblin`, naming both HPs in its message. `e2e/midi-e2e.mjs`'s
-     "saved with 19 + 1, Thorin takes half…" has the same flaw for its 40-HP goblin shaman, should
-     it fail its save under Fireball's 8d6 at 41 or more. Proof: with Fireball's d6 forced to sixes,
-     the old check fails every time and the new one passes, with RETRY=0 under load; then unforced
-     runs. No product change. Found in batch 11's final e2e pass; batch 15's transform pass saw it
-     once more, with 41 ([5,6,5,6,2,4,6,6,1]), and passed in its next three. In batch 16.
+Item 120, uses MIDI=1's Fireball check counting below 0 HP, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 
 **Asked for on 2026-11-29, after testing Bless in Foundry**
 
@@ -973,23 +945,16 @@ in [CHANGELOG.md](CHANGELOG.md)'s v0.56.0.
 **Found while building Batch 12**
 
 Item 123, the picker's chip rows and the arrow keys, is done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.59.0-rc.
+v0.59.0.
 
 Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi reads it, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
 
 **Found while building Batch 13**
 
-125. **The module harness's later-dice rows that cross a minute, under load:**
-     `test/fvtt/later-dice.mjs` runs the module's clock at 100 times real time (`SCALE`), so its
-     "What waits" row, an ask open across the use's minute and answered 58 seconds after it was
-     asked, can find the ask expired before the answer lands on a loaded machine. In two of
-     batch 13's full harness runs its `MIDI=1 LIBWRAPPER=1` run failed so ("never a timeout
-     first", 22 of its 61), and in the full run after each it passed, 61 of 61. It failed so once
-     more in batch 14's final checks, run while the whole e2e pass loaded the machine, and passed
-     all of its 61 run again alone on the same commit and in the whole harness on a quiet machine.
-     A clock the harness moves itself, or a smaller scale for the rows that cross a minute, would
-     hold. Found building items 101 and 124. In batch 16.
+Item 125, the module harness's later-dice rows that cross a minute under load, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+
 126. **Midi-QOL's damage at targets on a scene the Gamemaster has left, where Midi keeps the
      cast's:** a single target, an area attack, and an area under Midi's Auto Target on keep the
      Token placeables Midi took as the use was made, and their damage is made as before. Once the
@@ -1008,7 +973,7 @@ brings, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.58.0.
 
 Items 131 to 133, a feature's spell-slot way at a higher level, transformations with a choice from
 the app, and a spell's card from Wild Shape after the return, are done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
 134. **Wild Shape at 0 hit points under dnd5e 6's Auto-Apply Downed:** healed, the druid can stay
      Unconscious. Under dnd5e 6 with Auto-Apply Downed set to Always (its default is Never), a form
@@ -1034,12 +999,9 @@ the app, and a spell's card from Wild Shape after the return, are done, in
      choose" and "Your Gamemaster chooses in Foundry." (`summon-creature-row.tsx`) would then need
      the Gamemaster's own words, as they don't follow the seat. Found building items 130 and 132. In
      batch 20.
-136. **Tidy-ups found building item 130:** Wild Shape's list of Beasts keeps the latest ask's answer
-     by a guard no test pins (`wild-shape/use-beasts.ts`), where the summoning's like guard is
-     pinned (`use-summon-creatures.test.ts`); and words capitalized by hand outside the summoning
-     (`description-link/utils.ts`, `end-turn.ts`, `move-words.ts`, `table-view.ts`, and a second
-     helper, `capitalize`, in `favorites/utils.ts`) could use the shared `capitalized`
-     (`src/utils/wild-shape-words.ts`). Found building item 130. In batch 16.
+
+Item 136, the tidy-ups found building item 130, is done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.60.0-rc.
 
 Item 137, Wild Shape's return clashing with dnd5e's own Prone where the beast was put to Sleep or
 knocked Unconscious, which could lose the rest of the return, found building item 78, is done, in
@@ -1073,14 +1035,14 @@ knocked Unconscious, which could lose the rest of the return, found building ite
 **Asked for on 2026-12-07**
 
 Item 140, a public device's sign-in that asks who is signing in every time, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
 **Found while building Batch 15**
 
 Items 141 to 143, the theme's and Roll results' radio groups answering the arrow keys (by the
 picker's one stop and arrows, now in `src/utils/arrows.ts`), cookbook's count of dishes within the
 minute, and companionsaves' part 8 straight after part 7's card, under load, are done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
 144. **A slot given back at a higher level:** a way that gives a spell slot back, such as Font of
      Magic's Regain Spell Slot (Sorcery Points into a slot of the 1st to the 5th), is used from the
@@ -1093,7 +1055,7 @@ minute, and companionsaves' part 8 straight after part 7's card, under load, are
 
 Items 145 and 146, a fixed spell level on anything but a spell naming the wrong slot, and
 character-pane's Bardic Inspiration test under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.59.0-rc.
+v0.59.0.
 
 147. **The turn's toast over the sheet's row of tabs:** it starts just below the page's header
      (`turn-toast.tsx`), at 100001, as the roll toasts are, so from 1024 px it lies for its 5
@@ -1114,15 +1076,9 @@ v0.59.0-rc.
      popovers, dialogs whose lower part a toast can still lie over. The cog's settings and the Rolls
      popover are over them, at 100002. The owner chose, on 2026-12-03, to leave raising them to a
      later item. Found planning item 109. In batch 19.
-149. **One switch, drawn five times:** the app's switches, a track and a knob, are each drawn where
-     they're used: as a hidden checkbox (`peer sr-only`), Public device on Sign in
-     (`src/app/login/public-device-switch.tsx`), the picker's Spend (`spend-switch.tsx`), the
-     sheet's settings' four (`sheet-settings.tsx`) and Modify Damage's Maximum and Critical hit
-     (`modify-damage.tsx`); and as a button, Engulf in Flames' (`enchant-switch.tsx`). The
-     distribute dialog's and the recipient list's are radio and checkbox cards, not switches. One
-     small shared switch component, or its track and knob alone, could draw them all, alike; nothing
-     at the table would change, so long as each keeps what it does now with Enter, its name, its
-     height and its disabled look. Found building item 140. In batch 16.
+
+Item 149, one switch drawn five times, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+
 150. **The tray's words for a set creature chosen as a transformation's Form:** under dnd5e, the
      tray doesn't name it, where under Midi-QOL it does. `summons` part 11 casts its Shapes of the
      Pack as the Riding Horse at no one, and the tray reads "your Gamemaster transforms the targets
@@ -1139,25 +1095,112 @@ v0.59.0-rc.
      Wolf". Found building item 132. In batch 20.
 
 Item 151, a transformation's request and tray words, pinned by the e2e alone, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.59.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
-152. **A radio group's arrow keys with a modifier held:** `arrows` (`src/utils/arrows.ts`) reads
-     only the key, never whether Alt, Ctrl or Meta is held, and keeps the key from doing anything
-     else: Alt+Left or Alt+Right on a focused choice, Back and Forward in Chrome on Windows and
-     Linux, moves the choice instead, and may keep the browser from going back. It's older than
-     item 141, in the picker's rows and lists, Wild Shape's forms and Beasts and a summoning's
-     creatures; since then the theme, in the site's header on every page but a character's and in a
-     character's cog, and the cog's Roll results do the same. Not tried in a browser. `arrows` could
-     leave a key with a modifier held alone. Found reviewing item 141. In no batch yet.
-153. **Show's All and Prepared, and the Actions layout, drawn as pressed buttons:** the Spells
-     tab's Show (`spells-tab/shown-picker.tsx`) and the cog's Actions layout
-     (`actions-layout/layout-picker.tsx`) are each a choice of one drawn as a group of buttons, the
-     one chosen pressed, every button a Tab stop, with no arrow keys, where the theme and Roll
-     results beside the layout are radio groups with one stop since item 141. By the owner's choice
-     for item 123 on 2026-12-03, that a choice of one is a radio group, one Tab stop, the arrows
-     choosing as they move, they could be too; `e2e/uses-e2e.mjs` checks All and Prepared as two Tab
-     stops. Left out of item 141 by its plan: the owner's to say. Found planning item 141. In no
+Items 152 and 153, a radio group's arrow keys with a modifier held, and Show and the Actions layout
+as radio groups, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+
+**Found while building Batch 16**
+
+154. **The switches' keys and names, not alike:** Spend and Public device turn with Enter as with
+     Space, and Engulf in Flames, a button, with either; the sheet's settings' four don't, as
+     nothing handles Enter there; and Modify damage's Maximum and Critical hit are named with their
+     hint, "Critical hit Every die twice.", where the others' hints describe them, and Enter there
+     rolls, as in any field of its form (read, not tried in a browser). Item 149 kept each as it
+     was. They could turn alike, and be named alike. The owner's to say. Found planning item 149. In
+     no batch yet.
+
+Items 155 to 161, the module harness's fixed waits and clock races left after items 94 and 125, the
+e2e's races and fixed waits, the dnd5e release tags typed by hand outside `test/pins.env`, the
+module's small rules kept in several copies, the app's unused exports and copies, the app's config
+and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+
+162. **The sheet's roll and damage, past the cognitive complexity allowed:** `roll` and `rollDamage`
+     in `src/features/rolling/hooks/use-sheet-roller.ts` (`:164`, `:389`) are each over the 15
+     `sonarjs/cognitive-complexity` allows (`eslint.config.mjs:354`); ESLint without their
+     suppressions (`:165`, `:390`) counts 32 and 19. The reason they gave, "held: v0.44 item 1
+     rewrites it", isn't true: the refactor of v0.43.0 held both over 15 for v0.44's item 1, typed
+     dice for every roll an item makes, which shipped in v0.44.0 and left them over 15. Item 159
+     rewords the reasons to point here. Each holds the whole way of a roll from the sheet in one
+     callback, its dice, extras, effects and the request, so a change to one step is read beside
+     every other. Each could be split into its steps, the rules among them moved to utilities beside
+     the hook and tested alone, until neither needs its suppression. Found sweeping for cleanup on
+     2026-12-09. In no batch yet.
+163. **The companions harness's averaged-damage rows pin nothing of the module's:** under `MIDI=1`,
+     the module's `test/fvtt/companions.mjs`, "Midi's averaged damage" (`:1092-1106`), passes whole
+     with `midiAverages` (`scripts/later-dice.mjs`) made to answer no for every caller, for
+     `command-uses.mjs` alone or for `later-dice.mjs` alone. Its rows are attacks, and Midi-QOL's
+     stand-in averages their damage by its own setting, so the workflow has ended, with no damage
+     due, before the module first looks, whichever way it answers; its message, "under npc, Brakka's
+     attack has no damage due", claims what the module doesn't decide there. Item 158's row in
+     `uses.mjs`, Magic Missile used through Midi with its damage averaged, pins the module's answer
+     for a use, and `later-dice.mjs` under `MIDI=1` for the damage of a run of later dice. The rows
+     could say what they pin, or be dropped. Older than batch 16. Found reviewing item 158. In no
      batch yet.
+164. **The app's tree doesn't pass Prettier whole:** `npx prettier --check .` warns on seven files
+     batch 16 didn't touch, `.github/ISSUE_TEMPLATE/bug_report.yml` and `feature_request.yml`,
+     `.vscode/extensions.json` and `settings.json`, `CLAUDE.md`, `local/docker-compose.yaml` and
+     `src/utils/slim-sheet.fixture.json`, and exits 1, so only files named one by one can be
+     checked. A check of files named one by one, such as a change's, fails on those Prettier has no
+     parser for (`.prettierignore`, `default.env`, `e2e/env.sh`) unless it's given
+     `--ignore-unknown`. Writing the seven as Prettier writes them, or leaving them out in
+     `.prettierignore`, would let the whole tree be checked; neither changes what the app does.
+     Found reviewing item 160. In no batch yet.
+165. **The theme's, Roll results' and the chip row's arrow rows, their titles untrue:** the theme's
+     rows (`theme-toggle.test.tsx:114`) are titled "chooses with %s the next theme" and the chip
+     row's (`chip-row.test.tsx:115`) "chooses with %s the next chip that can be chosen", where their
+     rows Left, Up and "Left, wrapping" choose the one before; and in those and Roll results' S5
+     (`sheet-settings.test.tsx:454`), "S5 chooses with %s the other way", the rows "Right, wrapping"
+     and "Left, wrapping" run into the words after them, as "chooses with Left, wrapping the next
+     theme". What each row does is right; only its title says otherwise. Titles that say where each
+     key goes, as item 153's rows now do ("chooses with Left the one before, wrapping to the last"),
+     would fix it. From items 123 and 141, older than batch 16. Found reviewing item 153. In no
+     batch yet.
+166. **`uses`' world has no enricher:** the e2e suite `uses` builds its Foundry on the module's
+     stand-ins, whose `foundry.applications.ux` holds no `TextEditor` (`test/fvtt/stub.mjs:50-53`),
+     and, unlike the suites built on `world-030.mjs` and the eleven that set their own, `feedback`
+     and `links` among them, sets none. So the module can't enrich the one description `uses` gives
+     an item, Bardic Inspiration's (`e2e/uses-e2e.mjs:1532-1534`): the module's `enrich`
+     (`scripts/sheet-texts.mjs:299`) warns "sending-stone | Could not enrich a description of
+     Actor.thorin.Item.inspire", with a TypeError, in each of `uses`' three runs (`SKEW=042`'s from
+     module 0.42.0's own `enrich`, at `:279`), and sends the description as it's stored. No check
+     fails on it, as that description holds nothing an enricher changes, but a check of a
+     description added to `uses` would read what the module sends for one it can't enrich, not what
+     it sends at the table. Giving `uses`' world the stand-in enricher the others set would end it.
+     Older than batch 16. Seen building item 153. In no batch yet.
+167. **`companions`' tap on a creature's tab, lost as its page hydrates:** under `DND5E6=1`, the
+     e2e suite `companions` failed once in the 150 runs, at 137 of its 146 oks, in part 16, "the
+     pane's states": on the loading loop's fresh page at 768 by 1024, after its 1280 and 390
+     passes, `choose()` (`e2e/companions-e2e.mjs:244-247`, called at `:1458`) clicked Bat 1's tab
+     once, and its 5 s wait threw "Timed out waiting for arena-bat6 chosen". It passed run again
+     alone, and in the batch's earlier final checks; item 153 changed nothing it reads. It isn't
+     e2e/README.md's known race of `companions` under `DND5E6=1`, the portrait's frames. The
+     server draws the creature switcher's row as tabs (`avatars` starts false,
+     `src/features/companions/hooks/use-switcher-layout.ts:21`); once hydrated, its layout effect
+     (`:81-95`) finds the seven creatures' tabs wider than the row, at all three widths, and draws
+     avatars, which moves Bat 1 left and puts Bat 4's avatar where Bat 1's tab was. React, already
+     listening when `goto()` returns, hydrates the page's Suspense boundary at the press, and where
+     the switch commits before the release, the press is on Bat 1 and the release on Bat 4: no
+     click, so nothing is chosen or kept, and `choose()` doesn't click again. Playwright checks
+     what's under the pointer at the press alone; a tap on a control that doesn't move, as the
+     sheet's Inventory tab, is taken. Load widens the window: fresh pages opened as part 16 opens
+     them, their CPU slowed, took all 9 such taps at full speed, 8 of 9 at half and none of 18 at a
+     quarter or an eighth, each lost so; with Full screen awaited first, 18 of 18. The final checks
+     ran three lanes at once. The failing page itself wasn't seen, the run ending on an uncaught
+     throw; a fade over the tab, the choice undone, a missing tab and the held table route are
+     ruled out. The same click stands in each `choose()` on a fresh or reloaded page whose row
+     hydrates into avatars: `companions-e2e.mjs:775`, `:1226`, `:1312`, `:1458` and `:1486`,
+     `companionsaves-e2e.mjs:336` and `:570`, and `constant-e2e.mjs:433`, those at 1280 only while
+     the tabs are wider than the row. No other first tap after a load was found on a control that
+     moves as its page hydrates, though not each was tried. The smallest fix is one line in each
+     `choose()` (`companions-e2e.mjs:244`, `companionsaves-e2e.mjs:169`, `constant-e2e.mjs:147`):
+     wait for the header's Full screen before the click, as phone's `hydrated()` does and
+     e2e/README.md asks. A page draws it only once hydrated, in the switcher's Suspense boundary,
+     and on a page already hydrated the wait costs nothing. Clicking until the tab is chosen would
+     pass too, but no longer pin that one tap chooses. A player's tap on the row in that moment is
+     lost the same way. Older than batch 16. Seen in batch 16's final checks again, on 2026-12-10.
+     In no batch yet.
 
 ## v1.0
 
@@ -1184,11 +1227,7 @@ campaigns, their secrets and every flag under it, and installs follow its manife
    own, for which `/sw.js` is left free. A fairly large update: what's kept on a device and for whom
    (cleared on sign-out, so a shared device keeps nothing), how long it's kept, and how a note
    changed both offline and in Foundry meanwhile is settled.
-4. **default.env's session lifetime** (item 87 before v1.0, moved on 2026-11-27, on the owner's
-   word): its note says a session lasts 7 days unless `AUTH_MAX_AGE` says otherwise, with 604800 as
-   its example; `src/auth.ts` has made it 30 days since 81a8278 (now `src/auth-session.ts`). The
-   note could say 30 days, with 2592000. Found planning item 62.
-5. **A session in daily use is likely to end 30 days after its cookie was last set** (item 88 before
+4. **A session in daily use is likely to end 30 days after its cookie was last set** (item 88 before
    v1.0, moved on 2026-11-27, on the owner's word): Better Auth pushes a session's end back once a
    day, on whichever read of it comes first. After a day away that is usually a page opened afresh,
    a Server Component, which can't set a cookie (Next allows that only in a Server Action or Route
@@ -1199,7 +1238,7 @@ campaigns, their secrets and every flag under it, and installs follow its manife
    `integrations/next-js.mjs:67-69, 91-95`, not tried. It was so before item 62; since it, a Server
    Action no longer pushes the end back either (its read passes `disableRefresh`), and the table's
    polls still do. Found planning item 62.
-6. **The quick wins, fewer database calls without a new service** (item 105 before v1.0, moved on
+5. **The quick wins, fewer database calls without a new service** (item 105 before v1.0, moved on
    2026-11-27, on the owner's word): the owner's figure is 400k to 1M Prisma Postgres operations for
    a 4-hour session of six. Today's code, measured live against the stand-in Foundry with the real
    module and projected to 4 hours, makes 207k Prisma calls light and 337k to 367k heavy (five
@@ -1211,15 +1250,15 @@ campaigns, their secrets and every flag under it, and installs follow its manife
    spent), combat, more follow reads, and at heavy extra phones, long waits and presence marks from
    several running copies of the app, is estimated at about 245k light and 415k to 580k heavy. The
    owner's figures fit code from before v0.48, whose real play projects to about 370k light and 540k
-   to 740k heavy. Before this is planned, the owner baselines a real session at the table on Friday
-   2026-11-27: the Prisma console's count for it against its projection. That can also settle
-   whether Prisma bills SQL statements (about 1.29 a Prisma call, measured) or Prisma calls, as the
-   app has been on the database's pooler since v0.55.0's work went live (through Accelerate a
-   Prisma call was one operation), but only if the app counts its own calls, which it doesn't today;
-   without that count, Friday may only narrow it. The changes take light from 207k to 68k, and heavy
-   from 337k (367k at most) to 165k (187k at most), projected; in real play about 100k light and
-   233k heavy, the heavy figure before extra phones and long waits. Each change below gives its
-   saving on top of those before it (light / heavy, projected), then its cost to players:
+   to 740k heavy. Before this is planned, a real session at the table is to be baselined: the Prisma
+   console's count for it against its projection. That can also settle whether Prisma bills SQL
+   statements (about 1.29 a Prisma call, measured) or Prisma calls, as the app has been on the
+   database's pooler since v0.55.0's work went live (through Accelerate a Prisma call was one
+   operation), but only if the app counts its own calls, which it doesn't today; without that count,
+   a baseline may only narrow it. The changes take light from 207k to 68k, and heavy from 337k (367k
+   at most) to 165k (187k at most), projected; in real play about 100k light and 233k heavy, the
+   heavy figure before extra phones and long waits. Each change below gives its saving on top of
+   those before it (light / heavy, projected), then its cost to players:
    - The session cookie cache at 15 minutes, not 60 s (`AUTH_CACHE_MAX_AGE=900`, an environment
      variable read in `src/auth-session.ts`): 2.8k / 2.8k; a session ended elsewhere still reads
      pages for up to 15 minutes, loosening v0.50's sign-in checks (owner's call).

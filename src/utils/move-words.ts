@@ -1,3 +1,4 @@
+import { capitalized } from '@/utils/capitals'
 import { seatWords } from '@/utils/seat-words'
 import type { LocalMove, MovedPart, TableRollState } from '@/types/roll'
 import type { SeatRole } from '@/types/seats'
@@ -331,9 +332,7 @@ export function moveWords(
     case 'done': {
       if (state.unfollowed) return `Sent to ${game}`
       const done = doneWords(move, state)
-      return move.mover
-        ? `${move.mover} ${done}`
-        : `${done[0].toUpperCase()}${done.slice(1)}`
+      return move.mover ? `${move.mover} ${done}` : capitalized(done)
     }
     default: {
       const key = state.reason ?? state.status

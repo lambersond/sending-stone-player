@@ -18,7 +18,7 @@
 import { dishBody, linkCode, postDish } from './cookbook-post.mjs'
 import {
   BOB, W, browse, call, character, check, finish, foundryWorld, journal, lastHello, launch, newCampaign, note, pagesOf,
-  part, posted, postsOf, reloadFoundry, settled, sql, startFetching, startModule, stopFetching, until, wait,
+  part, posted, postsOf, reloadFoundry, same, settled, sql, startFetching, startModule, stopFetching, until, wait,
 } from './world-030.mjs'
 
 const SKEW049 = process.env.SKEW === '049'
@@ -78,7 +78,6 @@ const roll = who => call(who.page, `${API}/rolls`, {
 })
 const statusOf = id => sql(`select status from roll_request where id = '${id}'`)
 const fromQuietLook = f => same(f.answer, { commands: [], wait: COLD, quiet: QUIET, open: [] })
-function same(a, b) { return JSON.stringify(a) === JSON.stringify(b) }
 
 part('1. Foundry open, nobody in the app')
 await until(() => fetches().length >= 1, 'the first fetch')

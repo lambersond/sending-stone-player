@@ -1737,6 +1737,8 @@ describe('components/character-sheet/description-link', () => {
       })
       expect(critical).toHaveAccessibleName('Critical hit Every die twice.')
       await user.click(critical)
+      // Its track, just after it, drawn on, level with the label's first line.
+      expect(critical.nextElementSibling).toHaveClass('bg-primary', 'mt-0.5')
       expect(within(dialog).getByRole('status')).toHaveTextContent(
         '6d6 + 3 fire + 2d4',
       )

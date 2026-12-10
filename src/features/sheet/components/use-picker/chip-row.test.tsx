@@ -1,5 +1,5 @@
 import { createRef, useState, type Ref } from 'react'
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ChipRow } from './chip-row'
 import type { ChipOption } from './types'
@@ -129,6 +129,24 @@ describe('components/character-sheet/use-picker/chip-row', () => {
       expect(stops()).toEqual([to])
     },
   )
+
+  it('leaves an arrow with Alt, Ctrl or Cmd held to the browser (item 152)', () => {
+    const onChoose = jest.fn()
+    render(<Row initial='c' onChoose={onChoose} />)
+    act(() => chip('Charlie').focus())
+
+    for (const held of ['altKey', 'ctrlKey', 'metaKey']) {
+      for (const key of ['ArrowLeft', 'ArrowRight']) {
+        // True: the key's default, such as Back for Alt+Left, isn't prevented.
+        expect(fireEvent.keyDown(chip('Charlie'), { key, [held]: true })).toBe(
+          true,
+        )
+      }
+    }
+    expect(onChoose).not.toHaveBeenCalled()
+    expect(chip('Charlie')).toHaveAttribute('aria-checked', 'true')
+    expect(chip('Charlie')).toHaveFocus()
+  })
 
   it.each([
     ['nothing is chosen', undefined],

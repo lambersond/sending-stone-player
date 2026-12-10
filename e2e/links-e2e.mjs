@@ -840,7 +840,8 @@ const sum = values => values.reduce((total, value) => total + value, 0)
 const cdp = await phone.newCDPSession(page)
 /**
  * Hold a finger on a link, a third of the way along the first line it's on, as long as a long-press
- * takes and more; then lift it. Whether its menu was open while the finger was down.
+ * takes and more, waiting for its menu, with the finger down, 5 s at most; with none named, held its
+ * 750 ms alone; then lift it. Whether its menu was open while the finger was down.
  */
 async function longPress(link, itsMenu) {
   await link.scrollIntoViewIfNeeded()
@@ -848,7 +849,9 @@ async function longPress(link, itsMenu) {
   const finger = { x: line.x + line.width / 3, y: line.y + line.height / 2 }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [finger] })
   await wait(750)
-  const opened = await itsMenu.isVisible()
+  // The page opens it from its own 500 ms timer: later under load. The finger stays down.
+  await itsMenu?.waitFor({ timeout: 5_000 }).catch(() => {})
+  const opened = (await itsMenu?.isVisible()) ?? false
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   await wait(300)
   return opened

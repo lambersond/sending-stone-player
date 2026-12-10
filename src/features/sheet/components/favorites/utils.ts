@@ -1,10 +1,5 @@
 import { rowControlOf } from '@/utils/focus-beside'
 
-/** The text with its first letter in capitals. */
-export function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1)
-}
-
 /**
  * Gives a favorite's row focus where focus was lost, as it is with the row it was on, drawn anew
  * in the other of two lists (ROADMAP item 74) or put back (item 110); never where focus is

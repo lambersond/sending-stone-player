@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { EncounterTabs } from './encounter-tabs'
 import { mockTurnCombat } from '@/mocks/sending-stone'
@@ -56,5 +56,21 @@ describe('features/table/components/encounter-tabs', () => {
     await user.keyboard('{Home}')
     expect(tabs[0]).toHaveFocus()
     expect(onChoose).toHaveBeenLastCalledWith('a')
+  })
+
+  it('leaves an arrow, Home or End with Alt, Ctrl or Cmd held to the browser (item 152)', () => {
+    const onChoose = jest.fn()
+    render(<EncounterTabs combats={combats} shown='b' onChoose={onChoose} />)
+    const shown = screen.getByRole('tab', { selected: true })
+    act(() => shown.focus())
+
+    for (const held of ['altKey', 'ctrlKey', 'metaKey']) {
+      for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+        // True: the key's default, such as Back for Alt+Left, isn't prevented.
+        expect(fireEvent.keyDown(shown, { key, [held]: true })).toBe(true)
+      }
+    }
+    expect(onChoose).not.toHaveBeenCalled()
+    expect(shown).toHaveFocus()
   })
 })

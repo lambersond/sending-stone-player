@@ -143,4 +143,21 @@ describe('components/theme-toggle', () => {
     expect(fireEvent.keyDown(radio('System'), { key: 'Tab' })).toBe(true)
     expect(setTheme).toHaveBeenCalledTimes(2)
   })
+
+  it('leaves an arrow with Alt, Ctrl or Cmd held to the browser (item 152)', () => {
+    render(<ThemeToggle />)
+    radio('System').focus()
+
+    for (const held of ['altKey', 'ctrlKey', 'metaKey']) {
+      for (const key of ['ArrowLeft', 'ArrowRight']) {
+        // True: the key's default, such as Back for Alt+Left, isn't prevented.
+        expect(fireEvent.keyDown(radio('System'), { key, [held]: true })).toBe(
+          true,
+        )
+      }
+    }
+    expect(setTheme).not.toHaveBeenCalled()
+    expect(radio('System')).toBeChecked()
+    expect(radio('System')).toHaveFocus()
+  })
 })

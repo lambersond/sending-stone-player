@@ -77,10 +77,13 @@ await foundryContext.route(`${GAME}/**`, route => route.fulfill({ contentType: '
 const gmTab = await foundryContext.newPage()
 await gmTab.goto(`${GAME}/game`)
 const posted = []
+// The fetches the page gave up on, read by the log of a wait that times out alone (item 156).
+const givenUp = []
 let fetches = 0
 globalThis.fetch = async (url, init) => {
   // Made from the game's page, and given up on there when the module gives it up.
   const id = ++fetches
+  const startedAt = Date.now()
   init.signal?.addEventListener('abort', () => {
     void gmTab.evaluate(id => globalThis.__aborts?.[id]?.abort(), id).catch(() => {})
   }, { once: true })
@@ -96,9 +99,12 @@ globalThis.fetch = async (url, init) => {
       delete globalThis.__aborts[id]
     }
   }, { id, url: String(url), init: { method: init.method, headers: init.headers, body: init.body, mode: init.mode, credentials: init.credentials, cache: init.cache } })
-  if (error) throw new DOMException('The fetch was given up on', error)
   const sent = JSON.parse(init.body)
-  posted.push({ url: String(url), type: sent.type ?? 'fetch', session: sent.session, data: sent.data, status, body })
+  if (error) {
+    givenUp.push({ id, type: sent.type ?? 'fetch', data: sent.data, startedAt, endedAt: Date.now(), error })
+    throw new DOMException('The fetch was given up on', error)
+  }
+  posted.push({ id, url: String(url), type: sent.type ?? 'fetch', session: sent.session, data: sent.data, status, body, startedAt, endedAt: Date.now() })
   if (status >= 300) problems.push(`${sent.type ?? url} → ${status}`)
   return {
     ok: status >= 200 && status < 300, status, statusText,
@@ -350,7 +356,16 @@ await shootWindow(win, 'manualdice-window-active')
 await save(win)
 // Saving sends the hello more than once, the campaigns' last, and from module 0.31.0 each answer
 // wakes the fetching beside the next: the app can have taken the last before its answer is back.
-await until(() => hellos() > before && features().includes('manualDice') && hello()?.manualDice === true, 'the hello saying players may, answered', 15_000)
+await until(() => hellos() > before && features().includes('manualDice') && hello()?.manualDice === true, 'the hello saying players may, answered', 15_000).catch(timedOut => {
+  // Item 156: what the wait saw, so that a timeout names its cause.
+  const tried = [...posted, ...givenUp]
+    .filter(p => p.type === 'bridge.hello')
+    .sort((a, b) => a.id - b.id)
+    .map(({ id, startedAt, endedAt, status, error, data }) =>
+      ({ id, startedAt, endedAt, status, error, manualDice: data?.features?.rolls?.manualDice }))
+  console.log('note -', JSON.stringify({ before, features: features(), hellos: tried }))
+  throw timedOut
+})
 check(same(settings.get('campaigns').map(({ id, manualDice }) => [id, manualDice]), [['camp-ere', true]])
   && same(hello(), { status: 200, manualDice: true, characters: [['thorin', false]] }) && kept() === 'false',
   `ticked and saved, Erebor keeps it; its hello is sent again saying its players may enter their dice results, and ${NEW ? "Thorin's player not, Alice lacking Make Manual Rolls" : 'Thorin not, as module 0.31.0 says of everyone'}; the app keeps both (${JSON.stringify(hello())}, ${features()}, ${kept()})`)

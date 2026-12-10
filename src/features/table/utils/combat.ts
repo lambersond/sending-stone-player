@@ -69,7 +69,7 @@ export function shownEncounter(
 }
 
 /** Whether the combat is under way and its current combatant is one that `is` picks. */
-export function isTurnOf(
+function isTurnOf(
   combat: TableCombat | undefined,
   is: (combatant: TableCombat['combatants'][number]) => boolean,
 ): boolean {

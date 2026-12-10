@@ -20,9 +20,12 @@ module_ready() {
     || { echo "no Sending Stone module checkout at $M: set SENDING_STONE_MODULE (e2e/README.md)" >&2; return 1; }
   [ -f "$M/test/fvtt/stub.mjs" ] || { echo "$M has no test/fvtt: check out the module's commit that matches this one" >&2; return 1; }
   [ -d "$M/node_modules/jsdom" ] || { echo "$M has no node_modules: run npm ci there" >&2; return 1; }
-  for dir in "${DND5E5_DIR:-$M/.cache/dnd5e/release-5.3.3}" "${DND5E6_DIR:-$M/.cache/dnd5e/release-6.0.5}"; do
-    [ -f "$dir/module/dice/d20-roll.mjs" ] || { echo "no dnd5e at $dir: run npm run test:setup in $M, or set DND5E5_DIR and DND5E6_DIR" >&2; return 1; }
-  done
+  # dnd5e's releases by the module's own pins, read in a subshell so that their names stay out of the
+  # scripts that source this file.
+  ( . "$M/test/pins.env"
+    for dir in "${DND5E5_DIR:-$M/.cache/dnd5e/$DND5E5_TAG}" "${DND5E6_DIR:-$M/.cache/dnd5e/$DND5E6_TAG}"; do
+      [ -f "$dir/module/dice/d20-roll.mjs" ] || { echo "no dnd5e at $dir: run npm run test:setup in $M, or set DND5E5_DIR and DND5E6_DIR" >&2; exit 1; }
+    done ) || return 1
   ln -sfn "$M/test/fvtt" "$E/fvtt"
 }
 heads() {

@@ -1,0 +1,2 @@
+# The end-to-end suites and their scripts, written in another style (e2e/README.md), as ESLint leaves them out.
+e2e/**/*.mjs

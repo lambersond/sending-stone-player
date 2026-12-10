@@ -1,6 +1,6 @@
 import { MOST_SEATS_SHOWN } from '@/constants/campaign'
 import { BRIDGE_TIMEOUT } from '@/constants/sending-stone'
-import { firstLetter } from '@/utils/initials'
+import { initials } from '@/utils/initials'
 import type { Attention, Seat } from '@/features/campaigns/types'
 import type { CampaignRefusal, OwnedCampaign } from '@/types/campaign'
 
@@ -91,21 +91,6 @@ export function campaignFlag(
 }
 
 /**
- * The letters a seat draws for its player: the first letter of each of the first two words of
- * their name, in capitals, as the design draws them; one for a name of one word.
- */
-export function initialsOf(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(word => firstLetter(word))
-    .join('')
-    .toUpperCase()
-}
-
-/**
  * The seats a campaign's row draws: its first five characters, each with its player's letters, or
  * none where no player has chosen it yet; how many of all its characters are chosen; and how many
  * it has. Companions aren't seats.
@@ -122,7 +107,7 @@ export function seatsOf(campaign: Pick<OwnedCampaign, 'characters'>): {
       .map(({ name, player }) =>
         player === undefined
           ? { character: name }
-          : { character: name, player, initials: initialsOf(player) },
+          : { character: name, player, initials: initials(player, '') },
       ),
     chosen: characters.filter(({ player }) => player !== undefined).length,
     total: characters.length,

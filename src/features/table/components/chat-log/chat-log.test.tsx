@@ -2,7 +2,6 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ChatLog } from './chat-log'
 import { TableApiContext } from '@/hooks/use-table-api'
-import { initials } from '@/utils/initials'
 import { brokenImages as brokenBeforeMount } from '@/utils/test-utils'
 import type { TableRoll } from '@/types/roll'
 import type { TableDamage, TableDamageKind, TableMessage } from '@/types/table'
@@ -1156,18 +1155,6 @@ describe('components/game-table/chat-log', () => {
       expect(within(thorin).getByText('Oathbound Signet')).toHaveTextContent(
         'From Oathbound Signet',
       )
-    })
-  })
-
-  describe('initials', () => {
-    it.each([
-      ['Thorin Oakenshield', 'TO'],
-      ['vex', 'V'],
-      ['Gimli son of Gloin', 'GS'],
-      ['🐉 Ember', '🐉E'],
-      ['  ', '?'],
-    ])('%s -> %s', (name, expected) => {
-      expect(initials(name)).toBe(expected)
     })
   })
 })

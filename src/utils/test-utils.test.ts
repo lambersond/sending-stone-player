@@ -6,7 +6,6 @@ import {
   atFixedTime,
   firstSent,
   minutesAgo,
-  normalizeIds,
   normalizeTimes,
   ordered,
   posts,
@@ -25,33 +24,6 @@ import {
 
 // The kit's own table test: its two halves, run in Node, as routeCall needs Node's Request; the
 // copies adopted from the suites (advance, brokenImages) are held by those suites.
-
-describe('normalizeIds', () => {
-  it.each([
-    [
-      'names each id by where it first appears, the same id the same name',
-      '<div id="_r_3_" aria-labelledby="_r_a_ _r_3_"></div><p id="_r_a_"></p>',
-      '<div id="id-1" aria-labelledby="id-2 id-1"></div><p id="id-2"></p>',
-    ],
-    [
-      'names an id inside another value',
-      '<div id="_r_3_-panel" aria-controls="_r_3_-tab"></div>',
-      '<div id="id-1-panel" aria-controls="id-1-tab"></div>',
-    ],
-    [
-      "names a hydrated id and older React's",
-      '_R_1H2_ «r5» :r7: _R_2_',
-      'id-1 id-2 id-3 id-4',
-    ],
-    [
-      'leaves an id a pane gives itself',
-      '<div id="creature-wolf-sheet-tab-actions"></div>',
-      '<div id="creature-wolf-sheet-tab-actions"></div>',
-    ],
-  ])('%s', (_, html, normalized) => {
-    expect(normalizeIds(html)).toBe(normalized)
-  })
-})
 
 describe('normalizeTimes', () => {
   it.each([

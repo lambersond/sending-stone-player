@@ -1,7 +1,7 @@
 'use client'
 
 import { useId, type Ref } from 'react'
-import clsx from 'clsx'
+import { SwitchTrack } from '@/components/switch-track/switch-track'
 
 /**
  * Whether damage on its own spends what its use would, as the sheet's settings' switches are drawn:
@@ -37,20 +37,7 @@ export function SpendSwitch({
           aria-describedby={hint}
           className='peer sr-only'
         />
-        <span
-          aria-hidden
-          className={clsx(
-            'relative h-5 w-9 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-primary',
-            on ? 'bg-primary' : 'bg-border',
-          )}
-        >
-          <span
-            className={clsx(
-              'absolute top-0.5 size-4 rounded-full bg-card shadow-sm transition-[left]',
-              on ? 'left-4.5' : 'left-0.5',
-            )}
-          />
-        </span>
+        <SwitchTrack on={on} />
         {label}
       </label>
       <p id={hint} className='pl-12 text-xs text-text-secondary'>

@@ -6,6 +6,7 @@ import { SheetFact } from '../sheet-fact/sheet-fact'
 import { SheetHeading } from '../sheet-heading/sheet-heading'
 import { SpellSlots } from '../spell-slots/spell-slots'
 import { WildShapeNote } from '../wild-shape/wild-shape-note'
+import { SHOWN } from './constants'
 import { ShownPicker } from './shown-picker'
 import { SpellEntry } from './spell-entry'
 import {
@@ -24,7 +25,6 @@ import { useSheetId } from '@/features/sheet/hooks/use-sheet-ids'
 import { useStoredChoice } from '@/hooks/use-stored'
 import { formatModifier } from '@/utils/format-modifier'
 import { searchKey } from '@/utils/search'
-import type { SpellsShown } from './types'
 import type { TableDamage } from '../action-entry/types'
 import type {
   SheetDamageRoll,
@@ -40,7 +40,6 @@ const SEARCH_FROM = 5
 
 /** Where this browser keeps what the Spells tab shows, after which the character's id. */
 const SHOWN_KEY = 'sending-stone:spells-shown'
-const SHOWN: readonly SpellsShown[] = ['all', 'prepared']
 
 /**
  * The character's spells, as dnd5e's Spells tab shows them to its player: how they cast, then
@@ -148,7 +147,7 @@ export function SpellsTab({
         </div>
       )}
       {/* What a search finds, or how many Prepared hides, as a screen reader is told while typing
-          or as Prepared is pressed; the tray's is the page's status. */}
+          or as Prepared is chosen; the tray's is the page's status. */}
       {(searchable || offered) && (
         <p aria-live='polite' className='sr-only'>
           {said}

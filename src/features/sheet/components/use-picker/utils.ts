@@ -26,8 +26,9 @@ import {
 } from '@/utils/action-groups'
 import { aloneSelection } from '@/utils/alone-choices'
 import { articleOf } from '@/utils/articles'
+import { capitalized } from '@/utils/capitals'
 import { castOf, castAtLevel } from '@/utils/casts'
-import { listed, reasons } from '@/utils/roll-reasons'
+import { reasons } from '@/utils/roll-reasons'
 import { seatWords } from '@/utils/seat-words'
 import {
   offersSelf,
@@ -38,7 +39,7 @@ import {
   takesMore,
 } from '@/utils/uses'
 import { articled } from '@/utils/wild-shape'
-import { capitalized } from '@/utils/wild-shape-words'
+import { listed } from '@/utils/word-lists'
 import type {
   ChipOption,
   ChosenCreature,
@@ -783,7 +784,7 @@ export function saidLevel(
 }
 
 /** A pool of slots, as a screen reader is told: such as "3rd Level, 2 slots left". */
-export function poolLabel(pool: SlotPool): string {
+function poolLabel(pool: SlotPool): string {
   return `${pool.label}, ${pool.value} ${pool.value === 1 ? 'slot' : 'slots'} left`
 }
 
@@ -791,7 +792,7 @@ export function poolLabel(pool: SlotPool): string {
  * A level a spell an item casts may be cast at, as a screen reader is told: such as "2nd Level,
  * 2 charges", for one that spends them; or "2nd Level".
  */
-export function levelLabel(level: SheetCastLevel, spends: boolean): string {
+function levelLabel(level: SheetCastLevel, spends: boolean): string {
   const name = `${ordinal(level.level)} Level`
   return spends && level.charges !== null
     ? `${name}, ${chargesOf(level.charges)}`

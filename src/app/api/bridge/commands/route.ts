@@ -23,6 +23,7 @@ import { readBody } from '@/lib/routes/body'
 import { cors, notSetUp, refuse } from '@/lib/routes/bridge-http'
 import { toForgeGameUrl } from '@/schemas/campaign'
 import { commandsPollSchema } from '@/schemas/roll-request'
+import { pause } from '@/utils/lifecycle'
 import type { DishCommand } from '@/types/cookbook'
 import type { NoteCommand } from '@/types/notes'
 import type { RollCommand } from '@/utils/requests/types'
@@ -303,17 +304,4 @@ function sameIds(one: string[], other: string[]): boolean {
   return (
     one.length === other.length && one.every((id, index) => id === other[index])
   )
-}
-
-/** Wait this long, or until the request is given up on. */
-function pause(ms: number, signal: AbortSignal): Promise<void> {
-  return new Promise(resolve => {
-    const done = () => {
-      clearTimeout(timer)
-      signal.removeEventListener('abort', done)
-      resolve()
-    }
-    const timer = setTimeout(done, ms)
-    signal.addEventListener('abort', done, { once: true })
-  })
 }

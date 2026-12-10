@@ -23,6 +23,7 @@ import { useDraftFocus } from '@/features/notes/hooks/use-draft-focus'
 import { useDraftSave } from '@/features/notes/hooks/use-draft-save'
 import { draftChanged } from '@/features/notes/hooks/use-notes'
 import { headingHint } from '@/features/notes/utils/editor'
+import { modifierHeld } from '@/utils/held-keys'
 import { bigHeadings } from '@/utils/note-headings'
 import type { NoteEditorProps, Shown } from './types'
 import type { NoteDraft } from '@/features/notes/types'
@@ -138,7 +139,11 @@ export function NoteEditor({
     }
   }
   const onTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    if (
+      modifierHeld(event) ||
+      (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')
+    )
+      return
     event.preventDefault()
     const next = tab === 'write' ? 'preview' : 'write'
     show(next)

@@ -16,7 +16,7 @@ function inTidyOrder(a: HeldTidy['entries'][number], b: typeof a): number {
  * An entry's title as Tidy shows it: its own, or for none, "Journal Entry {n}" for one of the
  * current sheet's, `n` its place among them, and a Classic box's heading.
  */
-export function tidyTitle(
+function tidyTitle(
   entry: Pick<
     HeldTidy['entries'][number],
     'source' | 'entryId' | 'title' | 'sort'

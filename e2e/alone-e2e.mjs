@@ -26,7 +26,7 @@
 // --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { JSDOM } from 'jsdom'
 import {
-  BASE, DND5E6, MIDI, MODULE, SHOTS_041, SKEW035, SKEW040, W, browse, call, character, check, escapeRe, finish, foundryWorld, launch,
+  BASE, DND5E6, MIDI, MODULE, SHOTS_041, SKEW035, SKEW040, W, browse, call, capital, character, check, escapeRe, finish, foundryWorld, launch,
   manualDice, newCampaign, note, npc, part, posted, same, sameJson, settled, shoot, shootBoth, sideways, sql, startModule, theme, until,
   wait,
 } from './world-030.mjs'
@@ -105,7 +105,6 @@ if (DND5E6) {
 }
 
 // ---- The world ----
-const capital = text => text.charAt(0).toUpperCase() + text.slice(1)
 const hits = (formula, type) => ({ formula, damageType: type, label: `${formula} ${capital(type)}` })
 const recharge = (spent, formula = '5', max = 1) => ({ max, spent, recovery: [{ period: 'recharge', type: 'recoverAll', formula }] })
 const ACTION = { type: 'action', value: 1 }
@@ -384,18 +383,28 @@ async function setSpend(dialog, on) {
 }
 /**
  * A chip's picker, opened once the page's sheet has what it's to show (`ready`, of its look), as the
- * page hears of a change in Foundry at its next poll: closed and opened again until then.
+ * page hears of a change in Foundry at its next poll: closed and opened again until then. Once a
+ * look shows it ready, it is closed and opened once more, at once, and that opening is the one
+ * returned, its look ready too (item 108). A picker gives focus as it opens, from the sheet it
+ * opens on: a poll that lands while it's open changes what it shows, such as a row of levels, but
+ * not where it put focus. The page's sheet never goes back, so the second opening is drawn from a
+ * sheet that has what `ready` wants, and every focus it gave was given there. After 20 s it returns
+ * what it has, for the checks after it to say what they see.
  */
 async function openPicker(who, rowChip, title, ready = () => true) {
   const picker = pickerOf(who, title)
   const end = Date.now() + 20_000
+  // Whether the last opening's look showed the page's sheet with what it's to show.
+  let had = false
   for (;;) {
     await rowChip.click()
     await picker.waitFor({ timeout: 10_000 })
-    if (ready(await pickerLook(picker)) || Date.now() > end) return picker
+    const now = ready(await pickerLook(picker))
+    if ((had && now) || Date.now() > end) return picker
+    had = now
     await who.page.keyboard.press('Escape')
     await picker.waitFor({ state: 'hidden', timeout: 10_000 })
-    await wait(1000)
+    if (!now) await wait(1000)
   }
 }
 /** What has focus on a page, by its accessible name. */
@@ -1203,7 +1212,7 @@ for (const [width, height] of [[360, 780], [390, 844], [768, 1024], [1280, 800]]
   }
   if (width === 1280) {
     const { dialog } = await cog(view)
-    await dialog.getByRole('group', { name: 'Actions layout' }).getByRole('button', { name: 'Table' }).click()
+    await dialog.getByRole('radiogroup', { name: 'Actions layout' }).getByRole('radio', { name: 'Table' }).click()
     await closeCog(view)
     await spendBreath()
     await view.page.getByRole('button', { name: BREATH_CHIP, exact: true }).waitFor({ timeout: 30_000 })

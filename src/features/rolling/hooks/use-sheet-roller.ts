@@ -162,7 +162,7 @@ export function useSheetRoller(
   )
 
   const roll = useCallback(
-    // eslint-disable-next-line sonarjs/cognitive-complexity -- held: v0.44 item 1 rewrites it
+    // eslint-disable-next-line sonarjs/cognitive-complexity -- over 15; see ROADMAP item 162
     async (request: SheetRoll): Promise<boolean> => {
       const { label, modifier, advantage, extras = [] } = request
       // Extra dice are rolled on their own, since advantage applies only to the check's d20,
@@ -387,7 +387,7 @@ export function useSheetRoller(
   )
 
   const rollDamage = useCallback(
-    // eslint-disable-next-line sonarjs/cognitive-complexity -- held: v0.44 item 1 rewrites it
+    // eslint-disable-next-line sonarjs/cognitive-complexity -- over 15; see ROADMAP item 162
     async (request: SheetDamageRoll): Promise<boolean> => {
       const {
         label,

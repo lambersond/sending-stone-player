@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { movedTo, moveItem } from './utils'
 import { useMediaQuery } from '@/hooks/use-media-query'
+import { modifierHeld } from '@/utils/held-keys'
 import type { SortableProps, Drag } from './types'
 
 /** Within this many pixels of the top or bottom of the pane the list is in, a drag scrolls it. */
@@ -92,14 +93,7 @@ export function useSortableDrag({
 
   const onKey =
     (index: number) => (event: KeyboardEvent<HTMLButtonElement>) => {
-      if (
-        disabled ||
-        cancel.current ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey
-      )
-        return
+      if (disabled || cancel.current || modifierHeld(event)) return
       const places: Partial<Record<string, number>> = {
         ArrowUp: index - 1,
         ArrowDown: index + 1,

@@ -157,10 +157,12 @@ describe('components/notes/sortable', () => {
     renderList()
     expect(fireEvent.keyDown(grip('B'), { key: 'ArrowDown' })).toBe(false)
     expect(fireEvent.keyDown(grip('B'), { key: 'Tab' })).toBe(true)
-    // With a modifier, it's the browser's or a screen reader's.
-    expect(
-      fireEvent.keyDown(grip('B'), { key: 'ArrowDown', altKey: true }),
-    ).toBe(true)
+    // With Alt, Ctrl or Cmd held, it's the browser's or a screen reader's.
+    for (const held of ['altKey', 'ctrlKey', 'metaKey']) {
+      expect(
+        fireEvent.keyDown(grip('B'), { key: 'ArrowDown', [held]: true }),
+      ).toBe(true)
+    }
   })
 
   it('moves a row first by Home and last by End, and says where it is', async () => {

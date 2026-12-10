@@ -181,14 +181,6 @@ globalThis.dnd5e = {
   },
 }
 globalThis.Item = { implementation: class { constructor(data) { Object.assign(this, data); this.system ??= {} } } }
-// dnd5e's ChatMessage5e finds the item a message is of (chat-message.mjs:987-994), whose name the
-// module sends: Midi's card is labelled "Dagger (Melee)" by it, not by its title.
-Hooks.on('preCreateChatMessage', message => {
-  Object.getPrototypeOf(message).getAssociatedItem ??= function () {
-    const id = this.flags?.dnd5e?.item?.id
-    return id ? (this.getAssociatedActor()?.items?.get(id) ?? undefined) : undefined
-  }
-})
 
 users.activeGM = user('gm', 'Gamemaster', true)
 const gmUser = users.get('gm')

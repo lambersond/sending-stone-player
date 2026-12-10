@@ -1,6 +1,6 @@
 import sanitizeHtml from 'sanitize-html'
 import { enrichNoteHtml, renderNoteMarkdown } from '@/lib/note-markdown'
-import { gameUrl, SHEET_TAGS } from '@/lib/sheet-html'
+import { classesOf, gameUrl, pick, SHEET_TAGS } from '@/lib/sheet-html'
 
 // A journal note as the page draws it (round 0.34.0 §8.4): rendered from its Markdown here, or as
 // Foundry's own editor wrote it, and made safe on the server before it's stored. The page draws it
@@ -118,15 +118,4 @@ function noteLink(
     tagName: 'a',
     attribs: { href, target: '_blank', rel: 'noopener noreferrer nofollow' },
   }
-}
-
-/** The classes in a class attribute. */
-function classesOf(className: string | undefined): string[] {
-  return (className ?? '').split(/\s+/).filter(Boolean)
-}
-
-function pick(attribs: sanitizeHtml.Attributes, names: string[]) {
-  return Object.fromEntries(
-    names.flatMap(name => (name in attribs ? [[name, attribs[name]]] : [])),
-  )
 }

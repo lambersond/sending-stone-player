@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ProfileChoice } from './profile-choice'
 import type { ProfileOption } from './types'
@@ -68,5 +68,31 @@ describe('components/character-sheet/use-picker/profile-choice', () => {
     await user.keyboard('{ArrowRight}')
     expect(radio('Cat')).toHaveFocus()
     expect(radio('Cat')).toHaveAttribute('aria-checked', 'true')
+  })
+
+  it('leaves an arrow with Alt, Ctrl or Cmd held to the browser (item 152)', () => {
+    const onChoose = jest.fn()
+    render(
+      <ProfileChoice
+        label='Creature'
+        empty='It can’t summon anything at this level.'
+        profiles={FIVE}
+        chosen='frog'
+        onChoose={onChoose}
+      />,
+    )
+    act(() => radio('Frog').focus())
+
+    for (const held of ['altKey', 'ctrlKey', 'metaKey']) {
+      for (const key of ['ArrowUp', 'ArrowDown']) {
+        // True: the key's default isn't prevented.
+        expect(fireEvent.keyDown(radio('Frog'), { key, [held]: true })).toBe(
+          true,
+        )
+      }
+    }
+    expect(onChoose).not.toHaveBeenCalled()
+    expect(radio('Frog')).toHaveAttribute('aria-checked', 'true')
+    expect(radio('Frog')).toHaveFocus()
   })
 })

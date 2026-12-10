@@ -20,7 +20,7 @@
 // Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
 // ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  DND5E6, MIDI, SKEW053, W, activeScene, browse, character, check, companion, finish, foundryWorld, launch, newCampaign,
+  DND5E6, MIDI, SKEW053, W, activeScene, browse, capital, character, check, companion, finish, foundryWorld, launch, newCampaign,
   npc, part, place, postsOf, same, sceneWorld, settled, shootBoth, sideways, sql, startModule, summoned, until, wait,
   changeSetting,
 } from './world-030.mjs'
@@ -44,7 +44,6 @@ Object.assign(CONFIG.DND5E, {
 const { withHitPoints } = await import('./fvtt/hp-core.mjs')
 
 // ---- The world ----
-const capital = text => text.charAt(0).toUpperCase() + text.slice(1)
 const hits = (formula, type) => ({ formula, damageType: type, label: `${formula} ${capital(type)}` })
 const summonSpell = (id, name, activity) => ({
   id, name, type: 'spell', system: { level: 1, method: 'spell', prepared: 1, canPrepare: true, properties: [], duration: { units: 'hour', value: 1 } },

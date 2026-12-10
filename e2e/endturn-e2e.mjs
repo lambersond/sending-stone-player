@@ -22,7 +22,7 @@
 // only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots
 // to SHOTS.
 import {
-  BASE, BOB, MIDI, SHOTS, SKEW035, VARIANT, W, activeScene, actors, browse, call, character, check, companion, finish,
+  BASE, BOB, MIDI, SHOTS, SKEW035, VARIANT, W, activeScene, actors, browse, call, capital, character, check, companion, finish,
   foundryWorld, launch, newCampaign, note, npc, part, place, postsOf, problems, same, sceneWorld, settled, shootBoth, sideways, sql,
   startModule, summoned, theme, until, wait,
 } from './world-030.mjs'
@@ -37,7 +37,6 @@ const T = await sceneWorld()
 game.modules.get('sending-stone').version = SKEW035 ? '0.35.0' : '0.36.0'
 
 // ---- The world ----
-const capital = text => text.charAt(0).toUpperCase() + text.slice(1)
 const hits = (formula, type) => ({ formula, damageType: type, label: `${formula} ${capital(type)}` })
 const thorin = character({ id: 'thorin', name: 'Thorin', owners: ['alice'], mods: { str: 3, dex: 2 }, hp: { value: 30, max: 40, temp: 0 } }, {
   ac: 18, items: [{ id: 'findFamiliar', name: 'Find Familiar', type: 'spell', system: { level: 1, method: 'spell', properties: [] }, activities: [{ id: 'ffSummon', type: 'summon' }] }],

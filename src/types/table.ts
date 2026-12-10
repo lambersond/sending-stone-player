@@ -17,7 +17,7 @@ import type {
   PromptSource,
   SheetWithheld,
   SerializedMessage,
-  Dnd5eSave,
+  SaveOutcome,
 } from '@/types/sending-stone'
 
 /**
@@ -649,6 +649,3 @@ export type LinkedMessages = {
   /** The saves rolled from it, as `savesByCard` has them: by their creature's actor's uuid. */
   saves?: ReadonlyMap<string, SaveOutcome>
 }
-
-/** Whether a save succeeded, as the module says. */
-export type SaveOutcome = NonNullable<Dnd5eSave['outcome']>
