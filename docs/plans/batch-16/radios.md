@@ -17,7 +17,7 @@ CHANGELOG's `## v0.60.0-rc`.
 
 - **Item 153, Show's All and Prepared, and the Actions layout, drawn as pressed buttons**
   (ROADMAP.md:1086-1094), found planning item 141 and in no batch until the owner's word on
-  2026-12-10, about 9:00 AM: "Let's add 153 to batch 16". Each is a choice of one drawn as a group
+  2026-12-10, about 10:10 AM: "Let's add 153 to batch 16". Each is a choice of one drawn as a group
   of buttons, the one chosen pressed, every button a Tab stop, with no arrow keys, where the theme
   and Roll results beside the layout are radio groups with one stop since item 141.
 - **The rule it follows** is the owner's for item 123 (picker-Q2, answered A on 2026-12-03, batch
@@ -455,7 +455,7 @@ Written in a documents pass after the lane lands, Prettier on every one.
   - v0.60's opening (`:582-586`) counts Show's and the Actions layout's keys among what changes at
     the table, and its checks gain the fifth (To check at the table).
 - **docs/plans/batch-16/README.md:** the title's items gain 153; "The items, as you set them" gains
-  "On 2026-12-10, about 9:00 AM, 'Let's add 153 to batch 16'"; "Not taken" loses 153; "What ships"
+  "On 2026-12-10, about 10:10 AM, 'Let's add 153 to batch 16'"; "Not taken" loses 153; "What ships"
   says four things change at the table; the areas' table gains
   `| radios | 153 | app | S | none |` and "The plans" this file; "Order of work" a fifth step,
   `radios`, alone, after the batch's documents and checks, with its own documents pass and its
