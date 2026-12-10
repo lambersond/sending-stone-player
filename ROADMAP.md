@@ -581,9 +581,10 @@ Outside the table, as the end-to-end checks run in Chromium alone (optional):
 
 Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc entry. These
 checks are made at a real table before module v0.60.0 is tagged. Only the descriptions' new hashes,
-Wild Shape's "a" or "an" and an arrow key with Alt, Ctrl or Cmd held change anything at the table,
-and the commands refused for another kind's field must change nothing there (check 3); the harness,
-the e2e, the tidy-ups, the packages and default.env's note add no check.
+Wild Shape's "a" or "an", an arrow key with Alt, Ctrl or Cmd held, and Show's and the Actions
+layout's arrow keys change anything at the table, and the commands refused for another kind's field
+must change nothing there (check 3); the harness, the e2e, the tidy-ups, the packages and
+default.env's note add no check.
 
 **To check at the table before module v0.60.0 is tagged** (built and tested against stand-ins only),
 with dnd5e 5.3.3 (and 6.0.5 where a check says so):
@@ -605,6 +606,21 @@ with dnd5e 5.3.3 (and 6.0.5 where a check says so):
    item 152): in Chrome on Windows or Linux, open a character from your characters, so the browser
    has a page to go back to; on its cog, focus Roll results' chosen choice and press Alt+Left: the
    browser goes Back to your characters, and the choice stays.
+5. **Show's and the Actions layout's arrow keys** (what rests on Jest's page for the layout, and on
+   Chromium alone for Show; item 153): on a character's Spells tab with five spells or more, one of
+   them not prepared, Tab from the search reaches Show once, on the choice made; on All, Right
+   chooses Prepared, the spells not prepared going at once, and Left brings them back; Tab goes on
+   to the spells. On the Actions tab of a sheet wide enough for a table, in the cog, Tab reaches the
+   Actions layout once, on the layout chosen; the arrows step through those offered, wrapping, the
+   Actions tab laid out anew behind the cog at each step, the page not scrolling.
+
+Outside the table, as the end-to-end checks run in Chromium alone (optional):
+
+- **Screen readers** (item 153): on a phone with VoiceOver or TalkBack, Show on the Spells tab reads
+  as a radio group, All named with its count of spells, as "All, 12 spells", and checked while
+  chosen; a swipe goes from All to Prepared and a double tap chooses. On a tablet, or the phone
+  turned sideways, the Actions layout in the cog reads as a radio group too, the layout chosen
+  checked: held upright, the phone offers no layouts.
 
 ## Before v1.0
 
@@ -613,8 +629,8 @@ of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs 
 needed may change it as it goes. Batches 1 to 6 and 8 to 16 are done (14 as reset on 2026-12-01); 7
 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03, 15 one more on
 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the owner's word.
-On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, on the owner's word. The
-batches left follow in this order, as usage allows.
+On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, and on 2026-12-10 one
+more, item 153, each on the owner's word. The batches left follow in this order, as usage allows.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -666,12 +682,13 @@ batches left follow in this order, as usage allows.
     120, fixes to the harness and the e2e alone; items 125 and 136, added on 2026-12-03, on the
     owner's word: the module harness's later-dice rows that cross a minute, under load, and tidy-ups
     found building item 130; item 149, added on 2026-12-08, on the owner's word: one switch for the
-    app's switches; and items 152 and 155 to 161, and item 87 from v1.x, its item 4 then, added on
+    app's switches; items 152 and 155 to 161, and item 87 from v1.x, its item 4 then, added on
     2026-12-09, on the owner's word: a radio group's arrow keys with a modifier held, the module
     harness's fixed waits and clock races, the e2e's races and fixed waits, the dnd5e release tags
     typed by hand, the module's small rules kept in several copies, the app's unused exports and
-    copies, its config and packages, module.zip's CLAUDE.md, and default.env's session lifetime:
-    done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+    copies, its config and packages, module.zip's CLAUDE.md, and default.env's session lifetime;
+    and item 153, added on 2026-12-10, on the owner's word: Show and the Actions layout as radio
+    groups: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 17. Item 107, guest access to another player's character: set on 2026-11-30, on the owner's word.
 18. Item 106, Ably, changes pushed to the pages and the module instead of polled: set on 2026-11-30,
     on the owner's word, before v1.0.
@@ -1080,18 +1097,8 @@ Item 149, one switch drawn five times, is done, in [CHANGELOG.md](CHANGELOG.md)'
 Item 151, a transformation's request and tray words, pinned by the e2e alone, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
-Item 152, a radio group's arrow keys with a modifier held, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
-
-153. **Show's All and Prepared, and the Actions layout, drawn as pressed buttons:** the Spells
-     tab's Show (`spells-tab/shown-picker.tsx`) and the cog's Actions layout
-     (`actions-layout/layout-picker.tsx`) are each a choice of one drawn as a group of buttons, the
-     one chosen pressed, every button a Tab stop, with no arrow keys, where the theme and Roll
-     results beside the layout are radio groups with one stop since item 141. By the owner's choice
-     for item 123 on 2026-12-03, that a choice of one is a radio group, one Tab stop, the arrows
-     choosing as they move, they could be too; `e2e/uses-e2e.mjs` checks All and Prepared as two Tab
-     stops. Left out of item 141 by its plan: the owner's to say. Found planning item 141. In no
-     batch yet.
+Items 152 and 153, a radio group's arrow keys with a modifier held, and Show and the Actions layout
+as radio groups, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 
 **Found while building Batch 16**
 
@@ -1140,6 +1147,28 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      `--ignore-unknown`. Writing the seven as Prettier writes them, or leaving them out in
      `.prettierignore`, would let the whole tree be checked; neither changes what the app does.
      Found reviewing item 160. In no batch yet.
+165. **The theme's, Roll results' and the chip row's arrow rows, their titles untrue:** the theme's
+     rows (`theme-toggle.test.tsx:114`) are titled "chooses with %s the next theme" and the chip
+     row's (`chip-row.test.tsx:115`) "chooses with %s the next chip that can be chosen", where their
+     rows Left, Up and "Left, wrapping" choose the one before; and in those and Roll results' S5
+     (`sheet-settings.test.tsx:454`), "S5 chooses with %s the other way", the rows "Right, wrapping"
+     and "Left, wrapping" run into the words after them, as "chooses with Left, wrapping the next
+     theme". What each row does is right; only its title says otherwise. Titles that say where each
+     key goes, as item 153's rows now do ("chooses with Left the one before, wrapping to the last"),
+     would fix it. From items 123 and 141, older than batch 16. Found reviewing item 153. In no
+     batch yet.
+166. **`uses`' world has no enricher:** the e2e suite `uses` builds its Foundry on the module's
+     stand-ins, whose `foundry.applications.ux` holds no `TextEditor` (`test/fvtt/stub.mjs:50-53`),
+     and, unlike the suites built on `world-030.mjs` and the eleven that set their own, `feedback`
+     and `links` among them, sets none. So the module can't enrich the one description `uses` gives
+     an item, Bardic Inspiration's (`e2e/uses-e2e.mjs:1532-1534`): the module's `enrich`
+     (`scripts/sheet-texts.mjs:299`) warns "sending-stone | Could not enrich a description of
+     Actor.thorin.Item.inspire", with a TypeError, in each of `uses`' three runs (`SKEW=042`'s from
+     module 0.42.0's own `enrich`, at `:279`), and sends the description as it's stored. No check
+     fails on it, as that description holds nothing an enricher changes, but a check of a
+     description added to `uses` would read what the module sends for one it can't enrich, not what
+     it sends at the table. Giving `uses`' world the stand-in enricher the others set would end it.
+     Older than batch 16. Seen building item 153. In no batch yet.
 
 ## v1.0
 
