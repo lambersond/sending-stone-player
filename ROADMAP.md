@@ -1169,6 +1169,38 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      description added to `uses` would read what the module sends for one it can't enrich, not what
      it sends at the table. Giving `uses`' world the stand-in enricher the others set would end it.
      Older than batch 16. Seen building item 153. In no batch yet.
+167. **`companions`' tap on a creature's tab, lost as its page hydrates:** under `DND5E6=1`, the
+     e2e suite `companions` failed once in the 150 runs, at 137 of its 146 oks, in part 16, "the
+     pane's states": on the loading loop's fresh page at 768 by 1024, after its 1280 and 390
+     passes, `choose()` (`e2e/companions-e2e.mjs:244-247`, called at `:1458`) clicked Bat 1's tab
+     once, and its 5 s wait threw "Timed out waiting for arena-bat6 chosen". It passed run again
+     alone, and in the batch's earlier final checks; item 153 changed nothing it reads. It isn't
+     e2e/README.md's known race of `companions` under `DND5E6=1`, the portrait's frames. The
+     server draws the creature switcher's row as tabs (`avatars` starts false,
+     `src/features/companions/hooks/use-switcher-layout.ts:21`); once hydrated, its layout effect
+     (`:81-95`) finds the seven creatures' tabs wider than the row, at all three widths, and draws
+     avatars, which moves Bat 1 left and puts Bat 4's avatar where Bat 1's tab was. React, already
+     listening when `goto()` returns, hydrates the page's Suspense boundary at the press, and where
+     the switch commits before the release, the press is on Bat 1 and the release on Bat 4: no
+     click, so nothing is chosen or kept, and `choose()` doesn't click again. Playwright checks
+     what's under the pointer at the press alone; a tap on a control that doesn't move, as the
+     sheet's Inventory tab, is taken. Load widens the window: fresh pages opened as part 16 opens
+     them, their CPU slowed, took all 9 such taps at full speed, 8 of 9 at half and none of 18 at a
+     quarter or an eighth, each lost so; with Full screen awaited first, 18 of 18. The final checks
+     ran three lanes at once. The failing page itself wasn't seen, the run ending on an uncaught
+     throw; a fade over the tab, the choice undone, a missing tab and the held table route are
+     ruled out. The same click stands in each `choose()` on a fresh or reloaded page whose row
+     hydrates into avatars: `companions-e2e.mjs:775`, `:1226`, `:1312`, `:1458` and `:1486`,
+     `companionsaves-e2e.mjs:336` and `:570`, and `constant-e2e.mjs:433`, those at 1280 only while
+     the tabs are wider than the row. No other first tap after a load was found on a control that
+     moves as its page hydrates, though not each was tried. The smallest fix is one line in each
+     `choose()` (`companions-e2e.mjs:244`, `companionsaves-e2e.mjs:169`, `constant-e2e.mjs:147`):
+     wait for the header's Full screen before the click, as phone's `hydrated()` does and
+     e2e/README.md asks. A page draws it only once hydrated, in the switcher's Suspense boundary,
+     and on a page already hydrated the wait costs nothing. Clicking until the tab is chosen would
+     pass too, but no longer pin that one tap chooses. A player's tap on the row in that moment is
+     lost the same way. Older than batch 16. Seen in batch 16's final checks again, on 2026-12-10.
+     In no batch yet.
 
 ## v1.0
 

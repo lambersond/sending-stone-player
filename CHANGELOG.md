@@ -293,9 +293,12 @@ so an item from it is named with its number when it was built, which may since b
   items 163 to 165 are what batch 16's reviews found: the module's companions harness's
   averaged-damage rows, which pin nothing of the module's (163), the app's tree, which doesn't pass
   Prettier whole (164), and the titles of the theme's, Roll results' and the chip row's arrow rows,
-  which don't say where each key goes (165); and, seen building item 153, `uses`' world, which has
-  no enricher, so that Bardic Inspiration's description is sent as it's stored, with a warning
-  (166). The four are in no batch yet. The known limits are as they were. (app)
+  which don't say where each key goes (165); seen building item 153, `uses`' world, which has no
+  enricher, so that Bardic Inspiration's description is sent as it's stored, with a warning (166);
+  and, seen in batch 16's final checks made again, the e2e's tap on a creature's tab in
+  `companions`, lost where the page hydrates between the tap's press and its release, as the row
+  of tabs turns to avatars under it (167). The five are in no batch yet. The known limits are as
+  they were. (app)
 
 ## v0.59.0 — 2026-12-08
 

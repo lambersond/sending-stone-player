@@ -291,7 +291,9 @@ building Batch 16": `tidy`'s 154, in no batch; the added lanes' 155 to 161, in t
 162, the roller's rewrite, in no batch. `radios`, which came after that pass, has one of its own,
 from its plan's Documents section: item 153's lines added to what the pass wrote, and items 152 and
 153 done under one ROADMAP line; and items 165 and 166, found building and reviewing it, under
-"Found while building Batch 16", in no batch.
+"Found while building Batch 16", in no batch. Item 167, the e2e's tap on a creature's tab in
+`companions`, lost as its page hydrates, seen in the final checks made again on fbdb69d, stands
+there too, in no batch.
 
 **The added lanes' own lines,** in the same pass, as their plans draft them:
 
@@ -594,7 +596,14 @@ Show and the Actions layout read as radio groups, All named with its count of sp
   item 153's rows now say where each key goes (found reviewing it); and `uses`' world, which sets no
   enricher, so the module warns in each of `uses`' runs that it could not enrich Bardic
   Inspiration's description, and sends it as it's stored (seen building it).
+- **Item 167,** seen in the final checks made again on fbdb69d, where 149 of the 150 runs met
+  their wants and `companions` under `DND5E6=1` failed in part 16: filed in no batch under the same
+  heading, for you to place. `choose()` clicks a creature's tab on a fresh page before it has
+  hydrated, and where the row, drawn as tabs by the server, turns to avatars between the tap's
+  press and its release, no click lands. Its smallest fix waits for Full screen before the click,
+  in `companions`', `companionsaves`' and `constant`'s `choose()`. Older than this batch; the suite
+  passed run again alone.
 - **Known races left:** e2e/README.md's load races of `companions` under `DND5E6=1` and of
-  `toasts`' T7, and `manualdice`'s race, stay; none is in this batch. `app-tidy`'s item 156 takes
-  `transfers`' under `DND5E6=1`, and has `manualdice`'s wait log what it saw when it times out, so
-  that the race's cause shows.
+  `toasts`' T7, `manualdice`'s race, and item 167's, stay; none is in this batch. `app-tidy`'s
+  item 156 takes `transfers`' under `DND5E6=1`, and has `manualdice`'s wait log what it saw when it
+  times out, so that the race's cause shows.
