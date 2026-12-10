@@ -76,8 +76,23 @@ so an item from it is named with its number when it was built, which may since b
   renamed, none where a kind of vehicle's name or a healing type's label is, and a link refused
   "gone" once Wisdom is renamed; `groups.mjs` reads format 10 (item 100). `wildshape.mjs` checks the
   chat lines' "a" or "an" against every row of the app's own table, one ok more in the two runs that
-  reach it (item 102). `test/README.md` and `CLAUDE.md` count 58 harnesses and 144 runs, where they
-  counted 57 and 143. (module, items 94, 99, 100, 102, 118 and 125)
+  reach it (item 102). `later-dice.mjs`'s "Answers refused" stops the clock 30 seconds on before its
+  use, so the twenty refusals never run its minute out; the computer's dice of an ask rolled,
+  skipped or left to run out are set with the clock stopped short of the ask's minute; and the rolls
+  never asked while a typed use waits are made at real time, its two answers landing with the clock
+  stopped 20 seconds after the second ask. `wildshape.mjs`'s three deletions by hand check that no
+  ending is noted, then wait for the one the bridge's sweep notes for that form, where they waited
+  160 ms; and the nineteen checks in seven harnesses that want the module to fetch commands wait up
+  to 4 seconds for its polls, where they counted 150 ms (item 155). `harness-all.sh` and
+  `fvtt/paths.mjs` read dnd5e's release tags from `test/pins.env`, as the app's `e2e/env.sh` now
+  does, so a pin moves there alone; and `test/pins-check.sh`, which `harness-all.sh` runs before the
+  harnesses, checks that they follow a moved tag (item 157). `uses.mjs` pins, under Midi-QOL, Magic
+  Missile used through Midi with its damage averaged, no damage due of the app, one ok more;
+  `foundry-settings.mjs` the generation read with no system set, never a throw; and `summons.mjs`
+  and `transforms.mjs` a card's creature that isn't a compendium Actor's, or named past 200
+  characters, drawing no line (item 158). `test/README.md` and `CLAUDE.md` count 58 harnesses and
+  144 runs, where they counted 57 and 143. (module, items 94, 99, 100, 102, 118, 125, 155, 157
+  and 158)
 - **End-to-end checks.** The suites' own ways of giving a card its item go, as the module's
   stand-ins now give every message its item: `foundryWorld()`'s patch (`world-030.mjs`),
   `damagecard`'s and `feedback`'s, and `midi`'s call to `associateItems()`. The fourteen suites that
@@ -97,11 +112,13 @@ so an item from it is named with its number when it was built, which may since b
   `manualdice`, whose known race's cause isn't known, logs each hello it sent, with when it began
   and ended and its answer, and the campaign's features, when its wait for the hello times out;
   `step1`'s wait for what was true at once goes; and seven suites that import `world-030.mjs` take
-  its `capital`, and `quiet` its `same`, where each kept its own (item 156). `e2e/README.md` drops
-  alone's, uses' and transfers' rows from its known races, says that the cause of manualdice's isn't
-  known and what its note logs, and says under the moments the suites had wrong under load how a
-  dialog's first focus and a long-press's menu are read. No check's words or want changes: 63 suites
-  and 150 runs, as before. (app, items 108, 118, 120 and 156)
+  its `capital`, and `quiet` its `same`, where each kept its own (item 156). `e2e/env.sh`'s
+  `module_ready` reads dnd5e's release tags from the module's `test/pins.env`, where it typed them
+  (item 157). `e2e/README.md` drops alone's, uses' and transfers' rows from its known races, says
+  that the cause of manualdice's isn't known and what its note logs, and says under the moments the
+  suites had wrong under load how a dialog's first focus and a long-press's menu are read. No
+  check's words or want changes: 63 suites and 150 runs, as before. (app, items 108, 118, 120, 156
+  and 157)
 - **Refactors.** `capitalized`, the app's one way to start a sentence with a capital, moves
   unchanged from Wild Shape's words to `src/utils/capitals.ts`, and the five places that capitalized
   by hand use it: a menu's reason under Ask the table, the turn toast's line, a move made with no
@@ -121,7 +138,14 @@ so an item from it is named with its number when it was built, which may since b
   (`src/utils/lifecycle.ts`) for the commands route; `isTaken`, now `src/db/taken.ts`, for
   characters, the cookbook and notes; `pick` and `classesOf` (`src/lib/sheet-html.ts`) for a note's
   HTML; and `rethrown` for the tray's words. The roller's two `sonarjs/cognitive-complexity`
-  suppressions say why they stand, and point at ROADMAP item 162 (item 159). (app, items 136, 149
+  suppressions say why they stand, and point at ROADMAP item 162 (item 159). The module keeps five
+  small rules once each: dnd5e's generation in `dnd5e-generation.mjs`, which seven more scripts read
+  where they parsed the system's version by hand; whether a value is a plain object in
+  `command-checks.mjs`, for `journals.mjs` and `tidy-journal.mjs` too; whether a card names a
+  creature in `command-transform.mjs`, for a summoning's card too; whether Midi-QOL averages an
+  actor's damage in `later-dice.mjs`, for `command-uses.mjs` too; and an error's text, `errorText`,
+  beside `failedResult` in `command-rolls.mjs`, for every command's script, where five kept a
+  `messageOf` of their own and twelve spelt it out (item 158). (app and module, items 136, 149, 158
   and 159)
 - **What the module's import cycle left over.** Four declarations nothing called are gone
   (`summarizeCharacter`, `NOTE_KINDS`, `forgetWithheld` and `settingsReader`), and 98 of the 906
@@ -137,6 +161,11 @@ so an item from it is named with its number when it was built, which may since b
   refuses and it doesn't follow; its header says it checks the imports alone. Nothing the module
   sends, takes or shows changes: every harness run ends as it did before this work, line for line.
   (module, item 69)
+- **The release archive.** `module.zip` leaves out the module's `CLAUDE.md`, the rules for changing
+  it, as it leaves out the harness, and the release fails where the archive holds no `module.json`
+  at its root, or holds `CLAUDE.md`, the package files, `.nvmrc`, `.gitignore` or anything under
+  `.git`, `.github`, `tools`, `test`, `node_modules` or `.cache`. The echo listener's header says it
+  is for trying the module without the app. (module, item 161)
 - **Packages and config.** Twelve packages nothing imported or ran are dropped:
   `@hookform/resolvers`, `@types/js-cookie`, `@types/lodash`, `@vercel/analytics`,
   `@vercel/speed-insights`, `eslint-config-prettier`, `lint-staged` with its block, `lodash`,
