@@ -43,8 +43,11 @@ so an item from it is named with its number when it was built, which may since b
   else." Remove player's confirm says the loans it ends: "Bob stops playing Thorin too." where the
   row is lent, and "Bob stops playing Bram for Carol too." for each character its player plays for
   others. In the all-campaigns list, a screen reader hears who plays each character lent, after how
-  many are chosen: ", Thorin played by Bob"; nothing drawn changes. A player never lends. (app,
-  item 107)
+  many are chosen: ", Thorin played by Bob"; nothing drawn changes. A player never lends. Help gains
+  a tenth section, Lending a character, after What your Gamemaster turns on; at the Gamemaster's
+  seat its "In Foundry." says not to make the guest an Owner of the character in Foundry: every
+  whisper to the guest would then show on its own player's page too, the guest's companions would be
+  listed as its, and it would have the guest's party access. (app, item 107)
 - **Playing a character lent to you.** The player a character is lent to, its guest, plays it at its
   own page, one tap from their own. On their own character's page a strip under the header, "Also
   playing", links to each character lent to them, and on a lent one's page to their own first. A
@@ -68,7 +71,8 @@ so an item from it is named with its number when it was built, which may since b
   were dropped.", or "Thorin’s player took Thorin back, …", with "Back to Vex". A loan also ends as
   either player leaves the campaign or is removed, or as either character or the campaign is
   deleted. Rolls the guest sent that Foundry hasn't fetched yet are dropped as it ends; those it has
-  stay the character's history. (app, item 107)
+  stay the character's history. Help's Lending a character says what a guest has, under "Lent to
+  you." (app, item 107)
 - **Taking your character back.** While the Gamemaster has lent a player's character, its player is
   told so in three places, each with Take back: first under the header of its page, "Vex’s player is
   playing Thorin for you, lent by your Gamemaster.", a status, so that a loan made while the page is
@@ -80,8 +84,9 @@ so an item from it is named with its number when it was built, which may since b
   sheet hasn't arrived, Take back is in the line alone, not again under why there's no sheet. A
   player whose own character is lent out may still play another lent to them. Deleting a character
   says the loans it ends, after its own words: "Vex’s player stops playing Thorin too." where it's
-  lent, and "You stop playing Bram too." for each character lent to its player through it. (app,
-  item 107)
+  lent, and "You stop playing Bram too." for each character lent to its player through it. Help's
+  Lending a character says how, under "If you can’t come.", and under "In Foundry." that nothing
+  changes there. (app, item 107)
 
 ### Enhancements
 
@@ -106,6 +111,10 @@ so an item from it is named with its number when it was built, which may since b
   guest's roll was sent under, so that its end drops the rows still waiting. A loan goes with its
   campaign or either character, and its rows waiting with it. It is `prisma migrate diff`'s, and the
   same diff run after it is empty. (app, item 107)
+- **End-to-end checks.** `help` lists Lending a character and says ten sections where it said nine,
+  its wants unchanged (30, 4 and 4), and shoots the section at 390, at a player's seat and at the
+  Gamemaster's, for the owner's read of its words; `cookbook`'s comment on a long player's name says
+  the row's chip and buttons go onto a line of their own. (app, item 107)
 - **Jest tests.** `src/db/loans.test.ts`, `src/db/taken.test.ts` and `src/utils/loans.test.ts`, new,
   pin the loans: a lend made in one transaction, checked against the Gamemaster's own campaign, each
   of its writes as it ran; each take back and the give back ending only the loan its page showed;
@@ -150,9 +159,12 @@ so an item from it is named with its number when it was built, which may since b
   it was opened with, the view read again once it's done, focus to the panel under the notices, and
   one Take back where the sheet hasn't arrived. The list's Take back and Give back cases each
   resolve the action themselves, so that the list drawn again while it's under way is read as such.
-  The routes golden's snapshot changes on purpose, entry by entry, each gaining the loans' reads its
-  commit added, and nothing else in it moves; five route suites mock `@/db/loans` beside
-  `@/db/characters`. (app, item 107)
+  Help's `constants`, `utils` and `help-panel` tests pin Lending a character's words and its place,
+  before Signing in and out, the Gamemaster's words on In Foundry at that seat alone, never Owner at
+  a player's, the panel reaching them by its seat, and its ten sections. The routes golden's
+  snapshot changes on purpose, entry by entry, each gaining the loans' reads its commit added, and
+  nothing else in it moves; five route suites mock `@/db/loans` beside `@/db/characters`. In all,
+  456 suites and 12,293 tests, where v0.60.0-rc had 442 and 11,963. (app, item 107)
 - **Refactors.** The character chooser's boxes, `CHOOSER_CHOICES` and `CHOOSER_OPTION`, move
   unchanged to `src/constants/choosers.ts`, as the lend form draws them too; `GM_PILL` to
   `src/constants/pills.ts`, as the characters list draws the Lent pill in its look too; `askedWords`
