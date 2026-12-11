@@ -1,4 +1,4 @@
-import { LINK_STATUS } from './constants'
+import { GIVE_BACK, LINK_STATUS } from './constants'
 import { askedWords } from '@/utils/ask-words'
 import type { AlsoLink, LinkNews, LoanEnd } from '@/types/loans'
 
@@ -118,7 +118,7 @@ export function newlySaid(before: AlsoLink[], now: AlsoLink[]): string {
  * lent to you." and "Give back Thorin".
  */
 export function lentCogWords(name: string) {
-  return { line: `${name} is lent to you.`, label: `Give back ${name}` }
+  return { line: `${name} is lent to you.`, label: `${GIVE_BACK} ${name}` }
 }
 
 /** What Give back asks first, Cancel focused: its title, its words and its confirm's. */
@@ -126,7 +126,7 @@ export function giveBackWords(name: string) {
   return {
     title: `Give back ${name}?`,
     body: `You stop playing ${name}. Your Gamemaster can lend ${name} to you again.`,
-    confirm: 'Give back',
+    confirm: GIVE_BACK,
   }
 }
 

@@ -107,6 +107,20 @@ export async function giveBackAndLeave(
   redirect(characterPath(backId), RedirectType.replace)
 }
 
+/**
+ * Give back a character lent to the player (item 107), from their characters list: the loan its
+ * row was drawn for, then the list read again without it.
+ */
+export async function giveBackAction(
+  characterId: string,
+  loanId: string,
+): Promise<void> {
+  const user = await requireCheckedUser()
+  if (!areIds(characterId, loanId)) return
+  await giveBack(user.id, characterId, loanId)
+  refresh()
+}
+
 export async function removeCharacter(characterId: string): Promise<void> {
   const user = await requireCheckedUser()
   await deleteCharacter(user.id, characterId)

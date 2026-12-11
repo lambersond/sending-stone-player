@@ -3,6 +3,7 @@ import { redirect, RedirectType } from 'next/navigation'
 import {
   chooseActor,
   deleteCharacterAndLeave,
+  giveBackAction,
   giveBackAndLeave,
   joinAsCharacter,
   makeCookbookCode,
@@ -437,4 +438,48 @@ describe('app/characters/actions, giving back a character lent to the player fro
       expect(redirect).not.toHaveBeenCalled()
     },
   )
+})
+
+describe('app/characters/actions, giving back a character lent to the player from their characters list, from item 107', () => {
+  beforeEach(() => {
+    jest.mocked(requireCheckedUser).mockReset()
+    jest.mocked(requireCheckedUser).mockResolvedValue({ id: 'user-1' } as any)
+  })
+
+  it('gives back the loan the row was drawn for, then reads the list again', async () => {
+    jest.mocked(giveBack).mockResolvedValue(true)
+
+    await giveBackAction('char-thorin', 'loan-1')
+
+    expect(giveBack).toHaveBeenCalledWith('user-1', 'char-thorin', 'loan-1')
+    expect(refresh).toHaveBeenCalledTimes(1)
+    expect(jest.mocked(giveBack).mock.invocationCallOrder[0]).toBeLessThan(
+      jest.mocked(refresh).mock.invocationCallOrder[0],
+    )
+  })
+
+  it('needs someone signed in', async () => {
+    jest
+      .mocked(requireCheckedUser)
+      .mockRejectedValue(new Error('NEXT_REDIRECT'))
+
+    await expect(giveBackAction('char-thorin', 'loan-1')).rejects.toThrow(
+      'NEXT_REDIRECT',
+    )
+    expect(giveBack).not.toHaveBeenCalled()
+    expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['a character id that is no string', { not: '' }, 'loan-1'],
+    ['an empty character id', '', 'loan-1'],
+    ['a loan id that is no string', 'char-thorin', 7],
+    ['an empty loan id', 'char-thorin', ''],
+  ])('gives back nothing for %s', async (_, characterId, loanId) => {
+    await giveBackAction(characterId as any, loanId as any)
+
+    expect(requireCheckedUser).toHaveBeenCalled()
+    expect(giveBack).not.toHaveBeenCalled()
+    expect(refresh).not.toHaveBeenCalled()
+  })
 })

@@ -61,6 +61,7 @@ jest.mock('@/db/table', () => ({ getTableView: jest.fn() }))
 jest.mock('@/app/characters/actions', () => ({
   chooseActor: jest.fn(),
   deleteCharacterAndLeave: jest.fn(),
+  giveBackAction: jest.fn(),
   giveBackAndLeave: jest.fn(),
   joinAsCharacter: jest.fn(),
   makeCookbookCode: jest.fn(),

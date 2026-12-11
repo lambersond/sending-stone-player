@@ -28,9 +28,11 @@ it("draws one row in the list's own boxes: the list, the row, the link across it
           campaignTitle: 'The Lonely Mountain',
           campaignId: 'c1',
           actorId: 'actor-thorin',
+          held: [],
         },
       ]}
       onRemove={jest.fn()}
+      giveBack={jest.fn()}
     />,
   )
   const link = screen.getByRole('link', { name: /Thorin/ })
