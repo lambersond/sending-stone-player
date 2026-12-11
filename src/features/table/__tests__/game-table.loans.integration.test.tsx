@@ -100,8 +100,12 @@ const renderTable = (shown: TableView, given: Partial<GameTableProps> = {}) =>
 const guest = (giveBack = jest.fn(async () => {})) => ({ giveBack })
 
 // A strip's link followed notes its page for the next page's strip, which would focus its link back
-// in a later case: each starts with the tab's note gone.
-beforeEach(() => sessionStorage.clear())
+// in a later case: each starts with the tab's note gone. The journal's server a case serves stays
+// as fetch, as clearing mocks keeps what they do: each starts with none answering.
+beforeEach(() => {
+  sessionStorage.clear()
+  globalThis.fetch = jest.fn()
+})
 
 describe('components/game-table, a character lent to the player (item 107)', () => {
   it("names it with the Lent pill, said as lent to them, and offers none of its player's Delete", () => {
