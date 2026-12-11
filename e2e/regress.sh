@@ -394,3 +394,13 @@ run summons 68 DND5E6=1
 run summons 6 SKEW=053 MODULE=$O/module-0.53.0
 run summons 38 SKEW=057 MODULE=$O/module-0.57.0
 run summons 57 SKEW=058 MODULE=$O/module-0.58.0
+# Guest access (v0.61, item 107): the Gamemaster lends Bob's Thorin to Carol, who plays Vex; the
+# form's words, the toast, "Played by Carol" and focus; Carol's list, her strip, the Lent pill,
+# Thorin's own sheet and her cog's Give back, at 390 and 360; her Perception check made in Foundry
+# as Bob's, through the loan; a whisper to Bob on her page and her own place in its chat; Vex
+# counted at the table from Thorin's page; a save asked of Thorin and his turn on Vex's strip, each
+# said once; Thorin counted at the table from Vex's page; Bob's page, cog and list while it's lent,
+# Delete's words; Alice, the Gamemaster, no seat at Thorin's page; Bob's take back with a roll on
+# its way, dropped; the Gamemaster's take back; Carol's give back, with Bob's Balin lent to her too,
+# its loan kept; the all-campaigns list's words; Carol removed and locked out.
+run guests 57 SHOTS=$O/shots-guests

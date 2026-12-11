@@ -420,7 +420,8 @@ export async function foundryWorld({ system = DND5E6 ? '6.0.5' : '5.3.3', dice6 
   // Neither player is in Foundry: they follow the game in the app.
   alice.active = false
   bob.active = false
-  // Two more players, Foundry users with no seat in the app, as a suite asks.
+  // Two more players, Foundry users, as a suite asks: with no seat in the app but where a suite gives
+  // Carol, seed.sql's third player, one (guests, wildshape).
   if (more) {
     for (const [id, name] of [['carol', 'Carol'], ['dana', 'Dana']]) user(id, name).active = false
   }
