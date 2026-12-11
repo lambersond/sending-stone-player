@@ -158,7 +158,7 @@ model Verification {
 // A character a user plays: one of a campaign's characters, chosen from its list after following
 // the Gamemaster's invite link.
 model Character {
-  id             String         @id @default(cuid())
+  id             String             @id @default(cuid())
   // The character's name in Foundry when it was chosen.
   name           String
   // The game's origin, such as https://my-game.forge-vtt.com, and the campaign's title, when the
@@ -169,7 +169,7 @@ model Character {
   // before players chose from a campaign's characters, until its player chooses, and for one whose
   // campaign was removed.
   campaignId     String?
-  campaign       Campaign?      @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  campaign       Campaign?          @relation(fields: [campaignId], references: [id], onDelete: SetNull)
   actorId        String?
   // When its player last had the chat in view, or another device of theirs did: messages sent
   // after it are unread.
@@ -180,19 +180,76 @@ model Character {
   tableSeenAt    DateTime?
   // Whether its player types in what their own dice show for its rolls, on every device, as they
   // set it in the sheet's settings: offered only while its campaign's game lets them (module 0.32.0).
-  manualDice     Boolean        @default(false)
+  manualDice     Boolean            @default(false)
   userId         String
-  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
   rollRequests   RollRequest[]
   cookbookLink   CookbookLink?
   cookbookDishes CookbookDish[]
+  // While its campaign's Gamemaster has lent it to another of the campaign's players (item 107):
+  // the loan.
+  loan           CharacterLoan?     @relation("lent")
+  // The other players' characters lent to its player, held through it (item 107).
+  loansHeld      CharacterLoan[]    @relation("guest")
+  // Its takings back from a guest (item 107), and those of the characters lent to its player.
+  loanEnds       CharacterLoanEnd[] @relation("loanEnded")
+  loanEndsHeld   CharacterLoanEnd[] @relation("loanEndedGuest")
 
   // One player per character.
   @@unique([campaignId, actorId], name: "campaignActor")
   @@index([userId])
   @@map("character")
+}
+
+// A character a campaign's Gamemaster lent to another of its players (item 107), who plays it at
+// its own page, as its player does, through their own character in the campaign: one guest at a
+// time, until its player or the Gamemaster takes it back, the guest gives it back, or either
+// character or the campaign goes. A loan ends by being deleted.
+model CharacterLoan {
+  id               String        @id @default(cuid())
+  campaignId       String
+  campaign         Campaign      @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  // The character lent: one guest at a time.
+  characterId      String        @unique
+  character        Character     @relation("lent", fields: [characterId], references: [id], onDelete: Cascade)
+  // The actor lent, which the guest's seat checks is still the character's.
+  actorId          String
+  // The guest's own character in the campaign, through which they hold it.
+  guestCharacterId String
+  guestCharacter   Character     @relation("guest", fields: [guestCharacterId], references: [id], onDelete: Cascade)
+  // The guest's own place in its chat and their own typed-dice switch for it, apart from its
+  // player's.
+  chatReadAt       DateTime?
+  manualDice       Boolean       @default(false)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  // The guest's rolls and the rest sent under it, while Foundry hasn't fetched them.
+  rollRequests     RollRequest[]
+
+  // The loans held through a guest's character, and its delete's cascade.
+  @@index([guestCharacterId])
+  @@map("character_loan")
+}
+
+// Who took a character back from its guest (item 107), for the guest's page to say so once it no
+// longer opens: written by a take back alone, deleted when the same character is lent to the same
+// guest's character again, and gone with either character. Never read for access.
+model CharacterLoanEnd {
+  id               String    @id @default(cuid())
+  characterId      String
+  character        Character @relation("loanEnded", fields: [characterId], references: [id], onDelete: Cascade)
+  // The guest's own character, through which they held it.
+  guestCharacterId String
+  guestCharacter   Character @relation("loanEndedGuest", fields: [guestCharacterId], references: [id], onDelete: Cascade)
+  // Whether the campaign's Gamemaster took it back, rather than its player.
+  byGm             Boolean
+  endedAt          DateTime  @default(now())
+
+  @@unique([characterId, guestCharacterId])
+  @@index([guestCharacterId])
+  @@map("character_loan_end")
 }
 
 // A campaign in a Foundry game, set up here by its Gamemaster with the secret their Sending Stone
@@ -363,6 +420,8 @@ model Campaign {
   journalBooks        JournalBook[]
   cookbookLinks       CookbookLink[]
   cookbookDishes      CookbookDish[]
+  // Its characters lent to its other players (item 107).
+  loans               CharacterLoan[]
 
   @@unique([origin, foundryId], name: "originCampaign")
   @@index([ownerId])
@@ -509,6 +568,11 @@ model RollRequest {
   // What the module reported: the roll as the game made it, or why it couldn't.
   result        Json?
   completedAt   DateTime?
+  // A guest's (item 107): the loan it was sent under. Its loan's end drops it while it's waiting to
+  // be fetched, and one written after its loan has gone fails; one Foundry has stays the
+  // character's, unset as the loan ends. Unset on every other row.
+  loanId        String?
+  loan          CharacterLoan?    @relation(fields: [loanId], references: [id], onDelete: Cascade)
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
 
@@ -516,6 +580,7 @@ model RollRequest {
   @@index([characterId, createdAt])
   @@index([campaignId, actorId, role, createdAt])
   @@index([useId])
+  @@index([loanId])
   @@map("roll_request")
 }
 

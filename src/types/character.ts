@@ -19,9 +19,9 @@ export type Character = {
 }
 
 /**
- * Who is at a character's sheet (#156): its player, or its campaign's Gamemaster rolling as it.
- * A Gamemaster's seat has no Character of its own, so no `characterId` and no `chatReadAt`, but
- * always a campaign and an actor.
+ * Who is at a character's sheet (#156): its player, or its campaign's Gamemaster rolling as it,
+ * or from item 107 another player it's lent to, as its player. A Gamemaster's seat has no Character
+ * of its own, so no `characterId` and no `chatReadAt`, but always a campaign and an actor.
  */
 export type SheetSeat = Pick<
   Character,
@@ -43,6 +43,15 @@ export type SheetSeat = Pick<
    * player, chat and limits the seat's are; `actorId` is then the companion's key.
    */
   companion?: { of: string; entry: CompanionEntry }
+  /**
+   * At a character lent to the seat's user (item 107): the loan, and the guest's own character in
+   * the campaign it's held through, whose page the lent one's strip goes back to. `characterId`
+   * is then the lent character's, and `chatReadAt` and `manualDice` the loan's.
+   */
+  guest?: {
+    loanId: string
+    via: { id: string; name: string; actorId: string; manualDice: boolean }
+  }
 }
 
 /**
