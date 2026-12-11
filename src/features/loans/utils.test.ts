@@ -2,12 +2,15 @@ import {
   endedSaid,
   giveBackWords,
   lentCogWords,
+  lentOutCogWords,
+  lentOutWords,
   linkLabel,
   newlySaid,
   newsKey,
   newsSaid,
   newsWords,
   statusLine,
+  takeBackWords,
   takenBackWords,
 } from './utils'
 import type { AlsoLink, LinkNews } from '@/types/loans'
@@ -254,4 +257,44 @@ describe('takenBackWords', () => {
       }).body,
     ).toMatch(/^Bras’s player took Bras back,/)
   })
+})
+
+describe('lentOutWords, lentOutCogWords and takeBackWords, the absent player’s (item 107)', () => {
+  it.each([
+    [
+      'Vex',
+      'Thorin',
+      'Vex’s player is playing Thorin for you, lent by your Gamemaster.',
+      'Take back Thorin',
+      'Take back Thorin?',
+      'Vex’s player stops playing Thorin. Rolls they’ve sent that haven’t reached your Gamemaster’s game yet are dropped.',
+    ],
+    [
+      'Bras',
+      'Thorin',
+      'Bras’s player is playing Thorin for you, lent by your Gamemaster.',
+      'Take back Thorin',
+      'Take back Thorin?',
+      'Bras’s player stops playing Thorin. Rolls they’ve sent that haven’t reached your Gamemaster’s game yet are dropped.',
+    ],
+    [
+      'Vex',
+      'Bras',
+      'Vex’s player is playing Bras for you, lent by your Gamemaster.',
+      'Take back Bras',
+      'Take back Bras?',
+      'Vex’s player stops playing Bras. Rolls they’ve sent that haven’t reached your Gamemaster’s game yet are dropped.',
+    ],
+  ])(
+    'says %s’s player plays %s, lent by the Gamemaster, and asks first',
+    (guest, name, line, label, title, body) => {
+      expect(lentOutWords(guest, name)).toBe(line)
+      expect(lentOutCogWords(guest, name)).toEqual({ line, label })
+      expect(takeBackWords(guest, name)).toEqual({
+        title,
+        body,
+        confirm: 'Take back',
+      })
+    },
+  )
 })

@@ -14,6 +14,7 @@ import {
   revokeCookbookCode,
   setLentManualDice,
   setManualDice,
+  takeBackAction,
 } from './actions'
 import {
   chooseCharacter,
@@ -23,7 +24,12 @@ import {
   setCharacterManualDice,
 } from '@/db/characters'
 import { makeCookbookLink, revokeCookbookLink } from '@/db/cookbook'
-import { giveBack, markLoanChatRead, setLoanManualDice } from '@/db/loans'
+import {
+  giveBack,
+  markLoanChatRead,
+  setLoanManualDice,
+  takeBackAsPlayer,
+} from '@/db/loans'
 import { requireCheckedUser } from '@/lib/session'
 
 jest.mock('next/cache', () => ({ refresh: jest.fn() }))
@@ -48,6 +54,7 @@ jest.mock('@/db/loans', () => ({
   giveBack: jest.fn(),
   markLoanChatRead: jest.fn(),
   setLoanManualDice: jest.fn(),
+  takeBackAsPlayer: jest.fn(),
 }))
 jest.mock('@/lib/session', () => ({ requireCheckedUser: jest.fn() }))
 
@@ -482,4 +489,62 @@ describe('app/characters/actions, giving back a character lent to the player fro
     expect(giveBack).not.toHaveBeenCalled()
     expect(refresh).not.toHaveBeenCalled()
   })
+})
+
+describe('app/characters/actions, taking back a character of the player’s lent out, from its page or their characters list, from item 107', () => {
+  beforeEach(() => {
+    jest.mocked(requireCheckedUser).mockReset()
+    jest.mocked(requireCheckedUser).mockResolvedValue({ id: 'user-1' } as any)
+  })
+
+  it.each([
+    ['ended', true],
+    ['already gone, or another lent meanwhile', false],
+  ])(
+    'takes back the loan the page or row was drawn for, scoped by the player, then reads the page again, the loan %s',
+    async (_, ended) => {
+      jest.mocked(takeBackAsPlayer).mockResolvedValue(ended)
+
+      await expect(takeBackAction('char-thorin', 'loan-1')).resolves.toBe(ended)
+      expect(takeBackAsPlayer).toHaveBeenCalledWith(
+        'user-1',
+        'char-thorin',
+        'loan-1',
+      )
+      expect(refresh).toHaveBeenCalledTimes(1)
+      expect(
+        jest.mocked(takeBackAsPlayer).mock.invocationCallOrder[0],
+      ).toBeLessThan(jest.mocked(refresh).mock.invocationCallOrder[0])
+    },
+  )
+
+  it('needs someone signed in', async () => {
+    jest
+      .mocked(requireCheckedUser)
+      .mockRejectedValue(new Error('NEXT_REDIRECT'))
+
+    await expect(takeBackAction('char-thorin', 'loan-1')).rejects.toThrow(
+      'NEXT_REDIRECT',
+    )
+    expect(takeBackAsPlayer).not.toHaveBeenCalled()
+    expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['a character id that is no string', { not: '' }, 'loan-1'],
+    ['an empty character id', '', 'loan-1'],
+    ['a loan id that is no string', 'char-thorin', 7],
+    ['an empty loan id', 'char-thorin', ''],
+  ])(
+    'takes back nothing, and says so, for %s',
+    async (_, characterId, loanId) => {
+      await expect(
+        takeBackAction(characterId as any, loanId as any),
+      ).resolves.toBe(false)
+
+      expect(requireCheckedUser).toHaveBeenCalled()
+      expect(takeBackAsPlayer).not.toHaveBeenCalled()
+      expect(refresh).not.toHaveBeenCalled()
+    },
+  )
 })

@@ -42,9 +42,10 @@ import type { SheetSettingsProps } from './types'
  * toasts or in a banner, the theme, from v0.44 whether the Character tab shows the favorites too,
  * and how the Actions tab is laid out; and since round 0.39.0,
  * at the player's own seat, Configure Magical Cookbook, which opens their Magical Recipe Book in a
- * modal, and above it, from item 107, what's said of a character's loan, with its button, as Give
- * back, which asks first; and last, in every cog, Help: How to use Sending Stone, which opens the
- * page's Help, where it has one (ROADMAP item 12), then Report a bug and Request a feature. It
+ * modal, and above it, from item 107, what's said of a character's loan, with its button, as the
+ * guest's Give back, or its player's Take back, which asks first; and last, in every cog, Help: How
+ * to use Sending Stone, which opens the page's Help, where it has one (ROADMAP item 12), then
+ * Report a bug and Request a feature. It
  * opens as `ExactAmount`'s popover does, by a click or tap, or Enter or Space, its first setting
  * taking focus; Escape, a click or tap elsewhere, or the cog again closes it. It stays open as
  * settings change, for several to be changed at once.

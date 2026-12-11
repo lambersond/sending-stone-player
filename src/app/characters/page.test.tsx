@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { giveBackAction } from './actions'
+import { giveBackAction, takeBackAction } from './actions'
 import CharactersPage from './page'
 import { listCharacters } from '@/db/characters'
 import { requireUser } from '@/lib/session'
@@ -12,6 +12,7 @@ jest.mock('./actions', () => ({
   giveBackAction: jest.fn(),
   openInvite: jest.fn(),
   removeCharacter: jest.fn(),
+  takeBackAction: jest.fn(),
 }))
 
 describe('app/characters/page', () => {
@@ -85,6 +86,32 @@ describe('app/characters/page', () => {
       ).getByRole('button', { name: 'Give back' }),
     )
     expect(giveBackAction).toHaveBeenCalledWith('char-thorin', 'loan-1')
+  })
+
+  it('takes back a character of the user’s lent out from its row, by its loan (item 107)', async () => {
+    jest.mocked(listCharacters).mockResolvedValue([
+      {
+        id: 'char-thorin',
+        name: 'Thorin',
+        gameUrl: 'https://my-game.forge-vtt.com',
+        campaignTitle: 'Erebor',
+        campaignId: 'c1',
+        actorId: 'actor-thorin',
+        lentTo: { loanId: 'loan-1', name: 'Vex' },
+        held: [],
+      },
+    ])
+    jest.mocked(takeBackAction).mockResolvedValue(true)
+    const user = userEvent.setup()
+    render(await streamed(await CharactersPage()))
+
+    await user.click(screen.getByRole('button', { name: 'Take back Thorin' }))
+    await user.click(
+      within(
+        screen.getByRole('dialog', { name: 'Take back Thorin?' }),
+      ).getByRole('button', { name: 'Take back' }),
+    )
+    expect(takeBackAction).toHaveBeenCalledWith('char-thorin', 'loan-1')
   })
 
   it('suggests joining a campaign when there are none', async () => {

@@ -13,20 +13,30 @@ export const LENT_PILL = { word: 'Lent', said: ' to you' } as const
 /** Give back's word, on its buttons and its confirm's. */
 export const GIVE_BACK = 'Give back'
 
+/** Take back's word, the absent player's, on its buttons and its confirm's. */
+export const TAKE_BACK = 'Take back'
+
 /** What a guest's characters list says under a character lent to them (P6). */
 export const LENT_BY_GM = 'Lent to you by your Gamemaster.'
 
 /**
- * The strip under a lent character's row in a characters list (P6). Its words take what the
- * button leaves (`LOAN_WORDS`), so the button stays on the right, the words wrapping beside it.
+ * The strip under a lent character's row in a characters list (P6), the guest's or its player's.
+ * Its words take what the button leaves (`LOAN_WORDS`), so the button stays on the right, the words
+ * wrapping beside it.
  */
 export const LOAN_STRIP =
   'flex items-center gap-3 rounded-b-2xl border-t border-border bg-primary/5 px-4 py-2 text-sm'
 
-/** The words of a strip beside Give back: no word left alone on a line. */
-export const LOAN_WORDS = 'min-w-0 flex-1 text-pretty'
+/**
+ * The words beside Give back or Take back, in a characters list's strip and in the line on the
+ * absent player's page: no word left alone on a line, and a name too long for one broken to fit.
+ */
+export const LOAN_WORDS = 'min-w-0 flex-1 text-pretty wrap-break-word'
 
-/** Give back as a word, drawn as the companion ask notice's Show: a finger tall on a phone. */
+/**
+ * Give back or Take back as a word, drawn as the companion ask notice's Show: a finger tall on a
+ * phone.
+ */
 export const LOAN_BUTTON =
   'inline-flex min-h-11 shrink-0 items-center rounded-xl border border-primary/40 px-3 text-sm font-semibold text-primary-text transition-colors hover:bg-primary/10 sm:min-h-9'
 

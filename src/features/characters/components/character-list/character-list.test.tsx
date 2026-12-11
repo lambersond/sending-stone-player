@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CharacterList } from './character-list'
 import type { HeldLoan, ListedCharacter } from '@/types/loans'
@@ -43,6 +43,12 @@ const bobs = (held: HeldLoan[]): ListedCharacter[] => [
 const THORIN = lent('char-thorin', 'Thorin', 'loan-1')
 const BRAM = lent('char-bram', 'Bram', 'loan-2')
 
+/** Alice's Thorin, lent by the Gamemaster to Bob, who plays Vex, on the loan given (item 107). */
+const alices = (loanId?: string): ListedCharacter[] => [
+  { ...characters[0], ...(loanId && { lentTo: { loanId, name: 'Vex' } }) },
+  characters[1],
+]
+
 describe('components/character-list', () => {
   it('links each character to its page', () => {
     render(
@@ -50,6 +56,7 @@ describe('components/character-list', () => {
         characters={characters}
         onRemove={jest.fn()}
         giveBack={jest.fn()}
+        takeBack={jest.fn()}
       />,
     )
 
@@ -78,6 +85,7 @@ describe('components/character-list', () => {
         characters={characters}
         onRemove={onRemove}
         giveBack={jest.fn()}
+        takeBack={jest.fn()}
       />,
     )
 
@@ -103,6 +111,7 @@ describe('components/character-list, characters lent to the player (item 107)', 
         characters={bobs([THORIN, BRAM])}
         onRemove={jest.fn()}
         giveBack={jest.fn()}
+        takeBack={jest.fn()}
       />,
     )
 
@@ -125,6 +134,7 @@ describe('components/character-list, characters lent to the player (item 107)', 
         characters={bobs([THORIN])}
         onRemove={jest.fn()}
         giveBack={jest.fn()}
+        takeBack={jest.fn()}
       />,
     )
 
@@ -166,6 +176,7 @@ describe('components/character-list, characters lent to the player (item 107)', 
           characters={bobs(held)}
           onRemove={jest.fn()}
           giveBack={giveBack}
+          takeBack={jest.fn()}
         />
       )
       const giveBack = jest.fn(async () => {
@@ -195,6 +206,7 @@ describe('components/character-list, characters lent to the player (item 107)', 
         characters={bobs(held)}
         onRemove={jest.fn()}
         giveBack={jest.fn()}
+        takeBack={jest.fn()}
       />
     )
     const { rerender } = render(list([THORIN]))
@@ -203,5 +215,118 @@ describe('components/character-list, characters lent to the player (item 107)', 
 
     expect(screen.queryByRole('link', { name: /^Thorin/ })).toBeNull()
     expect(document.body).toHaveFocus()
+  })
+})
+
+describe('components/character-list, a character of the player’s lent out (item 107)', () => {
+  it('draws under its row, inside its card, who plays it and Take back, keeping its link and Delete', () => {
+    render(
+      <CharacterList
+        characters={alices('loan-1')}
+        onRemove={jest.fn()}
+        giveBack={jest.fn()}
+        takeBack={jest.fn()}
+      />,
+    )
+
+    const link = screen.getByRole('link', { name: /^Thorin/ })
+    expect(link).toHaveAttribute('href', '/characters/char-1')
+    expect(link).toHaveClass('rounded-tl-2xl')
+    const row = link.closest('li') as HTMLElement
+    expect(
+      within(row).getByRole('button', { name: 'Delete Thorin' }),
+    ).toBeInTheDocument()
+    const line = within(row).getByText(
+      'Vex’s player is playing Thorin for you, lent by your Gamemaster.',
+    )
+    expect(line.parentElement).toHaveClass('rounded-b-2xl', 'bg-primary/5')
+    // A name too long for the strip's line is broken to fit, not run under Take back.
+    expect(line).toHaveClass('wrap-break-word')
+    const button = within(row).getByRole('button', {
+      name: 'Take back Thorin',
+    })
+    expect(button).toHaveTextContent(/^Take back Thorin$/)
+    // Seen as Take back alone, as on the page's line; its name said to a screen reader.
+    expect(button.querySelector('.sr-only')).toHaveTextContent(/^ Thorin$/, {
+      normalizeWhitespace: false,
+    })
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(button).toHaveAccessibleDescription(
+      'Vex’s player is playing Thorin for you, lent by your Gamemaster.',
+    )
+    // A character not lent has no strip.
+    const vex = screen.getByRole('link', { name: /^Vex/ })
+    expect(vex).toHaveClass('rounded-l-2xl')
+    expect(
+      within(vex.closest('li') as HTMLElement).queryByRole('button', {
+        name: /Take back/,
+      }),
+    ).toBeNull()
+  })
+
+  it.each([
+    ['before the action is done', true],
+    ['after it', false],
+  ])(
+    'takes back the loan the row was drawn for, after asking, focus going to its link as the strip goes, the list read again %s',
+    async (_, early) => {
+      const user = userEvent.setup()
+      const list = (loanId?: string) => (
+        <CharacterList
+          characters={alices(loanId)}
+          onRemove={jest.fn()}
+          giveBack={jest.fn()}
+          takeBack={takeBack}
+        />
+      )
+      const taking = Promise.withResolvers<boolean>()
+      const takeBack = jest.fn(() => taking.promise)
+      const { rerender } = render(list('loan-1'))
+
+      await user.click(screen.getByRole('button', { name: 'Take back Thorin' }))
+      const dialog = screen.getByRole('dialog', { name: 'Take back Thorin?' })
+      expect(dialog).toHaveTextContent(
+        'Vex’s player stops playing Thorin. Rolls they’ve sent that haven’t reached your Gamemaster’s game yet are dropped.',
+      )
+      expect(takeBack).not.toHaveBeenCalled()
+      await user.click(
+        within(dialog).getByRole('button', { name: 'Take back' }),
+      )
+      expect(takeBack).toHaveBeenCalledWith('char-1', 'loan-1')
+      // Read again while the action is still under way, as a refreshed page can be drawn before
+      // the action's answer is: the strip goes at once, its button and confirm with it.
+      if (early) {
+        rerender(list())
+        expect(screen.queryByText(/^Vex’s player is playing/)).toBeNull()
+      }
+      await act(async () => taking.resolve(true))
+      if (!early) rerender(list())
+
+      await waitFor(() =>
+        expect(screen.getByRole('link', { name: /^Thorin/ })).toHaveFocus(),
+      )
+      expect(screen.queryByText(/^Vex’s player is playing/)).toBeNull()
+    },
+  )
+
+  it('takes back nothing on Cancel', async () => {
+    const user = userEvent.setup()
+    const takeBack = jest.fn(async () => true)
+    render(
+      <CharacterList
+        characters={alices('loan-1')}
+        onRemove={jest.fn()}
+        giveBack={jest.fn()}
+        takeBack={takeBack}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Take back Thorin' }))
+    await user.click(
+      within(
+        screen.getByRole('dialog', { name: 'Take back Thorin?' }),
+      ).getByRole('button', { name: 'Cancel' }),
+    )
+    expect(takeBack).not.toHaveBeenCalled()
   })
 })

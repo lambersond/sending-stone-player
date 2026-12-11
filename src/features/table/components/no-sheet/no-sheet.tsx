@@ -28,8 +28,9 @@ const NO_SHEET_ACTION =
  * @param playing - Whether the character plays one of its campaign's characters, with a journal.
  * @param cookbook - Where the Magical Recipe Book is offered: the player's own seat alone.
  * @param entry - The Magical Recipe Book's button and dialog, as `useCookbookEntry` has them.
- * @param loan - From item 107, the character's loan, as its cog says it where there's a sheet: its
- *   line, and its button, as Give back Thorin, which asks first.
+ * @param loan - From item 107, a character lent to the seat's user, as its cog says it where
+ *   there's a sheet: its line, and Give back Thorin, which asks first. Never its player's Take
+ *   back, which the line under the header offers, sheet or none.
  */
 export function NoSheet({
   name,

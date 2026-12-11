@@ -13,3 +13,12 @@ export const CHARACTER_ROW_LINK = 'flex min-w-0 flex-1 items-center gap-4 p-4'
 
 /** A character's avatar, 44 px across. */
 export const CHARACTER_AVATAR = 'size-11'
+
+/**
+ * From item 107, a character's row with a strip beneath it, inside its card: a character lent to
+ * the player, or one of their own lent out. The card, then the row in it, as `CHARACTER_ROW`'s.
+ */
+export const CHARACTER_CARD =
+  'group rounded-2xl border border-border bg-card transition-colors hover:border-primary/50'
+
+export const CHARACTER_CARD_ROW = 'flex items-center pr-2'

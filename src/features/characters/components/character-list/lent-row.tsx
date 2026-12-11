@@ -2,7 +2,12 @@ import { useId } from 'react'
 import clsx from 'clsx'
 import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
-import { CHARACTER_AVATAR, CHARACTER_ROW_LINK } from './constants'
+import {
+  CHARACTER_AVATAR,
+  CHARACTER_CARD,
+  CHARACTER_CARD_ROW,
+  CHARACTER_ROW_LINK,
+} from './constants'
 import { GiveBackButton } from './give-back-button'
 import { rowLine } from './utils'
 import { Avatar } from '@/components/avatar/avatar'
@@ -24,8 +29,8 @@ import type { LentRowProps } from './types'
 export function LentRow({ loan, backId, giveBack }: Readonly<LentRowProps>) {
   const lineId = useId()
   return (
-    <li className='group rounded-2xl border border-border bg-card transition-colors hover:border-primary/50'>
-      <div className='flex items-center pr-2'>
+    <li className={CHARACTER_CARD}>
+      <div className={CHARACTER_CARD_ROW}>
         <Link
           href={characterPath(loan.id)}
           className={clsx(CHARACTER_ROW_LINK, 'rounded-tl-2xl')}

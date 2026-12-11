@@ -1,4 +1,4 @@
-import { placesBeside, rowControlOf } from './focus-beside'
+import { firstPanel, placesBeside, rowControlOf } from './focus-beside'
 
 /** The page, as drawn: each element of note with an id. */
 const page = (html: string) => {
@@ -101,5 +101,40 @@ describe('utils/focus-beside', () => {
     expect(rowControlOf(open)?.id).toBe('b')
     expect(rowControlOf(null)).toBeUndefined()
     expect(rowControlOf(undefined)).toBeUndefined()
+  })
+})
+
+describe('utils/focus-beside, the panel under a table’s notices', () => {
+  afterEach(() => document.body.replaceChildren())
+
+  it.each([
+    [
+      'the first of the ids given that the page holds, in their order',
+      '<div id="creature-panel-self"><div id="sheet-panel"></div></div>',
+      ['sheet-panel', 'creature-panel-self'],
+      'sheet-panel',
+    ],
+    [
+      'the next where the first isn’t drawn, as the character’s own panel with no sheet',
+      '<div id="creature-panel-self"></div>',
+      ['sheet-panel', 'creature-panel-self'],
+      'creature-panel-self',
+    ],
+    [
+      'an id a selector would misread, as a companion’s key can hold',
+      '<div id="creature-panel-Actor.wolf"></div>',
+      ['creature-Actor.wolf-sheet-panel', 'creature-panel-Actor.wolf'],
+      'creature-panel-Actor.wolf',
+    ],
+  ])('finds %s', (_, html, panels, found) => {
+    page(html)
+
+    expect(firstPanel(panels)?.id).toBe(found)
+  })
+
+  it('finds none where the page holds none of them', () => {
+    page('<div id="chat-pane"></div>')
+
+    expect(firstPanel(['sheet-panel', 'creature-panel-self'])).toBeUndefined()
   })
 })

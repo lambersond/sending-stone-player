@@ -41,8 +41,9 @@ export type SheetSettingsProps = {
    */
   cookbook?: { onOpen: () => void }
   /**
-   * From item 107, a character's loan, at its own pane: what the cog says of it, as "Thorin is lent
-   * to you.", and its button, as Give back Thorin, which asks first in a modal of its own.
+   * From item 107, a character's loan, at its own pane: what the cog says of it, and its button,
+   * as "Thorin is lent to you." and Give back Thorin at the guest's seat, or who plays it and Take
+   * back Thorin at its player's own; either asks first in a modal of its own.
    */
   loan?: { line: string; label: string; onOpen: () => void }
 }

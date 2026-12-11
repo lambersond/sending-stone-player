@@ -33,6 +33,7 @@ it("draws one row in the list's own boxes: the list, the row, the link across it
       ]}
       onRemove={jest.fn()}
       giveBack={jest.fn()}
+      takeBack={jest.fn()}
     />,
   )
   const link = screen.getByRole('link', { name: /Thorin/ })

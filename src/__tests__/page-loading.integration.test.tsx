@@ -72,6 +72,7 @@ jest.mock('@/app/characters/actions', () => ({
   revokeCookbookCode: jest.fn(),
   setLentManualDice: jest.fn(),
   setManualDice: jest.fn(),
+  takeBackAction: jest.fn(),
 }))
 jest.mock('@/app/campaigns/actions', () => ({ setUpCampaignAction: jest.fn() }))
 

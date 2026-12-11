@@ -11,6 +11,7 @@ import {
   revokeCookbookCode,
   setLentManualDice,
   setManualDice,
+  takeBackAction,
 } from '../actions'
 import CharacterPage, { generateMetadata } from './page'
 import { getCampaignChoice } from '@/db/campaigns'
@@ -39,6 +40,7 @@ jest.mock('../actions', () => ({
   revokeCookbookCode: jest.fn(),
   setLentManualDice: jest.fn(),
   setManualDice: jest.fn(),
+  takeBackAction: jest.fn(),
 }))
 jest.mock('@/db/campaigns', () => ({ getCampaignChoice: jest.fn() }))
 jest.mock('@/db/loans', () => ({ loanEnd: jest.fn() }))
@@ -175,6 +177,7 @@ describe('app/characters/[id]/page', () => {
       'markChatRead',
       'revokeCookbookCode',
       'setManualDice',
+      'takeBack',
     ])
     expect(getCampaignChoice).not.toHaveBeenCalled()
     expect(loanEnd).not.toHaveBeenCalled()
@@ -215,6 +218,7 @@ describe('app/characters/[id]/page', () => {
     expect(setLentManualDice).toHaveBeenCalledWith('char-1', false)
     expect(markChatReadUpTo).not.toHaveBeenCalled()
     expect(setManualDice).not.toHaveBeenCalled()
+    expect(takeBackAction).not.toHaveBeenCalled()
   })
 
   it("offers the campaign's characters to one yet to choose which it is", async () => {
@@ -277,6 +281,15 @@ describe('app/characters/[id]/page', () => {
     expect(makeCookbookCode).toHaveBeenCalledWith('char-1')
     await user.click(screen.getByRole('button', { name: 'Revoke the code' }))
     expect(revokeCookbookCode).toHaveBeenCalledWith('char-1')
+  })
+
+  it('takes back the character from the player it’s lent to, by the loan the page shows (item 107)', async () => {
+    jest.mocked(getPlayerSeat).mockResolvedValue(playerSeat(thorin, 'user-1'))
+    jest.mocked(takeBackAction).mockResolvedValue(true)
+    render(await streamed(await CharacterPage(props('char-1'))))
+
+    await expect(given?.takeBack?.('loan-1')).resolves.toBe(true)
+    expect(takeBackAction).toHaveBeenCalledWith('char-1', 'loan-1')
   })
 
   it('is not found when the character is neither the user’s nor lent to them', async () => {

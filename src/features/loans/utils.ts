@@ -1,11 +1,12 @@
-import { GIVE_BACK, LINK_STATUS } from './constants'
+import { GIVE_BACK, LINK_STATUS, TAKE_BACK } from './constants'
 import { askedWords } from '@/utils/ask-words'
 import type { AlsoLink, LinkNews, LoanEnd } from '@/types/loans'
 
 // A character its campaign's Gamemaster lends to another of its players (item 107): what a guest's
 // "Also playing" strip (P1) says of its links' news, in their status lines, to a screen reader by
 // their names, and once, politely, as it comes, and as a link goes; what the lent page's cog says
-// and Give back asks; and what the page says once its character was taken back (P8).
+// and Give back asks; what the page says once its character was taken back (P8); and what its
+// player is told of it lent out (P5, P6), and Take back asks.
 
 type AskNews = Extract<LinkNews, { kind: 'ask' }>
 
@@ -140,5 +141,38 @@ export function takenBackWords({ name, byGm, back }: LoanEnd) {
     heading: `${name} was taken back`,
     body: `${who} took ${name} back, so you no longer play ${name}. Rolls you sent that hadn’t reached the game yet were dropped.`,
     back: `Back to ${back.name}`,
+  }
+}
+
+/**
+ * What the absent player is told of their character while it's lent, on its page, in its cog and
+ * under its row in their characters list (P5, P6): who plays it, by their character, as players see
+ * each other, and that their Gamemaster lent it. No case for a name in "s": "Bras’s player".
+ * @param guest - The name of the character it's held through.
+ * @param name - The character's name.
+ */
+export function lentOutWords(guest: string, name: string): string {
+  return `${guest}’s player is playing ${name} for you, lent by your Gamemaster.`
+}
+
+/**
+ * What the absent player's cog says of their character lent out, and its button: the line, and
+ * "Take back Thorin".
+ * @param guest - The name of the character it's held through.
+ */
+export function lentOutCogWords(guest: string, name: string) {
+  return { line: lentOutWords(guest, name), label: `${TAKE_BACK} ${name}` }
+}
+
+/**
+ * What Take back asks first, Cancel focused: its title, its words and its confirm's. The rolls are
+ * those that haven't reached the game yet, as one the game has fetched is made all the same.
+ * @param guest - The name of the character it's held through.
+ */
+export function takeBackWords(guest: string, name: string) {
+  return {
+    title: `${TAKE_BACK} ${name}?`,
+    body: `${guest}’s player stops playing ${name}. Rolls they’ve sent that haven’t reached your Gamemaster’s game yet are dropped.`,
+    confirm: TAKE_BACK,
   }
 }

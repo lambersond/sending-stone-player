@@ -304,7 +304,11 @@ two players besides the Gamemaster.
 4. **The absent player's line, Take back and Help** (`owner`, `help`, `guest`): Alice's Thorin page
    says Vex's player plays it, lent by her Gamemaster; she takes Thorin back there while Bob is on
    Thorin's page, and his page says Thorin's player took it back. Help's "Lending a character"
-   reads right at a player's seat and at the Gamemaster's.
+   reads right at a player's seat and at the Gamemaster's. With a screen reader on, Alice has
+   Thorin's page open as the Gamemaster lends him: the line is said as the next read brings it.
+   (The line comes as a status with its words already in it, as Wild Shape's ended banner does,
+   which some screen readers don't say; if it isn't said, it wants a live line drawn before it, as
+   Also playing's.)
 5. **A roll on its way dropped** (`loans`): with Foundry closed a moment, Bob rolls from Thorin's
    page; Thorin is taken back; once Foundry is open again, no card for that roll is made.
 6. **The guest's switch, news on a phone, and the taken-back page** (`guest`): on a phone, Bob's

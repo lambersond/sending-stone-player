@@ -1,3 +1,4 @@
+import type { SheetSettingsProps } from '@/features/sheet/components/sheet-settings/types'
 import type { CampaignChoice, ChooseCharacterFormState } from '@/types/campaign'
 import type { Character, TableSeat } from '@/types/character'
 import type { CookbookCodeAnswer } from '@/types/cookbook'
@@ -67,6 +68,13 @@ export type GameTableProps = {
    * Magical Recipe Book, as neither's actions are given.
    */
   giveBack?: () => Promise<void>
+  /**
+   * From item 107, takes back the character from the player it's lent to: the loan the page shows,
+   * by its id, then the page read again. At its player's own page alone, never at a guest's: while
+   * the view says it's lent, the line under the header and the cog offer Take back.
+   * @returns Whether it ended that loan.
+   */
+  takeBack?: (loanId: string) => Promise<boolean>
 }
 
 /**
@@ -180,6 +188,20 @@ export type CompanionRow = {
   panes: string[]
   reconnecting: boolean
   openCompanion: (key: string) => void
+}
+
+/**
+ * A character's loan as its table offers it (item 107), as `useLoanEntry` has it: in its own
+ * pane's cog, its line and button; under why there's no sheet, where there's no cog, the guest's
+ * Give back, as the absent player's Take back is in the line under the header already, sheet or
+ * none; what opens Take back from that line, while the character is lent; and the confirm both ask
+ * in.
+ */
+export type LoanEntry = {
+  loan?: SheetSettingsProps['loan']
+  noSheet?: SheetSettingsProps['loan']
+  onTakeBack?: () => void
+  confirm: ReactNode
 }
 
 /**

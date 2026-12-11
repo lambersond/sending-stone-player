@@ -60,7 +60,8 @@ import type { TableSeat } from '@/types/character'
  * combat and the chat share a narrow one beside it. Its campaign's Gamemaster sees it as its
  * player does, and rolls as it, with no way to choose or delete it (#156). From item 107, another
  * of its campaign's players it's lent to plays it as its player does, with Give back in its cog,
- * and the "Also playing" strip under the header links each of a guest's pages to the others.
+ * and the "Also playing" strip under the header links each of a guest's pages to the others; its
+ * player, while it's lent, is told who plays it under the header and in the cog, with Take back.
  */
 export function GameTable({
   character,
@@ -74,6 +75,7 @@ export function GameTable({
   makeCookbookCode,
   revokeCookbookCode,
   giveBack,
+  takeBack,
 }: Readonly<GameTableProps>) {
   const { role, api, key } = seatOf(given, character.id)
   const seat = useMemo<TableSeat>(() => ({ role, api, key }), [role, api, key])
@@ -153,8 +155,17 @@ export function GameTable({
   )
   // With no sheet yet, and so no cog, a button in its place under why there's none opens it.
   const noSheetCookbook = useCookbookEntry(view.sheet ? undefined : cookbook)
-  // From item 107, a character lent to the seat's user: Give back in its cog, asked first.
-  const loanEntry = useLoanEntry(character.name, giveBack)
+  // From item 107, a character lent to the seat's user: Give back in its cog, asked first; or one
+  // of its player's the Gamemaster has lent out: Take back, under the header and in its cog, asked
+  // first.
+  const loanEntry = useLoanEntry({
+    name: character.name,
+    giveBack,
+    takeBack,
+    lentTo: view.lentTo,
+    panels,
+    readAgain,
+  })
   let table: ReactNode
   // Whether the sheet's pane is beside the combat and chat column on a wide screen.
   let beside = false
@@ -189,6 +200,7 @@ export function GameTable({
         notes={notes}
         cookbook={cookbook}
         loan={loanEntry.loan}
+        noSheetLoan={loanEntry.noSheet}
         entry={noSheetCookbook}
         parties={parties}
         onOpenParty={setPartyOpen}
@@ -293,6 +305,7 @@ export function GameTable({
             seatKey={seat.key}
             addBack={words.addBack}
             panels={panels}
+            onTakeBack={loanEntry.onTakeBack}
           />
           {/* Every pane's cog opens the page's one Help. The table is read again as the game
               answers a roll from the sheet or the tray (ROADMAP item 39); a companion's pane reads

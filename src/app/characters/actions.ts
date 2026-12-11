@@ -11,7 +11,12 @@ import {
   setCharacterManualDice,
 } from '@/db/characters'
 import { makeCookbookLink, revokeCookbookLink } from '@/db/cookbook'
-import { giveBack, markLoanChatRead, setLoanManualDice } from '@/db/loans'
+import {
+  giveBack,
+  markLoanChatRead,
+  setLoanManualDice,
+  takeBackAsPlayer,
+} from '@/db/loans'
 import { requireCheckedUser } from '@/lib/session'
 import { toInviteCode } from '@/schemas/campaign'
 import { areIds } from '@/utils/loans'
@@ -119,6 +124,23 @@ export async function giveBackAction(
   if (!areIds(characterId, loanId)) return
   await giveBack(user.id, characterId, loanId)
   refresh()
+}
+
+/**
+ * Take back one of the player's own characters from the player it's lent to (item 107), from its
+ * page or their characters list: the loan the page or the row was drawn for, and no other, so that
+ * one taken back and lent anew meanwhile is left be; then the page read again, showing what's so.
+ * @returns Whether it ended that loan.
+ */
+export async function takeBackAction(
+  characterId: string,
+  loanId: string,
+): Promise<boolean> {
+  const user = await requireCheckedUser()
+  if (!areIds(characterId, loanId)) return false
+  const ended = await takeBackAsPlayer(user.id, characterId, loanId)
+  refresh()
+  return ended
 }
 
 export async function removeCharacter(characterId: string): Promise<void> {
