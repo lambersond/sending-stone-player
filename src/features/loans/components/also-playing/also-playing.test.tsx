@@ -161,6 +161,23 @@ describe('its live line', () => {
       rerender(strip([vex()]))
       expect(line).toBeEmptyDOMElement()
     })
+
+    it('keeps a new sentence its own while, not cleared when the one before it would have been', () => {
+      const { rerender } = render(strip([vex(), bram()]))
+      const line = live()
+
+      rerender(strip([vex(), bram(SAVE)]))
+      act(() => jest.advanceTimersByTime(3000))
+      rerender(strip([vex(), bram(SAVE, TURN)]))
+      expect(line).toHaveTextContent(/^Bram’s turn\.$/)
+      // 6000 ms after the first was said: the second, said 3000 ms ago, stays.
+      act(() => jest.advanceTimersByTime(3000))
+      expect(line).toHaveTextContent(/^Bram’s turn\.$/)
+      act(() => jest.advanceTimersByTime(2999))
+      expect(line).toHaveTextContent(/^Bram’s turn\.$/)
+      act(() => jest.advanceTimersByTime(1))
+      expect(line).toBeEmptyDOMElement()
+    })
   })
 })
 
