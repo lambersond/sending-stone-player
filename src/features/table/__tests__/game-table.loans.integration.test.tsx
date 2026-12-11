@@ -170,6 +170,38 @@ describe('components/game-table, a character lent to the player (item 107)', () 
     expect(giveBack).toHaveBeenCalledTimes(1)
   })
 
+  it.each([
+    ['to the button that opened it', false, 'Give back Thorin'],
+    [
+      'to the cog, the button gone with why there was no sheet, where the sheet came meanwhile',
+      true,
+      'Settings',
+    ],
+  ])(
+    'gives focus back on Cancel under why there’s no sheet %s',
+    async (_, sheetCame, back) => {
+      const user = userEvent.setup()
+      const giveBack = jest.fn(async () => {})
+      jest.mocked(useRouter).mockReturnValue({ refresh: jest.fn() } as any)
+      serveNotes({ '/api/characters/char-thorin': emptyBook() })
+      const { rerender } = renderTable(
+        view({ sheet: undefined }),
+        guest(giveBack),
+      )
+
+      await user.click(screen.getByRole('button', { name: 'Give back Thorin' }))
+      const dialog = screen.getByRole('dialog', { name: 'Give back Thorin?' })
+      if (sheetCame) rerender(table(view(), guest(giveBack)))
+      await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+      expect(
+        screen.queryByRole('dialog', { name: 'Give back Thorin?' }),
+      ).toBeNull()
+      expect(screen.getByRole('button', { name: back })).toHaveFocus()
+      expect(giveBack).not.toHaveBeenCalled()
+    },
+  )
+
   it('has no pill and no Give back at its player’s own page', async () => {
     const user = userEvent.setup()
     renderTable(view(), { deleteCharacter: jest.fn(async () => {}) })
