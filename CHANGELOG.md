@@ -21,6 +21,45 @@ so an item from it is named with its number when it was built, which may since b
 
 ## v0.61.0-rc
 
+### Features
+
+- **The Gamemaster lends a character.** For a player who can't come, the Gamemaster lends their
+  character to another of the campaign's players, who plays it for them until it's taken back. On
+  the Gamemaster's campaign page, a character's row has a hand, "Lend Thorin" on hover and to a
+  screen reader, wherever another of the campaign's players can play it, and never on a row the
+  Gamemaster plays. It opens "Lend Thorin", a sheet from the bottom of a phone and a dialog on a
+  wider screen: "Choose who plays Thorin for Alice Adventurer. They see everything Alice Adventurer
+  sees at Thorin’s sheet, and can do everything there but delete Thorin or set up its cookbook,
+  until one of you takes Thorin back. Their rolls are made in your game as Alice Adventurer’s."
+  Under "Who plays Thorin?", a choice for each other player, by their account and their character,
+  "Bob as Vex", with what they play for others already beside it, "Also playing Bram for Carol"; the
+  only one is chosen already, and a player whose own character is lent out may still be chosen. Lend
+  Thorin says "Lending…" while it goes; then a toast says "Thorin lent to Bob", the row says "Played
+  by Bob" after its player, and the hand has become an undo arrow, "Take back Thorin from Bob", with
+  focus. It asks first, Cancel focused: "Take back Thorin from Bob?", "Bob stops playing Thorin for
+  Alice Adventurer. Rolls Bob has sent that haven’t reached your game yet are dropped."; then
+  "Thorin taken back from Bob", and the hand is back, with focus. Where the player chosen has left
+  the campaign meanwhile, the form stays open and says so: "Bob has left Erebor. Choose someone
+  else." Remove player's confirm says the loans it ends: "Bob stops playing Thorin too." where the
+  row is lent, and "Bob stops playing Bram for Carol too." for each character its player plays for
+  others. In the all-campaigns list, a screen reader hears who plays each character lent, after how
+  many are chosen: ", Thorin played by Bob"; nothing drawn changes. A player never lends. (app,
+  item 107)
+
+### Enhancements
+
+- **A confirm's button says it opens a dialog.** Every button that asks before it acts, Take back
+  and eleven more, now tells a screen reader that it opens a dialog, as Lend, the transfers' Give
+  and Take, Hit Points' tile and a sheet's cog already did: Revoke, Remove, Reset link, Clear chat
+  and Delete campaign on the campaign page; End on a sheet's concentration and on an enchantment;
+  Delete in the characters list and in the table's header; and the cookbook card's Make a new code
+  and Revoke. Each looks and acts as before. (app, item 107)
+- **The campaign page on a phone.** Its toasts, such as "Erebor’s chat cleared" or "Secret changed.
+  Enter it in Foundry too.", are as wide as their words, up to the screen's edges, where from the
+  screen's middle they wrapped at half its width. A character's row keeps its player's name whole
+  where it fits, its chips and buttons going onto a line of their own where they don't fit beside
+  it, where the name wrapped first; a name too long for the row still wraps. (app, item 107)
+
 ### Maintenance
 
 - **A migration.** `20261211090000_character_loans` adds the loans: `character_loan`, a character
@@ -40,9 +79,23 @@ so an item from it is named with its number when it was built, which may since b
   `campaigns`, `commands`, `roll-requests` and `table` tests of `src/db/` and in the characters'
   actions pin each seat's view of its loans and the ends that deleting a character, its player
   choosing another and removing a player write; the table route's guest case answers the lent
-  character's view, then 404 once the loan has gone. The routes golden's snapshot changes on
-  purpose, entry by entry, each gaining the loans' reads its commit added, and nothing else in it
-  moves; five route suites mock `@/db/loans` beside `@/db/characters`. (app, item 107)
+  character's view, then 404 once the loan has gone. `lend-form.test.tsx`,
+  `lend-character.test.tsx`, `take-back-character.test.tsx` and `campaign-card/utils.test.ts`, new,
+  pin the Gamemaster's form, a sheet on a phone, its words, its one choice chosen already, Lend
+  described by the player chosen, the refusal it keeps open on and focus after it; Lend and Take
+  back, each keyed by its loan, their toasts and where focus goes; and which of the two a row draws.
+  Cases in the campaign card's, `campaign-order`'s, `seat-avatars`', `page-toast`'s and
+  `confirm-dialog`'s tests and in the campaigns' actions and `src/db/campaigns.test.ts` pin the
+  rows' loans, read in one query, a player whose own character is lent out still offered, Remove's
+  words, the screen-reader words of the all-campaigns list, the toast's width and a confirm's
+  `aria-haspopup`. The routes golden's snapshot changes on purpose, entry by entry, each gaining the
+  loans' reads its commit added, and nothing else in it moves; five route suites mock `@/db/loans`
+  beside `@/db/characters`. (app, item 107)
+- **Refactors.** The character chooser's boxes, `CHOOSER_CHOICES` and `CHOOSER_OPTION`, move
+  unchanged to `src/constants/choosers.ts`, as the lend form draws them too; the all-campaigns
+  list's seats are one named type, `Seats`; and ESLint's naming rule allows the loans' compound key,
+  `characterId_guestCharacterId`, as it does a journal note's. Nothing changes at the table. (app,
+  item 107)
 
 ## v0.60.0-rc
 
