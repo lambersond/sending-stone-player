@@ -185,6 +185,8 @@ describe('components/campaigns/lend-form (item 107)', () => {
     expect(screen.getByRole('alert')).toHaveClass('text-danger')
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(onClose).not.toHaveBeenCalled()
+    // Lend still says whom it would lend to: the player refused, still chosen.
+    expect(lendButton()).toHaveAccessibleDescription('Bob as Vex')
 
     // Cleared as it lends again.
     await user.click(screen.getByRole('radio', { name: 'Carol as Bram' }))
@@ -233,7 +235,8 @@ describe('components/campaigns/lend-form (item 107)', () => {
     expect(onClose).toHaveBeenCalledTimes(2)
   })
 
-  it('says what a player offered plays for others already, on their right where both fit, else under them, their names kept whole', () => {
+  it('says what a player offered plays for others already, on their right where both fit, else under them, their names kept whole', async () => {
+    const user = userEvent.setup()
     renderForm([
       {
         ...VEX,
@@ -275,5 +278,9 @@ describe('components/campaigns/lend-form (item 107)', () => {
         name: 'Bob as Vex , Also playing Bram for Carol, Gimli for Dain',
       }),
     ).toBe(within(vex).getByRole('radio'))
+
+    // Lend says whom it lends to by their names alone, without what they play for others.
+    await user.click(within(vex).getByRole('radio'))
+    expect(lendButton()).toHaveAccessibleDescription('Bob as Vex')
   })
 })
