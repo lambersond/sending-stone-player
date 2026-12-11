@@ -5,6 +5,11 @@ import { SkeletonWords } from '@/components/skeleton/skeleton-words'
 import { HEADER_ICON_BOX, TABLE_HEADER_BOX } from '@/constants/buttons'
 import { GM_PILL } from '@/constants/pills'
 import {
+  ALSO_PLAYING_BOX,
+  ALSO_PLAYING_LINK,
+  ALSO_PLAYING_ROW,
+} from '@/features/loans/constants'
+import {
   ABILITIES_SECTION,
   ABILITY_CHECK,
   ABILITY_SAVE,
@@ -51,7 +56,8 @@ import type { ReactNode } from 'react'
  * @param gm - Whether it's the Gamemaster's seat, whose header has the GM pill and no Delete, and
  *   the Gamemaster's note under it.
  * @param lent - Whether it's a character lent to the seat's user (item 107), whose header has the
- *   Lent pill and no Delete, as the page knows from its seat before the table is read.
+ *   Lent pill and no Delete, and the "Also playing" strip under it, with a link at least, to the
+ *   guest's own, as the page knows from its seat before the table is read.
  */
 export function GameTableSkeleton({
   name,
@@ -97,6 +103,7 @@ export function GameTableSkeleton({
           </div>
         </div>
         {gm && <GmNoteSkeleton name={name} />}
+        {lent && <StripSkeleton />}
         <div className={TABLE_BODY}>
           <div className={clsx(TABLE_PANE, 'flex')}>
             {/* The sheet's tabs, as SheetTabs's row, the Character tab chosen. */}
@@ -166,6 +173,27 @@ function GmNoteSkeleton({ name }: Readonly<{ name: string }>) {
         {gmRollsGo(name, 'made')}
       </SkeletonWords>
     </p>
+  )
+}
+
+/**
+ * The "Also playing" strip under a lent character's header (item 107), in its box and its row: the
+ * room of one link, its initials over the card, its name over its line, and its arrow.
+ */
+function StripSkeleton() {
+  return (
+    <div className={ALSO_PLAYING_BOX}>
+      <div className={ALSO_PLAYING_ROW}>
+        <div className={clsx(ALSO_PLAYING_LINK, 'border-transparent')}>
+          <Skeleton className='size-7 rounded-full' />
+          <div className='grid gap-1'>
+            <Skeleton className='h-3.5 w-16 rounded-md' />
+            <Skeleton className='h-3 w-24 rounded-md' />
+          </div>
+          <Skeleton className='size-4 rounded-md' />
+        </div>
+      </div>
+    </div>
   )
 }
 

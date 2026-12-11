@@ -26,6 +26,7 @@ import { useCookbookEntry } from '@/features/cookbook/hooks/use-cookbook-entry'
 import { HelpPanel } from '@/features/help/components/help-panel/help-panel'
 import { useHelpPanel } from '@/features/help/hooks/use-help-panel'
 import { ShowHelpContext } from '@/features/help/hooks/use-show-help'
+import { AlsoPlaying } from '@/features/loans/components/also-playing/also-playing'
 import { DiceTray } from '@/features/rolling/components/dice-tray/dice-tray'
 import {
   TABLE_BODY,
@@ -111,8 +112,11 @@ export function GameTable({
     seatKey: seat.key,
     show: tabs.show,
   })
-  // The header, which the sheet's roll toasts start below while its tabs aren't shown.
+  // The header, which the sheet's roll toasts start below while its tabs aren't shown, and the
+  // turn's toast always; or from item 107 the "Also playing" strip under it, while it's drawn.
   const [header, setHeader] = useState<HTMLElement | null>(null)
+  const [strip, setStrip] = useState<HTMLElement | null>(null)
+  const above = strip ?? header
   // Where the turn's toast ends while one shows, which the roll toasts start below.
   const [toastFoot, setToastFoot] = useState<number>()
   const chat = useChatScroll(tabs.chatInView, view.messages)
@@ -175,7 +179,7 @@ export function GameTable({
         companions={companions}
         words={words}
         asking={asking}
-        header={header}
+        header={above}
         diceSwitch={diceSwitch}
         notes={notes}
         cookbook={cookbook}
@@ -269,6 +273,12 @@ export function GameTable({
             onHelp={help.show}
             deleteCharacter={deleteCharacter}
           />
+          {/* From item 107, the guest's other characters, a link to each. */}
+          <AlsoPlaying
+            ref={setStrip}
+            characterId={character.id}
+            links={view.alsoPlaying ?? []}
+          />
           <TableNotices
             gm={gm}
             playing={playing}
@@ -319,7 +329,7 @@ export function GameTable({
           combatShown={turn.sentShown}
           focusTurn={turn.focusTurn}
           combat={turn.sentCombat}
-          header={header}
+          header={above}
           beside={beside}
           onFoot={setToastFoot}
         />
