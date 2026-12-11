@@ -7,14 +7,14 @@ README.md says. Cited lines are the app's at 8786ad0. The app's alone. Built on 
 ## The item
 
 - **The owner's words** at about 11:00 PM on 2026-12-10: "A player can take back their character,
-  though." So the absent player has Take back in three places, as the prototype drew them for
-  Alice: the line on her character's page (screens 18 and 20), her cog (21) and the strip under its
-  row in her characters list (22), each asking first, Cancel focused (25; choice 12).
+  though." So the absent player has Take back in three places, as the prototype drew them for Alice:
+  the line on Alice's character's page (screens 18 and 20), its cog (21) and the strip under its row
+  in Alice's characters list (22), each asking first, Cancel focused (25; choice 12).
 - **Who is told,** answered at about 4:50 PM, "A line on pages (Recommended)", and choice 14: every
   loan is the Gamemaster's, so the line says so, "Vex's player is playing Thorin for you, lent by
   your Gamemaster." (20), with no time. Players see each other by their characters, "Vex's
   player"; never the guest's account name.
-- **Choice 17,** "17. yes.": Alice may herself be a guest while Thorin is lent; her Thorin page then
+- **Choice 17,** "17. yes.": Alice may be a guest too while Thorin is lent; Alice's Thorin page then
   shows both the strip and the line, the strip first.
 
 ## What happens now
@@ -36,14 +36,14 @@ README.md says. Cited lines are the app's at 8786ad0. The app's alone. Built on 
 
 ### At the table
 
-Alice Adventurer opens Thorin's page while he's lent to Bob, who plays Vex. First under the header:
+Alice Adventurer opens Thorin's page while it's lent to Bob, who plays Vex. First under the header:
 a hand, "Vex's player is playing Thorin for you, lent by your Gamemaster.", and Take back. Had the
-Gamemaster lent Thorin while the page was open, the line would have come with the next poll, said
-to a screen reader. Take back asks "Take back Thorin?": "Vex's player stops playing Thorin. Rolls
+Gamemaster lent Thorin while the page was open, the line would have come with the next poll, said to
+a screen reader. Take back asks "Take back Thorin?": "Vex's player stops playing Thorin. Rolls
 they've sent that haven't reached your Gamemaster's game yet are dropped." Cancel has focus. Take
-back: the line goes, focus to the panel under the notices. Her cog says the same line, then "Take
-back Thorin". Her characters list shows, under Thorin's row, the line again with Take back. Her
-Delete, while Thorin is lent, adds "Vex's player stops playing Thorin too."
+back: the line goes, focus to the panel under the notices. Thorin's cog says the same line, then
+"Take back Thorin". Alice's characters list shows, under Thorin's row, the line again with Take
+back. Delete on that row, while Thorin is lent, adds "Vex's player stops playing Thorin too."
 
 ### `src/app/characters/actions.ts`
 
@@ -70,16 +70,22 @@ a loan made while the page is open is said. Its words are `loans`' `lentOutWords
 
 ### `src/features/table/components/table-notices/table-notices.tsx`
 
-Gains `lentTo?: LentTo` (`loans`' `{ loanId, name }`) and `onTakeBack?: () => void`; draws
-`LentOutNote` first, before the Gamemaster's note (`:38`), where both are set, its words from
-`lentTo.name`. `GameTable` passes `view.lentTo` and the confirm's opener where `takeBack` is bound.
+Gains `onTakeBack?: () => void`; draws `LentOutNote` first, before the Gamemaster's note (`:38`),
+where it's set and its view says the character is lent (`view.lentTo`, `loans`' `LentTo`, `{ loanId,
+name }`), its words from `lentTo.name`. `GameTable` passes the confirm's opener where `takeBack` is
+bound and the view says the character is lent. Changed on 2026-12-11 to match the build: the notices
+read `lentTo` from the view they're handed already, where this gave it a prop of its own.
 
 ### The cog and the confirm
 
-- **`GameTable`'s loan entry** (`guest`'s `use-loan-entry.ts`): at the own seat while
-  `view.lentTo` is set, `{ line: lentOutWords(...), label: 'Take back {name}', onOpen }`. The note
-  and the cog open the same confirm, which holds the `lentTo` it was opened with: a poll that
-  brings a new loan while it's open doesn't change which loan its confirm ends.
+- **`GameTable`'s loan entry** (`guest`'s `use-loan-entry.ts`): at the own seat while `view.lentTo`
+  is set, `{ line: lentOutWords(...), label: 'Take back {name}', onOpen }`. The note and the cog
+  open the same confirm, which holds the `lentTo` it was opened with: a poll that brings a new loan
+  while it's open doesn't change which loan its confirm ends. Not under why there's no sheet: there
+  `NoSheet`'s own slot, `noSheetLoan` (`guest`'s), holds the guest's Give back alone, so with no
+  sheet Take back shows once, in the line under the header, not again under why there's no sheet;
+  with a sheet, in the line and in the cog. Changed on 2026-12-11 to match the build, which says so
+  where this didn't.
 - **`LoanConfirm`** (`guest`'s) gains Take back: "Take back {name}?", "{guest}'s player stops
   playing {name}. Rolls they've sent that haven't reached your Gamemaster's game yet are dropped.",
   confirm "Take back", which awaits `takeBack(lentTo.loanId)`. After it, on the page, focus goes to
@@ -106,8 +112,8 @@ them.
 ### Not changed
 
 The guest's pieces (`guest`'s), the Gamemaster's (`lend`'s), Help (`help`'s). The absent player can
-still open and play Thorin while he's lent: nothing on her page is taken away, its limits shared
-with the guest's.
+still open and play Thorin while it's lent: nothing on the player's page is taken away, its limits
+shared with the guest's.
 
 ### Commits, in order
 
@@ -158,7 +164,9 @@ None.
 
 `game-table.loans.integration.test.tsx` (`guest`'s) gains the own seat: the line first, before the
 Gamemaster's note; the cog's Take back; the confirm; focus after; and the strip and the line both
-where the player is also a guest (choice 17).
+where the player is also a guest (choice 17). Changed on 2026-12-11 to match the build: the line
+first among the notices, before Not connected, which shares its page; the Gamemaster's note never
+shows beside it, as Take back and `lentTo` are the player's own seat's alone.
 
 ### The e2e
 

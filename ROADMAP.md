@@ -622,6 +622,51 @@ Outside the table, as the end-to-end checks run in Chromium alone (optional):
   turned sideways, the Actions layout in the cog reads as a radio group too, the layout chosen
   checked: held upright, the phone offers no layouts.
 
+## v0.61 (release candidate)
+
+Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0-rc entry. These
+checks are made at a real table before module v0.61.0 is tagged. The module is released beside the
+app with none of its files changed: it brings nothing new for the app, as 0.48.0 did, which
+untangled the module's own scripts. So every check is the app's, made with module 0.60.0 in Foundry,
+and 0.61.0 changes none of them. Only lending a character, with its Help, the twelve buttons that
+ask through `ConfirmDialog` saying they open a dialog, and the campaign page's toasts and rows on a
+phone change anything at the table; the migration, the tests, the e2e and the refactors add no
+check. Each check needs a campaign with two players besides the Gamemaster: Alice plays Thorin, and
+Bob Vex.
+
+**To check at the table before module v0.61.0 is tagged** (built and tested against stand-ins only),
+with dnd5e 5.3.3 and Midi-QOL v14.0.x where a check says so:
+
+1. **Foundry's card for a guest's roll** (what rests on reading the module's `authorFor`, not on
+   trying it; item 107): the Gamemaster lends Thorin to Bob; Bob rolls a check from Thorin's page.
+   Foundry's card carries Alice's name, as Alice's own roll's would, and the roll shows on both
+   their pages.
+2. **Both pages count as at the table** (what rests on reading the app's `openActorIds`, unchanged,
+   which tells the module which characters' pages are open; item 107): with only Bob's Vex page
+   open, a save asked of Thorin under Midi-QOL waits for Bob's answer rather than rolling for
+   Thorin, and Bob follows Vex's page's strip to Thorin's page and answers it there.
+3. **The Gamemaster lends and takes back** (item 107): on the campaign page, Lend on Thorin's row,
+   the form, "Played by Bob", Take back with its words; on a phone, the form as a sheet from the
+   bottom, a toast as wide as its words, and the row's chips and buttons on a line of their own
+   where they don't fit beside Alice's name. With a screen reader on, Take back is said to open a
+   dialog, as Lend is, and so is each of the eleven other buttons that ask through the same confirm,
+   such as Clear chat.
+4. **The absent player's line, Take back and Help** (item 107): Alice's Thorin page says "Vex’s
+   player is playing Thorin for you, lent by your Gamemaster."; Alice takes Thorin back there while
+   Bob is on Thorin's page, and Bob's Thorin page says Thorin's player took it back. Help's "Lending
+   a character" reads right at a player's seat and at the Gamemaster's. With a screen reader on,
+   Alice has Thorin's page open as the Gamemaster lends Thorin: the line is said as the next read
+   brings it. (The line comes as a status with its words already in it, as Wild Shape's ended banner
+   does, which some screen readers don't say; if it isn't said, it wants a live line drawn before
+   it, as Also playing's.)
+5. **A roll on its way dropped** (item 107): with Foundry closed a moment, Bob rolls from Thorin's
+   page; Thorin is taken back; once Foundry is open again, no card for that roll is made.
+6. **The guest's switch, news on a phone, and the taken-back page** (item 107): on a phone, Bob's
+   strip on Vex's page links to Thorin; Thorin's turn shows on it, and a save asked, but where both
+   come at once the line is cut short and the turn lost, as chosen; a tap goes there and back, focus
+   on the link back; when the Gamemaster takes Thorin back, Bob's Thorin page says "Your Gamemaster
+   took Thorin back" and links back to Vex.
+
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
@@ -824,8 +869,10 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its it
      item 105, v1.x's item 5), stage A is about 1.3 times as much, and stage C built the plain
      Prisma way about 28k to 31k at heavy. Under 25k a session at heavy in real play needs stage C,
      though stage B with item 105's card-edit change comes near it; under 12k at heavy is not robust
-     with any transport, as the writes alone for 2,400 rolls come to about 10k. The design keeps
-     these safeguards:
+     with any transport, as the writes alone for 2,400 rolls come to about 10k. Since v0.61, these
+     figures leave out what lending added: a player's seat's loans (`seatLoans`), read on each whole
+     table read; a guest's loan (`heldLoan`), read at every poll; and the writes of a guest's own
+     chat-read mark for a lent character. The design keeps these safeguards:
      - the database claim stays, as the module claims each pushed command by its id before making
        it, so two Gamemaster tabs never make one twice and a reload doesn't lose one still waiting;
      - publishes are retried, and each page checks its version every 2 minutes and on waking;
@@ -834,9 +881,12 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its it
      - a write a minute marks the module live, so the app's own checks never wait on Ably;
      - a fallback polls every 15 to 30 s, not every 3, and raises an alert;
      - who is who comes only from the client id the server puts on each token;
-     - tokens are revocable, and revoked on leave, removal or a seat change;
-     - the chat-read mark is written when the page hides or at most every 5 minutes, from a Route
-       Handler on the cookie session, so another device's unread count lags up to 5 minutes.
+     - tokens are revocable, and revoked on leave, removal or a seat change, and from v0.61 a
+       guest's for a lent character as its loan ends, however it ends;
+     - the chat-read mark, and from v0.61 a guest's own for a lent character
+       (`markLentChatReadUpTo`, `src/app/characters/actions.ts`), is written when the page hides or
+       at most every 5 minutes, from a Route Handler on the cookie session, so another device's
+       unread count lags up to 5 minutes.
 
      About six to ten weeks for stage A across both repositories, and a few weeks more for each of
      stages B and C (a rougher estimate): an Ably fake in both test harnesses first, then the pages
@@ -1008,12 +1058,13 @@ character-pane's Bardic Inspiration test under load, are done, in [CHANGELOG.md]
 v0.59.0.
 
 147. **The turn's toast over the sheet's row of tabs:** it starts just below the page's header
-     (`turn-toast.tsx`), at 100001, as the roll toasts are, so from 1024 px it lies for its 5
-     seconds, or 8 with Undo, over the companions' row of tabs where a character has companions,
-     each companion's tab under it, and otherwise over the sheet's row of tabs; on a phone, over the
-     top of the Combat pane, where End turn's heading takes focus and is half hidden; and at 768 px
-     over "Next:" and the top of End turn. A tab reached by the keyboard meanwhile is under it. Item
-     109 moves the roll toasts alone. Found planning item 109. In batch 19.
+     (`turn-toast.tsx`; from v0.61, below the Also playing strip on a page that has one), at 100001,
+     as the roll toasts are, so from 1024 px it lies for its 5 seconds, or 8 with Undo, over the
+     companions' row of tabs where a character has companions, each companion's tab under it, and
+     otherwise over the sheet's row of tabs; on a phone, over the top of the Combat pane, where End
+     turn's heading takes focus and is half hidden; and at 768 px over "Next:" and the top of End
+     turn. A tab reached by the keyboard meanwhile is under it. Item 109 moves the roll toasts
+     alone. Found planning item 109. In batch 19.
 148. **Menus and popovers under the toasts:** seven are drawn at `z-50`, under the toasts' and the
      turn's toast's 100001 and the dice's 100000: the menu of a row, a roll, concentration and a
      description's link (`choice-menu.tsx`), the uses', hit points' and hit dice's popovers, Wild
@@ -1152,6 +1203,68 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      lost the same way. Older than batch 16. Seen in batch 16's final checks again, on 2026-12-10.
      In no batch yet.
 
+**Found while building Batch 17**
+
+168. **The Gamemaster's note and Not connected don't break a long name:** two of the notices under a
+     character page's header, the Gamemaster's note at their seat (`GmNote`,
+     `src/features/table/components/gm-note/gm-note.tsx`) and Not connected
+     (`src/features/table/components/not-connected/not-connected.tsx:10`), lack `wrap-break-word`,
+     which batch 17 gave the absent player's line (`LOAN_WORDS`, `src/features/loans/constants.ts`),
+     drawn above Not connected (the Gamemaster's note never shows with it), so a character's or a
+     campaign's name with no space to break at, too long for a phone's line, runs past the screen's
+     edge, as the line's did before it. In a Chromium check of that line, an unbroken name of 33
+     characters ran 27 px past without the class and fit with it; the two notices weren't measured.
+     Older than batch 17. Found reviewing item 107's line. In no batch yet.
+169. **Straight apostrophes under why there's no sheet and in Not connected:** the titles drawn
+     while a character's sheet hasn't come, "Thorin's sheet is too large to send" and "Thorin's
+     sheet hasn't arrived" (`src/features/table/components/no-sheet/no-sheet.tsx:140` and `:148`),
+     and Not connected's "Erebor's characters" (`not-connected.tsx:11`) keep a straight apostrophe,
+     where the app's words have a curly one (’). On the absent player's page with no sheet yet, the
+     title sits under the line's "Vex’s". Left for a sweep of the app's words. Older than batch 17.
+     Found reviewing item 107's line. In no batch yet.
+170. **Jest's companions integration file past its timeout under load:**
+     `src/features/table/__tests__/game-table.companions.integration.test.tsx`, which batch 17
+     didn't change, has cases that run past Jest's 5 s timeout on a loaded machine. In a stress run
+     of four Jest processes at once on 4 cores, each with its own workers and each running the
+     characters list's, the table's and the loans' tests (18 suites and 331 tests, not the whole
+     run), made three times over, 8 of the 12 processes failed it: each of the first four in two
+     cases, none of the second four, and each of the third four in four, five cases between them:
+     "throws every pane’s dice on one renderer"; "reads the table again as the game answers a
+     recharge from the character’s pane, …" (item 39); under "at most four panes", "unmounts the
+     least recently shown as a fifth is chosen" and "never one with damage to roll"; and "keeps the
+     character’s pane as a companion appears, its damage still to roll", each "Exceeded timeout of
+     5000 ms". It passes in every ordinary run, the batch's landings among them, but makes a stress
+     run of the whole machine noisy. Older than batch 17. Seen in the owner lane's stress runs on
+     2026-12-11. In no batch yet.
+171. **Three buttons that ask first don't say they open a dialog:** Heroic Inspiration's button on a
+     character's sheet (`Inspiration`,
+     `src/features/sheet/components/character-sheet/character-sheet.tsx:335`), the spell slots' dots
+     (`SlotDots`, `src/features/sheet/components/spell-slots/spell-slots.tsx:168`) and a journal
+     note's Delete (`src/features/notes/components/note-pane/note-pane.tsx:113`) each open a confirm
+     of their own (`ConfirmModal`) before they act, but lack `aria-haspopup='dialog'`, which batch
+     17 gave every `ConfirmDialog` button and which the concentration chip and an effect's Delete
+     already carry. So a screen reader doesn't say they open a dialog, as it does of the rest. Older
+     than batch 17. Found checking batch 17's documents against the code. In no batch yet.
+172. **The Magical Recipe Book opened without a sheet drops focus as the sheet comes:** while a
+     character's sheet hasn't arrived, its player opens the book from Configure Magical Cookbook
+     under why there's no sheet (`useCookbookEntry(view.sheet ? undefined : cookbook)`,
+     `src/features/table/components/game-table/game-table.tsx:157`). Once the sheet comes, that view
+     and its button go, and the book closes with them
+     (`src/features/cookbook/hooks/use-cookbook-entry.ts:38`), but focus goes back only to a button
+     still on the page (`:66-77`), so it's left on the page, where Give back's confirm, opened from
+     the same view, gives it to the cog since batch 17. Older than batch 17. Found in batch 17's
+     documents pass, from a note of the lane that built Take back. In no batch yet.
+173. **Focus after Give back from the lent page is left to the navigation:** a guest's Give back
+     from a lent character's page, in its cog or under why there's no sheet, ends the loan and
+     leaves by `giveBackAndLeave`'s redirect, replacing the page's address with their own
+     character's (`src/app/characters/actions.ts:104-113`), and the app gives focus nowhere there,
+     so it is wherever Next's navigation leaves it. `useSwitchFocus`
+     (`src/features/loans/hooks/use-switch-focus.ts`) focuses the link back only where a strip's
+     link was followed in the tab, which notes the page it left, and Give back notes nothing. The
+     prototype put focus on the guest's own page, on the switch's place, else its heading, so that a
+     keyboard or screen-reader user starts there. Found in batch 17's documents pass, against the
+     prototype's spec. In no batch yet.
+
 ## v1.0
 
 The major release of the app and the module, once the work planned before it is done and the
@@ -1200,15 +1313,18 @@ campaigns, their secrets and every flag under it, and installs follow its manife
    spent), combat, more follow reads, and at heavy extra phones, long waits and presence marks from
    several running copies of the app, is estimated at about 245k light and 415k to 580k heavy. The
    owner's figures fit code from before v0.48, whose real play projects to about 370k light and 540k
-   to 740k heavy. Before this is planned, a real session at the table is to be baselined: the Prisma
-   console's count for it against its projection. That can also settle whether Prisma bills SQL
-   statements (about 1.29 a Prisma call, measured) or Prisma calls, as the app has been on the
-   database's pooler since v0.55.0's work went live (through Accelerate a Prisma call was one
-   operation), but only if the app counts its own calls, which it doesn't today; without that count,
-   a baseline may only narrow it. The changes take light from 207k to 68k, and heavy from 337k (367k
-   at most) to 165k (187k at most), projected; in real play about 100k light and 233k heavy, the
-   heavy figure before extra phones and long waits. Each change below gives its saving on top of
-   those before it (light / heavy, projected), then its cost to players:
+   to 740k heavy. Since v0.61, a player's whole table read also reads its seat's loans (`seatLoans`,
+   one `characterLoan.findMany`, and up to two more where it has links), and a guest's seat at a
+   lent character's page its loan (`heldLoan`) on every poll: neither is in these figures. Before
+   this is planned, a real session at the table is to be baselined: the Prisma console's count for
+   it against its projection. That can also settle whether Prisma bills SQL statements (about 1.29 a
+   Prisma call, measured) or Prisma calls, as the app has been on the database's pooler since
+   v0.55.0's work went live (through Accelerate a Prisma call was one operation), but only if the
+   app counts its own calls, which it doesn't today; without that count, a baseline may only narrow
+   it. The changes take light from 207k to 68k, and heavy from 337k (367k at most) to 165k (187k at
+   most), projected; in real play about 100k light and 233k heavy, the heavy figure before extra
+   phones and long waits. Each change below gives its saving on top of those before it (light /
+   heavy, projected), then its cost to players:
    - The session cookie cache at 15 minutes, not 60 s (`AUTH_CACHE_MAX_AGE=900`, an environment
      variable read in `src/auth-session.ts`): 2.8k / 2.8k; a session ended elsewhere still reads
      pages for up to 15 minutes, loosening v0.50's sign-in checks (owner's call).
@@ -1228,17 +1344,20 @@ campaigns, their secrets and every flag under it, and installs follow its manife
      `src/db/table.ts`): 24.0k / 24.0k; none.
    - The seat remembered 60 s by each running copy (`getPlayerSeat` and `getGmSeat`,
      `src/db/seats.ts`): 27.8k / 31.7k; a removed player still sees the table for up to 60 s
-     (owner's call), and another device's typed-dice switch and chat-read mark show up to 60 s late.
+     (owner's call), and from v0.61 so does a guest whose loan has ended, its taken-back page, which
+     waits on the poll's 404, coming up to 60 s late (`heldLoan`, read by `getPlayerSeat`); and
+     another device's typed-dice switch and chat-read mark show up to 60 s late.
    - The page's open mark and the players' present mark written less often (`TABLE_SEEN_EVERY` from
      5 s to 30 s, `OPEN_WITHIN` from 15 s to 75 s and `PLAYERS_SEEN_EVERY` from 30 s to 60 s, in
      `src/constants/sending-stone.ts`), and the table marked closed as the page closes
      (`pagehide`): 9.4k / 9.4k; Midi-QOL's saves and the dice asked of a player typing theirs wait
      up to their full 60 s (`MIDI_PROMPT_WAIT`, the module's `scripts/midi-prompts.mjs`;
      `DICE_ASK_WAIT`, `scripts/later-dice.mjs`), not about 15, for a page closed without that mark.
-   - The chat-read mark (`markChatReadUpTo`, `src/app/characters/actions.ts`) on the cookie cache
-     and written at most every 15 s a page: 3.6k / 22.6k; another device's unread count lags up to
-     15 s, and the mark leaves v0.50's rule that every Server Action checks the session against the
-     database (`requireCheckedUser`, `src/lib/session.ts`; owner's call).
+   - The chat-read mark (`markChatReadUpTo`, `src/app/characters/actions.ts`, and from v0.61 a
+     guest's own for a lent character, `markLentChatReadUpTo`, whose writes aren't in these figures)
+     on the cookie cache and written at most every 15 s a page: 3.6k / 22.6k; another device's
+     unread count lags up to 15 s, and the mark leaves v0.50's rule that every Server Action checks
+     the session against the database (`requireCheckedUser`, `src/lib/session.ts`; owner's call).
    - The 24-hour prune of a seat's rows every 10 minutes, not on every send (`holdCommand`,
      `src/db/commands.ts`): 0.4k / 2.6k; none.
    - A followed roll, checked every second (`follow`, `src/utils/lifecycle.ts`), backing off to

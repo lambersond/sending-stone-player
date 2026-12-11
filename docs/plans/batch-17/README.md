@@ -66,25 +66,29 @@ plays Vex in the same campaign.
 - **Who lends:** the Gamemaster alone, from their campaign page, by a hand icon on a character's
   row, "Lend Thorin" on hover and to a screen reader (choice 16), drawn only where another player
   can be picked (choice 10), and never on a row the Gamemaster plays. It opens "Lend Thorin":
-  "Choose who plays Thorin for Alice Adventurer. They see and do everything Alice Adventurer can at
-  Thorin's sheet, until one of you takes Thorin back. Their rolls are made in your game as Alice
-  Adventurer's." Under "Who plays Thorin?", a radio per other player's character, "Bob as Vex", the
-  only one chosen already (choice 11). A player never lends.
+  "Choose who plays Thorin for Alice Adventurer. They see everything Alice Adventurer sees at
+  Thorin's sheet, and can do everything there but delete Thorin or set up its cookbook, until one of
+  you takes Thorin back. Their rolls are made in your game as Alice Adventurer's." Under "Who plays
+  Thorin?", a radio per other player's character, "Bob as Vex", the only one chosen already
+  (choice 11). A player never lends. Changed on 2026-12-11 to match the build: the lead is
+  `lend.md`'s, which says what the guest can't do there, where this quoted the prototype's, whose
+  guest could "see and do everything Alice Adventurer can".
 - **Who is the guest:** another player already playing a character in the same campaign, never the
   Gamemaster ("Another player"). One guest per character at a time; a guest may hold several; a
   player whose own character is lent out may still be one ("17. yes."). The guest holds it through
   their own character there, Vex, and the loan goes with either character.
-- **What the guest sees and may do:** everything the character's player sees and does, with no
-  gates ("Everything. There should be no gates for this if granted access."; "Everything
-  (Recommended)"): its whispers, the Gamemaster's rolls shown to its player, its journal and
-  recipe book, its companions and party sheet, every roll and change. Only Delete and Configure
-  Magical Cookbook stay its player's (choice 7). The guest plays it at the character's own page,
-  `/characters/<id>`, with a "Lent" pill beside its name (choice 6), reached from a strip under
-  the header of their own page, "Also playing", one link per character lent (choices 1 and 2),
-  whose news is the turn and the saves and dice asked, in the ask notices' own words (choices 3
-  and 4); after a switch, focus lands on the link back (choice 5). The guest's chat-read place and
-  typed-dice switch there are their own, and the lent character counts as at the table while
-  either of the guest's pages is open.
+- **What the guest sees and may do:** everything the character's player sees and does, with no gates
+  ("Everything. There should be no gates for this if granted access."; "Everything (Recommended)"):
+  its whispers, the Gamemaster's rolls shown to its player, its journal, its companions and party
+  sheet, every roll and change. Only Delete and Configure Magical Cookbook stay its player's
+  (choice 7). The guest plays it at the character's own page, `/characters/<id>`, with a "Lent" pill
+  beside its name (choice 6), reached from a strip under the header of their own page, "Also
+  playing", one link per character lent (choices 1 and 2), whose news is the turn and the saves and
+  dice asked, in the ask notices' own words (choices 3 and 4); after a switch, focus lands on the
+  link back (choice 5). The guest's chat-read place and typed-dice switch there are their own, and
+  the lent character counts as at the table while either of the guest's pages is open. Changed on
+  2026-12-11 to match the build: its journal, where this said its journal and recipe book; the
+  Magical Recipe Book opens only from Configure Magical Cookbook.
 - **Foundry:** unchanged ("Player's, no change"). A guest's roll is a player's roll for the
   character, made in Foundry as its own player's, under their name; the module never knows a guest.
 - **How a loan ends:** only when taken back ("Only when taken back"), by the absent player ("A
@@ -96,17 +100,24 @@ plays Vex in the same campaign.
   campaign is removed, which take all its history with them, as they do now.
 - **Who is told, and in what words** ("A line on pages"): players see each other named by their
   characters, the Gamemaster sees account names, and no times are shown anywhere (choice 14).
-  - The absent player, first under the header of Thorin's page, in its cog and under its row in
-    their list: "Vex's player is playing Thorin for you, lent by your Gamemaster." with Take back,
-    which asks "Take back Thorin?": "Vex's player stops playing Thorin. Rolls they've sent that
-    haven't reached your Gamemaster's game yet are dropped."
+  - The absent player, first among the notices under the header of Thorin's page (under the strip
+    where Alice holds a loan too, as `owner.md` has it), in its cog and under its row in their list:
+    "Vex's player is playing Thorin for you, lent by your Gamemaster." with Take back, which asks
+    "Take back Thorin?": "Vex's player stops playing Thorin. Rolls they've sent that haven't reached
+    your Gamemaster's game yet are dropped." While Thorin's sheet hasn't arrived, Take back is in
+    the line under the header alone, not again under why there's no sheet. Changed on 2026-12-11 to
+    match the build: Take back not repeated under why there's no sheet, and the line first among the
+    notices, where this said first under the header.
   - The guest, in their list, where a lent character follows the one it's played through
-    (choice 13): "Lent to you by your Gamemaster." with Give back; in its cog, "Thorin is lent to
-    you." and "Give back Thorin", which asks "Give back Thorin?": "You stop playing Thorin. Your
-    Gamemaster can lend Thorin to you again." Once taken back, their Thorin page says "Thorin was
-    taken back": "Thorin's player took Thorin back, so you no longer play Thorin. Rolls you sent
-    that hadn't reached the game yet were dropped." (or "Your Gamemaster took Thorin back, …"),
-    and "Back to Vex".
+    (choice 13): "Lent to you by your Gamemaster." with Give back; in its cog, and under why there's
+    no sheet while its sheet hasn't arrived, "Thorin is lent to you." and "Give back Thorin", which
+    asks "Give back Thorin?": "You stop playing Thorin. Your Gamemaster can lend Thorin to you
+    again." Once taken back, their Thorin page says "Thorin was taken back", the heading focused:
+    "Thorin's player took Thorin back, so you no longer play Thorin. Rolls you sent that hadn't
+    reached the game yet were dropped." (or "Your Gamemaster took Thorin back, …"), and "Back to
+    Vex". Changed on 2026-12-11 to match the build: Give back under why there's no sheet too, and
+    the heading focused, as the page comes in place of the table with no change of address to say
+    so.
   - The Gamemaster, on the row: "Played by Bob", the toasts "Thorin lent to Bob" and "Thorin taken
     back from Bob", and Take back's "Take back Thorin from Bob?": "Bob stops playing Thorin for
     Alice Adventurer. Rolls Bob has sent that haven't reached your game yet are dropped." In the
@@ -186,9 +197,10 @@ scratch build each, `e2e.md`) are made then.
 - **`src/app/characters/[id]/character-table.tsx` and `src/app/characters/character-choices.tsx`:**
   `guest` (the seat, the guest's bindings, `giveBack`), then `owner` (`takeBack` beside it, never at
   a guest's seat).
-- **`game-table.tsx`, `src/features/table/types.ts` and `table-header.tsx`:** `guest` (the strip
-  and its ref for the toasts, `giveBack`, the "Lent" pill), then `owner` (`takeBack`, `lentTo` to
-  the notices, Delete's `ends`).
+- **`game-table.tsx`, `src/features/table/types.ts` and `table-header.tsx`:** `guest` (the strip and
+  its ref for the toasts, `giveBack`, the "Lent" pill), then `owner` (`takeBack`, Take back's opener
+  to the notices, which read `lentTo` from their view, Delete's `ends`). Changed on 2026-12-11 to
+  match the build, where `owner` handed the notices `lentTo` too.
 - **`guest`'s new pieces, which `owner` adds to:** `LoanConfirm` (Take back's words),
   `src/features/loans/utils.ts` (`lentOutWords`), `use-loan-entry.ts` (the absent player's cog
   entry), `CharacterList` with `character-list/utils.ts` and `types.ts` (the strip under a lent row,
@@ -252,6 +264,18 @@ about 35, `owner` about 22, `help` a few):
 - **`help`:** cases in its `constants`, `utils` and `help-panel` tests, the last saying ten
   sections.
 
+As built, Jest counts 14 suites and 330 tests more, 456 and 12,293 at f67befb, where v0.60.0-rc had
+442 and 11,963. Besides the files named above, `owner`'s cases are also in the character page's and
+the characters page's tests, `game-table/utils.test.ts` and `focus-beside.test.ts`; `lend`'s in
+`confirm-dialog.test.tsx` and the campaigns page's test; and `guest`'s in
+`character-pane.creature.integration.test.tsx`. Four more change only their fixtures for the loans:
+the `campaigns.foundry` and `party` tests of `src/db/`, `campaign-row.test.tsx` and
+`character-list-skeleton.test.tsx`; four route suites only gain a `@/db/loans` mock, the rolls, roll
+and texts routes' tests and `notes-routes-access` (`loans.md`'s Tests); `askedWords`' case moves
+with it to `src/utils/ask-words.test.ts`; and the node test kit, `src/utils/test-utils-node.ts`,
+gains `queriesMade`, which the rows' one-query case in `src/db/campaigns.test.ts` reads. Changed on
+2026-12-11 to match the build.
+
 Integration, a few cases, the units holding the branches: one route-level case in the existing
 `src/app/api/characters/[id]/table/route.test.ts` (a guest's poll answers the lent character's view,
 then 404 once the loan has gone), and the new
@@ -265,13 +289,19 @@ change, and nothing else in it moves.
 
 ### The e2e
 
-e2e/README.md's "63 suites, 150 runs" becomes "64 suites, 151 runs": `guests`, one run, its want
-set as built (about 55). Its twelve parts (`e2e.md`) drive the Gamemaster's lend, the guest's list,
+e2e/README.md's "63 suites, 150 runs" becomes "64 suites, 151 runs": `guests`, one run, its want set
+as built (about 55). Its twelve parts (`e2e.md`) drive the Gamemaster's lend, the guest's list,
 switch and play through the stand-in Foundry, the news, the absent player's line, both take backs
-with a roll held on its way, the give back, the all-campaigns list's words, and the guest locked
-out once removed. The seed gains Carol, a third player; no existing suite reads the users' count.
-`help`'s suite gains "Lending a character" and says ten where it says nine, its wants unchanged
-(30, 4 and 4). No other suite's want changes.
+with a roll held on its way, the give back, the all-campaigns list's words, and the guest locked out
+once removed. The seed gains Carol, a third player; no existing suite reads the users' count.
+`help`'s suite gains "Lending a character" and says ten where it says nine, its wants unchanged (30,
+4 and 4). No other suite's want changes. Changed on 2026-12-11 to match the build: the want is 57,
+and `lanes.conf` gives the suite 100 s, `times.tsv`'s figure for its run on a fresh build, off the
+`solo` line; only Bob's take back, G7's, holds a roll on its way, and the Gamemaster's, G8's, holds
+none; Bob chooses a second character, Balin, in the give back's part, so that Carol holds two loans
+at once; e2e/README.md counts thirty-three suites on `world-030.mjs`'s world and eleven on its
+scenes, where it counted thirty-two and ten, and three users in the seed; and `wildshape`, which
+inserted a Carol of its own, takes the seed's, its wants unchanged.
 
 ### No module harness
 
@@ -294,27 +324,31 @@ two players besides the Gamemaster.
 
 1. **Foundry's card for a guest's roll** (`loans`, `guest`; what rests on reading the module's
    `authorFor`): the Gamemaster lends Thorin to Bob; Bob rolls a check from Thorin's page. Foundry's
-   card carries Alice's name, as her own roll's would, and the roll shows on both their pages.
+   card carries Alice's name, as Alice's own roll's would, and the roll shows on both their pages.
 2. **Both pages count as at the table** (`loans`, `guest`): with only Bob's Vex page open, a save
    asked of Thorin under Midi-QOL waits for Bob's answer rather than rolling for Thorin, and Bob
-   answers it from Vex's page's strip.
+   follows Vex's page's strip to Thorin's page and answers it there. Changed on 2026-12-11 to match
+   the build, whose strip only links, where this had Bob answer the save from the strip.
 3. **The Gamemaster lends and takes back** (`lend`): on the campaign page, Lend on Thorin's row,
    the form, "Played by Bob", Take back with its words; on a phone, the form as a sheet from the
    bottom.
 4. **The absent player's line, Take back and Help** (`owner`, `help`, `guest`): Alice's Thorin page
-   says Vex's player plays it, lent by her Gamemaster; she takes Thorin back there while Bob is on
-   Thorin's page, and his page says Thorin's player took it back. Help's "Lending a character"
-   reads right at a player's seat and at the Gamemaster's. With a screen reader on, Alice has
-   Thorin's page open as the Gamemaster lends him: the line is said as the next read brings it.
-   (The line comes as a status with its words already in it, as Wild Shape's ended banner does,
-   which some screen readers don't say; if it isn't said, it wants a live line drawn before it, as
-   Also playing's.)
+   says "Vex's player is playing Thorin for you, lent by your Gamemaster."; Alice takes Thorin back
+   there while Bob is on Thorin's page, and Bob's Thorin page says Thorin's player took it back.
+   Help's "Lending a character" reads right at a player's seat and at the Gamemaster's. With a
+   screen reader on, Alice has Thorin's page open as the Gamemaster lends Thorin: the line is said
+   as the next read brings it. (The line comes as a status with its words already in it, as Wild
+   Shape's ended banner does, which some screen readers don't say; if it isn't said, it wants a live
+   line drawn before it, as Also playing's.)
 5. **A roll on its way dropped** (`loans`): with Foundry closed a moment, Bob rolls from Thorin's
    page; Thorin is taken back; once Foundry is open again, no card for that roll is made.
 6. **The guest's switch, news on a phone, and the taken-back page** (`guest`): on a phone, Bob's
-   strip on Vex's page links to Thorin; Thorin's turn and a save asked show on it; a tap goes there
-   and back, focus on the link back; when the Gamemaster takes Thorin back, Bob's Thorin page says
-   "Your Gamemaster took Thorin back" and links back to Vex.
+   strip on Vex's page links to Thorin; Thorin's turn shows on it, and a save asked, but where both
+   come at once the line is cut short and the turn lost, as chosen; a tap goes there and back, focus
+   on the link back; when the Gamemaster takes Thorin back, Bob's Thorin page says "Your Gamemaster
+   took Thorin back" and links back to Vex. Changed on 2026-12-11 to match the build, whose status
+   line is cut short on a phone where both pieces of news come at once, as choice 4 kept it, where
+   this showed both on it.
 
 ## How the batch is built and checked
 
@@ -343,10 +377,17 @@ two players besides the Gamemaster.
 ## Open points
 
 - **Words you haven't seen:** Help's three parts, and the words the plans change from the
-  prototype's (the dropped rolls' "haven't reached … yet", Give back's, and Remove's and Delete's
-  sentences for the loans they end). You read them in the build's screenshots before the pull
-  request; a word changed then is a fix round, not a new plan.
-- **Counts set as built:** the Jest cases (about 165) and the `guests` want (about 55).
+  prototype's (Lend's lead, `lend.md`'s; its refusal where the player chosen has left meanwhile,
+  "Bob has left Erebor. Choose someone else.", where the prototype had "Vex's player has left
+  Erebor." but never showed it; the dropped rolls' "haven't reached … yet"; Give back's; and
+  Remove's and Delete's sentences for the loans they end). You read them in the build's screenshots
+  on the pull request, opened on your word ("Open the PRs when ready."); a word changed then is a
+  fix round, not a new plan. Changed on 2026-12-11 to match the build, which draws Lend's lead and
+  its refusal as `lend.md` words them, not as the prototype did, and your word that morning, to open
+  the pull request without waiting for that read.
+- **Counts set as built:** the Jest cases (about 165) and the `guests` want (about 55). As built,
+  Jest counts 14 suites and 330 tests more, 456 and 12,293 at f67befb, where v0.60.0-rc had 442 and
+  11,963, and the `guests` want is 57. Changed on 2026-12-11 to match the build.
 - **What rests on reading,** not on trying:
   - That Foundry's card for a guest's roll carries the absent player's name, from the module's
     `authorFor` (check 1).

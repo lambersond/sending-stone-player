@@ -69,10 +69,10 @@ draw it.
 
 Nothing is seen of this area alone. Once the others draw it: the Gamemaster lends Thorin (Alice
 Adventurer's) to Bob, who plays Vex; Bob opens Thorin's own page, `/characters/<Thorin's id>`, and
-everything on it works as it does for Alice, his rolls made in Foundry as hers; his chat-read place
-and typed-dice switch there are his own; while either of his pages is open, Thorin and Vex both
-count as at the table; and the moment Thorin is taken back or given back, Bob's rolls not yet
-fetched by Foundry are gone and his Thorin page answers not found, or says who took Thorin back.
+everything on it works as it does for Alice, Bob's rolls made in Foundry as Alice's; the chat-read
+place and typed-dice switch there are Bob's own; while either of Bob's pages is open, Thorin and Vex
+both count as at the table; and the moment Thorin is taken back or given back, Bob's rolls not yet
+fetched by Foundry are gone and the Thorin page answers Bob not found, or says who took Thorin back.
 
 ### `prisma/schema.prisma`
 
@@ -486,7 +486,10 @@ None.
   `getCharacter` alone (the rolls', the companions', the party's) are expected to hold as they are:
   the fallback's `characterLoan.findFirst` is answered by the shared `prismaMock`
   (`jest.setup.ts:5-17`) with nothing, so a character not the user's is still 404. The builder runs
-  them and names any that changes.
+  them and names any that changes. Changed on 2026-12-11 to match the build: five suites that call
+  `guardNoDb()`, `notes-routes-access` and the rolls, roll, texts and table routes' tests, mock
+  `@/db/loans`' `heldLoan` beside `@/db/characters`, as the fallback's read of the shared mock would
+  fail their guard; the others hold as they are.
 
 ### Integration
 
@@ -514,7 +517,11 @@ both pages counting as open, a roll on its way dropped).
   only) and is fixed silently by `db push` in production, or the other way round. The empty diff
   after it, run in the lane, is the guard.
 - **A guest's poll costs one query more** than a player's (the own `Character` misses first). The
-  loan's lookup is by a unique key; the strip's three queries run only where there are loans.
+  loan's lookup is by a unique key. Changed on 2026-12-11 to match the build, where this said the
+  strip's three queries run only where there are loans: a player's whole table read makes
+  `seatLoans`' one `characterLoan.findMany` whether or not it has a loan, and up to two more, for
+  its links' open saves and dice asks, only where it has links (the routes golden's "table GET,
+  player").
 - **The detach and the claim race:** a row claimed between the `updateMany` and the delete is
   deleted though Foundry has it. Foundry makes it all the same, and its result finds no row
   (`recordCommandResult`, `roll-requests.ts:640-641`, then `recordNoteResult`, which ignores an id

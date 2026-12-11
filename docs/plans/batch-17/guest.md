@@ -57,21 +57,21 @@ owner kept it on 2026-12-10:
 
 ### At the table
 
-Bob plays Vex in Erebor; the Gamemaster has lent him Alice Adventurer's Thorin. His characters list
-shows Vex, then Thorin with a "Lent" pill and under it "Lent to you by your Gamemaster." and Give
-back. On Vex's page, under the header, a strip: Thorin's initials, "Thorin" and "Lent to you", and
-a swap arrow. When the game asks Thorin for a Dexterity save, the link turns tinted with a dot, its
-line "Asked for a Dexterity saving throw", and a screen reader hears "Thorin is asked for a
-Dexterity saving throw." He taps it: Thorin's own page, its name with "Lent", no Delete, the strip
-now offering "Vex / Your character", focused. He rolls the save; Foundry makes it as Alice's. His
-chat's unread mark and his typed-dice switch there are his. In Thorin's cog: "Thorin is lent to
-you." and Give back Thorin, which asks "Give back Thorin?": "You stop playing Thorin. Your
-Gamemaster can lend Thorin to you again." Give back takes him to Vex's page, and Back doesn't
-return to Thorin's. Had Alice taken Thorin back while he was on Thorin's page, it would have
-become "Thorin was taken back", under a header still holding the arrow to All characters and
-Thorin's name: "Thorin's player took Thorin back, so you no longer play Thorin. Rolls you sent that
-hadn't reached the game yet were dropped." and "Back to Vex"; on Vex's page, the link would have
-gone, a screen reader hearing "Thorin was taken back."
+Bob plays Vex in Erebor; the Gamemaster has lent Bob Alice Adventurer's Thorin. Bob's characters
+list shows Vex, then Thorin with a "Lent" pill and under it "Lent to you by your Gamemaster." and
+Give back. On Vex's page, under the header, a strip: Thorin's initials, "Thorin" and "Lent to you",
+and a swap arrow. When the game asks Thorin for a Dexterity save, the link turns tinted with a dot,
+its line "Asked for a Dexterity saving throw", and a screen reader hears "Thorin is asked for a
+Dexterity saving throw." Bob taps it: Thorin's own page, its name with "Lent", no Delete, the strip
+now offering "Vex / Your character", focused. Bob rolls the save; Foundry makes it as Alice's. The
+chat's unread mark and the typed-dice switch there are Bob's own. In Thorin's cog: "Thorin is lent
+to you." and Give back Thorin, which asks "Give back Thorin?": "You stop playing Thorin. Your
+Gamemaster can lend Thorin to you again." Give back takes Bob to Vex's page, and Back doesn't return
+to Thorin's. Had Alice taken Thorin back while Bob was on Thorin's page, it would have become
+"Thorin was taken back", under a header still holding the arrow to All characters and Thorin's name:
+"Thorin's player took Thorin back, so you no longer play Thorin. Rolls you sent that hadn't reached
+the game yet were dropped." and "Back to Vex"; on Vex's page, the link would have gone, a screen
+reader hearing "Thorin was taken back."
 
 ### `src/app/characters/[id]/page.tsx`
 
@@ -134,15 +134,21 @@ the characters list:
   content, `min-h-11`, at most `max-w-44` when there are several, the name at most `9rem` when
   there's one; a `size-7` initials circle with a dot while there's news; the name and its status
   line, truncated, titled with the whole line; an `ArrowLeftRight`; tinted
-  (`border-primary/30 bg-primary/5`) while it has news. Fades at an edge a link runs past. Each
-  link's accessible name is `linkLabel`. An `sr-only` `aria-live='polite'` line, always drawn, says
-  new news once, nothing on the first draw nor as news goes, and `endedSaid` for a link gone. The
-  links come from `view.alsoPlaying`; the strip draws nothing but its live line when there are none.
+  (`border-primary/30 bg-primary/5`) while it has news. Fades at an edge a link runs past, the
+  creature switcher's, drawn by `EdgeFades` (`src/components/edge-fades/`). Each link's accessible
+  name is `linkLabel`. An `sr-only` `aria-live='polite'` line, always drawn, says new news once,
+  nothing on the first draw nor as news goes, and `endedSaid` for a link gone, and is cleared 6 s
+  after it speaks, as the combat tracker's live lines are. The links come from `view.alsoPlaying`;
+  the strip draws nothing but its live line when there are none. Changed on 2026-12-11 to match the
+  build: the line cleared, so that a screen reader reading through the page later doesn't hear it
+  again, and the switcher's fades shared, where this drew the strip's own.
 - **`hooks/use-said-news.ts`**, **`hooks/use-switch-focus.ts`**, **`hooks/use-edge-fades.ts`**: what
-  the live line says; choice 5, a link's click noting this page's character in `sessionStorage`
-  and the next page's strip focusing its link to it once, as it mounts, every access in
-  `try`/`catch` (focus is lost, nothing else, where storage is blocked); the fades' measure, from
-  the prototype's `ResizeObserver`.
+  the live line says; choice 5, a link's click noting this page's character in `sessionStorage` and
+  the next page's strip focusing its link to it once, as it mounts, every access in `try`/`catch`
+  (focus is lost, nothing else, where storage is blocked); the fades' measure, from the prototype's
+  `ResizeObserver`, over `useRowFades` (`src/hooks/use-row-fades.ts`), the creature switcher's
+  measure moved to shared scope. Changed on 2026-12-11 to match the build: the switcher's measure
+  shared, where this measured the strip alone.
 - **`components/loan-confirm/loan-confirm.tsx`** (`'use client'`): a `ConfirmModal`
   (`src/components/modal/confirm-modal.tsx:13-74`) with `focusCancel`, for Give back here ("Give
   back {name}?", "You stop playing {name}. Your Gamemaster can lend {name} to you again.", confirm
@@ -181,21 +187,29 @@ change their import line.
   (`:72-84`), the lent character's name as the page's `h1` (`TABLE_NAME`) and `FullscreenButton`
   (`:138`). Not its class line (`subtitle`, `:117`) nor Help (`:128-137`): both read the seat's
   sheet and view, which a page with no seat hasn't (Calls). Then, drawn as `NoCampaign` with an
-  `Undo2`, its heading an `h2`: "{name} was taken back"; "{name}'s player took {name} back, so you
-  no longer play {name}. Rolls you sent that hadn't reached the game yet were dropped.", or "Your
-  Gamemaster took {name} back, …"; the link "Back to {own}".
+  `Undo2`, its heading an `h2` that takes focus as it mounts (`taken-back-heading.tsx`,
+  `'use client'`, beside it): "{name} was taken back"; "{name}'s player took {name} back, so you no
+  longer play {name}. Rolls you sent that hadn't reached the game yet were dropped.", or "Your
+  Gamemaster took {name} back, …"; the link "Back to {own}". Changed on 2026-12-11 to match the
+  build: the heading focused, as the page comes in place of the table when the poll refreshes it,
+  which no change of address announces, the table's controls gone with focus in them.
 - **`TableHeader`:** `lent?: boolean`; where set, the name and a pill in `GM_NAME_PAIR`, as at the
   Gamemaster's seat (`:89-104`): "Lent" with an `sr-only` " to you". Delete isn't drawn, as
   `deleteCharacter` isn't passed (`:139`). The back arrow stays All characters.
 - **The cog:** `SheetSettings` gains `loan?: { line: string; label: string; onOpen: () => void }`
   (`sheet-settings/types.ts`), drawn where Configure Magical Cookbook is (`:171-190`), above it
-  where both are: the line in `text-xs text-text-secondary`, then the button with `Undo2`, the
-  cog focused and the settings closed before it opens the confirm, as the cookbook's does. The
-  button's classes, the cookbook's (`:184`), become `COG_ACTION` in
-  `sheet-settings/constants.ts`, shared by both. `loan` is plumbed as `cookbook` is: `GameTable` to
-  `CreatureSheets` (`:170`), to `CharacterPane` (`:81`, undefined on a companion's pane as at
-  `:163`), to `paneSettings` (`utils.ts:194-240`). At the lent page: "{name} is lent to you." and
-  "Give back {name}".
+  where both are: the line in `text-xs text-text-secondary`, then the button with `Undo2`, the cog
+  focused and the settings closed before it opens the confirm, as the cookbook's does. The button's
+  classes, the cookbook's (`:184`), become `COG_ACTION` in `sheet-settings/constants.ts`, shared by
+  both. `loan` is plumbed as `cookbook` is: `GameTable` to `CreatureSheets` (`:170`), to
+  `CharacterPane` (`:81`, undefined on a companion's pane as at `:163`), to `paneSettings`
+  (`utils.ts:194-240`). At the lent page: "{name} is lent to you." and "Give back {name}"; and the
+  same under why there's no sheet while the sheet hasn't arrived, drawn by `NoSheet` as it draws the
+  cookbook's, from a slot of its own, `noSheetLoan` (`CreatureSheets`), which holds the guest's Give
+  back alone, the absent player's Take back being in the line under the header already (`owner`'s).
+  Changed on 2026-12-11 to match the build: Give back under why there's no sheet, where with no
+  sheet there was no cog to give it back from; and where the sheet comes while it asks, focus goes
+  to the cog once it closes, its button gone with that view.
 
 ### The characters list
 
@@ -258,7 +272,10 @@ the loan they name. `loanEnd` is read only for the signed-in user's own guest ch
 - **`TakenBack` is the table's,** beside `NoCampaign`, as it draws the table's header bar and that
   block; only its words are the loans feature's.
 - **Give back leaves by the action's `redirect`,** replacing the lent page's address, as Delete
-  leaves by `deleteCharacterAndLeave`'s; the table holds no way back of its own.
+  leaves by `deleteCharacterAndLeave`'s; the table holds no way back of its own. Changed on
+  2026-12-11 to match the build: focus after it is left to Next's navigation, where the prototype
+  put it on the guest's own page, on the switch's place, else its heading; `useSwitchFocus` takes
+  only a note a strip's link leaves, and Give back leaves none (ROADMAP.md's item 173).
 - **"…hadn't reached the game yet"** in P8's words, for the reason `lend`'s Calls give.
 - **Give back's words drop "Thorin's player or"**: only the Gamemaster lends now (the owner's answer
   to 8).
@@ -343,9 +360,10 @@ README.md's checks 1, 2, 4 and 6.
 ## Overlaps with the other areas
 
 - **`owner`** lands after this area and adds to its pieces: Take back's words in `LoanConfirm`, the
-  absent player's cog entry through the same `loan` slot, and its strip under an own row in
-  `CharacterList`. It adds the `takeBack` binding beside this area's in `CharacterTable` and
-  `CharacterChoices`.
+  absent player's cog entry through the same `loan` slot, but not through `noSheetLoan`, which stays
+  the guest's alone, and its strip under an own row in `CharacterList`. It adds the `takeBack`
+  binding beside this area's in `CharacterTable` and `CharacterChoices`. Changed on 2026-12-11 to
+  match the build.
 - **`loans`** lands first and changes the routes golden before this area does (its commits 2
   and 3, then this area's 2 and 4).
 - **`owner`** also adds its action to `page-loading.integration.test.tsx`'s mock, after this area.
