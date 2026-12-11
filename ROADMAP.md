@@ -690,6 +690,7 @@ more, item 153, each on the owner's word. The batches left follow in this order,
     and item 153, added on 2026-12-10, on the owner's word: Show and the Actions layout as radio
     groups: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 17. Item 107, guest access to another player's character: set on 2026-11-30, on the owner's word.
+    Planned on 2026-12-10: [docs/plans/batch-17/README.md](docs/plans/batch-17/README.md).
 18. Item 106, Ably, changes pushed to the pages and the module instead of polled: set on 2026-11-30,
     on the owner's word, before v1.0.
 19. Items 147 and 148, the toasts and the layers: the turn's toast over the rows of tabs, and menus
@@ -889,26 +890,21 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its it
      guest's party access (`accessFor`, `scripts/groups.mjs`). Its cards carry its assigned
      player's name, else its one owner's, else the Gamemaster's (`authorFor`,
      `scripts/command-rolls.mjs`), and who may type its dice looks to its assigned player first
-     (`primaryPlayers`, `scripts/typed-dice.mjs`). Read from the code, not tried. The likely
-     reading, for the owner to confirm: the guest plays the absent player's character beside their
-     own from one page, on a tab as a companion is, and the absent player keeps their seat
-     untouched. To settle before planning:
-     - who grants it (the Gamemaster in the app, the module's settings window, or the absent
-       player);
-     - for how long (one session, until taken back, or to an end date);
-     - what the guest may see that is the absent player's alone (whispers, the Gamemaster's rolls
-       shown to that player, private notes or journal);
-     - whether the guest has their own chat-read mark, typed-dice switch and mark that their page is
-       open on that character, or shares the absent player's;
-     - whose name Foundry's cards carry (the character's own player, the guest, or both);
-     - whether Foundry's ownership checks should know the guest, as Wild Shape's would then need
-       the guest's Create New Actors too, or go on treating every roll as the character's own
-       player's;
-     - whether a guest may hold several characters;
-     - whether the absent player is told.
+     (`primaryPlayers`, `scripts/typed-dice.mjs`). Read from the code, not tried. The owner
+     settled it on 2026-12-10 (Eastern), from eight questions and a prototype: only the Gamemaster
+     lends, from the campaign page, to another player already playing a character in the campaign,
+     never the Gamemaster; the guest plays it at its own page, one tap from their own, not on a
+     tab, sees everything its player sees, with no gates, and does everything its player can but
+     delete it or configure its Magical Cookbook; it lasts until its player or the Gamemaster
+     takes it back, or the guest gives it back; the guest has their own chat-read mark and
+     typed-dice switch, and either of the guest's pages marks it open; Foundry's cards carry its
+     own player's name, and Foundry's ownership checks don't know the guest; one guest per
+     character, and a guest may hold several; the absent player is told by a line on their
+     pages, and keeps their seat. Planned in
+     [docs/plans/batch-17/README.md](docs/plans/batch-17/README.md).
 
-     Likely two to four weeks (an estimate), in the app, and in the module and `PROTOCOL.md` only if
-     Foundry is to know the guest. In batch 17.
+     About three to four weeks (an estimate), in the app alone: no change to the module or
+     `PROTOCOL.md`. In batch 17.
 
 **Found while building Batch 10**
 
