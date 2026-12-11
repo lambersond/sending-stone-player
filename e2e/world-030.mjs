@@ -110,6 +110,8 @@ if (SHOTS_042) mkdirSync(SHOTS_042, { recursive: true })
 export const VARIANT = `${SKEW ? '-skew029' : ''}${SKEW030 ? '-skew030' : ''}${SKEW031 ? '-skew031' : ''}${SKEW032 ? '-skew032' : ''}${SKEW033 ? '-skew033' : ''}${SKEW034 ? '-skew034' : ''}${SKEW035 ? '-skew035' : ''}${SKEW036 ? '-skew036' : ''}${SKEW037 ? '-skew037' : ''}${SKEW038 ? '-skew038' : ''}${SKEW039 ? '-skew039' : ''}${SKEW040 ? '-skew040' : ''}${SKEW041 ? '-skew041' : ''}${SKEW042 ? '-skew042' : ''}${SKEW050 ? '-skew050' : ''}${SKEW053 ? '-skew053' : ''}${MIDI ? '-midi' : ''}${DND5E6 ? '-dnd5e6' : ''}`
 export const ALICE = await cookieFor('e2e-token')
 export const BOB = await cookieFor('e2e-bob-token')
+/** Carol, a third player in the app, for guests-e2e and wildshape-e2e (seed.sql). */
+export const CAROL = await cookieFor('e2e-carol-token')
 export const check = (cond, msg) => { if (!cond) throw new Error('FAIL: ' + msg); console.log('ok -', msg) }
 export const note = msg => console.log('note -', msg)
 export const wait = ms => new Promise(resolve => setTimeout(resolve, ms))

@@ -46,12 +46,13 @@ suites (`'erebor-secret'` and the like) are synthetic test values.
 
 `reset-db.sh` runs before every run: it empties the run's database (`E2E_DB_URL`), applies the app's
 migrations (`prisma migrate deploy`) and loads `seed.sql`. The seed is synthetic and holds only what
-the suites expect to find: two users, Alice (`e2e-user`, "Alice Adventurer") and Bob (`e2e-bob`), with
-one session each, `e2e-token` and `e2e-bob-token`, valid for 7 days from the reset; and two campaigns
-of the Lonely Mountain game from before Gamemasters set campaigns up here, with no owner, in which Alice
+the suites expect to find: three users, Alice (`e2e-user`, "Alice Adventurer"), Bob (`e2e-bob`) and
+Carol (`e2e-carol`, a third player, for guests and wildshape), with one session each, `e2e-token`,
+`e2e-bob-token` and `e2e-carol-token`, valid for 7 days from the reset; and two campaigns of the
+Lonely Mountain game from before Gamemasters set campaigns up here, with no owner, in which Alice
 already plays Thorin Oakenshield and Vex (gm-e2e binds them again, theme-e2e opens that Thorin).
-Everything else (campaigns, characters, rolls) the suites make themselves. signin adds sessions of its
-own for Alice, `e2e-signin-1` to `e2e-signin-6`, and deletes them, and deletes Vex's character.
+Everything else (campaigns, characters, rolls) the suites make themselves. signin adds sessions of
+its own for Alice, `e2e-signin-1` to `e2e-signin-6`, and deletes them, and deletes Vex's character.
 
 ## Running
 

@@ -28,7 +28,7 @@
 // queued by hand never handed over. Synthetic characters only.
 // Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  BOB, DND5E6, SKEW039, W, browse, call, check, companion, cookieFor, escapeRe, finish, focusInside, foundryWorld, launch, newCampaign,
+  BOB, CAROL, DND5E6, SKEW039, W, browse, call, check, companion, escapeRe, finish, focusInside, foundryWorld, launch, newCampaign,
   note, npc, part, postsOf, same, sameJson, sceneWorld, setPermission, settings, settled, SHOTS, shootBoth, sideways, sql,
   startFetching, startModule, stopFetching, summoned, until, wait,
 } from './world-030.mjs'
@@ -165,10 +165,7 @@ const bothTokens = () => [elowenHall.actorId, elowenForest.actorId]
 const transformation = preset => new t5.TransformationSetting({ ...CONFIG.DND5E.transformation.presets[preset].settings, preset })
 
 // ---- The seats ----
-// Carol, a third player, with a session of her own, synthetic as seed.sql's.
-sql(`insert into "user" (id, name, email, "createdAt", "updatedAt") values ('e2e-carol', 'Carol', 'carol@example.test', now(), now());
-  insert into "session" (id, token, "userId", "expiresAt", "createdAt", "updatedAt") values ('e2e-session-carol', 'e2e-carol-token', 'e2e-carol', now() + interval '1 day', now(), now())`)
-const CAROL = await cookieFor('e2e-carol-token')
+// Carol, a third player, seed.sql's.
 sql(`insert into "character" (id, name, "gameUrl", "campaignTitle", "campaignId", "actorId", "userId", "updatedAt")
   values ('sheet-elowen', 'Elowen', '${GAME}', '${TITLE}', '${A}', 'elowen', 'e2e-user', now()),
          ('sheet-rowan', 'Rowan', '${GAME}', '${TITLE}', '${A}', 'rowan', 'e2e-bob', now()),
