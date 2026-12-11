@@ -2,10 +2,7 @@ import clsx from 'clsx'
 import { INVITE_PAGE } from './constants'
 import { Skeleton } from '@/components/skeleton/skeleton'
 import { SkeletonStatus } from '@/components/skeleton/skeleton-status'
-import {
-  CHOOSER_CHOICES,
-  CHOOSER_OPTION,
-} from '@/features/characters/components/character-chooser/constants'
+import { CHOOSER_CHOICES, CHOOSER_OPTION } from '@/constants/choosers'
 
 /**
  * An invite link while it's read (v0.48.0), shaped as InviteChoice draws a working one: what the

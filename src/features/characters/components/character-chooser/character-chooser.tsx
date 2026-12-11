@@ -3,8 +3,8 @@
 import { useActionState } from 'react'
 import clsx from 'clsx'
 import { LoaderCircle } from 'lucide-react'
-import { CHOOSER_CHOICES, CHOOSER_OPTION } from './constants'
 import { Avatar } from '@/components/avatar/avatar'
+import { CHOOSER_CHOICES, CHOOSER_OPTION } from '@/constants/choosers'
 import type { CharacterChooserProps } from './types'
 
 /**
