@@ -19,6 +19,31 @@ one. ROADMAP.md began with v0.34, so the versions before it have none, and an it
 version's list names that version, such as v0.44 item 4. v1.x's list is renumbered as it changes,
 so an item from it is named with its number when it was built, which may since be another's.
 
+## v0.61.0-rc
+
+### Maintenance
+
+- **A migration.** `20261211090000_character_loans` adds the loans: `character_loan`, a character
+  its Gamemaster lent, one at a time, held through the guest's own character in the campaign, with
+  the guest's own place in its chat and typed-dice switch; `character_loan_end`, who took a
+  character back from whom, for the guest's page to say so; and `roll_request.loanId`, the loan a
+  guest's roll was sent under, so that its end drops the rows still waiting. A loan goes with its
+  campaign or either character, and its rows waiting with it. It is `prisma migrate diff`'s, and the
+  same diff run after it is empty. (app, item 107)
+- **Jest tests.** `src/db/loans.test.ts`, `src/db/taken.test.ts` and `src/utils/loans.test.ts`, new,
+  pin the loans: a lend made in one transaction, checked against the Gamemaster's own campaign, each
+  of its writes as it ran; each take back and the give back ending only the loan its page showed;
+  every end detaching the rows Foundry has fetched and dropping the rest; a guest's seat through
+  their own character in the campaign, and no further; a guest's row sent under its loan, refused
+  once the loan has gone, by the foreign key Postgres names (`goneKey`); whom Lend offers, never the
+  Gamemaster; and the strip's links, in order, with their news. Cases in the `seats`, `characters`,
+  `campaigns`, `commands`, `roll-requests` and `table` tests of `src/db/` and in the characters'
+  actions pin each seat's view of its loans and the ends that deleting a character, its player
+  choosing another and removing a player write; the table route's guest case answers the lent
+  character's view, then 404 once the loan has gone. The routes golden's snapshot changes on
+  purpose, entry by entry, each gaining the loans' reads its commit added, and nothing else in it
+  moves; five route suites mock `@/db/loans` beside `@/db/characters`. (app, item 107)
+
 ## v0.60.0-rc
 
 ### Fixes
