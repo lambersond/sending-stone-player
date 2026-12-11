@@ -19,8 +19,8 @@ import {
   getCampaignChoice,
   listOwnedCampaigns,
 } from '@/db/campaigns'
-import { getCharacter, listCharacters } from '@/db/characters'
-import { getGmSeat } from '@/db/seats'
+import { listCharacters } from '@/db/characters'
+import { getGmSeat, getPlayerSeat, playerSeat } from '@/db/seats'
 import { getTableView } from '@/db/table'
 import { CampaignIndexSkeleton } from '@/features/campaigns/components/campaign-index/campaign-index-skeleton'
 import {
@@ -43,10 +43,7 @@ import { streamed } from '@/utils/test-utils'
 
 jest.mock('@/lib/session', () => ({ requireUser: jest.fn() }))
 jest.mock('@/lib/app-origin', () => ({ appOrigin: jest.fn() }))
-jest.mock('@/db/characters', () => ({
-  getCharacter: jest.fn(),
-  listCharacters: jest.fn(),
-}))
+jest.mock('@/db/characters', () => ({ listCharacters: jest.fn() }))
 jest.mock('@/db/campaigns', () => ({
   findInvite: jest.fn(),
   getCampaignChoice: jest.fn(),
@@ -54,6 +51,8 @@ jest.mock('@/db/campaigns', () => ({
 }))
 jest.mock('@/db/seats', () => ({
   getGmSeat: jest.fn(),
+  getPlayerSeat: jest.fn(),
+  characterOf: jest.requireActual('@/db/seats').characterOf,
   playerSeat: jest.requireActual('@/db/seats').playerSeat,
 }))
 jest.mock('@/db/table', () => ({ getTableView: jest.fn() }))
@@ -63,9 +62,11 @@ jest.mock('@/app/characters/actions', () => ({
   joinAsCharacter: jest.fn(),
   makeCookbookCode: jest.fn(),
   markChatReadUpTo: jest.fn(),
+  markLentChatReadUpTo: jest.fn(),
   openInvite: jest.fn(),
   removeCharacter: jest.fn(),
   revokeCookbookCode: jest.fn(),
+  setLentManualDice: jest.fn(),
   setManualDice: jest.fn(),
 }))
 jest.mock('@/app/campaigns/actions', () => ({ setUpCampaignAction: jest.fn() }))
@@ -78,6 +79,14 @@ const THORIN = {
   campaignTitle: 'The Lonely Mountain',
   campaignId: 'c1',
   actorId: null,
+}
+// Thorin lent to Bob (item 107), who holds him through his own Vex.
+const LENT_SEAT = {
+  ...playerSeat({ ...THORIN, actorId: 'thorin' }, 'user-1'),
+  guest: {
+    loanId: 'loan-1',
+    via: { id: 'char-vex', name: 'Vex', actorId: 'vex', manualDice: false },
+  },
 }
 const GM_SEAT = {
   name: 'Thorin Oakenshield',
@@ -97,7 +106,7 @@ beforeEach(() => {
   jest
     .mocked(requireUser)
     .mockResolvedValue({ id: 'user-1', name: 'Alice' } as never)
-  jest.mocked(getCharacter).mockResolvedValue(THORIN)
+  jest.mocked(getPlayerSeat).mockResolvedValue(playerSeat(THORIN, 'user-1'))
   jest.mocked(getGmSeat).mockResolvedValue(GM_SEAT)
   jest.mocked(listCharacters).mockResolvedValue([])
   jest.mocked(listOwnedCampaigns).mockResolvedValue([])
@@ -142,10 +151,20 @@ const PAGES: Record<
   },
   "a player's character": {
     open: () => CharacterPage(params({ id: 'char-1' })),
-    checks: [requireUser, getCharacter],
+    checks: [requireUser, getPlayerSeat],
     reads: [getTableView, getCampaignChoice],
-    skeleton: <GameTableSkeleton name='Thorin Oakenshield' />,
+    skeleton: <GameTableSkeleton name='Thorin Oakenshield' lent={false} />,
     words: ['Thorin Oakenshield'],
+  },
+  'a character lent to the player': {
+    open: () => {
+      jest.mocked(getPlayerSeat).mockResolvedValue(LENT_SEAT)
+      return CharacterPage(params({ id: 'char-1' }))
+    },
+    checks: [requireUser, getPlayerSeat],
+    reads: [getTableView],
+    skeleton: <GameTableSkeleton name='Thorin Oakenshield' lent />,
+    words: ['Thorin Oakenshield', 'Lent'],
   },
   "the Gamemaster's seat at a character": {
     open: () => GmCharacterPage(params({ id: 'c1', actor: 'thorin' })),
@@ -235,8 +254,8 @@ it.each([
   ["a player's character", 'signed out', signedOut, REDIRECTED],
   [
     "a player's character",
-    'to anyone but its player',
-    () => jest.mocked(getCharacter).mockResolvedValue(undefined),
+    'to anyone but its player or a player it’s lent to',
+    () => jest.mocked(getPlayerSeat).mockResolvedValue(undefined),
     NOT_FOUND,
   ],
   ["the Gamemaster's seat at a character", 'signed out', signedOut, REDIRECTED],

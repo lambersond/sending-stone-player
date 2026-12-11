@@ -35,7 +35,7 @@ import {
   TABLE_NAV_TAB,
   TABLE_PANE,
 } from '@/features/table/constants'
-import { gmNoteAt, gmRollsGo } from '@/features/table/utils/header'
+import { gmNoteAt, gmRollsGo, namePill } from '@/features/table/utils/header'
 import type { ReactNode } from 'react'
 
 /**
@@ -50,11 +50,15 @@ import type { ReactNode } from 'react'
  * change to one moves both.
  * @param gm - Whether it's the Gamemaster's seat, whose header has the GM pill and no Delete, and
  *   the Gamemaster's note under it.
+ * @param lent - Whether it's a character lent to the seat's user (item 107), whose header has the
+ *   Lent pill and no Delete, as the page knows from its seat before the table is read.
  */
 export function GameTableSkeleton({
   name,
   gm = false,
-}: Readonly<{ name: string; gm?: boolean }>) {
+  lent = false,
+}: Readonly<{ name: string; gm?: boolean; lent?: boolean }>) {
+  const pill = namePill(gm, lent)
   return (
     <div className={TABLE_FRAME}>
       <SkeletonStatus />
@@ -68,10 +72,10 @@ export function GameTableSkeleton({
             />
             <div aria-hidden className='min-w-0'>
               <div className={TABLE_NAME_ROW}>
-                {gm ? (
+                {pill ? (
                   <div className={GM_NAME_PAIR}>
                     <p className={clsx('min-w-0', TABLE_NAME)}>{name}</p>
-                    <span className={GM_PILL}>GM</span>
+                    <span className={GM_PILL}>{pill.word}</span>
                   </div>
                 ) : (
                   <p className={clsx('max-w-full shrink-0', TABLE_NAME)}>
@@ -85,11 +89,11 @@ export function GameTableSkeleton({
             </div>
           </div>
           <div className={TABLE_HEADER_BUTTONS}>
-            {/* Live, then Help, Full screen and, at the player's seat, Delete. */}
+            {/* Live, then Help, Full screen and, at the player's own seat, Delete. */}
             <Skeleton className='h-[26px] w-[4.5rem] rounded-full' />
             <IconSlot box={TABLE_HEADER_BOX} glyph='size-4' />
             <IconSlot box={TABLE_HEADER_BOX} glyph='size-4' />
-            {!gm && <IconSlot box={TABLE_HEADER_BOX} glyph='size-4' />}
+            {!pill && <IconSlot box={TABLE_HEADER_BOX} glyph='size-4' />}
           </div>
         </div>
         {gm && <GmNoteSkeleton name={name} />}

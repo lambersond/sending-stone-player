@@ -20,6 +20,9 @@ import type {
 
 export type Tab = 'character' | 'combat' | 'chat'
 
+/** A pill after the character's name in the table's header: its word, and what's heard after it. */
+export type NamePill = { word: string; said: string }
+
 /** What shares the narrow column beside the sheet on a wide screen: combat, or the chat. */
 export type Aside = Exclude<Tab, 'character'>
 
@@ -33,6 +36,11 @@ export type GameTableProps = {
   seat?: TableSeat
   /** The campaign's characters, for a character in it that has yet to choose which it is. */
   choice?: CampaignChoice
+  /**
+   * Whether the character is lent to the seat's user (item 107), who plays it as its player: its
+   * header has the Lent pill, and its page none of its player's own Delete and Magical Recipe Book.
+   */
+  lent?: boolean
   /** Saves which of its campaign's characters this character is. A player's page only. */
   chooseActor?: (
     state: ChooseCharacterFormState,

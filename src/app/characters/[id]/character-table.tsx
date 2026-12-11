@@ -3,42 +3,52 @@ import {
   deleteCharacterAndLeave,
   makeCookbookCode,
   markChatReadUpTo,
+  markLentChatReadUpTo,
   revokeCookbookCode,
+  setLentManualDice,
   setManualDice,
 } from '../actions'
 import { getCampaignChoice } from '@/db/campaigns'
-import { playerSeat } from '@/db/seats'
+import { characterOf } from '@/db/seats'
 import { getTableView } from '@/db/table'
 import { GameTable } from '@/features/table/components/game-table/game-table'
-import type { Character } from '@/types/character'
+import type { SheetSeat } from '@/types/character'
 
 /**
- * A player's character's table (v0.48.0: read once the page has found the character theirs, its
- * outline shimmering until then).
+ * A player's character's table (v0.48.0: read once the page has found the seat theirs, its outline
+ * shimmering until then). At a character lent to them (item 107), its chat's place and typed-dice
+ * switch are the guest's own, and its player's Delete, choice and Magical Recipe Book aren't there.
  */
-export async function CharacterTable({
-  character,
-  userId,
-}: Readonly<{ character: Character; userId: string }>) {
+export async function CharacterTable({ seat }: Readonly<{ seat: SheetSeat }>) {
+  const character = characterOf(seat)
   // A character in a campaign but not yet one of its characters chooses which it is.
   const { campaignId, actorId } = character
   const [view, choice] = await Promise.all([
-    getTableView(playerSeat(character, userId)),
+    getTableView(seat),
     campaignId && !actorId
-      ? getCampaignChoice(campaignId, userId, character.id)
+      ? getCampaignChoice(campaignId, seat.userId, character.id)
       : undefined,
   ])
+  const bound = seat.guest
+    ? {
+        lent: true,
+        markChatRead: markLentChatReadUpTo.bind(undefined, character.id),
+        setManualDice: setLentManualDice.bind(undefined, character.id),
+      }
+    : {
+        chooseActor: chooseActor.bind(undefined, character.id),
+        deleteCharacter: deleteCharacterAndLeave.bind(undefined, character.id),
+        markChatRead: markChatReadUpTo.bind(undefined, character.id),
+        setManualDice: setManualDice.bind(undefined, character.id),
+        makeCookbookCode: makeCookbookCode.bind(undefined, character.id),
+        revokeCookbookCode: revokeCookbookCode.bind(undefined, character.id),
+      }
   return (
     <GameTable
       character={character}
       initialView={view}
       choice={choice}
-      chooseActor={chooseActor.bind(undefined, character.id)}
-      deleteCharacter={deleteCharacterAndLeave.bind(undefined, character.id)}
-      markChatRead={markChatReadUpTo.bind(undefined, character.id)}
-      setManualDice={setManualDice.bind(undefined, character.id)}
-      makeCookbookCode={makeCookbookCode.bind(undefined, character.id)}
-      revokeCookbookCode={revokeCookbookCode.bind(undefined, character.id)}
+      {...bound}
     />
   )
 }

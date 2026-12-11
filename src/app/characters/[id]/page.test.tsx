@@ -6,16 +6,20 @@ import {
   deleteCharacterAndLeave,
   makeCookbookCode,
   markChatReadUpTo,
+  markLentChatReadUpTo,
   revokeCookbookCode,
+  setLentManualDice,
   setManualDice,
 } from '../actions'
 import CharacterPage, { generateMetadata } from './page'
 import { getCampaignChoice } from '@/db/campaigns'
-import { getCharacter } from '@/db/characters'
-import { playerSeat } from '@/db/seats'
+import { getPlayerSeat, playerSeat } from '@/db/seats'
 import { getTableView } from '@/db/table'
 import { requireUser } from '@/lib/session'
 import { streamed } from '@/utils/test-utils'
+import type { GameTableProps } from '@/features/table/types'
+import type { SheetSeat } from '@/types/character'
+import type { ReactElement } from 'react'
 
 jest.mock('next/navigation', () => ({
   notFound: jest.fn(() => {
@@ -27,54 +31,68 @@ jest.mock('../actions', () => ({
   deleteCharacterAndLeave: jest.fn(),
   makeCookbookCode: jest.fn(),
   markChatReadUpTo: jest.fn(),
+  markLentChatReadUpTo: jest.fn(),
   revokeCookbookCode: jest.fn(),
+  setLentManualDice: jest.fn(),
   setManualDice: jest.fn(),
 }))
 jest.mock('@/db/campaigns', () => ({ getCampaignChoice: jest.fn() }))
-jest.mock('@/db/characters', () => ({ getCharacter: jest.fn() }))
+// The seat found for the user, by the real `characterOf` and `playerSeat`, as the page reads it.
+jest.mock('@/db/seats', () => ({
+  ...jest.requireActual('@/db/seats'),
+  getPlayerSeat: jest.fn(),
+}))
 jest.mock('@/db/table', () => ({ getTableView: jest.fn() }))
 jest.mock('@/lib/session', () => ({ requireUser: jest.fn() }))
+/** What the page gave the table, as it crosses from the server to the browser. */
+let given: GameTableProps | undefined
 jest.mock('@/features/table/components/game-table/game-table', () => ({
-  GameTable: ({
-    character,
-    initialView,
-    choice,
-    chooseActor,
-    deleteCharacter,
-    markChatRead,
-    setManualDice,
-    makeCookbookCode,
-    revokeCookbookCode,
-  }: any) => (
-    <>
-      <button type='button' onClick={() => makeCookbookCode()}>
-        Make a code
-      </button>
-      <button type='button' onClick={() => revokeCookbookCode()}>
-        Revoke the code
-      </button>
-      <button type='button' onClick={() => setManualDice(true)}>
-        Type dice
-      </button>
-      <button type='button' onClick={() => deleteCharacter()}>
-        Delete
-      </button>
-      <button
-        type='button'
-        onClick={() => markChatRead('2026-10-04T19:02:00.000Z')}
-      >
-        Read
-      </button>
-      <p>
-        table for {character.name} at version {initialView.version}
-        {choice && `, choosing in ${choice.title}`}
-      </p>
-      <button type='button' onClick={() => chooseActor({}, 'form')}>
-        Choose
-      </button>
-    </>
-  ),
+  GameTable: (props: any) => {
+    given = props
+    return <Table {...props} />
+  },
 }))
+
+/** The table, its actions as buttons that call them. */
+const Table = ({
+  character,
+  initialView,
+  choice,
+  chooseActor,
+  deleteCharacter,
+  markChatRead,
+  setManualDice,
+  makeCookbookCode,
+  revokeCookbookCode,
+}: any) => (
+  <>
+    <button type='button' onClick={() => makeCookbookCode()}>
+      Make a code
+    </button>
+    <button type='button' onClick={() => revokeCookbookCode()}>
+      Revoke the code
+    </button>
+    <button type='button' onClick={() => setManualDice(true)}>
+      Type dice
+    </button>
+    <button type='button' onClick={() => deleteCharacter()}>
+      Delete
+    </button>
+    <button
+      type='button'
+      onClick={() => markChatRead('2026-10-04T19:02:00.000Z')}
+    >
+      Read
+    </button>
+    <p>
+      table for {character.name} at version {initialView.version}
+      {choice && `, choosing in ${choice.title}`}
+    </p>
+    <button type='button' onClick={() => chooseActor({}, 'form')}>
+      Choose
+    </button>
+  </>
+)
 
 const thorin = {
   id: 'char-1',
@@ -90,8 +108,28 @@ const props = (id: string) => ({
   searchParams: Promise.resolve({}),
 })
 
+/** Thorin, as Bob's Vex holds him, lent by their Gamemaster (item 107). */
+const lent: SheetSeat = {
+  ...playerSeat(
+    { ...thorin, chatReadAt: '2026-10-04T18:00:00.000Z', manualDice: true },
+    'user-bob',
+  ),
+  guest: {
+    loanId: 'loan-1',
+    via: { id: 'char-vex', name: 'Vex', actorId: 'vex', manualDice: false },
+  },
+}
+
+/** The functions the page gave the table, by name: the actions it may call. */
+const bound = () =>
+  Object.entries(given ?? {})
+    .filter(([, value]) => typeof value === 'function')
+    .map(([name]) => name)
+    .toSorted()
+
 describe('app/characters/[id]/page', () => {
   beforeEach(() => {
+    given = undefined
     jest.mocked(requireUser).mockResolvedValue({ id: 'user-1' } as any)
     jest.mocked(getTableView).mockResolvedValue({
       version: 7,
@@ -102,19 +140,68 @@ describe('app/characters/[id]/page', () => {
   })
 
   it("shows the chosen character's table", async () => {
-    jest.mocked(getCharacter).mockResolvedValue(thorin)
-    render(await streamed(await CharacterPage(props('char-1'))))
+    jest.mocked(getPlayerSeat).mockResolvedValue(playerSeat(thorin, 'user-1'))
+    const page = await CharacterPage(props('char-1'))
 
-    expect(getCharacter).toHaveBeenCalledWith('user-1', 'char-1')
+    expect(getPlayerSeat).toHaveBeenCalledWith('user-1', 'char-1')
+    // Its outline while the table is read: its name, no Lent pill.
+    expect((page as ReactElement<any>).props.fallback.props).toEqual({
+      name: 'Thorin Oakenshield',
+      lent: false,
+    })
+    render(await streamed(page))
     expect(getTableView).toHaveBeenCalledWith(playerSeat(thorin, 'user-1'))
     expect(
       screen.getByText('table for Thorin Oakenshield at version 7'),
     ).toBeInTheDocument()
+    expect(given?.character).toEqual(thorin)
+    expect(given?.lent).toBeUndefined()
+    expect(bound()).toEqual([
+      'chooseActor',
+      'deleteCharacter',
+      'makeCookbookCode',
+      'markChatRead',
+      'revokeCookbookCode',
+      'setManualDice',
+    ])
     expect(getCampaignChoice).not.toHaveBeenCalled()
   })
 
+  it('shows a character lent to the player as its own page, its chat and typed dice theirs, with none of its player’s own Delete, choice or cookbook (item 107)', async () => {
+    jest.mocked(getPlayerSeat).mockResolvedValue(lent)
+    const page = await CharacterPage(props('char-1'))
+
+    // Its outline knows from the seat that it's lent, before the table is read.
+    expect((page as ReactElement<any>).props.fallback.props).toEqual({
+      name: 'Thorin Oakenshield',
+      lent: true,
+    })
+    render(await streamed(page))
+    expect(getTableView).toHaveBeenCalledWith(lent)
+    // Drawn as its player's page is, with the guest's own place in its chat and switch.
+    expect(given?.character).toEqual({
+      ...thorin,
+      chatReadAt: '2026-10-04T18:00:00.000Z',
+      manualDice: true,
+    })
+    expect(given?.lent).toBe(true)
+    expect(bound()).toEqual(['markChatRead', 'setManualDice'])
+
+    await given?.markChatRead?.('2026-10-04T19:02:00.000Z')
+    await given?.setManualDice?.(false)
+    expect(markLentChatReadUpTo).toHaveBeenCalledWith(
+      'char-1',
+      '2026-10-04T19:02:00.000Z',
+    )
+    expect(setLentManualDice).toHaveBeenCalledWith('char-1', false)
+    expect(markChatReadUpTo).not.toHaveBeenCalled()
+    expect(setManualDice).not.toHaveBeenCalled()
+  })
+
   it("offers the campaign's characters to one yet to choose which it is", async () => {
-    jest.mocked(getCharacter).mockResolvedValue({ ...thorin, actorId: null })
+    jest
+      .mocked(getPlayerSeat)
+      .mockResolvedValue(playerSeat({ ...thorin, actorId: null }, 'user-1'))
     jest.mocked(getCampaignChoice).mockResolvedValue({
       title: 'The Lonely Mountain',
     } as any)
@@ -133,7 +220,7 @@ describe('app/characters/[id]/page', () => {
   })
 
   it('deletes this character from its page', async () => {
-    jest.mocked(getCharacter).mockResolvedValue(thorin)
+    jest.mocked(getPlayerSeat).mockResolvedValue(playerSeat(thorin, 'user-1'))
     const user = userEvent.setup()
     render(await streamed(await CharacterPage(props('char-1'))))
 
@@ -142,7 +229,7 @@ describe('app/characters/[id]/page', () => {
   })
 
   it('notes how far the player has read its chat', async () => {
-    jest.mocked(getCharacter).mockResolvedValue(thorin)
+    jest.mocked(getPlayerSeat).mockResolvedValue(playerSeat(thorin, 'user-1'))
     const user = userEvent.setup()
     render(await streamed(await CharacterPage(props('char-1'))))
 
@@ -154,7 +241,7 @@ describe('app/characters/[id]/page', () => {
   })
 
   it('remembers whether the player types in their own dice for this character, from module 0.32.0', async () => {
-    jest.mocked(getCharacter).mockResolvedValue(thorin)
+    jest.mocked(getPlayerSeat).mockResolvedValue(playerSeat(thorin, 'user-1'))
     const user = userEvent.setup()
     render(await streamed(await CharacterPage(props('char-1'))))
 
@@ -163,7 +250,7 @@ describe('app/characters/[id]/page', () => {
   })
 
   it('makes and revokes the character’s link code for the Magical Recipe Book, from module 0.38.0', async () => {
-    jest.mocked(getCharacter).mockResolvedValue(thorin)
+    jest.mocked(getPlayerSeat).mockResolvedValue(playerSeat(thorin, 'user-1'))
     const user = userEvent.setup()
     render(await streamed(await CharacterPage(props('char-1'))))
 
@@ -173,8 +260,8 @@ describe('app/characters/[id]/page', () => {
     expect(revokeCookbookCode).toHaveBeenCalledWith('char-1')
   })
 
-  it('is not found when the user has no such character', async () => {
-    jest.mocked(getCharacter).mockResolvedValue(undefined)
+  it('is not found when the character is neither the user’s nor lent to them', async () => {
+    jest.mocked(getPlayerSeat).mockResolvedValue(undefined)
 
     await expect(CharacterPage(props('someone-elses'))).rejects.toThrow(
       'NEXT_NOT_FOUND',
@@ -184,7 +271,7 @@ describe('app/characters/[id]/page', () => {
   })
 
   it("titles the page with the character's name", async () => {
-    jest.mocked(getCharacter).mockResolvedValue(thorin)
+    jest.mocked(getPlayerSeat).mockResolvedValue(playerSeat(thorin, 'user-1'))
 
     await expect(generateMetadata(props('char-1'))).resolves.toEqual({
       title: 'Thorin Oakenshield',
@@ -192,7 +279,7 @@ describe('app/characters/[id]/page', () => {
   })
 
   it('has a plain title when the character is not found', async () => {
-    jest.mocked(getCharacter).mockResolvedValue(undefined)
+    jest.mocked(getPlayerSeat).mockResolvedValue(undefined)
 
     await expect(generateMetadata(props('missing'))).resolves.toEqual({
       title: 'Character',

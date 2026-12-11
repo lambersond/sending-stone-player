@@ -70,6 +70,52 @@ exports[`the pages name their sheets, and say which are not open here, for someo
   }
  },
  {
+  "model": "characterLoan",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-stranger"
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "campaignId": true,
+    "actorId": true,
+    "chatReadAt": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "id": true,
+      "name": true,
+      "gameUrl": true,
+      "campaignTitle": true,
+      "campaignId": true,
+      "actorId": true,
+      "campaign": {
+       "select": {
+        "title": true,
+        "origin": true
+       }
+      }
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true,
+      "campaignId": true,
+      "actorId": true,
+      "manualDice": true
+     }
+    }
+   }
+  }
+ },
+ {
   "model": "campaign",
   "method": "findFirst",
   "args": {
@@ -106,6 +152,52 @@ exports[`the pages name their sheets, and say which are not open here, for someo
      "select": {
       "title": true,
       "origin": true
+     }
+    }
+   }
+  }
+ },
+ {
+  "model": "characterLoan",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-stranger"
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "campaignId": true,
+    "actorId": true,
+    "chatReadAt": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "id": true,
+      "name": true,
+      "gameUrl": true,
+      "campaignTitle": true,
+      "campaignId": true,
+      "actorId": true,
+      "campaign": {
+       "select": {
+        "title": true,
+        "origin": true
+       }
+      }
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true,
+      "campaignId": true,
+      "actorId": true,
+      "manualDice": true
      }
     }
    }
@@ -159,6 +251,52 @@ exports[`the pages name their sheets, and say which are not open here, for someo
   }
  },
  {
+  "model": "characterLoan",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-stranger"
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "campaignId": true,
+    "actorId": true,
+    "chatReadAt": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "id": true,
+      "name": true,
+      "gameUrl": true,
+      "campaignTitle": true,
+      "campaignId": true,
+      "actorId": true,
+      "campaign": {
+       "select": {
+        "title": true,
+        "origin": true
+       }
+      }
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true,
+      "campaignId": true,
+      "actorId": true,
+      "manualDice": true
+     }
+    }
+   }
+  }
+ },
+ {
   "model": "campaign",
   "method": "findFirst",
   "args": {
@@ -195,6 +333,52 @@ exports[`the pages name their sheets, and say which are not open here, for someo
      "select": {
       "title": true,
       "origin": true
+     }
+    }
+   }
+  }
+ },
+ {
+  "model": "characterLoan",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-stranger"
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "campaignId": true,
+    "actorId": true,
+    "chatReadAt": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "id": true,
+      "name": true,
+      "gameUrl": true,
+      "campaignTitle": true,
+      "campaignId": true,
+      "actorId": true,
+      "campaign": {
+       "select": {
+        "title": true,
+        "origin": true
+       }
+      }
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true,
+      "campaignId": true,
+      "actorId": true,
+      "manualDice": true
      }
     }
    }
@@ -283,6 +467,52 @@ exports[`the pages name their sheets, and say which are not open here, for the G
   }
  },
  {
+  "model": "characterLoan",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-gm"
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "campaignId": true,
+    "actorId": true,
+    "chatReadAt": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "id": true,
+      "name": true,
+      "gameUrl": true,
+      "campaignTitle": true,
+      "campaignId": true,
+      "actorId": true,
+      "campaign": {
+       "select": {
+        "title": true,
+        "origin": true
+       }
+      }
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true,
+      "campaignId": true,
+      "actorId": true,
+      "manualDice": true
+     }
+    }
+   }
+  }
+ },
+ {
   "model": "campaign",
   "method": "findFirst",
   "args": {
@@ -319,6 +549,52 @@ exports[`the pages name their sheets, and say which are not open here, for the G
      "select": {
       "title": true,
       "origin": true
+     }
+    }
+   }
+  }
+ },
+ {
+  "model": "characterLoan",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-gm"
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "campaignId": true,
+    "actorId": true,
+    "chatReadAt": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "id": true,
+      "name": true,
+      "gameUrl": true,
+      "campaignTitle": true,
+      "campaignId": true,
+      "actorId": true,
+      "campaign": {
+       "select": {
+        "title": true,
+        "origin": true
+       }
+      }
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true,
+      "campaignId": true,
+      "actorId": true,
+      "manualDice": true
      }
     }
    }
@@ -394,6 +670,52 @@ exports[`the pages name their sheets, and say which are not open here, for the G
      "select": {
       "title": true,
       "origin": true
+     }
+    }
+   }
+  }
+ },
+ {
+  "model": "characterLoan",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-gm"
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "campaignId": true,
+    "actorId": true,
+    "chatReadAt": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "id": true,
+      "name": true,
+      "gameUrl": true,
+      "campaignTitle": true,
+      "campaignId": true,
+      "actorId": true,
+      "campaign": {
+       "select": {
+        "title": true,
+        "origin": true
+       }
+      }
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true,
+      "campaignId": true,
+      "actorId": true,
+      "manualDice": true
      }
     }
    }
@@ -576,6 +898,52 @@ exports[`the pages name their sheets, and say which are not open here, for the G
      "select": {
       "title": true,
       "origin": true
+     }
+    }
+   }
+  }
+ },
+ {
+  "model": "characterLoan",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-gm"
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "campaignId": true,
+    "actorId": true,
+    "chatReadAt": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "id": true,
+      "name": true,
+      "gameUrl": true,
+      "campaignTitle": true,
+      "campaignId": true,
+      "actorId": true,
+      "campaign": {
+       "select": {
+        "title": true,
+        "origin": true
+       }
+      }
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true,
+      "campaignId": true,
+      "actorId": true,
+      "manualDice": true
      }
     }
    }

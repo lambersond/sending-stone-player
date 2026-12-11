@@ -3,6 +3,12 @@ import type { Health } from '@/types/sending-stone'
 /** No keys, the same each time. */
 export const NO_KEYS: ReadonlySet<string> = new Set()
 
+/**
+ * The GM pill's word after the character's name at the Gamemaster's seat (#156), and what a screen
+ * reader hears after it.
+ */
+export const GM_PILL_WORDS = { word: 'GM', said: ', Gamemaster view' } as const
+
 // The table's frame, the boxes its skeleton draws too while the table is read (v0.48.0), so that
 // the skeleton's regions sit where the table's will, at every width, and stay there as either
 // changes.
@@ -24,8 +30,9 @@ export const TABLE_HEADER_LEAD = 'flex min-w-0 items-center gap-2'
 export const TABLE_NAME_ROW = 'flex items-baseline gap-2 overflow-hidden'
 
 /**
- * At the Gamemaster's seat, the name and its GM pill, standing where the name alone does, the name
- * cut short within it, so a long one on a phone never pushes the pill out of view.
+ * At the Gamemaster's seat, the name and its GM pill, or from item 107 at a character lent to the
+ * seat's user, its Lent pill, standing where the name alone does, the name cut short within it, so
+ * a long one on a phone never pushes the pill out of view.
  */
 export const GM_NAME_PAIR = 'flex max-w-full shrink-0 items-baseline gap-2'
 

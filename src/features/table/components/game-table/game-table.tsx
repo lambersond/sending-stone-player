@@ -63,6 +63,7 @@ export function GameTable({
   initialView,
   seat: given,
   choice,
+  lent,
   chooseActor,
   deleteCharacter,
   markChatRead,
@@ -259,6 +260,7 @@ export function GameTable({
             ref={setHeader}
             character={character}
             gm={gm}
+            lent={lent}
             playing={playing}
             view={view}
             tab={tabs.tab}

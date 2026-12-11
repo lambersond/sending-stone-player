@@ -106,11 +106,12 @@ describe('the header', () => {
   afterEach(() => fullscreen.restore())
 
   it.each([
-    ["player's", false],
-    ["Gamemaster's", true],
+    ["player's", false, false],
+    ["Gamemaster's", true, false],
+    ["guest's, at a character lent to them (item 107),", false, true],
   ])(
     "draws the header in TableHeader's own boxes at the %s seat, its buttons' among them",
-    (_, gm) => {
+    (_, gm, lent) => {
       const header = render(
         <TableHeader
           ref={null}
@@ -123,16 +124,17 @@ describe('the header', () => {
             actorId: 'thorin',
           }}
           gm={gm}
+          lent={lent}
           playing
           view={tableViewOf()}
           tab='character'
           connection='live'
           onHelp={jest.fn()}
-          deleteCharacter={gm ? undefined : jest.fn()}
+          deleteCharacter={gm || lent ? undefined : jest.fn()}
         />,
       ).container.querySelector('header')!
       const skeleton = render(
-        <GameTableSkeleton name='Thorin Oakenshield' gm={gm} />,
+        <GameTableSkeleton name='Thorin Oakenshield' gm={gm} lent={lent} />,
       ).container
 
       // Its two rows: back and the name, then the buttons.
@@ -140,13 +142,17 @@ describe('the header', () => {
       expect(childClasses(bar)).toEqual(childClasses(header))
       const [lead, buttons] = header.children
       const [drawnLead, drawnButtons] = bar.children
-      // The name's row: the name alone, or at the Gamemaster's seat the name and its pill.
+      // The name's row: the name alone, or at the Gamemaster's seat and a lent character's the
+      // name and its pill, the pill's word the header's.
       const row = lead.querySelector('h1')!.closest('.overflow-hidden')!
       const drawnRow = drawnIn(skeleton, row)
       expect(childClasses(drawnRow)).toEqual(childClasses(row))
-      if (gm) {
+      if (gm || lent) {
         expect(childClasses(drawnRow.firstElementChild!)).toEqual(
           childClasses(row.firstElementChild!),
+        )
+        expect(drawnRow.firstElementChild).toHaveTextContent(
+          gm ? /^Thorin OakenshieldGM$/ : /^Thorin OakenshieldLent$/,
         )
       }
       // Each button, back among them, in its slot's box exactly, but for the button's look; and
@@ -160,7 +166,7 @@ describe('the header', () => {
         drawnLead.firstElementChild!,
         ...[...drawnButtons.children].slice(1),
       ]
-      expect(controls).toHaveLength(gm ? 3 : 4)
+      expect(controls).toHaveLength(gm || lent ? 3 : 4)
       expect(slots).toHaveLength(controls.length)
       const blockLook = new Set(
         render(<Skeleton />).container.firstElementChild!.classList,
