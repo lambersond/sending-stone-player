@@ -47,7 +47,10 @@ export function PageToasts({ children }: Readonly<{ children: ReactNode }>) {
           key={shown.id}
           aria-hidden
           data-page-toast
-          className='pointer-events-none fixed bottom-5 left-1/2 z-40 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl bg-text-primary px-3.5 py-2.5 text-sm font-medium text-card shadow-lg'
+          // As wide as its words, up to the screen's width but its edges: from the screen's middle,
+          // it would otherwise wrap at half the screen, "Thorin taken back from Bob" on two lines
+          // on a phone (item 107).
+          className='pointer-events-none fixed bottom-5 left-1/2 z-40 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-xl bg-text-primary px-3.5 py-2.5 text-sm font-medium text-card shadow-lg'
         >
           {shown.text}
         </p>

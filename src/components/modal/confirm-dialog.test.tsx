@@ -33,6 +33,15 @@ const renderDialog = (focusCancel?: boolean) =>
   )
 
 describe('components/modal/confirm-dialog (round 0.39.0)', () => {
+  it('says its button opens a dialog (item 107)', () => {
+    renderDialog()
+
+    expect(screen.getByRole('button', { name: 'Reset link' })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog',
+    )
+  })
+
   it('opens on Cancel where asked, so Enter keeps things as they are', async () => {
     const user = userEvent.setup()
     renderDialog(true)

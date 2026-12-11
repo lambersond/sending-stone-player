@@ -20,7 +20,7 @@ import {
   mockSummonedEntry,
   roster,
 } from '@/mocks/sending-stone'
-import { prismaMock } from '@/utils/test-utils-node'
+import { prismaMock, queriesMade } from '@/utils/test-utils-node'
 
 jest.mock('@/lib/campaign-secret', () => ({
   generateInviteCode: () => 'fresh-invite-code',
@@ -141,6 +141,25 @@ const namedRemoveWrites = () => {
   prismaMock.campaign.updateMany.mockReturnValue('bump' as any)
   prismaMock.character.deleteMany.mockReturnValue('remove' as any)
 }
+
+/** A player's character in a listed campaign, as selected: whose, as which actor (item 107). */
+const player = (
+  id: string,
+  actorId: string,
+  name: string,
+  [userId, user]: [string, string],
+  fields: object = {},
+) => ({
+  id,
+  name,
+  actorId,
+  userId,
+  user: { name: user },
+  cookbookLink: null,
+  loan: null,
+  loansHeld: [],
+  ...fields,
+})
 
 describe('db/campaigns', () => {
   describe('for Gamemasters', () => {
@@ -655,6 +674,107 @@ describe('db/campaigns', () => {
           select: expect.objectContaining({ chatClearedAt: true }),
         }),
       )
+    })
+
+    describe('its loans (item 107)', () => {
+      const ALICE: [string, string] = ['u-alice', 'Alice']
+      const BOB: [string, string] = ['u-bob', 'Bob']
+      const CAROL: [string, string] = ['u-carol', 'Carol']
+      // The Gamemaster, gm-1, playing a character of their own.
+      const GAIL: [string, string] = ['gm-1', 'Gail']
+
+      /** Alice's Thorin lent to Bob, as his Vex; Carol's Bram; Gail's Gimli, its Gamemaster's. */
+      const lending = () =>
+        listed({
+          characters: [
+            { id: 'actor-thorin', name: 'Thorin' },
+            { id: 'actor-vex', name: 'Vex' },
+            { id: 'actor-bram', name: 'Bram' },
+            { id: 'actor-gimli', name: 'Gimli' },
+          ],
+          players: [
+            player('char-1', 'actor-thorin', 'Thorin', ALICE, {
+              loan: {
+                id: 'loan-1',
+                guestCharacter: { user: { name: 'Bob' } },
+              },
+            }),
+            player('char-2', 'actor-vex', 'Vex', BOB, {
+              loansHeld: [
+                { character: { name: 'Thorin', user: { name: 'Alice' } } },
+              ],
+            }),
+            player('char-3', 'actor-bram', 'Bram', CAROL),
+            player('char-4', 'actor-gimli', 'Gimli', GAIL),
+          ],
+        })
+
+      it('selects each player’s character’s name and account, its loan and the loans it holds, in the campaigns’ one query', async () => {
+        await lending()
+
+        // Read with the campaigns, never one query a campaign or a row: every call made is their
+        // one read and the two counts beside it.
+        expect(queriesMade().toSorted()).toEqual([
+          'campaign.findMany',
+          'chatMessage.groupBy',
+          'cookbookDish.groupBy',
+        ])
+        expect(prismaMock.campaign.findMany).toHaveBeenCalledWith(
+          expect.objectContaining({
+            select: expect.objectContaining({
+              players: {
+                select: expect.objectContaining({
+                  name: true,
+                  userId: true,
+                  loan: {
+                    select: {
+                      id: true,
+                      guestCharacter: {
+                        select: { user: { select: { name: true } } },
+                      },
+                    },
+                  },
+                  loansHeld: {
+                    select: {
+                      character: {
+                        select: {
+                          name: true,
+                          user: { select: { name: true } },
+                        },
+                      },
+                    },
+                  },
+                }),
+              },
+            }),
+          }),
+        )
+      })
+
+      it('says who plays a lent row, what its player holds and whom it offers, the Gamemaster neither offering nor offered', async () => {
+        const { characters } = await lending()
+        const [thorin, vex, , gimli] = characters
+
+        // Lent to Bob, named by his account alone, as the Gamemaster sees players.
+        expect(thorin.lentTo).toEqual({ loanId: 'loan-1', player: 'Bob' })
+        expect(thorin).not.toHaveProperty('holds')
+        // Bob plays Thorin for Alice through it: Remove's words end that too.
+        expect(vex.holds).toEqual([{ name: 'Thorin', player: 'Alice' }])
+        expect(vex).not.toHaveProperty('lentTo')
+        // Whom a row offers is lendOffers' (src/utils/loans.test.ts): here, that a row is given
+        // its offers, from the campaign's players.
+        expect(thorin.offers?.map(({ characterId }) => characterId)).toEqual([
+          'char-2',
+          'char-3',
+        ])
+        // The Gamemaster's own row lends to no one, and the Gamemaster is offered on no row.
+        expect(gimli).not.toHaveProperty('offers')
+        expect(
+          characters.flatMap(({ offers = [] }) =>
+            offers.map(({ player }) => player),
+          ),
+        ).not.toContain('Gail')
+      })
     })
 
     it('sets up a campaign, keeping only a hash of its secret', async () => {

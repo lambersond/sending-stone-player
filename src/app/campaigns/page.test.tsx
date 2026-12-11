@@ -1,6 +1,11 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { clearChatAction, revokeCookbookLinkAction } from './actions'
+import {
+  clearChatAction,
+  lendCharacterAction,
+  revokeCookbookLinkAction,
+  takeBackCharacterAction,
+} from './actions'
 import CampaignsPage from './page'
 import { listOwnedCampaigns } from '@/db/campaigns'
 import { appOrigin } from '@/lib/app-origin'
@@ -10,11 +15,13 @@ import { streamed } from '@/utils/test-utils'
 jest.mock('./actions', () => ({
   changeSecretAction: jest.fn(),
   clearChatAction: jest.fn(),
+  lendCharacterAction: jest.fn(),
   removeCampaignAction: jest.fn(),
   removePlayerAction: jest.fn(),
   resetInviteAction: jest.fn(),
   revokeCookbookLinkAction: jest.fn(),
   setUpCampaignAction: jest.fn(),
+  takeBackCharacterAction: jest.fn(),
 }))
 jest.mock('@/db/campaigns', () => ({ listOwnedCampaigns: jest.fn() }))
 jest.mock('@/lib/app-origin', () => ({ appOrigin: jest.fn() }))
@@ -143,6 +150,69 @@ describe('app/campaigns/page', () => {
       ).getByRole('button', { name: 'Clear chat' }),
     )
     expect(clearChatAction).toHaveBeenCalledWith('c1')
+  })
+
+  it('lends a character and takes one back from the campaign’s card (item 107)', async () => {
+    jest.mocked(listOwnedCampaigns).mockResolvedValue([
+      {
+        ...campaign,
+        characters: [
+          {
+            id: 'actor-thorin',
+            name: 'Thorin Oakenshield',
+            player: 'Alice',
+            characterId: 'char-1',
+            lentTo: { loanId: 'loan-1', player: 'Bob' },
+          },
+          {
+            id: 'actor-vex',
+            name: 'Vex',
+            player: 'Bob',
+            characterId: 'char-2',
+            offers: [
+              {
+                characterId: 'char-3',
+                player: 'Carol',
+                character: 'Bram',
+                holds: [],
+              },
+            ],
+          },
+        ],
+      },
+    ])
+    jest.mocked(lendCharacterAction).mockResolvedValue(true)
+    jest.mocked(takeBackCharacterAction).mockResolvedValue(true)
+    const user = userEvent.setup()
+    render(await streamed(await CampaignsPage(props())))
+
+    const card = screen.getByRole('article', { name: 'The Lonely Mountain' })
+    await user.click(within(card).getByRole('button', { name: 'Lend Vex' }))
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Lend Vex' })).getByRole(
+        'button',
+        { name: 'Lend Vex' },
+      ),
+    )
+    expect(lendCharacterAction).toHaveBeenCalledWith('c1', 'char-2', 'char-3')
+
+    await user.click(
+      within(card).getByRole('button', {
+        name: 'Take back Thorin Oakenshield from Bob',
+      }),
+    )
+    await user.click(
+      within(
+        screen.getByRole('dialog', {
+          name: 'Take back Thorin Oakenshield from Bob?',
+        }),
+      ).getByRole('button', { name: 'Take back' }),
+    )
+    expect(takeBackCharacterAction).toHaveBeenCalledWith(
+      'c1',
+      'char-1',
+      'loan-1',
+    )
   })
 
   it('helps a Gamemaster set up their first campaign and connect Foundry', async () => {

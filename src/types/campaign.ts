@@ -1,4 +1,5 @@
 import type { FoundrySnapshot } from '@/types/foundry-settings'
+import type { LendOffer } from '@/types/loans'
 
 /** A campaign as its Gamemaster sees it on their campaigns page. */
 export type OwnedCampaign = {
@@ -101,6 +102,23 @@ export type OwnedCampaign = {
     }[]
     /** Whether its player's Magical Recipe Book is linked to it, from module 0.38.0. */
     cookbookLinked?: boolean
+    /**
+     * While its Gamemaster has lent it to another of the campaign's players (item 107): the loan,
+     * which Take back sends back so that it ends that loan and no other, and who plays it, by their
+     * account's name, as the Gamemaster sees players. Unset while it isn't lent.
+     */
+    lentTo?: { loanId: string; player: string }
+    /**
+     * The other players' characters lent to its player through it (item 107), each by its name and
+     * its player's account: what removing its player ends besides. Unset where it holds none.
+     */
+    holds?: { name: string; player: string }[]
+    /**
+     * Whom its Lend offers (item 107): every other player's character in the campaign but the
+     * Gamemaster's, by account, then character. Unset where there's no one, on a row no player has
+     * chosen, and on one its Gamemaster plays.
+     */
+    offers?: LendOffer[]
   }[]
   /**
    * Its Group actors, such as its party, from module 0.30.0: whether each is dnd5e's primary

@@ -9,6 +9,7 @@ import type { CharacterControl } from './types'
 
 /**
  * Remove a player as their character, after asking: focus then goes to the character's sheet link.
+ * It says the loans it ends besides (item 107), each a sentence of `ends`.
  */
 export function RemovePlayer({
   campaignId,
@@ -17,9 +18,13 @@ export function RemovePlayer({
   name,
   player,
   characterId,
+  ends = [],
   remove,
 }: Readonly<
-  CharacterControl & { remove: (characterId: string) => Promise<void> }
+  CharacterControl & {
+    ends?: string[]
+    remove: (characterId: string) => Promise<void>
+  }
 >) {
   const { focusNext } = useCampaignChoice()
   return (
@@ -41,6 +46,7 @@ export function RemovePlayer({
         {player} stops following {campaignTitle} as {name}, and {name} can be
         chosen again from the invite link.
       </p>
+      {ends.length > 0 && <p>{ends.join(' ')}</p>}
     </ConfirmDialog>
   )
 }

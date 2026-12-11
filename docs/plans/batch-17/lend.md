@@ -212,6 +212,15 @@ campaign of theirs matches.
   form open, with its words, as another guest can still be chosen.
 - **The Gamemaster's own characters are neither lent nor offered** (`loans`' Calls): the owner's
   row has no hand, and the owner is in no form.
+- **Every confirm's button says it opens a dialog** (a call made in the build, at review): Take
+  back, a `ConfirmDialog`, was to say so as Lend does, and the app's other buttons that open a
+  dialog do (the transfers' Give and Take, Hit Points' tile, a sheet's cog). So `ConfirmDialog`'s
+  button (`src/components/modal/confirm-dialog.tsx`) carries `aria-haspopup='dialog'` for every
+  caller, not Take back's alone, and eleven buttons outside item 107 say it too: Revoke, Remove,
+  Reset link, Clear chat and Delete campaign on the campaign page; End on a sheet's concentration
+  and on an enchantment; Delete in the characters list and in the table's header; and the cookbook
+  card's Make a new code and Revoke. A screen reader says each opens a dialog, which each does
+  (a `ConfirmModal`); nothing else about them changes, and no e2e or Jest case reads it of them.
 
 ## Questions for the owner
 

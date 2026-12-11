@@ -11,9 +11,12 @@ import {
 } from '@/db/campaigns'
 import { clearCampaignChat } from '@/db/chat'
 import { revokeCampaignCookbookLink } from '@/db/cookbook'
+import { lendCharacter, takeBackAsGm } from '@/db/loans'
 import { requireCheckedUser } from '@/lib/session'
 import { campaignSetupSchema, secretSchema } from '@/schemas/campaign'
+import { areIds } from '@/utils/loans'
 import type { CampaignSetupFormState, SecretFormState } from '@/types/campaign'
+import type { LendRefusal } from '@/types/loans'
 
 const PAGE = '/campaigns'
 
@@ -105,6 +108,47 @@ export async function revokeCookbookLinkAction(
   const user = await requireCheckedUser(PAGE)
   await revokeCampaignCookbookLink(user.id, campaignId, characterId)
   refresh()
+}
+
+/**
+ * Lend one of the campaign's characters to another of its players (item 107), who plays it through
+ * their own character in the campaign, whose id is `guestCharacterId`. Each id is checked against
+ * the Gamemaster's own campaign as it's lent, never trusted. The page is refreshed but where the
+ * guest can't be one, which the form says, to choose someone else.
+ * @returns True once lent; else why not.
+ */
+export async function lendCharacterAction(
+  campaignId: string,
+  characterId: string,
+  guestCharacterId: string,
+): Promise<true | LendRefusal> {
+  const user = await requireCheckedUser(PAGE)
+  if (!areIds(campaignId, characterId, guestCharacterId)) return 'gone'
+  const lent = await lendCharacter(
+    user.id,
+    campaignId,
+    characterId,
+    guestCharacterId,
+  )
+  if (lent !== 'guest-gone') refresh()
+  return lent
+}
+
+/**
+ * Take one of the campaign's characters back from its guest (item 107): the loan with this id,
+ * which the page showed, and no other, so that a row left as it was by a second tab ends nothing.
+ * @returns Whether it ended that loan.
+ */
+export async function takeBackCharacterAction(
+  campaignId: string,
+  characterId: string,
+  loanId: string,
+): Promise<boolean> {
+  const user = await requireCheckedUser(PAGE)
+  if (!areIds(campaignId, characterId, loanId)) return false
+  const ended = await takeBackAsGm(user.id, campaignId, characterId, loanId)
+  refresh()
+  return ended
 }
 
 /**

@@ -16,6 +16,7 @@ import { toChoice } from '@/utils/campaign-choice'
 import { companionRoster } from '@/utils/companions'
 import { literalPattern } from '@/utils/literal-pattern'
 import { isLive } from '@/utils/live'
+import { lendOffers } from '@/utils/loans'
 import { availableRollKinds } from '@/utils/requests/availability'
 import { transfersAvailable } from '@/utils/transfers'
 import type { EventCampaign } from './types'
@@ -134,10 +135,27 @@ export async function listOwnedCampaigns(
       players: {
         select: {
           id: true,
+          name: true,
           actorId: true,
+          userId: true,
           user: { select: { name: true } },
           // Its player's link from the Magical Recipe Book, from module 0.38.0.
           cookbookLink: { select: { actorId: true, campaignId: true } },
+          // Its loan to another player's character (item 107), and who plays it, by account.
+          loan: {
+            select: {
+              id: true,
+              guestCharacter: { select: { user: { select: { name: true } } } },
+            },
+          },
+          // The characters lent to its player through it (item 107), and whose they are.
+          loansHeld: {
+            select: {
+              character: {
+                select: { name: true, user: { select: { name: true } } },
+              },
+            },
+          },
         },
       },
     },
@@ -221,6 +239,17 @@ export async function listOwnedCampaigns(
       characters: rosterOf(campaign.characters).map(({ id, name }) => {
         const player = players.get(id)
         const link = player?.cookbookLink
+        const loan = player?.loan
+        const holds = (player?.loansHeld ?? []).map(({ character }) => ({
+          name: character.name,
+          player: character.user.name,
+        }))
+        // The Gamemaster's own characters are neither lent nor offered.
+        const offers = lendOffers(
+          campaign.players,
+          { characterId: player?.id },
+          userId,
+        )
         return {
           id,
           name,
@@ -230,6 +259,16 @@ export async function listOwnedCampaigns(
           // actor no longer sends.
           cookbookLinked:
             link?.actorId === id && link.campaignId === campaign.id,
+          // While lent (item 107): the loan, and who plays it, by account.
+          ...(loan && {
+            lentTo: {
+              loanId: loan.id,
+              player: loan.guestCharacter.user.name,
+            },
+          }),
+          // What removing its player ends besides, and whom its Lend offers (item 107).
+          ...(holds.length > 0 && { holds }),
+          ...(offers.length > 0 && { offers }),
           // Its companions, from module 0.36.0, in the module's order: whose they are, by name.
           companions: companions
             .filter(entry => entry.of.includes(id))

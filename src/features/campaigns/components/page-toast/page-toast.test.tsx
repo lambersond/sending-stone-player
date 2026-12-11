@@ -50,6 +50,9 @@ describe('components/page-toast', () => {
     expect(pill()).toHaveTextContent('A new invite link is ready')
     expect(pill()).toHaveAttribute('aria-hidden', 'true')
     expect(pill()).toHaveClass('fixed', 'bottom-5', 'left-1/2', 'z-40')
+    // Changed on purpose (item 107): as wide as its words up to its limit, where from the
+    // screen's middle it wrapped at half the screen.
+    expect(pill()).toHaveClass('w-max', 'max-w-[calc(100vw-2rem)]')
 
     act(() => jest.advanceTimersByTime(TOAST_FOR - 1))
     expect(pill()).toBeDefined()

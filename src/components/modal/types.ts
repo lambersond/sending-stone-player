@@ -58,5 +58,7 @@ export type ConfirmDialogProps = Asked & {
   trigger: ReactNode
   /** The button's accessible name, when it shows only an icon. */
   triggerLabel?: string
+  /** The button's id, for focus to find it, or what's drawn in its place, once it has acted. */
+  triggerId?: string
   triggerClassName: string
 }

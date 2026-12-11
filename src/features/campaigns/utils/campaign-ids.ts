@@ -15,6 +15,13 @@ export const campaignHeadingId = (campaignId: string) =>
 export const sheetLinkId = (campaignId: string, characterId: string) =>
   `campaign-${campaignId}-sheet-${characterId}`
 
+/**
+ * A character's Lend on its campaign's page, or its Take back while it's lent (item 107): the one
+ * id of either, so that focus goes to what takes the place of the one pressed.
+ */
+export const loanControlId = (campaignId: string, characterId: string) =>
+  `campaign-${campaignId}-loan-${characterId}`
+
 /** A campaign's Chat heading on its page, which takes focus once its chat is cleared (v0.44). */
 export const chatHeadingId = (campaignId: string) =>
   `campaign-${campaignId}-chat`
