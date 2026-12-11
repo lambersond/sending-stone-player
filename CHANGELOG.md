@@ -111,10 +111,28 @@ so an item from it is named with its number when it was built, which may since b
   guest's roll was sent under, so that its end drops the rows still waiting. A loan goes with its
   campaign or either character, and its rows waiting with it. It is `prisma migrate diff`'s, and the
   same diff run after it is empty. (app, item 107)
-- **End-to-end checks.** `help` lists Lending a character and says ten sections where it said nine,
-  its wants unchanged (30, 4 and 4), and shoots the section at 390, at a player's seat and at the
-  Gamemaster's, for the owner's read of its words; `cookbook`'s comment on a long player's name says
-  the row's chip and buttons go onto a line of their own. (app, item 107)
+- **End-to-end checks.** The seed gains a third player, Carol (`e2e-carol`), with her session, and
+  `world-030.mjs` signs her cookie, `CAROL`, beside `ALICE` and `BOB`; `wildshape`, which inserted a
+  Carol of its own, takes the seed's. `guests`, new, plays a loan end to end through the module as
+  it stands, in the stand-in Foundry, with three players' browsers and the Gamemaster's: Alice sets
+  up Erebor, Bob plays Thorin and Carol Vex. The Gamemaster lends Thorin to Carol, the form shot at
+  390 and 1280; Carol finds Thorin after Vex in her list, with the pill and Give back, switches by
+  the strip, focus on the link back, and finds Give back in Thorin's cog; a Perception check she
+  makes there is made in Foundry as Bob's, its row under the loan, a whisper to Bob shows on her
+  Thorin page, and her chat read is the loan's own; on Vex's page, a save asked of Thorin and
+  Thorin's turn show on its link, said once, and Thorin counts as at the table with only Vex's page
+  open; Bob sees the line on Thorin's page, in his cog and in his list; Bob takes Thorin back from
+  his list with Carol's roll held on its way, which is dropped and never made, the roll made before
+  kept and her Thorin page saying who took it back; the Gamemaster lends Thorin again and takes it
+  back; Carol gives it back; the all-campaigns list says who plays it to a screen reader; and Carol,
+  removed, finds her Thorin page and its table not found, with no page errors anywhere. One run, its
+  want set as built; `regress.sh` and `lanes.conf` list it, and `e2e/README.md` counts 64 suites and
+  151 runs, where it counted 63 and 150, thirty-three suites that load `world-030.mjs`'s world,
+  where it counted thirty-two, and three users in the seed. `help` lists Lending a character and
+  says ten sections where it said nine, its wants unchanged (30, 4 and 4), and shoots the section at
+  390, at a player's seat and at the Gamemaster's, for the owner's read of its words; `cookbook`'s
+  comment on a long player's name says the row's chip and buttons go onto a line of their own. (app,
+  item 107)
 - **Jest tests.** `src/db/loans.test.ts`, `src/db/taken.test.ts` and `src/utils/loans.test.ts`, new,
   pin the loans: a lend made in one transaction, checked against the Gamemaster's own campaign, each
   of its writes as it ran; each take back and the give back ending only the loan its page showed;
