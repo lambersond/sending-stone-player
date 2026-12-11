@@ -767,6 +767,12 @@ describe('db/campaigns', () => {
           'char-2',
           'char-3',
         ])
+        // Choice 17, "17. yes.": a player whose own character is lent out is still offered, so
+        // Vex's Lend offers Alice, as Thorin, though Thorin is lent to Bob.
+        expect(vex.offers?.map(({ characterId }) => characterId)).toEqual([
+          'char-1',
+          'char-3',
+        ])
         // The Gamemaster's own row lends to no one, and the Gamemaster is offered on no row.
         expect(gimli).not.toHaveProperty('offers')
         expect(
