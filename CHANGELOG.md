@@ -45,6 +45,29 @@ so an item from it is named with its number when it was built, which may since b
   others. In the all-campaigns list, a screen reader hears who plays each character lent, after how
   many are chosen: ", Thorin played by Bob"; nothing drawn changes. A player never lends. (app,
   item 107)
+- **Playing a character lent to you.** The player a character is lent to, its guest, plays it at its
+  own page, one tap from their own. On their own character's page a strip under the header, "Also
+  playing", links to each character lent to them, and on a lent one's page to their own first. A
+  link says its character's news in the ask notices' own words, "Asked for a Dexterity saving throw
+  · Thorin’s turn", tinted while it has some; a screen reader hears each piece once as it comes,
+  "Thorin is asked for a Dexterity saving throw.", and "Thorin was taken back." as a link goes, the
+  line cleared 6 seconds after it speaks; after a switch, focus is on the link back. The lent page
+  names it with a Lent pill, "Lent to you" to a screen reader, and has everything its player has
+  there, with no gates: its sheet, every roll and change, the whispers to it and the Gamemaster's
+  rolls shown to its player, its journal and recipe book, its companions and its party sheet. Only
+  Delete and Configure Magical Cookbook stay its player's. The guest's place in its chat and their
+  switch for typing in its dice are their own, and it counts as at the table while either of their
+  pages is open. Its rolls are made in Foundry as its own player's, under their name: nothing
+  changes there. In the guest's characters list it follows the character they hold it through, with
+  the pill, "Lent to you by your Gamemaster." and Give back; in the lent page's cog, "Thorin is lent
+  to you." and Give back Thorin. Either asks first, Cancel focused: "Give back Thorin?", "You stop
+  playing Thorin. Your Gamemaster can lend Thorin to you again."; from the page, the guest is then
+  taken to their own character's. Once it's taken back, its page says "Thorin was taken back", its
+  heading focused: "Your Gamemaster took Thorin back, so you no longer play Thorin. Rolls you sent
+  that hadn’t reached the game yet were dropped.", or "Thorin’s player took Thorin back, …", with
+  "Back to Vex". A loan also ends as either player leaves the campaign or is removed, or as either
+  character or the campaign is deleted. Rolls the guest sent that Foundry hasn't fetched yet are
+  dropped as it ends; those it has stay the character's history. (app, item 107)
 
 ### Enhancements
 
@@ -88,12 +111,30 @@ so an item from it is named with its number when it was built, which may since b
   `confirm-dialog`'s tests and in the campaigns' actions and `src/db/campaigns.test.ts` pin the
   rows' loans, read in one query, a player whose own character is lent out still offered, Remove's
   words, the screen-reader words of the all-campaigns list, the toast's width and a confirm's
-  `aria-haspopup`. The routes golden's snapshot changes on purpose, entry by entry, each gaining the
-  loans' reads its commit added, and nothing else in it moves; five route suites mock `@/db/loans`
-  beside `@/db/characters`. (app, item 107)
+  `aria-haspopup`. `also-playing.test.tsx`, `loan-confirm.test.tsx`, `taken-back.test.tsx`,
+  `src/features/loans/utils.test.ts` and `character-list/utils.test.ts`, new, pin the strip, its
+  links' words and news, their fades, focus on the link back after a switch, and its live line,
+  which says each piece once, nothing as the page first draws it, and clears 6 s after it speaks,
+  its timer starting again for a new sentence; Give back's confirm, Cancel focused; the taken-back
+  page, its words by who took it back, its heading focused and the way back; and the guest's list in
+  its order. `game-table.loans.integration.test.tsx`, new, draws the table at a guest's seat: the
+  pill and no Delete, the strip with the toasts below it, the cog's Give back, and focus back to its
+  opener once the confirm closes, or to the cog where the no-sheet view went with it, each case
+  starting with no server as `fetch`. Cases in the character page's, the party page's and the
+  characters page's tests, `sheet-settings.test.tsx`, `character-list.test.tsx`,
+  `game-table-skeleton.test.tsx`, the characters' actions and `page-loading.integration.test.tsx`
+  pin the pages on the guest's seat, the cog's loan slot, the lent rows with Give back, the
+  skeleton's pill and the strip's room, and `giveBackAndLeave`. The routes golden's snapshot changes
+  on purpose, entry by entry, each gaining the loans' reads its commit added, and nothing else in it
+  moves; five route suites mock `@/db/loans` beside `@/db/characters`. (app, item 107)
 - **Refactors.** The character chooser's boxes, `CHOOSER_CHOICES` and `CHOOSER_OPTION`, move
-  unchanged to `src/constants/choosers.ts`, as the lend form draws them too; the all-campaigns
-  list's seats are one named type, `Seats`; and ESLint's naming rule allows the loans' compound key,
+  unchanged to `src/constants/choosers.ts`, as the lend form draws them too; `GM_PILL` to
+  `src/constants/pills.ts`, as the characters list draws the Lent pill in its look too; `askedWords`
+  to `src/utils/ask-words.ts`, beside `askTitle`, as a lent character's link says what it's asked
+  for in the companion ask notice's words; the creature switcher's fades, how they're measured and
+  drawn, to `useRowFades` (`src/hooks/use-row-fades.ts`) and `EdgeFades`
+  (`src/components/edge-fades/`), shared with the Also playing strip; the all-campaigns list's seats
+  are one named type, `Seats`; and ESLint's naming rule allows the loans' compound key,
   `characterId_guestCharacterId`, as it does a journal note's. Nothing changes at the table. (app,
   item 107)
 
