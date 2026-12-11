@@ -309,6 +309,78 @@ describe('components/character-list, a character of the player’s lent out (ite
     },
   )
 
+  it('leaves focus be as a later loan’s strip goes, where Take back ended nothing and the row was drawn anew for that loan', async () => {
+    const user = userEvent.setup()
+    const list = (loanId?: string) => (
+      <CharacterList
+        characters={alices(loanId)}
+        onRemove={jest.fn()}
+        giveBack={jest.fn()}
+        takeBack={takeBack}
+      />
+    )
+    // Taken back by the Gamemaster and lent anew before it reached them: it ends nothing.
+    const takeBack = jest.fn(async () => false)
+    const { rerender } = render(list('loan-1'))
+
+    await user.click(screen.getByRole('button', { name: 'Take back Thorin' }))
+    await user.click(
+      within(
+        screen.getByRole('dialog', { name: 'Take back Thorin?' }),
+      ).getByRole('button', { name: 'Take back' }),
+    )
+    expect(takeBack).toHaveBeenCalledWith('char-1', 'loan-1')
+    // Read again, the row has the new loan's strip: the one asked from has gone, focus to the link.
+    rerender(list('loan-2'))
+    const thorin = screen.getByRole('link', { name: /^Thorin/ })
+    await waitFor(() => expect(thorin).toHaveFocus())
+    expect(
+      screen.getByRole('button', { name: 'Take back Thorin' }),
+    ).toBeInTheDocument()
+
+    // The player goes on elsewhere; later the Gamemaster takes the new loan back.
+    const vex = screen.getByRole('link', { name: /^Vex/ })
+    vex.focus()
+    rerender(list())
+
+    expect(screen.queryByText(/^Vex’s player is playing/)).toBeNull()
+    expect(vex).toHaveFocus()
+  })
+
+  it.each([
+    [
+      'its guest’s play and the player’s own of each held through it, for one lent',
+      'Thorin',
+      'Vex’s player stops playing Thorin too. You stop playing Bram too.',
+    ],
+    ['nothing more, for one neither lent nor held through', 'Vex', undefined],
+  ])('says in Delete %s', async (_, name, ends) => {
+    const user = userEvent.setup()
+    const [thorin, vex] = alices('loan-1')
+    render(
+      <CharacterList
+        characters={[{ ...thorin, held: [BRAM] }, vex]}
+        onRemove={jest.fn()}
+        giveBack={jest.fn()}
+        takeBack={jest.fn()}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: `Delete ${name}` }))
+    // Every paragraph, an empty one among them.
+    const [warning, ...more] = Array.from(
+      screen
+        .getByRole('dialog', { name: `Delete ${name}?` })
+        .querySelectorAll('p'),
+      said => said.textContent,
+    )
+    // Its own words first, their apostrophe curly as its ends' are.
+    expect(warning).toBe(
+      `You stop following your campaign as ${name}. Someone else can then choose ${name} from the campaign’s invite link, and so can you.`,
+    )
+    expect(more).toEqual(ends ? [ends] : [])
+  })
+
   it('takes back nothing on Cancel', async () => {
     const user = userEvent.setup()
     const takeBack = jest.fn(async () => true)

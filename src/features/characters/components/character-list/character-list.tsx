@@ -13,7 +13,7 @@ import {
 import { LentRow } from './lent-row'
 import { RemoveCharacterButton } from './remove-character-button'
 import { TakeBackButton } from './take-back-button'
-import { characterLinkId, listRows, rowLine } from './utils'
+import { characterLinkId, deleteEnds, listRows, rowLine } from './utils'
 import { Avatar } from '@/components/avatar/avatar'
 import { LOAN_STRIP, LOAN_WORDS } from '@/features/loans/constants'
 import { lentOutWords } from '@/features/loans/utils'
@@ -55,8 +55,9 @@ export function CharacterList({
 }
 
 /**
- * One of the player's own characters: its link, by an id focus can be given to, and its Delete;
- * from item 107, while it's lent, beneath them inside its card, who plays it, and Take back (P6).
+ * One of the player's own characters: its link, by an id focus can be given to, and its Delete,
+ * which from item 107 says the loans it ends; while it's lent, beneath them inside its card, who
+ * plays it, and Take back (P6).
  */
 function OwnRow({
   character,
@@ -97,6 +98,7 @@ function OwnRow({
       <RemoveCharacterButton
         characterId={character.id}
         name={character.name}
+        ends={deleteEnds(character.name, lentTo, character.held)}
         onRemove={onRemove}
       />
     </>

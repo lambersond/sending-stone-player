@@ -53,6 +53,8 @@ export type GiveBackButtonProps = {
 export type RemoveCharacterButtonProps = {
   characterId: string
   name: string
+  /** From item 107, the loans deleting it ends besides, a sentence each (`deleteEnds`). */
+  ends: readonly string[]
   onRemove: (characterId: string) => Promise<void>
 }
 

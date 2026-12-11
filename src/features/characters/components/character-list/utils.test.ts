@@ -1,4 +1,4 @@
-import { listRows, rowLine } from './utils'
+import { deleteEnds, listRows, rowLine } from './utils'
 import type { Character } from '@/types/character'
 import type { HeldLoan, ListedCharacter } from '@/types/loans'
 
@@ -71,5 +71,41 @@ describe('rowLine', () => {
     ['', 'No campaign · erebor.forge-vtt.com'],
   ])('says the campaign %p and the game', (campaignTitle, line) => {
     expect(rowLine({ ...character('vex', 'Vex'), campaignTitle })).toBe(line)
+  })
+})
+
+describe('deleteEnds (item 107)', () => {
+  it.each<[string, { name: string } | undefined, { name: string }[], string[]]>(
+    [
+      [
+        'nothing of a character neither lent nor held through',
+        undefined,
+        [],
+        [],
+      ],
+      [
+        'its guest’s play, by their character, while it’s lent',
+        { name: 'Vex' },
+        [],
+        ['Vex’s player stops playing Thorin too.'],
+      ],
+      [
+        'the player’s own of each character lent to them through it',
+        undefined,
+        [{ name: 'Bram' }, { name: 'Gimli' }],
+        ['You stop playing Bram too.', 'You stop playing Gimli too.'],
+      ],
+      [
+        'both, its guest’s first',
+        { name: 'Vex' },
+        [{ name: 'Bram' }],
+        [
+          'Vex’s player stops playing Thorin too.',
+          'You stop playing Bram too.',
+        ],
+      ],
+    ],
+  )('says %s', (_, lentTo, held, ends) => {
+    expect(deleteEnds('Thorin', lentTo, held)).toEqual(ends)
   })
 })

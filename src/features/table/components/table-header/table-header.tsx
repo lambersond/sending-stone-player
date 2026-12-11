@@ -13,6 +13,7 @@ import {
 } from '@/constants/buttons'
 import { GM_PILL } from '@/constants/pills'
 import { DeleteCharacterWarning } from '@/features/characters/components/character-list/delete-character-warning'
+import { deleteEnds } from '@/features/characters/components/character-list/utils'
 import { HELP_TITLE } from '@/features/help/constants'
 import {
   GM_NAME_PAIR,
@@ -39,7 +40,7 @@ import type { Ref } from 'react'
  * The table's header: back to the character's campaigns or characters; its name, with the GM pill
  * at the Gamemaster's seat (#156), or from item 107 the Lent pill at a character lent to the
  * seat's user, and what's happening in the tab shown; the live state, Help (ROADMAP item 12), full
- * screen, and for its player, a way to delete it.
+ * screen, and for its player, a way to delete it, which from item 107 says the loans it ends.
  * @param ref - The header, which the sheet's roll toasts start below while its tabs aren't shown.
  * @param playing - Whether the character plays one of its campaign's characters.
  * @param lent - Whether the character is lent to the seat's user (item 107), as a player: it has
@@ -73,6 +74,8 @@ export function TableHeader({
   deleteCharacter?: () => Promise<void>
 }>) {
   const pill = namePill(gm, lent)
+  // At the player's own seat, where Delete is, the strip's links are those lent to them through it.
+  const ends = deleteEnds(character.name, view.lentTo, view.alsoPlaying ?? [])
   return (
     <header ref={ref} className={TABLE_HEADER_BAR}>
       <div className={TABLE_HEADER_LEAD}>
@@ -154,7 +157,7 @@ export function TableHeader({
             onConfirm={deleteCharacter}
             danger
           >
-            <DeleteCharacterWarning name={character.name} />
+            <DeleteCharacterWarning name={character.name} ends={ends} />
           </ConfirmDialog>
         )}
       </div>

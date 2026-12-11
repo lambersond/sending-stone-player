@@ -586,6 +586,33 @@ describe('components/game-table, its player’s own page while it’s lent (item
     expect(document.querySelector('#creature-panel-self')).toHaveFocus()
   })
 
+  it.each([
+    [
+      'its guest’s play and their own of each held through it, while it’s lent',
+      lent({
+        alsoPlaying: [
+          { ...thorinLink, characterId: 'char-bram', name: 'Bram' },
+        ],
+      }),
+      ['Vex’s player stops playing Thorin too. You stop playing Bram too.'],
+    ],
+    ['nothing more, while nothing is lent', view(), []],
+  ])('says in its Delete %s', async (_, shown, ends) => {
+    const user = userEvent.setup()
+    renderTable(shown, own())
+
+    await user.click(screen.getByRole('button', { name: 'Delete Thorin' }))
+    // Every paragraph, an empty one among them.
+    const [warning, ...more] = Array.from(
+      screen
+        .getByRole('dialog', { name: 'Delete Thorin?' })
+        .querySelectorAll('p'),
+      said => said.textContent,
+    )
+    expect(warning).toMatch(/^You stop following your campaign as/)
+    expect(more).toEqual(ends)
+  })
+
   it('says nothing of a loan while it isn’t lent', () => {
     renderTable(view(), own())
 
