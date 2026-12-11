@@ -1998,6 +1998,52 @@ exports[`the routes of a book of notes notes GET, another’s: notes GET, anothe
     }
    }
   }
+ },
+ {
+  "model": "characterLoan",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-stranger"
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "campaignId": true,
+    "actorId": true,
+    "chatReadAt": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "id": true,
+      "name": true,
+      "gameUrl": true,
+      "campaignTitle": true,
+      "campaignId": true,
+      "actorId": true,
+      "campaign": {
+       "select": {
+        "title": true,
+        "origin": true
+       }
+      }
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true,
+      "campaignId": true,
+      "actorId": true,
+      "manualDice": true
+     }
+    }
+   }
+  }
  }
 ]",
   "headers": {
@@ -2314,6 +2360,52 @@ exports[`the routes of a book of notes notes POST, another’s: notes POST, anot
      "select": {
       "title": true,
       "origin": true
+     }
+    }
+   }
+  }
+ },
+ {
+  "model": "characterLoan",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-stranger"
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "campaignId": true,
+    "actorId": true,
+    "chatReadAt": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "id": true,
+      "name": true,
+      "gameUrl": true,
+      "campaignTitle": true,
+      "campaignId": true,
+      "actorId": true,
+      "campaign": {
+       "select": {
+        "title": true,
+        "origin": true
+       }
+      }
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true,
+      "campaignId": true,
+      "actorId": true,
+      "manualDice": true
      }
     }
    }
@@ -5777,6 +5869,52 @@ exports[`the routes of a party party GET, another’s: party GET, another’s 1`
     }
    }
   }
+ },
+ {
+  "model": "characterLoan",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-stranger"
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "campaignId": true,
+    "actorId": true,
+    "chatReadAt": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "id": true,
+      "name": true,
+      "gameUrl": true,
+      "campaignTitle": true,
+      "campaignId": true,
+      "actorId": true,
+      "campaign": {
+       "select": {
+        "title": true,
+        "origin": true
+       }
+      }
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true,
+      "campaignId": true,
+      "actorId": true,
+      "manualDice": true
+     }
+    }
+   }
+  }
  }
 ]",
   "headers": {
@@ -6408,6 +6546,52 @@ exports[`the routes of a sheet roll GET, another’s: roll GET, another’s 1`] 
     }
    }
   }
+ },
+ {
+  "model": "characterLoan",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-stranger"
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "campaignId": true,
+    "actorId": true,
+    "chatReadAt": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "id": true,
+      "name": true,
+      "gameUrl": true,
+      "campaignTitle": true,
+      "campaignId": true,
+      "actorId": true,
+      "campaign": {
+       "select": {
+        "title": true,
+        "origin": true
+       }
+      }
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true,
+      "campaignId": true,
+      "actorId": true,
+      "manualDice": true
+     }
+    }
+   }
+  }
  }
 ]",
   "headers": {
@@ -6655,6 +6839,52 @@ exports[`the routes of a sheet rolls POST, another’s: rolls POST, another’s 
      "select": {
       "title": true,
       "origin": true
+     }
+    }
+   }
+  }
+ },
+ {
+  "model": "characterLoan",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-stranger"
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "campaignId": true,
+    "actorId": true,
+    "chatReadAt": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "id": true,
+      "name": true,
+      "gameUrl": true,
+      "campaignTitle": true,
+      "campaignId": true,
+      "actorId": true,
+      "campaign": {
+       "select": {
+        "title": true,
+        "origin": true
+       }
+      }
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true,
+      "campaignId": true,
+      "actorId": true,
+      "manualDice": true
      }
     }
    }
@@ -7305,6 +7535,52 @@ exports[`the routes of a sheet table GET, another’s: table GET, another’s 1`
      "select": {
       "title": true,
       "origin": true
+     }
+    }
+   }
+  }
+ },
+ {
+  "model": "characterLoan",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-stranger"
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "campaignId": true,
+    "actorId": true,
+    "chatReadAt": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "id": true,
+      "name": true,
+      "gameUrl": true,
+      "campaignTitle": true,
+      "campaignId": true,
+      "actorId": true,
+      "campaign": {
+       "select": {
+        "title": true,
+        "origin": true
+       }
+      }
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true,
+      "campaignId": true,
+      "actorId": true,
+      "manualDice": true
      }
     }
    }
@@ -8330,6 +8606,52 @@ exports[`the routes of a sheet text GET, another’s: text GET, another’s 1`] 
      "select": {
       "title": true,
       "origin": true
+     }
+    }
+   }
+  }
+ },
+ {
+  "model": "characterLoan",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-stranger"
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "campaignId": true,
+    "actorId": true,
+    "chatReadAt": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "id": true,
+      "name": true,
+      "gameUrl": true,
+      "campaignTitle": true,
+      "campaignId": true,
+      "actorId": true,
+      "campaign": {
+       "select": {
+        "title": true,
+        "origin": true
+       }
+      }
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true,
+      "campaignId": true,
+      "actorId": true,
+      "manualDice": true
      }
     }
    }

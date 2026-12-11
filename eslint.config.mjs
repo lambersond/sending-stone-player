@@ -263,6 +263,7 @@ export default [
             'theme_color',
             'Geist_Mono',
             'bookId_noteId',
+            'characterId_guestCharacterId',
           ],
         },
       ],

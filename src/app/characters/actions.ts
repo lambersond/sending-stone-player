@@ -11,8 +11,10 @@ import {
   setCharacterManualDice,
 } from '@/db/characters'
 import { makeCookbookLink, revokeCookbookLink } from '@/db/cookbook'
+import { markLoanChatRead, setLoanManualDice } from '@/db/loans'
 import { requireCheckedUser } from '@/lib/session'
 import { toInviteCode } from '@/schemas/campaign'
+import { areIds } from '@/utils/loans'
 import type { ChoiceProblem } from '@/db/types'
 import type {
   ChooseCharacterFormState,
@@ -113,6 +115,37 @@ export async function setManualDice(
   const user = await requireCheckedUser()
   if (typeof on !== 'boolean') return
   await setCharacterManualDice(user.id, characterId, on)
+}
+
+/**
+ * Note how far a guest has read the chat of a character lent to them (item 107), as
+ * `markChatReadUpTo` notes a player's own: their own place in it, apart from its player's.
+ */
+export async function markLentChatReadUpTo(
+  characterId: string,
+  readAt: string,
+): Promise<void> {
+  const user = await requireCheckedUser()
+  const at = Date.parse(readAt)
+  if (!areIds(characterId) || Number.isNaN(at)) return
+  await markLoanChatRead(
+    user.id,
+    characterId,
+    new Date(Math.min(at, Date.now())),
+  )
+}
+
+/**
+ * Remember whether a guest types in what their own dice show for a character lent to them
+ * (item 107), everywhere: their own switch for it, apart from its player's.
+ */
+export async function setLentManualDice(
+  characterId: string,
+  on: boolean,
+): Promise<void> {
+  const user = await requireCheckedUser()
+  if (!areIds(characterId) || typeof on !== 'boolean') return
+  await setLoanManualDice(user.id, characterId, on)
 }
 
 /**

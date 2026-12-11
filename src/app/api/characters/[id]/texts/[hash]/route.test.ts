@@ -12,6 +12,8 @@ import { guardNoDb } from '@/utils/test-utils-node'
 guardNoDb()
 
 jest.mock('@/db/characters', () => ({ getCharacter: jest.fn() }))
+// From item 107 a seat may be a character lent to the user: here none is (`heldLoan` finds none).
+jest.mock('@/db/loans', () => ({ heldLoan: jest.fn() }))
 jest.mock('@/db/sheet-texts', () => ({ getSheetText: jest.fn() }))
 jest.mock('@/lib/session', () => ({ getCurrentUser: jest.fn() }))
 

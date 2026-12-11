@@ -6,9 +6,11 @@ import {
   joinAsCharacter,
   makeCookbookCode,
   markChatReadUpTo,
+  markLentChatReadUpTo,
   openInvite,
   removeCharacter,
   revokeCookbookCode,
+  setLentManualDice,
   setManualDice,
 } from './actions'
 import {
@@ -19,6 +21,7 @@ import {
   setCharacterManualDice,
 } from '@/db/characters'
 import { makeCookbookLink, revokeCookbookLink } from '@/db/cookbook'
+import { markLoanChatRead, setLoanManualDice } from '@/db/loans'
 import { requireCheckedUser } from '@/lib/session'
 
 jest.mock('next/cache', () => ({ refresh: jest.fn() }))
@@ -37,6 +40,10 @@ jest.mock('@/db/characters', () => ({
 jest.mock('@/db/cookbook', () => ({
   makeCookbookLink: jest.fn(),
   revokeCookbookLink: jest.fn(),
+}))
+jest.mock('@/db/loans', () => ({
+  markLoanChatRead: jest.fn(),
+  setLoanManualDice: jest.fn(),
 }))
 jest.mock('@/lib/session', () => ({ requireCheckedUser: jest.fn() }))
 
@@ -298,5 +305,77 @@ describe('app/characters/actions, the Magical Recipe Book, from module 0.38.0', 
     await expect(revokeCookbookCode('char-1')).rejects.toThrow('NEXT_REDIRECT')
     expect(makeCookbookLink).not.toHaveBeenCalled()
     expect(revokeCookbookLink).not.toHaveBeenCalled()
+  })
+})
+
+describe("app/characters/actions, a guest's own place and switch at a character lent to them, from item 107", () => {
+  beforeEach(() => {
+    jest.mocked(requireCheckedUser).mockReset()
+    jest.mocked(requireCheckedUser).mockResolvedValue({ id: 'user-1' } as any)
+  })
+
+  it("notes how far the guest has read the lent character's chat, a time to come as now", async () => {
+    await markLentChatReadUpTo('char-1', '2026-10-04T19:02:00.000Z')
+    expect(markLoanChatRead).toHaveBeenCalledWith(
+      'user-1',
+      'char-1',
+      new Date('2026-10-04T19:02:00.000Z'),
+    )
+
+    const before = Date.now()
+    await markLentChatReadUpTo('char-1', '2999-01-01T00:00:00.000Z')
+    const at = jest.mocked(markLoanChatRead).mock.calls[1][2]
+    expect(at.getTime()).toBeGreaterThanOrEqual(before)
+    expect(at.getTime()).toBeLessThanOrEqual(Date.now())
+  })
+
+  it("remembers the guest's typed-dice switch for the lent character", async () => {
+    await setLentManualDice('char-1', true)
+    await setLentManualDice('char-1', false)
+
+    expect(jest.mocked(setLoanManualDice).mock.calls).toStrictEqual([
+      ['user-1', 'char-1', true],
+      ['user-1', 'char-1', false],
+    ])
+  })
+
+  it('needs someone signed in', async () => {
+    jest
+      .mocked(requireCheckedUser)
+      .mockRejectedValue(new Error('NEXT_REDIRECT'))
+
+    await expect(
+      markLentChatReadUpTo('char-1', '2026-10-04T19:02:00.000Z'),
+    ).rejects.toThrow('NEXT_REDIRECT')
+    await expect(setLentManualDice('char-1', true)).rejects.toThrow(
+      'NEXT_REDIRECT',
+    )
+    expect(markLoanChatRead).not.toHaveBeenCalled()
+    expect(setLoanManualDice).not.toHaveBeenCalled()
+  })
+
+  const READ_AT = '2026-10-04T19:02:00.000Z'
+
+  it.each([
+    ['an id that is no string', { not: '' }, READ_AT],
+    ['an empty id', '', READ_AT],
+    ['a time it cannot read', 'char-1', 'soon'],
+  ])('notes nothing for %s', async (_, characterId, readAt) => {
+    await markLentChatReadUpTo(characterId as any, readAt)
+
+    expect(requireCheckedUser).toHaveBeenCalled()
+    expect(markLoanChatRead).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['an id that is no string', { not: '' }, true],
+    ['an empty id', '', true],
+    ['a choice that is no boolean', 'char-1', 'true'],
+    ['no choice', 'char-1', undefined],
+  ])('remembers nothing for %s', async (_, characterId, on) => {
+    await setLentManualDice(characterId as any, on as any)
+
+    expect(requireCheckedUser).toHaveBeenCalled()
+    expect(setLoanManualDice).not.toHaveBeenCalled()
   })
 })

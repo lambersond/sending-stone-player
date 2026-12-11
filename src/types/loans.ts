@@ -23,6 +23,16 @@ export type AlsoLink = {
 }
 
 /**
+ * A strip's link before its news, as a seat's loans give it (`seatLoans`): its character's actor,
+ * whose turn and asks are its news, and the typed-dice switch the seat has for it, which says
+ * whether the dice its game asks are news.
+ */
+export type LoanLink = Omit<AlsoLink, 'news'> & {
+  actorId: string
+  manualDice: boolean
+}
+
+/**
  * A loan taken back from the signed-in user (`loanEnd`), for its page to say so: the lent
  * character's name, whether the Gamemaster took it back rather than its player, and the user's own
  * character to go back to.

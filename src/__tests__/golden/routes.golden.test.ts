@@ -382,6 +382,9 @@ const world = () => ({
     },
   ],
   cookbookDish: [],
+  // From item 107: no character of the campaign lent, nor taken back.
+  characterLoan: [],
+  characterLoanEnd: [],
 })
 
 const signedIn = (user?: object) => {

@@ -7,6 +7,7 @@ import {
   ROLLS_KEPT_FOR,
   ROLLS_PER_MINUTE,
 } from '@/constants/sending-stone'
+import { goneKey } from '@/db/taken'
 import { switchOn } from '@/utils/features'
 import { commandPayload, keptLabel } from '@/utils/requests/payloads'
 import { seatListed } from '@/utils/roster'
@@ -108,34 +109,48 @@ function sheetOf(seat: SheetSeat, campaignId: string, actorId: string) {
       })
 }
 
+/** The key a guest's row names its loan by (item 107), which fails once the loan has gone. */
+const LOAN_KEY = 'roll_request_loanId_fkey'
+
 /**
  * Hold what a seat sent for the module to fetch, as a RollRequest of its seat's, made now; and let
- * the seat's older ones go, as only the latest are asked after.
+ * the seat's older ones go, as only the latest are asked after. A guest's (item 107) names its
+ * loan, so that the loan's end drops it while it's still waiting: one sent as its loan ends, after
+ * the seat was read, is refused as the campaign gone is, and the page's next poll finds no seat.
  * @param row - Its campaign and actor, then the rest of the row, in the order it's written.
- * @returns The row's id.
+ * @returns The row's id, or that it couldn't be held.
  */
 export async function holdCommand(
   seat: SheetSeat,
   row: CommandRow,
   now: number,
-): Promise<{ id: string }> {
+): Promise<{ id: string } | RollRejection> {
   const { campaignId, actorId, ...rest } = row
-  const { id } = await prisma.rollRequest.create({
-    data: {
-      campaignId,
-      characterId: seat.characterId,
-      role: seat.role,
-      requestedById: seat.userId,
-      actorId,
-      ...rest,
-      createdAt: new Date(now),
-    },
-    select: { id: true },
-  })
+  let made: { id: string }
+  try {
+    made = await prisma.rollRequest.create({
+      data: {
+        campaignId,
+        characterId: seat.characterId,
+        role: seat.role,
+        requestedById: seat.userId,
+        ...(seat.guest && { loanId: seat.guest.loanId }),
+        actorId,
+        ...rest,
+        createdAt: new Date(now),
+      },
+      select: { id: true },
+    })
+  } catch (error) {
+    if (goneKey(error) === LOAN_KEY) {
+      return { status: 409, reason: 'unavailable' }
+    }
+    throw error
+  }
   await prisma.rollRequest.deleteMany({
     where: { ...madeBy(seat), createdAt: { lt: ago(now, ROLLS_KEPT_FOR) } },
   })
-  return { id }
+  return { id: made.id }
 }
 
 /**

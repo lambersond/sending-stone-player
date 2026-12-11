@@ -5,6 +5,7 @@ import {
   REFUSAL_SHOWN_FOR,
   WAITING_SECRET_CHECKS,
 } from '@/constants/sending-stone'
+import { loanEndSteps } from '@/db/loans'
 import { attempt } from '@/lib/attempt'
 import {
   generateInviteCode,
@@ -354,7 +355,8 @@ export async function resetInviteCode(
 
 /**
  * Remove a player's character from one of the Gamemaster's campaigns, so that another player can
- * choose it.
+ * choose it. From item 107, the loans it's in, lent or held through it, end with it, as every loan
+ * does (`loanEndSteps`), as `deleteCharacter`'s do.
  * @returns Whether the Gamemaster had such a player's character to remove.
  */
 export async function removePlayer(
@@ -362,14 +364,19 @@ export async function removePlayer(
   campaignId: string,
   characterId: string,
 ): Promise<boolean> {
-  const { count } = await prisma.character.deleteMany({
-    where: {
-      id: characterId,
-      campaignId,
-      campaign: { is: { ownerId: userId } },
-    },
+  const owned = { campaignId, campaign: { is: { ownerId: userId } } }
+  const steps = loanEndSteps(prisma, {
+    OR: [
+      { characterId, ...owned },
+      { guestCharacterId: characterId, ...owned },
+    ],
   })
-  return count > 0
+  const written = await prisma.$transaction([
+    ...steps,
+    prisma.character.deleteMany({ where: { id: characterId, ...owned } }),
+  ])
+  // The delete's count, the last of the writes.
+  return written[steps.length].count > 0
 }
 
 /** Remove a campaign with its chat and combats. Its players' characters stay, without it. */

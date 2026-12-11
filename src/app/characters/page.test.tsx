@@ -41,6 +41,7 @@ describe('app/characters/page', () => {
         campaignTitle: 'The Lonely Mountain',
         campaignId: 'c1',
         actorId: 'actor-thorin',
+        held: [],
       },
     ])
     render(await streamed(await CharactersPage()))

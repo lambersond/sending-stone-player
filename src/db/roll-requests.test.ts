@@ -2294,10 +2294,21 @@ describe('db/roll-requests', () => {
   describe('noteTableOpen', () => {
     it("notes a character's table open at most once every five seconds, in the database", async () => {
       await noteTableOpen('char-seen')
+      // With every character lent to its player through it (item 107), under one AND with the
+      // throttle's own OR, neither overwriting the other.
       expect(prismaMock.character.updateMany).toHaveBeenCalledWith({
         where: {
-          id: 'char-seen',
-          OR: [{ tableSeenAt: null }, { tableSeenAt: { lt: ago(5000) } }],
+          AND: [
+            {
+              OR: [
+                { id: 'char-seen' },
+                { loan: { is: { guestCharacterId: 'char-seen' } } },
+              ],
+            },
+            {
+              OR: [{ tableSeenAt: null }, { tableSeenAt: { lt: ago(5000) } }],
+            },
+          ],
         },
         data: { tableSeenAt: new Date(NOW) },
       })

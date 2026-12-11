@@ -135,6 +135,13 @@ beforeEach(() => {
   messageCount().mockResolvedValue([] as any)
 })
 
+/** A removal's writes as its array transaction is given them, by name (item 107). */
+const namedRemoveWrites = () => {
+  prismaMock.rollRequest.updateMany.mockReturnValue('detach' as any)
+  prismaMock.campaign.updateMany.mockReturnValue('bump' as any)
+  prismaMock.character.deleteMany.mockReturnValue('remove' as any)
+}
+
 describe('db/campaigns', () => {
   describe('for Gamemasters', () => {
     it('lists their campaigns, with who plays each character', async () => {
@@ -826,19 +833,59 @@ describe('db/campaigns', () => {
   })
 
   describe('removePlayer', () => {
+    const owned = { campaignId: 'c1', campaign: { is: { ownerId: 'gm-1' } } }
+    // The loans the character is in either way round, in the campaign the Gamemaster owns.
+    const loans = {
+      OR: [
+        { characterId: 'char-1', ...owned },
+        { guestCharacterId: 'char-1', ...owned },
+      ],
+    }
+
     it("removes a player's character only from the Gamemaster's own campaign", async () => {
-      prismaMock.character.deleteMany.mockResolvedValue({ count: 1 })
+      namedRemoveWrites()
+      prismaMock.$transaction.mockResolvedValue([
+        { count: 0 },
+        { count: 0 },
+        { count: 1 },
+      ] as any)
       await expect(removePlayer('gm-1', 'c1', 'char-1')).resolves.toBe(true)
       expect(prismaMock.character.deleteMany).toHaveBeenCalledWith({
-        where: {
-          id: 'char-1',
-          campaignId: 'c1',
-          campaign: { is: { ownerId: 'gm-1' } },
-        },
+        where: { id: 'char-1', ...owned },
       })
 
-      prismaMock.character.deleteMany.mockResolvedValue({ count: 0 })
+      prismaMock.$transaction.mockResolvedValue([
+        { count: 0 },
+        { count: 0 },
+        { count: 0 },
+      ] as any)
       await expect(removePlayer('gm-2', 'c1', 'char-1')).resolves.toBe(false)
+    })
+
+    it('ends the loans the character is in, lent or held through it, in the same transaction before it goes (item 107)', async () => {
+      namedRemoveWrites()
+      prismaMock.$transaction.mockResolvedValue([
+        { count: 2 },
+        { count: 1 },
+        { count: 1 },
+      ] as any)
+
+      await expect(removePlayer('gm-1', 'c1', 'char-1')).resolves.toBe(true)
+
+      // The rows Foundry has stay the character's history; the campaign's pages see the end.
+      expect(prismaMock.rollRequest.updateMany).toHaveBeenCalledWith({
+        where: { loan: { is: loans }, status: { not: 'pending' } },
+        data: { loanId: null },
+      })
+      expect(prismaMock.campaign.updateMany).toHaveBeenCalledWith({
+        where: { loans: { some: loans } },
+        data: { version: { increment: 1 } },
+      })
+      expect(prismaMock.$transaction.mock.calls[0][0]).toStrictEqual([
+        'detach',
+        'bump',
+        'remove',
+      ])
     })
   })
 
