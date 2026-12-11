@@ -37,6 +37,13 @@ const aloneSwitch = () =>
 /** A switch's track, which draws it on or off. */
 const trackOf = (input: HTMLElement) => input.nextElementSibling as HTMLElement
 
+/** What the cog says of Thorin's loan, lent to the player (item 107), and its button. */
+const loan = (onOpen = jest.fn()) => ({
+  line: 'Thorin is lent to you.',
+  label: 'Give back Thorin',
+  onOpen,
+})
+
 /** The choice of how rolls show, among the settings. */
 const results = () =>
   within(settings()).getByRole('radiogroup', { name: 'Roll results' })
@@ -882,6 +889,95 @@ describe('components/character-sheet/sheet-settings', () => {
         [true],
         [false],
       ])
+    })
+  })
+
+  describe('Give back, at a character lent to the player (item 107)', () => {
+    it('says the loan with its button, above Configure Magical Cookbook, so the first setting still takes focus', async () => {
+      const user = userEvent.setup()
+      const { rerender } = render(
+        <SheetSettings send={{ on: true, onChange: jest.fn() }} />,
+      )
+      await user.click(cog())
+      expect(
+        within(settings()).queryByText('Thorin is lent to you.'),
+      ).toBeNull()
+      expect(
+        within(settings()).queryByRole('button', { name: /Give back/ }),
+      ).toBeNull()
+
+      rerender(
+        <SheetSettings
+          send={{ on: true, onChange: jest.fn() }}
+          layouts={{
+            offered: LAYOUTS.filter(({ id }) => id !== 'columns'),
+            layout: 'list',
+            choose: jest.fn(),
+          }}
+          cookbook={{ onOpen: jest.fn() }}
+          loan={loan()}
+        />,
+      )
+      const line = within(settings()).getByText('Thorin is lent to you.')
+      const button = within(settings()).getByRole('button', {
+        name: 'Give back Thorin',
+      })
+      expect(button).toHaveAttribute('aria-haspopup', 'dialog')
+      expect(button).toHaveAccessibleDescription('Thorin is lent to you.')
+      expect(button).toHaveClass('min-h-11')
+      // After the Actions layout, the line then its button, then the cookbook's.
+      const layout = within(settings()).getByRole('radiogroup', {
+        name: 'Actions layout',
+      })
+      const cookbook = within(settings()).getByRole('button', {
+        name: 'Configure Magical Cookbook',
+      })
+      expect(layout.compareDocumentPosition(line)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      )
+      expect(line.compareDocumentPosition(button)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      )
+      expect(button.compareDocumentPosition(cookbook)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      )
+      // One block, its rule above the line, with no rule between Give back and the cookbook's.
+      const block = cookbook.parentElement as HTMLElement
+      expect([...block.children]).toEqual([line, button, cookbook])
+      expect(block).toHaveClass(
+        'flex',
+        'flex-col',
+        'gap-1',
+        'border-t',
+        'border-border',
+        'pt-3',
+      )
+      await user.keyboard('{Escape}')
+      await user.click(cog())
+      await waitFor(() =>
+        expect(
+          within(settings()).getByRole('switch', { name: 'Send to the table' }),
+        ).toHaveFocus(),
+      )
+    })
+
+    it('gives the cog focus, closes the settings, then asks', async () => {
+      const user = userEvent.setup()
+      const onOpenChange = jest.fn()
+      const focused: unknown[] = []
+      const onOpen = jest.fn(() => {
+        // The cog has focus, and the settings have been told to close already, as it asks.
+        focused.push(document.activeElement, onOpenChange.mock.lastCall)
+      })
+      render(<SheetSettings loan={loan(onOpen)} onOpenChange={onOpenChange} />)
+      await user.click(cog())
+      await user.click(
+        within(settings()).getByRole('button', { name: 'Give back Thorin' }),
+      )
+      expect(onOpen).toHaveBeenCalledTimes(1)
+      expect(focused).toEqual([cog(), [false]])
+      expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull()
+      expect(cog()).toHaveFocus()
     })
   })
 

@@ -13,3 +13,13 @@ export type AlsoPlayingProps = {
   /** The seat's other characters, from its view; with none, only the live line is drawn. */
   links: AlsoLink[]
 }
+
+/** What Give back asks first, in a modal of its own, opened by its owner. */
+export type LoanConfirmProps = {
+  /** The lent character's name. */
+  name: string
+  open: boolean
+  onClose: () => void
+  /** Gives the character back, the modal waiting on it. */
+  onConfirm: () => Promise<void>
+}

@@ -1,5 +1,6 @@
 import type { AlonePick, TableDamage } from '../action-entry/types'
 import type { PartySheets } from '../party-sheets/types'
+import type { SheetSettingsProps } from '../sheet-settings/types'
 import type { Picked, Picking } from '../use-picker/types'
 import type { NotesPlace } from '@/features/notes/types'
 import type { useSheetRoller } from '@/features/rolling/hooks/use-sheet-roller'
@@ -173,6 +174,11 @@ export type CharacterPaneProps = {
    * Configure Magical Cookbook, at their own seat, never at a creature's pane.
    */
   cookbook?: CookbookPlace
+  /**
+   * From item 107, the character's loan, in the cog, at its own pane, never at a creature's: at a
+   * character lent to the seat's user, what's said of it and Give back.
+   */
+  loan?: SheetSettingsProps['loan']
   /**
    * A creature's pane rather than the character's (module 0.36.0): its header is the creature's,
    * and it offers nothing an NPC lacks (Heroic Inspiration, give, remove, parties, the journal).

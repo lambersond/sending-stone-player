@@ -188,8 +188,9 @@ function hasFor(sheet: TableSheet, tab: SheetTab): boolean {
  * switch, and from module 0.41.0 whether it takes its choices, which its hint says; where the game
  * lets the player type in their own dice, from module 0.32.0; toasts; from v0.44, whether the
  * Character tab shows the favorites too, where the character has any (`hasFavorites`); the Actions
- * tab's layouts, where the sheet is wide enough for more than one and has actions; and the
- * player's Magical Recipe Book, at their own seat (`cookbookOn`), read again as the cog opens.
+ * tab's layouts, where the sheet is wide enough for more than one and has actions; the
+ * player's Magical Recipe Book, at their own seat (`cookbookOn`), read again as the cog opens; and
+ * from item 107 the character's loan, at its own pane.
  */
 export function paneSettings({
   table,
@@ -201,6 +202,7 @@ export function paneSettings({
   hasActions,
   cookbookOn,
   cookbookEntry,
+  loan,
 }: Readonly<{
   table: PaneTable
   manualDice?: SheetSettingsProps['manualDice']
@@ -214,6 +216,7 @@ export function paneSettings({
     ReturnType<typeof useCookbookEntry>,
     'shown' | 'onCogOpenChange' | 'open'
   >
+  loan?: SheetSettingsProps['loan']
 }>): SheetSettingsProps {
   return {
     send: table.available
@@ -236,6 +239,7 @@ export function paneSettings({
         : undefined,
     onOpenChange: cookbookOn ? cookbookEntry.onCogOpenChange : undefined,
     cookbook: cookbookEntry.shown ? { onOpen: cookbookEntry.open } : undefined,
+    loan,
   }
 }
 

@@ -1,8 +1,9 @@
 import { refresh } from 'next/cache'
-import { redirect } from 'next/navigation'
+import { redirect, RedirectType } from 'next/navigation'
 import {
   chooseActor,
   deleteCharacterAndLeave,
+  giveBackAndLeave,
   joinAsCharacter,
   makeCookbookCode,
   markChatReadUpTo,
@@ -21,7 +22,7 @@ import {
   setCharacterManualDice,
 } from '@/db/characters'
 import { makeCookbookLink, revokeCookbookLink } from '@/db/cookbook'
-import { markLoanChatRead, setLoanManualDice } from '@/db/loans'
+import { giveBack, markLoanChatRead, setLoanManualDice } from '@/db/loans'
 import { requireCheckedUser } from '@/lib/session'
 
 jest.mock('next/cache', () => ({ refresh: jest.fn() }))
@@ -29,6 +30,7 @@ jest.mock('next/navigation', () => ({
   redirect: jest.fn(() => {
     throw new Error('NEXT_REDIRECT')
   }),
+  RedirectType: jest.requireActual('next/navigation').RedirectType,
 }))
 jest.mock('@/db/characters', () => ({
   chooseCharacter: jest.fn(),
@@ -42,6 +44,7 @@ jest.mock('@/db/cookbook', () => ({
   revokeCookbookLink: jest.fn(),
 }))
 jest.mock('@/db/loans', () => ({
+  giveBack: jest.fn(),
   markLoanChatRead: jest.fn(),
   setLoanManualDice: jest.fn(),
 }))
@@ -378,4 +381,60 @@ describe("app/characters/actions, a guest's own place and switch at a character 
     expect(requireCheckedUser).toHaveBeenCalled()
     expect(setLoanManualDice).not.toHaveBeenCalled()
   })
+})
+
+describe('app/characters/actions, giving back a character lent to the player from its page, from item 107', () => {
+  beforeEach(() => {
+    jest.mocked(requireCheckedUser).mockReset()
+    jest.mocked(requireCheckedUser).mockResolvedValue({ id: 'user-1' } as any)
+  })
+
+  it.each([
+    ['ended', true],
+    ['already gone', false],
+  ])(
+    'gives back the loan the page was drawn for and goes to the player’s own character in its place, the loan %s',
+    async (_, ended) => {
+      jest.mocked(giveBack).mockResolvedValue(ended)
+
+      await expect(
+        giveBackAndLeave('char-thorin', 'loan-1', 'char-vex'),
+      ).rejects.toThrow('NEXT_REDIRECT')
+      expect(giveBack).toHaveBeenCalledWith('user-1', 'char-thorin', 'loan-1')
+      expect(redirect).toHaveBeenCalledWith(
+        '/characters/char-vex',
+        RedirectType.replace,
+      )
+    },
+  )
+
+  it('needs someone signed in', async () => {
+    jest
+      .mocked(requireCheckedUser)
+      .mockRejectedValue(new Error('NEXT_REDIRECT'))
+
+    await expect(
+      giveBackAndLeave('char-thorin', 'loan-1', 'char-vex'),
+    ).rejects.toThrow('NEXT_REDIRECT')
+    expect(giveBack).not.toHaveBeenCalled()
+    expect(redirect).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['a character id that is no string', { not: '' }, 'loan-1', 'char-vex'],
+    ['an empty character id', '', 'loan-1', 'char-vex'],
+    ['a loan id that is no string', 'char-thorin', 7, 'char-vex'],
+    ['an empty loan id', 'char-thorin', '', 'char-vex'],
+    ['an own character id that is no string', 'char-thorin', 'loan-1', null],
+    ['an empty own character id', 'char-thorin', 'loan-1', ''],
+  ])(
+    'gives back nothing and stays for %s',
+    async (_, characterId, loanId, backId) => {
+      await giveBackAndLeave(characterId as any, loanId as any, backId as any)
+
+      expect(requireCheckedUser).toHaveBeenCalled()
+      expect(giveBack).not.toHaveBeenCalled()
+      expect(redirect).not.toHaveBeenCalled()
+    },
+  )
 })

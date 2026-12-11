@@ -1,6 +1,7 @@
 'use client'
 
-import { CookingPot, UserRound } from 'lucide-react'
+import { useId } from 'react'
+import { CookingPot, Undo2, UserRound } from 'lucide-react'
 import { EmptyState } from '@/components/empty-state/empty-state'
 import { Scroller } from '@/components/scroller/scroller'
 import { CONFIGURE_COOKBOOK } from '@/features/cookbook/constants'
@@ -8,19 +9,27 @@ import { JournalCard } from '@/features/notes/components/journal-card/journal-ca
 import { PartySheetList } from '@/features/sheet/components/party-sheets/party-sheet-list'
 import { tooLargeLine } from '@/features/table/utils/header'
 import type { NotesPlace } from '@/features/notes/types'
+import type { SheetSettingsProps } from '@/features/sheet/components/sheet-settings/types'
 import type { CookbookEntry } from '@/features/table/types'
 import type { CookbookPlace } from '@/types/cookbook'
 import type { TableGroup } from '@/types/party'
 import type { SeatWords } from '@/types/seats'
 import type { TableView } from '@/types/table'
 
+/** A button under why there's no sheet that opens something of its own, as the cog's do. */
+const NO_SHEET_ACTION =
+  'inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-medium transition-colors hover:border-primary/50 hover:bg-primary/5'
+
 /**
  * The character's pane while it has no sheet: why, and what needs none, the party sheets it may
- * open, its journal and the Magical Recipe Book.
+ * open, its journal, and in one block what the cog offers at the end of its settings: from item
+ * 107 the character's loan, and the Magical Recipe Book.
  * @param parties - The party sheets it may open, where there are any.
  * @param playing - Whether the character plays one of its campaign's characters, with a journal.
  * @param cookbook - Where the Magical Recipe Book is offered: the player's own seat alone.
  * @param entry - The Magical Recipe Book's button and dialog, as `useCookbookEntry` has them.
+ * @param loan - From item 107, the character's loan, as its cog says it where there's a sheet: its
+ *   line, and its button, as Give back Thorin, which asks first.
  */
 export function NoSheet({
   name,
@@ -32,6 +41,7 @@ export function NoSheet({
   notes,
   cookbook,
   entry,
+  loan,
 }: Readonly<{
   name: string
   withheld?: TableView['sheetWithheld']
@@ -42,7 +52,10 @@ export function NoSheet({
   notes: NotesPlace
   cookbook?: CookbookPlace
   entry: CookbookEntry
+  loan?: SheetSettingsProps['loan']
 }>) {
+  const loanId = useId()
+  const cookbookShown = cookbook !== undefined && entry.shown
   return (
     <Scroller>
       <WhyNoSheet
@@ -62,19 +75,38 @@ export function NoSheet({
           <JournalCard kind='personal' look='sheet' {...notes} />
         </div>
       )}
-      {/* The Magical Recipe Book, which needs no sheet either: offered as the cog offers it
-          (round 0.39.0). */}
-      {cookbook && entry.shown && (
-        <div className='mx-auto w-full max-w-2xl px-4 pb-8'>
-          <button
-            type='button'
-            aria-haspopup='dialog'
-            onClick={entry.open}
-            className='inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-medium transition-colors hover:border-primary/50 hover:bg-primary/5'
-          >
-            <CookingPot aria-hidden className='size-4 shrink-0' />
-            {CONFIGURE_COOKBOOK}
-          </button>
+      {/* The character's loan (item 107) and the Magical Recipe Book (round 0.39.0), which need
+          no sheet either: offered as the cog offers them, in one block. */}
+      {(loan || cookbookShown) && (
+        <div className='mx-auto flex w-full max-w-2xl flex-col items-start gap-2 px-4 pb-8'>
+          {loan && (
+            <>
+              <p id={loanId} className='text-sm text-text-secondary'>
+                {loan.line}
+              </p>
+              <button
+                type='button'
+                aria-haspopup='dialog'
+                aria-describedby={loanId}
+                onClick={loan.onOpen}
+                className={NO_SHEET_ACTION}
+              >
+                <Undo2 aria-hidden className='size-4 shrink-0' />
+                {loan.label}
+              </button>
+            </>
+          )}
+          {cookbookShown && (
+            <button
+              type='button'
+              aria-haspopup='dialog'
+              onClick={entry.open}
+              className={NO_SHEET_ACTION}
+            >
+              <CookingPot aria-hidden className='size-4 shrink-0' />
+              {CONFIGURE_COOKBOOK}
+            </button>
+          )}
         </div>
       )}
       {entry.modal}

@@ -40,4 +40,9 @@ export type SheetSettingsProps = {
    * character has a link (round 0.39.0): Configure Magical Cookbook opens it in a modal of its own.
    */
   cookbook?: { onOpen: () => void }
+  /**
+   * From item 107, a character's loan, at its own pane: what the cog says of it, as "Thorin is lent
+   * to you.", and its button, as Give back Thorin, which asks first in a modal of its own.
+   */
+  loan?: { line: string; label: string; onOpen: () => void }
 }

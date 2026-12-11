@@ -14,6 +14,7 @@ import { TableNav } from '../table-nav/table-nav'
 import { TableNotices } from '../table-notices/table-notices'
 import { TablePartyPanel } from '../table-party-panel/table-party-panel'
 import { TurnToast } from '../turn-toast/turn-toast'
+import { useLoanEntry } from './use-loan-entry'
 import {
   cookbookPlace,
   rollsInGame,
@@ -57,20 +58,22 @@ import type { TableSeat } from '@/types/character'
  * A character's live view of its campaign: their sheet to roll from, the combat tracker and the
  * chat log. In tabs on a phone or tablet. On a wider screen the sheet fills the main column, and
  * combat and the chat share a narrow one beside it. Its campaign's Gamemaster sees it as its
- * player does, and rolls as it, with no way to choose or delete it (#156).
+ * player does, and rolls as it, with no way to choose or delete it (#156). From item 107, another
+ * of its campaign's players it's lent to plays it as its player does, with Give back in its cog,
+ * and the "Also playing" strip under the header links each of a guest's pages to the others.
  */
 export function GameTable({
   character,
   initialView,
   seat: given,
   choice,
-  lent,
   chooseActor,
   deleteCharacter,
   markChatRead,
   setManualDice,
   makeCookbookCode,
   revokeCookbookCode,
+  giveBack,
 }: Readonly<GameTableProps>) {
   const { role, api, key } = seatOf(given, character.id)
   const seat = useMemo<TableSeat>(() => ({ role, api, key }), [role, api, key])
@@ -150,6 +153,8 @@ export function GameTable({
   )
   // With no sheet yet, and so no cog, a button in its place under why there's none opens it.
   const noSheetCookbook = useCookbookEntry(view.sheet ? undefined : cookbook)
+  // From item 107, a character lent to the seat's user: Give back in its cog, asked first.
+  const loanEntry = useLoanEntry(character.name, giveBack)
   let table: ReactNode
   // Whether the sheet's pane is beside the combat and chat column on a wide screen.
   let beside = false
@@ -183,6 +188,7 @@ export function GameTable({
         diceSwitch={diceSwitch}
         notes={notes}
         cookbook={cookbook}
+        loan={loanEntry.loan}
         entry={noSheetCookbook}
         parties={parties}
         onOpenParty={setPartyOpen}
@@ -264,7 +270,7 @@ export function GameTable({
             ref={setHeader}
             character={character}
             gm={gm}
-            lent={lent}
+            lent={giveBack !== undefined}
             playing={playing}
             view={view}
             tab={tabs.tab}
@@ -342,6 +348,7 @@ export function GameTable({
           view={view}
           typing={diceSwitch}
         />
+        {loanEntry.confirm}
       </div>
     </TableApiContext>
   )

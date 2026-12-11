@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useRouter } from 'next/navigation'
 import { GameTable } from '../components/game-table/game-table'
 import { SWITCHED_FROM_KEY } from '@/features/loans/constants'
 import { useTableView } from '@/features/table/hooks/use-table-view'
+import { emptyBook, serveNotes } from '@/mocks/notes-server'
 import { characterSheet } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
 import type { GameTableProps } from '@/features/table/types'
@@ -12,11 +14,16 @@ import type { TableView } from '@/types/table'
 
 // A character lent to a player (item 107), at its own page: Bob plays Thorin, Alice Adventurer's,
 // lent by their Gamemaster, through his own Vex. The page is its player's, with its name's Lent
-// pill and none of its player's own Delete, and under its header the "Also playing" strip, with
-// Bob's own Vex; on Vex's page, the strip with Thorin.
+// pill and none of its player's own Delete or cookbook, Give back in its cog, and under its header
+// the "Also playing" strip, with Bob's own Vex; on Vex's page, the strip with Thorin.
 
 jest.mock('@/features/table/hooks/use-table-view', () => ({
   useTableView: jest.fn(),
+}))
+// The journal under why there's no sheet reads its notes, and refreshes the page once signed out.
+jest.mock('next/navigation', () => ({
+  ...jest.requireActual('next/navigation'),
+  useRouter: jest.fn(),
 }))
 // The 3D dice need WebGL; the sheet rolls without them.
 jest.mock(
@@ -89,13 +96,16 @@ const table = (shown: TableView, given: Partial<GameTableProps> = {}) => {
 const renderTable = (shown: TableView, given: Partial<GameTableProps> = {}) =>
   render(table(shown, given))
 
+/** What Bob's seat at Thorin binds beside his chat and dice: Give back, which leaves the page. */
+const guest = (giveBack = jest.fn(async () => {})) => ({ giveBack })
+
 // A strip's link followed notes its page for the next page's strip, which would focus its link back
 // in a later case: each starts with the tab's note gone.
 beforeEach(() => sessionStorage.clear())
 
 describe('components/game-table, a character lent to the player (item 107)', () => {
   it("names it with the Lent pill, said as lent to them, and offers none of its player's Delete", () => {
-    renderTable(view(), { lent: true })
+    renderTable(view(), guest())
 
     const heading = screen.getByRole('heading', { level: 1 })
     expect(heading).toHaveTextContent(/^Thorin$/)
@@ -114,20 +124,71 @@ describe('components/game-table, a character lent to the player (item 107)', () 
     ).toHaveAttribute('href', '/characters')
   })
 
-  it('has no pill at its player’s own page', () => {
+  it('offers Give back in its cog, not the Magical Recipe Book, and gives back once as it’s confirmed', async () => {
+    const user = userEvent.setup()
+    const giveBack = jest.fn(async () => {})
+    renderTable(view(), guest(giveBack))
+
+    await user.click(screen.getByRole('button', { name: 'Settings' }))
+    const settings = screen.getByRole('dialog', { name: 'Settings' })
+    expect(
+      within(settings).queryByRole('button', {
+        name: 'Configure Magical Cookbook',
+      }),
+    ).toBeNull()
+    const button = within(settings).getByRole('button', {
+      name: 'Give back Thorin',
+    })
+    expect(button).toHaveAccessibleDescription('Thorin is lent to you.')
+    await user.click(button)
+    await user.click(
+      within(
+        screen.getByRole('dialog', { name: 'Give back Thorin?' }),
+      ).getByRole('button', { name: 'Give back' }),
+    )
+    expect(giveBack).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers Give back under why there’s no sheet, where there’s no cog, and gives back once as it’s confirmed', async () => {
+    const user = userEvent.setup()
+    const giveBack = jest.fn(async () => {})
+    jest.mocked(useRouter).mockReturnValue({ refresh: jest.fn() } as any)
+    serveNotes({ '/api/characters/char-thorin': emptyBook() })
+    renderTable(view({ sheet: undefined }), guest(giveBack))
+
+    expect(screen.getByText("Thorin's sheet hasn't arrived")).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull()
+    const button = screen.getByRole('button', { name: 'Give back Thorin' })
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog')
+    expect(button).toHaveAccessibleDescription('Thorin is lent to you.')
+    await user.click(button)
+    await user.click(
+      within(
+        screen.getByRole('dialog', { name: 'Give back Thorin?' }),
+      ).getByRole('button', { name: 'Give back' }),
+    )
+    expect(giveBack).toHaveBeenCalledTimes(1)
+  })
+
+  it('has no pill and no Give back at its player’s own page', async () => {
+    const user = userEvent.setup()
     renderTable(view(), { deleteCharacter: jest.fn(async () => {}) })
 
     expect(screen.queryByText('Lent')).not.toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Delete Thorin' }),
     ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Settings' }))
+    expect(
+      within(screen.getByRole('dialog', { name: 'Settings' })).queryByText(
+        /lent to you|Give back/,
+      ),
+    ).toBeNull()
   })
 
   it('draws the strip under the header, before the notices, with Bob’s own Vex', () => {
     // A notice to come after it: Thorin is no longer in the game.
-    renderTable(view({ alsoPlaying: [vexLink], connected: false }), {
-      lent: true,
-    })
+    renderTable(view({ alsoPlaying: [vexLink], connected: false }), guest())
 
     const strip = screen.getByRole('navigation', { name: 'Also playing' })
     expect(strip.previousElementSibling).toBe(
@@ -158,7 +219,7 @@ describe('components/game-table, a character lent to the player (item 107)', () 
       })
     try {
       const user = userEvent.setup()
-      renderTable(view({ alsoPlaying: [vexLink] }), { lent: true })
+      renderTable(view({ alsoPlaying: [vexLink] }), guest())
       const pane = screen.getByRole('region', { name: 'Character' })
       const row = within(pane).getByRole('tablist', { name: 'Character sheet' })
         .parentElement as HTMLElement

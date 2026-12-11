@@ -1,7 +1,7 @@
 'use server'
 
 import { refresh } from 'next/cache'
-import { redirect } from 'next/navigation'
+import { redirect, RedirectType } from 'next/navigation'
 import { JOIN_PATH } from '@/constants/campaign'
 import {
   chooseCharacter,
@@ -11,10 +11,11 @@ import {
   setCharacterManualDice,
 } from '@/db/characters'
 import { makeCookbookLink, revokeCookbookLink } from '@/db/cookbook'
-import { markLoanChatRead, setLoanManualDice } from '@/db/loans'
+import { giveBack, markLoanChatRead, setLoanManualDice } from '@/db/loans'
 import { requireCheckedUser } from '@/lib/session'
 import { toInviteCode } from '@/schemas/campaign'
 import { areIds } from '@/utils/loans'
+import { characterPath } from '@/utils/seat-urls'
 import type { ChoiceProblem } from '@/db/types'
 import type {
   ChooseCharacterFormState,
@@ -85,6 +86,25 @@ export async function deleteCharacterAndLeave(
   const user = await requireCheckedUser()
   await deleteCharacter(user.id, characterId)
   redirect('/characters')
+}
+
+/**
+ * Give back a character lent to the player (item 107), from its own page's cog, as Delete leaves
+ * their own: the loan the page was drawn for; then to their own character's page, the one the loan
+ * was held through, in the lent one's place, so that Back doesn't return to a page that's gone. It
+ * goes whether or not it ended the loan, as a page drawn before the loan ended asked to leave it
+ * all the same.
+ * @param backId - The player's own character to go to.
+ */
+export async function giveBackAndLeave(
+  characterId: string,
+  loanId: string,
+  backId: string,
+): Promise<void> {
+  const user = await requireCheckedUser()
+  if (!areIds(characterId, loanId, backId)) return
+  await giveBack(user.id, characterId, loanId)
+  redirect(characterPath(backId), RedirectType.replace)
 }
 
 export async function removeCharacter(characterId: string): Promise<void> {

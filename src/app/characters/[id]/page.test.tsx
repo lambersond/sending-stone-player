@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import {
   chooseActor,
   deleteCharacterAndLeave,
+  giveBackAndLeave,
   makeCookbookCode,
   markChatReadUpTo,
   markLentChatReadUpTo,
@@ -13,12 +14,14 @@ import {
 } from '../actions'
 import CharacterPage, { generateMetadata } from './page'
 import { getCampaignChoice } from '@/db/campaigns'
+import { loanEnd } from '@/db/loans'
 import { getPlayerSeat, playerSeat } from '@/db/seats'
 import { getTableView } from '@/db/table'
 import { requireUser } from '@/lib/session'
 import { streamed } from '@/utils/test-utils'
 import type { GameTableProps } from '@/features/table/types'
 import type { SheetSeat } from '@/types/character'
+import type { LoanEnd } from '@/types/loans'
 import type { ReactElement } from 'react'
 
 jest.mock('next/navigation', () => ({
@@ -29,6 +32,7 @@ jest.mock('next/navigation', () => ({
 jest.mock('../actions', () => ({
   chooseActor: jest.fn(),
   deleteCharacterAndLeave: jest.fn(),
+  giveBackAndLeave: jest.fn(),
   makeCookbookCode: jest.fn(),
   markChatReadUpTo: jest.fn(),
   markLentChatReadUpTo: jest.fn(),
@@ -37,6 +41,7 @@ jest.mock('../actions', () => ({
   setManualDice: jest.fn(),
 }))
 jest.mock('@/db/campaigns', () => ({ getCampaignChoice: jest.fn() }))
+jest.mock('@/db/loans', () => ({ loanEnd: jest.fn() }))
 // The seat found for the user, by the real `characterOf` and `playerSeat`, as the page reads it.
 jest.mock('@/db/seats', () => ({
   ...jest.requireActual('@/db/seats'),
@@ -120,6 +125,13 @@ const lent: SheetSeat = {
   },
 }
 
+/** Thorin, taken back from Bob by his player while Bob played him through Vex (item 107). */
+const taken: LoanEnd = {
+  name: 'Thorin Oakenshield',
+  byGm: false,
+  back: { id: 'char-vex', name: 'Vex' },
+}
+
 /** The functions the page gave the table, by name: the actions it may call. */
 const bound = () =>
   Object.entries(given ?? {})
@@ -131,6 +143,7 @@ describe('app/characters/[id]/page', () => {
   beforeEach(() => {
     given = undefined
     jest.mocked(requireUser).mockResolvedValue({ id: 'user-1' } as any)
+    jest.mocked(loanEnd).mockResolvedValue(undefined)
     jest.mocked(getTableView).mockResolvedValue({
       version: 7,
       live: true,
@@ -155,7 +168,6 @@ describe('app/characters/[id]/page', () => {
       screen.getByText('table for Thorin Oakenshield at version 7'),
     ).toBeInTheDocument()
     expect(given?.character).toEqual(thorin)
-    expect(given?.lent).toBeUndefined()
     expect(bound()).toEqual([
       'chooseActor',
       'deleteCharacter',
@@ -165,9 +177,10 @@ describe('app/characters/[id]/page', () => {
       'setManualDice',
     ])
     expect(getCampaignChoice).not.toHaveBeenCalled()
+    expect(loanEnd).not.toHaveBeenCalled()
   })
 
-  it('shows a character lent to the player as its own page, its chat and typed dice theirs, with none of its player’s own Delete, choice or cookbook (item 107)', async () => {
+  it('shows a character lent to the player as its own page, its chat and typed dice theirs and Give back, with none of its player’s own Delete, choice or cookbook (item 107)', async () => {
     jest.mocked(getPlayerSeat).mockResolvedValue(lent)
     const page = await CharacterPage(props('char-1'))
 
@@ -184,11 +197,17 @@ describe('app/characters/[id]/page', () => {
       chatReadAt: '2026-10-04T18:00:00.000Z',
       manualDice: true,
     })
-    expect(given?.lent).toBe(true)
-    expect(bound()).toEqual(['markChatRead', 'setManualDice'])
+    expect(bound()).toEqual(['giveBack', 'markChatRead', 'setManualDice'])
 
     await given?.markChatRead?.('2026-10-04T19:02:00.000Z')
     await given?.setManualDice?.(false)
+    // Gives back the loan the page was drawn for, then to Vex's page, the one it was held through.
+    await given?.giveBack?.()
+    expect(giveBackAndLeave).toHaveBeenCalledWith(
+      'char-1',
+      'loan-1',
+      'char-vex',
+    )
     expect(markLentChatReadUpTo).toHaveBeenCalledWith(
       'char-1',
       '2026-10-04T19:02:00.000Z',
@@ -266,7 +285,28 @@ describe('app/characters/[id]/page', () => {
     await expect(CharacterPage(props('someone-elses'))).rejects.toThrow(
       'NEXT_NOT_FOUND',
     )
+    expect(loanEnd).toHaveBeenCalledWith('user-1', 'someone-elses')
     expect(notFound).toHaveBeenCalled()
+    expect(getTableView).not.toHaveBeenCalled()
+  })
+
+  it('says a character lent to the player was taken back, in its table’s place, with the way back to their own (item 107)', async () => {
+    jest.mocked(getPlayerSeat).mockResolvedValue(undefined)
+    jest.mocked(loanEnd).mockResolvedValue(taken)
+    render(await CharacterPage(props('char-1')))
+
+    expect(loanEnd).toHaveBeenCalledWith('user-1', 'char-1')
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'Thorin Oakenshield was taken back',
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to Vex' })).toHaveAttribute(
+      'href',
+      '/characters/char-vex',
+    )
+    expect(notFound).not.toHaveBeenCalled()
     expect(getTableView).not.toHaveBeenCalled()
   })
 
@@ -278,11 +318,26 @@ describe('app/characters/[id]/page', () => {
     })
   })
 
+  it("titles a lent character's page with its name, and once it was taken back (item 107)", async () => {
+    jest.mocked(getPlayerSeat).mockResolvedValue(lent)
+    await expect(generateMetadata(props('char-1'))).resolves.toEqual({
+      title: 'Thorin Oakenshield',
+    })
+    expect(loanEnd).not.toHaveBeenCalled()
+
+    jest.mocked(getPlayerSeat).mockResolvedValue(undefined)
+    jest.mocked(loanEnd).mockResolvedValue(taken)
+    await expect(generateMetadata(props('char-1'))).resolves.toEqual({
+      title: 'Thorin Oakenshield',
+    })
+  })
+
   it('has a plain title when the character is not found', async () => {
     jest.mocked(getPlayerSeat).mockResolvedValue(undefined)
 
     await expect(generateMetadata(props('missing'))).resolves.toEqual({
       title: 'Character',
     })
+    expect(loanEnd).toHaveBeenCalledWith('user-1', 'missing')
   })
 })

@@ -16,8 +16,10 @@ import {
   PanelBottom,
   PanelTop,
   Settings,
+  Undo2,
 } from 'lucide-react'
 import { LayoutPicker } from '../actions-layout/layout-picker'
+import { COG_ACTION } from './constants'
 import { aloneHint } from './utils'
 import { HelpLinks } from '@/components/help-links/help-links'
 import { SwitchTrack } from '@/components/switch-track/switch-track'
@@ -40,11 +42,12 @@ import type { SheetSettingsProps } from './types'
  * toasts or in a banner, the theme, from v0.44 whether the Character tab shows the favorites too,
  * and how the Actions tab is laid out; and since round 0.39.0,
  * at the player's own seat, Configure Magical Cookbook, which opens their Magical Recipe Book in a
- * modal, and last, in every cog, Help: How to use Sending Stone, which opens the page's Help, where
- * it has one (ROADMAP item 12), then Report a bug and Request a feature. It opens as
- * `ExactAmount`'s popover does, by a click or tap, or Enter or Space, its first setting taking
- * focus; Escape, a click or tap elsewhere, or the cog again closes it. It stays open as settings
- * change, for several to be changed at once.
+ * modal, and above it, from item 107, what's said of a character's loan, with its button, as Give
+ * back, which asks first; and last, in every cog, Help: How to use Sending Stone, which opens the
+ * page's Help, where it has one (ROADMAP item 12), then Report a bug and Request a feature. It
+ * opens as `ExactAmount`'s popover does, by a click or tap, or Enter or Space, its first setting
+ * taking focus; Escape, a click or tap elsewhere, or the cog again closes it. It stays open as
+ * settings change, for several to be changed at once.
  */
 export function SheetSettings({
   send,
@@ -55,6 +58,7 @@ export function SheetSettings({
   layouts,
   onOpenChange,
   cookbook,
+  loan,
 }: Readonly<SheetSettingsProps>) {
   const role = useTableRole()
   const showHelp = useShowHelp()
@@ -69,7 +73,15 @@ export function SheetSettings({
   )
   const title = useId()
   const helpId = useId()
+  const loanId = useId()
   const cog = useRef<HTMLButtonElement>(null)
+  // What opens from the cog: the cog has focus as it opens, so that the browser gives it back to
+  // the cog, not to the button, gone with the settings, once it closes.
+  const fromCog = (open: () => void) => {
+    cog.current?.focus({ preventScroll: true })
+    change(false)
+    open()
+  }
   const { setReference, setFloating, floatingStyles, context, root } =
     usePopover({
       open,
@@ -168,24 +180,41 @@ export function SheetSettings({
                   />
                 </Setting>
               )}
-              {/* Last among the settings, so the first keeps taking focus as they open. */}
-              {cookbook && (
-                <div className='border-t border-border pt-3'>
-                  <button
-                    type='button'
-                    aria-haspopup='dialog'
-                    onClick={() => {
-                      // The cog has focus as the modal opens, so that the browser gives it back
-                      // to the cog, not to this button, gone with the settings, once it closes.
-                      cog.current?.focus({ preventScroll: true })
-                      change(false)
-                      cookbook.onOpen()
-                    }}
-                    className='flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-sm font-medium transition-colors hover:bg-primary/5'
-                  >
-                    <CookingPot aria-hidden className='size-4 shrink-0' />
-                    {CONFIGURE_COOKBOOK}
-                  </button>
+              {/* Last among the settings, so the first keeps taking focus as they open: one block,
+                  the loan's line and its button, then the cookbook's. */}
+              {(loan || cookbook) && (
+                <div className='flex flex-col gap-1 border-t border-border pt-3'>
+                  {loan && (
+                    <>
+                      <p
+                        id={loanId}
+                        className='px-2 text-xs text-text-secondary'
+                      >
+                        {loan.line}
+                      </p>
+                      <button
+                        type='button'
+                        aria-haspopup='dialog'
+                        aria-describedby={loanId}
+                        onClick={() => fromCog(loan.onOpen)}
+                        className={COG_ACTION}
+                      >
+                        <Undo2 aria-hidden className='size-4 shrink-0' />
+                        {loan.label}
+                      </button>
+                    </>
+                  )}
+                  {cookbook && (
+                    <button
+                      type='button'
+                      aria-haspopup='dialog'
+                      onClick={() => fromCog(cookbook.onOpen)}
+                      className={COG_ACTION}
+                    >
+                      <CookingPot aria-hidden className='size-4 shrink-0' />
+                      {CONFIGURE_COOKBOOK}
+                    </button>
+                  )}
                 </div>
               )}
               {/* In every cog, at the end: the app's own issue forms. */}
@@ -204,14 +233,8 @@ export function SheetSettings({
                   <button
                     type='button'
                     aria-haspopup='dialog'
-                    onClick={() => {
-                      // As Configure Magical Cookbook: the cog has focus as Help opens, and takes
-                      // it back once it closes.
-                      cog.current?.focus({ preventScroll: true })
-                      change(false)
-                      showHelp(cog.current)
-                    }}
-                    className='flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-sm font-medium transition-colors hover:bg-primary/5'
+                    onClick={() => fromCog(() => showHelp(cog.current))}
+                    className={COG_ACTION}
                   >
                     <CircleQuestionMark
                       aria-hidden

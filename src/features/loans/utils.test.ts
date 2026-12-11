@@ -1,11 +1,14 @@
 import {
   endedSaid,
+  giveBackWords,
+  lentCogWords,
   linkLabel,
   newlySaid,
   newsKey,
   newsSaid,
   newsWords,
   statusLine,
+  takenBackWords,
 } from './utils'
 import type { AlsoLink, LinkNews } from '@/types/loans'
 
@@ -196,5 +199,59 @@ describe('newlySaid and newsKey', () => {
     ['changed as a link goes', [thorin()], [], false],
   ])('keys the links and their news, %s', (_, before, now, same) => {
     expect(newsKey(before) === newsKey(now)).toBe(same)
+  })
+})
+
+describe('lentCogWords and giveBackWords', () => {
+  it.each([
+    [
+      'Thorin',
+      'Thorin is lent to you.',
+      'Give back Thorin',
+      'Give back Thorin?',
+      'You stop playing Thorin. Your Gamemaster can lend Thorin to you again.',
+    ],
+    [
+      'Bras',
+      'Bras is lent to you.',
+      'Give back Bras',
+      'Give back Bras?',
+      'You stop playing Bras. Your Gamemaster can lend Bras to you again.',
+    ],
+  ])('says %s is lent, and asks first', (name, line, label, title, body) => {
+    expect(lentCogWords(name)).toEqual({ line, label })
+    expect(giveBackWords(name)).toEqual({ title, body, confirm: 'Give back' })
+  })
+})
+
+describe('takenBackWords', () => {
+  it.each([
+    [true, 'Your Gamemaster took Thorin back'],
+    [false, 'Thorin’s player took Thorin back'],
+  ])(
+    'says who took the character back (by the Gamemaster: %s), and the way back',
+    (byGm, who) => {
+      expect(
+        takenBackWords({
+          name: 'Thorin',
+          byGm,
+          back: { id: 'char-vex', name: 'Vex' },
+        }),
+      ).toEqual({
+        heading: 'Thorin was taken back',
+        body: `${who}, so you no longer play Thorin. Rolls you sent that hadn’t reached the game yet were dropped.`,
+        back: 'Back to Vex',
+      })
+    },
+  )
+
+  it('makes no special case of a name ending in s', () => {
+    expect(
+      takenBackWords({
+        name: 'Bras',
+        byGm: false,
+        back: { id: 'char-vex', name: 'Vex' },
+      }).body,
+    ).toMatch(/^Bras’s player took Bras back,/)
   })
 })

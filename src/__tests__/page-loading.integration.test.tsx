@@ -49,6 +49,8 @@ jest.mock('@/db/campaigns', () => ({
   getCampaignChoice: jest.fn(),
   listOwnedCampaigns: jest.fn(),
 }))
+// No character taken back from the player: a character not theirs nor lent to them is not found.
+jest.mock('@/db/loans', () => ({ loanEnd: jest.fn() }))
 jest.mock('@/db/seats', () => ({
   getGmSeat: jest.fn(),
   getPlayerSeat: jest.fn(),
@@ -59,6 +61,7 @@ jest.mock('@/db/table', () => ({ getTableView: jest.fn() }))
 jest.mock('@/app/characters/actions', () => ({
   chooseActor: jest.fn(),
   deleteCharacterAndLeave: jest.fn(),
+  giveBackAndLeave: jest.fn(),
   joinAsCharacter: jest.fn(),
   makeCookbookCode: jest.fn(),
   markChatReadUpTo: jest.fn(),
@@ -254,7 +257,7 @@ it.each([
   ["a player's character", 'signed out', signedOut, REDIRECTED],
   [
     "a player's character",
-    'to anyone but its player or a player it’s lent to',
+    'to anyone but its player or a player it’s lent to, or was',
     () => jest.mocked(getPlayerSeat).mockResolvedValue(undefined),
     NOT_FOUND,
   ],

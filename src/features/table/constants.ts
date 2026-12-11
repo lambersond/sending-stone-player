@@ -48,6 +48,17 @@ export const TABLE_NAME = 'truncate text-lg leading-tight font-semibold'
  */
 export const GM_NOTE = 'shrink-0 border-b px-4 py-2.5 text-sm md:px-8'
 
+/**
+ * Why there's no table in its place, as for a character in no campaign (`NoCampaign`) or from item
+ * 107 one taken back from its guest (`TakenBack`): its block, under its icon, heading and words,
+ * and its link.
+ */
+export const NO_TABLE_BLOCK =
+  'mx-auto flex max-w-md flex-col items-center px-4 py-12 text-center md:py-16'
+
+export const NO_TABLE_LINK =
+  'mt-6 rounded-lg px-3 py-1.5 text-sm font-medium text-primary-text transition-colors hover:bg-primary/10'
+
 /** The sheet and the column beside it, under the header. */
 export const TABLE_BODY = 'flex min-h-0 flex-1'
 

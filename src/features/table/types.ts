@@ -36,11 +36,6 @@ export type GameTableProps = {
   seat?: TableSeat
   /** The campaign's characters, for a character in it that has yet to choose which it is. */
   choice?: CampaignChoice
-  /**
-   * Whether the character is lent to the seat's user (item 107), who plays it as its player: its
-   * header has the Lent pill, and its page none of its player's own Delete and Magical Recipe Book.
-   */
-  lent?: boolean
   /** Saves which of its campaign's characters this character is. A player's page only. */
   chooseActor?: (
     state: ChooseCharacterFormState,
@@ -65,6 +60,13 @@ export type GameTableProps = {
   makeCookbookCode?: () => Promise<CookbookCodeAnswer>
   /** Revokes this character's link code for the Magical Recipe Book. A player's page only. */
   revokeCookbookCode?: () => Promise<void>
+  /**
+   * From item 107, gives back a character lent to the seat's user, the loan its page was drawn
+   * for, and leaves for their own character's page. Given only there, it marks the page lent: its
+   * header has the Lent pill, its cog Give back, and the page none of its player's own Delete and
+   * Magical Recipe Book, as neither's actions are given.
+   */
+  giveBack?: () => Promise<void>
 }
 
 /**

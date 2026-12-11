@@ -116,6 +116,37 @@ exports[`the pages name their sheets, and say which are not open here, for someo
   }
  },
  {
+  "model": "characterLoanEnd",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-stranger"
+     }
+    }
+   },
+   "orderBy": {
+    "endedAt": "desc"
+   },
+   "select": {
+    "byGm": true,
+    "character": {
+     "select": {
+      "name": true
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true
+     }
+    }
+   }
+  }
+ },
+ {
   "model": "campaign",
   "method": "findFirst",
   "args": {
@@ -291,6 +322,37 @@ exports[`the pages name their sheets, and say which are not open here, for someo
       "campaignId": true,
       "actorId": true,
       "manualDice": true
+     }
+    }
+   }
+  }
+ },
+ {
+  "model": "characterLoanEnd",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-stranger"
+     }
+    }
+   },
+   "orderBy": {
+    "endedAt": "desc"
+   },
+   "select": {
+    "byGm": true,
+    "character": {
+     "select": {
+      "name": true
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true
      }
     }
    }
@@ -513,6 +575,37 @@ exports[`the pages name their sheets, and say which are not open here, for the G
   }
  },
  {
+  "model": "characterLoanEnd",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-gm"
+     }
+    }
+   },
+   "orderBy": {
+    "endedAt": "desc"
+   },
+   "select": {
+    "byGm": true,
+    "character": {
+     "select": {
+      "name": true
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true
+     }
+    }
+   }
+  }
+ },
+ {
   "model": "campaign",
   "method": "findFirst",
   "args": {
@@ -716,6 +809,37 @@ exports[`the pages name their sheets, and say which are not open here, for the G
       "campaignId": true,
       "actorId": true,
       "manualDice": true
+     }
+    }
+   }
+  }
+ },
+ {
+  "model": "characterLoanEnd",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "characterId": "char-1",
+    "guestCharacter": {
+     "is": {
+      "userId": "u-gm"
+     }
+    }
+   },
+   "orderBy": {
+    "endedAt": "desc"
+   },
+   "select": {
+    "byGm": true,
+    "character": {
+     "select": {
+      "name": true
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "id": true,
+      "name": true
      }
     }
    }

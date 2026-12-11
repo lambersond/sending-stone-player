@@ -1,10 +1,11 @@
 import { LINK_STATUS } from './constants'
 import { askedWords } from '@/utils/ask-words'
-import type { AlsoLink, LinkNews } from '@/types/loans'
+import type { AlsoLink, LinkNews, LoanEnd } from '@/types/loans'
 
-// A guest's "Also playing" strip (item 107, P1): what its links say of their news, in their status
-// lines, to a screen reader by their names, and once, politely, as it comes; and what's said as a
-// link goes.
+// A character its campaign's Gamemaster lends to another of its players (item 107): what a guest's
+// "Also playing" strip (P1) says of its links' news, in their status lines, to a screen reader by
+// their names, and once, politely, as it comes, and as a link goes; what the lent page's cog says
+// and Give back asks; and what the page says once its character was taken back (P8).
 
 type AskNews = Extract<LinkNews, { kind: 'ask' }>
 
@@ -110,4 +111,34 @@ export function newlySaid(before: AlsoLink[], now: AlsoLink[]): string {
     .filter(({ characterId }) => !still.has(characterId))
     .map(({ name }) => endedSaid(name))
   return [...fresh, ...gone].join(' ')
+}
+
+/**
+ * What a lent character's cog says of it, at the guest's page for it, and its button: "Thorin is
+ * lent to you." and "Give back Thorin".
+ */
+export function lentCogWords(name: string) {
+  return { line: `${name} is lent to you.`, label: `Give back ${name}` }
+}
+
+/** What Give back asks first, Cancel focused: its title, its words and its confirm's. */
+export function giveBackWords(name: string) {
+  return {
+    title: `Give back ${name}?`,
+    body: `You stop playing ${name}. Your Gamemaster can lend ${name} to you again.`,
+    confirm: 'Give back',
+  }
+}
+
+/**
+ * What the guest's page for a character says once it was taken back (P8): its heading, who took it
+ * back and what became of the guest's rolls, and the way back to the guest's own character.
+ */
+export function takenBackWords({ name, byGm, back }: LoanEnd) {
+  const who = byGm ? 'Your Gamemaster' : `${name}’s player`
+  return {
+    heading: `${name} was taken back`,
+    body: `${who} took ${name} back, so you no longer play ${name}. Rolls you sent that hadn’t reached the game yet were dropped.`,
+    back: `Back to ${back.name}`,
+  }
 }

@@ -79,6 +79,7 @@ export function CharacterPane({
   manualDice,
   notes,
   cookbook,
+  loan,
   creature,
   shown: paneShown = true,
   onPending,
@@ -373,6 +374,7 @@ export function CharacterPane({
             hasActions: sheet.actions.length > 0,
             cookbookOn: !!cookbookPlace,
             cookbookEntry,
+            loan: creature ? undefined : loan,
           })}
           cookbookModal={cookbookEntry.modal}
         />

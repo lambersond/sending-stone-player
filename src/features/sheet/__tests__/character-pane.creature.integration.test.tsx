@@ -292,6 +292,33 @@ describe('a creature’s pane', () => {
     expect(screen.queryByText(/Change into a known Beast form/)).toBeNull()
   })
 
+  it.each([
+    ['its character’s pane', undefined, true],
+    ['a creature’s pane', BRAKKA, false],
+  ])(
+    'says its character is lent in the cog, from item 107, at %s alone',
+    async (_, creature, said) => {
+      const user = userEvent.setup()
+      render(
+        pane({
+          creature,
+          idPrefix: creature ? 'creature-brakka-' : undefined,
+          loan: {
+            line: 'Thorin is lent to you.',
+            label: 'Give back Thorin',
+            onOpen: jest.fn(),
+          },
+        }),
+      )
+      await user.click(screen.getByRole('button', { name: 'Settings' }))
+      const settings = screen.getByRole('dialog', { name: 'Settings' })
+      expect(
+        within(settings).queryByRole('button', { name: 'Give back Thorin' }) !==
+          null,
+      ).toBe(said)
+    },
+  )
+
   it('has Inventory for an item it carries, and not for coins all at 0', () => {
     const { rerender } = render(pane())
     expect(tabNames()).not.toContain('Inventory')

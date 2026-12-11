@@ -1,6 +1,7 @@
 import {
   chooseActor,
   deleteCharacterAndLeave,
+  giveBackAndLeave,
   makeCookbookCode,
   markChatReadUpTo,
   markLentChatReadUpTo,
@@ -17,7 +18,8 @@ import type { SheetSeat } from '@/types/character'
 /**
  * A player's character's table (v0.48.0: read once the page has found the seat theirs, its outline
  * shimmering until then). At a character lent to them (item 107), its chat's place and typed-dice
- * switch are the guest's own, and its player's Delete, choice and Magical Recipe Book aren't there.
+ * switch are the guest's own, its player's Delete, choice and Magical Recipe Book aren't there, and
+ * Give back is.
  */
 export async function CharacterTable({ seat }: Readonly<{ seat: SheetSeat }>) {
   const character = characterOf(seat)
@@ -31,9 +33,15 @@ export async function CharacterTable({ seat }: Readonly<{ seat: SheetSeat }>) {
   ])
   const bound = seat.guest
     ? {
-        lent: true,
         markChatRead: markLentChatReadUpTo.bind(undefined, character.id),
         setManualDice: setLentManualDice.bind(undefined, character.id),
+        // The loan the page was drawn for, and the guest's own character to go to after.
+        giveBack: giveBackAndLeave.bind(
+          undefined,
+          character.id,
+          seat.guest.loanId,
+          seat.guest.via.id,
+        ),
       }
     : {
         chooseActor: chooseActor.bind(undefined, character.id),
