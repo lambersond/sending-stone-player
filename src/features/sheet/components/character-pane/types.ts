@@ -175,8 +175,9 @@ export type CharacterPaneProps = {
    */
   cookbook?: CookbookPlace
   /**
-   * From item 107, the character's loan, in the cog, at its own pane, never at a creature's: at a
-   * character lent to the seat's user, what's said of it and Give back.
+   * From item 107, the character's loan, in the cog, at its own pane, never at a creature's:
+   * "Thorin is lent to you." and Give back Thorin at the guest's seat, or who plays it and Take
+   * back Thorin at its player's own.
    */
   loan?: SheetSettingsProps['loan']
   /**

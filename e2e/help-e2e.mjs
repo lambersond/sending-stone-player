@@ -454,7 +454,8 @@ for (const [width, height] of [[390, 844], [1280, 800]]) {
   await shoot(who, 'help-panel-gm')
   if (width === 390) {
     // Lending a character at the Gamemaster's seat, its In Foundry in their words, the page shot
-    // whole; then the panel's content back at its top.
+    // whole; then the panel's content back at its top, only a guard should the panel ever stay
+    // mounted: closing it now drops its content, and it opens again at its top.
     await lendingInView(who)
     await shoot(who, 'help-lending-gm')
     await panelOf(who).evaluate(dialog => { dialog.querySelector('.overflow-y-auto').scrollTop = 0 })
