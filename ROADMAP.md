@@ -626,7 +626,7 @@ Outside the table, as the end-to-end checks run in Chromium alone (optional):
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
-needed may change it as it goes. Batches 1 to 6 and 8 to 16 are done (14 as reset on 2026-12-01); 7
+needed may change it as it goes. Batches 1 to 6 and 8 to 17 are done (14 as reset on 2026-12-01); 7
 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03, 15 one more on
 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the owner's word.
 On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, and on 2026-12-10 one
@@ -689,8 +689,8 @@ more, item 153, each on the owner's word. The batches left follow in this order,
     copies, its config and packages, module.zip's CLAUDE.md, and default.env's session lifetime;
     and item 153, added on 2026-12-10, on the owner's word: Show and the Actions layout as radio
     groups: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
-17. Item 107, guest access to another player's character: set on 2026-11-30, on the owner's word.
-    Planned on 2026-12-10: [docs/plans/batch-17/README.md](docs/plans/batch-17/README.md).
+17. Item 107, guest access to another player's character: done, in [CHANGELOG.md](CHANGELOG.md)'s
+    v0.61.0-rc.
 18. Item 106, Ably, changes pushed to the pages and the module instead of polled: set on 2026-11-30,
     on the owner's word, before v1.0.
 19. Items 147 and 148, the toasts and the layers: the turn's toast over the rows of tabs, and menus
@@ -857,54 +857,8 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its it
      without the push; and Cloudflare Durable Objects (one live copy of each campaign's table, held
      by Cloudflare), which would go lower (0.3k to 2k) but is the largest rewrite. In batch 18.
 
-107. **Guest access to another player's character:** the owner asks that a player who can't come at
-     all can have another player run their character's sheet easily, without moving back and forth
-     and without the Gamemaster taking it from its own player. The app can't today: a character is
-     one player's (`@@unique([campaignId, actorId])` on `Character`, `prisma/schema.prisma`), and
-     every sheet route finds a player's seat through their own `Character` (`getPlayerSeat`,
-     `src/db/seats.ts`). A player takes one from the invite link (`joinCampaign`,
-     `src/db/characters.ts`), where one another player has taken shows "Taken" and can't be chosen
-     (`CharacterChooser`,
-     `src/features/characters/components/character-chooser/character-chooser.tsx`), and the second
-     of two choosing at once is told "Another player has just chosen that character"
-     (`src/app/characters/actions.ts`). A player may already play several of a campaign's characters
-     no one else has taken, each on its own page. The ways round it now are the Gamemaster removing
-     the player (`removePlayer`, `src/db/campaigns.ts`) or the player removing their own
-     (`deleteCharacter`, `src/db/characters.ts`); either deletes their `Character` with its rolls,
-     its recipe-book link and its chat-read mark. The Gamemaster's seat reaches any character
-     without taking it, but only the campaign's owner opens it (`getGmSeat`, `src/db/seats.ts`), its
-     rolls are marked the Gamemaster's (`by: "gm"`), and it is refused a player's own kinds
-     (`createCommand`, `src/db/commands.ts`), so a guest needs a player's seat. What a seat is shown
-     privately is kept by the character, not the player: whispers (`readers`, `src/db/table.ts`),
-     the Gamemaster's rolls shown to its player (`gmRollsOf`, the same file) and its journal
-     (`@@unique([campaignId, kind, actorId])` on `JournalBook`), so a second seat on it would see
-     them all unless that changes. A player's rolls carry no sender (`toCommand`,
-     `src/utils/requests/commands.ts`), so Foundry would make a guest's as the character's own
-     player. In Foundry the module takes a character's players from its ownership, else its assigned
-     player (`characterPlayers`, the module's `scripts/characters.mjs`), which decides which seats a
-     whisper reaches (`chatAudience`, `scripts/chat-data.mjs`) and gates such as a Wild Shape form's
-     "Not your character in Foundry" (`foundryOnlyWhy`, `scripts/wild-shape.mjs`). So giving the
-     guest Owner, Foundry's usual way to share a sheet, would also put every whisper to the guest on
-     the absent player's page (`charactersSeenBy`, `scripts/characters.mjs`), list the guest's own
-     companions as the absent character's (`companionsOf`, `scripts/creatures.mjs`) and give it the
-     guest's party access (`accessFor`, `scripts/groups.mjs`). Its cards carry its assigned
-     player's name, else its one owner's, else the Gamemaster's (`authorFor`,
-     `scripts/command-rolls.mjs`), and who may type its dice looks to its assigned player first
-     (`primaryPlayers`, `scripts/typed-dice.mjs`). Read from the code, not tried. The owner settled
-     it on 2026-12-10 (Eastern), from eight questions and a prototype: only the Gamemaster lends,
-     from the campaign page, to another player already playing a character in the campaign, never
-     the Gamemaster; the guest plays it at its own page, one tap from their own, not on a tab, sees
-     everything its player sees, with no gates, and does everything its player can but delete it or
-     configure its Magical Cookbook; it lasts until its player or the Gamemaster takes it back or
-     the guest gives it back, or either of them leaves the campaign or is removed, or the character
-     or the campaign is deleted; the guest has their own chat-read mark and typed-dice switch, and
-     either of the guest's pages marks it open; Foundry's cards carry its own player's name, and
-     Foundry's ownership checks don't know the guest; one guest per character, and a guest may hold
-     several; the absent player is told by a line on their pages, and keeps their seat. Planned in
-     [docs/plans/batch-17/README.md](docs/plans/batch-17/README.md).
-
-     About three to four weeks (an estimate), in the app alone: no change to the module or
-     `PROTOCOL.md`. In batch 17.
+Item 107, guest access to another player's character, is done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.61.0-rc.
 
 **Found while building Batch 10**
 
