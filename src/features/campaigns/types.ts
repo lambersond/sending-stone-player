@@ -41,7 +41,7 @@ export type CampaignRowData = {
   sub: string
   state: FoundryState
   flag?: { attention: Attention; text: string }
-  seats: { shown: Seat[]; chosen: number; total: number }
+  seats: Seats
   live: boolean
   lastSeenAt?: string
 }
@@ -54,4 +54,16 @@ export type Seat = {
   character: string
   player?: string
   initials?: string
+}
+
+/**
+ * A campaign's seats on its row: those drawn, how many of its characters are chosen, and how many
+ * it has; and each of its characters lent (item 107), of all of them, with who plays it, which its
+ * row says to a screen reader only. Each lent has its actor's id, as its key.
+ */
+export type Seats = {
+  shown: Seat[]
+  chosen: number
+  total: number
+  lent: { id: string; character: string; guest: string }[]
 }

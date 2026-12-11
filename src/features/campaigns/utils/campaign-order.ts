@@ -1,7 +1,7 @@
 import { MOST_SEATS_SHOWN } from '@/constants/campaign'
 import { BRIDGE_TIMEOUT } from '@/constants/sending-stone'
 import { initials } from '@/utils/initials'
-import type { Attention, Seat } from '@/features/campaigns/types'
+import type { Attention, Seats } from '@/features/campaigns/types'
 import type { CampaignRefusal, OwnedCampaign } from '@/types/campaign'
 
 // How the Gamemaster's campaigns page (v0.39) orders and sums up their campaigns: those that need
@@ -93,13 +93,10 @@ export function campaignFlag(
 /**
  * The seats a campaign's row draws: its first five characters, each with its player's letters, or
  * none where no player has chosen it yet; how many of all its characters are chosen; and how many
- * it has. Companions aren't seats.
+ * it has; then every one of them lent, shown or not, with who plays it (item 107). Companions
+ * aren't seats.
  */
-export function seatsOf(campaign: Pick<OwnedCampaign, 'characters'>): {
-  shown: Seat[]
-  chosen: number
-  total: number
-} {
+export function seatsOf(campaign: Pick<OwnedCampaign, 'characters'>): Seats {
   const { characters } = campaign
   return {
     shown: characters
@@ -111,5 +108,8 @@ export function seatsOf(campaign: Pick<OwnedCampaign, 'characters'>): {
       ),
     chosen: characters.filter(({ player }) => player !== undefined).length,
     total: characters.length,
+    lent: characters.flatMap(({ id, name, lentTo }) =>
+      lentTo ? [{ id, character: name, guest: lentTo.player }] : [],
+    ),
   }
 }
