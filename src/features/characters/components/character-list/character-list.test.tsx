@@ -179,9 +179,8 @@ describe('components/character-list, characters lent to the player (item 107)', 
           takeBack={jest.fn()}
         />
       )
-      const giveBack = jest.fn(async () => {
-        if (early) rerender(list([]))
-      })
+      const giving = Promise.withResolvers<void>()
+      const giveBack = jest.fn(() => giving.promise)
       const { rerender } = render(list([THORIN]))
 
       await user.click(screen.getByRole('button', { name: 'Give back Thorin' }))
@@ -191,6 +190,13 @@ describe('components/character-list, characters lent to the player (item 107)', 
         within(dialog).getByRole('button', { name: 'Give back' }),
       )
       expect(giveBack).toHaveBeenCalledWith('char-thorin', 'loan-1')
+      // Read again while the action is still under way, as a refreshed page can be drawn before
+      // the action's answer is: the row goes at once, its button and confirm with it.
+      if (early) {
+        rerender(list([]))
+        expect(screen.queryByRole('link', { name: /^Thorin/ })).toBeNull()
+      }
+      await act(async () => giving.resolve())
       if (!early) rerender(list([]))
 
       expect(screen.queryByRole('link', { name: /^Thorin/ })).toBeNull()
