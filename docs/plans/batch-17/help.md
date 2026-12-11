@@ -42,10 +42,10 @@ with its chip among the others. Its three parts, the third differing at the Game
 A tenth section, `id: 'lending'`, `title: 'Lending a character'`, before `signing-in`, its parts:
 
 1. **"If you can't come."** " Your Gamemaster can lend your character to another player in your
-   campaign, from their campaign page. That player then sees and does everything you can at its
-   sheet, until you or your Gamemaster take it back, and their rolls are made in your Gamemaster's
-   game as yours. A line on its page says who plays it: take it back there, from its cog, or from
-   your characters list."
+   campaign, from their campaign page. That player then sees everything you see at its sheet, and
+   can do everything there but delete it or set up its cookbook, until you or your Gamemaster take
+   it back or they give it back, and their rolls are made in your Gamemaster's game as yours. A line
+   on its page says who plays it: take it back there, from its cog, or from your characters list."
 2. **"Lent to you."** " A character lent to you has a Lent pill beside its name, and follows your
    own in your characters list. The strip under the header goes between them, and says when one
    has its turn or is asked for a roll. Your place in its chat, and typing in its dice, are your

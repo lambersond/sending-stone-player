@@ -49,18 +49,18 @@ a loan begins.
 
 Erebor's Gamemaster opens their campaign page. Thorin's row, Alice Adventurer's, has a hand icon
 after her name, "Lend Thorin" on hover. It opens "Lend Thorin", a sheet from the bottom of a phone
-and a dialog from `sm`: "Choose who plays Thorin for Alice Adventurer. They see and do everything
-Alice Adventurer can at Thorin's sheet, until one of you takes Thorin back. Their rolls are made in
-your game as Alice Adventurer's." Under "Who plays Thorin?", one radio per other player's
-character, "Bob as Vex", with "Also playing Bram for Carol" on its right where Bob holds one
-already. The only one is chosen already. Lend Thorin says "Lending…" while it goes; then a toast
-"Thorin lent to Bob", the row shows "Played by Bob" after Alice Adventurer's name, and the hand has
-become an undo arrow, "Take back Thorin from Bob", which has focus. It asks "Take back Thorin from
-Bob?": "Bob stops playing Thorin for Alice Adventurer. Rolls Bob has sent that haven't reached
-your game yet are dropped." Take back, a toast "Thorin taken back from Bob" on one line at 390,
-and the hand is back, with focus. A row with no one else to lend to has no hand, nor has a row the
-Gamemaster plays themselves. In the all-campaigns list, a screen reader hears "2 of 3 characters
-chosen, Thorin played by Bob".
+and a dialog from `sm`: "Choose who plays Thorin for Alice Adventurer. They see everything Alice
+Adventurer sees at Thorin's sheet, and can do everything there but delete Thorin or set up its
+cookbook, until one of you takes Thorin back. Their rolls are made in your game as Alice
+Adventurer's." Under "Who plays Thorin?", one radio per other player's character, "Bob as Vex", with
+"Also playing Bram for Carol" on its right where Bob holds one already. The only one is chosen
+already. Lend Thorin says "Lending…" while it goes; then a toast "Thorin lent to Bob", the row shows
+"Played by Bob" after Alice Adventurer's name, and the hand has become an undo arrow, "Take back
+Thorin from Bob", which has focus. It asks "Take back Thorin from Bob?": "Bob stops playing Thorin
+for Alice Adventurer. Rolls Bob has sent that haven't reached your game yet are dropped." Take back,
+a toast "Thorin taken back from Bob" on one line at 390, and the hand is back, with focus. A row
+with no one else to lend to has no hand, nor has a row the Gamemaster plays themselves. In the
+all-campaigns list, a screen reader hears "2 of 3 characters chosen, Thorin played by Bob".
 
 ### `src/db/campaigns.ts`
 

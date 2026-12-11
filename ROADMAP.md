@@ -890,17 +890,17 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its it
      guest's party access (`accessFor`, `scripts/groups.mjs`). Its cards carry its assigned
      player's name, else its one owner's, else the Gamemaster's (`authorFor`,
      `scripts/command-rolls.mjs`), and who may type its dice looks to its assigned player first
-     (`primaryPlayers`, `scripts/typed-dice.mjs`). Read from the code, not tried. The owner
-     settled it on 2026-12-10 (Eastern), from eight questions and a prototype: only the Gamemaster
-     lends, from the campaign page, to another player already playing a character in the campaign,
-     never the Gamemaster; the guest plays it at its own page, one tap from their own, not on a
-     tab, sees everything its player sees, with no gates, and does everything its player can but
-     delete it or configure its Magical Cookbook; it lasts until its player or the Gamemaster
-     takes it back, or the guest gives it back; the guest has their own chat-read mark and
-     typed-dice switch, and either of the guest's pages marks it open; Foundry's cards carry its
-     own player's name, and Foundry's ownership checks don't know the guest; one guest per
-     character, and a guest may hold several; the absent player is told by a line on their
-     pages, and keeps their seat. Planned in
+     (`primaryPlayers`, `scripts/typed-dice.mjs`). Read from the code, not tried. The owner settled
+     it on 2026-12-10 (Eastern), from eight questions and a prototype: only the Gamemaster lends,
+     from the campaign page, to another player already playing a character in the campaign, never
+     the Gamemaster; the guest plays it at its own page, one tap from their own, not on a tab, sees
+     everything its player sees, with no gates, and does everything its player can but delete it or
+     configure its Magical Cookbook; it lasts until its player or the Gamemaster takes it back or
+     the guest gives it back, or either of them leaves the campaign or is removed, or the character
+     or the campaign is deleted; the guest has their own chat-read mark and typed-dice switch, and
+     either of the guest's pages marks it open; Foundry's cards carry its own player's name, and
+     Foundry's ownership checks don't know the guest; one guest per character, and a guest may hold
+     several; the absent player is told by a line on their pages, and keeps their seat. Planned in
      [docs/plans/batch-17/README.md](docs/plans/batch-17/README.md).
 
      About three to four weeks (an estimate), in the app alone: no change to the module or
