@@ -3,6 +3,7 @@ import { Skeleton } from '@/components/skeleton/skeleton'
 import { SkeletonStatus } from '@/components/skeleton/skeleton-status'
 import { SkeletonWords } from '@/components/skeleton/skeleton-words'
 import { HEADER_ICON_BOX, TABLE_HEADER_BOX } from '@/constants/buttons'
+import { GM_PILL } from '@/constants/pills'
 import {
   ABILITIES_SECTION,
   ABILITY_CHECK,
@@ -22,7 +23,6 @@ import {
   ASIDE_TABS_BAR,
   GM_NAME_PAIR,
   GM_NOTE,
-  GM_PILL,
   TABLE_BODY,
   TABLE_COLUMN,
   TABLE_FRAME,

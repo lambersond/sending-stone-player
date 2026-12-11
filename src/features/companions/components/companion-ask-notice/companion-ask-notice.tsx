@@ -1,6 +1,6 @@
 'use client'
 
-import { askedWords } from '@/features/companions/utils'
+import { askedWords } from '@/utils/ask-words'
 import type { CompanionAskRow } from '@/features/companions/types'
 
 /**

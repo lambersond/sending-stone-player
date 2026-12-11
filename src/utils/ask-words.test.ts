@@ -1,4 +1,4 @@
-import { askTitle } from './ask-words'
+import { askTitle, askedWords } from './ask-words'
 import { gameNames } from './game-names'
 import type { TableAsk } from '@/types/table'
 
@@ -68,6 +68,17 @@ describe('utils/ask-words', () => {
       expect(askTitle({ type: 'save', abilities: ['san'] })).toBe(
         'san saving throw',
       )
+    })
+  })
+
+  // Item 64: what a companion is asked for, "an" before a silent h, as the chat's request card
+  // says.
+  describe('askedWords', () => {
+    it.each([
+      ['Honor check', 'an Honor check'],
+      ['Sanity saving throw', 'a Sanity saving throw'],
+    ])('says %p as %p', (label, words) => {
+      expect(askedWords({ label })).toBe(words)
     })
   })
 })

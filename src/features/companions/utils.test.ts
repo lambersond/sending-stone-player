@@ -2,7 +2,6 @@
  * @jest-environment node
  */
 import {
-  askedWords,
   awayWords,
   describe as described,
   relationOf,
@@ -108,14 +107,4 @@ describe('features/companions/utils, a constant companion', () => {
       expect(relationOf(kind, 'Thorin', from)).toEqual(relation)
     },
   )
-})
-
-// Item 64: what a companion is asked for, "an" before a silent h, as the chat's request card says.
-describe('features/companions/utils, what a companion is asked for', () => {
-  it.each([
-    ['Honor check', 'an Honor check'],
-    ['Sanity saving throw', 'a Sanity saving throw'],
-  ])('says %p as %p', (label, words) => {
-    expect(askedWords({ label })).toBe(words)
-  })
 })

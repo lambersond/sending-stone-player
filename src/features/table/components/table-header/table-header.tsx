@@ -11,11 +11,11 @@ import {
   TABLE_HEADER_BOX,
   TABLE_HEADER_BUTTON,
 } from '@/constants/buttons'
+import { GM_PILL } from '@/constants/pills'
 import { DeleteCharacterWarning } from '@/features/characters/components/character-list/delete-character-warning'
 import { HELP_TITLE } from '@/features/help/constants'
 import {
   GM_NAME_PAIR,
-  GM_PILL,
   TABLE_HEADER_BAR,
   TABLE_HEADER_BUTTONS,
   TABLE_HEADER_LEAD,
