@@ -1,3 +1,4 @@
+import type { AlsoLink, LentTo } from '@/types/loans'
 import type { TableGroup, TableMoves } from '@/types/party'
 import type {
   EndedTurn,
@@ -425,6 +426,19 @@ export type TableView = {
    * after those asked a save: its first ask's label, marked `dice`. Unset for none.
    */
   companionPrompts?: CompanionAsked[]
+  /**
+   * The seat's other characters, from item 107, for its "Also playing" strip: at a player's own
+   * character's page, those lent to them through it, by name; at a character lent to them, their
+   * own first, then the others lent through it. Each with its news: the game asking it for a save,
+   * or for dice while its switch types them, then its turn. Unset for none, as at the Gamemaster's
+   * seat or a companion's.
+   */
+  alsoPlaying?: AlsoLink[]
+  /**
+   * At a player's own character's page, from item 107, while the Gamemaster has lent it to another
+   * player: the loan, and the name of the character it's held through. Unset while it isn't lent.
+   */
+  lentTo?: LentTo
   /**
    * Where the seat may move the character's items and coins to, from module 0.31.0: set only while
    * the campaign lets them be moved, its game is taking moves, and the character is in its roster.

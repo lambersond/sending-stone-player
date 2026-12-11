@@ -1023,6 +1023,39 @@ exports[`the pages name their sheets, and say which are not open here, for the p
   }
  },
  {
+  "model": "characterLoan",
+  "method": "findMany",
+  "args": {
+   "where": {
+    "OR": [
+     {
+      "guestCharacterId": "char-1"
+     },
+     {
+      "characterId": "char-1"
+     }
+    ]
+   },
+   "select": {
+    "id": true,
+    "characterId": true,
+    "guestCharacterId": true,
+    "actorId": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "name": true
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "name": true
+     }
+    }
+   }
+  }
+ },
+ {
   "model": "campaign",
   "method": "findFirst",
   "args": {
@@ -8262,6 +8295,39 @@ exports[`the routes of a sheet table GET, player, its sheet known: table GET, pl
     "result": true
    }
   }
+ },
+ {
+  "model": "characterLoan",
+  "method": "findMany",
+  "args": {
+   "where": {
+    "OR": [
+     {
+      "guestCharacterId": "char-1"
+     },
+     {
+      "characterId": "char-1"
+     }
+    ]
+   },
+   "select": {
+    "id": true,
+    "characterId": true,
+    "guestCharacterId": true,
+    "actorId": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "name": true
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "name": true
+     }
+    }
+   }
+  }
  }
 ]",
   "headers": {
@@ -8558,6 +8624,39 @@ exports[`the routes of a sheet table GET, player: table GET, player 1`] = `
     "payload": true,
     "useId": true,
     "result": true
+   }
+  }
+ },
+ {
+  "model": "characterLoan",
+  "method": "findMany",
+  "args": {
+   "where": {
+    "OR": [
+     {
+      "guestCharacterId": "char-1"
+     },
+     {
+      "characterId": "char-1"
+     }
+    ]
+   },
+   "select": {
+    "id": true,
+    "characterId": true,
+    "guestCharacterId": true,
+    "actorId": true,
+    "manualDice": true,
+    "character": {
+     "select": {
+      "name": true
+     }
+    },
+    "guestCharacter": {
+     "select": {
+      "name": true
+     }
+    }
    }
   }
  }

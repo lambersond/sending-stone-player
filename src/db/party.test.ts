@@ -84,6 +84,8 @@ const viewOf = async (at: SheetSeat) => {
   prismaMock.combat.findMany.mockResolvedValue([])
   prismaMock.actorSheet.findUnique.mockResolvedValue(null)
   prismaMock.rollRequest.findMany.mockResolvedValue([])
+  // No character lent to or by its player (item 107).
+  prismaMock.characterLoan.findMany.mockResolvedValue([])
   return getTableView(at)
 }
 

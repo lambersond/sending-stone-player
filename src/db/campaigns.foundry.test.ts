@@ -123,6 +123,8 @@ describe("db, Foundry's settings for the Gamemaster alone (module 0.30.0)", () =
       prismaMock.combat.findMany.mockResolvedValue([])
       prismaMock.rollPrompt.findMany.mockResolvedValue([])
       prismaMock.rollRequest.findMany.mockResolvedValue([])
+      // No character lent to or by its player (item 107).
+      prismaMock.characterLoan.findMany.mockResolvedValue([])
       prismaMock.actorSheet.findUnique.mockResolvedValue(null)
       prismaMock.groupSheet.findUnique.mockResolvedValue({
         data: groupSheet(),
