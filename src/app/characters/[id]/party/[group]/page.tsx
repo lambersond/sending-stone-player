@@ -1,9 +1,8 @@
 import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { NO_DICE } from '@/constants/roll-kinds'
-import { getCharacter } from '@/db/characters'
 import { getGroupView, partySeat } from '@/db/party'
-import { playerSeat } from '@/db/seats'
+import { characterOf, getPlayerSeat } from '@/db/seats'
 import { shapedRefusal } from '@/db/wild-shape'
 import { PartyPage } from '@/features/party/components/party-page/party-page'
 import { requireUser } from '@/lib/session'
@@ -20,16 +19,17 @@ const takeFrom = (groupId: string, actorId: string): RollRequestInput => ({
 
 /**
  * A party sheet of the character's campaign as its player sees it, once per request: only while
- * their Foundry user has Observer or Owner on the group. Signed out, to the login page and back.
- * And whether a Take into the character would wait until it's back in its own form, from module
- * 0.40.0, as the move itself would be asked, by its sheet as last sent.
+ * their Foundry user has Observer or Owner on the group; from item 107 also as a player it's lent
+ * to sees it, as its player. Signed out, to the login page and back. And whether a Take into the
+ * character would wait until it's back in its own form, from module 0.40.0, as the move itself
+ * would be asked, by its sheet as last sent.
  */
 const findParty = cache(async (characterId: string, groupId: string) => {
   const path = partyPath(characterId, groupId)
   const user = await requireUser(path)
-  const character = await getCharacter(user.id, characterId)
-  if (!character) return
-  const seat = playerSeat(character, user.id)
+  const seat = await getPlayerSeat(user.id, characterId)
+  if (!seat) return
+  const character = characterOf(seat)
   const [view, shaped] = await Promise.all([
     getGroupView(partySeat(seat), groupId),
     character.actorId
@@ -49,7 +49,8 @@ export async function generateMetadata({
 
 /**
  * A party's sheet as its own page (module 0.30.0), for a player whose Foundry user may see it:
- * its members, stash and description, as the side panel over their character's sheet shows it.
+ * its members, stash and description, as the side panel over their character's sheet shows it; from
+ * item 107 also for a player its character is lent to, who takes into it as its player does.
  * Anyone else, or a group not there, is told only that it isn't open here.
  */
 export default async function CharacterPartyPage({

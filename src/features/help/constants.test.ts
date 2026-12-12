@@ -147,6 +147,42 @@ describe('features/help/constants', () => {
     expect(HELP_SECTIONS.at(-1)?.title).toBe('Signing in and out')
   })
 
+  it('says in Lending a character what a loan is to the character’s player, to the player it’s lent to, and in Foundry, at the Gamemaster’s seat what not to do there (item 107)', () => {
+    const lending = HELP_SECTIONS.find(({ id }) => id === 'lending')
+    expect(lending?.title).toBe('Lending a character')
+    // After the Gamemaster's switches, Signing in and out still last.
+    expect(HELP_SECTIONS.slice(-3).map(({ title }) => title)).toEqual([
+      'What your Gamemaster turns on',
+      'Lending a character',
+      'Signing in and out',
+    ])
+    // Pinned whole, so that a sentence added or changed edits this on purpose.
+    expect(lending?.parts).toEqual([
+      // To the character's own player: who lends, what the guest may do, how it ends, and where.
+      {
+        lead: 'If you can’t come.',
+        text: ' Your Gamemaster can lend your character to another player in your campaign, from their campaign page. That player then sees everything you see at its sheet, and can do everything there but delete it or set up its cookbook, until you or your Gamemaster take it back, they give it back, or one of you leaves the campaign. Their rolls are made in your Gamemaster’s game as yours. A line on its page says who plays it: take it back there, from its cog, or from your characters list.',
+      },
+      // To the guest: the pill, the list, the strip and its news, their own place in its chat and
+      // switch for its dice, and whose Foundry permission typing them in rests on.
+      {
+        lead: 'Lent to you.',
+        text: ' A character lent to you has a Lent pill beside its name, and follows your own in your characters list. The strip under the header goes between them, and says when one has its turn or is asked for a roll. Your place in its chat, and your switch for typing in its dice, are your own, though its dice can be typed in only where its own player has Make Manual Rolls in Foundry. Give it back from its cog or your characters list.',
+      },
+      // Nothing changes in Foundry; the Gamemaster alone is told not to make the guest an Owner
+      // there, and why.
+      {
+        lead: 'In Foundry.',
+        text: ' Nothing changes there: the character stays its own player’s, and the rolls made for it are theirs.',
+        gm: ' Nothing changes there: the character stays its own player’s, and its guest’s rolls are made as its own player’s. Don’t make the guest an Owner of it in Foundry: every whisper to the guest would then show on its own player’s page too, the guest’s companions would be listed as its, and it would have the guest’s party access.',
+      },
+    ])
+  })
+
+  it('never says Owner at a player’s seat in Lending a character (item 107)', () => {
+    expect(textOf('Lending a character')).not.toContain('Owner')
+  })
+
   it.each([
     ['opening a menu', LONG_PRESS, 500, 'Hold for more', 'half a second'],
     ['ending a turn', END_TURN_HOLD, 1000, 'Combat', 'for a second'],

@@ -1,9 +1,5 @@
 import { relationWords } from '@/utils/creature-words'
-import { articled } from '@/utils/wild-shape'
-import type {
-  CompanionAskRow,
-  SwitcherCreature,
-} from '@/features/companions/types'
+import type { SwitcherCreature } from '@/features/companions/types'
 import type { SeatWords } from '@/types/seats'
 import type { CreatureRelation } from '@/types/table'
 
@@ -66,17 +62,4 @@ export function unplacedWords(
   { game }: Pick<SeatWords, 'game'>,
 ): string {
   return `${name} isn’t on a scene in ${game}. You can still roll for it and use its features here; its attacks and spells go without a target.`
-}
-
-/**
- * What a companion is asked for, as the character's notice says it: "a Dexterity saving throw"; or
- * from module 0.44.0, its player's dice, "the dice of Bite: Rend", or "dice" where nothing names
- * them.
- */
-export function askedWords({
-  label,
-  dice,
-}: Pick<CompanionAskRow, 'label' | 'dice'>): string {
-  if (!dice) return articled(label)
-  return label ? `the dice of ${label}` : 'dice'
 }

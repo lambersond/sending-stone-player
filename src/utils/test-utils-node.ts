@@ -5,8 +5,9 @@ import type { NextRequest } from 'next/server'
 
 /*
  * The node suites' test kit (v0.43): the shared Prisma mock, a small fake database over it that
- * records what was asked of it, a guard for suites that should ask it nothing, and a route
- * handler called as Next.js calls it. Tests import it; nothing else does.
+ * records what was asked of it, every query a case made of the mock by name, a guard for suites
+ * that should ask it nothing, and a route handler called as Next.js calls it. Tests import it;
+ * nothing else does.
  */
 
 /** The one deep mock of the Prisma client every suite shares (jest.setup.ts). */
@@ -46,18 +47,22 @@ const callsMade = () => {
 }
 
 /**
+ * Every call made of the mock, in the order made, each named by its model and method
+ * (`campaign.findMany`, or `$transaction()`): for a case that holds a function to the queries it
+ * makes, so that one a change adds, of any model or method, is seen.
+ */
+export const queriesMade = () =>
+  callsMade().map(({ model, method }) =>
+    method ? `${model}.${method}` : `${model}()`,
+  )
+
+/**
  * Fails each test, after it, that asked the database anything, naming each model method asked: for
  * a suite whose every database module is mocked, so that a query a change adds is seen.
  */
 export const guardNoDb = () => {
   afterEach(() => {
-    const asked = [
-      ...new Set(
-        callsMade().map(({ model, method }) =>
-          method ? `${model}.${method}` : `${model}()`,
-        ),
-      ),
-    ]
+    const asked = [...new Set(queriesMade())]
     if (asked.length > 0) {
       throw new Error(`The database was asked: ${asked.join(', ')}`)
     }

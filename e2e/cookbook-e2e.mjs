@@ -896,7 +896,8 @@ part('14. a new code')
       `at 390, the row's chip and buttons wrap under its name: nothing runs past the row, and the page doesn't scroll sideways (${JSON.stringify(row)})`)
   }
   // A player's name of 29 characters beside the chip, at 390 and at 360: Bob's, renamed for this
-  // check alone, his Vex linked by hand. The name wraps first, and still nothing runs past a row.
+  // check alone, his Vex linked by hand. The chip and buttons drop to a line of their own, the name
+  // kept whole where it fits the row, and still nothing runs past a row.
   {
     const LONG = 'Bartholomew Underhill-Baggins'
     sql(`update "user" set name = '${LONG}' where id = 'e2e-bob'`)

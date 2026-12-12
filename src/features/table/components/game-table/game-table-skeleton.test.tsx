@@ -1,9 +1,12 @@
 import { render, within } from '@testing-library/react'
 import { GameTableSkeleton } from './game-table-skeleton'
 import { Skeleton } from '@/components/skeleton/skeleton'
+import { AlsoPlaying } from '@/features/loans/components/also-playing/also-playing'
+import { ALSO_PLAYING_BOX } from '@/features/loans/constants'
 import { CharacterSheet } from '@/features/sheet/components/character-sheet/character-sheet'
 import { GmNote } from '@/features/table/components/gm-note/gm-note'
 import { TableHeader } from '@/features/table/components/table-header/table-header'
+import { TABLE_HEADER_BAR } from '@/features/table/constants'
 import { fakeFullscreen } from '@/mocks/fullscreen'
 import { characterSheet } from '@/mocks/sending-stone'
 import { tableViewOf } from '@/mocks/switches'
@@ -106,11 +109,12 @@ describe('the header', () => {
   afterEach(() => fullscreen.restore())
 
   it.each([
-    ["player's", false],
-    ["Gamemaster's", true],
+    ["player's", false, false],
+    ["Gamemaster's", true, false],
+    ["guest's, at a character lent to them (item 107),", false, true],
   ])(
     "draws the header in TableHeader's own boxes at the %s seat, its buttons' among them",
-    (_, gm) => {
+    (_, gm, lent) => {
       const header = render(
         <TableHeader
           ref={null}
@@ -123,16 +127,17 @@ describe('the header', () => {
             actorId: 'thorin',
           }}
           gm={gm}
+          lent={lent}
           playing
           view={tableViewOf()}
           tab='character'
           connection='live'
           onHelp={jest.fn()}
-          deleteCharacter={gm ? undefined : jest.fn()}
+          deleteCharacter={gm || lent ? undefined : jest.fn()}
         />,
       ).container.querySelector('header')!
       const skeleton = render(
-        <GameTableSkeleton name='Thorin Oakenshield' gm={gm} />,
+        <GameTableSkeleton name='Thorin Oakenshield' gm={gm} lent={lent} />,
       ).container
 
       // Its two rows: back and the name, then the buttons.
@@ -140,13 +145,17 @@ describe('the header', () => {
       expect(childClasses(bar)).toEqual(childClasses(header))
       const [lead, buttons] = header.children
       const [drawnLead, drawnButtons] = bar.children
-      // The name's row: the name alone, or at the Gamemaster's seat the name and its pill.
+      // The name's row: the name alone, or at the Gamemaster's seat and a lent character's the
+      // name and its pill, the pill's word the header's.
       const row = lead.querySelector('h1')!.closest('.overflow-hidden')!
       const drawnRow = drawnIn(skeleton, row)
       expect(childClasses(drawnRow)).toEqual(childClasses(row))
-      if (gm) {
+      if (gm || lent) {
         expect(childClasses(drawnRow.firstElementChild!)).toEqual(
           childClasses(row.firstElementChild!),
+        )
+        expect(drawnRow.firstElementChild).toHaveTextContent(
+          gm ? /^Thorin OakenshieldGM$/ : /^Thorin OakenshieldLent$/,
         )
       }
       // Each button, back among them, in its slot's box exactly, but for the button's look; and
@@ -160,7 +169,7 @@ describe('the header', () => {
         drawnLead.firstElementChild!,
         ...[...drawnButtons.children].slice(1),
       ]
-      expect(controls).toHaveLength(gm ? 3 : 4)
+      expect(controls).toHaveLength(gm || lent ? 3 : 4)
       expect(slots).toHaveLength(controls.length)
       const blockLook = new Set(
         render(<Skeleton />).container.firstElementChild!.classList,
@@ -214,5 +223,55 @@ describe("the Gamemaster's note", () => {
     ).container
 
     expect(within(skeleton).queryByText(/as the Gamemaster/)).toBeNull()
+  })
+})
+
+describe('the "Also playing" strip (item 107)', () => {
+  it("keeps its room under a lent character's header, in the strip's own boxes, one link's", () => {
+    const strip = render(
+      <AlsoPlaying
+        characterId='char-thorin'
+        links={[
+          { characterId: 'char-vex', name: 'Vex', status: 'own', news: [] },
+        ]}
+      />,
+    ).container.querySelector('nav')!
+    const skeleton = render(
+      <GameTableSkeleton name='Thorin Oakenshield' lent />,
+    ).container
+
+    const box = drawnIn(skeleton, strip)
+    expect(box.previousElementSibling).toHaveAttribute(
+      'class',
+      TABLE_HEADER_BAR,
+    )
+    const row = strip.querySelector('ul')!
+    expect(box.firstElementChild).toHaveAttribute(
+      'class',
+      row.getAttribute('class'),
+    )
+    // Its link's box, but for its look and its width, which its height doesn't depend on; a link
+    // as tall as its initials, its name over its line, and its arrow.
+    const look = /^(border-|bg-|hover:|max-w-)/
+    const link = row.querySelector('a')!
+    const slot = box.firstElementChild!.firstElementChild!
+    expect(classesBut(slot, look)).toEqual(classesBut(link, look))
+    expect(slot.children).toHaveLength(link.children.length)
+    expect(slot.firstElementChild).toHaveClass('size-7')
+  })
+
+  it.each([
+    ["player's", false],
+    ["Gamemaster's", true],
+  ])("isn't drawn at the %s seat", (_, gm) => {
+    const skeleton = render(
+      <GameTableSkeleton name='Thorin Oakenshield' gm={gm} />,
+    ).container
+
+    expect(
+      [...skeleton.querySelectorAll('*')].filter(
+        box => box.getAttribute('class') === ALSO_PLAYING_BOX,
+      ),
+    ).toHaveLength(0)
   })
 })

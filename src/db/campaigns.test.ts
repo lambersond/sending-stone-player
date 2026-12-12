@@ -20,7 +20,7 @@ import {
   mockSummonedEntry,
   roster,
 } from '@/mocks/sending-stone'
-import { prismaMock } from '@/utils/test-utils-node'
+import { prismaMock, queriesMade } from '@/utils/test-utils-node'
 
 jest.mock('@/lib/campaign-secret', () => ({
   generateInviteCode: () => 'fresh-invite-code',
@@ -133,6 +133,32 @@ beforeEach(() => {
   groupBy().mockResolvedValue([] as any)
   // Changed on purpose (v0.44 item 8): and their chat's messages, none unless a test says.
   messageCount().mockResolvedValue([] as any)
+})
+
+/** A removal's writes as its array transaction is given them, by name (item 107). */
+const namedRemoveWrites = () => {
+  prismaMock.rollRequest.updateMany.mockReturnValue('detach' as any)
+  prismaMock.campaign.updateMany.mockReturnValue('bump' as any)
+  prismaMock.character.deleteMany.mockReturnValue('remove' as any)
+}
+
+/** A player's character in a listed campaign, as selected: whose, as which actor (item 107). */
+const player = (
+  id: string,
+  actorId: string,
+  name: string,
+  [userId, user]: [string, string],
+  fields: object = {},
+) => ({
+  id,
+  name,
+  actorId,
+  userId,
+  user: { name: user },
+  cookbookLink: null,
+  loan: null,
+  loansHeld: [],
+  ...fields,
 })
 
 describe('db/campaigns', () => {
@@ -650,6 +676,113 @@ describe('db/campaigns', () => {
       )
     })
 
+    describe('its loans (item 107)', () => {
+      const ALICE: [string, string] = ['u-alice', 'Alice']
+      const BOB: [string, string] = ['u-bob', 'Bob']
+      const CAROL: [string, string] = ['u-carol', 'Carol']
+      // The Gamemaster, gm-1, playing a character of their own.
+      const GAIL: [string, string] = ['gm-1', 'Gail']
+
+      /** Alice's Thorin lent to Bob, as his Vex; Carol's Bram; Gail's Gimli, its Gamemaster's. */
+      const lending = () =>
+        listed({
+          characters: [
+            { id: 'actor-thorin', name: 'Thorin' },
+            { id: 'actor-vex', name: 'Vex' },
+            { id: 'actor-bram', name: 'Bram' },
+            { id: 'actor-gimli', name: 'Gimli' },
+          ],
+          players: [
+            player('char-1', 'actor-thorin', 'Thorin', ALICE, {
+              loan: {
+                id: 'loan-1',
+                guestCharacter: { user: { name: 'Bob' } },
+              },
+            }),
+            player('char-2', 'actor-vex', 'Vex', BOB, {
+              loansHeld: [
+                { character: { name: 'Thorin', user: { name: 'Alice' } } },
+              ],
+            }),
+            player('char-3', 'actor-bram', 'Bram', CAROL),
+            player('char-4', 'actor-gimli', 'Gimli', GAIL),
+          ],
+        })
+
+      it('selects each player’s character’s name and account, its loan and the loans it holds, in the campaigns’ one query', async () => {
+        await lending()
+
+        // Read with the campaigns, never one query a campaign or a row: every call made is their
+        // one read and the two counts beside it.
+        expect(queriesMade().toSorted()).toEqual([
+          'campaign.findMany',
+          'chatMessage.groupBy',
+          'cookbookDish.groupBy',
+        ])
+        expect(prismaMock.campaign.findMany).toHaveBeenCalledWith(
+          expect.objectContaining({
+            select: expect.objectContaining({
+              players: {
+                select: expect.objectContaining({
+                  name: true,
+                  userId: true,
+                  loan: {
+                    select: {
+                      id: true,
+                      guestCharacter: {
+                        select: { user: { select: { name: true } } },
+                      },
+                    },
+                  },
+                  loansHeld: {
+                    select: {
+                      character: {
+                        select: {
+                          name: true,
+                          user: { select: { name: true } },
+                        },
+                      },
+                    },
+                  },
+                }),
+              },
+            }),
+          }),
+        )
+      })
+
+      it('says who plays a lent row, what its player holds and whom it offers, the Gamemaster neither offering nor offered', async () => {
+        const { characters } = await lending()
+        const [thorin, vex, , gimli] = characters
+
+        // Lent to Bob, named by his account alone, as the Gamemaster sees players.
+        expect(thorin.lentTo).toEqual({ loanId: 'loan-1', player: 'Bob' })
+        expect(thorin).not.toHaveProperty('holds')
+        // Bob plays Thorin for Alice through it: Remove's words end that too.
+        expect(vex.holds).toEqual([{ name: 'Thorin', player: 'Alice' }])
+        expect(vex).not.toHaveProperty('lentTo')
+        // Whom a row offers is lendOffers' (src/utils/loans.test.ts): here, that a row is given
+        // its offers, from the campaign's players.
+        expect(thorin.offers?.map(({ characterId }) => characterId)).toEqual([
+          'char-2',
+          'char-3',
+        ])
+        // Choice 17, "17. yes.": a player whose own character is lent out is still offered, so
+        // Vex's Lend offers Alice, as Thorin, though Thorin is lent to Bob.
+        expect(vex.offers?.map(({ characterId }) => characterId)).toEqual([
+          'char-1',
+          'char-3',
+        ])
+        // The Gamemaster's own row lends to no one, and the Gamemaster is offered on no row.
+        expect(gimli).not.toHaveProperty('offers')
+        expect(
+          characters.flatMap(({ offers = [] }) =>
+            offers.map(({ player }) => player),
+          ),
+        ).not.toContain('Gail')
+      })
+    })
+
     it('sets up a campaign, keeping only a hash of its secret', async () => {
       prismaMock.campaign.findFirst.mockResolvedValue(null)
       prismaMock.campaign.create.mockResolvedValue({ id: 'c1' } as any)
@@ -826,19 +959,59 @@ describe('db/campaigns', () => {
   })
 
   describe('removePlayer', () => {
+    const owned = { campaignId: 'c1', campaign: { is: { ownerId: 'gm-1' } } }
+    // The loans the character is in either way round, in the campaign the Gamemaster owns.
+    const loans = {
+      OR: [
+        { characterId: 'char-1', ...owned },
+        { guestCharacterId: 'char-1', ...owned },
+      ],
+    }
+
     it("removes a player's character only from the Gamemaster's own campaign", async () => {
-      prismaMock.character.deleteMany.mockResolvedValue({ count: 1 })
+      namedRemoveWrites()
+      prismaMock.$transaction.mockResolvedValue([
+        { count: 0 },
+        { count: 0 },
+        { count: 1 },
+      ] as any)
       await expect(removePlayer('gm-1', 'c1', 'char-1')).resolves.toBe(true)
       expect(prismaMock.character.deleteMany).toHaveBeenCalledWith({
-        where: {
-          id: 'char-1',
-          campaignId: 'c1',
-          campaign: { is: { ownerId: 'gm-1' } },
-        },
+        where: { id: 'char-1', ...owned },
       })
 
-      prismaMock.character.deleteMany.mockResolvedValue({ count: 0 })
+      prismaMock.$transaction.mockResolvedValue([
+        { count: 0 },
+        { count: 0 },
+        { count: 0 },
+      ] as any)
       await expect(removePlayer('gm-2', 'c1', 'char-1')).resolves.toBe(false)
+    })
+
+    it('ends the loans the character is in, lent or held through it, in the same transaction before it goes (item 107)', async () => {
+      namedRemoveWrites()
+      prismaMock.$transaction.mockResolvedValue([
+        { count: 2 },
+        { count: 1 },
+        { count: 1 },
+      ] as any)
+
+      await expect(removePlayer('gm-1', 'c1', 'char-1')).resolves.toBe(true)
+
+      // The rows Foundry has stay the character's history; the campaign's pages see the end.
+      expect(prismaMock.rollRequest.updateMany).toHaveBeenCalledWith({
+        where: { loan: { is: loans }, status: { not: 'pending' } },
+        data: { loanId: null },
+      })
+      expect(prismaMock.campaign.updateMany).toHaveBeenCalledWith({
+        where: { loans: { some: loans } },
+        data: { version: { increment: 1 } },
+      })
+      expect(prismaMock.$transaction.mock.calls[0][0]).toStrictEqual([
+        'detach',
+        'bump',
+        'remove',
+      ])
     })
   })
 

@@ -14,6 +14,7 @@ import { TableNav } from '../table-nav/table-nav'
 import { TableNotices } from '../table-notices/table-notices'
 import { TablePartyPanel } from '../table-party-panel/table-party-panel'
 import { TurnToast } from '../turn-toast/turn-toast'
+import { useLoanEntry } from './use-loan-entry'
 import {
   cookbookPlace,
   rollsInGame,
@@ -26,6 +27,7 @@ import { useCookbookEntry } from '@/features/cookbook/hooks/use-cookbook-entry'
 import { HelpPanel } from '@/features/help/components/help-panel/help-panel'
 import { useHelpPanel } from '@/features/help/hooks/use-help-panel'
 import { ShowHelpContext } from '@/features/help/hooks/use-show-help'
+import { AlsoPlaying } from '@/features/loans/components/also-playing/also-playing'
 import { DiceTray } from '@/features/rolling/components/dice-tray/dice-tray'
 import {
   TABLE_BODY,
@@ -56,7 +58,10 @@ import type { TableSeat } from '@/types/character'
  * A character's live view of its campaign: their sheet to roll from, the combat tracker and the
  * chat log. In tabs on a phone or tablet. On a wider screen the sheet fills the main column, and
  * combat and the chat share a narrow one beside it. Its campaign's Gamemaster sees it as its
- * player does, and rolls as it, with no way to choose or delete it (#156).
+ * player does, and rolls as it, with no way to choose or delete it (#156). From item 107, another
+ * of its campaign's players it's lent to plays it as its player does, with Give back in its cog,
+ * and the "Also playing" strip under the header links each of a guest's pages to the others; its
+ * player, while it's lent, is told who plays it under the header and in the cog, with Take back.
  */
 export function GameTable({
   character,
@@ -69,6 +74,8 @@ export function GameTable({
   setManualDice,
   makeCookbookCode,
   revokeCookbookCode,
+  giveBack,
+  takeBack,
 }: Readonly<GameTableProps>) {
   const { role, api, key } = seatOf(given, character.id)
   const seat = useMemo<TableSeat>(() => ({ role, api, key }), [role, api, key])
@@ -110,8 +117,11 @@ export function GameTable({
     seatKey: seat.key,
     show: tabs.show,
   })
-  // The header, which the sheet's roll toasts start below while its tabs aren't shown.
+  // The header, which the sheet's roll toasts start below while its tabs aren't shown, and the
+  // turn's toast always; or from item 107 the "Also playing" strip under it, while it's drawn.
   const [header, setHeader] = useState<HTMLElement | null>(null)
+  const [strip, setStrip] = useState<HTMLElement | null>(null)
+  const above = strip ?? header
   // Where the turn's toast ends while one shows, which the roll toasts start below.
   const [toastFoot, setToastFoot] = useState<number>()
   const chat = useChatScroll(tabs.chatInView, view.messages)
@@ -145,6 +155,17 @@ export function GameTable({
   )
   // With no sheet yet, and so no cog, a button in its place under why there's none opens it.
   const noSheetCookbook = useCookbookEntry(view.sheet ? undefined : cookbook)
+  // From item 107, a character lent to the seat's user: Give back in its cog, asked first; or one
+  // of its player's the Gamemaster has lent out: Take back, under the header and in its cog, asked
+  // first.
+  const loanEntry = useLoanEntry({
+    name: character.name,
+    giveBack,
+    takeBack,
+    lentTo: view.lentTo,
+    panels,
+    readAgain,
+  })
   let table: ReactNode
   // Whether the sheet's pane is beside the combat and chat column on a wide screen.
   let beside = false
@@ -174,10 +195,12 @@ export function GameTable({
         companions={companions}
         words={words}
         asking={asking}
-        header={header}
+        header={above}
         diceSwitch={diceSwitch}
         notes={notes}
         cookbook={cookbook}
+        loan={loanEntry.loan}
+        noSheetLoan={loanEntry.noSheet}
         entry={noSheetCookbook}
         parties={parties}
         onOpenParty={setPartyOpen}
@@ -259,6 +282,7 @@ export function GameTable({
             ref={setHeader}
             character={character}
             gm={gm}
+            lent={giveBack !== undefined}
             playing={playing}
             view={view}
             tab={tabs.tab}
@@ -266,6 +290,12 @@ export function GameTable({
             connection={pageConnection(connection, companions.reconnecting)}
             onHelp={help.show}
             deleteCharacter={deleteCharacter}
+          />
+          {/* From item 107, the guest's other characters, a link to each. */}
+          <AlsoPlaying
+            ref={setStrip}
+            characterId={character.id}
+            links={view.alsoPlaying ?? []}
           />
           <TableNotices
             gm={gm}
@@ -275,6 +305,7 @@ export function GameTable({
             seatKey={seat.key}
             addBack={words.addBack}
             panels={panels}
+            onTakeBack={loanEntry.onTakeBack}
           />
           {/* Every pane's cog opens the page's one Help. The table is read again as the game
               answers a roll from the sheet or the tray (ROADMAP item 39); a companion's pane reads
@@ -317,7 +348,7 @@ export function GameTable({
           combatShown={turn.sentShown}
           focusTurn={turn.focusTurn}
           combat={turn.sentCombat}
-          header={header}
+          header={above}
           beside={beside}
           onFoot={setToastFoot}
         />
@@ -330,6 +361,7 @@ export function GameTable({
           view={view}
           typing={diceSwitch}
         />
+        {loanEntry.confirm}
       </div>
     </TableApiContext>
   )

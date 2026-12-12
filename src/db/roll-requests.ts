@@ -797,20 +797,31 @@ const tablesNoted = new Map<string, number>()
 
 /**
  * Note that a player has their character's table open, so that the module waits for their answers
- * to what Midi-QOL asks of it (module 0.27.0). Written at most once every few seconds, in the
- * database, as the module's fetches that read it may be answered by another of this app's servers.
- * @param characterId - The player's character; never the Gamemaster's seat, which has none.
+ * to what Midi-QOL asks of it (module 0.27.0): and from item 107 every character lent to them
+ * through it, so that either of a guest's pages counts both as at the table. Written at most once
+ * every few seconds, in the database, as the module's fetches that read it may be answered by
+ * another of this app's servers.
+ * @param characterId - The player's own character; never the Gamemaster's seat, which has none.
  */
 export async function noteTableOpen(characterId: string): Promise<void> {
   const now = Date.now()
   if (!due(tablesNoted, characterId, TABLE_SEEN_EVERY, now)) return
   await prisma.character.updateMany({
     where: {
-      id: characterId,
-      OR: [
-        // Prisma's filter for an unset field.
-        { tableSeenAt: null },
-        { tableSeenAt: { lt: ago(now, TABLE_SEEN_EVERY) } },
+      AND: [
+        {
+          OR: [
+            { id: characterId },
+            { loan: { is: { guestCharacterId: characterId } } },
+          ],
+        },
+        {
+          OR: [
+            // Prisma's filter for an unset field.
+            { tableSeenAt: null },
+            { tableSeenAt: { lt: ago(now, TABLE_SEEN_EVERY) } },
+          ],
+        },
       ],
     },
     data: { tableSeenAt: new Date(now) },

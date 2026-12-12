@@ -2,6 +2,7 @@
  * Where keyboard focus goes as something goes from the page with focus on it: the places beside it,
  * read from the page as it stood. A sheet's row is an `li` whose own control is a summary, a row
  * that takes focus for its menu, or an action's name; a container's row holds its contents' rows.
+ * Or, as a notice under a table's header goes, the panel shown under it.
  */
 
 /** A row's own control: a `SheetEntry`'s summary or focusable row, an `ActionEntry`'s name. */
@@ -43,4 +44,16 @@ export function placesBeside(element: HTMLElement): HTMLElement[] {
   ].filter(
     (place): place is HTMLElement => place !== undefined && place !== element,
   )
+}
+
+/**
+ * The panel shown under a table's notices, which takes focus as one goes: Wild Shape's ended banner
+ * dismissed, or the absent player's line gone with Take back (item 107). The first of the ids found
+ * on the page, in turn; none where none is.
+ * @param panels - The ids to look for, as `shownPanels` gives them.
+ */
+export function firstPanel(panels: readonly string[]): HTMLElement | undefined {
+  return panels
+    .map(id => document.querySelector<HTMLElement>(`#${CSS.escape(id)}`))
+    .find((panel): panel is HTMLElement => panel !== null)
 }

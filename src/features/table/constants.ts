@@ -4,11 +4,10 @@ import type { Health } from '@/types/sending-stone'
 export const NO_KEYS: ReadonlySet<string> = new Set()
 
 /**
- * The GM pill after the character's name at the Gamemaster's seat (#156): in the table's header,
- * and in its skeleton's while the table is read (v0.48.0).
+ * The GM pill's word after the character's name at the Gamemaster's seat (#156), and what a screen
+ * reader hears after it.
  */
-export const GM_PILL =
-  'shrink-0 self-center rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary-text'
+export const GM_PILL_WORDS = { word: 'GM', said: ', Gamemaster view' } as const
 
 // The table's frame, the boxes its skeleton draws too while the table is read (v0.48.0), so that
 // the skeleton's regions sit where the table's will, at every width, and stay there as either
@@ -31,8 +30,9 @@ export const TABLE_HEADER_LEAD = 'flex min-w-0 items-center gap-2'
 export const TABLE_NAME_ROW = 'flex items-baseline gap-2 overflow-hidden'
 
 /**
- * At the Gamemaster's seat, the name and its GM pill, standing where the name alone does, the name
- * cut short within it, so a long one on a phone never pushes the pill out of view.
+ * At the Gamemaster's seat, the name and its GM pill, or from item 107 at a character lent to the
+ * seat's user, its Lent pill, standing where the name alone does, the name cut short within it, so
+ * a long one on a phone never pushes the pill out of view.
  */
 export const GM_NAME_PAIR = 'flex max-w-full shrink-0 items-baseline gap-2'
 
@@ -47,6 +47,17 @@ export const TABLE_NAME = 'truncate text-lg leading-tight font-semibold'
  * it says, and its skeleton's while the table is read. Its colours are its own.
  */
 export const GM_NOTE = 'shrink-0 border-b px-4 py-2.5 text-sm md:px-8'
+
+/**
+ * Why there's no table in its place, as for a character in no campaign (`NoCampaign`) or from item
+ * 107 one taken back from its guest (`TakenBack`): its block, under its icon, heading and words,
+ * and its link.
+ */
+export const NO_TABLE_BLOCK =
+  'mx-auto flex max-w-md flex-col items-center px-4 py-12 text-center md:py-16'
+
+export const NO_TABLE_LINK =
+  'mt-6 rounded-lg px-3 py-1.5 text-sm font-medium text-primary-text transition-colors hover:bg-primary/10'
 
 /** The sheet and the column beside it, under the header. */
 export const TABLE_BODY = 'flex min-h-0 flex-1'

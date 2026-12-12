@@ -52,10 +52,32 @@ const taken = () =>
     clientVersion: '6',
   })
 
+/** A delete's writes as its array transaction is given them, by name (item 107). */
+const namedDeleteWrites = () => {
+  prismaMock.rollRequest.updateMany.mockReturnValue('detach' as any)
+  prismaMock.campaign.updateMany.mockReturnValue('bump' as any)
+  prismaMock.character.deleteMany.mockReturnValue('remove' as any)
+}
+
+/** A delete's transaction's answer: the loans' two steps', then the delete's count. */
+const deleteCounted = (count: number) =>
+  prismaMock.$transaction.mockResolvedValue([
+    { count: 0 },
+    { count: 0 },
+    { count },
+  ] as any)
+
 describe('db/characters', () => {
+  // From item 107, the list's select also reads each character's loan and the loans it holds.
+  const listSelect = {
+    ...select,
+    loan: { select: { id: true, guestCharacter: { select: { name: true } } } },
+    loansHeld: { select: { id: true, character: { select } } },
+  }
+
   it("lists only the user's characters, by name, with their campaign's title", async () => {
     prismaMock.character.findMany.mockResolvedValue([
-      row,
+      { ...row, loan: null, loansHeld: [] },
       {
         ...row,
         id: 'char-2',
@@ -63,11 +85,13 @@ describe('db/characters', () => {
         actorId: null,
         chatReadAt: null,
         campaign: null,
+        loan: null,
+        loansHeld: [],
       },
     ] as any)
 
-    await expect(listCharacters('user-1')).resolves.toEqual([
-      thorin,
+    await expect(listCharacters('user-1')).resolves.toStrictEqual([
+      { ...thorin, held: [] },
       {
         ...thorin,
         id: 'char-2',
@@ -76,13 +100,50 @@ describe('db/characters', () => {
         campaignId: null,
         actorId: null,
         chatReadAt: undefined,
+        held: [],
       },
     ])
     expect(prismaMock.character.findMany).toHaveBeenCalledWith({
       where: { userId: 'user-1' },
-      select,
+      select: listSelect,
       orderBy: [{ name: 'asc' }, { createdAt: 'asc' }],
     })
+  })
+
+  it('lists, in the same query, whom a character is lent to and the characters lent through it (item 107)', async () => {
+    const vex = {
+      ...row,
+      id: 'char-vex',
+      name: 'Vex',
+      actorId: 'actor-vex',
+      chatReadAt: null,
+    }
+    prismaMock.character.findMany.mockResolvedValue([
+      {
+        ...row,
+        loan: { id: 'loan-1', guestCharacter: { name: 'Bilbo' } },
+        loansHeld: [{ id: 'loan-2', character: vex }],
+      },
+    ] as any)
+
+    await expect(listCharacters('user-1')).resolves.toStrictEqual([
+      {
+        ...thorin,
+        lentTo: { loanId: 'loan-1', name: 'Bilbo' },
+        // A character lent reads as its own player's does: its campaign's title and game.
+        held: [
+          {
+            ...thorin,
+            id: 'char-vex',
+            name: 'Vex',
+            actorId: 'actor-vex',
+            chatReadAt: undefined,
+            loanId: 'loan-2',
+          },
+        ],
+      },
+    ])
+    expect(prismaMock.character.findMany).toHaveBeenCalledTimes(1)
   })
 
   it('gets a character only when the user owns it', async () => {
@@ -180,20 +241,45 @@ describe('db/characters', () => {
       })
     })
 
-    it("ends the Magical Recipe Book's link to another actor in the same step (module 0.38.0)", async () => {
+    it("ends the Magical Recipe Book's link and a loan to another actor in the same step (module 0.38.0, item 107)", async () => {
       prismaMock.character.findFirst.mockResolvedValue(inCampaign as any)
       prismaMock.character.update.mockReturnValue('update' as any)
       prismaMock.cookbookLink.deleteMany.mockReturnValue('unlink' as any)
+      prismaMock.rollRequest.updateMany.mockReturnValue('detach' as any)
+      prismaMock.campaign.updateMany.mockReturnValue('bump' as any)
+      prismaMock.characterLoan.deleteMany.mockReturnValue('end' as any)
+      prismaMock.$transaction.mockResolvedValue([] as any)
 
       await expect(
         chooseCharacter('user-1', 'char-1', 'actor-vex'),
       ).resolves.toBe(true)
 
-      // A link made for this same actor stays: choosing it again keeps the link.
+      // A link or a loan made for this same actor stays: choosing it again keeps them.
+      const otherActor = {
+        characterId: 'char-1',
+        actorId: { not: 'actor-vex' },
+      }
       expect(prismaMock.cookbookLink.deleteMany).toHaveBeenCalledWith({
-        where: { characterId: 'char-1', actorId: { not: 'actor-vex' } },
+        where: otherActor,
       })
-      expect(prismaMock.$transaction).toHaveBeenCalledWith(['update', 'unlink'])
+      expect(prismaMock.rollRequest.updateMany).toHaveBeenCalledWith({
+        where: { loan: { is: otherActor }, status: { not: 'pending' } },
+        data: { loanId: null },
+      })
+      expect(prismaMock.campaign.updateMany).toHaveBeenCalledWith({
+        where: { loans: { some: otherActor } },
+        data: { version: { increment: 1 } },
+      })
+      expect(prismaMock.characterLoan.deleteMany).toHaveBeenCalledWith({
+        where: otherActor,
+      })
+      expect(prismaMock.$transaction.mock.calls[0][0]).toStrictEqual([
+        'update',
+        'unlink',
+        'detach',
+        'bump',
+        'end',
+      ])
     })
 
     it('says why it could not', async () => {
@@ -227,17 +313,50 @@ describe('db/characters', () => {
     })
   })
 
-  it('deletes a character only when the user owns it', async () => {
-    prismaMock.character.deleteMany.mockResolvedValue({ count: 1 })
-    await expect(deleteCharacter('user-1', 'char-1')).resolves.toBe(true)
-    expect(prismaMock.character.deleteMany).toHaveBeenCalledWith({
-      where: { id: 'char-1', userId: 'user-1' },
+  describe('deleteCharacter', () => {
+    it('deletes a character only when the user owns it', async () => {
+      namedDeleteWrites()
+      deleteCounted(1)
+      await expect(deleteCharacter('user-1', 'char-1')).resolves.toBe(true)
+      expect(prismaMock.character.deleteMany).toHaveBeenCalledWith({
+        where: { id: 'char-1', userId: 'user-1' },
+      })
+
+      deleteCounted(0)
+      await expect(deleteCharacter('user-1', 'someone-elses')).resolves.toBe(
+        false,
+      )
     })
 
-    prismaMock.character.deleteMany.mockResolvedValue({ count: 0 })
-    await expect(deleteCharacter('user-1', 'someone-elses')).resolves.toBe(
-      false,
-    )
+    it('ends the loans it is in, lent or held through it, in the same transaction before it goes (item 107)', async () => {
+      namedDeleteWrites()
+      deleteCounted(1)
+      await deleteCharacter('user-1', 'char-1')
+
+      // Only the user's own: their character lent, or their character a loan is held through.
+      const loans = {
+        OR: [
+          { characterId: 'char-1', character: { is: { userId: 'user-1' } } },
+          {
+            guestCharacterId: 'char-1',
+            guestCharacter: { is: { userId: 'user-1' } },
+          },
+        ],
+      }
+      expect(prismaMock.rollRequest.updateMany).toHaveBeenCalledWith({
+        where: { loan: { is: loans }, status: { not: 'pending' } },
+        data: { loanId: null },
+      })
+      expect(prismaMock.campaign.updateMany).toHaveBeenCalledWith({
+        where: { loans: { some: loans } },
+        data: { version: { increment: 1 } },
+      })
+      expect(prismaMock.$transaction.mock.calls[0][0]).toStrictEqual([
+        'detach',
+        'bump',
+        'remove',
+      ])
+    })
   })
 
   it('moves how far a character has read its chat only forward', async () => {

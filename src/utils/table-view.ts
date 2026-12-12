@@ -953,7 +953,7 @@ export function htmlToText(html: string): string | undefined {
  * begun, round 1 or later, and the encounter chosen for its scene, as Foundry's Begin Combat and
  * that scene's tracker have it. Encounters on two scenes may both be (item 36).
  */
-function isUnderWay(combat: CombatSnapshot): boolean {
+export function isUnderWay(combat: CombatSnapshot): boolean {
   return combat.started && combat.active
 }
 

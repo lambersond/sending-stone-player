@@ -11,11 +11,12 @@ import {
   TABLE_HEADER_BOX,
   TABLE_HEADER_BUTTON,
 } from '@/constants/buttons'
+import { GM_PILL } from '@/constants/pills'
 import { DeleteCharacterWarning } from '@/features/characters/components/character-list/delete-character-warning'
+import { deleteEnds } from '@/features/characters/components/character-list/utils'
 import { HELP_TITLE } from '@/features/help/constants'
 import {
   GM_NAME_PAIR,
-  GM_PILL,
   TABLE_HEADER_BAR,
   TABLE_HEADER_BUTTONS,
   TABLE_HEADER_LEAD,
@@ -26,6 +27,7 @@ import {
   campaignAndGame,
   headerLine,
   liveState,
+  namePill,
   subtitle,
 } from '@/features/table/utils/header'
 import type { ShowHelp } from '@/features/help/types'
@@ -36,10 +38,13 @@ import type { Ref } from 'react'
 
 /**
  * The table's header: back to the character's campaigns or characters; its name, with the GM pill
- * at the Gamemaster's seat (#156), and what's happening in the tab shown; the live state, Help
- * (ROADMAP item 12), full screen, and for its player, a way to delete it.
+ * at the Gamemaster's seat (#156), or from item 107 the Lent pill at a character lent to the
+ * seat's user, and what's happening in the tab shown; the live state, Help (ROADMAP item 12), full
+ * screen, and for its player, a way to delete it, which from item 107 says the loans it ends.
  * @param ref - The header, which the sheet's roll toasts start below while its tabs aren't shown.
  * @param playing - Whether the character plays one of its campaign's characters.
+ * @param lent - Whether the character is lent to the seat's user (item 107), as a player: it has
+ *   no Delete then, as `deleteCharacter` isn't given, and goes back to their own characters.
  * @param onHelp - Opens Help, focus coming back to its button once it closes.
  * @param encounter - The encounter the Combat tab shows (item 36), which its line reads there.
  */
@@ -54,10 +59,12 @@ export function TableHeader({
   connection,
   onHelp,
   deleteCharacter,
+  lent = false,
 }: Readonly<{
   ref: Ref<HTMLElement>
   character: Character
   gm: boolean
+  lent?: boolean
   playing: boolean
   view: TableView
   tab: Tab
@@ -66,6 +73,9 @@ export function TableHeader({
   onHelp: ShowHelp
   deleteCharacter?: () => Promise<void>
 }>) {
+  const pill = namePill(gm, lent)
+  // At the player's own seat, where Delete is, the strip's links are those lent to them through it.
+  const ends = deleteEnds(character.name, view.lentTo, view.alsoPlaying ?? [])
   return (
     <header ref={ref} className={TABLE_HEADER_BAR}>
       <div className={TABLE_HEADER_LEAD}>
@@ -86,15 +96,16 @@ export function TableHeader({
           {/* On a wide screen, the class and subclass follow the name, cut short before it
             is. Narrower, the line under the name has them, on the Character tab. */}
           <div className={TABLE_NAME_ROW}>
-            {gm ? (
-              // The name and its GM pill stand where the name alone does, and only the name
-              // is cut short, so a long one on a phone never pushes the pill out of view.
+            {pill ? (
+              // The name and its pill stand where the name alone does, and only the name is cut
+              // short, so a long one on a phone never pushes the pill out of view.
               <div className={GM_NAME_PAIR}>
                 <h1 className={clsx('min-w-0', TABLE_NAME)}>
                   {character.name}
                 </h1>
                 <span className={GM_PILL}>
-                  GM<span className='sr-only'>, Gamemaster view</span>
+                  {pill.word}
+                  <span className='sr-only'>{pill.said}</span>
                 </span>
               </div>
             ) : (
@@ -146,7 +157,7 @@ export function TableHeader({
             onConfirm={deleteCharacter}
             danger
           >
-            <DeleteCharacterWarning name={character.name} />
+            <DeleteCharacterWarning name={character.name} ends={ends} />
           </ConfirmDialog>
         )}
       </div>

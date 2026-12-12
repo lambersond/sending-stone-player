@@ -3,8 +3,20 @@ import { mockTableView } from '@/mocks/sending-stone'
 
 describe('features/table/game-table/utils', () => {
   it.each([
-    ['the character’s own sheet', true, 'character', 'self', ['sheet-panel']],
-    ['its own sheet beside combat', true, 'combat', 'self', ['sheet-panel']],
+    [
+      'the character’s own sheet, or its own panel while it has none',
+      true,
+      'character',
+      'self',
+      ['sheet-panel', 'creature-panel-self'],
+    ],
+    [
+      'its own sheet beside combat',
+      true,
+      'combat',
+      'self',
+      ['sheet-panel', 'creature-panel-self'],
+    ],
     [
       'a companion’s sheet, or its panel while it has none',
       true,

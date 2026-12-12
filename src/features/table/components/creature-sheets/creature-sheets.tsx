@@ -8,6 +8,7 @@ import { CreatureSwitcher } from '@/features/companions/components/creature-swit
 import { CharacterPane } from '@/features/sheet/components/character-pane/character-pane'
 import { switcherCreatures } from '@/features/table/utils/creatures'
 import type { NotesPlace } from '@/features/notes/types'
+import type { SheetSettingsProps } from '@/features/sheet/components/sheet-settings/types'
 import type {
   CompanionRow,
   CookbookEntry,
@@ -31,6 +32,9 @@ import type { ReactNode } from 'react'
  * @param playing - Whether the character plays one of its campaign's characters.
  * @param entry - The Magical Recipe Book's button and dialog with no sheet, as `useCookbookEntry`
  *   has them.
+ * @param loan - From item 107, the character's loan, in its own pane's cog.
+ * @param noSheetLoan - From item 107, the character's loan with no sheet, under why there's none:
+ *   the guest's Give back, as the absent player's Take back is under the header already.
  */
 export function CreatureSheets({
   character,
@@ -43,6 +47,8 @@ export function CreatureSheets({
   diceSwitch,
   notes,
   cookbook,
+  loan,
+  noSheetLoan,
   entry,
   parties,
   onOpenParty,
@@ -58,6 +64,8 @@ export function CreatureSheets({
   diceSwitch?: DiceSwitch
   notes: NotesPlace
   cookbook?: CookbookPlace
+  loan?: SheetSettingsProps['loan']
+  noSheetLoan?: SheetSettingsProps['loan']
   entry: CookbookEntry
   parties?: TableGroup[]
   onOpenParty: (id: string) => void
@@ -109,8 +117,11 @@ export function CreatureSheets({
           'aria-labelledby': 'creature-tab-self',
         })}
         hidden={switching && !selfShown}
+        // With no sheet, and so no sheet's panel, it takes focus where that would (`shownPanels`),
+        // as after its player's Take back (item 107).
+        tabIndex={view.sheet ? undefined : -1}
         className={clsx(
-          'min-h-0 min-w-0 flex-1 flex-col',
+          'min-h-0 min-w-0 flex-1 flex-col outline-none',
           switching && !selfShown ? 'hidden' : 'flex',
         )}
       >
@@ -126,6 +137,7 @@ export function CreatureSheets({
             diceSwitch={diceSwitch}
             notes={notes}
             cookbook={cookbook}
+            loan={loan}
             companionNotice={
               waiting.length > 0 && (
                 <CompanionAskNotice asked={waiting} onShow={openCompanion} />
@@ -143,6 +155,7 @@ export function CreatureSheets({
             notes={notes}
             cookbook={cookbook}
             entry={entry}
+            loan={noSheetLoan}
           />
         )}
       </div>
@@ -183,6 +196,7 @@ function OwnSheet({
   diceSwitch,
   notes,
   cookbook,
+  loan,
   companionNotice,
 }: Readonly<{
   shown: boolean
@@ -195,6 +209,7 @@ function OwnSheet({
   diceSwitch?: DiceSwitch
   notes: NotesPlace
   cookbook?: CookbookPlace
+  loan?: SheetSettingsProps['loan']
   companionNotice: ReactNode
 }>) {
   return (
@@ -235,6 +250,7 @@ function OwnSheet({
       manualDice={diceSwitch}
       notes={notes}
       cookbook={cookbook}
+      loan={loan}
       // Which of its companions the game asks a save of, from module 0.41.0.
       companionNotice={companionNotice}
     />

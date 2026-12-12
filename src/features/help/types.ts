@@ -17,7 +17,10 @@ type HelpPart = {
   constant?: true
   /** Shown where the module restores a counter's uses spent from here, from module 0.58.0. */
   restore?: true
-  /** What it says in place of `text` at the Gamemaster's seat, where it differs (module 0.58.0). */
+  /**
+   * What it says in place of `text` at the Gamemaster's seat, where it differs: restoring a use,
+   * from module 0.58.0, and Lending a character's In Foundry (item 107), whatever the module.
+   */
   gm?: string
 }
 

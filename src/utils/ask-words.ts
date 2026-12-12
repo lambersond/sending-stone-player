@@ -1,7 +1,8 @@
 import { checkName, checkTitle } from '@/utils/description-links'
 import { DND5E_NAMES, abilityName } from '@/utils/game-names'
+import { articled } from '@/utils/wild-shape'
 import type { AskedCheck, CheckOption, GameNames } from '@/types/sending-stone'
-import type { TableAsk } from '@/types/table'
+import type { CompanionAsked, TableAsk } from '@/types/table'
 
 /** What a roll request card's chip calls what it asks for. */
 export const ASK_CHIPS: Record<TableAsk['type'], string> = {
@@ -39,6 +40,19 @@ export function askTitle(
     ask.abilities.map(id => abilityName(names, id)),
   )
   return `${dc}${list} saving throw`
+}
+
+/**
+ * What a companion is asked for, as the character's notice says it: "a Dexterity saving throw"; or
+ * from module 0.44.0, its player's dice, "the dice of Bite: Rend", or "dice" where nothing names
+ * them. From item 107 also what a lent character's link says it's asked for.
+ */
+export function askedWords({
+  label,
+  dice,
+}: Pick<CompanionAsked, 'label' | 'dice'>): string {
+  if (!dice) return articled(label)
+  return label ? `the dice of ${label}` : 'dice'
 }
 
 /** One way a check the table is asked for may be made, as a description's link has it. */

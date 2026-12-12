@@ -1,10 +1,12 @@
 import { currentCombatant } from './combat'
+import { LENT_PILL } from '@/features/loans/constants'
 import { classLine } from '@/features/sheet/utils/class-line'
+import { GM_PILL_WORDS } from '@/features/table/constants'
 import { megabytes } from '@/utils/format-amount'
 import { gameHost } from '@/utils/game-host'
 import { headerLineOf } from '@/utils/wild-shape-words'
 import type { LiveState } from '@/components/live-status/types'
-import type { Tab } from '@/features/table/types'
+import type { NamePill, Tab } from '@/features/table/types'
 import type { Character } from '@/types/character'
 import type { Connection, GmRolls, TableCombat, TableView } from '@/types/table'
 
@@ -24,6 +26,16 @@ export function subtitle(
     return `${view.campaign.title} · ${messageCount(view.messages.length)}`
   }
   return combatSummary(encounter)
+}
+
+/**
+ * The pill after the character's name in the header, and in its skeleton's: GM at the Gamemaster's
+ * seat (#156), or from item 107 Lent at a character lent to the seat's user; none at its own
+ * player's.
+ */
+export function namePill(gm: boolean, lent: boolean): NamePill | undefined {
+  if (gm) return GM_PILL_WORDS
+  return lent ? LENT_PILL : undefined
 }
 
 /** The campaign, as its Gamemaster now titles it, and the game it is played in. */

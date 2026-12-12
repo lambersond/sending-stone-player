@@ -1,3 +1,4 @@
+import type { SheetSettingsProps } from '@/features/sheet/components/sheet-settings/types'
 import type { CampaignChoice, ChooseCharacterFormState } from '@/types/campaign'
 import type { Character, TableSeat } from '@/types/character'
 import type { CookbookCodeAnswer } from '@/types/cookbook'
@@ -19,6 +20,9 @@ import type {
 } from 'react'
 
 export type Tab = 'character' | 'combat' | 'chat'
+
+/** A pill after the character's name in the table's header: its word, and what's heard after it. */
+export type NamePill = { word: string; said: string }
 
 /** What shares the narrow column beside the sheet on a wide screen: combat, or the chat. */
 export type Aside = Exclude<Tab, 'character'>
@@ -57,6 +61,20 @@ export type GameTableProps = {
   makeCookbookCode?: () => Promise<CookbookCodeAnswer>
   /** Revokes this character's link code for the Magical Recipe Book. A player's page only. */
   revokeCookbookCode?: () => Promise<void>
+  /**
+   * From item 107, gives back a character lent to the seat's user, the loan its page was drawn
+   * for, and leaves for their own character's page. Given only there, it marks the page lent: its
+   * header has the Lent pill, its cog Give back, and the page none of its player's own Delete and
+   * Magical Recipe Book, as neither's actions are given.
+   */
+  giveBack?: () => Promise<void>
+  /**
+   * From item 107, takes back the character from the player it's lent to: the loan the page shows,
+   * by its id, then the page read again. At its player's own page alone, never at a guest's: while
+   * the view says it's lent, the line under the header and the cog offer Take back.
+   * @returns Whether it ended that loan.
+   */
+  takeBack?: (loanId: string) => Promise<boolean>
 }
 
 /**
@@ -170,6 +188,20 @@ export type CompanionRow = {
   panes: string[]
   reconnecting: boolean
   openCompanion: (key: string) => void
+}
+
+/**
+ * A character's loan as its table offers it (item 107), as `useLoanEntry` has it: in its own
+ * pane's cog, its line and button; under why there's no sheet, where there's no cog, the guest's
+ * Give back, as the absent player's Take back is in the line under the header already, sheet or
+ * none; what opens Take back from that line, while the character is lent; and the confirm both ask
+ * in.
+ */
+export type LoanEntry = {
+  loan?: SheetSettingsProps['loan']
+  noSheet?: SheetSettingsProps['loan']
+  onTakeBack?: () => void
+  confirm: ReactNode
 }
 
 /**

@@ -39,6 +39,12 @@ const character = (name: string, player?: string) => ({
   ...(player && { player }),
 })
 
+/** A character's loan to this player (item 107). */
+const lentTo = (player: string) => ({
+  loanId: `loan-${player}`,
+  player,
+})
+
 describe('utils/campaign-order, the campaign page (v0.39)', () => {
   describe('attentionOf', () => {
     it('needs the Gamemaster for a current refusal, of any reason, or a first connection', () => {
@@ -206,6 +212,8 @@ describe('utils/campaign-order, the campaign page (v0.39)', () => {
         ],
         chosen: 2,
         total: 3,
+        // Changed on purpose (item 107): none of them lent.
+        lent: [],
       })
     })
 
@@ -242,6 +250,32 @@ describe('utils/campaign-order, the campaign page (v0.39)', () => {
         shown: [],
         chosen: 0,
         total: 0,
+        // Changed on purpose (item 107).
+        lent: [],
+      })
+    })
+
+    it('lists each character lent, of every one, not only the five shown, with who plays it (item 107)', () => {
+      const seats = seatsOf({
+        characters: [
+          { ...character('A', 'Ann'), lentTo: lentTo('Ben') },
+          character('B', 'Ben'),
+          character('C'),
+          character('D', 'Dee'),
+          character('E', 'Eve'),
+          { ...character('F', 'Fay'), lentTo: lentTo('Dee') },
+        ],
+      })
+
+      expect(seats.lent).toEqual([
+        { id: 'a', character: 'A', guest: 'Ben' },
+        { id: 'f', character: 'F', guest: 'Dee' },
+      ])
+      // Its seat drawn as ever: who sits there, its player.
+      expect(seats.shown[0]).toEqual({
+        character: 'A',
+        player: 'Ann',
+        initials: 'A',
       })
     })
   })

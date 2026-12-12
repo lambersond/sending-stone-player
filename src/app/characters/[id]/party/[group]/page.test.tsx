@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react'
 import { notFound } from 'next/navigation'
 import NotFound from './not-found'
 import CharacterPartyPage, { generateMetadata } from './page'
-import { getCharacter } from '@/db/characters'
 import { getGroupView } from '@/db/party'
+import { getPlayerSeat, playerSeat } from '@/db/seats'
 import { shapedRefusal } from '@/db/wild-shape'
 import { requireUser } from '@/lib/session'
 import type { PartyPage as RealPartyPage } from '@/features/party/components/party-page/party-page'
@@ -14,7 +14,11 @@ jest.mock('next/navigation', () => ({
     throw new Error('NEXT_NOT_FOUND')
   }),
 }))
-jest.mock('@/db/characters', () => ({ getCharacter: jest.fn() }))
+// The seat found for the user, by the real `characterOf` and `playerSeat`, as the page reads it.
+jest.mock('@/db/seats', () => ({
+  ...jest.requireActual('@/db/seats'),
+  getPlayerSeat: jest.fn(),
+}))
 jest.mock('@/db/party', () => ({
   ...jest.requireActual('@/db/party'),
   getGroupView: jest.fn(),
@@ -61,7 +65,9 @@ describe('app/characters/[id]/party/[group]/page', () => {
   beforeEach(() => {
     given = undefined
     jest.mocked(requireUser).mockResolvedValue({ id: 'user-1' } as any)
-    jest.mocked(getCharacter).mockResolvedValue(character)
+    jest
+      .mocked(getPlayerSeat)
+      .mockResolvedValue(playerSeat(character, 'user-1'))
     jest.mocked(getGroupView).mockResolvedValue(view)
     // Not transformed: no refusal.
     jest.mocked(shapedRefusal).mockReset()
@@ -71,7 +77,7 @@ describe('app/characters/[id]/party/[group]/page', () => {
     render(await CharacterPartyPage(props('char-1', 'company')))
 
     expect(requireUser).toHaveBeenCalledWith('/characters/char-1/party/company')
-    expect(getCharacter).toHaveBeenCalledWith('user-1', 'char-1')
+    expect(getPlayerSeat).toHaveBeenCalledWith('user-1', 'char-1')
     expect(getGroupView).toHaveBeenCalledWith(
       {
         role: 'player',
@@ -105,11 +111,54 @@ describe('app/characters/[id]/party/[group]/page', () => {
     })
   })
 
+  it('opens the party sheet of a character lent to the player, who takes into it as its player does (item 107)', async () => {
+    jest.mocked(getPlayerSeat).mockResolvedValue({
+      ...playerSeat(character, 'user-bob'),
+      guest: {
+        loanId: 'loan-1',
+        via: { id: 'char-vex', name: 'Vex', actorId: 'vex', manualDice: false },
+      },
+    })
+
+    render(await CharacterPartyPage(props('char-1', 'company')))
+
+    // Seen as Thorin's player sees it: by Thorin's actor, through Thorin's own way in.
+    expect(getGroupView).toHaveBeenCalledWith(
+      {
+        role: 'player',
+        campaignId: 'c1',
+        actorId: 'thorin',
+        characterId: 'char-1',
+        name: 'Thorin Oakenshield',
+      },
+      'company',
+    )
+    expect(shapedRefusal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 'user-bob',
+        characterId: 'char-1',
+        actorId: 'thorin',
+        guest: expect.objectContaining({ loanId: 'loan-1' }),
+      }),
+      expect.objectContaining({ transfer: { from: 'company', to: 'thorin' } }),
+    )
+    expect(given?.back).toEqual({
+      href: '/characters/char-1',
+      label: 'Back to Thorin Oakenshield',
+    })
+    expect(given?.takeInto).toEqual({
+      kind: 'own',
+      actorId: 'thorin',
+      name: 'Thorin Oakenshield',
+      api: '/api/characters/char-1',
+    })
+  })
+
   it("takes into no one for a character not in the campaign's roster", async () => {
     jest
-      .mocked(getCharacter)
+      .mocked(getPlayerSeat)
       // a character with no actor has null
-      .mockResolvedValue({ ...character, actorId: null })
+      .mockResolvedValue(playerSeat({ ...character, actorId: null }, 'user-1'))
 
     render(await CharacterPartyPage(props('char-1', 'company')))
 
@@ -146,7 +195,7 @@ describe('app/characters/[id]/party/[group]/page', () => {
   it.each([
     [
       "another player's character",
-      () => jest.mocked(getCharacter).mockResolvedValue(undefined),
+      () => jest.mocked(getPlayerSeat).mockResolvedValue(undefined),
     ],
     [
       'a party sheet the player may not see',

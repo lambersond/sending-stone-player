@@ -1,5 +1,6 @@
 import { playerSeat } from './seats'
 import { getCampaignStatus, getTableView, MESSAGE_LIMIT } from './table'
+import { MIDI_PROMPT_GRACE } from '@/constants/sending-stone'
 import { heldIceKnife, tableIceKnife } from '@/mocks/dice-asks'
 import {
   characterSheet,
@@ -16,6 +17,7 @@ import {
   wolfForm,
 } from '@/mocks/sending-stone'
 import { prismaMock } from '@/utils/test-utils-node'
+import type { SheetSeat } from '@/types/character'
 
 /** Thorin's player at his sheet. */
 const character = playerSeat(
@@ -45,6 +47,8 @@ const campaign = {
 beforeEach(() => {
   // The Gamemaster has rolled as no one, unless a test says otherwise (#156).
   prismaMock.rollRequest.findMany.mockResolvedValue([])
+  // No character is lent to or by the seat's player, unless a test says otherwise (item 107).
+  prismaMock.characterLoan.findMany.mockResolvedValue([])
 })
 
 describe('db/table', () => {
@@ -2778,5 +2782,234 @@ describe("db/table, the saves the game asks of the character's companions, from 
       expect(await getTableView(thorin)).not.toHaveProperty('companionPrompts')
       expect(prismaMock.diceAsk.findMany).not.toHaveBeenCalled()
     })
+  })
+})
+
+/** A loan as `seatLoans` reads it (item 107). */
+const seatLoan = (
+  id: string,
+  [characterId, name, actorId]: [string, string, string],
+  [guestCharacterId, guest]: [string, string],
+  manualDice = false,
+) => ({
+  id,
+  characterId,
+  guestCharacterId,
+  actorId,
+  manualDice,
+  character: { name },
+  guestCharacter: { name: guest },
+})
+
+/** What the game asks a seat's links' characters, as asked of them all at once (item 107). */
+const askingLinks = (prompts: object[], diceAsks: object[]) => {
+  prismaMock.rollPrompt.findMany.mockImplementation(((query: any) =>
+    Promise.resolve(
+      typeof query.where.actorId === 'object' ? prompts : [],
+    )) as any)
+  prismaMock.diceAsk.findMany.mockImplementation(((query: any) =>
+    Promise.resolve(
+      typeof query.where.actorId === 'object' ? diceAsks : [],
+    )) as any)
+}
+
+describe('db/table, the characters a seat also plays, from item 107', () => {
+  const ORIGIN = 'https://my-game.forge-vtt.com'
+  const NOW = Date.parse('2026-12-11T20:00:00Z')
+  const at = (time: string) => new Date(`2026-12-11T${time}Z`)
+  /** Bilbo's player at Bilbo's own page, typing nothing in there. */
+  const bilbo = playerSeat(
+    {
+      id: 'char-bilbo',
+      name: 'Bilbo',
+      gameUrl: ORIGIN,
+      campaignTitle: 'The Lonely Mountain',
+      campaignId: 'c1',
+      actorId: 'actor-bilbo',
+    },
+    'user-bilbo',
+  )
+  // Thorin, whose switch types his dice in, and Vex lent to Bilbo's player; Bilbo lent to Dori's.
+  const thorinLent = seatLoan(
+    'loan-thorin',
+    ['char-thorin', 'Thorin', PARTY.thorin],
+    ['char-bilbo', 'Bilbo'],
+    true,
+  )
+  const vexLent = seatLoan(
+    'loan-vex',
+    ['char-vex', 'Vex', PARTY.vex],
+    ['char-bilbo', 'Bilbo'],
+  )
+  const bilboLent = seatLoan(
+    'loan-bilbo',
+    ['char-bilbo', 'Bilbo', 'actor-bilbo'],
+    ['char-dori', 'Dori'],
+  )
+  const held = (
+    features: string[] = ['prompts', 'manualDice', 'diceAsks'],
+    rollKinds = ['save', 'dice'],
+  ) =>
+    prismaMock.campaign.findUnique.mockResolvedValue({
+      ...campaign,
+      origin: ORIGIN,
+      characters: [
+        { id: PARTY.thorin, name: 'Thorin' },
+        { id: PARTY.vex, name: 'Vex' },
+        { id: 'actor-bilbo', name: 'Bilbo' },
+      ],
+      rollsEnabled: true,
+      rollKinds,
+      rollFeatures: features,
+      bridgePolledAt: new Date(NOW - 5000),
+    } as any)
+
+  beforeEach(() => {
+    jest.useFakeTimers({ now: NOW })
+    prismaMock.chatMessage.findMany.mockResolvedValue([])
+    prismaMock.actorSheet.findUnique.mockResolvedValue(null)
+    // Vex's turn, in the encounter under way.
+    prismaMock.combat.findMany.mockResolvedValue([
+      {
+        data: combat({
+          combatantId: 'c-vex',
+          combatants: [
+            combatant({ id: 'c-thorin', character: PARTY.thorin }),
+            combatant({ id: 'c-vex', character: PARTY.vex }),
+          ],
+        }),
+      },
+    ] as any)
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
+  // The strip's order and which loans are links are `seatLoans`' and `orderedLinks`' (their own
+  // cases): here the loans are read in the strip's order, and the view gives what it answers.
+  it("gives, at a player's seat, the links and the loan seatLoans reads, each link with its news: the saves of every link read at once, the dice of those whose switch types them", async () => {
+    held()
+    prismaMock.characterLoan.findMany.mockResolvedValue([
+      thorinLent,
+      vexLent,
+      bilboLent,
+    ] as any)
+    askingLinks(
+      [
+        {
+          actorId: PARTY.vex,
+          data: { type: 'save', abilities: ['dex'], dc: 13, label: 'Fireball' },
+          expiresAt: at('20:01:00'),
+        },
+      ],
+      [diceAsked(PARTY.thorin, 'Ice Knife', at('20:02:00'))],
+    )
+
+    const view = await getTableView(bilbo)
+
+    expect(view.alsoPlaying).toEqual([
+      {
+        characterId: 'char-thorin',
+        name: 'Thorin',
+        status: 'lent',
+        news: [{ kind: 'ask', label: 'Ice Knife', dice: true }],
+      },
+      {
+        characterId: 'char-vex',
+        name: 'Vex',
+        status: 'lent',
+        news: [
+          { kind: 'ask', label: 'Dexterity saving throw' },
+          { kind: 'turn' },
+        ],
+      },
+    ])
+    expect(view.lentTo).toEqual({ loanId: 'loan-bilbo', name: 'Dori' })
+    // The saves of every link at once; the dice of only those whose switch types them.
+    expect(prismaMock.rollPrompt.findMany).toHaveBeenCalledWith({
+      where: {
+        campaignId: 'c1',
+        actorId: { in: [PARTY.thorin, PARTY.vex] },
+        closedAt: null,
+        expiresAt: { gt: new Date(NOW - MIDI_PROMPT_GRACE) },
+      },
+      orderBy: { openedAt: 'asc' },
+      select: { actorId: true, data: true, expiresAt: true },
+    })
+    expect(prismaMock.diceAsk.findMany).toHaveBeenCalledWith({
+      where: {
+        campaignId: 'c1',
+        actorId: { in: [PARTY.thorin] },
+        ofActorId: null,
+        closedAt: null,
+        expiresAt: { gt: new Date(NOW) },
+      },
+      orderBy: { askedAt: 'asc' },
+      select: { actorId: true, data: true, expiresAt: true },
+    })
+  })
+
+  it("reads no link's saves or dice where the campaign takes neither the saves the game asks nor typed dice, though a link's switch types them: their turns alone", async () => {
+    held([], ['save'])
+    prismaMock.characterLoan.findMany.mockResolvedValue([
+      thorinLent,
+      vexLent,
+    ] as any)
+
+    const view = await getTableView(bilbo)
+
+    expect(view.alsoPlaying).toEqual([
+      { characterId: 'char-thorin', name: 'Thorin', status: 'lent', news: [] },
+      {
+        characterId: 'char-vex',
+        name: 'Vex',
+        status: 'lent',
+        news: [{ kind: 'turn' }],
+      },
+    ])
+    expect(prismaMock.rollPrompt.findMany).not.toHaveBeenCalled()
+    expect(prismaMock.diceAsk.findMany).not.toHaveBeenCalled()
+  })
+
+  it('reads no news where the seat has no loans either way', async () => {
+    held()
+    askingLinks([], [])
+
+    const view = await getTableView(bilbo)
+
+    expect(view).not.toHaveProperty('alsoPlaying')
+    expect(view).not.toHaveProperty('lentTo')
+    // The seat's own saves alone, by its actor.
+    expect(prismaMock.rollPrompt.findMany).toHaveBeenCalledTimes(1)
+    expect(prismaMock.rollPrompt.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ actorId: 'actor-bilbo' }),
+      }),
+    )
+    expect(prismaMock.diceAsk.findMany).not.toHaveBeenCalled()
+  })
+
+  it.each<[string, SheetSeat]>([
+    [
+      "the Gamemaster's seat",
+      { ...bilbo, role: 'gm', userId: 'gm-1', characterId: null },
+    ],
+    [
+      "a companion's seat",
+      {
+        ...bilbo,
+        actorId: 'wolfBrakka',
+        companion: { of: 'actor-bilbo', entry: mockCompanionEntry() },
+      },
+    ],
+  ])('says nothing of loans at %s', async (_, seat) => {
+    held()
+    prismaMock.characterLoan.findMany.mockResolvedValue([thorinLent] as any)
+
+    const view = await getTableView(seat)
+
+    expect(view).not.toHaveProperty('alsoPlaying')
+    expect(view).not.toHaveProperty('lentTo')
   })
 })

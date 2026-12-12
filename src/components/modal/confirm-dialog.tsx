@@ -8,6 +8,7 @@ import type { ConfirmDialogProps } from './types'
 export function ConfirmDialog({
   trigger,
   triggerLabel,
+  triggerId,
   triggerClassName,
   ...asked
 }: Readonly<ConfirmDialogProps>) {
@@ -16,7 +17,10 @@ export function ConfirmDialog({
   return (
     <>
       <button
+        id={triggerId}
         type='button'
+        // Says it opens a dialog, which a screen reader tells from a button that acts at once.
+        aria-haspopup='dialog'
         aria-label={triggerLabel}
         title={triggerLabel}
         onClick={() => setOpen(true)}

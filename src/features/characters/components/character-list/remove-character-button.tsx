@@ -6,9 +6,14 @@ import { ConfirmDialog } from '@/components/modal/confirm-dialog'
 import { ICON_TARGET } from '@/constants/buttons'
 import type { RemoveCharacterButtonProps } from './types'
 
+/**
+ * Delete, on one of the player's own characters in their characters list, after asking; from item
+ * 107, saying the loans it ends besides.
+ */
 export function RemoveCharacterButton({
   characterId,
   name,
+  ends,
   onRemove,
 }: Readonly<RemoveCharacterButtonProps>) {
   return (
@@ -21,7 +26,7 @@ export function RemoveCharacterButton({
       onConfirm={() => onRemove(characterId)}
       danger
     >
-      <DeleteCharacterWarning name={name} />
+      <DeleteCharacterWarning name={name} ends={ends} />
     </ConfirmDialog>
   )
 }

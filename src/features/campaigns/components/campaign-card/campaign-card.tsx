@@ -25,13 +25,16 @@ import { LastHeard } from '../campaign-status/last-heard'
 import { statusOf } from '../campaign-status/utils'
 import { FoundrySettingsSection } from '../foundry-settings/foundry-settings'
 import { SecretForm } from '../secret-form/secret-form'
+import { loanControl, removeEnds } from './utils'
 import { LocalTime } from '@/components/local-time/local-time'
 import { ClearChat } from '@/features/campaigns/components/campaign-controls/clear-chat'
 import { DeleteCampaign } from '@/features/campaigns/components/campaign-controls/delete-campaign'
 import { InviteLink } from '@/features/campaigns/components/campaign-controls/invite-link'
+import { LendCharacter } from '@/features/campaigns/components/campaign-controls/lend-character'
 import { RemovePlayer } from '@/features/campaigns/components/campaign-controls/remove-player'
 import { ResetLink } from '@/features/campaigns/components/campaign-controls/reset-link'
 import { RevokeCookbookLink } from '@/features/campaigns/components/campaign-controls/revoke-cookbook-link'
+import { TakeBackCharacter } from '@/features/campaigns/components/campaign-controls/take-back-character'
 import { subOf } from '@/features/campaigns/components/campaign-row/utils'
 import {
   chatText,
@@ -49,6 +52,10 @@ import {
 import type { CampaignCardProps } from './types'
 import type { CampaignRefusal, OwnedCampaign } from '@/types/campaign'
 
+/** A chip after a character's player, such as "Cookbook linked". */
+const ROW_CHIP =
+  'shrink-0 rounded-full border border-primary/30 bg-primary/5 px-2 py-0.5 text-xs font-medium text-primary-text'
+
 /**
  * One of a Gamemaster's campaigns, as its page shows it beside the index or in its place (round
  * 0.39.0): its head, why Foundry's posts were refused if they were, then its characters and party
@@ -63,6 +70,8 @@ export function CampaignCard({
   resetInvite,
   removePlayer,
   revokeCookbookLink,
+  lend,
+  takeBack,
   clearChat,
   remove,
 }: Readonly<CampaignCardProps>) {
@@ -105,6 +114,8 @@ export function CampaignCard({
             campaign={campaign}
             removePlayer={removePlayer}
             revokeCookbookLink={revokeCookbookLink}
+            lend={lend}
+            takeBack={takeBack}
           />
           <CampaignParties campaign={campaign} />
         </div>
@@ -242,14 +253,21 @@ export function CampaignCard({
 
 /**
  * A campaign's characters: each a link to its sheet, its companions under its name, and who plays
- * it, with their cookbook link and its revoke, and Remove; else why there are none yet.
+ * it, and who for them while it's lent, with their cookbook link and its revoke, Take back while
+ * it's lent or Lend where there's someone to lend it to (item 107), and Remove; else why there are
+ * none yet.
  */
 function Characters({
   campaign,
   removePlayer,
   revokeCookbookLink,
+  lend,
+  takeBack,
 }: Readonly<
-  Pick<CampaignCardProps, 'campaign' | 'removePlayer' | 'revokeCookbookLink'>
+  Pick<
+    CampaignCardProps,
+    'campaign' | 'removePlayer' | 'revokeCookbookLink' | 'lend' | 'takeBack'
+  >
 >) {
   return (
     <section className='grid gap-2'>
@@ -288,6 +306,8 @@ function Characters({
                     characterId: character.characterId,
                   }
                 : undefined
+            // Its loan's control, Take back or Lend, where it has one (item 107).
+            const loan = loanControl(character)
             return (
               <li
                 key={character.id}
@@ -306,8 +326,10 @@ function Characters({
                 ) : (
                   link
                 )}
-                {/* No wider than the row, under the name: its player's name wraps first. */}
-                <span className='flex min-w-0 items-center gap-1'>
+                {/* No wider than the row, under the name. Its parts wrap onto a line of their own
+                    where they don't fit beside its player's name, kept whole where it fits, as
+                    with who plays it while lent (item 107); a name too long for the row wraps. */}
+                <span className='flex min-w-0 flex-wrap items-center gap-1'>
                   <span
                     className={clsx(
                       'text-xs wrap-anywhere',
@@ -318,11 +340,18 @@ function Characters({
                   >
                     {character.player ?? 'Not chosen yet'}
                   </span>
+                  {/* Who plays it for its player while it's lent (item 107): a name too long
+                      for the row wraps inside it. */}
+                  {character.lentTo && (
+                    <span
+                      className={clsx(ROW_CHIP, 'max-w-full wrap-anywhere')}
+                    >
+                      Played by {character.lentTo.player}
+                    </span>
+                  )}
                   {/* Its player's Magical Recipe Book linked to it (module 0.38.0). */}
                   {character.cookbookLinked && (
-                    <span className='shrink-0 rounded-full border border-primary/30 bg-primary/5 px-2 py-0.5 text-xs font-medium text-primary-text'>
-                      Cookbook linked
-                    </span>
+                    <span className={ROW_CHIP}>Cookbook linked</span>
                   )}
                   {character.cookbookLinked &&
                     control &&
@@ -332,8 +361,28 @@ function Characters({
                         revoke={revokeCookbookLink}
                       />
                     )}
+                  {/* Drawn anew for each loan, so that focus finds the one in its place. */}
+                  {control && loan?.kind === 'take-back' && takeBack && (
+                    <TakeBackCharacter
+                      key={loan.lentTo.loanId}
+                      {...control}
+                      lentTo={loan.lentTo}
+                      takeBack={takeBack}
+                    />
+                  )}
+                  {control && loan?.kind === 'lend' && lend && (
+                    <LendCharacter
+                      {...control}
+                      offers={loan.offers}
+                      lend={lend}
+                    />
+                  )}
                   {control && (
-                    <RemovePlayer {...control} remove={removePlayer} />
+                    <RemovePlayer
+                      {...control}
+                      ends={removeEnds(character)}
+                      remove={removePlayer}
+                    />
                   )}
                 </span>
               </li>

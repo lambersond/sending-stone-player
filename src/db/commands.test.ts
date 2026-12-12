@@ -1,7 +1,11 @@
 /**
  * @jest-environment node
  */
-import { due } from './commands'
+import { Prisma } from '@prisma/client'
+import { due, holdCommand } from './commands'
+import { ROLLS_KEPT_FOR } from '@/constants/sending-stone'
+import { prismaMock } from '@/utils/test-utils-node'
+import type { SheetSeat } from '@/types/character'
 
 describe('db/commands', () => {
   it('notes a key at most once every so often, forgetting each whose time has passed', () => {
@@ -22,5 +26,108 @@ describe('db/commands', () => {
     ])
     expect(due(noted, 'b', 1000, 11_601)).toBe(true)
     expect(due(noted, 'a', 1000, 11_999)).toBe(false)
+  })
+})
+
+describe("db/commands, holdCommand, from item 107 at a guest's seat too", () => {
+  const NOW = Date.parse('2026-12-11T20:00:00.000Z')
+  const row = {
+    campaignId: 'c1',
+    actorId: 'actor-thorin',
+    kind: 'roll',
+    payload: { kind: 'ability', ability: 'str' },
+  }
+  const player: SheetSeat = {
+    name: 'Thorin Oakenshield',
+    gameUrl: 'https://my-game.forge-vtt.com',
+    campaignTitle: 'The Lonely Mountain',
+    campaignId: 'c1',
+    actorId: 'actor-thorin',
+    role: 'player',
+    userId: 'user-thorin',
+    characterId: 'char-thorin',
+  }
+  const guest: SheetSeat = {
+    ...player,
+    userId: 'user-bilbo',
+    guest: {
+      loanId: 'loan-1',
+      via: {
+        id: 'char-bilbo',
+        name: 'Bilbo',
+        actorId: 'actor-bilbo',
+        manualDice: false,
+      },
+    },
+  }
+  const gm: SheetSeat = {
+    ...player,
+    role: 'gm',
+    userId: 'gm-1',
+    characterId: null,
+  }
+  const held = (seat: SheetSeat, more: Record<string, unknown> = {}) => [
+    [
+      {
+        data: {
+          campaignId: 'c1',
+          characterId: seat.characterId,
+          role: seat.role,
+          requestedById: seat.userId,
+          ...more,
+          actorId: 'actor-thorin',
+          kind: 'roll',
+          payload: row.payload,
+          createdAt: new Date(NOW),
+        },
+        select: { id: true },
+      },
+    ],
+  ]
+
+  beforeEach(() => {
+    prismaMock.rollRequest.create.mockResolvedValue({ id: 'r1' } as any)
+  })
+
+  it.each([
+    ["a player's", player, {}],
+    ["the Gamemaster's", gm, {}],
+    // The loan's end drops it while it waits; the character's limits and clashes are its player's.
+    ["a guest's, naming its loan", guest, { loanId: 'loan-1' }],
+  ])("holds %s row as the character's", async (_, seat, more) => {
+    await expect(holdCommand(seat, row, NOW)).resolves.toStrictEqual({
+      id: 'r1',
+    })
+    expect(prismaMock.rollRequest.create.mock.calls).toStrictEqual(
+      held(seat, more),
+    )
+    expect(prismaMock.rollRequest.deleteMany).toHaveBeenCalledWith({
+      where: expect.objectContaining({
+        createdAt: { lt: new Date(NOW - ROLLS_KEPT_FOR) },
+      }),
+    })
+  })
+
+  it("refuses a guest's row whose loan ended after the seat was read, as a campaign gone is", async () => {
+    prismaMock.rollRequest.create.mockRejectedValue(
+      new Prisma.PrismaClientKnownRequestError('Refused', {
+        code: 'P2003',
+        clientVersion: Prisma.prismaVersion.client,
+        meta: {
+          modelName: 'RollRequest',
+          constraint: 'roll_request_loanId_fkey',
+        },
+      }),
+    )
+
+    await expect(holdCommand(guest, row, NOW)).resolves.toStrictEqual({
+      status: 409,
+      reason: 'unavailable',
+    })
+    expect(prismaMock.rollRequest.deleteMany).not.toHaveBeenCalled()
+
+    const down = new Error('db down')
+    prismaMock.rollRequest.create.mockRejectedValue(down)
+    await expect(holdCommand(guest, row, NOW)).rejects.toBe(down)
   })
 })

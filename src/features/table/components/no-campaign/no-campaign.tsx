@@ -2,11 +2,12 @@
 
 import { Ticket } from 'lucide-react'
 import Link from 'next/link'
+import { NO_TABLE_BLOCK, NO_TABLE_LINK } from '@/features/table/constants'
 
 /** For a character from before invite links, or whose campaign was removed. */
 export function NoCampaign({ name }: Readonly<{ name: string }>) {
   return (
-    <div className='mx-auto flex max-w-md flex-col items-center px-4 py-12 text-center md:py-16'>
+    <div className={NO_TABLE_BLOCK}>
       <Ticket aria-hidden className='size-8 text-primary' />
       <h2 className='mt-4 text-lg font-semibold'>
         {name} isn&apos;t in a campaign
@@ -16,10 +17,7 @@ export function NoCampaign({ name }: Readonly<{ name: string }>) {
         choose your character there. You can then remove this one from your
         characters.
       </p>
-      <Link
-        href='/characters'
-        className='mt-6 rounded-lg px-3 py-1.5 text-sm font-medium text-primary-text transition-colors hover:bg-primary/10'
-      >
+      <Link href='/characters' className={NO_TABLE_LINK}>
         Your characters
       </Link>
     </div>

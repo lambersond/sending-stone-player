@@ -22,6 +22,8 @@ const SECTIONS = [
   'Combat',
   'Settings',
   'What your Gamemaster turns on',
+  // Changed on purpose (item 107): lending a character, before signing in and out.
+  'Lending a character',
   // Changed on purpose (item 140): signing in and out, on a public device too.
   'Signing in and out',
 ]
@@ -49,7 +51,7 @@ describe('features/help/components/help-panel', () => {
     localStorage.clear()
   })
 
-  it('opens at its title for the player: the box, then the Go to chips and the nine sections', () => {
+  it('opens at its title for the player: the box, then the Go to chips and the ten sections', () => {
     renderPanel({
       shown: view({ rollsToTable: ['skill', 'dice'], laterDice: true }),
     })
@@ -88,6 +90,29 @@ describe('features/help/components/help-panel', () => {
         .map(heading => heading.textContent),
     ).toEqual(['In this game, for Thorin', ...SECTIONS])
   })
+
+  // Item 107: the seat reaches Help's words; which part says what at which seat is helpSections'.
+  it.each([
+    [
+      'player',
+      false,
+      'In Foundry. Nothing changes there: the character stays its own player’s, and the rolls made for it are theirs.',
+    ],
+    [
+      'Gamemaster',
+      true,
+      'In Foundry. Nothing changes there: the character stays its own player’s, and its guest’s rolls are made as its own player’s. Don’t make the guest an Owner of it in Foundry:',
+    ],
+  ])(
+    'at the %s’s seat, says what changes in Foundry for a lent character in that seat’s words',
+    (_seat, gm, words) => {
+      renderPanel({ gm, shown: view({ gm: { rolls: 'off' } }) })
+
+      expect(screen.getByText('In Foundry.').closest('p')).toHaveTextContent(
+        words,
+      )
+    },
+  )
 
   it.each([
     ['player', 'is', false, true],

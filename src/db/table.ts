@@ -5,16 +5,19 @@ import {
   PROMPT_NOTICE_FOR,
   ROLLS_KEPT_FOR,
 } from '@/constants/sending-stone'
-import { companionDiceAsks, viewDiceAsks } from '@/db/dice-asks'
+import { companionDiceAsks, openDiceAsks, viewDiceAsks } from '@/db/dice-asks'
+import { seatLoans } from '@/db/loans'
 import { coinsAvailable } from '@/utils/coins'
 import { companionAsks } from '@/utils/companion-asks'
 import { companionRoster, tableCompanion } from '@/utils/companions'
+import { seesDiceAsks } from '@/utils/dice-asks'
 import { effectsAvailable } from '@/utils/effect-commands'
 import { favoritesAvailable } from '@/utils/favorite-commands'
 import { gameNames } from '@/utils/game-names'
 import { gmRollParts, gmRollsKey } from '@/utils/gm-rolls'
 import { hitPointsAvailable } from '@/utils/hit-points'
 import { isLive } from '@/utils/live'
+import { linkNews } from '@/utils/loans'
 import { tableGroups } from '@/utils/party'
 import { toTablePrompts } from '@/utils/prompts'
 import { removalsAvailable } from '@/utils/removals'
@@ -38,12 +41,14 @@ import { transfersAvailable } from '@/utils/transfers'
 import { wildShapeAvailable } from '@/utils/wild-shape'
 import type { CampaignStatus } from './types'
 import type { SheetSeat } from '@/types/character'
+import type { AlsoLink, LoanLink } from '@/types/loans'
 import type {
   CharacterSheet,
   CombatSnapshot,
   CommandResult,
   CompanionEntry,
   ConnectedCharacter,
+  GameNames,
   SerializedMessage,
 } from '@/types/sending-stone'
 import type { TableView, Viewer } from '@/types/table'
@@ -260,6 +265,24 @@ export function heldPrompts(campaignId: string, actorId: string, now: number) {
   })
 }
 
+/**
+ * The saves the game asks of some of a campaign's actors, still open, Midi-QOL's a while after
+ * their time runs out, oldest first, by which a view marks each one asked: from module 0.41.0 a
+ * character's companions, by their keys, and from item 107 a seat's other characters.
+ */
+function openPrompts(campaignId: string, actorIds: string[], now: number) {
+  return prisma.rollPrompt.findMany({
+    where: {
+      campaignId,
+      actorId: { in: actorIds },
+      closedAt: null,
+      expiresAt: { gt: new Date(now - MIDI_PROMPT_GRACE) },
+    },
+    orderBy: { openedAt: 'asc' },
+    select: { actorId: true, data: true, expiresAt: true },
+  })
+}
+
 /** What a table reads of its campaign. */
 const TABLE_CAMPAIGN = {
   id: true,
@@ -355,12 +378,21 @@ export async function getTableView(
   const own = ownCompanions(seat, companions)
   const rolls = seatRolls(seat, campaign)
   const now = Date.now()
-  const [messages, combats, sheet, prompts, made, asked, diceAsks, diceAsked] =
-    await readTable(seat, campaign.id, viewer, own, rolls, now)
+  const [
+    [messages, combats, sheet, prompts, made, asked, diceAsks, diceAsked],
+    loans,
+  ] = await Promise.all([
+    readTable(seat, campaign.id, viewer, own, rolls, now),
+    // A player's other characters, from item 107: none read at the Gamemaster's seat.
+    seatLoans(seat),
+  ])
   const sheetVersion = sheet?.updatedAt.toISOString()
-  const heals = await healingUses(made, seat)
   // The game's names for its abilities and skills, as the seat's sheet, read already, has them.
   const names = gameNames(sheet?.data as unknown as CharacterSheet | undefined)
+  const [heals, alsoPlaying] = await Promise.all([
+    healingUses(made, seat),
+    linksWithNews(loans.links, campaign.id, rolls, combats, names, now),
+  ])
   const waiting = companionAsks(asked, now, diceAsked, names)
 
   // The party sheets the seat may open, from module 0.30.0: never who else may.
@@ -409,6 +441,8 @@ export async function getTableView(
       companions: own.map(entry => tableCompanion(entry, campaign.origin)),
     }),
     ...(waiting.length > 0 && { companionPrompts: waiting }),
+    ...(alsoPlaying.length > 0 && { alsoPlaying }),
+    ...(loans.lentTo && { lentTo: loans.lentTo }),
     ...seatAllows(seat, campaign, connected, listed, roster, now),
     // Whether the player may type in their own dice follows what the game said last, stored,
     // never whether it polled lately, so a gap in polling never changes how they roll.
@@ -424,6 +458,55 @@ export async function getTableView(
     // What the campaign shows of creatures not of the party, from module 0.50.0, for Help.
     ...(viewer.health && { health: viewer.health }),
   }
+}
+
+/**
+ * A seat's strip's links with their news (item 107): what the game asks of each link's character,
+ * read for all of them at once, its saves while the campaign takes them and its dice while the
+ * link's own switch types them (`seesDiceAsks`), said as a companion's asks are
+ * (`companionAsks`); and its turn, in the combats the view read already. Nothing is read without
+ * links.
+ * @param combats - Every combat held for the campaign, most recently changed first.
+ * @param names - The game's names for its abilities and skills, as the seat's sheet has them.
+ */
+async function linksWithNews(
+  links: LoanLink[],
+  campaignId: string,
+  rolls: ReturnType<typeof seatRolls>,
+  combats: { data: unknown }[],
+  names: GameNames,
+  now: number,
+): Promise<AlsoLink[]> {
+  if (links.length === 0) return []
+  const typing = links.filter(({ manualDice }) =>
+    seesDiceAsks({ role: 'player', manualDice }, rolls.rollsToTable),
+  )
+  const [prompts, diceAsked] = await Promise.all([
+    rolls.rollFeatures.includes('prompts')
+      ? openPrompts(
+          campaignId,
+          links.map(({ actorId }) => actorId),
+          now,
+        )
+      : [],
+    typing.length > 0
+      ? openDiceAsks(
+          campaignId,
+          typing.map(({ actorId }) => actorId),
+          // Asked in the character's own runs, not its companions'.
+          null,
+          now,
+        )
+      : [],
+  ])
+  const asked = companionAsks(prompts, now, diceAsked, names)
+  const snapshots = combats.map(({ data }) => data as CombatSnapshot)
+  return links.map(({ characterId, name, status, actorId }) => ({
+    characterId,
+    name,
+    status,
+    news: linkNews({ actorId }, snapshots, asked),
+  }))
 }
 
 /**
@@ -521,16 +604,11 @@ function readTable(
       : [],
     // Its companions' still open, from module 0.41.0, oldest first, to mark each one asked.
     companionsAsked
-      ? prisma.rollPrompt.findMany({
-          where: {
-            campaignId,
-            actorId: { in: own.map(({ key }) => key) },
-            closedAt: null,
-            expiresAt: { gt: new Date(now - MIDI_PROMPT_GRACE) },
-          },
-          orderBy: { openedAt: 'asc' },
-          select: { actorId: true, data: true, expiresAt: true },
-        })
+      ? openPrompts(
+          campaignId,
+          own.map(({ key }) => key),
+          now,
+        )
       : [],
     viewDiceAsks(seat, rolls.rollsToTable, now),
     companionDiceAsks(

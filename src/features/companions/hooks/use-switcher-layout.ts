@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useRowFades } from '@/hooks/use-row-fades'
 import type { SwitcherCreature } from '@/features/companions/types'
 
 /** How far a tab is kept from either edge of the row as it's shown, clear of the fades. */
@@ -19,7 +20,6 @@ export function useSwitcherLayout(
   const ghost = useRef<HTMLDivElement>(null)
   const row = useRef<HTMLDivElement>(null)
   const [avatars, setAvatars] = useState(false)
-  const [fades, setFades] = useState({ left: false, right: false })
   // As the latest render has them, for what the row's observer measures.
   const latest = useRef({ chosen, avatars })
   useLayoutEffect(() => {
@@ -33,25 +33,7 @@ export function useSwitcherLayout(
     .join('|')
 
   // A fade at each edge a tab runs past, not where only the row's padding does.
-  const measureFades = useCallback(() => {
-    const element = row.current
-    const first = element?.firstElementChild
-    const last = element?.lastElementChild
-    if (
-      !element ||
-      !(first instanceof HTMLElement) ||
-      !(last instanceof HTMLElement)
-    ) {
-      return
-    }
-    const left = first.offsetLeft < element.scrollLeft - 1
-    const right =
-      last.offsetLeft + last.offsetWidth >
-      element.scrollLeft + element.clientWidth + 1
-    setFades(held =>
-      held.left === left && held.right === right ? held : { left, right },
-    )
-  }, [])
+  const { fades, measure: measureFades } = useRowFades(row)
   // A creature's tab, or its avatar, as drawn now.
   const tabOf = useCallback(
     (key: string) =>

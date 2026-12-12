@@ -9,6 +9,7 @@ import {
   Pin,
   Sparkles,
 } from 'lucide-react'
+import { EdgeFades } from '@/components/edge-fades/edge-fades'
 import { SWITCH_TAB, SWITCH_TAB_OFF, SWITCH_TAB_ON } from '@/constants/buttons'
 import { useSwitcherLayout } from '@/features/companions/hooks/use-switcher-layout'
 import { describe, shownName } from '@/features/companions/utils'
@@ -151,18 +152,7 @@ export function CreatureSwitcher({
           )
         })}
       </div>
-      {fades.left && (
-        <div
-          aria-hidden
-          className='pointer-events-none absolute inset-y-0 left-0 w-10 bg-linear-to-r from-card to-transparent'
-        />
-      )}
-      {fades.right && (
-        <div
-          aria-hidden
-          className='pointer-events-none absolute inset-y-0 right-0 w-10 bg-linear-to-l from-card to-transparent'
-        />
-      )}
+      <EdgeFades {...fades} />
     </div>
   )
 }

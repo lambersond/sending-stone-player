@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CampaignCard } from './campaign-card'
+import { CampaignChoiceContext } from '@/features/campaigns/hooks/use-campaign-choice'
+import type { Find } from '@/features/campaigns/types'
 import type { OwnedCampaign } from '@/types/campaign'
 
 const campaign = (fields: Partial<OwnedCampaign> = {}): OwnedCampaign => ({
@@ -68,6 +70,12 @@ const dishesTexts = () =>
   [...dishesSection().querySelectorAll('p')].map(
     ({ textContent }) => textContent,
   )
+
+/** A row's right group, its closed dialogs left out: its words and its buttons' names. */
+const groupOf = (row: HTMLElement) =>
+  [...(row.lastElementChild?.children ?? [])]
+    .filter(child => child.tagName !== 'DIALOG')
+    .map(child => child.textContent || child.getAttribute('aria-label'))
 
 /** A dialog as a browser shows it, which jsdom's doesn't: its first control focused. */
 class FocusingDialog extends HTMLDialogElement {
@@ -503,6 +511,210 @@ describe('components/campaigns/campaign-card', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Remove' }))
 
     expect(removePlayer).toHaveBeenCalledWith('char-1')
+  })
+
+  // Which row draws which is loanControl's, in utils.test.ts: here, that each is drawn and wired.
+  describe('its loans (item 107)', () => {
+    const VEX = {
+      characterId: 'char-vex',
+      player: 'Bob',
+      character: 'Vex',
+      holds: [],
+    }
+
+    /** The card with its loans' two actions. */
+    const renderLoans = (characters: OwnedCampaign['characters']) => {
+      const loans = {
+        lend: jest.fn(async () => true as const),
+        takeBack: jest.fn(async () => true),
+      }
+      render(
+        <CampaignCard
+          campaign={campaign({ characters })}
+          inviteUrl='https://stone.example/join/code-1'
+          changeSecret={jest.fn()}
+          resetInvite={jest.fn()}
+          removePlayer={jest.fn()}
+          clearChat={jest.fn()}
+          remove={jest.fn()}
+          {...loans}
+        />,
+      )
+      return loans
+    }
+
+    it('lends a row with someone to lend it to, from a hand before Remove, and draws none where loanControl gives none', async () => {
+      const user = userEvent.setup()
+      const { lend } = renderLoans([
+        {
+          id: 'thorin',
+          name: 'Thorin',
+          player: 'Alice',
+          characterId: 'char-1',
+          offers: [VEX],
+        },
+        // Its Gamemaster's own, chosen and unlent, offers left out as listOwnedCampaigns gives it.
+        { id: 'gimli', name: 'Gimli', player: 'Gail', characterId: 'char-2' },
+      ])
+
+      const [thorin, gimli] = screen.getAllByRole('listitem')
+      expect(groupOf(thorin)).toEqual([
+        'Alice',
+        'Lend Thorin',
+        'Remove Alice as Thorin',
+      ])
+      expect(groupOf(gimli)).toEqual(['Gail', 'Remove Gail as Gimli'])
+
+      await user.click(
+        within(thorin).getByRole('button', { name: 'Lend Thorin' }),
+      )
+      await user.click(
+        within(screen.getByRole('dialog', { name: 'Lend Thorin' })).getByRole(
+          'button',
+          { name: 'Lend Thorin' },
+        ),
+      )
+      expect(lend).toHaveBeenCalledWith('char-1', 'char-vex')
+    })
+
+    it('offers no hand without a way to lend', () => {
+      renderCard({
+        characters: [
+          {
+            id: 'thorin',
+            name: 'Thorin',
+            player: 'Alice',
+            characterId: 'char-1',
+            offers: [VEX],
+          },
+        ],
+      })
+
+      expect(screen.queryByRole('button', { name: 'Lend Thorin' })).toBeNull()
+      expect(
+        screen.getByRole('button', { name: 'Remove Alice as Thorin' }),
+      ).toBeInTheDocument()
+    })
+
+    it('says who plays a lent row, chipped after its player, and takes it back from an arrow in Lend’s place', async () => {
+      const user = userEvent.setup()
+      const { takeBack } = renderLoans([
+        {
+          id: 'thorin',
+          name: 'Thorin',
+          player: 'Alice',
+          characterId: 'char-1',
+          cookbookLinked: true,
+          lentTo: { loanId: 'loan-1', player: 'Bob' },
+          offers: [VEX],
+        },
+      ])
+
+      const [thorin] = screen.getAllByRole('listitem')
+      expect(groupOf(thorin)).toEqual([
+        'Alice',
+        'Played by Bob',
+        'Cookbook linked',
+        'Take back Thorin from Bob',
+        'Remove Alice as Thorin',
+      ])
+      // Drawn as "Cookbook linked" is, a long name wrapping inside it.
+      expect(within(thorin).getByText('Played by Bob')).toHaveClass(
+        'rounded-full',
+        'border-primary/30',
+        'text-primary-text',
+        'max-w-full',
+        'wrap-anywhere',
+      )
+
+      await user.click(
+        within(thorin).getByRole('button', {
+          name: 'Take back Thorin from Bob',
+        }),
+      )
+      await user.click(
+        within(
+          screen.getByRole('dialog', { name: 'Take back Thorin from Bob?' }),
+        ).getByRole('button', { name: 'Take back' }),
+      )
+      expect(takeBack).toHaveBeenCalledWith('char-1', 'loan-1')
+    })
+
+    it('draws a new Take back for a row lent anew, for focus to land on, where one pressed for the loan before ended nothing', async () => {
+      const user = userEvent.setup()
+      const focusNext = jest.fn<void, [Find]>()
+      // Taken back and lent to Carol from another tab: this one ends nothing.
+      const takeBack = jest.fn(async () => false)
+      const card = (lentTo: OwnedCampaign['characters'][number]['lentTo']) => (
+        <CampaignChoiceContext value={{ choose: jest.fn(), focusNext }}>
+          <CampaignCard
+            campaign={campaign({
+              characters: [
+                {
+                  id: 'thorin',
+                  name: 'Thorin',
+                  player: 'Alice',
+                  characterId: 'char-1',
+                  lentTo,
+                },
+              ],
+            })}
+            inviteUrl='https://stone.example/join/code-1'
+            changeSecret={jest.fn()}
+            resetInvite={jest.fn()}
+            removePlayer={jest.fn()}
+            clearChat={jest.fn()}
+            remove={jest.fn()}
+            lend={jest.fn()}
+            takeBack={takeBack}
+          />
+        </CampaignChoiceContext>
+      )
+      const { rerender } = render(card({ loanId: 'loan-1', player: 'Bob' }))
+
+      await user.click(
+        screen.getByRole('button', { name: 'Take back Thorin from Bob' }),
+      )
+      await user.click(
+        within(
+          screen.getByRole('dialog', { name: 'Take back Thorin from Bob?' }),
+        ).getByRole('button', { name: 'Take back' }),
+      )
+      expect(takeBack).toHaveBeenCalledWith('char-1', 'loan-1')
+      const [[find]] = focusNext.mock.calls
+      // The refreshed page, its row lent anew: its own Take back, not the one pressed redrawn.
+      rerender(card({ loanId: 'loan-2', player: 'Carol' }))
+      expect(find()).toBe(
+        screen.getByRole('button', { name: 'Take back Thorin from Carol' }),
+      )
+    })
+
+    it('says, before removing a player, the loans that ends: its guest’s, then theirs of others', async () => {
+      const user = userEvent.setup()
+      renderLoans([
+        {
+          id: 'thorin',
+          name: 'Thorin',
+          player: 'Alice',
+          characterId: 'char-1',
+          lentTo: { loanId: 'loan-1', player: 'Bob' },
+          holds: [{ name: 'Bram', player: 'Carol' }],
+        },
+      ])
+
+      await user.click(
+        screen.getByRole('button', { name: 'Remove Alice as Thorin' }),
+      )
+      const words = [
+        ...screen
+          .getByRole('dialog', { name: 'Remove Alice as Thorin?' })
+          .querySelectorAll('p'),
+      ].map(({ textContent }) => textContent)
+      expect(words[0]).toMatch(/^Alice stops following The Lonely Mountain/)
+      expect(words[1]).toBe(
+        'Bob stops playing Thorin too. Alice stops playing Bram for Carol too.',
+      )
+    })
   })
 
   it('changes the secret', async () => {
@@ -966,7 +1178,9 @@ describe('components/campaigns/campaign-card', () => {
       ).toBeInTheDocument()
     })
 
-    it('keeps a linked row within the card on a phone: its right group no wider than the row, the player’s name wrapping before the chip', () => {
+    // Changed on purpose (item 107): its parts wrap onto a line of their own, where the player's
+    // name wrapped before the chip.
+    it('keeps a linked row within the card on a phone: its right group no wider than the row, its parts wrapping onto a line of their own', () => {
       renderCard({ characters: linked })
 
       const [thorin] = screen.getAllByRole('listitem')
@@ -974,7 +1188,11 @@ describe('components/campaigns/campaign-card', () => {
       // Dropped under the name at 360-390 px, it shrinks with the row rather than run past it.
       expect(group).toHaveClass('min-w-0')
       expect(group).not.toHaveClass('shrink-0')
-      // The player's name wraps, even within a long word; the chip keeps its words on one line.
+      // Changed on purpose (item 107): a part that doesn't fit beside the player's name goes on a
+      // line of its own, as who plays a lent character does.
+      expect(group).toHaveClass('flex-wrap')
+      // The player's name wraps, even within a long word, where it alone is wider than the row;
+      // the chip keeps its words on one line.
       expect(within(group).getByText('Alice')).toHaveClass('wrap-anywhere')
       expect(within(group).getByText('Cookbook linked')).toHaveClass('shrink-0')
       // The card and its header no wider than the page's column, so the header's one-line

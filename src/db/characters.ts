@@ -1,7 +1,9 @@
 import prisma from '@/clients/prisma'
+import { loanEndSteps } from '@/db/loans'
 import { isTaken } from '@/db/taken'
 import type { ChoiceProblem } from '@/db/types'
 import type { Character } from '@/types/character'
+import type { ListedCharacter } from '@/types/loans'
 import type { ConnectedCharacter } from '@/types/sending-stone'
 import type { Prisma } from '@prisma/client'
 
@@ -32,13 +34,34 @@ function toCharacter({ campaign, chatReadAt, ...character }: Row): Character {
   }
 }
 
-export async function listCharacters(userId: string): Promise<Character[]> {
+/**
+ * The user's characters, for their list: each with, from item 107, its loan to a guest while it's
+ * lent, and the characters lent to the user through it. One query.
+ */
+export async function listCharacters(
+  userId: string,
+): Promise<ListedCharacter[]> {
   const rows = await prisma.character.findMany({
     where: { userId },
-    select,
+    select: {
+      ...select,
+      loan: {
+        select: { id: true, guestCharacter: { select: { name: true } } },
+      },
+      loansHeld: { select: { id: true, character: { select } } },
+    },
     orderBy: [{ name: 'asc' }, { createdAt: 'asc' }],
   })
-  return rows.map(row => toCharacter(row))
+  return rows.map(({ loan, loansHeld, ...row }) => ({
+    ...toCharacter(row),
+    ...(loan && {
+      lentTo: { loanId: loan.id, name: loan.guestCharacter.name },
+    }),
+    held: loansHeld.map(({ id, character }) => ({
+      ...toCharacter(character),
+      loanId: id,
+    })),
+  }))
 }
 
 export async function getCharacter(
@@ -108,17 +131,19 @@ export async function chooseCharacter(
   const actor = findActor(character.campaign.characters, actorId)
   if (!actor) return 'unknown-character'
 
+  // A link from the Magical Recipe Book (module 0.38.0) is bound to the actor it was made for,
+  // so another actor's ends it, in the same step: its dishes never reach the new one. So is a loan
+  // of the character to a guest (item 107), which ends as every loan does (`loanEndSteps`).
+  const otherActor = { characterId, actorId: { not: actorId } }
   try {
-    // A link from the Magical Recipe Book (module 0.38.0) is bound to the actor it was made for,
-    // so another actor's ends it, in the same step: its dishes never reach the new one.
     await prisma.$transaction([
       prisma.character.update({
         where: { id: characterId },
         data: { actorId, name: actor.name },
       }),
-      prisma.cookbookLink.deleteMany({
-        where: { characterId, actorId: { not: actorId } },
-      }),
+      prisma.cookbookLink.deleteMany({ where: otherActor }),
+      ...loanEndSteps(prisma, otherActor),
+      prisma.characterLoan.deleteMany({ where: otherActor }),
     ])
     return true
   } catch (error) {
@@ -127,15 +152,28 @@ export async function chooseCharacter(
   }
 }
 
-/** @returns Whether the user had a character with that id to delete. */
+/**
+ * Delete one of the user's characters. From item 107, the loans it's in, lent or held through it,
+ * end with it, as every loan does (`loanEndSteps`): the rows a guest's dice made for a character
+ * lent stay that character's history, unless it's the one deleted, whose rows all go with it.
+ * @returns Whether the user had a character with that id to delete.
+ */
 export async function deleteCharacter(
   userId: string,
   characterId: string,
 ): Promise<boolean> {
-  const { count } = await prisma.character.deleteMany({
-    where: { id: characterId, userId },
+  const steps = loanEndSteps(prisma, {
+    OR: [
+      { characterId, character: { is: { userId } } },
+      { guestCharacterId: characterId, guestCharacter: { is: { userId } } },
+    ],
   })
-  return count > 0
+  const written = await prisma.$transaction([
+    ...steps,
+    prisma.character.deleteMany({ where: { id: characterId, userId } }),
+  ])
+  // The delete's count, the last of the writes.
+  return written[steps.length].count > 0
 }
 
 const findActor = (characters: unknown, actorId: string) =>

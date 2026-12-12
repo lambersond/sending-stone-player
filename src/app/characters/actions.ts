@@ -1,7 +1,7 @@
 'use server'
 
 import { refresh } from 'next/cache'
-import { redirect } from 'next/navigation'
+import { redirect, RedirectType } from 'next/navigation'
 import { JOIN_PATH } from '@/constants/campaign'
 import {
   chooseCharacter,
@@ -11,8 +11,16 @@ import {
   setCharacterManualDice,
 } from '@/db/characters'
 import { makeCookbookLink, revokeCookbookLink } from '@/db/cookbook'
+import {
+  giveBack,
+  markLoanChatRead,
+  setLoanManualDice,
+  takeBackAsPlayer,
+} from '@/db/loans'
 import { requireCheckedUser } from '@/lib/session'
 import { toInviteCode } from '@/schemas/campaign'
+import { areIds } from '@/utils/loans'
+import { characterPath } from '@/utils/seat-urls'
 import type { ChoiceProblem } from '@/db/types'
 import type {
   ChooseCharacterFormState,
@@ -85,6 +93,56 @@ export async function deleteCharacterAndLeave(
   redirect('/characters')
 }
 
+/**
+ * Give back a character lent to the player (item 107), from its own page's cog, as Delete leaves
+ * their own: the loan the page was drawn for; then to their own character's page, the one the loan
+ * was held through, in the lent one's place, so that Back doesn't return to a page that's gone. It
+ * goes whether or not it ended the loan, as a page drawn before the loan ended asked to leave it
+ * all the same.
+ * @param backId - The player's own character to go to.
+ */
+export async function giveBackAndLeave(
+  characterId: string,
+  loanId: string,
+  backId: string,
+): Promise<void> {
+  const user = await requireCheckedUser()
+  if (!areIds(characterId, loanId, backId)) return
+  await giveBack(user.id, characterId, loanId)
+  redirect(characterPath(backId), RedirectType.replace)
+}
+
+/**
+ * Give back a character lent to the player (item 107), from their characters list: the loan its
+ * row was drawn for, then the list read again without it.
+ */
+export async function giveBackAction(
+  characterId: string,
+  loanId: string,
+): Promise<void> {
+  const user = await requireCheckedUser()
+  if (!areIds(characterId, loanId)) return
+  await giveBack(user.id, characterId, loanId)
+  refresh()
+}
+
+/**
+ * Take back one of the player's own characters from the player it's lent to (item 107), from its
+ * page or their characters list: the loan the page or the row was drawn for, and no other, so that
+ * one taken back and lent anew meanwhile is left be; then the page read again, showing what's so.
+ * @returns Whether it ended that loan.
+ */
+export async function takeBackAction(
+  characterId: string,
+  loanId: string,
+): Promise<boolean> {
+  const user = await requireCheckedUser()
+  if (!areIds(characterId, loanId)) return false
+  const ended = await takeBackAsPlayer(user.id, characterId, loanId)
+  refresh()
+  return ended
+}
+
 export async function removeCharacter(characterId: string): Promise<void> {
   const user = await requireCheckedUser()
   await deleteCharacter(user.id, characterId)
@@ -113,6 +171,37 @@ export async function setManualDice(
   const user = await requireCheckedUser()
   if (typeof on !== 'boolean') return
   await setCharacterManualDice(user.id, characterId, on)
+}
+
+/**
+ * Note how far a guest has read the chat of a character lent to them (item 107), as
+ * `markChatReadUpTo` notes a player's own: their own place in it, apart from its player's.
+ */
+export async function markLentChatReadUpTo(
+  characterId: string,
+  readAt: string,
+): Promise<void> {
+  const user = await requireCheckedUser()
+  const at = Date.parse(readAt)
+  if (!areIds(characterId) || Number.isNaN(at)) return
+  await markLoanChatRead(
+    user.id,
+    characterId,
+    new Date(Math.min(at, Date.now())),
+  )
+}
+
+/**
+ * Remember whether a guest types in what their own dice show for a character lent to them
+ * (item 107), everywhere: their own switch for it, apart from its player's.
+ */
+export async function setLentManualDice(
+  characterId: string,
+  on: boolean,
+): Promise<void> {
+  const user = await requireCheckedUser()
+  if (!areIds(characterId) || typeof on !== 'boolean') return
+  await setLoanManualDice(user.id, characterId, on)
 }
 
 /**

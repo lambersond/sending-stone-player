@@ -5,6 +5,7 @@ import { Clock, X } from 'lucide-react'
 import { ENDED_KEY, ENDED_FOR } from './constants'
 import { useHydrated } from '@/hooks/use-hydrated'
 import { useStoredText } from '@/hooks/use-stored'
+import { firstPanel } from '@/utils/focus-beside'
 import { endedWords } from '@/utils/wild-shape-words'
 import type { TableSheet } from '@/types/table'
 
@@ -60,12 +61,7 @@ export function WildShapeEnded({
         title='Dismiss'
         onClick={() => {
           keep(String(ended.at))
-          panels
-            .map(id =>
-              document.querySelector<HTMLElement>(`#${CSS.escape(id)}`),
-            )
-            .find(panel => panel !== null)
-            ?.focus()
+          firstPanel(panels)?.focus()
         }}
         className='-my-1 flex size-11 shrink-0 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-text-primary/5 hover:text-text-primary'
       >

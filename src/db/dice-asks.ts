@@ -163,11 +163,27 @@ export async function companionDiceAsks(
   const { campaignId, actorId } = seat
   if (!campaignId || !actorId || keys.length === 0) return []
   if (!seesDiceAsks(seat, rollsToTable)) return []
+  return openDiceAsks(campaignId, keys, actorId, now)
+}
+
+/**
+ * The dice its game asks for of some of a campaign's actors, still open, oldest first, by which a
+ * view marks each one asked: a character's companions' in its own runs, or from item 107 a seat's
+ * other characters' in their own.
+ * @param actorIds - The actors, or companions' keys, asked.
+ * @param ofActorId - The character in whose runs they're asked, or null for their own.
+ */
+export function openDiceAsks(
+  campaignId: string,
+  actorIds: string[],
+  ofActorId: string | null,
+  now: number,
+) {
   return prisma.diceAsk.findMany({
     where: {
       campaignId,
-      actorId: { in: keys },
-      ofActorId: actorId,
+      actorId: { in: actorIds },
+      ofActorId,
       closedAt: null,
       expiresAt: { gt: new Date(now) },
     },

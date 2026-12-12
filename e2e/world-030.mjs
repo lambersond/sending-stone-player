@@ -110,6 +110,8 @@ if (SHOTS_042) mkdirSync(SHOTS_042, { recursive: true })
 export const VARIANT = `${SKEW ? '-skew029' : ''}${SKEW030 ? '-skew030' : ''}${SKEW031 ? '-skew031' : ''}${SKEW032 ? '-skew032' : ''}${SKEW033 ? '-skew033' : ''}${SKEW034 ? '-skew034' : ''}${SKEW035 ? '-skew035' : ''}${SKEW036 ? '-skew036' : ''}${SKEW037 ? '-skew037' : ''}${SKEW038 ? '-skew038' : ''}${SKEW039 ? '-skew039' : ''}${SKEW040 ? '-skew040' : ''}${SKEW041 ? '-skew041' : ''}${SKEW042 ? '-skew042' : ''}${SKEW050 ? '-skew050' : ''}${SKEW053 ? '-skew053' : ''}${MIDI ? '-midi' : ''}${DND5E6 ? '-dnd5e6' : ''}`
 export const ALICE = await cookieFor('e2e-token')
 export const BOB = await cookieFor('e2e-bob-token')
+/** Carol, a third player in the app, for guests-e2e and wildshape-e2e (seed.sql). */
+export const CAROL = await cookieFor('e2e-carol-token')
 export const check = (cond, msg) => { if (!cond) throw new Error('FAIL: ' + msg); console.log('ok -', msg) }
 export const note = msg => console.log('note -', msg)
 export const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -418,7 +420,8 @@ export async function foundryWorld({ system = DND5E6 ? '6.0.5' : '5.3.3', dice6 
   // Neither player is in Foundry: they follow the game in the app.
   alice.active = false
   bob.active = false
-  // Two more players, Foundry users with no seat in the app, as a suite asks.
+  // Two more players, Foundry users, as a suite asks: with no seat in the app but where a suite gives
+  // Carol, seed.sql's third player, one (guests, wildshape).
   if (more) {
     for (const [id, name] of [['carol', 'Carol'], ['dana', 'Dana']]) user(id, name).active = false
   }

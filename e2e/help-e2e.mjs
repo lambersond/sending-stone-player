@@ -5,7 +5,7 @@
 // 780: the header's ? (after Live, before Full screen) opens Help in the side panel, the whole
 // width, its title focused, subtitled "Playing from Sending Stone", the "In this game, for Thorin" box
 // at the top reading the campaign (typing "Not in this game", no typing rows), then the Go to chips
-// and the nine sections, the paragraph on the dice an item rolls later among them, as the module
+// and the ten sections, the paragraph on the dice an item rolls later among them, as the module
 // is 0.44.0 under dnd5e 5, whatever its switches (round 3's decision 3); the panel's content
 // measured (no section cut short or overlapping, its content scrolling to the last section), nothing
 // to scroll sideways; a chip focuses its section's heading and scrolls it to 12 px from the top,
@@ -18,16 +18,19 @@
 // table off, both "Not while Send is off" (round 3's decision 2). The Gamemaster's page for Seraphina
 // at 360 × 780: the room her name has in the header, with the ? and without it, measured; Help "What
 // your player sees", its note naming her, its own box, the same sections and paragraphs as her
-// player's; at 1280 the same; at 390 with their Send to the table off, their rolls stay here.
+// player's, but for Lending a character's In Foundry, which tells the Gamemaster not to make a guest
+// an Owner in Foundry (its headings and the paragraph on the dice an item rolls later are what's
+// checked); at 1280 the same; at 390 with their Send to the table off, their rolls stay here.
 // SKEW=042 (module 0.42.0) and DND5E6=1 (dnd5e 6.0.5, whose dice the module never asks for), typing
 // allowed and on: no row and no paragraph for the dice an item rolls later, at either seat. First,
 // Thorin's page and the Gamemaster's for Seraphina at 360, their scripts held: Live and Help stand
 // where they'll stay before the page hydrates, Full screen's room kept empty, then Full screen in it
 // (item 82). Screenshots at twice the pixels, to SHOTS: the panel at 360, 390, 768 and 1280, in both themes at
 // 390 and 1280; the Gamemaster's at 390 and 1280, and at 390 with their Send off; the box with typing
-// off, on, and on with Send off; the paragraph with typing off; the settings menu; the Gamemaster's
-// header at 360; under SKEW=042 and DND5E6=1, the box at 390. Focus and scrolling are waited for as
-// they happen, never for a fixed time. Synthetic characters only. Run with --import
+// off, on, and on with Send off; the paragraph with typing off; Lending a character at 390, at the
+// player's seat and the Gamemaster's, for the owner's read of its words; the settings menu; the
+// Gamemaster's header at 360; under SKEW=042 and DND5E6=1, the box at 390. Focus and scrolling are
+// waited for as they happen, never for a fixed time. Synthetic characters only. Run with --import
 // ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
 import {
   BASE, DND5E6, SKEW042, browse, character, check, finish, foundryWorld, launch, manualDice, newCampaign, note, part, same,
@@ -61,7 +64,7 @@ const versions = () => sql(`select concat_ws(' ', foundry->'module'->>'version',
 sql(`insert into "character" (id, name, "gameUrl", "campaignTitle", "campaignId", "actorId", "userId", "updatedAt")
   values ('sheet-thorin', 'Thorin', '${GAME}', '${TITLE}', '${A}', 'thorin', 'e2e-user', now())`)
 
-const SECTIONS = ['Rolling', 'Hold for more', 'Dice tray', 'Typing in your own dice', 'Hit points and rests', 'Combat', 'Settings', 'What your Gamemaster turns on', 'Signing in and out']
+const SECTIONS = ['Rolling', 'Hold for more', 'Dice tray', 'Typing in your own dice', 'Hit points and rests', 'Combat', 'Settings', 'What your Gamemaster turns on', 'Lending a character', 'Signing in and out']
 const LATER = 'Dice an item rolls later.'
 
 /** A page at a width, at twice the pixels, as a phone's or a computer's. */
@@ -154,6 +157,9 @@ const COINS_ROW = `Adding and removing coins: ${SKEW042 ? 'Not from here' : 'Fro
  */
 const HEALTH_ROW = 'Other creatures’ health: Not shown'
 const shown = async (who, text) => (await panelOf(who).getByText(text, { exact: true }).count()) > 0
+/** Lending a character's heading at the top of the panel's content, at once, for its section's shot. */
+const lendingInView = who => panelOf(who).getByRole('heading', { name: 'Lending a character', exact: true, level: 3 })
+  .evaluate(heading => heading.scrollIntoView({ block: 'start', behavior: 'instant' }))
 async function closeHelp(who) {
   await who.page.keyboard.press('Escape')
   await panelOf(who).waitFor({ state: 'hidden' })
@@ -202,7 +208,7 @@ if (SKEW042 || DND5E6) {
   await ready(gm)
   await openHelp(gm)
   check(same(await panelOf(gm).locator('section h3').allTextContents(), [`In this game, for ${LONG}`, ...SECTIONS]) && !(await shown(gm, LATER)),
-    "and the Gamemaster's Help has the same nine sections, without that paragraph")
+    "and the Gamemaster's Help has the same ten sections, without that paragraph")
   await finish()
 }
 
@@ -247,13 +253,13 @@ check(await focused(phone) === 'h2 Help' && await panelOf(phone).getByText('Play
   check(versions() === '0.44.0 dnd5e 5.3.3 t' && await shown(phone, LATER) && await panelOf(phone).getByText('Missing something?', { exact: false }).isVisible(),
     `the paragraph on the dice an item rolls later, as the app keeps the module's hello (${versions()}), though the campaign doesn't let players type theirs in; the box says why something may be missing`)
   const chips = await panelOf(phone).getByRole('navigation', { name: 'Go to a section' }).getByRole('button').allTextContents()
-  check(same(chips, SECTIONS) && await panelOf(phone).getByText('Go to', { exact: true }).isVisible(), `a "Go to" label above nine chips: ${chips.join(', ')}`)
+  check(same(chips, SECTIONS) && await panelOf(phone).getByText('Go to', { exact: true }).isVisible(), `a "Go to" label above ten chips: ${chips.join(', ')}`)
   // Check 2: SidePanel's own layout, with every section and the box.
   const names = layout.sections.map(s => s.name)
   const collapsed = layout.sections.filter(s => s.height < 1 || s.height + 0.5 < s.content)
   const overlapping = layout.sections.filter((s, i) => i > 0 && s.top < layout.sections[i - 1].bottom - 0.5)
   check(same(names, ['In this game, for Thorin', ...SECTIONS]) && collapsed.length === 0 && overlapping.length === 0 && layout.scrollHeight > layout.clientHeight,
-    `the panel's content, a ${layout.display} box, holds the box and the nine sections, none cut short or overlapping (heights ${layout.sections.map(s => Math.round(s.height)).join(', ')}), and scrolls: ${layout.scrollHeight} px in ${layout.clientHeight}`)
+    `the panel's content, a ${layout.display} box, holds the box and the ten sections, none cut short or overlapping (heights ${layout.sections.map(s => Math.round(s.height)).join(', ')}), and scrolls: ${layout.scrollHeight} px in ${layout.clientHeight}`)
   const end = await panelOf(phone).evaluate(dialog => {
     const scroller = dialog.querySelector('.overflow-y-auto')
     scroller.scrollTop = scroller.scrollHeight
@@ -355,6 +361,9 @@ for (const [width, height, schemes] of [[390, 844, ['light', 'dark']], [768, 102
     // The paragraph in the middle of the panel, the page shot whole: its section is taller than the screen.
     await panelOf(who).getByText(LATER, { exact: true }).evaluate(lead => lead.closest('p').scrollIntoView({ block: 'center' }))
     await shoot(who, 'help-later-dice-typing-off')
+    // Lending a character at the player's seat, the page shot whole, for the owner's read of its words.
+    await lendingInView(who)
+    await shoot(who, 'help-lending-player')
   }
   for (const scheme of schemes) {
     await theme(who, scheme)
@@ -430,7 +439,7 @@ await openHelp(gm)
     `its own box: ${JSON.stringify(rows)}`)
   const sections = await panelOf(gm).locator('section h3').allTextContents()
   check(same(sections, [`In this game, for ${LONG}`, ...SECTIONS]) && await shown(gm, LATER),
-    'the same nine sections, with the paragraph on the dice an item rolls later, by the campaign\'s module\'s version')
+    'the same ten sections, with the paragraph on the dice an item rolls later, by the campaign\'s module\'s version')
 }
 await closeHelp(gm)
 check(await focusedOn(gm, 'button Help') === 'button Help', 'Escape gives the Gamemaster\'s ? its focus back')
@@ -444,6 +453,12 @@ for (const [width, height] of [[390, 844], [1280, 800]]) {
   }
   await shoot(who, 'help-panel-gm')
   if (width === 390) {
+    // Lending a character at the Gamemaster's seat, its In Foundry in their words, the page shot
+    // whole; then the panel's content back at its top, only a guard should the panel ever stay
+    // mounted: closing it now drops its content, and it opens again at its top.
+    await lendingInView(who)
+    await shoot(who, 'help-lending-gm')
+    await panelOf(who).evaluate(dialog => { dialog.querySelector('.overflow-y-auto').scrollTop = 0 })
     // Their own Send to the table off: their rolls here stay here (round 3's decision 4).
     await closeHelp(who)
     await sendFrom(who, false)

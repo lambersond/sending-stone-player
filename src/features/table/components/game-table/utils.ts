@@ -72,8 +72,9 @@ export function rollsInGame(view: TableView) {
 /**
  * The panel shown under the table's notices, where focus goes as one is dismissed, as the ids to
  * look for in turn: where the Character pane is in view, the sheet's panel of the creature it
- * shows, the character's own or a companion's, or that companion's own panel while it has no
- * sheet; on a phone or tablet showing combat or the chat, that pane.
+ * shows, the character's own or a companion's, or that creature's own panel while it has no sheet
+ * (the character's from item 107, where its player's Take back sends focus with no sheet yet); on
+ * a phone or tablet showing combat or the chat, that pane.
  * @param characterInView - Whether the Character pane is in view: on a wide screen, or as its tab.
  * @param tab - The table's tab shown on a phone or tablet.
  * @param chosen - The creature the Character pane shows: 'self', or a companion's key.
@@ -84,6 +85,6 @@ export function shownPanels(
   chosen: string,
 ): string[] {
   if (!characterInView) return [`${tab}-pane`]
-  if (chosen === 'self') return ['sheet-panel']
+  if (chosen === 'self') return ['sheet-panel', 'creature-panel-self']
   return [`creature-${chosen}-sheet-panel`, `creature-panel-${chosen}`]
 }

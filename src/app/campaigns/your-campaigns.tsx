@@ -1,11 +1,13 @@
 import {
   changeSecretAction,
   clearChatAction,
+  lendCharacterAction,
   removeCampaignAction,
   removePlayerAction,
   resetInviteAction,
   revokeCookbookLinkAction,
   setUpCampaignAction,
+  takeBackCharacterAction,
 } from './actions'
 import { JOIN_PATH } from '@/constants/campaign'
 import { listOwnedCampaigns } from '@/db/campaigns'
@@ -47,6 +49,8 @@ export async function YourCampaigns({
           undefined,
           campaign.id,
         )}
+        lend={lendCharacterAction.bind(undefined, campaign.id)}
+        takeBack={takeBackCharacterAction.bind(undefined, campaign.id)}
         clearChat={clearChatAction.bind(undefined, campaign.id)}
         remove={removeCampaignAction.bind(undefined, campaign.id)}
       />

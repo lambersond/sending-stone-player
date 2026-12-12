@@ -4,6 +4,7 @@
 import { NextRequest } from 'next/server'
 import { GET } from './route'
 import { getCharacter } from '@/db/characters'
+import { heldLoan } from '@/db/loans'
 import { notePlayersSeen, noteTableOpen } from '@/db/roll-requests'
 import { playerSeat } from '@/db/seats'
 import { getCampaignStatus, getTableView } from '@/db/table'
@@ -14,6 +15,8 @@ import type { RollKind } from '@/types/roll'
 guardNoDb()
 
 jest.mock('@/db/characters', () => ({ getCharacter: jest.fn() }))
+// From item 107 a seat may be a character lent to the user: here none is (`heldLoan` finds none).
+jest.mock('@/db/loans', () => ({ heldLoan: jest.fn() }))
 jest.mock('@/db/roll-requests', () => ({
   notePlayersSeen: jest.fn(),
   noteTableOpen: jest.fn(),
@@ -525,6 +528,72 @@ describe('app/api/characters/[id]/table', () => {
     const response = await get()
 
     expect(response.status).toBe(404)
+  })
+})
+
+describe('app/api/characters/[id]/table, a guest at a character lent to them, from item 107', () => {
+  // Thorin lent to the user through their own Bilbo, as `heldLoan` reads it; the seat made of it is
+  // the real `getPlayerSeat`'s.
+  const loan = {
+    id: 'loan-1',
+    campaignId: 'c1',
+    actorId: 'actor-thorin',
+    chatReadAt: new Date('2026-12-11T19:30:00.000Z'),
+    manualDice: true,
+    character: {
+      ...character,
+      campaign: { title: 'The Lonely Mountain', origin: character.gameUrl },
+    },
+    guestCharacter: {
+      id: 'char-bilbo',
+      name: 'Bilbo',
+      campaignId: 'c1',
+      actorId: 'actor-bilbo',
+      manualDice: false,
+    },
+  }
+
+  beforeEach(() => {
+    jest.mocked(getCurrentUser).mockResolvedValue({ id: 'user-1' } as any)
+    jest.mocked(getCharacter).mockResolvedValue(undefined)
+    jest.mocked(getTableView).mockResolvedValue(view)
+  })
+
+  it("answers a guest's poll with the lent character's view, then, once the loan is gone, not found", async () => {
+    jest.mocked(heldLoan).mockResolvedValue(loan)
+
+    const lent = await get()
+
+    expect(lent.status).toBe(200)
+    await expect(lent.json()).resolves.toEqual(view)
+    expect(heldLoan).toHaveBeenCalledWith('user-1', 'char-1')
+    expect(getTableView).toHaveBeenCalledWith(
+      {
+        ...seat,
+        chatReadAt: '2026-12-11T19:30:00.000Z',
+        manualDice: true,
+        guest: {
+          loanId: 'loan-1',
+          via: {
+            id: 'char-bilbo',
+            name: 'Bilbo',
+            actorId: 'actor-bilbo',
+            manualDice: false,
+          },
+        },
+      },
+      { sheetVersion: undefined },
+    )
+    // Noted through the guest's own character, so either of their pages notes both.
+    expect(noteTableOpen).toHaveBeenCalledWith('char-bilbo')
+
+    jest.mocked(heldLoan).mockResolvedValue(undefined)
+    jest.mocked(getTableView).mockClear()
+
+    const ended = await get()
+
+    expect(ended.status).toBe(404)
+    expect(getTableView).not.toHaveBeenCalled()
   })
 })
 

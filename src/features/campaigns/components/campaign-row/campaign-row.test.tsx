@@ -79,6 +79,8 @@ describe('components/campaigns/campaign-row (round 0.39.0)', () => {
           ],
           chosen: 1,
           total: 2,
+          // Changed on purpose (item 107): none of them lent.
+          lent: [],
         },
         live: true,
         lastSeenAt: '2026-10-28T19:00:00.000Z',

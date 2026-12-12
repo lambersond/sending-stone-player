@@ -3,6 +3,12 @@ import { Skeleton } from '@/components/skeleton/skeleton'
 import { SkeletonStatus } from '@/components/skeleton/skeleton-status'
 import { SkeletonWords } from '@/components/skeleton/skeleton-words'
 import { HEADER_ICON_BOX, TABLE_HEADER_BOX } from '@/constants/buttons'
+import { GM_PILL } from '@/constants/pills'
+import {
+  ALSO_PLAYING_BOX,
+  ALSO_PLAYING_LINK,
+  ALSO_PLAYING_ROW,
+} from '@/features/loans/constants'
 import {
   ABILITIES_SECTION,
   ABILITY_CHECK,
@@ -22,7 +28,6 @@ import {
   ASIDE_TABS_BAR,
   GM_NAME_PAIR,
   GM_NOTE,
-  GM_PILL,
   TABLE_BODY,
   TABLE_COLUMN,
   TABLE_FRAME,
@@ -35,7 +40,7 @@ import {
   TABLE_NAV_TAB,
   TABLE_PANE,
 } from '@/features/table/constants'
-import { gmNoteAt, gmRollsGo } from '@/features/table/utils/header'
+import { gmNoteAt, gmRollsGo, namePill } from '@/features/table/utils/header'
 import type { ReactNode } from 'react'
 
 /**
@@ -50,11 +55,16 @@ import type { ReactNode } from 'react'
  * change to one moves both.
  * @param gm - Whether it's the Gamemaster's seat, whose header has the GM pill and no Delete, and
  *   the Gamemaster's note under it.
+ * @param lent - Whether it's a character lent to the seat's user (item 107), whose header has the
+ *   Lent pill and no Delete, and the "Also playing" strip under it, with a link at least, to the
+ *   guest's own, as the page knows from its seat before the table is read.
  */
 export function GameTableSkeleton({
   name,
   gm = false,
-}: Readonly<{ name: string; gm?: boolean }>) {
+  lent = false,
+}: Readonly<{ name: string; gm?: boolean; lent?: boolean }>) {
+  const pill = namePill(gm, lent)
   return (
     <div className={TABLE_FRAME}>
       <SkeletonStatus />
@@ -68,10 +78,10 @@ export function GameTableSkeleton({
             />
             <div aria-hidden className='min-w-0'>
               <div className={TABLE_NAME_ROW}>
-                {gm ? (
+                {pill ? (
                   <div className={GM_NAME_PAIR}>
                     <p className={clsx('min-w-0', TABLE_NAME)}>{name}</p>
-                    <span className={GM_PILL}>GM</span>
+                    <span className={GM_PILL}>{pill.word}</span>
                   </div>
                 ) : (
                   <p className={clsx('max-w-full shrink-0', TABLE_NAME)}>
@@ -85,14 +95,15 @@ export function GameTableSkeleton({
             </div>
           </div>
           <div className={TABLE_HEADER_BUTTONS}>
-            {/* Live, then Help, Full screen and, at the player's seat, Delete. */}
+            {/* Live, then Help, Full screen and, at the player's own seat, Delete. */}
             <Skeleton className='h-[26px] w-[4.5rem] rounded-full' />
             <IconSlot box={TABLE_HEADER_BOX} glyph='size-4' />
             <IconSlot box={TABLE_HEADER_BOX} glyph='size-4' />
-            {!gm && <IconSlot box={TABLE_HEADER_BOX} glyph='size-4' />}
+            {!pill && <IconSlot box={TABLE_HEADER_BOX} glyph='size-4' />}
           </div>
         </div>
         {gm && <GmNoteSkeleton name={name} />}
+        {lent && <StripSkeleton />}
         <div className={TABLE_BODY}>
           <div className={clsx(TABLE_PANE, 'flex')}>
             {/* The sheet's tabs, as SheetTabs's row, the Character tab chosen. */}
@@ -162,6 +173,27 @@ function GmNoteSkeleton({ name }: Readonly<{ name: string }>) {
         {gmRollsGo(name, 'made')}
       </SkeletonWords>
     </p>
+  )
+}
+
+/**
+ * The "Also playing" strip under a lent character's header (item 107), in its box and its row: the
+ * room of one link, its initials over the card, its name over its line, and its arrow.
+ */
+function StripSkeleton() {
+  return (
+    <div className={ALSO_PLAYING_BOX}>
+      <div className={ALSO_PLAYING_ROW}>
+        <div className={clsx(ALSO_PLAYING_LINK, 'border-transparent')}>
+          <Skeleton className='size-7 rounded-full' />
+          <div className='grid gap-1'>
+            <Skeleton className='h-3.5 w-16 rounded-md' />
+            <Skeleton className='h-3 w-24 rounded-md' />
+          </div>
+          <Skeleton className='size-4 rounded-md' />
+        </div>
+      </div>
+    </div>
   )
 }
 

@@ -1,3 +1,4 @@
+import { HELP_SECTIONS } from './constants'
 import { helpBox, helpSections } from './utils'
 import { druidSheet, shapedSheet } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
@@ -311,6 +312,7 @@ describe('features/help/utils', () => {
       // Changed on purpose (item 98): and its part on constant companions, from module 0.54.0.
       // Changed on purpose (item 128): and Rolling's part on restoring a use, from module 0.58.0.
       // Changed on purpose (item 140): and the last section, Signing in and out, with its two.
+      // Changed on purpose (item 107): and Lending a character, with its three, before it.
       expect(
         helpSections({
           laterDice: false,
@@ -318,7 +320,7 @@ describe('features/help/utils', () => {
           companionsConstant: true,
           restoresUses: true,
         }).map(({ parts }) => parts.length),
-      ).toEqual([11, 7, 1, 7, 3, 3, 10, 16, 2])
+      ).toEqual([11, 7, 1, 7, 3, 3, 10, 16, 3, 2])
     })
   })
 
@@ -427,5 +429,31 @@ describe('features/help/utils', () => {
         `${HOW} you finish it in Foundry. ${CAST}, and you transform them from the card, choosing there the creature of one by Challenge Rating. Under Midi-QOL the game transforms them as it’s cast, so one by Challenge Rating is used in Foundry: only your player chooses its creature here.`,
       )
     })
+  })
+
+  // Item 107: Lending a character's In Foundry tells the Gamemaster, at their seat alone, not to
+  // make the guest an Owner there; its other two parts are the player's at either seat.
+  describe('lending a character (item 107)', () => {
+    const [own, lent, foundry] =
+      HELP_SECTIONS.find(({ id }) => id === 'lending')?.parts ?? []
+    it.each([
+      ['player’s seat', false, foundry?.text],
+      ['player’s seat, gm left out', undefined, foundry?.text],
+      ['Gamemaster’s seat', true, foundry?.gm],
+    ])(
+      'at the %s, says In Foundry in that seat’s words, its other parts the player’s',
+      (_seat, gm, words) => {
+        const texts = helpSections({
+          laterDice: true,
+          companionsAway: true,
+          companionsConstant: true,
+          restoresUses: true,
+          gm,
+        })
+          .find(({ id }) => id === 'lending')
+          ?.parts.map(({ text }) => text)
+        expect(texts).toEqual([own?.text, lent?.text, words])
+      },
+    )
   })
 })

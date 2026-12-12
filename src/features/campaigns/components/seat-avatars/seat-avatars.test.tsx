@@ -59,6 +59,58 @@ describe('components/campaigns/seat-avatars (round 0.39.0)', () => {
     expect(screen.getByText('1 of 1 characters chosen')).toBeVisible()
   })
 
+  it('says after the count who plays each character lent, to a screen reader only, drawing nothing new (item 107)', () => {
+    const { container } = render(
+      <SeatAvatars
+        seats={seatsOf({
+          characters: [
+            {
+              id: 'actor-thorin',
+              name: 'Thorin',
+              player: 'Alice',
+              characterId: 'char-1',
+              lentTo: { loanId: 'loan-1', player: 'Bob' },
+            },
+            {
+              id: 'actor-vex',
+              name: 'Vex',
+              player: 'Bob',
+              characterId: 'char-2',
+            },
+            {
+              id: 'actor-bram',
+              name: 'Bram',
+              player: 'Carol',
+              characterId: 'char-3',
+              lentTo: { loanId: 'loan-2', player: 'Dain' },
+            },
+          ],
+        })}
+      />,
+    )
+
+    const count = screen.getByText('3 of 3 characters chosen')
+    // Read with the count, as one line.
+    expect(count).toHaveTextContent(
+      /^3 of 3 characters chosen, Thorin played by Bob, Bram played by Dain$/,
+    )
+    const said = [...count.querySelectorAll('.sr-only')]
+    expect(said.map(({ textContent }) => textContent)).toEqual([
+      ', Thorin played by Bob',
+      ', Bram played by Dain',
+    ])
+    // Its circles and their titles as ever, for the eye only.
+    expect(circles(container)).toEqual([
+      ['A', 'Alice as Thorin'],
+      ['B', 'Bob as Vex'],
+      ['C', 'Carol as Bram'],
+    ])
+    expect(container.querySelector('[data-seats]')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    )
+  })
+
   it('draws five at most, counting every character', () => {
     const { container } = render(
       <SeatAvatars

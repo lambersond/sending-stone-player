@@ -23,7 +23,7 @@ export const GM_NOTE =
   'At your player’s sheet. This is the help your player sees. Here, you roll as {name}, and your rolls are marked GM; the box below says where they go. You can send and remove their items, and add, remove and give their coins too. Ending their turn, favorites, Prepare, effects, Wild Shape, hit points and typing in dice are your player’s alone, from their own page.'
 
 /**
- * The nine sections (H4 B), each part a bold lead and what follows it, which carries its own
+ * The ten sections (H4 B), each part a bold lead and what follows it, which carries its own
  * punctuation. "Dice an item rolls later" is the campaign's module's alone (`later`, H6 B), and
  * restoring a use too, from module 0.58.0 (`restore`).
  */
@@ -302,6 +302,27 @@ export const HELP_SECTIONS: HelpSection[] = [
       {
         lead: 'No switch, but a recent module',
         text: ': End turn (0.36.0), Remove… (0.33.0), favorites (0.37.0) and putting them in order (0.47.0), Prepare and spell slot dots (0.42.1), the dice tray made in their game (0.43.0), dice an item rolls later (0.44.0), restoring a use (0.58.0), and a feature’s spell slot (0.59.0).',
+      },
+    ],
+  },
+  // A character the Gamemaster lends to another player (ROADMAP item 107): to its own player, to
+  // the player it's lent to, and what changes in Foundry, at the Gamemaster's seat what not to do.
+  {
+    id: 'lending',
+    title: 'Lending a character',
+    parts: [
+      {
+        lead: 'If you can’t come.',
+        text: ' Your Gamemaster can lend your character to another player in your campaign, from their campaign page. That player then sees everything you see at its sheet, and can do everything there but delete it or set up its cookbook, until you or your Gamemaster take it back, they give it back, or one of you leaves the campaign. Their rolls are made in your Gamemaster’s game as yours. A line on its page says who plays it: take it back there, from its cog, or from your characters list.',
+      },
+      {
+        lead: 'Lent to you.',
+        text: ' A character lent to you has a Lent pill beside its name, and follows your own in your characters list. The strip under the header goes between them, and says when one has its turn or is asked for a roll. Your place in its chat, and your switch for typing in its dice, are your own, though its dice can be typed in only where its own player has Make Manual Rolls in Foundry. Give it back from its cog or your characters list.',
+      },
+      {
+        lead: 'In Foundry.',
+        text: ' Nothing changes there: the character stays its own player’s, and the rolls made for it are theirs.',
+        gm: ' Nothing changes there: the character stays its own player’s, and its guest’s rolls are made as its own player’s. Don’t make the guest an Owner of it in Foundry: every whisper to the guest would then show on its own player’s page too, the guest’s companions would be listed as its, and it would have the guest’s party access.',
       },
     ],
   },
