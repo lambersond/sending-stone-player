@@ -675,7 +675,8 @@ needed may change it as it goes. Batches 1 to 6 and 8 to 17 are done (14 as rese
 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03, 15 one more on
 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the owner's word.
 On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, and on 2026-12-10 one
-more, item 153, each on the owner's word. The batches left follow in this order, as usage allows.
+more, item 153, each on the owner's word. On 2026-12-14, on the owner's word, 19 to 21 were moved
+ahead of 18, so the batches left come 19, 20, 21 and then 18, as usage allows.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -737,7 +738,8 @@ more, item 153, each on the owner's word. The batches left follow in this order,
 17. Item 107, guest access to another player's character: done, in [CHANGELOG.md](CHANGELOG.md)'s
     v0.61.0-rc.
 18. Item 106, Ably, changes pushed to the pages and the module instead of polled: set on 2026-11-30,
-    on the owner's word, before v1.0.
+    on the owner's word, before v1.0, and on 2026-12-14 moved after 21, on the owner's word, while
+    the owner weighs its calls.
 19. Items 147 and 148, the toasts and the layers: the turn's toast over the rows of tabs, and menus
     and popovers under the toasts: set on 2026-12-08, on the owner's word.
 20. Items 150 and 135, a transformation's or a summoning's creature at each seat: the tray's words
