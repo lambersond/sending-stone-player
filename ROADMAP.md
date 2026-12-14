@@ -676,7 +676,8 @@ moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-1
 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the owner's word.
 On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, and on 2026-12-10 one
 more, item 153, each on the owner's word. On 2026-12-14, on the owner's word, 19 to 21 were moved
-ahead of 18, so the batches left come 19, 20, 21 and then 18, as usage allows.
+ahead of 18, and then 21's items joined 20, so the batches left come 19, 20 and then 18, as usage
+allows.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -738,15 +739,17 @@ ahead of 18, so the batches left come 19, 20, 21 and then 18, as usage allows.
 17. Item 107, guest access to another player's character: done, in [CHANGELOG.md](CHANGELOG.md)'s
     v0.61.0-rc.
 18. Item 106, Ably, changes pushed to the pages and the module instead of polled: set on 2026-11-30,
-    on the owner's word, before v1.0, and on 2026-12-14 moved after 21, on the owner's word, while
-    the owner weighs its calls.
+    on the owner's word, before v1.0, and on 2026-12-14 moved after 19 to 21, on the owner's word,
+    while the owner weighs its calls.
 19. Items 147 and 148, the toasts and the layers: the turn's toast over the rows of tabs, and menus
     and popovers under the toasts: set on 2026-12-08, on the owner's word.
 20. Items 150 and 135, a transformation's or a summoning's creature at each seat: the tray's words
     for a set creature chosen as a transformation's Form, and a creature chosen at the Gamemaster's
-    seat: set on 2026-12-08, on the owner's word.
-21. Items 144 and 139, spell slots: a slot given back at a higher level, and a setting that turns a
-    spell's Cast off when no slot is left for it: set on 2026-12-08, on the owner's word.
+    seat: set on 2026-12-08, on the owner's word; and items 144 and 139, spell slots: a slot given
+    back at a higher level, and a setting that turns a spell's Cast off when no slot is left for it:
+    set on 2026-12-08 as batch 21, and joined to 20 on 2026-12-14, on the owner's word, so that the
+    two batches that change the module share one module release and one round of checks.
+21. Joined to 20 on 2026-12-14, on the owner's word: its items, 144 and 139, are in 20.
 
 **Found while untangling the module's imports**
 
@@ -1032,7 +1035,7 @@ knocked Unconscious, which could lose the rest of the return, found building ite
      setting it is (each player's, in the sheet's settings, or the Gamemaster's, for the campaign),
      whether "at that level" turns off a spell whose own level is empty but a higher one isn't, and
      the Gamemaster's seat. Item 131 (batch 15) fades a feature's spell-slot way with none left too,
-     by `featureSlotsOut`, not `outOfSlots`. In batch 21.
+     by `featureSlotsOut`, not `outOfSlots`. In batch 20.
 
 **Asked for on 2026-12-07**
 
@@ -1053,7 +1056,7 @@ minute, and companionsaves' part 8 straight after part 7's card, under load, are
      activity spends one. Its row could say it regains a 1st-level slot or higher, and its picker
      ask the level, with no slot left needed, only slots of that level, and its Sorcery Points' cost
      by level shown; Midi-QOL's handling of it isn't read. The owner chose, on 2026-12-03, spent
-     slots only for batch 15. Found planning item 131. In batch 21.
+     slots only for batch 15. Found planning item 131. In batch 20.
 
 Items 145 and 146, a fixed spell level on anything but a spell naming the wrong slot, and
 character-pane's Bardic Inspiration test under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s
