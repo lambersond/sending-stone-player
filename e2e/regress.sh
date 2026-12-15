@@ -93,8 +93,10 @@ run rolling 47 MIDI=1 SHOTS=$O/shots-022
 run sync 62 SHOTS=$O/shots-022
 run favres 21 SHOTS=$O/shots-023
 # Item 109, in T10a at 390 and 768: keyboard focus on the first control in Actions under the
-# waiting toast starts the toasts 8 px below it, and Tab on past their place puts them back.
-run toasts 153 TIMEOUT=900 SHOTS=$O/shots-026
+# waiting toast starts the toasts 8 px below it, and Tab on past their place puts them back. Item
+# 148, in T10b at both: a row's own menu and the hit points popover, where they reach under the
+# waiting toast, drawn over it, and the toast still waiting once Escape has closed them.
+run toasts 157 TIMEOUT=900 SHOTS=$O/shots-026
 run gmerr 58 SHOTS=$O/shots-025
 run gmroll 73 SHOTS=$O/shots-026
 run gmroll 6 SKEW=1 MODULE=$O/module-0.22.0 SHOTS=$O/shots-026

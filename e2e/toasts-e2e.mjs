@@ -11,7 +11,9 @@
 // its damage is rolled, then goes at once; one that misses goes after four seconds like any other, its
 // damage offered by the popover's latest roll and the row's chip, not the dot; so does a use whose kind
 // of damage is to choose stay, and an area attack's toast says whom it hit, staying only if it hit
-// anyone. Closed with ×, the damage rolls from the row's chip and from the Rolls
+// anyone. A row's own menu and the hit points popover are drawn over the waiting toast where they
+// reach under it, and it still waits once they're closed (item 148). Closed with ×, the damage
+// rolls from the row's chip and from the Rolls
 // popover, whose dot says so; the popover holds the banner's own: the latest in full, Earlier rolls,
 // the reach line, and scrolls inside on a short phone. Roll results, in the cog, switches to the
 // banner and back, kept across a reload. The dark theme and reduced motion; the Gamemaster's page.
@@ -39,11 +41,13 @@ async function until(test, what, ms = 30_000) {
     await wait(100)
   }
 }
-const shoot = async (page, name) => {
+const shoot = async (page, name, style) => {
   if (!SHOTS) return
   await page.waitForTimeout(350)
-  await page.screenshot({ path: `${SHOTS}/${name}.png` })
+  await page.screenshot({ path: `${SHOTS}/${name}.png`, style })
 }
+/** The dice's canvas hidden from a shot, as endturn's are, where a die resting on the bar is noise. */
+const NO_DICE = '[id^=dice-canvas-threejs] { visibility: hidden !important; }'
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
 // Foundry's hooks: callAll and call run their handlers at once, as Foundry's do.
@@ -153,6 +157,8 @@ settings.set('messageMode', 'public')
 settings.set('criticalDamageModifiers', false)
 settings.set('criticalDamageMaxDice', false)
 settings.set('attackRollVisibility', 'hideAC')
+// The Features tab's heading, which the module sends in dnd5e's words, as conditions' world names it.
+game.i18n.translations['DND5E.FeaturesOther'] = 'Other Features'
 
 const { Actor5e } = await import('./fvtt/actor5e.mjs')
 const { AttackActivity, equip } = await import('./fvtt/activity5e.mjs')
@@ -997,6 +1003,99 @@ for (const { width, height } of [{ width: 390, height: 844 }, { width: 768, heig
   check(capped.length > 0 && capped.every(s => s.ids.includes(stickyId) && !s.leaving[s.ids.indexOf(stickyId)]) && Math.max(...samples.map(s => s.ids.length)) <= 3
     && samples.some(s => s.labels.includes('Constitution check')) && samples.at(-1).at - samples[0].at >= 6_000 && await sticky.isVisible(),
     `${at}, tapped on its body it stays, and through ${Math.round(samples.at(-1).at - samples[0].at)} ms and three checks it is never dropped nor fades, three toasts at most (${JSON.stringify([...new Set(samples.map(s => s.labels.join(' > ')))])})`)
+  await tab('Actions').tap()
+
+  // ---- T10b: a row's own menu and the hit points popover over the waiting toast (item 148) ----
+  // Where either reaches under the waiting toast it's drawn over it, 100002 over the toasts' 100001:
+  // at the overlap's centre it's what the page finds, not the toast; closed by Escape, the toast is
+  // still there, still waiting, its Roll damage reachable. Each press is made at a point the toast
+  // leaves clear, found in the page by elementFromPoint. No tab here is taller than the window, so
+  // none is scrolled under the toast: a row of Features' lies across its foot at 390 and level with
+  // it at 768 as the tab is laid out; and for the popover two checks are rolled first, so that the
+  // waiting toast, the oldest of three, lies over the hit points tile, its top just above it.
+  await clearToasts()
+  /** What's over the waiting toast: their boxes, their overlap, and whether its centre is the other's. */
+  const overOf = selector => page.evaluate(selector => {
+    const over = document.querySelector(selector)
+    const waiting = document.querySelector('[role=log] [data-roll-toast][data-waits]')
+    if (!over || !waiting) return { over: !!over, waiting: !!waiting }
+    const [a, b] = [over.getBoundingClientRect(), waiting.getBoundingClientRect()]
+    const box = { left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) }
+    const meets = box.right - box.left >= 8 && box.bottom - box.top >= 8
+    const hit = meets ? document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2) : null
+    const edges = r => [r.left, r.top, r.right, r.bottom].map(Math.round).join(',')
+    return { over: edges(a), waiting: edges(b), overlap: meets ? edges(box) : null, its: !!hit && over.contains(hit), toast: !!hit?.closest('[data-roll-toast]') }
+  }, selector)
+  const overs = look => !!look.overlap && look.its && !look.toast
+  /** Whether the waiting toast is still there and waiting, its Roll damage reachable at every point. */
+  const stillWaits = async () => ({
+    waits: (await sticky.getAttribute('data-waits', { timeout: 2_000 }).catch(() => null)) === 'true',
+    reach: (await tappable(rollDamage)).ok,
+  })
+  const ownMenu = page.locator('[role="menu"]')
+  await tab('Features').tap()
+  await panel.locator('button[aria-expanded].select-none').first().waitFor()
+  // A row whose name opens its own menu: at 390 one across the toast's foot, held low on its name
+  // below it, as a finger's menu opens above the finger; at 768 one level with the toast, pressed
+  // on its name left of the toast's 160, as a mouse's opens below and right of the pointer.
+  const point = await page.evaluate(narrow => {
+    const waiting = document.querySelector('[role=log] [data-roll-toast][data-waits]').getBoundingClientRect()
+    const rows = [...document.querySelectorAll('[role=tabpanel] button[aria-expanded].select-none')]
+    for (const row of rows) {
+      const b = row.getBoundingClientRect()
+      const spot = narrow ? { x: b.left + 60, y: b.bottom - 6 } : { x: waiting.left - 16, y: (b.top + b.bottom) / 2 }
+      const fits = narrow
+        ? b.height > 0 && spot.y > waiting.bottom + 2 && b.top < waiting.bottom + 24
+        : b.height > 0 && b.left < spot.x && spot.y > waiting.top + 8 && spot.y < waiting.bottom - 8
+      const hit = fits && document.elementFromPoint(spot.x, spot.y)
+      if (hit && row.contains(hit)) return { x: Math.round(spot.x), y: Math.round(spot.y), row: row.textContent.trim().slice(0, 30) }
+    }
+    const edges = r => [r.left, r.top, r.right, r.bottom].map(Math.round).join(',')
+    return { rows: rows.map(row => `${row.textContent.trim().slice(0, 20)} ${edges(row.getBoundingClientRect())}`), waiting: edges(waiting) }
+  }, width < 640)
+  let opened = false
+  if (point.row && width < 640) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: point.x, y: point.y }] })
+    await wait(750)
+    opened = await ownMenu.isVisible()
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await wait(300)
+  } else if (point.row) {
+    await page.mouse.click(point.x, point.y, { button: 'right' })
+    opened = await ownMenu.waitFor({ timeout: 3_000 }).then(() => true, () => false)
+  }
+  const menuName = opened ? await ownMenu.getAttribute('aria-label') : point.row
+  const menuLook = opened ? await overOf('[role="menu"]') : null
+  if (opened) await shoot(page, `toasts-${width}-menu-over`, NO_DICE)
+  await page.keyboard.press('Escape')
+  const menuGone = await ownMenu.waitFor({ state: 'detached', timeout: 3_000 }).then(() => true, () => false)
+  await page.evaluate(() => document.activeElement?.blur())
+  const afterMenu = await stillWaits()
+  check(opened && overs(menuLook) && menuGone && afterMenu.waits && afterMenu.reach,
+    `${at}, ${menuName}'s own menu, ${width < 640 ? 'held low on its name below the waiting toast\'s foot' : 'right-clicked on its name left of the waiting toast, level with it'}, reaches under the toast and is drawn over it, its own at the overlap's centre; closed by Escape, the toast still waits, its Roll damage reachable (${JSON.stringify({ point, menuLook, menuGone, afterMenu })})`)
+  // The hit points popover from its tile, opened by its own click, as no point of the tile is clear
+  // of the toasts at 390 once they lie over it.
+  await tab('Character').tap()
+  await ability('Strength').waitFor()
+  await paced()
+  for (const name of ['Strength', 'Dexterity']) await ability(name).tap()
+  await until(async () => await toasts.count() === 3, 'two checks\' toasts over the waiting one', 20_000)
+  await page.evaluate(() => Promise.all([...document.querySelectorAll('[role=log] [data-roll-toast]')].flatMap(el => el.getAnimations().map(a => a.finished.catch(() => {})))))
+  const hpTile = sheet.getByRole('button', { name: /^Hit points: / })
+  const tileBox = await hpTile.evaluate(el => [el.getBoundingClientRect()].map(b => [b.left, b.top, b.right, b.bottom].map(Math.round).join(','))[0])
+  await hpTile.dispatchEvent('click')
+  const hpMenu = page.getByRole('dialog', { name: 'Hit points' })
+  const hpOpened = await hpMenu.waitFor({ timeout: 3_000 }).then(() => true, () => false)
+  if (hpOpened) await hpMenu.evaluate(el => el.setAttribute('data-e2e-over', ''))
+  const hpLook = hpOpened ? await overOf('[data-e2e-over]') : null
+  if (hpOpened) await shoot(page, `toasts-${width}-hp-over`, NO_DICE)
+  await page.keyboard.press('Escape')
+  const hpGone = await hpMenu.waitFor({ state: 'detached', timeout: 3_000 }).then(() => true, () => false)
+  await page.evaluate(() => document.activeElement?.blur())
+  const afterHp = await stillWaits()
+  check(hpOpened && overs(hpLook) && hpGone && afterHp.waits && afterHp.reach,
+    `${at}, the hit points popover, from its tile under the waiting toast (${tileBox}) by its own click, hangs below it over the toast and is drawn over it, its own at the overlap's centre; closed by Escape, the toast still waits, its Roll damage reachable (${JSON.stringify({ hpLook, hpGone, afterHp })})`)
+  await clearToasts()
   await tab('Actions').tap()
 
   // ---- T11: its Roll damage rolls at the table; it goes at once, and the damage pops up ----

@@ -169,20 +169,24 @@ Each suite that measures gets the same two page functions, written in it as `pla
   placed so that what opens reaches under the toast. T10's `longPress` (`:614-622`) and a locator's
   right-click press the centre of the button's box: where that centre is under the toast, the finger
   lands on the toast, or Playwright refuses the click, and the check fails for the wrong reason.
-  - **A row's own menu**, from its name (`action-entry.tsx:87`, `:108-133`). At 390 the toast spans
-    the screen, and a finger's menu opens above the finger (`menu-points.ts:76`): a row is scrolled
-    to just below the toast's foot and held low on its name, a touch held and lifted at that point
-    by `Input.dispatchTouchEvent`, as `longPress` does at the centre. At 768 the log is 448 px wide
-    and centred, 160 to 608, and a mouse's menu opens below and right of the pointer
-    (`menu-points.ts:78`): a row level with the toast is right-clicked at a point of its name left
-    of 160, by `page.mouse.click(x, y, { button: 'right' })`, and the menu, 224 px wide at least
-    (`min-w-56`, `choice-menu.tsx:90`), reaches under the toast.
+  - **A row's own menu**, from its name (`action-entry.tsx:87`, `:108-133`), on the Features tab.
+    As built, no tab is taller than the window, so nothing is scrolled: the rows lie where the tab
+    lays them out. At 390 the toast spans the screen, and a finger's menu opens above the finger
+    (`menu-points.ts:76`): the row across the toast's foot (Second Wind, Features' last) is held low
+    on its name, 6 px above the row's foot and below the toast's, a touch held and lifted at that
+    point by `Input.dispatchTouchEvent`, as `longPress` does at the centre. At 768 the log is 448 px
+    wide and centred, 160 to 608, and a mouse's menu opens below and right of the pointer
+    (`menu-points.ts:78`): the row level with the toast (Breath Weapon) is right-clicked at a point
+    of its name left of 160, by `page.mouse.click(x, y, { button: 'right' })`, and the menu, 224 px
+    wide at least (`min-w-56`, `choice-menu.tsx:90`), reaches under the toast.
   - **The hit points popover**, from its tile on the Character tab, whose header card alone holds it
-    (`sheet-panel.tsx:76-89`), the tab scrolled so that the tile lies just under the toast's top. At
-    390 no point of the tile is then clear of the toast, so at both widths it is opened by its own
-    click sent to it (`dispatchEvent('click')`), as if the toast had come up while it was open; it
-    hangs below the tile (`hit-points-menu.tsx:54`), over the toast's lower part. Then Actions again
-    by its tab, as `:985` leaves it for T11.
+    (`sheet-panel.tsx:76-89`). Nothing is scrolled here either: two checks (Strength, Dexterity) are
+    rolled first, so that the waiting toast, the oldest of three, lies over the tile, its top a few
+    px below the tile's (308 for 297 at 390, 313 for 311 at 768, in the runs). At 390 no point of
+    the tile is then clear of the toasts, so at both widths it is opened by its own click sent to it
+    (`dispatchEvent('click')`), as if the toast had come up while it was open; it hangs below the
+    tile (`hit-points-menu.tsx:54`), over the toast's lower part. Then Actions again by its tab, as
+    `:985` leaves it for T11.
   - At the overlap's centre `under` finds the menu or the popover, not the toast; each closed by
     Escape, the waiting toast is still there, still waiting, its Roll damage reachable once the menu
     is closed. Two checks at each width; shots `toasts-${width}-menu-over` and
