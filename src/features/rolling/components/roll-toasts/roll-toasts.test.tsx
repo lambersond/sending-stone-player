@@ -301,9 +301,10 @@ describe('components/character-sheet/roll-toasts', () => {
       'z-[100001]',
       'pointer-events-none',
     )
-    // From 1024 px on the sheet's side of the screen, in one column with the turn's card (ROADMAP
-    // item 147).
+    // From 1024 px on the sheet's side of the screen, in one column with the turn's card; and a
+    // toast area, focus in which steps neither them nor the card (ROADMAP item 147).
     expect(region).toHaveClass(TOASTS_BESIDE)
+    expect(region).toHaveAttribute('data-toast-area')
     expect(region.parentElement).toBe(document.body)
     expect(container).not.toContainElement(log())
   })
@@ -1494,6 +1495,34 @@ describe('components/character-sheet/roll-toasts', () => {
       expect(top()).toBe('116px')
 
       globalThis.innerHeight = 768
+      then(() => globalThis.dispatchEvent(new Event('resize')))
+      expect(top()).toBe('183px')
+    })
+
+    it('where they are while the first toast drawn has no room below it above the table’s bar; below the control once the bar, moved, leaves room (ROADMAP item 147)', () => {
+      globalThis.innerHeight = 768
+      // The table's bar at a phone's foot, as the page shares it, here at 250.
+      const bar = laid('nav', box(250, 310, 0, 1366))
+      document.body.append(bar)
+      const first = control(box(130, 174.4))
+      render(
+        <ToastPlaceContext value={{ panel: null, bar, setSheet: () => {} }}>
+          <RollToasts
+            rolls={[strength]}
+            states={NONE}
+            on
+            tabs={tabs}
+            header={header}
+          />
+        </ToastPlaceContext>,
+      )
+      drawn()
+
+      // 183 and the 80 pixels of the first toast drawn reach past the bar at 250: they stay.
+      then(() => first.focus())
+      expect(top()).toBe('116px')
+
+      at.set(bar, box(700, 760, 0, 1366))
       then(() => globalThis.dispatchEvent(new Event('resize')))
       expect(top()).toBe('183px')
     })

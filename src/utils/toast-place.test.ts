@@ -230,9 +230,18 @@ describe('utils/toast-place', () => {
       )
     })
 
-    // At 1366 pixels: the log, 448 wide and centred, 80 tall from 8 below the row of tabs.
+    // At 1366 pixels: the log, 448 wide and centred, 80 tall from 8 below the row of tabs, the
+    // window's foot its floor.
     const LOG = box(116, 196, 459, 907)
-    const AT_1366 = { own: 116, toasts: LOG, first: 80, height: 768 }
+    const AT_1366 = { own: 116, toasts: LOG, first: 80, floor: 768 }
+    // The turn's card on a phone turned sideways, 390 tall: 420 wide and 65 tall, below the
+    // header, with the gap and one result to fit below it (ROADMAP item 147).
+    const CARD = {
+      own: 72,
+      toasts: box(72, 137, 473, 893),
+      first: 65,
+      after: TOAST_GAP + ONE_RESULT,
+    }
     it.each<
       [string, Partial<Parameters<typeof clearOfFocus>[0]>, number | undefined]
     >([
@@ -306,10 +315,22 @@ describe('utils/toast-place', () => {
         },
         undefined,
       ],
+      // The turn's card, a control under it: 198 + 65 + 93 is 356.
+      [
+        'a control under the turn’s card, with room below it for the card and a result',
+        { ...CARD, focus: box(130, 190, 500, 600), floor: 390 },
+        198,
+      ],
+      [
+        'a control under the turn’s card, the floor 60 pixels nearer, room for the card alone',
+        { ...CARD, focus: box(130, 190, 500, 600), floor: 330 },
+        72,
+      ],
     ])(
       'U26 starts them clear of keyboard focus, with %s',
       (_what, given, want) => {
         expect(FOCUS_RING).toBe(4)
+        expect(TOAST_GAP + ONE_RESULT).toBe(93)
         expect(clearOfFocus({ ...AT_1366, focus: undefined, ...given })).toBe(
           want,
         )
@@ -372,6 +393,19 @@ describe('utils/toast-place', () => {
         'focus in the toasts, a waiting one’s Roll damage',
         () => {
           region.append(control)
+          focusOn(true)
+        },
+      ],
+      // The other toasts' region, at the same z-index: the turn's card's, Undo in it (ROADMAP item
+      // 147), so that neither steps below the other.
+      [
+        'focus in the other toast area, the turn’s card’s Undo',
+        () => {
+          const card = element('div', 100_001)
+          card.dataset.toastArea = ''
+          card.append(element('div'))
+          card.firstElementChild?.append(control)
+          document.body.append(card)
           focusOn(true)
         },
       ],

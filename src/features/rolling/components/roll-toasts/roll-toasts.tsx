@@ -76,7 +76,10 @@ export function RollToasts({
   const turnFoot = useTurnToastFoot()
   const hydrated = useHydrated()
   const [log, setLog] = useState<HTMLDivElement | null>(null)
-  const top = useClearOfFocus(log, belowTurn(own, turnFoot), on && hydrated)
+  // From item 147, above the table's bar at a phone's foot too.
+  const top = useClearOfFocus(log, belowTurn(own, turnFoot), on && hydrated, {
+    bar,
+  })
   // In the tray's words for the seat at the sheet: the Gamemaster's game is their own (#156); and
   // at a creature's pane, why its rolls weren't made as its own (module 0.36.0).
   const role = useTableRole()
@@ -95,9 +98,10 @@ export function RollToasts({
   // sit at the screen's edge, far from them, and let taps through to what's under it. From 1024 px
   // it keeps to the sheet's side of the screen, in one column with the turn's card (item 147):
   // always, as a pane's results show only while it's the one shown, which from 1024 px is beside
-  // the combat and chat column.
+  // the combat and chat column. A toast area: focus in it steps neither toast below it.
   return createPortal(
     <div
+      data-toast-area
       className={clsx(
         'pointer-events-none fixed inset-x-0 top-[max(0.5rem,env(safe-area-inset-top))] bottom-0 z-[100001] -mt-2 flex items-start justify-center overflow-y-auto pt-2 pr-[max(1rem,env(safe-area-inset-right))] pb-8 pl-[max(1rem,env(safe-area-inset-left))] [scrollbar-width:none]',
         TOASTS_BESIDE,

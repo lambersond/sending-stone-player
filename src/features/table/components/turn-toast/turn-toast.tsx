@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import clsx from 'clsx'
 import { createPortal } from 'react-dom'
 import { UndoButton } from './undo-button'
@@ -7,10 +8,11 @@ import { useToastFoot } from './use-toast-foot'
 import { useTurnToastCard } from './use-turn-toast-card'
 import { takenBack, wordsOf } from './utils'
 import { TOASTS_BESIDE } from '@/constants/toasts'
+import { useClearOfFocus } from '@/hooks/use-clear-of-focus'
 import { useHydrated } from '@/hooks/use-hydrated'
 import { useTableRole } from '@/hooks/use-table-api'
 import { useToastTop } from '@/hooks/use-toast-top'
-import { cardStart } from '@/utils/toast-place'
+import { cardStart, ONE_RESULT, TOAST_GAP } from '@/utils/toast-place'
 import type { EndTurnState, UndoState } from '@/features/table/types'
 import type { TableCombat } from '@/types/table'
 import type { ToastPlace } from '@/types/toasts'
@@ -27,10 +29,13 @@ import type { ToastPlace } from '@/types/toasts'
  * that's offered, eight seconds; as Undo is taken, it says so until the page shows the turn back.
  * A hold's End Turn that wasn't made says why, as does the button's where the combat isn't shown
  * to say it. Each lasts five seconds but those that follow a press or a way, its time paused while
- * the pointer is over it or focus is in it. No close button, and nothing happens on a tap. Its
- * region is there, empty, with the character's page, so that each card is announced, politely, as
- * one; it has no role, as the page's one status is its live state. Shown whatever the roll results
- * setting says: it answers the player's End Turn, not a roll.
+ * the pointer is over it or focus is in it. Where it would lie over a control with keyboard focus,
+ * its ring showing, it starts just below it instead, where that leaves room for one roll result
+ * below it, and stays where it is while its time is paused, so that Undo isn't moved from under the
+ * pointer or focus (ROADMAP item 147, `clearOfFocus`). No close button, and nothing happens on a
+ * tap. Its region is there, empty, with the character's page, so that each card is announced,
+ * politely, as one; it has no role, as the page's one status is its live state. Shown whatever the
+ * roll results setting says: it answers the player's End Turn, not a roll.
  * @param via - How the last End Turn was sent, by the button or by a hold.
  * @param held - Whether a hold of the Combat tab is past half a second, and not yet let go.
  * @param combatShown - Whether the combat pane is shown, whose panel says why its button's End
@@ -72,8 +77,8 @@ export function TurnToast({
   const role = useTableRole()
   const hydrated = useHydrated()
   // Measured with no card too, so that its region's top is there before one shows.
-  const top = useToastTop(true, place ?? {}, cardStart)
-  const { card, rest, takeBack } = useTurnToastCard({
+  const own = useToastTop(true, place ?? {}, cardStart)
+  const { card, rest, takeBack, resting } = useTurnToastCard({
     ending,
     undoing,
     via,
@@ -83,6 +88,14 @@ export function TurnToast({
   })
   const { sent } = ending
   const { offer } = undoing
+  // From item 147, below a control with keyboard focus under it, with room for a result below it
+  // above the table's bar; held where it is while the pointer is on it or focus in it.
+  const [log, setLog] = useState<HTMLDivElement | null>(null)
+  const top = useClearOfFocus(log, own, hydrated, {
+    bar: place?.bar,
+    after: TOAST_GAP + ONE_RESULT,
+    held: resting,
+  })
   // Where it ends, for the roll toasts to start below it, as it shows, moves, changes or goes.
   const setElement = useToastFoot(onFoot, top)
 
@@ -94,9 +107,11 @@ export function TurnToast({
     showing?.kind === 'ended' && showing.undo && offer?.requestId === showing.id
   // Beside the sheet, it keeps to the sheet's side of the screen, in one column with the roll
   // results (item 147): the column is the page's width clamped as GameTable sizes it, which a fixed
-  // region's padding reads the screen's width for.
+  // region's padding reads the screen's width for. A toast area: focus in it steps neither toast
+  // below it. The card in a wrapper as wide, drawn only while one shows, which the step measures.
   return createPortal(
     <div
+      data-toast-area
       aria-live='polite'
       aria-atomic='true'
       className={clsx(
@@ -106,29 +121,31 @@ export function TurnToast({
       style={top === undefined ? undefined : { top }}
     >
       {showing && shown && (
-        <div
-          key={showing.serial}
-          ref={setElement}
-          data-turn-toast={showing.kind}
-          onPointerEnter={() => rest({ pointer: true })}
-          onPointerLeave={() => rest({ pointer: false })}
-          onFocus={() => rest({ focus: true })}
-          onBlur={event => {
-            if (!event.currentTarget.contains(event.relatedTarget)) {
-              rest({ focus: false })
-            }
-          }}
-          className='pointer-events-auto flex w-full max-w-[420px] items-center gap-3 rounded-2xl border border-border bg-card py-2.5 pr-2.5 pl-3.5 text-sm text-text-primary shadow-[0_12px_28px_-12px_rgb(0_0_0/0.35)] motion-safe:animate-toast-in'
-        >
-          <p className='min-w-0 flex-1'>
-            {shown.words}
-            {shown.line && (
-              <small className='block text-xs text-text-secondary'>
-                {shown.line}
-              </small>
-            )}
-          </p>
-          {undoable && <UndoButton onUndo={takeBack} onGone={focusTurn} />}
+        <div ref={setLog} className='w-full max-w-[420px]'>
+          <div
+            key={showing.serial}
+            ref={setElement}
+            data-turn-toast={showing.kind}
+            onPointerEnter={() => rest({ pointer: true })}
+            onPointerLeave={() => rest({ pointer: false })}
+            onFocus={() => rest({ focus: true })}
+            onBlur={event => {
+              if (!event.currentTarget.contains(event.relatedTarget)) {
+                rest({ focus: false })
+              }
+            }}
+            className='pointer-events-auto flex w-full items-center gap-3 rounded-2xl border border-border bg-card py-2.5 pr-2.5 pl-3.5 text-sm text-text-primary shadow-[0_12px_28px_-12px_rgb(0_0_0/0.35)] motion-safe:animate-toast-in'
+          >
+            <p className='min-w-0 flex-1'>
+              {shown.words}
+              {shown.line && (
+                <small className='block text-xs text-text-secondary'>
+                  {shown.line}
+                </small>
+              )}
+            </p>
+            {undoable && <UndoButton onUndo={takeBack} onGone={focusTurn} />}
+          </div>
         </div>
       )}
     </div>,

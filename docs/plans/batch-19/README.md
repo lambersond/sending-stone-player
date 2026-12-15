@@ -252,9 +252,11 @@ Chromium against stand-ins only. Every check is the app's, with the module as it
   `favoriting`, `wildshape`, `attacks` and `prompts` again). An independent verifier checks the
   landing. Each landing is pushed once verified.
 - **The documents pass:** a writer, then checks, each finding fixed, until a check finds nothing
-  blocking. Prettier on every document changed. It adds to ROADMAP.md, as an item found in this
+  blocking. Prettier on every document changed. It adds to ROADMAP.md, as items found in this
   batch, the roll results' missing hold: after item 109's step, a mouse's press on a waiting
-  result's Roll damage or × is lost, as today, and after the card's step too (`toasts.md`, Risks).
+  result's Roll damage or × is lost, as today, and after the card's step too; and the card's hold
+  over what comes under it: prompts that come under the tabs while the mouse rests on the card stay
+  under it, out of reach, until the mouse leaves (`toasts.md`, Risks).
 - **Final checks:** the whole e2e on a fresh build (64 suites, 151 runs, each at its want); the
   app's checks (Jest, typegen, `tsc`, ESLint, Prettier on the documents, `next build`). The module
   harness isn't run, as nothing in the module changes.

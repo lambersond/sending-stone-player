@@ -181,9 +181,10 @@ function showsRing(element: Element): boolean {
  * What has keyboard focus that the toasts may lie over (ROADMAP item 109): the page's focused
  * element where it shows its ring, as after a key; or, where that's in a row's menu, which is drawn
  * under the toasts, the menu, so that they step below the whole of it at once, not an item at a
- * time. None where focus is on the page's body, in the toasts' own region, in an open dialog (each
- * of the app's opens in the top layer, over them), or in something drawn over them, as the cog's
- * settings are; nor where it was given by a click or a tap, which shows no ring.
+ * time. None where focus is on the page's body, in the toasts' own region or either toast area
+ * (`data-toast-area`), in an open dialog (each of the app's opens in the top layer, over them), or
+ * in something drawn over them, as the cog's settings are; nor where it was given by a click or a
+ * tap, which shows no ring.
  * @param region - The toasts' region, whose z-index they're drawn at.
  */
 export function keyboardFocusUnder(
@@ -193,7 +194,9 @@ export function keyboardFocusUnder(
   if (!region || !active || active === document.body || !active.isConnected) {
     return undefined
   }
-  if (!showsRing(active) || region.contains(active)) return undefined
+  const inToasts =
+    region.contains(active) || active.closest('[data-toast-area]') !== null
+  if (!showsRing(active) || inToasts) return undefined
   if (active.closest('dialog[open]') || overToasts(active, region)) {
     return undefined
   }
@@ -204,27 +207,33 @@ export function keyboardFocusUnder(
  * Where the toasts start, once a control with keyboard focus is kept clear of (ROADMAP item 109):
  * their own start, unless the control, its ring counted, overlaps them as they'd lie there; then 8
  * pixels below the control's own bottom, rounded up, its ring in the gap. Their own start again
- * where that leaves no room for the first toast above the window's foot, as on a phone turned
- * sideways, or where nothing is drawn. Always tested where they'd lie unmoved, so that a move below
- * a control never brings them back over it.
- * @param own - Their own start (`toastTop`, `belowTurn`); none at the top of the screen.
- * @param toasts - The toasts' log, as it would lie at their own start.
+ * where that leaves no room for the first toast, and what must fit below it, above the floor, as on
+ * a phone turned sideways, or where nothing is drawn. Always tested where they'd lie unmoved, so
+ * that a move below a control never brings them back over it.
+ * @param own - Their own start (`toastTop`, `belowTurn`, `cardStart`); none at the top of the
+ *   screen.
+ * @param toasts - The toasts' log, or the turn's card, as it would lie at their own start.
  * @param first - How tall the first toast drawn is, in pixels.
  * @param focus - What has keyboard focus that they may lie over (`keyboardFocusUnder`), its box.
- * @param height - How tall the window is, in pixels.
+ * @param floor - What they stop above (`floorOf`): the table's bar at a phone's foot, else the
+ *   window's foot, in pixels from the top (ROADMAP item 147).
+ * @param after - The room needed below the first toast, in pixels: for the turn's card, the gap and
+ *   one roll result (ROADMAP item 147); none for the results.
  */
 export function clearOfFocus({
   own,
   toasts,
   first,
   focus,
-  height,
+  floor,
+  after = 0,
 }: {
   own: number | undefined
   toasts: DOMRectReadOnly
   first: number
   focus: DOMRectReadOnly | undefined
-  height: number
+  floor: number
+  after?: number
 }): number | undefined {
   if (!focus || toasts.height <= 0) return own
   const over =
@@ -234,5 +243,5 @@ export function clearOfFocus({
     focus.bottom + FOCUS_RING > toasts.top
   if (!over) return own
   const below = Math.ceil(focus.bottom) + TOAST_GAP
-  return below + first > height ? own : below
+  return below + first + after > floor ? own : below
 }

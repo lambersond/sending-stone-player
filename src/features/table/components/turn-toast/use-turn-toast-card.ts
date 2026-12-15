@@ -23,8 +23,9 @@ const SETTLE_FOR = 2 * POLL_INTERVAL
  * shows as it was two polls on is told with no line and no Undo; an Undo made with the turn still
  * not shown back two polls on goes all the same; and each card that lasts goes in its time, paused
  * while the pointer is over it or focus is in it.
- * @returns The card; `rest`, which pauses or resumes its time; and `takeBack`, Undo's own: its
- *   card, and the Undo sent.
+ * @returns The card; `rest`, which pauses or resumes its time; `takeBack`, Undo's own: its card,
+ *   and the Undo sent; and `resting`, whether its time is paused now, the pointer over it or focus
+ *   in it, which holds it where it is (ROADMAP item 147).
  */
 export function useTurnToastCard({
   ending,
@@ -183,5 +184,5 @@ export function useTurnToastCard({
     setCard(make({ kind: 'taking', id: offer.requestId, turn: offer.turn }))
     undoing.undo()
   }
-  return { card, rest, takeBack }
+  return { card, rest, takeBack, resting }
 }

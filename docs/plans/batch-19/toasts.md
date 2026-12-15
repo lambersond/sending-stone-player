@@ -539,6 +539,14 @@ README.md's checks 1 to 5.
   until focus and pointer leave, when it is measured at once. Accepted: it takes a keyboard on a
   phone, or a resize under a resting mouse, and a clamp would move Undo from under focus, which Q4's
   words rule out.
+- **What comes under the card while it holds.** The hold keeps the card's whole place, not its step
+  alone: while the mouse rests on the card or focus is on Undo, a change in what it starts below
+  isn't followed either. Prompts that come under the sheet's tabs meanwhile, or the Wild Shape
+  ribbon or a companion's switch moving the tabs, leave the card over them, its time paused, their
+  buttons under it out of reach, until pointer and focus leave, when it is measured at once and goes
+  below them. Accepted, as built: the card drawn lower under a resting mouse would move Undo from
+  under a press, which the hold is for, and from under focus, which Q4's words rule out. The
+  documents pass records it in ROADMAP.md as an item found in this batch (README.md).
 
 ## Overlaps with the other areas
 
