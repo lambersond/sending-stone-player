@@ -9,22 +9,26 @@ import { takenBack, wordsOf } from './utils'
 import { useHydrated } from '@/hooks/use-hydrated'
 import { useTableRole } from '@/hooks/use-table-api'
 import { useToastTop } from '@/hooks/use-toast-top'
+import { cardStart } from '@/utils/toast-place'
 import type { EndTurnState, UndoState } from '@/features/table/types'
 import type { TableCombat } from '@/types/table'
+import type { ToastPlace } from '@/types/toasts'
 
 /**
  * The turn's toast (module 0.36.0), as the user's End Turn prototype draws it: one card at a time,
- * at the top of the screen below the page's header, each replacing the last. A hold of the Combat
- * tab says at half a second that it's ending the turn, then, past its end, how its End Turn is on
- * its way; let go early, the card it took the place of comes back, as nothing was sent. Once the
- * game has ended the turn, the button's or the hold's, and the page shows its
- * combat moved on, it says so, with who acts now, and offers Undo for as long as that's offered,
- * eight seconds; as Undo is taken, it says so until the page shows the turn back. A hold's End
- * Turn that wasn't made says why, as does the button's where the combat isn't shown to say it.
- * Each lasts five seconds but those that follow a press or a way, its time paused while the
- * pointer is over it or focus is in it. No close button, and nothing happens on a tap. Its region
- * is there, empty, with the character's page, so that each card is announced, politely, as one;
- * it has no role, as the page's one status is its live state. Shown whatever the roll results
+ * each replacing the last, below the sheet's row of tabs or the game's prompts under it, or below
+ * the turn panel on a phone's or a tablet's Combat tab, where that leaves room for the card and one
+ * roll result; else, and on a phone turned sideways, below the page's header (ROADMAP item 147;
+ * `cardStart`). A hold of the Combat tab says at half a second that it's ending the turn, then,
+ * past its end, how its End Turn is on its way; let go early, the card it took the place of comes
+ * back, as nothing was sent. Once the game has ended the turn, the button's or the hold's, and the
+ * page shows its combat moved on, it says so, with who acts now, and offers Undo for as long as
+ * that's offered, eight seconds; as Undo is taken, it says so until the page shows the turn back.
+ * A hold's End Turn that wasn't made says why, as does the button's where the combat isn't shown
+ * to say it. Each lasts five seconds but those that follow a press or a way, its time paused while
+ * the pointer is over it or focus is in it. No close button, and nothing happens on a tap. Its
+ * region is there, empty, with the character's page, so that each card is announced, politely, as
+ * one; it has no role, as the page's one status is its live state. Shown whatever the roll results
  * setting says: it answers the player's End Turn, not a roll.
  * @param via - How the last End Turn was sent, by the button or by a hold.
  * @param held - Whether a hold of the Combat tab is past half a second, and not yet let go.
@@ -33,7 +37,8 @@ import type { TableCombat } from '@/types/table'
  * @param focusTurn - Moves focus to the turn panel's heading, or to the Combat tab where the
  *   panel isn't shown: where focus goes as Undo goes from under it.
  * @param combat - The combat as the page shows it.
- * @param header - The page's header, which the toast starts below.
+ * @param place - What the toast starts below and stops above: the shown pane's row of tabs and
+ *   its prompts, the turn panel's strip below 1024 pixels, the page's header and the table's bar.
  * @param beside - Whether the sheet is beside the combat and chat column, from 1024 pixels wide:
  *   the toast is then over the sheet, clear of the column's tabs, so that a hold of its Combat tab
  *   shows its fill, and the card with Undo never comes up under the pointer still on the tab, whose
@@ -48,7 +53,7 @@ export function TurnToast({
   combatShown,
   focusTurn,
   combat,
-  header,
+  place,
   beside = false,
   onFoot,
 }: Readonly<{
@@ -59,13 +64,14 @@ export function TurnToast({
   combatShown: boolean
   focusTurn: () => void
   combat?: TableCombat
-  header?: HTMLElement | null
+  place?: ToastPlace
   beside?: boolean
   onFoot?: (foot: number | undefined) => void
 }>) {
   const role = useTableRole()
   const hydrated = useHydrated()
-  const top = useToastTop(true, undefined, header)
+  // Measured with no card too, so that its region's top is there before one shows.
+  const top = useToastTop(true, place ?? {}, cardStart)
   const { card, rest, takeBack } = useTurnToastCard({
     ending,
     undoing,

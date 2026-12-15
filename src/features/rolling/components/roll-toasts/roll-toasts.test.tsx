@@ -12,6 +12,7 @@ import { RollTray } from '../roll-tray/roll-tray'
 import { RollToasts } from './roll-toasts'
 import { useGmRolls } from '@/features/rolling/hooks/use-gm-rolls'
 import { gmRollsOf, withGmRolls } from '@/features/rolling/utils/gm-rolls'
+import { ToastPlaceContext } from '@/hooks/use-toast-place'
 import { TurnToastContext } from '@/hooks/use-turn-toast-foot'
 import type {
   GmRollView,
@@ -1138,6 +1139,103 @@ describe('components/character-sheet/roll-toasts', () => {
       expect(top()).toBe('116px')
     })
 
+    describe('below the turn panel’s strip on a phone’s Combat tab (ROADMAP item 147)', () => {
+      const { innerHeight } = globalThis
+      /** The page's turn panel's strip and its bar, shared as the page shares them. */
+      const toasts = (panel: HTMLElement | null, bar: HTMLElement | null) => (
+        <ToastPlaceContext value={{ panel, bar, setSheet: () => {} }}>
+          <RollToasts
+            rolls={[strength]}
+            states={NONE}
+            on
+            tabs={tabs}
+            header={header}
+          />
+        </ToastPlaceContext>
+      )
+      // The Combat pane's scroller, the tracker's column in it, and the strip at the column's top.
+      let scroller: HTMLElement
+      let column: HTMLElement
+      let panel: HTMLElement
+
+      beforeEach(() => {
+        scroller = laid('section')
+        column = laid('div')
+        panel = laid('div')
+        column.append(panel)
+        scroller.append(column)
+        document.body.append(scroller)
+        // The sheet's pane hidden behind Combat: its row isn't laid out.
+        at.delete(tabs)
+      })
+
+      afterEach(() => {
+        globalThis.innerHeight = innerHeight
+        jest.restoreAllMocks()
+        scroller.remove()
+      })
+
+      it('8 pixels below it, watching it and each box around it, and again within a frame as its pane scrolls, until it goes', () => {
+        at.set(panel, { top: 120, bottom: 184 })
+        const { rerender } = render(toasts(panel, null))
+
+        expect(top()).toBe('192px')
+        expect(watched).toEqual([
+          tabs,
+          pane,
+          header,
+          panel,
+          column,
+          scroller,
+          log(),
+        ])
+        // The pane scrolled: the encounters' tabs above the strip go, and it sticks at the top.
+        at.set(panel, { top: 64, bottom: 128 })
+        act(() => {
+          fireEvent.scroll(scroller)
+        })
+        expect(top()).toBe('192px')
+        wait(16)
+        expect(top()).toBe('136px')
+
+        // The encounter over as its pane scrolls again, before that scroll's frame: below the
+        // header, that frame never run, and a scroll heard no more.
+        const removing = jest.spyOn(document, 'removeEventListener')
+        act(() => {
+          fireEvent.scroll(scroller)
+        })
+        rerender(toasts(null, null))
+        expect(top()).toBe('72px')
+        expect(removing).toHaveBeenCalledWith('scroll', expect.any(Function), {
+          capture: true,
+        })
+        wait(16)
+        expect(top()).toBe('72px')
+        act(() => {
+          fireEvent.scroll(scroller)
+        })
+        wait(16)
+        expect(top()).toBe('72px')
+      })
+
+      it('below the header where the strip leaves no room above the bar for the turn’s card and one of them, watching the bar', () => {
+        globalThis.innerHeight = 844
+        const bar = laid('nav')
+        document.body.append(bar)
+        at.set(bar, { top: 784, bottom: 844 })
+        at.set(panel, { top: 584, bottom: 650 })
+        const { rerender } = render(toasts(panel, bar))
+
+        // 658 and 158 pass the bar's top.
+        expect(top()).toBe('72px')
+        expect(watched).toContain(bar)
+        // With no bar, the window's foot leaves room.
+        rerender(toasts(panel, null))
+        expect(top()).toBe('658px')
+        bar.remove()
+      })
+    })
+
     it('nowhere while toasts are off, the row not watched', () => {
       render(
         <RollToasts
@@ -1422,14 +1520,19 @@ describe('components/character-sheet/roll-toasts', () => {
     it('nowhere while toasts are off, listening for nothing', () => {
       const listening = jest.spyOn(document, 'addEventListener')
       const first = control(box(130, 174))
+      // The turn panel's strip given too, as on a phone's Combat tab (ROADMAP item 147).
+      const panel = laid('div', box(120, 184, 0, 390))
+      document.body.append(panel)
       render(
-        <RollToasts
-          rolls={[strength]}
-          states={NONE}
-          on={false}
-          tabs={tabs}
-          header={header}
-        />,
+        <ToastPlaceContext value={{ panel, bar: null, setSheet: () => {} }}>
+          <RollToasts
+            rolls={[strength]}
+            states={NONE}
+            on={false}
+            tabs={tabs}
+            header={header}
+          />
+        </ToastPlaceContext>,
       )
       then(() => first.focus())
 

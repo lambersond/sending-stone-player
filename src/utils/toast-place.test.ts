@@ -1,10 +1,18 @@
 import {
+  cardStart,
   clearOfFocus,
+  floorOf,
   FOCUS_RING,
   keyboardFocusUnder,
+  ONE_RESULT,
+  resultsStart,
   TOAST_GAP,
+  TOAST_ROOM,
   toastTop,
+  toastTopWithRoom,
+  TURN_CARD,
 } from './toast-place'
+import type { ToastPlace } from '@/types/toasts'
 
 /** An element laid out at these bounds, in pixels. */
 const laid = (top: number, bottom: number, width = 390) => {
@@ -52,6 +60,174 @@ describe('utils/toast-place', () => {
       // Neither: at the top of the screen, as the toasts' own classes have it.
       expect(toastTop([laid(0, 0, 0), null])).toBeUndefined()
       expect(toastTop([])).toBeUndefined()
+    })
+
+    describe('with room for the turn’s card and a result (ROADMAP item 147)', () => {
+      const { innerWidth, innerHeight } = globalThis
+      /** The window this wide and tall, as a phone held upright unless said. */
+      const windowOf = (width = 390, height = 844) => {
+        globalThis.innerWidth = width
+        globalThis.innerHeight = height
+      }
+
+      beforeEach(() => windowOf())
+
+      afterEach(() => {
+        globalThis.innerWidth = innerWidth
+        globalThis.innerHeight = innerHeight
+      })
+
+      it.each<[string, HTMLElement | null, number]>([
+        ['a bar at the foot, 390 by 60', laid(784, 844, 390), 784],
+        ['the rail beside the page, 96 by 844', laid(0, 844, 96), 844],
+        // Each of these fails one test alone: taller than wide, at the top, or of no height.
+        ['a rail below a header, 96 by 780', laid(64, 844, 96), 844],
+        ['a bar along the top of the window', laid(0, 60, 390), 844],
+        ['a bar 390 wide of no height', laid(784, 784, 390), 844],
+        ['a bar not laid out, as from 1024 pixels', laid(0, 0, 0), 844],
+        ['a bar out of sight below the window', laid(850, 910, 390), 844],
+        ['no bar', null, 844],
+      ])('U28 stops them above %s at its floor', (_what, bar, floor) => {
+        expect(floorOf(bar)).toBe(floor)
+      })
+
+      it.each<[string, (HTMLElement | null)[], number, number | undefined]>([
+        ['room to spare', [laid(117, 161)], 784, 169],
+        [
+          'the card and a result reaching the floor',
+          [laid(117, 300)],
+          466,
+          308,
+        ],
+        [
+          'the card and a result a pixel past it',
+          [laid(117, 300)],
+          465,
+          undefined,
+        ],
+        // A banner of prompts too tall for the room never sends them up over its buttons.
+        [
+          'a banner of prompts too tall, the row of tabs above it with room',
+          [laid(161, 700), laid(117, 161)],
+          784,
+          undefined,
+        ],
+        ['nothing laid out', [laid(0, 0, 0), null], 784, undefined],
+      ])(
+        'U29 starts them below the first laid out with %s',
+        (_what, under, floor, want) => {
+          expect([TURN_CARD, ONE_RESULT, TOAST_ROOM]).toEqual([65, 85, 158])
+          expect(toastTopWithRoom(under, floor)).toBe(want)
+        },
+      )
+
+      // A phone's page, held upright: the header, the sheet's row of tabs and the table's bar.
+      const header = laid(0, 64)
+      const tabs = laid(117, 161)
+      const bar = laid(784, 844, 390)
+      const hidden = laid(0, 0, 0)
+      // Turned sideways: its rail, and the turn panel's strip at the Combat pane's top.
+      const rail = (height: number) => laid(0, height, 96)
+      const strip = laid(216, 282)
+      const UPRIGHT: [number, number] = [390, 844]
+      it.each<
+        [
+          string,
+          ToastPlace,
+          number | undefined,
+          number | undefined,
+          [number, number],
+        ]
+      >([
+        ['on a sheet tab', { header, tabs, bar }, 169, 169, UPRIGHT],
+        [
+          'with prompts under the row of tabs',
+          { header, tabs, prompts: laid(161, 260), bar },
+          268,
+          268,
+          UPRIGHT,
+        ],
+        [
+          'on Combat, the row hidden, below the turn panel’s strip',
+          { header, tabs: hidden, panel: laid(248, 314), bar },
+          322,
+          322,
+          UPRIGHT,
+        ],
+        // 658 and 158 pass the bar's top, at 784, though not the window's foot, at 844.
+        [
+          'on Combat, the strip too low for the room above the bar',
+          { header, tabs: hidden, panel: laid(584, 650), bar },
+          72,
+          72,
+          UPRIGHT,
+        ],
+        [
+          'on Chat, the header alone',
+          { header, tabs: hidden, bar },
+          72,
+          72,
+          UPRIGHT,
+        ],
+        [
+          'with prompts too tall for the card',
+          { header, tabs, prompts: laid(161, 700), bar },
+          72,
+          708,
+          UPRIGHT,
+        ],
+        ['before anything is laid out', {}, undefined, undefined, UPRIGHT],
+        // A phone turned sideways keeps them at the top (the owner, 2026-12-15): the card below
+        // the header, the results below the row of tabs, as before, though 182 and 158 fit in 390.
+        [
+          'on a sheet tab, on a phone turned sideways',
+          { header, tabs: laid(130, 174), bar: rail(390) },
+          72,
+          182,
+          [844, 390],
+        ],
+        [
+          'on Combat, on a phone turned sideways',
+          { header, tabs: hidden, panel: strip, bar: rail(390) },
+          72,
+          72,
+          [844, 390],
+        ],
+        // 290 and 158 fit in 480, but the window is wider than tall and under 500 pixels high.
+        [
+          'on Combat, in a window wider than tall and under 500 pixels high',
+          { header, tabs: hidden, panel: strip, bar: rail(480) },
+          72,
+          72,
+          [900, 480],
+        ],
+        [
+          'on Combat, in a window wider than tall and 500 pixels high',
+          { header, tabs: hidden, panel: strip, bar: rail(500) },
+          290,
+          290,
+          [900, 500],
+        ],
+        // Under 500 pixels high but taller than wide, no phone turned sideways: by room, 169 and
+        // 158 within the bar's top, at 420.
+        [
+          'on a sheet tab, in a window under 500 pixels high but taller than wide',
+          { header, tabs, bar: laid(420, 480, 390) },
+          169,
+          169,
+          [390, 480],
+        ],
+      ])(
+        'U30 starts the card and the results %s',
+        (_what, place, card, results, [width, height]) => {
+          windowOf(width, height)
+
+          expect([cardStart(place), resultsStart(place)]).toEqual([
+            card,
+            results,
+          ])
+        },
+      )
     })
 
     // At 1366 pixels: the log, 448 wide and centred, 80 tall from 8 below the row of tabs.

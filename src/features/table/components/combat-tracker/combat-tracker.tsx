@@ -12,6 +12,7 @@ import { useTableRole } from '@/hooks/use-table-api'
 import { seatWords } from '@/utils/seat-words'
 import type { PanelEnding } from '@/features/table/types'
 import type { TableCombat } from '@/types/table'
+import type { Ref } from 'react'
 
 /**
  * The encounter as the character's player sees it, while it's under way: whose turn it is, above
@@ -28,6 +29,8 @@ import type { TableCombat } from '@/types/table'
  * @param onChoose - Shows an encounter, by id.
  * @param onOpen - Shows a companion's tab, by its key.
  * @param keys - The companions whose tabs the page shows.
+ * @param panelRef - The turn panel's sticky strip, which on a phone or a tablet the turn's card and
+ *   the roll results start below (ROADMAP item 147).
  */
 export function CombatTracker({
   combats = [],
@@ -36,6 +39,7 @@ export function CombatTracker({
   onChoose,
   onOpen,
   keys,
+  panelRef,
   ...ending
 }: Readonly<
   {
@@ -45,6 +49,7 @@ export function CombatTracker({
     onChoose?: (id: string) => void
     onOpen?: (key: string) => void
     keys?: ReadonlySet<string>
+    panelRef?: Ref<HTMLDivElement>
   } & PanelEnding
 >) {
   const { noCombat, rollInitiative } = seatWords(useTableRole())
@@ -109,7 +114,11 @@ export function CombatTracker({
             'aria-labelledby': `encounter-tab-${shown.id}`,
           })}
         >
-          <div className='sticky top-0 z-10 bg-page px-4 pt-4 pb-3 @xl:px-8 @xl:pt-6'>
+          <div
+            ref={panelRef}
+            data-turn-panel
+            className='sticky top-0 z-10 bg-page px-4 pt-4 pb-3 @xl:px-8 @xl:pt-6'
+          >
             <TurnPanel combat={shown} onOpen={onOpen} keys={keys} {...ending} />
           </div>
           <section

@@ -7,6 +7,7 @@ import { mockTurnCombat } from '@/mocks/sending-stone'
 import type { TableSeat } from '@/types/character'
 import type { TableRollState } from '@/types/roll'
 import type { EndableTurn, TableCombat, TurnUndo } from '@/types/table'
+import type { ToastPlace } from '@/types/toasts'
 
 jest.mock('@/constants/polling', () => ({
   ...jest.requireActual('@/constants/polling'),
@@ -46,6 +47,7 @@ type State = {
   combatShown?: boolean
   combat?: TableCombat
   beside?: boolean
+  place?: ToastPlace
 }
 
 const GM: TableSeat = {
@@ -85,6 +87,7 @@ const setup = (initial: State = {}, seat?: TableSeat) => {
         combatShown={state.combatShown ?? true}
         focusTurn={focusTurn}
         combat={state.combat}
+        place={state.place}
         beside={state.beside}
         onFoot={onFoot}
       />
@@ -102,6 +105,14 @@ const setup = (initial: State = {}, seat?: TableSeat) => {
       view.rerender(ui())
     },
   }
+}
+
+/** An element laid out at these bounds, in pixels; not laid out where none are given. */
+const laid = (top = 0, bottom = 0) => {
+  const element = document.createElement('div')
+  element.getBoundingClientRect = () =>
+    ({ top, bottom, height: bottom - top, width: 390 }) as DOMRect
+  return element
 }
 
 /** The toast's live region, portalled to the page's body. */
@@ -210,6 +221,54 @@ describe('components/game-table/turn-toast', () => {
       'pr-[max(1rem,env(safe-area-inset-right))]',
       'justify-center',
     )
+  })
+
+  it('starts below the sheet’s row of tabs, else the turn panel’s strip, with room for the card and a result, else below the header, before any card shows (ROADMAP item 147)', () => {
+    const { innerHeight } = globalThis
+    globalThis.innerHeight = 844
+    const header = laid(0, 64)
+    const strip = laid(248, 314)
+    const bar = laid(784, 844)
+    try {
+      // On a sheet tab, its row handed up: 8 pixels below it, with no card shown yet.
+      const { update } = setup({
+        place: { header, tabs: laid(117, 161), panel: strip, bar },
+      })
+      expect(card()).toBeNull()
+      expect(region()).toHaveStyle({ top: '169px' })
+      // On Combat, the row not laid out: below the turn panel's strip.
+      update({ place: { header, tabs: laid(), panel: strip, bar } })
+      expect(region()).toHaveStyle({ top: '322px' })
+      // The strip so low that the card and a result would reach past the bar: below the header.
+      update({ place: { header, tabs: laid(), panel: laid(584, 650), bar } })
+      expect(region()).toHaveStyle({ top: '72px' })
+      // On a sheet tab, the bar so near that the card and a result would reach past it: below the
+      // header, by the card's own rule, where the roll results' keeps them below the row, at 169.
+      update({ place: { header, tabs: laid(117, 161), bar: laid(300, 360) } })
+      expect(region()).toHaveStyle({ top: '72px' })
+    } finally {
+      globalThis.innerHeight = innerHeight
+    }
+  })
+
+  it('hears the page scroll only while the turn panel’s strip is given, before any card shows (ROADMAP item 147)', () => {
+    const header = laid(0, 64)
+    const listening = jest.spyOn(document, 'addEventListener')
+    /** What was listened for on the page, of its scrolls. */
+    const scrolls = () =>
+      listening.mock.calls.filter(([type]) => type === 'scroll')
+    try {
+      // On a sheet tab, no strip: no scroll heard.
+      const { update } = setup({ place: { header, tabs: laid(117, 161) } })
+      expect(scrolls()).toEqual([])
+      // On Combat, the strip given: heard in the capture phase, as a scroll doesn't bubble.
+      update({ place: { header, tabs: laid(), panel: laid(248, 314) } })
+      expect(scrolls()).toEqual([
+        ['scroll', expect.any(Function), { capture: true, passive: true }],
+      ])
+    } finally {
+      listening.mockRestore()
+    }
   })
 
   it('portals nothing before the page has hydrated', () => {

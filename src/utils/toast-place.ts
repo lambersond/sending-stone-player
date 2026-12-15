@@ -1,3 +1,5 @@
+import type { ToastPlace } from '@/types/toasts'
+
 /** How far below the sheet's tabs, or the table's header, the toasts start, in pixels. */
 export const TOAST_GAP = 8
 
@@ -22,8 +24,114 @@ export function toastTop(
 }
 
 /**
- * Where the toasts start, from module 0.36.0, while the turn's toast shows, which sits under the
- * table's header: below it, where that's lower than their own start (`toastTop`); else their own.
+ * How tall the turn's card is drawn with Undo, in pixels, as measured from the page's shots
+ * (ROADMAP item 147): set here, not read from the page, as no card is drawn when where it starts is
+ * first decided.
+ */
+export const TURN_CARD = 65
+
+/**
+ * How tall one roll result is drawn, a Perception check's, in pixels, as measured from the page's
+ * shots: set here, as the first may not be drawn yet either.
+ */
+export const ONE_RESULT = 85
+
+/** The room the turn's card, the gap and one roll result take below where the card starts. */
+export const TOAST_ROOM = TURN_CARD + TOAST_GAP + ONE_RESULT
+
+/**
+ * A window wider than tall and less tall than this, in pixels, is a phone turned sideways, where
+ * the toasts keep their place at the top (the owner, 2026-12-15).
+ */
+const SIDEWAYS_HEIGHT = 500
+
+/**
+ * How far down the toasts may reach, in pixels from the top of the screen: the top of the table's
+ * bar where it lies along the screen's foot, laid out, wider than tall and its top within the
+ * window, as on a phone; else the window's foot, as beside the rail from 768 pixels and with no
+ * bar from 1024.
+ * @param bar - The table's tabs: a bar at a phone's foot, a rail beside a tablet, or none.
+ */
+export function floorOf(bar: Element | null | undefined): number {
+  const foot = globalThis.innerHeight
+  if (!bar) return foot
+  const { top, width, height } = bar.getBoundingClientRect()
+  return height > 0 && width > height && top > 0 && top < foot ? top : foot
+}
+
+/**
+ * Where the toasts start below the first of these laid out and on screen (`toastTop`), where it
+ * leaves room above `floor` for the turn's card, the gap and one roll result (`TOAST_ROOM`); none
+ * where it doesn't. It never tries the next, so that a banner of prompts too tall for the room
+ * never sends the toasts up over its buttons, below the row of tabs above it.
+ */
+export function toastTopWithRoom(
+  under: readonly (Element | null | undefined)[],
+  floor: number,
+): number | undefined {
+  const top = toastTop(under)
+  return top !== undefined && top + TOAST_ROOM <= floor ? top : undefined
+}
+
+/** Whether the window is a phone turned sideways: wider than tall, and under 500 pixels high. */
+function turnedSideways(): boolean {
+  const { innerWidth, innerHeight } = globalThis
+  return innerWidth > innerHeight && innerHeight < SIDEWAYS_HEIGHT
+}
+
+/**
+ * Below the first of these laid out and on screen, where that leaves room above the floor
+ * (`toastTopWithRoom`, `floorOf`); none where it doesn't, or on a phone turned sideways, where the
+ * toasts keep their place at the top (the owner, 2026-12-15).
+ */
+function startWithRoom(
+  under: readonly (Element | null | undefined)[],
+  bar: Element | null | undefined,
+): number | undefined {
+  return turnedSideways() ? undefined : toastTopWithRoom(under, floorOf(bar))
+}
+
+/**
+ * Where the turn's card starts (ROADMAP item 147): below the game's prompts under the sheet's row
+ * of tabs while it asks any, else below the row, else below the turn panel's strip on a phone's or
+ * a tablet's Combat tab, the first of them laid out and on screen, where that leaves room for the
+ * card and one roll result above the floor; else, and on a phone turned sideways, below the table's
+ * header or the Also playing strip, as before.
+ */
+export function cardStart({
+  prompts,
+  tabs,
+  panel,
+  header,
+  bar,
+}: ToastPlace): number | undefined {
+  return startWithRoom([prompts, tabs, panel], bar) ?? toastTop([header])
+}
+
+/**
+ * Where the roll results start of themselves (ROADMAP item 147): below the game's prompts under
+ * the sheet's row of tabs while it asks any, else below the row, as before, with no room asked;
+ * else below the turn panel's strip on a phone's or a tablet's Combat tab, where that leaves room
+ * for the turn's card and one result above the floor, whether a card shows or not, but on a phone
+ * turned sideways; else below the table's header or the Also playing strip.
+ */
+export function resultsStart({
+  prompts,
+  tabs,
+  panel,
+  header,
+  bar,
+}: ToastPlace): number | undefined {
+  return (
+    toastTop([prompts, tabs]) ??
+    startWithRoom([panel], bar) ??
+    toastTop([header])
+  )
+}
+
+/**
+ * Where the toasts start, from module 0.36.0, while the turn's card shows, which sits where
+ * `cardStart` puts it: below it, where that's lower than their own start; else their own.
  */
 export function belowTurn(
   own: number | undefined,

@@ -15,6 +15,7 @@ import { TableNotices } from '../table-notices/table-notices'
 import { TablePartyPanel } from '../table-party-panel/table-party-panel'
 import { TurnToast } from '../turn-toast/turn-toast'
 import { useLoanEntry } from './use-loan-entry'
+import { useToastShare } from './use-toast-share'
 import {
   cookbookPlace,
   rollsInGame,
@@ -47,6 +48,7 @@ import { isMyTurnIn } from '@/features/table/utils/combat'
 import { pageConnection } from '@/features/table/utils/header'
 import { TableApiContext } from '@/hooks/use-table-api'
 import { TableReadContext } from '@/hooks/use-table-read'
+import { ToastPlaceContext } from '@/hooks/use-toast-place'
 import { TurnToastContext } from '@/hooks/use-turn-toast-foot'
 import { useStillWaiting, useWaitingPrompts } from '@/hooks/use-waiting-prompts'
 import { seatWords } from '@/utils/seat-words'
@@ -118,12 +120,21 @@ export function GameTable({
     show: tabs.show,
   })
   // The header, which the sheet's roll toasts start below while its tabs aren't shown, and the
-  // turn's toast always; or from item 107 the "Also playing" strip under it, while it's drawn.
+  // turn's toast where nothing below it has room (item 147); or from item 107 the "Also playing"
+  // strip under it, while it's drawn.
   const [header, setHeader] = useState<HTMLElement | null>(null)
   const [strip, setStrip] = useState<HTMLElement | null>(null)
   const above = strip ?? header
   // Where the turn's toast ends while one shows, which the roll toasts start below.
   const [toastFoot, setToastFoot] = useState<number>()
+  // From item 147, the turn panel's strip below 1024 px, the table's bar and the shown pane's row
+  // of tabs and prompts: the turn's card starts below them, the roll results below the strip.
+  const {
+    share: toastShare,
+    place: toastPlace,
+    setPanel,
+    setBar,
+  } = useToastShare(above, tabs.sideBySide)
   const chat = useChatScroll(tabs.chatInView, view.messages)
   const show = (next: Tab) => {
     chat.pinFor(next)
@@ -241,6 +252,7 @@ export function GameTable({
             hold={turn.holdOf('combat-hold-pane', tabs.sideBySide)}
             tracker={
               <CombatTracker
+                panelRef={setPanel}
                 combats={view.combats}
                 shown={encounters.shown}
                 own={view.combat}
@@ -312,11 +324,16 @@ export function GameTable({
               its own. */}
           <ShowHelpContext value={help.show}>
             <TableReadContext value={readAgain}>
-              <TurnToastContext value={toastFoot}>{table}</TurnToastContext>
+              <TurnToastContext value={toastFoot}>
+                <ToastPlaceContext value={toastShare}>
+                  {table}
+                </ToastPlaceContext>
+              </TurnToastContext>
             </TableReadContext>
           </ShowHelpContext>
         </div>
         <TableNav
+          ref={setBar}
           tab={tabs.tab}
           asking={asking || companions.waitingKeys.size > 0}
           asksForRoll={words.asksForRoll}
@@ -348,7 +365,7 @@ export function GameTable({
           combatShown={turn.sentShown}
           focusTurn={turn.focusTurn}
           combat={turn.sentCombat}
-          header={above}
+          place={toastPlace}
           beside={beside}
           onFoot={setToastFoot}
         />

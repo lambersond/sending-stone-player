@@ -10,9 +10,10 @@ import { useClearOfFocus } from '@/hooks/use-clear-of-focus'
 import { useCreature } from '@/hooks/use-creature'
 import { useHydrated } from '@/hooks/use-hydrated'
 import { useTableRole } from '@/hooks/use-table-api'
+import { useToastPlace } from '@/hooks/use-toast-place'
 import { useToastTop } from '@/hooks/use-toast-top'
 import { useTurnToastFoot } from '@/hooks/use-turn-toast-foot'
-import { belowTurn } from '@/utils/toast-place'
+import { belowTurn, resultsStart } from '@/utils/toast-place'
 import type { RollDue } from '../../types'
 import type { LocalRoll, TableRollState } from '@/types/roll'
 
@@ -26,13 +27,16 @@ import type { LocalRoll, TableRollState } from '@/types/roll'
  * others first, but never one popping up, which shows over those that wait. They take no focus, but
  * are announced, as a log. They start below the sheet's row of tabs, so that its tabs, the rolls'
  * button and the cog stay to hand, and below the game's prompts beneath it while it asks any, whose
- * buttons are the only way to answer them; or below the table's header where the row isn't shown;
- * else at the top of the screen. Those that don't fit in the room below that scroll, so that none
- * runs off the screen, as on a phone turned sideways. None while the player has the banner, nor
- * before the page has hydrated, as the setting is only known in the browser. A favorite moved from
- * its own menu is said and not drawn, as its row shows the move, unless its order isn't made; it
- * takes none of the three places (ROADMAP item 104). Where they'd lie over a control with keyboard
- * focus, its ring showing, they start just below it instead, while it has it (ROADMAP item 109).
+ * buttons are the only way to answer them; where the row isn't shown, below the turn panel's strip
+ * on a phone's or a tablet's Combat tab, where that leaves room for the turn's card and one of them
+ * above the table's bar, but on a phone turned sideways (ROADMAP item 147); else below the table's
+ * header; else at the top of the screen; and while the turn's card shows, below it. Those that
+ * don't fit in the room below that scroll, so that none runs off the screen, as on a phone turned
+ * sideways. None while the player has the banner, nor before the page has hydrated, as the setting
+ * is only known in the browser. A favorite moved from its own menu is said and not drawn, as its
+ * row shows the move, unless its order isn't made; it takes none of the three places (ROADMAP item
+ * 104). Where they'd lie over a control with keyboard focus, its ring showing, they start just
+ * below it instead, while it has it (ROADMAP item 109).
  */
 export function RollToasts({
   rolls,
@@ -59,8 +63,14 @@ export function RollToasts({
   header?: HTMLElement | null
 }>) {
   const { shown, dismiss } = useRollToasts(rolls, states, on)
-  const own = useToastTop(on, tabs, header, prompts)
-  // From module 0.36.0, below the turn's toast while it shows, which sits under the header.
+  // From item 147, the turn panel's strip and the table's bar, as the page shares them.
+  const { panel, bar } = useToastPlace()
+  const own = useToastTop(
+    on,
+    { prompts, tabs, panel, header, bar },
+    resultsStart,
+  )
+  // From module 0.36.0, below the turn's toast while it shows.
   const turnFoot = useTurnToastFoot()
   const hydrated = useHydrated()
   const [log, setLog] = useState<HTMLDivElement | null>(null)

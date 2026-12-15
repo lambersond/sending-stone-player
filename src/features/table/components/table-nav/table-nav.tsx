@@ -5,7 +5,7 @@ import { TabButton } from '../tab-button/tab-button'
 import { TABLE_NAV_BAR } from '@/features/table/constants'
 import { badgeCount } from '@/features/table/utils/header'
 import type { Tab, TabHold } from '@/features/table/types'
-import type { RefObject } from 'react'
+import type { Ref, RefObject } from 'react'
 
 /**
  * The table's tabs on a phone or tablet: a bar at the bottom, or a rail beside the page from 768
@@ -17,8 +17,11 @@ import type { RefObject } from 'react'
  * @param onShow - Shows a tab.
  * @param combatTab - The Combat tab, where focus on the turn may go.
  * @param hold - The Combat tab held to end the turn.
+ * @param ref - The bar or the rail, whose top, as a bar at a phone's foot, the toasts stop above
+ *   (ROADMAP item 147).
  */
 export function TableNav({
+  ref,
   tab,
   asking,
   asksForRoll,
@@ -29,6 +32,7 @@ export function TableNav({
   combatTab,
   hold,
 }: Readonly<{
+  ref?: Ref<HTMLElement>
   tab: Tab
   asking: boolean
   asksForRoll: string
@@ -40,7 +44,7 @@ export function TableNav({
   hold: TabHold
 }>) {
   return (
-    <nav aria-label='Table' className={TABLE_NAV_BAR}>
+    <nav ref={ref} aria-label='Table' className={TABLE_NAV_BAR}>
       <TabButton
         icon={UserRound}
         label='Character'

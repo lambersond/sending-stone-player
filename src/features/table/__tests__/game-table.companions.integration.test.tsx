@@ -1181,4 +1181,76 @@ describe('components/game-table/game-table, companions’ saves, from module 0.4
   })
 })
 
+/** End Turn's toast's region, there, empty, from the start. */
+const turnToast = () =>
+  document.querySelector('body > [aria-live="polite"][aria-atomic="true"]')
+/** Laid out at these bounds, as a browser would, while no hidden panel holds it. */
+const lay = (element: Element, top: number, bottom: number) => {
+  element.getBoundingClientRect = () =>
+    (element.closest('[hidden]')
+      ? { top: 0, bottom: 0, width: 0, height: 0 }
+      : { top, bottom, width: 390, height: bottom - top }) as DOMRect
+}
+/** A pane's row of tabs, shown or hidden. */
+const rowOf = (key: string) =>
+  within(panelOf(key) as HTMLElement).getByRole('tablist', {
+    name: 'Character sheet',
+    hidden: true,
+  }).parentElement as HTMLElement
+/** The window resized, which the toasts measure again on. */
+const resized = () =>
+  act(() => {
+    globalThis.dispatchEvent(new Event('resize'))
+  })
+
+describe('components/game-table/game-table, where the turn’s card starts with companions (ROADMAP item 147)', () => {
+  it('below the shown pane’s row of tabs, not a hidden companion’s, and below the game’s prompts under it while it asks any', async () => {
+    const user = userEvent.setup()
+    companionViews.set(BRAKKA.key, companionView(BRAKKA))
+    const { rerender } = renderTable(view({ companions: [BRAKKA] }))
+    // Brakka's pane mounted as it's chosen, and kept, hidden, as Thorin's is shown again.
+    await user.click(creatureTab('Brakka'))
+    await sheetOf('wolfBrakka')
+    await user.click(creatureTab('Thorin'))
+    expect(panelOf('wolfBrakka')).toHaveAttribute('hidden')
+    lay(
+      screen.getByRole('heading', { level: 1 }).closest('header') as Element,
+      0,
+      64,
+    )
+    lay(rowOf('self'), 117, 161)
+    lay(rowOf('wolfBrakka'), 117, 161)
+    resized()
+    expect(turnToast()).toHaveStyle({ top: '169px' })
+
+    // The game asks Thorin for a save: below its prompts, under the row.
+    poll(
+      view({
+        companions: [BRAKKA],
+        rollsToTable: ['ability', 'save'],
+        rollFeatures: ['prompts'],
+        prompts: [
+          {
+            id: 'msg2-actor-thorin',
+            type: 'save',
+            abilities: ['dex'],
+            dc: 13,
+            expiresAt: later(),
+          },
+        ],
+      }),
+      rerender,
+    )
+    lay(
+      within(panelOf('self') as HTMLElement).getByRole('region', {
+        name: 'Your Gamemaster asks',
+      }),
+      161,
+      260,
+    )
+    resized()
+    expect(turnToast()).toHaveStyle({ top: '268px' })
+  })
+})
+
 void act

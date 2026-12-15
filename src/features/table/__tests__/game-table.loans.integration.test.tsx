@@ -287,12 +287,13 @@ describe('components/game-table, a character lent to the player (item 107)', () 
         act(() => {
           for (const observer of observers) observer()
         })
-      // End Turn's toast, there, empty, from the start, below the strip.
+      // End Turn's toast, there, empty, from the start: from item 147 below the sheet's row of
+      // tabs, which its pane hands up, as there's room for its card and a result below it.
       const turnToast = document.querySelector(
         'body > [aria-live="polite"][aria-atomic="true"]',
       )
       resized()
-      expect(turnToast).toHaveStyle({ top: '125px' })
+      expect(turnToast).toHaveStyle({ top: '169px' })
 
       await user.click(
         within(pane).getByRole('button', { name: 'Strength check, +4' }),
