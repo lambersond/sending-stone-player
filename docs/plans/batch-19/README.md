@@ -69,7 +69,8 @@ it's this file's.
   the card up over their buttons, below the tabs above them. At 390 × 844 on Combat: the strip ends
   about 314, the card at about 322. At 844 × 390 on Combat: the strip ends about 282, and 290 + 158
   passes 390, so today's place. At 844 × 390 on Thorin's tab the tabs end about 174, and the card
-  comes below them: the first Open point asks you about that.
+  comes below them: the first Open point asks you about that. You chose today's place there on
+  2026-12-15 (Eastern), under Owner questions.
 - **Roll results** start as today below the prompts or the tabs; where neither shows, below the
   strip by the same rule, its 158 px whether a card shows or not, else the header; while the card
   shows, 8 px below it (`belowTurn`, as now).
@@ -207,6 +208,11 @@ answer by then, the rule as chosen is built. Your five answers settle the rest; 
 beyond them is listed as the planner's calls in each plan and under Open points, and none changes
 what you chose.
 
+Answered on 2026-12-15, about 8:20 AM Eastern (asked about 10:20 PM the evening before): "At the
+top, as today". Wherever the window is wider than tall and under 500 px high, as on a phone turned
+sideways, the card and the results keep today's place, the card at the top over the tabs for its 5
+to 8 seconds; `toasts`' commit 2 builds it so, and `endturn` part 25 checks it on Thorin's tab.
+
 ## To check at the table (draft)
 
 For the release's "To check at the table", which the documents pass writes: built and tested in
@@ -232,8 +238,8 @@ Chromium against stand-ins only. Every check is the app's, with the module as it
 ## How the batch is built and checked
 
 - **Before `toasts`' commit 2:** the first Open point's answer, or the rule as chosen where none has
-  come. Each lane builds in its own worktree of the app, on the branch's head as the order of work
-  leaves it.
+  come. It came on 2026-12-15 (Eastern): today's place on a phone turned sideways. Each lane
+  builds in its own worktree of the app, on the branch's head as the order of work leaves it.
 - **Per area:** a builder; an independent reviewer who breaks the code on purpose to prove each test
   catches what it claims (each plan names its proofs: `toasts`' rule, floor, hand-up, scroll,
   column, skip and hold, and its commit 5's two scratch builds; `layers`' seven pins; `e2e`'s six
@@ -266,7 +272,7 @@ Chromium against stand-ins only. Every check is the app's, with the module as it
   about 276 with its Roll damage in sight (358 to 390). The other way: today's place wherever the
   window is wider than tall and under 500 px high, a few lines in `cardStart` and a row in U30. With
   no answer by then, the rule as chosen is built, and the build's shots `endturn-sideways-sheet`
-  show it.
+  show it. Answered on 2026-12-15 (Eastern): "At the top, as today", the other way.
 - **Two widths in one column:** the card is at most 420 px and the results' log 448, both centred,
   14 px a side apart. Unchanged here; say if you want them one width.
 - **Heights as constants:** 65 and 85 px are read from the shots, not the live page, as the card

@@ -93,7 +93,7 @@ Each suite that measures gets the same two page functions, written in it as `pla
     the strip (about 282) leaves no room. One check.
   - on Thorin's tab, with his companions' row, the region 8 px below the sheet's row (about 174),
     with room; or at today's place, if you choose that before `toasts`' commit 2 (README.md, Open
-    points). One check.
+    points). One check. Answered on 2026-12-15 (Eastern): today's place, so it asserts that.
   - **a card and a result:** on Actions, a Longsword attack at the goblin with the d20 forced to 15
     (a `forceD20` as `toasts-e2e.mjs:518` writes it; AC 12, so a hit, its result waiting for its
     damage); then Combat by the rail, and End turn by its button. Once Undo shows: the card's region
@@ -201,7 +201,7 @@ their 9 and 6 unchanged.
 ## Questions for the owner
 
 None. README.md's first Open point, asked before `toasts`' commit 2, decides what part 25's check on
-Thorin's tab asserts.
+Thorin's tab asserts. It was answered on 2026-12-15 (Eastern): today's place.
 
 ## Proofs (each made once, in a scratch build, then put back)
 

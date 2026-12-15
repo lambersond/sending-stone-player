@@ -414,6 +414,11 @@ lines in `cardStart`, a row in U30, and `e2e`'s sideways check on the sheet tab 
 place. With no answer by then, the rule as chosen is built. Your five answers settle the rest; what
 this plan adds is above as calls.
 
+Answered on 2026-12-15, about 8:20 AM Eastern: "At the top, as today". Commit 2 builds the other
+way: today's place for the card and the results wherever the window is wider than tall and under
+500 px high, in `cardStart`, with its row in U30, and `e2e`'s sideways check on the sheet tab
+asserting today's place.
+
 ## Tests
 
 CLAUDE.md §8: the units hold the branches; the components and the two integration files confirm the
