@@ -338,17 +338,27 @@ describe('components/game-table/game-table, End Turn', () => {
     onTab('Character')
   })
 
-  it('keeps the toast over the sheet, clear of the column’s Combat tab, on a wide screen', async () => {
+  it('keeps the toast over the sheet, clear of the column’s Combat tab, on a wide screen, in one column with the roll results (ROADMAP item 147)', async () => {
     wideScreen()
-    renderTable()
+    // The roll results on, as by default, and a sheet, so that their region is drawn.
+    globalThis.localStorage.setItem(TOASTS_KEY, 'on')
+    renderTable(
+      view({
+        sheet: toTableSheet(shapedSheet(), 'https://my-game.forge-vtt.com'),
+      }),
+    )
+    const clear =
+      'lg:pr-[calc(clamp(320px,40%,500px)_+_max(1rem,env(safe-area-inset-right)))]'
     const region = [
       ...document.body.querySelectorAll<HTMLElement>(
         ':scope > [aria-live="polite"]',
       ),
     ].find(element => !element.hasAttribute('role'))
-    expect(region).toHaveClass(
-      'lg:pr-[calc(clamp(320px,40%,500px)_+_max(1rem,env(safe-area-inset-right)))]',
-    )
+    expect(region).toHaveClass(clear)
+    // The roll results' region keeps to the same side, the two centred in one column.
+    expect(
+      screen.getByRole('log', { name: 'Roll results' }).parentElement,
+    ).toHaveClass(clear)
     // The column it keeps clear of, as wide as that says.
     expect(
       screen.getByRole('tablist', { name: 'Combat or chat' }).parentElement

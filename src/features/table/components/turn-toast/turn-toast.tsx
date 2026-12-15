@@ -6,6 +6,7 @@ import { UndoButton } from './undo-button'
 import { useToastFoot } from './use-toast-foot'
 import { useTurnToastCard } from './use-turn-toast-card'
 import { takenBack, wordsOf } from './utils'
+import { TOASTS_BESIDE } from '@/constants/toasts'
 import { useHydrated } from '@/hooks/use-hydrated'
 import { useTableRole } from '@/hooks/use-table-api'
 import { useToastTop } from '@/hooks/use-toast-top'
@@ -91,16 +92,16 @@ export function TurnToast({
   const shown = showing && wordsOf(showing, sent, role)
   const undoable =
     showing?.kind === 'ended' && showing.undo && offer?.requestId === showing.id
-  // Beside the sheet, it keeps to the sheet's side of the screen: the column is the page's width
-  // clamped as GameTable sizes it, which a fixed region's padding reads the screen's width for.
+  // Beside the sheet, it keeps to the sheet's side of the screen, in one column with the roll
+  // results (item 147): the column is the page's width clamped as GameTable sizes it, which a fixed
+  // region's padding reads the screen's width for.
   return createPortal(
     <div
       aria-live='polite'
       aria-atomic='true'
       className={clsx(
         'pointer-events-none fixed inset-x-0 top-[max(0.5rem,env(safe-area-inset-top))] z-[100001] flex justify-center pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]',
-        beside &&
-          'lg:pr-[calc(clamp(320px,40%,500px)_+_max(1rem,env(safe-area-inset-right)))]',
+        beside && TOASTS_BESIDE,
       )}
       style={top === undefined ? undefined : { top }}
     >

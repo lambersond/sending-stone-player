@@ -10,6 +10,7 @@ import userEvent from '@testing-library/user-event'
 import { renderToString } from 'react-dom/server'
 import { RollTray } from '../roll-tray/roll-tray'
 import { RollToasts } from './roll-toasts'
+import { TOASTS_BESIDE } from '@/constants/toasts'
 import { useGmRolls } from '@/features/rolling/hooks/use-gm-rolls'
 import { gmRollsOf, withGmRolls } from '@/features/rolling/utils/gm-rolls'
 import { ToastPlaceContext } from '@/hooks/use-toast-place'
@@ -300,6 +301,9 @@ describe('components/character-sheet/roll-toasts', () => {
       'z-[100001]',
       'pointer-events-none',
     )
+    // From 1024 px on the sheet's side of the screen, in one column with the turn's card (ROADMAP
+    // item 147).
+    expect(region).toHaveClass(TOASTS_BESIDE)
     expect(region.parentElement).toBe(document.body)
     expect(container).not.toContainElement(log())
   })

@@ -1,9 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import clsx from 'clsx'
 import { createPortal } from 'react-dom'
 import { briefOf } from '../../utils/brief'
 import { Toast } from './toast'
+import { TOASTS_BESIDE } from '@/constants/toasts'
 import { useRollToasts } from '@/features/rolling/hooks/use-roll-toasts'
 import { needsPlayer } from '@/features/rolling/utils/damage-due'
 import { useClearOfFocus } from '@/hooks/use-clear-of-focus'
@@ -90,10 +92,16 @@ export function RollToasts({
   // toast under two others on a phone turned sideways doesn't run off it. It starts the 8-pixel gap
   // above them, which their slide drops through, so that scrolled they go under the row's edge,
   // not over it; it leaves room below them for their shadow; and it shows no scrollbar, which would
-  // sit at the screen's edge, far from them, and let taps through to what's under it.
+  // sit at the screen's edge, far from them, and let taps through to what's under it. From 1024 px
+  // it keeps to the sheet's side of the screen, in one column with the turn's card (item 147):
+  // always, as a pane's results show only while it's the one shown, which from 1024 px is beside
+  // the combat and chat column.
   return createPortal(
     <div
-      className='pointer-events-none fixed inset-x-0 top-[max(0.5rem,env(safe-area-inset-top))] bottom-0 z-[100001] -mt-2 flex items-start justify-center overflow-y-auto pt-2 pr-[max(1rem,env(safe-area-inset-right))] pb-8 pl-[max(1rem,env(safe-area-inset-left))] [scrollbar-width:none]'
+      className={clsx(
+        'pointer-events-none fixed inset-x-0 top-[max(0.5rem,env(safe-area-inset-top))] bottom-0 z-[100001] -mt-2 flex items-start justify-center overflow-y-auto pt-2 pr-[max(1rem,env(safe-area-inset-right))] pb-8 pl-[max(1rem,env(safe-area-inset-left))] [scrollbar-width:none]',
+        TOASTS_BESIDE,
+      )}
       style={top === undefined ? undefined : { top }}
     >
       <div
