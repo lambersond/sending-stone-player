@@ -341,10 +341,12 @@ run health 6 SKEW=049 MODULE=$O/module-0.49.0 SHOTS=$O/shots-050
 # each, the dot and the live line for a turn in the other, the hold and Undo in the den from the
 # Character tab, Pip's tab and its keys, both turns the seat's, Pip's initiative into the den while
 # the Gamemaster has the arena up and its attack's targets, Bob's arena alone, the Gamemaster's
-# seat, the column at 1280 and the pane at 768, the den unchosen and ended; and module 0.50.0
-# (Pip's tab offering no initiative into the den, the arena heard of last, and nothing sent).
-run encounters 37 SHOTS=$O/shots-051
-run encounters 37 SKEW=050 MODULE=$O/module-0.50.0
+# seat, the column at 1280 and the pane at 768, the den unchosen and ended; item 147 on a phone at
+# 390 × 560: the turn's card's region below the turn panel's strip, under the tabs, and following it
+# within a frame as the Combat pane scrolls and the strip sticks; and module 0.50.0 (Pip's tab
+# offering no initiative into the den, the arena heard of last, and nothing sent).
+run encounters 39 SHOTS=$O/shots-051
+run encounters 39 SKEW=050 MODULE=$O/module-0.50.0
 # Item 61 (module 0.50.0): quieter fetching while Foundry is open and nobody is in the app, in
 # world-030's world: full fetches every 10 seconds for two minutes after the hello, then quiet looks
 # every 20, the game counted as fetching throughout; someone arriving and rolling at once; a dish

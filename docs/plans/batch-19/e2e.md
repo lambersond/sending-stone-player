@@ -143,12 +143,22 @@ Each suite that measures gets the same two page functions, written in it as `pla
 
 - **A new part, "the card follows the turn panel"**, between parts 4 and 5 (`:248-280`, `:281`),
   before parts 10 and 11 end the den: a seat at a phone short enough for the Combat pane to scroll
-  with both encounters, about 390 × 640 (the builder sets the height from the page: the pane's
+  with both encounters, 390 × 560 as built (the builder sets the height from the page: the pane's
   `scrollHeight` past its `clientHeight` first, or the part fails saying so, and the room rule
-  holding at the strip's lowest). On Combat, the card's region 8 px below the strip, under the
-  encounters' tabs; the pane scrolled by the tabs' height and more, the strip stuck at the pane's
-  top, and the region 8 px below it within a frame. Two checks, at no turn's end: the region's `top`
-  is set with no card. The seat is closed after.
+  holding at the strip's lowest; at the planned 390 × 640 the pane had 38 px to scroll, too few for
+  the strip to stick). On Combat, the card's region 8 px below the strip, under the encounters'
+  tabs, read once the strip shows and the page has set the region where the boxes say, or 3 s on,
+  without failing there: the pane is mounted on every tab, so its tabs and strip are in the page
+  before Combat is drawn, and the page sets the region a frame and a task after the pane is laid
+  out. Then the pane scrolled by the tabs' height and more, the strip stuck at the pane's top, and
+  the region 8 px below it within a frame, read as `endturn`'s step is (a scroll listener of the
+  suite's, added after the page's, asks for the frame callback). Two checks, at no turn's end: the
+  region's `top` is set with no card. The seat is closed after.
+- **Pip's shots** (`shots('pip', seats)`, taken with `SHOTS` alone): as built, the pointer is moved
+  off the card first, to the window's left edge, as `wildshape`'s part 24 moves it, and the card
+  waited out after. Else part 5's card holds over the companions' row under the pointer still on
+  Pip's tab, the case `toasts.md`'s Risks accept ("A companion's tab chosen for the first time"),
+  and the shot reads as if Q1 weren't built. No check.
 - **Wants** (`regress.sh:340-341`): 37 to 39 in both runs, the `SKEW=050` run reaching the part as
   the main run does; the comment above (`:333-339`) gains it. Set as built.
 
@@ -220,8 +230,9 @@ their 9 and 6 unchanged.
   stub's, whose combat has no `nextTurn`.
 - **The keyboard's checks on a second card:** part 9's check of the card's 8 s needs no pointer or
   focus on it, either of which pauses it; the step and the hold need both.
-- **A new seat, about 390 × 640, in `encounters`:** no seat today is short enough for the Combat
-  pane to scroll with both encounters, and following the strip is the point.
+- **A new seat, 390 × 560 as built (planned about 390 × 640), in `encounters`:** no seat today is
+  short enough for the Combat pane to scroll with both encounters, and following the strip is the
+  point.
 - **Chat, 1024 px, and 1280 px without companions left to Jest:** each is a row of U30 or a case of
   `turn-toast.test.tsx` or the endturn integration file, and adds no layout the four widths here
   don't.
@@ -243,7 +254,7 @@ named checks:
 - the sideways rule dropped (`turnedSideways` false): `endturn` part 25's check on Thorin's tab
   fails, its row leaving room; on Combat the room rule keeps the card below the header without it;
 - the strip not handed to the card (`place.panel` always null in `useToastShare`): `endturn` part 2
-  fails;
+  fails, and so does `encounters`' new part's first check, with its words;
 - the scroll listener removed: `encounters`' new part fails its second check;
 - `choice-menu.tsx` back at `z-50`: `toasts` T10's menu check fails;
 - the card's `useClearOfFocus` given `on` false: `endturn` part 9's step check fails;
@@ -275,7 +286,7 @@ named checks:
   it presses, as a hand's does: the page holds the card once it has rendered with the pointer on
   it, and a press in the instant the pointer comes moves focus, and the page measures, before then
   (as built, a move-and-press at once failed the check on a correct page).
-- **`encounters` at 390 × 640** is a new seat in a suite that opens three; its time grows by one
+- **`encounters` at 390 × 560** is a new seat in a suite that opens three; its time grows by one
   page's load.
 
 ## Overlaps with the other areas
