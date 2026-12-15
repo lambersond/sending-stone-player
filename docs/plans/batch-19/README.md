@@ -291,7 +291,10 @@ Chromium against stand-ins only. Every check is the app's, with the module as it
   pointer or focus is on it (`toasts.md`, Calls).
 - **No sheet:** a character with no sheet keeps today's place, over its companions' row where it has
   one, as "wherever no sheet shows" says. Say if you'd rather the card come below the companions'
-  row there; it's a fix round's few lines (the no-sheet pane handing up the row).
+  row there; it's a fix round's few lines (the no-sheet pane handing up the row). The same lines
+  would cover a moment it comes over the row with a sheet: a companion's tab chosen for the first
+  time hands nothing up until its sheet comes, so a card that shows goes below the header, under the
+  pointer that chose the tab, and holds there until the pointer moves (`toasts.md`, Risks).
 - **CHANGELOG's heading** is the documents pass's: today's top is `## v0.61.0-rc`, batch 17's
   (CHANGELOG.md:22).
 

@@ -547,6 +547,16 @@ README.md's checks 1 to 5.
   below them. Accepted, as built: the card drawn lower under a resting mouse would move Undo from
   under a press, which the hold is for, and from under focus, which Q4's words rule out. The
   documents pass records it in ROADMAP.md as an item found in this batch (README.md).
+- **A companion's tab chosen for the first time.** A companion's pane is mounted the first time
+  it's chosen, or as it's summoned, and hands nothing up until its sheet comes; the character's pane
+  hides and hands up nothing either. So a card that shows as such a tab is chosen goes from below
+  the character's tabs to below the header, over the companions' row, under the pointer that chose
+  the tab, and holds its place and its time there, after the sheet has come, until the pointer
+  moves. It is the item's complaint for a moment, no worse than today, where the card always lies
+  over that row, and it is what "wherever no sheet shows" builds. wildshape's part 24 moves the
+  pointer to the window's foot for it, and says so. Accepted this round, beside README.md's "No
+  sheet" open point, whose few lines (the switcher handed up as the place to start below) would
+  cover it.
 
 ## Overlaps with the other areas
 

@@ -442,9 +442,12 @@ async function untappable(controls) {
 }
 /**
  * Where the toasts start (toasts3): the top set on their region, the log's top and its first card's,
- * against where they should, the bottom of the sheet's row of tabs, rounded up, and 8 pixels more, or
- * the table's header's where the row isn't shown; and the row's box and the cards', for whether any
- * card lies over the row. Measured once the cards have slid in.
+ * against where they should, the bottom of the sheet's row of tabs, rounded up, and 8 pixels more; or,
+ * where the row isn't shown, the turn panel's strip's on the Combat tab, where it leaves room for the
+ * turn's card, the gap and one result, 158 pixels, above the floor: the table's bar's top where it lies
+ * along the foot, else the window's (item 147); else the table's header's. And the box of what they
+ * start under, the row or the strip, and the cards', for whether any card lies over it. Measured once
+ * the cards have slid in.
  */
 async function placeOf(page) {
   // Measured at rest: a toast that pops up again between waiting and measuring, as a roll's result
@@ -465,16 +468,28 @@ function measurePlace(page) {
       const b = el?.getBoundingClientRect()
       return b && { top: b.top, bottom: b.bottom, left: b.left, right: b.right, height: b.height }
     }
+    const shown = b => !!b && b.height > 0 && b.bottom > 0 && b.top < innerHeight
     const rowBox = box(row)
-    const shown = !!rowBox && rowBox.height > 0 && rowBox.bottom > 0 && rowBox.top < innerHeight
-    const under = shown ? rowBox.bottom : box(header)?.bottom
+    const stripBox = box(document.querySelector('[data-turn-panel]'))
+    const barBox = box(document.querySelector('nav[aria-label="Table"]'))
+    // The floor (item 147): the bar's top where it lies along a phone's foot, wider than tall; else
+    // the window's foot, as beside the rail.
+    const along = shown(barBox) && barBox.right - barBox.left > barBox.height && barBox.top > 0
+    const floor = along ? barBox.top : innerHeight
+    // The strip's room: the turn's card, the gap and one result (TOAST_ROOM) below where they start.
+    const roomy = shown(stripBox) && Math.ceil(stripBox.bottom) + 8 + 158 <= floor
+    let under = 'header'
+    if (shown(rowBox)) under = 'row'
+    else if (roomy) under = 'panel'
+    const edge = { row: rowBox, panel: stripBox, header: box(header) }[under]
     return {
       set: log?.parentElement.style.top ?? null,
-      want: under === undefined ? null : Math.ceil(under) + 8,
-      under: shown ? 'row' : 'header',
+      want: edge ? Math.ceil(edge.bottom) + 8 : null,
+      under,
       log: box(log)?.top,
       cards: [...(log?.querySelectorAll('[data-roll-toast]') ?? [])].map(box),
-      row: shown ? rowBox : null,
+      edge: under === 'header' ? null : edge,
+      floor,
       moving,
     }
   })
@@ -486,10 +501,10 @@ function misplaced(place, under = 'row') {
   if (place.want === null || place.set !== `${place.want}px`) bad.push(`top set ${place.set}, not ${place.want}px`)
   if (!(Math.abs(place.log - place.want) <= 0.5)) bad.push(`log at ${place.log}`)
   if (place.cards.length > 0 && !(Math.abs(place.cards[0].top - place.want) <= 0.5)) bad.push(`first card at ${place.cards[0].top}`)
-  if (place.row && place.cards.some(card => card.top < place.row.bottom)) bad.push(`a card over the row, which ends at ${place.row.bottom}`)
+  if (place.edge && place.cards.some(card => card.top < place.edge.bottom)) bad.push(`a card over the ${place.under}, which ends at ${place.edge.bottom}`)
   return bad
 }
-const placed = place => `${place.under} ends ${Math.round(place.want - 8)}, toasts at ${place.set}, cards ${place.cards.map(c => `${Math.round(c.top)}–${Math.round(c.bottom)}`).join(', ') || 'none'}`
+const placed = place => `${place.under} ends ${Math.round(place.want - 8)}, floor ${Math.round(place.floor)}, toasts at ${place.set}, cards ${place.cards.map(c => `${Math.round(c.top)}–${Math.round(c.bottom)}`).join(', ') || 'none'}`
 /**
  * Where the toasts lie against a control with keyboard focus (item 109): whether it has focus and
  * shows its ring, the top set on their region and where it should be, 8 pixels below the control's
@@ -1284,7 +1299,7 @@ for (const { width, height } of [{ width: 390, height: 844 }, { width: 768, heig
   await clearToasts()
   await tab('Character').click()
 
-  // ---- T18: a toast shows over the Combat pane, below the table's header there, then below the row again ----
+  // ---- T18: a toast shows over the Combat pane, below the turn panel's strip there (item 147), then below the row again ----
   {
     await paced()
     await ability('Strength').click()
@@ -1296,14 +1311,15 @@ for (const { width, height } of [{ width: 390, height: 844 }, { width: 768, heig
       const b = el.getBoundingClientRect()
       return el.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))
     })
-    // The sheet's row isn't shown with the combat: the toasts start below the header instead.
-    await until(async () => (await placeOf(page)).under === 'header', 'the toasts to move under the header', 2_000).catch(() => {})
+    // The sheet's row isn't shown with the combat: the toasts start below the turn panel's strip
+    // instead, which leaves room for the turn's card and a result above the floor at both sizes.
+    await until(async () => (await placeOf(page)).under === 'panel', 'the toasts to move under the strip', 2_000).catch(() => {})
     place = await placeOf(page)
     const back = page.getByRole('link', { name: 'All characters' })
     const headerReach = await tappable(back)
     check(await combatPane.isVisible() && !(await sheet.isVisible()) && await toasts.filter({ hasText: 'Strength check' }).isVisible() && over
-      && misplaced(place, 'header').length === 0 && headerReach.ok,
-      `${at}, a roll's toast stays over the Combat pane when Alice turns to it, starting 8 pixels below the table's header, its back link tappable: ${placed(place)} (${[...misplaced(place, 'header'), ...headerReach.misses].join('; ')})`)
+      && misplaced(place, 'panel').length === 0 && headerReach.ok,
+      `${at}, a roll's toast stays over the Combat pane when Alice turns to it, starting 8 pixels below the turn panel's strip, the header's back link still tappable: ${placed(place)} (${[...misplaced(place, 'panel'), ...headerReach.misses].join('; ')})`)
     await shoot(page, `toasts-${width}-combat`)
     await nav.getByRole('button', { name: 'Character', exact: true }).click()
     await sheet.waitFor()

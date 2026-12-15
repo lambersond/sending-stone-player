@@ -239,12 +239,13 @@ run endturn 5 SKEW=035 MODULE=$O/module-0.35.0 SHOTS=$O/shots-036f
 # opened among them, Cast Fireball beneath it, a favorite too, offering Remove from favorites alone
 # there, its own row still moving. And (item 109): at 1366 Enter on Stealth's roll, first of the
 # second list, starts its toast 8 px below it, a click on the header puts them back below the row,
-# and a mouse click leaves its toast over it; at 1280 a damage chip under their place, rolled by
-# Enter, the same. And (item 110): an order lost on its way puts the favorite back with focus on it,
-# across the lists at 1366, and within one at 1280, where React keeps focus on the row it moves; and
-# focus stays on the first of the second list as the window narrows to one list and widens again.
-run favoriting 130 SHOTS=$O/shots-037
-run favoriting 96 DND5E6=1 SHOTS=$O/shots-037
+# and a mouse click leaves its toast over it; at 1280 Stealth's roll under their place, rolled by
+# Enter, the same, the log in one column (item 147). And (item 110): an order lost on its way puts
+# the favorite back with focus on it, across the lists at 1366, and within one at 1280, where React
+# keeps focus on the row it moves; and focus stays on the first of the second list as the window
+# narrows to one list and widens again.
+run favoriting 131 SHOTS=$O/shots-037
+run favoriting 97 DND5E6=1 SHOTS=$O/shots-037
 run favoriting 9 SKEW=036 MODULE=$O/module-0.36.0 SHOTS=$O/shots-037
 run favoriting 6 SKEW=046 MODULE=$O/module-0.46.0 SHOTS=$O/shots-037
 # Module 0.38.0: dishes from the Magical Recipe Book, posted by the cookbook's server with a link

@@ -1033,37 +1033,49 @@ async function putInOrder() {
   const line = await rollLine(big, 'Favorites')
   check(line?.includes('Order saved'), `the rolls' line: "${line}"`)
 
-  // Item 109 at 1280, his favorites one list at the top of Actions, the toasts over the right of
-  // its first rows: the Longsword's damage chip among them scrolled to lie under their place,
-  // reached by Tab and rolled by Enter. Its toast starts 8 px below the chip, rounded up; the chip
-  // under their place, where they'd lie, or the check fails.
+  // Item 109 at 1280, his favorites one list at the top of Actions, the toasts in one column over
+  // the left of its first rows (item 147): Stealth's roll among them, its row's whole width from
+  // its left, scrolled to lie under their place, reached by Tab and rolled by Enter. Its toast
+  // starts 8 px below the roll, rounded up; the roll under their place, where they'd lie, or the
+  // check fails. And the log in one column: its right edge left of the combat and chat column's,
+  // its centre that of the sheet's side, left of that column, to a pixel.
   await toastsGone(big)
   await paced()
-  const chip = column.getByRole('button', { name: /^Longsword damage/ }).first()
-  const chipShown = await chip.waitFor({ timeout: 5_000 }).then(() => true, () => false)
-  if (chipShown) {
-    await chip.evaluate(el => {
+  const keyRoll = column.getByRole('button', { name: /^Stealth check/ }).first()
+  const keyRollShown = await keyRoll.waitFor({ timeout: 5_000 }).then(() => true, () => false)
+  if (keyRollShown) {
+    await keyRoll.evaluate(el => {
       let scroller = el.parentElement
       while (scroller && !(scroller.scrollHeight > scroller.clientHeight && /auto|scroll/.test(getComputedStyle(scroller).overflowY))) scroller = scroller.parentElement
       scroller ??= document.scrollingElement
       const row = document.querySelector('[role=tablist][aria-label="Character sheet"]').parentElement
       scroller.scrollTop += el.getBoundingClientRect().top - (Math.ceil(row.getBoundingClientRect().bottom) + 8 + 10)
     })
-    await chip.focus()
+    await keyRoll.focus()
     await big.page.keyboard.press('Shift+Tab')
     await big.page.keyboard.press('Tab')
     await big.page.keyboard.press('Enter')
   }
-  const chipToast = chipShown && await toastOf(big, 'Longsword damage').waitFor({ timeout: 8_000 }).then(() => true, () => false)
-  let chipLook = chipToast ? await placeNow(big, 'Longsword damage') : null
-  if (chipToast) await until(async () => (chipLook = await placeNow(big, 'Longsword damage')).set === chipLook.below, 'the toasts below the chip', 3_000).catch(() => {})
-  const onChip = chipShown && await chip.evaluate(el => el === document.activeElement)
+  const keyToastShown = keyRollShown && await toastOf(big, 'Stealth check').waitFor({ timeout: 8_000 }).then(() => true, () => false)
+  let keyLook = keyToastShown ? await placeNow(big, 'Stealth check') : null
+  if (keyToastShown) await until(async () => (keyLook = await placeNow(big, 'Stealth check')).set === keyLook.below, 'the toasts below Stealth\'s roll', 3_000).catch(() => {})
+  const onKeyRoll = keyRollShown && await keyRoll.evaluate(el => el === document.activeElement)
   {
-    const { focus, toast, row } = chipLook ?? {}
+    const { focus, toast, row } = keyLook ?? {}
     const from = row && Number.parseFloat(row)
     const under = !!focus && !!toast && focus.top - 4 < from + toast.height && focus.bottom + 4 > from && focus.left - 4 < toast.right && focus.right + 4 > toast.left
-    check(chipToast && onChip && chipLook.ring && chipLook.set === chipLook.below && startsAt(toast, chipLook.below) && under,
-      `at 1280, the Longsword's damage chip among his favorites, under the toasts' place, reached by Tab and rolled by Enter: its toast starts 8 px below the chip, rounded up (${JSON.stringify({ chipShown, onChip, ...chipLook })})`)
+    check(keyToastShown && onKeyRoll && keyLook.ring && keyLook.set === keyLook.below && startsAt(toast, keyLook.below) && under,
+      `at 1280, Stealth's roll among his favorites, under the toasts' place, reached by Tab and rolled by Enter: its toast starts 8 px below the roll, rounded up (${JSON.stringify({ keyRollShown, onKeyRoll, ...keyLook })})`)
+  }
+  {
+    const columnLook = await big.page.evaluate(() => {
+      const log = document.querySelector('[role="log"][aria-label="Roll results"]').getBoundingClientRect()
+      const aside = document.querySelector('[role=tablist][aria-label="Combat or chat"]')?.parentElement.parentElement.getBoundingClientRect()
+      return { log: { left: log.left, right: log.right }, aside: aside ? aside.left : null }
+    })
+    const { log, aside } = columnLook
+    check(aside !== null && log.right <= aside && Math.abs((log.left + log.right) / 2 - aside / 2) <= 1,
+      `at 1280, the toasts in one column: the log's right edge left of the combat and chat column's, its centre that of the sheet's side (${JSON.stringify(columnLook)})`)
   }
   await big.page.evaluate(() => document.activeElement?.blur())
 
