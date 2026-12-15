@@ -676,8 +676,8 @@ moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-1
 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the owner's word.
 On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, and on 2026-12-10 one
 more, item 153, each on the owner's word. On 2026-12-14, on the owner's word, 19 to 21 were moved
-ahead of 18, and then 21's items and item 174 joined 20, so the batches left come 19, 20 and then
-18, as usage allows.
+ahead of 18, and then 21's items and item 174 joined 20, as did item 175 on 2026-12-15, so the
+batches left come 19, 20 and then 18, as usage allows.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -750,7 +750,9 @@ ahead of 18, and then 21's items and item 174 joined 20, so the batches left com
     set on 2026-12-08 as batch 21, and joined to 20 on 2026-12-14, on the owner's word, so that the
     two batches that change the module share one module release and one round of checks; and item
     174, a spell used in Foundry cast from the app, its card posted there for the Gamemaster: asked
-    for and set in 20 on 2026-12-14, on the owner's word.
+    for and set in 20 on 2026-12-14, on the owner's word; and item 175, an area cast from the app
+    placed and checked by the Gamemaster: asked for and set in 20 on 2026-12-15, on the owner's
+    word.
 21. Joined to 20 on 2026-12-14, on the owner's word: its items, 144 and 139, are in 20.
 
 **Found while untangling the module's imports**
@@ -1288,6 +1290,23 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      other comes with no activity, and the app sends nothing. Why Conjure Animals is one, which
      other spells are, and what the card leaves the Gamemaster to do for each (place a template,
      pick targets, place a creature) are left to its planning. In batch 20.
+
+**Asked for on 2026-12-15**
+
+175. **An area cast from the app placed and checked by the Gamemaster:** an area spell cast from
+     the app, such as Fireball, is used with no template placed, at the targets the player ticked
+     (PROTOCOL.md: "an area's targets are those the player picked"). Its card keeps dnd5e's Place
+     Template button without Midi-QOL, and with Midi-QOL's Auto Target off, where it only draws the
+     area; with Auto Target on, as at the owner's table, item 116 (module 0.57.0) takes the button
+     off, as pressed before the damage it had Midi take whoever was in the template as the targets
+     and count none hit. Nowhere does the card say whether the player's targets are inside the
+     area. "For spells that have an Area of Effect, is there a way we can have a button to place
+     the template for the DM if a player cast it from the app? This gives the DM the ability to
+     place and confirm the targets that the player selected is within the aoe.", the owner asked,
+     and on Auto Target: "Yes and yes. We want to handle if Midi-QOL is not installed or if midi is
+     installed and auto-target is off." So it works with Auto Target on, with it off, and without
+     Midi-QOL. The button, what it does to the use's targets, and how it shows who is inside are
+     left to its planning. In batch 20.
 
 ## v1.0
 
