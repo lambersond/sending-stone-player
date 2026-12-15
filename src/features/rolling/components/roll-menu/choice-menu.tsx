@@ -83,11 +83,12 @@ export function ChoiceMenu<T extends string>({
   return (
     <FloatingPortal root={root}>
       <FloatingFocusManager context={context} initialFocus={0} modal={false}>
+        {/* Over the toasts, 100001, and the dice, 100000, as the cog's settings are (item 148). */}
         <div
           ref={setFloating}
           style={floatingStyles}
           aria-label={title}
-          className='z-50 flex max-h-[calc(100dvh-1rem)] max-w-[calc(100vw-1rem)] min-w-56 flex-col overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-1 text-text-primary shadow-xl'
+          className='z-[100002] flex max-h-[calc(100dvh-1rem)] max-w-[calc(100vw-1rem)] min-w-56 flex-col overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-1 text-text-primary shadow-xl'
           {...getFloatingProps()}
           {...(nothing && { 'aria-describedby': nothing })}
         >

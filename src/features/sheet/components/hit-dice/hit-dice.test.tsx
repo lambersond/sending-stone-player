@@ -114,6 +114,7 @@ describe('components/character-sheet/hit-dice', () => {
     expect(onRollFormula).not.toHaveBeenCalled()
     // Thorin's Constitution, +3, for each die; one to start with.
     expect(popover()).toHaveTextContent('Use d8 hit dice')
+    expect(popover()).toHaveClass('z-[100002]')
     expect(popover()).toHaveTextContent('1 of 4')
     expect(popover()).toHaveTextContent('Heals 1d8 + 3')
     // One more is what it's opened for.

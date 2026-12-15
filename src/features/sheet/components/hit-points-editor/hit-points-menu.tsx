@@ -66,13 +66,14 @@ export function HitPointsMenu({
         initialFocus={fewer}
         modal={false}
       >
+        {/* Over the toasts, 100001, and the dice, 100000, as the cog's settings are (item 148). */}
         <form
           ref={setFloating}
           style={floatingStyles}
           aria-labelledby={title}
           onSubmit={submit}
           noValidate
-          className='z-50 flex w-72 max-w-[calc(100vw-1rem)] flex-col gap-3 rounded-xl border border-border bg-card p-3 text-text-primary shadow-xl'
+          className='z-[100002] flex w-72 max-w-[calc(100vw-1rem)] flex-col gap-3 rounded-xl border border-border bg-card p-3 text-text-primary shadow-xl'
           {...getFloatingProps()}
         >
           <p id={title} className='text-xs font-semibold text-text-secondary'>

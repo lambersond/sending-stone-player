@@ -912,6 +912,7 @@ describe('components/character-sheet/wild-shape: Return, from module 0.40.0', ()
     expect(asked).toHaveTextContent(
       'Return to Elowen?Wild Shape ends. It takes a Bonus Action.Elowen keeps 5 temporary hit points.',
     )
+    expect(asked).toHaveClass('z-[100002]')
     await waitFor(() =>
       expect(
         within(asked).getByRole('button', { name: 'Stay a Wolf' }),

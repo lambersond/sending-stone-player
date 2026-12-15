@@ -57,10 +57,12 @@ export function ConditionTip({
       </button>
       {open && rules && (
         <FloatingPortal root={root}>
+          {/* Over the toasts, 100001, and the dice, 100000, as the cog's settings are
+              (item 148). */}
           <div
             ref={setFloating}
             style={floatingStyles}
-            className='z-50 flex max-w-xs flex-col gap-1.5 rounded-xl border border-border bg-card p-3 text-xs font-normal whitespace-normal text-text-primary shadow-xl'
+            className='z-[100002] flex max-w-xs flex-col gap-1.5 rounded-xl border border-border bg-card p-3 text-xs font-normal whitespace-normal text-text-primary shadow-xl'
             {...getFloatingProps()}
           >
             <p className='flex flex-wrap items-baseline gap-x-2 text-sm font-semibold'>

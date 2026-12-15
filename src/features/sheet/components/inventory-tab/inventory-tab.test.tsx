@@ -249,6 +249,7 @@ describe('components/character-sheet/inventory-tab', () => {
     await user.click(gold)
     const exact = screen.getByRole('dialog', { name: '12,877 GP' })
     expect(exact).toHaveTextContent(/^Gold12,877 GP$/)
+    expect(exact).toHaveClass('z-[100002]')
     expect(gold).toHaveAttribute('aria-expanded', 'true')
     await waitFor(() => expect(exact).toHaveFocus())
 

@@ -135,11 +135,13 @@ function ExactAmount({ short, coin }: Readonly<{ short: string; coin: Coin }>) {
       {open && (
         <FloatingPortal root={root}>
           <FloatingFocusManager context={context} modal={false}>
+            {/* Over the toasts, 100001, and the dice, 100000, as the cog's settings are
+                (item 148). */}
             <div
               ref={setFloating}
               style={floatingStyles}
               aria-labelledby={amount}
-              className='z-50 flex max-w-[calc(100vw-1rem)] flex-col gap-0.5 rounded-xl border border-border bg-card px-3 py-2 text-text-primary shadow-xl outline-none'
+              className='z-[100002] flex max-w-[calc(100vw-1rem)] flex-col gap-0.5 rounded-xl border border-border bg-card px-3 py-2 text-text-primary shadow-xl outline-none'
               {...getFloatingProps()}
             >
               {coin.label && (

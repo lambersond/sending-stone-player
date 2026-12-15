@@ -113,6 +113,7 @@ describe('components/character-sheet/roll-menu', () => {
     const { onChoose } = renderMenu()
 
     const menu = screen.getByRole('menu', { name: 'Perception check +7' })
+    expect(menu).toHaveClass('z-[100002]')
     expect(
       screen.getAllByRole('menuitem').map(item => item.textContent),
     ).toEqual(['Roll with advantage', 'Roll with disadvantage', 'Modify roll…'])
