@@ -3,7 +3,7 @@ import {
   clearOfFocus,
   keyboardFocusUnder,
   TOAST_GAP,
-} from '@/features/rolling/utils/roll-toasts'
+} from '@/utils/toast-place'
 
 /** How tall the first toast drawn in the log is, in pixels: 0 where none is. */
 function firstDrawn(log: HTMLElement): number {

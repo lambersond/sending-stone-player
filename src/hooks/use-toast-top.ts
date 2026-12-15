@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react'
-import { toastTop } from '@/features/rolling/utils/roll-toasts'
+import { toastTop } from '@/utils/toast-place'
 
 /**
  * Where the toasts start, in pixels from the top of the screen (`toastTop`): below the game's
