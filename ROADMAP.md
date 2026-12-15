@@ -1073,7 +1073,12 @@ v0.59.0.
      otherwise over the sheet's row of tabs; on a phone, over the top of the Combat pane, where End
      turn's heading takes focus and is half hidden; and at 768 px over "Next:" and the top of End
      turn. A tab reached by the keyboard meanwhile is under it. Item 109 moves the roll toasts
-     alone. Found planning item 109. In batch 19.
+     alone. Found planning item 109. The owner settled the design on 2026-12-14 (Eastern): the card
+     comes up below the sheet's row of tabs or the prompts under it, below the turn panel on a
+     phone's or tablet's Combat tab, and below the header on Chat, with the roll results there too,
+     unless the screen is too short for the card, a gap and one result; from 1024 px both keep to
+     the sheet's side in one column, card first; and the card steps below a control with focus under
+     it. Planned in [docs/plans/batch-19/README.md](docs/plans/batch-19/README.md). In batch 19.
 148. **Menus and popovers under the toasts:** seven are drawn at `z-50`, under the toasts' and the
      turn's toast's 100001 and the dice's 100000: the menu of a row, a roll, concentration and a
      description's link (`choice-menu.tsx`), the uses', hit points' and hit dice's popovers, Wild
@@ -1085,7 +1090,10 @@ v0.59.0.
      only the control with focus in the uses', hit points', hit dice's, Return's and holdings'
      popovers, dialogs whose lower part a toast can still lie over. The cog's settings and the Rolls
      popover are over them, at 100002. The owner chose, on 2026-12-03, to leave raising them to a
-     later item. Found planning item 109. In batch 19.
+     later item. Found planning item 109. The owner settled the design on 2026-12-14 (Eastern): the
+     seven are drawn at 100002, as the cog's settings and the Rolls popover are, the keyboard rule's
+     case for a row's menu goes, and a toast's time runs on while it is covered. Planned in
+     [docs/plans/batch-19/README.md](docs/plans/batch-19/README.md). In batch 19.
 
 Item 149, one switch drawn five times, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 
