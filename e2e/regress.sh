@@ -216,10 +216,15 @@ run alone 7 SKEW=035 MODULE=$O/module-0.35.0 SHOTS=$O/shots-036
 run alone 7 SKEW=040 MODULE=$O/module-0.40.0 SHOTS=$O/shots-041
 # Module 0.36.0: ending a turn from the app, the character's or a companion's: the turn panel's
 # End turn and the Combat tab held, as the user's End Turn prototype draws them, with Undo; and
-# module 0.35.0 (neither). Its screenshots from the first run only.
-run endturn 73 TIMEOUT=900 SHOTS=$O/shots-036f
-run endturn 77 MIDI=1 TIMEOUT=900
-run endturn 73 DND5E6=1 TIMEOUT=900
+# module 0.35.0 (neither). Item 147: the card's place, below the turn panel's strip on Combat at 390
+# and 768 and below the sheet's row of tabs on Character at 390 and 1280; its step below a control
+# with keyboard focus under it, and its hold while focus is in it or a press is on it, at 1280 × 560
+# with the sheet scrolled; on a phone turned sideways, 844 × 390, below the header, with a roll
+# result waiting below it; and below the header on a phone too short for the card and a result below
+# the strip, 390 × 520 (the room rule). Its screenshots from the first run only.
+run endturn 85 TIMEOUT=900 SHOTS=$O/shots-036f
+run endturn 89 MIDI=1 TIMEOUT=900
+run endturn 85 DND5E6=1 TIMEOUT=900
 run endturn 5 SKEW=035 MODULE=$O/module-0.35.0 SHOTS=$O/shots-036f
 # Module 0.37.0: favorites added and removed from the app by a right-click or long-press, as
 # dnd5e's own favorites; and module 0.36.0 (none). Since module 0.47.0 (item 28), part 14: put in
