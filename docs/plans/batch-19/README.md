@@ -136,7 +136,7 @@ The lanes are the app's alone and light but for their e2e runs. Three steps:
   deleted). Both write `keyboardFocusUnder`'s JSDoc (`:97-103`): the second to land writes it whole,
   as `toasts.md`'s commit 4 words it.
 - **`src/features/rolling/components/roll-toasts/roll-toasts.test.tsx`:** `toasts` (C8, C22 and C25
-  cases) and `layers` (C25's menu case deleted).
+  cases) and `layers` (C25's menu case replaced, in its place).
 - **`e2e/toasts-e2e.mjs`:** `toasts`' commit 5 (`placeOf`'s comment, `measurePlace`, `misplaced` and
   T18, for item 147) and `e2e` (T10's tail, for item 148).
 - **`e2e/regress.sh`:** `toasts`' commit 5 (`favoriting`'s wants, `:246-247`, and the words for item
@@ -178,7 +178,8 @@ About 30 cases new or changed, colocated, each with its commit (`toasts.md` and 
   column wired through `GameTable`). A case that needs a window taller than jsdom's 768 px sets
   `globalThis.innerHeight` to 844 and puts it back after, as `use-keyboard-inset.test.ts:11` and
   `:38-43` do.
-- **`layers`:** a class pin in each of the seven menus' tests; U27's menu case and C25's deleted.
+- **`layers`:** a class pin in each of the seven menus' tests; U27's menu case deleted; C25's
+  replaced by focus in something under the toasts at a z-index of its own, the hook's wiring.
 
 Unchanged and checked: `src/features/help/constants.test.ts:128-132` and `:187-196`, Help's words.
 

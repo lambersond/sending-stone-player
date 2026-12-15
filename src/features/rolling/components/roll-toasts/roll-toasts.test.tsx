@@ -1433,13 +1433,12 @@ describe('components/character-sheet/roll-toasts', () => {
       expect(measured).not.toHaveBeenCalled()
     })
 
-    it("below the whole of a row's menu, under them, where an item in it has keyboard focus", () => {
-      const menu = laid('div', box(120, 230.5))
-      menu.setAttribute('role', 'menu')
-      menu.style.zIndex = '50'
-      document.body.append(menu)
+    it('below one inside something drawn under them at a z-index of its own, as the combat tracker’s sticky header is, their region’s z-index read and not the log’s', () => {
+      const bar = laid('div', box(120, 180))
+      bar.style.zIndex = '10'
+      document.body.append(bar)
       const item = control(box(130, 162))
-      menu.append(item)
+      bar.append(item)
       render(
         <RollToasts
           rolls={[strength]}
@@ -1451,13 +1450,13 @@ describe('components/character-sheet/roll-toasts', () => {
       )
       drawn()
       // Their region's z-index, read from it, set inline as its class sets it: jsdom has no
-      // Tailwind.
+      // Tailwind. The log's own is `auto`, which 10 is over.
       const region = log().parentElement as HTMLElement
       region.style.zIndex = '100001'
 
-      // 231 is the menu's bottom, rounded up, not the item's.
+      // 10 is under their 100001: 8 below the control, as with none.
       then(() => item.focus())
-      expect(top()).toBe('239px')
+      expect(top()).toBe('170px')
     })
 
     it('where they are while the first toast drawn has no room below it, one said and not drawn above it; below it once the window, resized, has room', () => {

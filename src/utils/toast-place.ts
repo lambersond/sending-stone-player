@@ -179,12 +179,10 @@ function showsRing(element: Element): boolean {
 
 /**
  * What has keyboard focus that the toasts may lie over (ROADMAP item 109): the page's focused
- * element where it shows its ring, as after a key; or, where that's in a row's menu, which is drawn
- * under the toasts, the menu, so that they step below the whole of it at once, not an item at a
- * time. None where focus is on the page's body, in the toasts' own region or either toast area
- * (`data-toast-area`), in an open dialog (each of the app's opens in the top layer, over them), or
- * in something drawn over them, as the cog's settings are; nor where it was given by a click or a
- * tap, which shows no ring.
+ * element where it shows its ring, as after a key. None where focus is on the page's body, in the
+ * toasts' own region or either toast area (`data-toast-area`), in an open dialog (each of the app's
+ * opens in the top layer, over them), or in something drawn over them, as the cog's settings and
+ * the menus are; nor where it was given by a click or a tap, which shows no ring.
  * @param region - The toasts' region, whose z-index they're drawn at.
  */
 export function keyboardFocusUnder(
@@ -200,7 +198,7 @@ export function keyboardFocusUnder(
   if (active.closest('dialog[open]') || overToasts(active, region)) {
     return undefined
   }
-  return active.closest('[role="menu"]') ?? active
+  return active
 }
 
 /**

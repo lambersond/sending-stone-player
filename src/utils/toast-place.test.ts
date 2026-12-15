@@ -451,15 +451,5 @@ describe('utils/toast-place', () => {
 
       expect(keyboardFocusUnder(null)).toBeUndefined()
     })
-
-    it("U27 is a row's menu, under the toasts, where an item in it has focus, so that they step below all of it", () => {
-      const menu = element('div', 50)
-      menu.setAttribute('role', 'menu')
-      menu.append(control)
-      document.body.append(menu)
-      focusOn(true)
-
-      expect(keyboardFocusUnder(region)).toBe(menu)
-    })
   })
 })

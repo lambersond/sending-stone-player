@@ -80,9 +80,17 @@ risks). The results no longer step below a menu that has keyboard focus: it is o
   deleted, not rewritten: the "nothing with" table's row for the cog's settings (`:1176-1184`, an
   element at 100002 holding the control) already pins what a raised menu takes, "something drawn
   over them", and CLAUDE.md §8 asks for one place per rule.
-- **`roll-toasts.test.tsx`:** C25's "below the whole of a row's menu" (`:1333-1358`) is deleted, not
-  rewritten: with the menu raised it would show only what U27's row shows, and CLAUDE.md §8 asks for
-  one place per rule.
+- **`roll-toasts.test.tsx`:** C25's "below the whole of a row's menu" (`:1333-1358`) is replaced,
+  not only deleted. With the menu raised it would show of the rule only what U27's row shows, but it
+  was the one case to set the toasts' region's z-index in the whole component, so the one to catch
+  the hook (`src/features/rolling/hooks/use-clear-of-focus.ts:35`, `src/hooks/` once moved) handing
+  `keyboardFocusUnder` the log, whose z-index is `auto`, in place of the region, 100001: focus in
+  anything with a z-index of its own, as in the combat tracker's sticky header (`z-10`,
+  `combat-tracker.tsx:112`), would then read as over them, and they would no longer step below it
+  (item 109). U27 is handed the region itself, so can't see what the hook hands it. In its place, a
+  control with keyboard focus inside something at z-index 10, under the region at 100001, which they
+  step 8 pixels below. It pins the hook's wiring, not `keyboardFocusUnder`'s rule, which U27 holds,
+  so §8's one place per rule stands.
 
 ### Commits, in order
 
@@ -114,13 +122,16 @@ None.
 ## Tests
 
 - Seven class pins, one line in each menu's existing test (commit 1).
-- U27's menu case and C25's deleted (commit 2): U27's row for the cog's settings pins what a raised
-  menu takes.
+- U27's menu case deleted (commit 2): U27's row for the cog's settings pins what a raised menu
+  takes.
+- C25's menu case replaced (commit 2): focus in something at z-index 10, under the region at 100001,
+  which they step below, pins that the hook reads the region's z-index, not the log's.
 
 **Proofs:** any one of the seven put back to `z-50` fails its pin; `keyboardFocusUnder`'s old last
 line put back passes every test, as no menu lies under the toasts: dead code, so its going needs no
 test of its own, and the reviewer confirms the grep finds no other `role="menu"` outside a dialog
-(`choice-menu.tsx:63` and `move-menu.tsx:120` the only two).
+(`choice-menu.tsx:63` and `move-menu.tsx:120` the only two). The hook handing `keyboardFocusUnder`
+the log in place of the region fails C25's new case (`170px` wanted, `116px` drawn).
 
 ## To check at the table
 
@@ -144,4 +155,4 @@ README.md's check 6.
 ## Size
 
 S: seven words and seven comments; one line changed and its JSDoc's words for it; seven test lines
-added and two cases deleted.
+added, one case deleted and one replaced.

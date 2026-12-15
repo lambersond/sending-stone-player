@@ -562,8 +562,9 @@ README.md's checks 1 to 5.
 
 - **`layers`** changes `keyboardFocusUnder` in `src/utils/toast-place.ts` too, its last line (`:117`
   at d430645), where this plan changes its check at `:113`, the second; both change its JSDoc
-  (`:97-103`), which the second to land writes whole, as commit 4 words it. It deletes the C25 menu
-  case (`roll-toasts.test.tsx:1333-1358`), where this plan adds C25 cases, and U27's
+  (`:97-103`), which the second to land writes whole, as commit 4 words it. It replaces the C25 menu
+  case (`roll-toasts.test.tsx:1333-1358`) with a case for focus in something under the toasts at a
+  z-index of its own, the hook's wiring, where this plan adds C25 cases, and deletes U27's
   (`roll-toasts.test.ts:1208-1216`), apart from the table this plan adds a row to. Both land on
   commit 1.
 - **`e2e`** checks every place above at 390, 768, 844 × 390 and 1280, the step and the hold, and
