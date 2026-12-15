@@ -1308,6 +1308,22 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      Midi-QOL. The button, what it does to the use's targets, and how it shows who is inside are
      left to its planning. In batch 20.
 
+**Found while looking into item 175**
+
+176. **Under dnd5e 6 without Midi-QOL, a use's card names the Gamemaster's targets:** a use made
+     from the app is posted with the player's picks only in `flags.dnd5e.targets` (`dnd5eUse`, the
+     module's `scripts/command-uses.mjs`), which dnd5e 5 reads. dnd5e 6 reads the card's
+     `system.targets`, which its `activity.use` fills with the Gamemaster's own targets of the
+     moment (`messageConfig`, dnd5e 6.0.5's `module/documents/activity/mixin.mjs:239-243`), so the
+     card, and the targets the app's chat is told of (`chat-data.mjs`), name whoever the Gamemaster
+     had targeted, or no one, in place of the player's picks. The module's plain rolls and a
+     creature's own uses already write `system.targets` under dnd5e 6 (`command-plain.mjs`,
+     `command-alone.mjs`); under Midi-QOL the module sets the Gamemaster's targets to the picks
+     before the use (`midiUseNow`), so the card names them. The harness doesn't see it: its
+     targets cases read the flags alone (`test/fvtt/targets.mjs`), and its stand-in copies the
+     Gamemaster's targets. Found while looking into item 175, whose check would read the card's
+     targets. In no batch yet.
+
 ## v1.0
 
 The major release of the app and the module, once the work planned before it is done and the
