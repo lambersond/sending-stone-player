@@ -72,7 +72,10 @@ export function CompanionPane({
    * came back between two of the page's polls: its view is asked for no more after.
    */
   onLost?: () => void
-  /** The table's header, which its toasts start below where its tabs aren't shown. */
+  /**
+   * The table's header, which its toasts start below where nothing under it takes them: not its
+   * tabs or the prompts under them, nor from item 147 the turn panel's strip where it leaves room.
+   */
   header?: HTMLElement | null
   manualDice?: { on: boolean; onChange: (on: boolean) => void }
 }>) {

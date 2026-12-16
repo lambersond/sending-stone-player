@@ -107,8 +107,9 @@ export type CharacterPaneProps = {
    */
   gmRolls?: GmRollView[]
   /**
-   * The table's header, which the rolls' toasts start below where the sheet's tabs aren't shown,
-   * as on a phone showing combat or the chat.
+   * The table's header, which the rolls' toasts start below where nothing under it takes them: not
+   * the sheet's tabs or the prompts under them, nor from item 147 the turn panel's strip where it
+   * leaves room (`resultsStart`), as on a phone showing the chat.
    */
   header?: HTMLElement | null
   /**

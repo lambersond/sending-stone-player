@@ -61,7 +61,10 @@ export function RollToasts({
   tabs?: HTMLElement | null
   /** The game's prompts beneath the row, while it asks any, which they start below then. */
   prompts?: HTMLElement | null
-  /** The table's header, which they start below where the row isn't shown. */
+  /**
+   * The table's header, which they start below where nothing under it takes them: not the row or
+   * the prompts, nor from item 147 the turn panel's strip where it leaves room (`resultsStart`).
+   */
   header?: HTMLElement | null
 }>) {
   const { shown, dismiss } = useRollToasts(rolls, states, on)
@@ -89,16 +92,17 @@ export function RollToasts({
     const roll = rolls.find(({ id }) => id === toast.id)
     return roll ? [{ ...toast, roll }] : []
   })
-  // Above the dice as they tumble, which are 100000; below the cog's settings and the rolls'
-  // popover, which are 100002, and a dialog, in the top layer. It reaches down to the bottom of the
-  // screen, and those that don't fit scroll there, by a finger or a wheel on them, so that a sticky
-  // toast under two others on a phone turned sideways doesn't run off it. It starts the 8-pixel gap
-  // above them, which their slide drops through, so that scrolled they go under the row's edge,
-  // not over it; it leaves room below them for their shadow; and it shows no scrollbar, which would
-  // sit at the screen's edge, far from them, and let taps through to what's under it. From 1024 px
-  // it keeps to the sheet's side of the screen, in one column with the turn's card (item 147):
-  // always, as a pane's results show only while it's the one shown, which from 1024 px is beside
-  // the combat and chat column. A toast area: focus in it steps neither toast below it.
+  // Above the dice as they tumble, which are 100000; below the cog's settings, the rolls' popover
+  // and the sheet's menus, popovers and tips (item 148), which are 100002, and a dialog, in the top
+  // layer. It reaches down to the bottom of the screen, and those that don't fit scroll there, by a
+  // finger or a wheel on them, so that a sticky toast under two others on a phone turned sideways
+  // doesn't run off it. It starts the 8-pixel gap above them, which their slide drops through, so
+  // that scrolled they go under the row's edge, not over it; it leaves room below them for their
+  // shadow; and it shows no scrollbar, which would sit at the screen's edge, far from them, and let
+  // taps through to what's under it. From 1024 px it keeps to the sheet's side of the screen, in
+  // one column with the turn's card (item 147): always, as a pane's results show only while it's
+  // the one shown, which from 1024 px is beside the combat and chat column. A toast area: focus in
+  // it steps neither toast below it.
   return createPortal(
     <div
       data-toast-area

@@ -154,7 +154,8 @@ function zIndexOf(element: Element): number | undefined {
 
 /**
  * Whether an element is drawn over the toasts' region: inside one whose z-index is above the
- * region's own, read from it, as the cog's settings and the Rolls popover are.
+ * region's own, read from it, as the cog's settings, the Rolls popover and the sheet's menus,
+ * popovers and tips are (item 148).
  */
 function overToasts(element: Element, region: Element): boolean {
   const own = zIndexOf(region) ?? 0

@@ -119,9 +119,9 @@ export function GameTable({
     seatKey: seat.key,
     show: tabs.show,
   })
-  // The header, which the sheet's roll toasts start below while its tabs aren't shown, and the
-  // turn's toast where nothing below it has room (item 147); or from item 107 the "Also playing"
-  // strip under it, while it's drawn.
+  // The header, which the sheet's roll toasts and the turn's toast start below where nothing under
+  // it takes them, as `resultsStart` and `cardStart` say (item 147); or from item 107 the "Also
+  // playing" strip under it, while it's drawn.
   const [header, setHeader] = useState<HTMLElement | null>(null)
   const [strip, setStrip] = useState<HTMLElement | null>(null)
   const above = strip ?? header
