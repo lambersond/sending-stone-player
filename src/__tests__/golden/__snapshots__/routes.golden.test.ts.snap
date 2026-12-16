@@ -1490,6 +1490,9 @@ exports[`the pages name their sheets, and say which are not open here, for the p
     "campaignId": "c1",
     "actorId": "thorin",
     "role": "gm",
+    "kind": {
+     "not": "summonCreatures"
+    },
     "createdAt": {
      "gt": "2026-10-03T19:30:00.000Z"
     }
@@ -5929,6 +5932,9 @@ exports[`the routes of a companion companion table GET, player, unchanged: compa
     "campaignId": "c1",
     "actorId": "wolfBrakka",
     "role": "gm",
+    "kind": {
+     "not": "summonCreatures"
+    },
     "createdAt": {
      "gt": "2026-10-03T19:30:00.000Z"
     }
@@ -6011,6 +6017,9 @@ exports[`the routes of a companion companion table GET, player, unchanged: compa
     "campaignId": "c1",
     "actorId": "wolfBrakka",
     "role": "gm",
+    "kind": {
+     "not": "summonCreatures"
+    },
     "createdAt": {
      "gt": "2026-10-03T19:30:00.000Z"
     }
@@ -6151,6 +6160,9 @@ exports[`the routes of a companion companion table GET, player: companion table 
     "campaignId": "c1",
     "actorId": "wolfBrakka",
     "role": "gm",
+    "kind": {
+     "not": "summonCreatures"
+    },
     "createdAt": {
      "gt": "2026-10-03T19:30:00.000Z"
     }
@@ -8599,6 +8611,9 @@ exports[`the routes of a sheet table GET, player, its sheet known: table GET, pl
     "campaignId": "c1",
     "actorId": "thorin",
     "role": "gm",
+    "kind": {
+     "not": "summonCreatures"
+    },
     "createdAt": {
      "gt": "2026-10-03T19:30:00.000Z"
     }
@@ -8764,6 +8779,9 @@ exports[`the routes of a sheet table GET, player, its sheet known: table GET, pl
     "campaignId": "c1",
     "actorId": "thorin",
     "role": "gm",
+    "kind": {
+     "not": "summonCreatures"
+    },
     "createdAt": {
      "gt": "2026-10-03T19:30:00.000Z"
     }
@@ -8892,6 +8910,9 @@ exports[`the routes of a sheet table GET, player, unchanged: table GET, player, 
     "campaignId": "c1",
     "actorId": "thorin",
     "role": "gm",
+    "kind": {
+     "not": "summonCreatures"
+    },
     "createdAt": {
      "gt": "2026-10-03T19:30:00.000Z"
     }
@@ -9095,6 +9116,9 @@ exports[`the routes of a sheet table GET, player: table GET, player 1`] = `
     "campaignId": "c1",
     "actorId": "thorin",
     "role": "gm",
+    "kind": {
+     "not": "summonCreatures"
+    },
     "createdAt": {
      "gt": "2026-10-03T19:30:00.000Z"
     }

@@ -1,7 +1,7 @@
-import { GM_UNSENT, toCommand } from './commands'
+import { GM_UNSENT, gmSends, toCommand } from './commands'
 import { TEXTS } from '@/mocks/sending-stone'
 import type { HeldRollRequest } from './types'
-import type { RollRequestInput } from '@/types/roll'
+import type { RollKind, RollRequestInput } from '@/types/roll'
 
 const NOW = Date.parse('2026-10-09T20:00:00Z')
 const ago = (ms: number) => new Date(NOW - ms)
@@ -42,6 +42,22 @@ describe('utils/roll-requests', () => {
 
     it('holds an effect changed, from module 0.39.0, which posts nothing either', () => {
       expect(GM_UNSENT.has('effect')).toBe(true)
+    })
+  })
+
+  // Item 135: from module 0.62.0, the Gamemaster lists a summoning's creatures, where the hello the
+  // campaign keeps says `gmCreatures`; nothing else they don't send.
+  describe('gmSends', () => {
+    it.each<[RollKind, string[], boolean]>([
+      ['skill', [], true],
+      ['use', ['gmRolls'], true],
+      ['summonCreatures', ['gmRolls', 'gmCreatures'], true],
+      ['summonCreatures', ['gmRolls'], false],
+      ['summonCreatures', [], false],
+      ['endEnchantment', ['gmRolls', 'gmCreatures'], false],
+      ['wildShape', ['gmRolls', 'gmCreatures'], false],
+    ])('sends %s with %j stored: %p', (kind, rollFeatures, sends) => {
+      expect(gmSends(kind, rollFeatures)).toBe(sends)
     })
   })
 

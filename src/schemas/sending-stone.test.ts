@@ -4241,6 +4241,18 @@ describe('More targets than a count, from module 0.56.0', () => {
   })
 })
 
+describe('The creature chosen at the Gamemaster’s seat, from module 0.62.0 (item 135)', () => {
+  it('reads a hello saying the Gamemaster’s seat lists the creatures, and false for what it cannot', () => {
+    const rolls = { enabled: true, kinds: ['summonCreatures'], reason: null }
+    const said = (gmCreatures: unknown) =>
+      helloWith({ rolls: { ...rolls, gmCreatures } }).features.rolls.gmCreatures
+    expect(said(true)).toBe(true)
+    expect(said(false)).toBe(false)
+    expect(said('yes')).toBe(false)
+    expect(said(1)).toBe(false)
+  })
+})
+
 /** The Gamemaster's roll a chat message claims it was made for, as read. */
 const claimOf = (gmRoll?: unknown) => {
   const { message } = parseGameEvent('chat.message.created', {

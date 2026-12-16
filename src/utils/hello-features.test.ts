@@ -28,6 +28,8 @@ describe('utils/hello-features', () => {
       rolls: { enabled: true, kinds: [], reason: null, ...rolls },
     })
     expect(JSON.stringify(rollFeatures)).toBe(JSON.stringify(HELLO_ROLL_FLAGS))
+    // From module 0.62.0 (item 135), the Gamemaster's seat's creatures, after more targets.
+    expect(HELLO_ROLL_FLAGS.slice(-2)).toEqual(['moreTargets', 'gmCreatures'])
   })
 
   it('clears everything a hello from a module that says nothing of its features leaves out', () => {

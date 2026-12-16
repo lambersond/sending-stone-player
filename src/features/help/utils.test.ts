@@ -425,8 +425,10 @@ describe('features/help/utils', () => {
           .flatMap(({ parts }) => parts)
           .find(({ text }) => text.startsWith(HOW))?.text
       expect(partAt(false)).toBe(RESTORE)
+      // Changed on purpose (item 135): from module 0.62.0 the Gamemaster chooses the creature here
+      // too, which the bracket says, as Help isn't told the module's version.
       expect(partAt(true)).toBe(
-        `${HOW} you finish it in Foundry. ${CAST}, and you transform them from the card, choosing there the creature of one by Challenge Rating. Under Midi-QOL the game transforms them as it’s cast, so one by Challenge Rating is used in Foundry: only your player chooses its creature here.`,
+        `${HOW} you finish it in Foundry. ${CAST} and, by Challenge Rating, its creature (Sending Stone 0.62.0 or later; before it, in Foundry), and you transform them from the card, or under Midi-QOL the game as it’s cast.`,
       )
     })
   })

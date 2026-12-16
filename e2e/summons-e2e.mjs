@@ -30,7 +30,8 @@
 //    Challenge Rating of 1 or lower", Choose…, its six Beasts strongest first, searched and checked
 //    by the arrows, Choose Wolf; Cast, "…places 2 × Wolf", the card's line; the card's Summon placing
 //    the Wolves without dnd5e's compendium browser, Shift-click opening it; the list at 390 and
-//    1280, nothing of it showing below Choose; the Gamemaster's seat choosing none.
+//    1280, nothing of it showing below Choose; the Gamemaster's seat choosing none, or from module
+//    0.62.0 (item 135) offering Choose… too, "Or leave it to Foundry.".
 // 10. Since v0.59 (item 132), Polymorph cast from the app at the 4th: its Creature row and the line saying
 //    the Gamemaster transforms them from the card; Choose…, its seven Beasts of Challenge Rating 4 or
 //    lower; Choose Wolf, Gorrak tapped: the request's transform, the tray's "…transforms Gorrak into a
@@ -726,7 +727,7 @@ part('8. a summoning whose creature is lost')
 // check; Choose Wolf; Cast, the tray's "…places 2 × Wolf", the card's line; the card's Summon placing
 // the Wolves without dnd5e's compendium browser, Shift-click opening it; the list at 390 and 1280,
 // one column, nothing sideways, nothing of it below Choose, Back and Choose keeping focus; the
-// Gamemaster's seat choosing none.
+// Gamemaster's seat choosing none, or from module 0.62.0 (item 135) offering Choose… too.
 // With module 0.57.0 none is chosen: no Choose…, nothing listed or sent, the browser opened.
 /** The creatures a summoning lists, each card's name, in order. */
 const cardNames = list => list.getByRole('radiogroup', { name: 'Creatures' }).getByRole('radio')
@@ -864,7 +865,9 @@ if (NEW) {
   }
   await phone.view.close()
 
-  // The Gamemaster's seat: no Creature row to choose from; they choose in Foundry.
+  // The Gamemaster's seat: with module 0.58.0, no Creature row to choose from; they choose in
+  // Foundry. Changed on purpose (item 135): from module 0.62.0, whose hello says gmCreatures, its
+  // Creature row as the player's, in its own words, with Choose….
   const gm = await browse({ width: 1280, height: 900, path: `/campaigns/${A}/characters/thorin`, toasts: false })
   await gm.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
   await gm.tab('Spells')
@@ -872,8 +875,15 @@ if (NEW) {
   const gmAnimals = pickerOf(gm, 'Conjure Animals')
   await gmAnimals.waitFor({ timeout: 10_000 })
   const gmLegends = await gmAnimals.locator('legend').allTextContents()
-  check(await gmAnimals.getByRole('button', { name: 'Choose a creature', exact: true }).count() === 0 && gmLegends.includes('Creature') && !gmLegends.includes('How many'),
-    `at the Gamemaster's seat Conjure Animals' bands are its Creature row, with no Choose… (${gmLegends.join(', ')})`)
+  const gmChoose = await gmAnimals.getByRole('button', { name: 'Choose a creature', exact: true }).count()
+  if (SKEW058) {
+    check(gmChoose === 0 && gmLegends.includes('Creature') && !gmLegends.includes('How many'),
+      `with module 0.58.0, at the Gamemaster's seat Conjure Animals' bands are its Creature row, with no Choose… (${gmLegends.join(', ')})`)
+  } else {
+    const gmRow = (await gmAnimals.getByRole('group', { name: 'Creature', exact: true }).textContent()).replace(/\s+/g, ' ').trim()
+    check(gmChoose === 1 && /Or leave it to Foundry\./.test(gmRow) && !/Your Gamemaster/.test(gmRow) && gmLegends.includes('How many') && gmLegends.includes('Creature'),
+      `at the Gamemaster's seat Conjure Animals' Creature row says "Or leave it to Foundry." with Choose…, its bands How many (${gmLegends.join(', ')}; "${gmRow}")`)
+  }
   await gm.view.close()
 } else if (SKEW057) {
   part('9. module 0.57.0')

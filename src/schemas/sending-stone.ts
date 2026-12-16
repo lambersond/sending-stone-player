@@ -1817,6 +1817,9 @@ const featuresSchema: z.ZodType<BridgeFeatures | null | undefined> = z
         // From module 0.56.0: whether a use or an area attack is made at more targets than its
         // count, for an app that says `moreTargets: 1`.
         moreTargets: z.boolean().optional().catch(false),
+        // From module 0.62.0: whether the Gamemaster's seat lists a summoning's or
+        // transformation's creatures and the creature chosen there is taken.
+        gmCreatures: z.boolean().optional().catch(false),
       })
       .nullable()
       .optional()

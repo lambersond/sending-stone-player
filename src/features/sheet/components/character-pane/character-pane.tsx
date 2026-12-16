@@ -96,9 +96,11 @@ export function CharacterPane({
   const role = useTableRole()
   // From module 0.58.0, a summoning's creatures are listed for its player to choose one, and from
   // module 0.59.0 a transformation's: at the character's own pane, at the player's seat, where the
-  // game lists them. A transformation by Challenge Rating the game transforms its targets into as
-  // it's cast is used in Foundry at any other.
-  const choosesCreatures = !creature && role === 'player'
+  // game lists them; and from module 0.62.0 at the Gamemaster's too, where its hello says
+  // `gmCreatures`, as the seat then takes the listing. A transformation by Challenge Rating the
+  // game transforms its targets into as it's cast is used in Foundry at any other.
+  const choosesCreatures =
+    !creature && (role === 'player' || table.takes('summonCreatures'))
   const sheet = useMemo(
     () => seatedSheet(given, choosesCreatures),
     [given, choosesCreatures],

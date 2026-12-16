@@ -593,6 +593,24 @@ export function summonLine(role: SeatRole): string {
 }
 
 /**
+ * What a creature row says while none is chosen, and what its × that lets go of one is named, from
+ * module 0.58.0, as the seat reads it: at the player's, that their Gamemaster chooses in Foundry,
+ * and "Let your Gamemaster choose"; from module 0.62.0 at the Gamemaster's, which chooses here,
+ * that it may be left to Foundry, and "Clear".
+ */
+export function creatureRowWords(role: SeatRole): {
+  empty: string
+  drop: string
+} {
+  return role === 'gm'
+    ? { empty: 'Or leave it to Foundry.', drop: 'Clear' }
+    : {
+        empty: 'Your Gamemaster chooses in Foundry.',
+        drop: 'Let your Gamemaster choose',
+      }
+}
+
+/**
  * The line above a transformation's button, from module 0.59.0, as the seat reads it: that the
  * Gamemaster transforms them in Foundry from the card, or the Gamemaster's seat does; or, where the
  * game transforms them as it's cast (`atOnce`), that it does.
@@ -603,29 +621,33 @@ export function transformLine(role: SeatRole, atOnce: boolean): string {
 }
 
 /**
- * What a transformation's Creature row says while none is chosen, from module 0.59.0: that the
- * Gamemaster chooses in Foundry; or, where the game transforms them as it's cast (`atOnce`), that
- * one must be chosen; or, at a seat that can't list them, that it's chosen from its card there, as
- * one the game transforms as it's cast is used in Foundry from such a seat (`seatedSheet`).
+ * What a transformation's Creature row says while none is chosen, from module 0.59.0, as the seat
+ * reads it: what a creature row says (`creatureRowWords`); or, where the game transforms them as
+ * it's cast (`atOnce`), that one must be chosen; or, at a seat that can't list them, that it's
+ * chosen from its card there, as one the game transforms as it's cast is used in Foundry from such
+ * a seat (`seatedSheet`).
  * @param choosing - Whether the seat can list the creatures.
  */
 export function transformCreatureWords(
   atOnce: boolean,
   choosing: boolean,
+  role: SeatRole,
 ): string {
   if (!choosing) return 'You choose in Foundry from the card.'
   return atOnce
     ? 'Choose the creature: the game transforms them as it’s cast.'
-    : 'Your Gamemaster chooses in Foundry.'
+    : creatureRowWords(role).empty
 }
 
 /**
  * What a creature list says where no creature in the campaign's compendiums fits, from module
- * 0.58.0: that the Gamemaster chooses in Foundry; or, from module 0.59.0, for a transformation the
- * game transforms them by as it's cast (`atOnce`), which can't be cast from here without one, that
- * it's used in Foundry.
+ * 0.58.0, as the seat reads it: that the Gamemaster chooses in Foundry; or, from module 0.59.0, for
+ * a transformation the game transforms them by as it's cast (`atOnce`), which can't be cast from
+ * here without one, that it's used in Foundry; and from module 0.62.0 at the Gamemaster's, as it's
+ * cast or not, that they choose in Foundry.
  */
-export function noCreatureWords(atOnce: boolean): string {
+export function noCreatureWords(atOnce: boolean, role: SeatRole): string {
+  if (role === 'gm') return 'Nothing fits: choose in Foundry.'
   const none = 'No creature in your campaign’s compendiums fits'
   return atOnce
     ? `${none}, so it’s used in Foundry.`

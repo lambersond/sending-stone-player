@@ -238,7 +238,7 @@ export function Choices({
         <SummonCreatureList
           listing={creatures.listing}
           initial={chosenCreature?.uuid}
-          empty={noCreatureWords(transforms && atOnce)}
+          empty={noCreatureWords(transforms && atOnce, role)}
           onRetry={() => creatures.load(listed)}
           onTake={each => {
             chooseCreature({

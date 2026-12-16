@@ -683,8 +683,9 @@ export type GmRollView = Pick<
  * where their page didn't say; the dice it throws; whether it's damage or healing, and whether
  * its rolls add up; the kind of check it makes; whether it names what is rolled by a key, comes
  * only from a link in a description, or may answer what the game asks; whether the Gamemaster or
- * a companion may send it; the campaign's switch it has of its own, past the rolls'; and whether
- * it waits while the character is transformed.
+ * a companion may send it, and from which of the hello's flags the Gamemaster may after all; the
+ * campaign's switch it has of its own, past the rolls'; and whether it waits while the character
+ * is transformed.
  */
 export type RollKindInfo = {
   /** A Gamemaster's roll of it as a character, as its player's page calls it by its kind (#156). */
@@ -709,6 +710,11 @@ export type RollKindInfo = {
   answers?: true
   /** The Gamemaster never sends it: it would leave no mark of theirs. */
   gm?: false
+  /**
+   * For one the Gamemaster doesn't send (`gm: false`): the hello's flag from which the Gamemaster
+   * sends it after all, from module 0.62.0.
+   */
+  gmWith?: 'gmCreatures'
   /** A companion's roll is never of it. */
   companion?: false
   /** The campaign's switch it has of its own: it is never one of the rolls. */

@@ -60,8 +60,10 @@ export const MESSAGE_LIMIT = 100
 
 /**
  * The rolls the campaign's Gamemaster made as a player's character (#156) that its player is shown,
- * beside their own: those of the character's actor in its campaign, of those kept. None for the
- * Gamemaster's own seat, whose page has them already, nor for a character in no campaign.
+ * beside their own: those of the character's actor in its campaign, of those kept, but a listing of
+ * a summoning's creatures, which is no roll and is the Gamemaster's own to choose from (module
+ * 0.62.0). None for the Gamemaster's own seat, whose page has them already, nor for a character in
+ * no campaign.
  */
 export function gmRollsOf(
   seat: SheetSeat,
@@ -72,6 +74,7 @@ export function gmRollsOf(
     campaignId: seat.campaignId,
     actorId: seat.actorId,
     role: 'gm',
+    kind: { not: 'summonCreatures' },
     createdAt: { gt: new Date(now - ROLLS_KEPT_FOR) },
   }
 }

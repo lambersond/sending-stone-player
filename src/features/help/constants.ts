@@ -50,7 +50,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         text: 'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too: your Gamemaster finishes it in Foundry. A transformation such as Polymorph, where it has Cast, is cast from here too: choose its form and, by Challenge Rating, its creature, and your Gamemaster transforms them from the card, or under Midi-QOL the game as it’s cast.',
-        gm: 'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too: you finish it in Foundry. A transformation such as Polymorph, where it has Cast, is cast from here too: choose its form, and you transform them from the card, choosing there the creature of one by Challenge Rating. Under Midi-QOL the game transforms them as it’s cast, so one by Challenge Rating is used in Foundry: only your player chooses its creature here.',
+        gm: 'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too: you finish it in Foundry. A transformation such as Polymorph, where it has Cast, is cast from here too: choose its form and, by Challenge Rating, its creature (Sending Stone 0.62.0 or later; before it, in Foundry), and you transform them from the card, or under Midi-QOL the game as it’s cast.',
         restore: true,
       },
       {

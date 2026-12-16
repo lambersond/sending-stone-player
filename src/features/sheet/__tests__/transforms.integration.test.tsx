@@ -13,6 +13,7 @@ import {
 } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
 import type { TableSeat } from '@/types/character'
+import type { RollKind } from '@/types/roll'
 
 /*
  * Transformations with a choice, from module 0.59.0 (item 132), at each seat: under Midi-QOL, the
@@ -69,19 +70,22 @@ describe('a transformation with a choice at each seat, from module 0.59.0', () =
     globalThis.localStorage.setItem(TOASTS_KEY, 'off')
   })
 
-  it.each<[string, TableSeat | undefined, number]>([
-    ['the player’s', undefined, 1],
-    ['the Gamemaster’s', GM, 0],
+  it.each<[string, TableSeat | undefined, RollKind[], number]>([
+    ['the player’s', undefined, ['use', 'summonCreatures'], 1],
+    // Changed on purpose (item 135): from module 0.62.0 the Gamemaster's seat lists the creatures
+    // where it takes the listing (`gmCreatures`), and casts it; with an older module, not.
+    ['the Gamemaster’s', GM, ['use', 'summonCreatures'], 1],
+    ['the Gamemaster’s', GM, ['use'], 0],
   ])(
-    'casts Polymorph by Challenge Rating as it’s cast from %s seat: %p Cast',
-    async (_seat, seat, polymorphs) => {
+    'casts Polymorph by Challenge Rating as it’s cast from %s seat, taking %j: %p Cast',
+    async (_seat, seat, kinds, polymorphs) => {
       const user = userEvent.setup()
       const pane = (
         <CharacterPane
           characterId='char-thorin'
           name='Thorin'
           sheet={transformingSheet()}
-          rollsToTable={['use', 'summonCreatures']}
+          rollsToTable={kinds}
         />
       )
       render(

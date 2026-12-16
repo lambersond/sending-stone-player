@@ -1740,6 +1740,11 @@ export type BridgeFeatures = {
      * `moreTargets: 1`. Module 0.56.0.
      */
     moreTargets?: boolean
+    /**
+     * Whether the Gamemaster's seat lists a summoning's or transformation's creatures by Challenge
+     * Rating, and the creature chosen there is taken, as a player's is. Module 0.62.0.
+     */
+    gmCreatures?: boolean
   } | null
   /**
    * Whether its players may move items and coins from here, apart from the rolls: on, with

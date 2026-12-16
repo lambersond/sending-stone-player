@@ -3,11 +3,13 @@ import {
   asks,
   choicesOf,
   creatureListing,
+  creatureRowWords,
   creaturesFailedWords,
   defaultSlot,
   leadFor,
   levelChips,
   modeChips,
+  noCreatureWords,
   NO_CASTS,
   overLine,
   poolChips,
@@ -344,14 +346,30 @@ describe('use-picker utils for a transformation with a choice, from module 0.59.
     expect(transformLine(role, atOnce)).toBe(line)
   })
 
-  it.each<[boolean, boolean, string]>([
-    [false, true, 'Your Gamemaster chooses in Foundry.'],
-    [true, true, 'Choose the creature: the game transforms them as it’s cast.'],
-    [false, false, 'You choose in Foundry from the card.'],
+  // Changed on purpose (item 135): by the seat, the Gamemaster's listing the creatures from module
+  // 0.62.0.
+  it.each<[SeatRole, boolean, boolean, string]>([
+    ['player', false, true, 'Your Gamemaster chooses in Foundry.'],
+    ['gm', false, true, 'Or leave it to Foundry.'],
+    [
+      'player',
+      true,
+      true,
+      'Choose the creature: the game transforms them as it’s cast.',
+    ],
+    [
+      'gm',
+      true,
+      true,
+      'Choose the creature: the game transforms them as it’s cast.',
+    ],
+    ['player', false, false, 'You choose in Foundry from the card.'],
+    ['gm', false, false, 'You choose in Foundry from the card.'],
+    ['gm', true, false, 'You choose in Foundry from the card.'],
   ])(
-    'says of its creature, none chosen, as it’s cast %p, at a seat that lists them %p: %s',
-    (atOnce, choosing, words) => {
-      expect(transformCreatureWords(atOnce, choosing)).toBe(words)
+    'says of its creature at the %s’s seat, none chosen, as it’s cast %p, at a seat that lists them %p: %s',
+    (role, atOnce, choosing, words) => {
+      expect(transformCreatureWords(atOnce, choosing, role)).toBe(words)
     },
   )
 
@@ -802,6 +820,41 @@ describe('use-picker utils for a summoning’s creature chosen, from module 0.58
     'says at the %s’s seat why %s left the creatures unlisted',
     (role, key, words) => {
       expect(creaturesFailedWords(role, key)).toBe(words)
+    },
+  )
+
+  // Item 135 (Q6): the Gamemaster's seat lists the creatures from module 0.62.0, in its own words.
+  it.each<[SeatRole, string, string]>([
+    [
+      'player',
+      'Your Gamemaster chooses in Foundry.',
+      'Let your Gamemaster choose',
+    ],
+    ['gm', 'Or leave it to Foundry.', 'Clear'],
+  ])(
+    'says at the %s’s seat, none chosen, "%s", and names its × "%s"',
+    (role, empty, drop) => {
+      expect(creatureRowWords(role)).toEqual({ empty, drop })
+    },
+  )
+
+  it.each<[SeatRole, boolean, string]>([
+    [
+      'player',
+      false,
+      'No creature in your campaign’s compendiums fits. Your Gamemaster chooses in Foundry.',
+    ],
+    [
+      'player',
+      true,
+      'No creature in your campaign’s compendiums fits, so it’s used in Foundry.',
+    ],
+    ['gm', false, 'Nothing fits: choose in Foundry.'],
+    ['gm', true, 'Nothing fits: choose in Foundry.'],
+  ])(
+    'says at the %s’s seat where none fits, as it’s cast %p: %s',
+    (role, atOnce, words) => {
+      expect(noCreatureWords(atOnce, role)).toBe(words)
     },
   )
 })

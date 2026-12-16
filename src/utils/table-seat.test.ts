@@ -99,6 +99,34 @@ describe('utils/table-seat', () => {
       },
     )
 
+    // Item 135: from module 0.62.0, the Gamemaster lists a summoning's creatures, where the hello
+    // the campaign keeps says `gmCreatures`, though it's no flag the player's seat is given.
+    it.each([
+      [
+        ['gmRolls', 'gmCreatures'],
+        ['skill', 'summonCreatures'],
+      ],
+      [['gmRolls'], ['skill']],
+    ])(
+      "gives the Gamemaster a summoning's creatures listed with %j stored",
+      (features, kinds) => {
+        const listing = rolling(
+          ['skill', 'summonCreatures', 'endTurn'],
+          features,
+        )
+        expect(seatRolls(gm, listing)).toEqual({
+          rollsToTable: kinds,
+          rollFeatures: [],
+          gm: { rolls: 'made' },
+        })
+        expect(seatRolls(thorin, listing).rollsToTable).toEqual([
+          'skill',
+          'summonCreatures',
+          'endTurn',
+        ])
+      },
+    )
+
     it("says the Gamemaster's rolls are off while the game takes none", () => {
       expect(
         seatRolls(gm, { ...rolling(['skill']), rollsEnabled: false }),

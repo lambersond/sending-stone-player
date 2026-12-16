@@ -2508,10 +2508,10 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
     cr: 0.5,
   }
 
-  const renderChoosing = (reads = true) => {
+  const renderChoosing = (reads = true, seat?: TableSeat) => {
     const onPick = jest.fn()
     const readCreatures = jest.fn(async () => LIST)
-    render(
+    const picker = (
       <UsePicker
         picking={using(animals)}
         combat={fight}
@@ -2519,7 +2519,10 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
         readCreatures={reads ? readCreatures : undefined}
         onPick={onPick}
         onClose={jest.fn()}
-      />,
+      />
+    )
+    render(
+      seat ? <TableApiContext value={seat}>{picker}</TableApiContext> : picker,
     )
     return { onPick, readCreatures }
   }
@@ -2610,6 +2613,38 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
         .map(card => card.getAttribute('aria-checked')),
     ).toEqual(['true', 'false', 'false'])
     expect(first).toHaveFocus()
+  })
+
+  // Item 135 (Q6): from module 0.62.0 the Gamemaster's seat lists the creatures too, in its own
+  // words: the creature may be left to Foundry, and the × that lets go of one is "Clear".
+  it('lets the Gamemaster’s seat choose the creature from its list, in its own words', async () => {
+    const user = userEvent.setup()
+    const { onPick, readCreatures } = renderChoosing(true, {
+      role: 'gm',
+      api: '/api/c',
+      key: 'gm',
+    })
+    expect(screen.getByText('Or leave it to Foundry.')).toBeInTheDocument()
+    expect(screen.queryByText('Your Gamemaster chooses in Foundry.')).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Choose a creature' }))
+    expect(readCreatures).toHaveBeenCalledTimes(1)
+    await user.click(await screen.findByRole('radio', { name: /^Wolf/ }))
+    await user.click(screen.getByRole('button', { name: 'Choose Wolf' }))
+    const clear = screen.getByRole('button', { name: 'Clear' })
+    expect(clear).not.toHaveAttribute('title')
+    expect(
+      screen.queryByRole('button', { name: 'Let your Gamemaster choose' }),
+    ).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Cast' }))
+    expect(onPick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        summon: {
+          profile: expect.any(String),
+          creature: LIST.creatures[2].uuid,
+        },
+        creature: 'Wolf',
+      }),
+    )
   })
 
   it('lets the Gamemaster choose after all, and turns Back to Choose…', async () => {
@@ -3039,6 +3074,29 @@ describe('components/character-sheet/use-picker, a transformation with a choice,
       screen.queryByRole('button', { name: 'Choose a creature' }),
     ).toBeNull()
   })
+
+  // Item 135 (Q6): from module 0.62.0, the Gamemaster's seat that lists the creatures says so in
+  // its own words, and where none fits, that they choose in Foundry, as it's cast or not.
+  it.each([
+    [false, 'Or leave it to Foundry.'],
+    [true, 'Choose the creature: the game transforms them as it’s cast.'],
+  ])(
+    'lets the Gamemaster’s seat choose its creature, as it’s cast %p, and says where none fits',
+    async (atOnce, empty) => {
+      const user = userEvent.setup()
+      renderTransform(
+        transforming({ choosable: true, ...(atOnce && { atOnce }) }),
+        { seat: GM, list: { ...LIST, creatures: [] } },
+      )
+      expect(screen.getByText(empty)).toBeInTheDocument()
+      await user.click(
+        screen.getByRole('button', { name: 'Choose a creature' }),
+      )
+      expect(
+        await screen.findByText('Nothing fits: choose in Foundry.'),
+      ).toBeInTheDocument()
+    },
+  )
 
   it('holds one the game transforms as it’s cast until its creature is chosen, and makes it only at someone', async () => {
     const user = userEvent.setup()

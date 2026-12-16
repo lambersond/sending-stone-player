@@ -504,8 +504,9 @@ const features = sql(`select array_to_string("rollFeatures", ',') from campaign 
 // From module 0.22.0, wherever uses are made, it makes one at its user too, as asked.
 // Changed on purpose (round 0.41.0 §8.4): from module 0.41.0, damage on its own's choices wherever it's offered.
 // Changed on purpose (item 121): from module 0.56.0, `moreTargets`, last; module 0.42.0 says nothing of it.
-const keptFeatures = `modifiers,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,aloneChoices${SKEW042 ? '' : ',moreTargets'}`
-check(features === keptFeatures, `and that it takes damage a player changed, makes area attacks, makes a use at its user, and, from module 0.23.0, the Gamemaster's rolls as a character, from 0.25.0 each one's result listing its messages${SKEW042 ? '' : ', and from 0.56.0 a use at more targets than its count'} (${features})`)
+// Changed on purpose (item 135): from module 0.62.0, `gmCreatures`, last, kept with the rolls on or off.
+const keptFeatures = `modifiers,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,aloneChoices${SKEW042 ? '' : ',moreTargets,gmCreatures'}`
+check(features === keptFeatures, `and that it takes damage a player changed, makes area attacks, makes a use at its user, and, from module 0.23.0, the Gamemaster's rolls as a character, from 0.25.0 each one's result listing its messages${SKEW042 ? '' : ', from 0.56.0 a use at more targets than its count, and from 0.62.0 the creature chosen at the Gamemaster\'s seat'} (${features})`)
 
 // The Gamemaster's card says so.
 await gm.reload()
