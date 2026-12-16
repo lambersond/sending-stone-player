@@ -313,6 +313,7 @@ describe('features/help/utils', () => {
       // Changed on purpose (item 128): and Rolling's part on restoring a use, from module 0.58.0.
       // Changed on purpose (item 140): and the last section, Signing in and out, with its two.
       // Changed on purpose (item 107): and Lending a character, with its three, before it.
+      // Changed on purpose (item 139): and Settings' part on turning off Cast with no slots left.
       expect(
         helpSections({
           laterDice: false,
@@ -320,7 +321,7 @@ describe('features/help/utils', () => {
           companionsConstant: true,
           restoresUses: true,
         }).map(({ parts }) => parts.length),
-      ).toEqual([11, 7, 1, 7, 3, 3, 10, 16, 3, 2])
+      ).toEqual([11, 7, 1, 7, 3, 3, 11, 16, 3, 2])
     })
   })
 

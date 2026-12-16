@@ -252,7 +252,9 @@ back up, and no cycle is made (`use-picker/utils.ts` already imports `verbOf` fr
     (`SheetSpend`, `src/types/sending-stone.ts:873`) looked up in `counters`; undefined where it
     has none or more than one, and then no chip greys.
   - `choicesOf` (`:173-206`), `asks` (`:315-394`) and `defaultSlot` (`:901`): a `slotBack` way's
-    row and its first choice (`backDefaultPool`); it asks where there are two levels or more.
+    row and its first choice (`backDefaultPool`). As built after review (behaviour-r1-01), its row
+    shows, and it asks, at one level too, saying what that costs and whether it's full, greyed
+    where the points don't pay (Q4, Q5); every other row still needs two levels or more.
   - New `raisedSlot(action, pools, slot)`, Q3's rule: the chosen pool, where the use spends a slot
     (not `consumesSlot: false`, not `slotBack`), the chosen pool's level is above the use's own,
     its own level has a pool with `max` above 0, and no pool of its own level (pact included) has
@@ -295,8 +297,10 @@ back up, and no cycle is made (`use-picker/utils.ts` already imports `verbOf` fr
   `castOff: useCastOff(role === 'gm').greys`, `role` from `useTableRole()`.
 - **`src/features/sheet/components/action-entry/use-damage-rolls.ts`**: `goesAlone` (`:48-49`)
   and `roll` (`:70`) send on its own where `table.sendsAlone`, or the target's `alone.free` and
-  `table.takesAlone`; a free roll's picker (`:80-84`) is opened with the action as
-  `consumesSlot: false`, so its slot chips are "At level", any level choosable.
+  `table.takesAlone`; a free roll's picker (`:80-84`) is opened with `free: true` on the picking
+  and the action as it is, which `use-alone-choices.ts` reads (as built; planned as the action
+  passed as `consumesSlot: false`): the Spend switch neither read nor shown, so no slot chip greys,
+  its "At level" chips any level choosable, its own preset. The same result.
 - **`src/features/rolling/hooks/use-table-rolls.ts`**: `takesAlone` (Send on and `itemDamage`
   taken) beside `sendsAlone` (`:106`), returned and kept in `latest`; `sendDamage` (`:258`) lets a
   `free` roll through while `takesAlone`, never with `consume`.
@@ -405,13 +409,15 @@ at format 2, its "never named" holding at format 1 alone.
    constant; the route test and the golden routes snapshot; the schema's tests.
 2. `feat(use-picker): Font of Magic's row, its levels' costs and first choice (item 144)`:
    `action-groups.ts`, `slotNote`, `poolRow`, `backChips`, `backPoints`, `choicesOf`, `asks`,
-   `defaultSlot`, the picker's `counters`, `checkSlotBack`, `facts.tsx`, Ember's mock, their tests.
+   `defaultSlot`, the picker's `counters`, `checkSlotBack`, `facts.tsx`, Ember's mock, their tests;
+   as built, the integration file too, new, with Ember's Font of Magic workflows.
 3. `feat(sheet): Turn off Cast with no slots left, the switch and its hook (item 139)`: the keys,
-   `use-cast-off.ts`, the settings' switch and hint, `paneSettings`, `storage.golden`'s new case.
+   `use-cast-off.ts`, the settings' switch and hint, `paneSettings`, `storage.golden`'s new case;
+   as built, `alone-e2e.mjs`'s check of the cog's order with them (below, "The e2e").
 4. `feat(sheet): a use with no slot left greys while the switch is on (item 139)`: `noSlotLeft`,
    `viewOf`, the chips, the Go's, `rollActions`' attacks, `useActionRows`, the free damage path
    (`roll.ts`, `use-damage-rolls.ts`, `use-table-rolls.ts`, `use-alone-choices.ts`), the
-   integration file.
+   integration file's item 139 workflows (the file itself lands with commit 2).
 5. `feat(use-picker): casting with a higher slot asks first while the switch is on (item 139)`:
    `raisedSlot`, `raisedWords`, `use-slot-confirm.ts`, `use-picker.tsx`, their tests.
 6. `docs(help): the switch and a slot given back (items 139, 144)`: the Settings part and the
@@ -450,7 +456,8 @@ area adds to that list, each "Since module 0.62.0":
 - **The levels are filtered twice.** The module sends only levels the character has slots of
   (README.md); the app's `slotBackPools` keeps those with `max` above 0 on the sheet it holds.
 - **A way with one level left** still gets `slotBack` and its note; with one level only, the
-  picker isn't opened for it; a character with none gets no `slotBack`.
+  picker isn't opened for it; a character with none gets no `slotBack`. Changed after review
+  (behaviour-r1-01): the picker opens at one level too, for Q4's full and Q5's cost and greying.
 - **No level can be paid for:** nothing is preset and Go stays disabled until a chip is chosen;
   README.md names no case for it.
 - **Full is `value` at `max` or more**, as dnd5e leaves 5 of 4.
@@ -522,9 +529,10 @@ rather than greying.
   the golden routes snapshot's features bodies with it.
 - `src/__tests__/golden/storage.golden.test.tsx`: a new case, "the switch to turn off Cast, at each
   seat", its own snapshot: an addition, as its header (`:47-48`) freezes the ones it has.
-- `src/features/sheet/__tests__/slots.integration.test.tsx` (new), three workflows: Ember's Font of
-  Magic from row to sent `slot`; the switch on, Mirror Image's prompt, Back, then Cast sending
-  `spell3`; a spell with none at or above greyed, its Damage sent on its own with nothing spent.
+- `src/features/sheet/__tests__/slots.integration.test.tsx` (new, with app commit 2), three
+  workflows: Ember's Font of Magic from row to sent `slot`; the switch on, Mirror Image's prompt,
+  Back, then Cast sending `spell3`; a spell with none at or above greyed, its Damage sent on its
+  own with nothing spent.
 - Help's tests (`src/features/help/utils.test.ts:389-429`) change with Help's parts (commit 6).
 
 ### The module's harness, `test/fvtt/feature-slots.mjs`
@@ -541,7 +549,9 @@ with and without Midi-QOL's stand-in. No run is added: README.md's "59 harnesses
   slots to the 3rd only.
 - **S0** reads `featureSlots` as a format: 1 and 2 kept as numbers, 3 too.
 - **S1** adds: to an app at format 1, the sheet is byte for byte as now, no `slotBack`.
-- **S3** adds: a heartbeat's answer from 1 to 2 sends the sheets and companions again, once.
+- **S3** adds: a heartbeat's answer from 1 to 2 sends again, once, only the sheets and companions
+  whose words change (as built: Thorin's and Brakka's, each giving a slot back, and not Elowen's,
+  the same at both formats); one from 2 to 1, theirs again, once.
 - **S13 (new), the sheet at format 2:** Regain Spell Slot has
   `slotBack { levels: [1, 2, 3, 4, 5], costs: [2, 3, 5, 6, 7] }` and no `spellSlot`; the 3rd-only
   sorcerer `{ [1, 2, 3], [2, 3, 5] }`; the fixed copy no `costs`; the dice copy `costs` all `null`;
@@ -565,7 +575,10 @@ back) and 139 (the switch, Mirror Image's prompt, a greyed chip, Damage still go
 in `e2e/regress.sh`. No existing check should move: the switch is off by default, so no suite meets
 the prompt or a greyed chip (organize's Mirror Image with only a pact slot left,
 `e2e/organize-e2e.mjs:503-506`, among them); and no suite opens Font of Magic. `featureSlots`
-appears in no e2e file.
+appears in no e2e file. As built, one did move, with app commit 3: `alone-e2e.mjs`'s part 1 check
+of the cog's order (`:509-516`), as the new switch sits between Damage on its own and "Enter dice
+results manually", "Changed on purpose (item 139)", its count the same; e2e.md's "Existing checks
+that move" lists it.
 
 ### Proofs for the reviewer (README.md, "How the batch is built and checked")
 

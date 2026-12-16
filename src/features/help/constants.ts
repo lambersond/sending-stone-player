@@ -210,6 +210,10 @@ export const HELP_SECTIONS: HelpSection[] = [
         text: ' Damage you roll by itself goes to the game for your Gamemaster to apply, with no attack or save made there. It needs Send to the table.',
       },
       {
+        lead: 'Turn off Cast with no slots left.',
+        text: ' Cast greys on a spell or feature with no spell slot left for it; its damage still goes, and a spell with only a higher slot left asks first. It needs Send to the table.',
+      },
+      {
         lead: 'Enter dice results manually.',
         text: ' Type in what your own dice show. See Typing in your own dice.',
       },
@@ -301,7 +305,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         lead: 'No switch, but a recent module',
-        text: ': End turn (0.36.0), Remove… (0.33.0), favorites (0.37.0) and putting them in order (0.47.0), Prepare and spell slot dots (0.42.1), the dice tray made in their game (0.43.0), dice an item rolls later (0.44.0), restoring a use (0.58.0), and a feature’s spell slot (0.59.0).',
+        text: ': End turn (0.36.0), Remove… (0.33.0), favorites (0.37.0) and putting them in order (0.47.0), Prepare and spell slot dots (0.42.1), the dice tray made in their game (0.43.0), dice an item rolls later (0.44.0), restoring a use (0.58.0), a feature’s spell slot (0.59.0), and a spell slot given back at the level you choose (0.62.0).',
       },
     ],
   },
