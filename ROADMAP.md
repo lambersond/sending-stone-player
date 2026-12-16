@@ -667,6 +667,42 @@ with dnd5e 5.3.3 and Midi-QOL v14.0.x where a check says so:
    on the link back; when the Gamemaster takes Thorin back, Bob's Thorin page says "Your Gamemaster
    took Thorin back" and links back to Vex.
 
+## v0.62 (release candidate)
+
+Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc entry. These
+checks are made at a real table before module v0.62.0 is tagged. Batch 19 changes none of the
+module's files, so every check below is the app's, made with the module Foundry has, and none of
+them changes it; batch 20's module work, which joins this version, brings its own. Only the turn's
+card's place, its step and hold, the roll results' place, and the seven menus, popovers and tips
+over the toasts change anything at the table; the tests, the e2e and the refactors add no check.
+
+**To check at the table before module v0.62.0 is tagged** (built and tested in Chromium against
+stand-ins only), with dnd5e 5.3.3:
+
+1. **The card on a phone's Combat tab** (item 147): on a phone, an attack made and its result
+   waiting for its damage, End turn on the Combat tab: the card comes up below the turn panel, its
+   heading and what it says next in sight, and the result below the card, its Roll damage in reach.
+   Where the Combat pane scrolls, as with two encounters on a small phone, a scroll of it while the
+   card shows: the card follows the panel up, past the encounters' tabs.
+2. **The card on a tablet** (item 147): at 768 px on Combat, where a companion is next, End turn:
+   "Next:" and End turn are clear of the card.
+3. **The card on a wide screen** (item 147): at 1280 px or wider, a character with companions, End
+   turn by its button: the card comes below the companion's or the character's tabs, on the sheet's
+   side; a roll made then comes up under it in one column, not over the combat column; the cog's
+   settings and the Rolls list still open over both.
+4. **A phone turned sideways** (item 147): on Combat, the card below the header, as before, and a
+   waiting result under it, wholly in sight; on the character's tab, the card below the header too,
+   over the tabs, for its 5 to 8 seconds, as chosen, unless the keyboard's focus is on a tab under
+   it.
+5. **The keyboard** (what rests on Chromium alone; item 147): at 1280 px, the window short enough
+   for the sheet to scroll, as 1280 × 560, and the sheet scrolled until the header card's first
+   buttons lie under the card, Tab onto one within the card's 8 seconds: the card steps just below
+   it, and comes back as focus leaves. Tab onto it again, then click Undo where the card stepped:
+   the card stays put under the press, and the turn is taken back.
+6. **Menus on top** (item 148): where a roll result shows, a row's menu, the hit points popover and
+   a condition's tip open over it; a result that doesn't wait goes at its time, covered or not; a
+   waiting one is still there once the menu is closed, still waiting, its Roll damage in reach.
+
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
@@ -1192,7 +1228,10 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      and on a page already hydrated the wait costs nothing. Clicking until the tab is chosen would
      pass too, but no longer pin that one tap chooses. A player's tap on the row in that moment is
      lost the same way. Older than batch 16. Seen in batch 16's final checks again, on 2026-12-10.
-     In no batch yet.
+     Seen in batch 19's final checks too, on 2026-12-16 at 011404a, under `MIDI=1`: 138 of its 147
+     oks, on the loading loop's third fresh page at 768 by 1024, the same `choose()` call and
+     message, with three lanes running and the load average 8.8 to 9.1; it passed run again alone,
+     147 of 147. e2e/README.md lists it now among its known load races. In no batch yet.
 
 **Found while building Batch 17**
 
@@ -1305,6 +1344,47 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      targets cases read the flags alone (`test/fvtt/targets.mjs`), and its stand-in copies the
      Gamemaster's targets. Found while looking into item 175, whose check would read the card's
      targets. In no batch yet.
+
+**Found while building Batch 19**
+
+178. **A mouse's press on a stepped roll result is lost:** where the roll results have stepped below
+     a control with keyboard focus (item 109), a mouse's press on a waiting result's Roll damage or
+     × sends them back up before the button is let go, so the click lands elsewhere and is lost.
+     The press is among what the step listens for (`MOVES`, `src/hooks/use-clear-of-focus.ts:45`);
+     Chrome's press puts focus on the button, in the results' region, where no keyboard focus counts
+     (`keyboardFocusUnder`, `src/utils/toast-place.ts:196-198`); and the next frame's measure
+     (`use-clear-of-focus.ts:96-99`) sets their own start. The results have no hold, as the turn's
+     card has since batch 19. Where the card has stepped too, the same press sends the card back to
+     its own start, unheld, as the pointer is on the results and not on it, and the results with it
+     (`belowTurn`). Older than batch 19, but for the card's part, which batch 19 adds. Found
+     planning item 147 (`docs/plans/batch-19/toasts.md`, Risks). In no batch yet.
+179. **What comes under the turn's card while it holds stays under it:** while the pointer rests on
+     the card or focus is on Undo, the card keeps its whole place, not its step alone (its pause
+     given as the hook's hold, `src/features/table/components/turn-toast/turn-toast.tsx:94-98`;
+     `use-clear-of-focus.ts:88-99`), so a change in what it starts below isn't followed. The game's
+     prompts that come under the sheet's tabs meanwhile, or the Wild Shape ribbon or a companion's
+     switch moving the tabs down, are left under the card, its time paused, their buttons out of
+     reach, until pointer and focus leave, when it is measured at once and goes below them. So is a
+     companion's tab chosen for the first time: its pane hands nothing up until its sheet comes, so
+     the card goes below the header, over the companions' row and under the pointer that chose the
+     tab, and holds there, its time paused, after the sheet has come, until the pointer moves; the
+     few lines the plan's "No sheet" open point names (`docs/plans/batch-19/README.md`) would cover
+     it. A window resized or a phone turned meanwhile likewise leaves the card at its old top, past
+     the new floor or off the screen, until both leave. Accepted as built: drawn elsewhere under a
+     resting pointer, Undo would move from under a press, which the hold is for, and from under
+     focus, which the owner ruled out on 2026-12-14 (Eastern): focus inside the card never moves it.
+     Found building item 147, in its review. In no batch yet.
+180. **A press the moment the pointer reaches a stepped card can send it back:** the card holds once
+     it has drawn with the pointer on it: the pointer's arrival sets its pause (`onPointerEnter`,
+     `turn-toast.tsx:129`), and the hook copies that hold into what its next measure reads in a
+     layout effect after that render (`holding.current = held`, `use-clear-of-focus.ts:83-87`). A
+     press in the very instant the pointer comes onto a card stepped below keyboard focus, on its
+     words rather than Undo, as a quick click or a tap with a keyboard attached, moves focus off the
+     control before that render, and the next frame's measure, reading no hold yet, sends the card
+     back to its own start under the pointer. A press on Undo takes focus, whose hold keeps the
+     card. In Chromium a mouse moved and pressed in one instant failed `endturn` part 9's press
+     check on a correct page, so the check rests the pointer 300 ms first. Found in batch 19's e2e.
+     In no batch yet.
 
 ## v1.0
 
@@ -1673,11 +1753,14 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 - The Spells tab's All or Prepared, and whether the Actions tab's Spell slots is folded, are kept
   for each character on each device: another device starts at All, unfolded.
 - A roll's toast steps below the control with keyboard focus, but not below one clicked or tapped:
-  at about 1296 to 1435 px a click's toast lies over the first favorite of the second list for its 4
-  seconds.
+  at about 1296 to 1435 px a click's toast lies over the first favorite of each list, centred on the
+  sheet's side (item 147), for its 4 seconds.
 - On a screen too short for a toast below the control with keyboard focus, as a phone turned
   sideways, the toasts stay over it.
-- The turn's toast, below the header, doesn't move for focus (item 147).
+- The turn's card holds where it's drawn while the pointer or focus is on it, through a resize too,
+  and over anything that comes under it meanwhile, until both leave (items 147 and 179).
+- On a phone turned sideways, the turn's card stays below the header, over the sheet's tabs, for its
+  5 to 8 seconds, as chosen, unless the keyboard's focus is on a tab under it (item 147).
 - Where the window crosses the width at which the favorites take a column of their own (about 1436
   px with Combat and Chat beside), they're drawn anew, beside the tab or at its top, and keyboard
   focus on one goes to the page.

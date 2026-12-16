@@ -3,7 +3,13 @@
 Planned on 2026-12-14 (Eastern), from the app at d430645, read only, as README.md says: no suite was
 run. Cited lines are the app's at d430645. The app's e2e alone: the module's stand-ins and harness
 are unchanged, and every suite loads the module as it stands. No new suite and no new run:
-e2e/README.md's "64 suites, 151 runs" (`e2e/README.md:5`) stays.
+e2e/README.md's "64 suites, 151 runs" (`e2e/README.md:5`) stays. Changed on 2026-12-16 to match the
+build: the lane wrote its build into this plan as it went, in its commits and its two rounds, where
+it says "as built" and elsewhere: the room rule's check at 390 × 520 in part 25, which no check
+reached at 844 × 390 once the sideways rule came first; `encounters`' seat at 390 × 560; part 9's
+seat at 1280 × 560, its step read where no late frame can move it, and its press a rested one on
+the card's words; T10's rows where the tabs lay them out, nothing scrolled; the proofs and the
+risks. The lines that begin "Changed on 2026-12-16" are the documents pass's.
 
 ## The item
 
@@ -201,7 +207,9 @@ Each suite that measures gets the same two page functions, written in it as `pla
   those runs that names what it checks (`:95-96`, `:217-219`, `:333-339`). `favoriting`'s wants and
   comment are `toasts`' commit 5's.
 - `lanes.conf`'s times for `endturn` (859 s, `:13`) and `encounters` (119 s, `:37`) from `times.tsv`
-  once run.
+  once run. Changed on 2026-12-16 to match the build: `endturn` 859 to 955 s and `encounters` 119 to
+  106, each its runs' sum in `times.tsv`, and `toasts`' solo time 484 to 511 (`:15`), its want 153
+  to 157.
 - `e2e/README.md`: no change. Its counts stay, and it lists no suite's checks: the comments in
   `regress.sh` do.
 
@@ -267,7 +275,18 @@ named checks:
 - the pointer's hold dropped (the card resting only while focus is in it): `endturn` part 9's check
   of the press fails, the focus check passing;
 - a measure a frame late (a second frame in `useClearOfFocus`'s `soon`): `endturn` part 9's step
-  check fails.
+  check fails. Changed on 2026-12-16 to match the build: the builder made the six the plan first
+  named, all but the sideways rule's, the pointer's hold's and the frame-late measure's, in place in
+  the lane's worktree, one at a time, each put back, and its break review made those again in
+  scratch builds, with four of its own, among them the sideways rule's and the pointer's hold's.
+  Three passed: the room rule dropped, as no check reached it at 844 × 390 once the sideways rule
+  came first; the sideways rule dropped, as part 25's check on Thorin's tab read the region before
+  the page had measured it again; and the pointer's hold dropped, as part 9's press was on Undo,
+  whose focus held the card. The fix round added the check at 390 × 520 and read the sideways
+  places once a card shows, and the round for minor points pressed the card's words, the pointer let
+  rest there first, and made the frame-late measure's proof for the first time, in a scratch build.
+  Each proof was made again in a scratch build and failed as named, the room rule's with `endturn`
+  at 83 of its 85; and with a 150 ms busy task added to the page, the new checks still passed.
 
 ## Risks
 
@@ -276,7 +295,10 @@ named checks:
   room, and the strip, from their 282, doesn't. If the page measures otherwise, the builder reports
   the numbers rather than bend the check (README.md, Open points). The room rule's check at
   390 × 520 counts on the strip ending about 314 on Brakka's turn, as at 390 × 844, and the bar
-  about 71 px tall: 322 and 158 pass 449 by 31 px.
+  about 71 px tall: 322 and 158 pass 449 by 31 px. Changed on 2026-12-16 to match the build: at
+  844 × 390 the row ends at 174, and the strip at 231 on Thorin's turn and 283 on Brakka's, so the
+  sideways checks hold as asserted: 231, 8 and 158 make 397, past 390. The card measured 66 px, and
+  a waiting attack's result 126.
 - **The keyboard's checks at 1280** need a focusable control under the card. At 1280 × 800, the
   sheet at its top, none meets the card's box: the header card's first control lies 4 px below its
   foot. So, as built, the window is 1280 × 560 and the sheet scrolled 60 px, as part 9 says; if
@@ -304,4 +326,7 @@ named checks:
 ## Size
 
 M: about 200 lines across three suites, `regress.sh` and `lanes.conf`; about 30 shots retaken or
-new.
+new. Changed on 2026-12-16 to match the build: 601 lines added and 33 taken out across those five
+files, 347 of them added in `endturn`; eight new shots, `endturn-sideways-sheet` and `-combat`,
+light and dark, and `toasts-${width}-menu-over` and `-hp-over` at 390 and 768, with part 25's and
+Pip's retaken.

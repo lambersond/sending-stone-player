@@ -160,7 +160,10 @@ export interface SheetPlace {
 ```
 
 **`src/hooks/types.ts`**, beside `Follow`: `ToastPlaceShare`, `{ panel: HTMLElement | null; bar:
-HTMLElement | null; setSheet: Dispatch<SetStateAction<SheetPlace | undefined>> }`.
+HTMLElement | null; setSheet: Dispatch<SetStateAction<SheetPlace | undefined>> }`. Changed on
+2026-12-16 to match the build: `ToastPlace`, `SheetPlace` and `ToastPlaceShare` are `type` aliases,
+where this shows `interface`s for the first two, and each of `ToastPlace`'s fields has a JSDoc line
+of its own above it, not a comment after it.
 
 **`src/utils/toast-place.ts`**, beside the moved code, each with its JSDoc:
 
@@ -175,6 +178,10 @@ HTMLElement | null; setSheet: Dispatch<SetStateAction<SheetPlace | undefined>> }
   `toastTopWithRoom([prompts, tabs, panel], floorOf(bar)) ?? toastTop([header])`.
 - `resultsStart(place)`:
   `toastTop([prompts, tabs]) ?? toastTopWithRoom([panel], floorOf(bar)) ?? toastTop([header])`.
+  Changed on 2026-12-16 to match the build: each asks `startWithRoom(under, bar)` where this asks
+  `toastTopWithRoom(under, floorOf(bar))`, the same but on a phone turned sideways
+  (`turnedSideways`: wider than tall and under 500 px high), where it gives none: the owner's answer
+  (Questions for the owner), in the one place both rules take the room from.
 - `belowTurn`'s comment (`roll-toasts.ts:49-52` as moved) no longer says the card "sits under the
   table's header": it sits where `cardStart` puts it. Two named rules, not one with a flag
   (CLAUDE.md §2's "excessive boolean flags").
@@ -310,7 +317,9 @@ after (`e2e.md`).
   `'panel'`. T18 (`:1287-1314`): on Combat during the fight the results start 8 px below the strip,
   not the header, at 390 and 768 (`misplaced(place, 'panel')` in place of `'header'` at `:1305`);
   its title and words say so, and the header's back link is still tappable. Its shot
-  `toasts-${width}-combat` retaken. No count change.
+  `toasts-${width}-combat` retaken. No count change. Changed on 2026-12-16 to match the build:
+  beside `'panel'`, `misplaced` also reports a card over the row or the strip its place starts
+  below, by the `edge` that place now carries.
 - **`e2e/favoriting-e2e.mjs` at 1280** (`:1036-1066`): one column puts the log at about 166 to 614
   px, centred near 390, so the Longsword's damage chip at the rows' right no longer lies under it.
   The part scrolls the Longsword's own roll, at the row's left, under the log's place instead, and
@@ -319,7 +328,12 @@ after (`e2e.md`).
   column). Both are in `putInOrder()` (`:839-1616`), which the main run (`:1963`) and the `DND5E6=1`
   run (`:1645-1649`) reach, and the two module runs don't (`:377-404`, `:406-440`): wants 130 to 131
   and 96 to 97 (`regress.sh:246-247`), and the comment above them says "at 1280 the Longsword's roll
-  under their place, rolled by Enter, the same, the log in one column" (`:242-243`).
+  under their place, rolled by Enter, the same, the log in one column" (`:242-243`). Changed on
+  2026-12-16 to match the build: the part scrolls Stealth's roll, among Thorin's favorites, its
+  row's whole width from the left, under the log's place, where this says the Longsword's own roll,
+  and reaches it by Tab and rolls it by Enter as before; `regress.sh`'s comment says "at 1280
+  Stealth's roll under their place, rolled by Enter, the same, the log in one column (item 147)".
+  The wants are 131 and 97, as here.
 - **`favoriting` at 1366** (`:1318`, `:1431`, `:1457`): the drawn box is read live, so the checks
   hold as written; the log, at about 209 to 657, now lies over the first list (16 to 440) too, and
   the builder reads each check against that before the run, changing a target only where it no
@@ -329,7 +343,11 @@ after (`e2e.md`).
   of tabs over its first rows. The wait has a 15 s timeout, as `endturn` waits for its card with
   Undo to go (`endturn-e2e.mjs:785`): the card lasts 8 s from when the page shows the turn moved, a
   poll or more after part 23's click on End turn (`:785`), so a wait bound to 8 s from the click
-  could end with the card still drawn. No count change.
+  could end with the card still drawn. No count change. Changed on 2026-12-16 to match the build:
+  the pointer is first moved to the window's foot, (0, 799): the Owl's pane, chosen for the first
+  time, hands nothing up until its sheet comes, so the card can go below the header, under the
+  pointer still on the Owl's tab, and hold there until the pointer moves (Risks). The click on End
+  turn at `:785` is part 5's, "in form", not part 23's.
 
 ### Commits, in order
 
@@ -417,7 +435,10 @@ this plan adds is above as calls.
 Answered on 2026-12-15, about 8:20 AM Eastern: "At the top, as today". Commit 2 builds the other
 way: today's place for the card and the results wherever the window is wider than tall and under
 500 px high, in `cardStart`, with its row in U30, and `e2e`'s sideways check on the sheet tab
-asserting today's place.
+asserting today's place. Changed on 2026-12-16 to match the build: in `startWithRoom`, which both
+rules ask (above), so that on Combat the results keep today's place too; U30's rows at 844 × 390 on
+a sheet tab and on Combat, at 900 × 480 and at 900 × 500, and, added in the fix round, one at
+390 × 480, under 500 px high but taller than wide, placed by the room rule.
 
 ## Tests
 
@@ -492,7 +513,22 @@ below the strip; `:302` (169) and `:305` (125, on Combat with no encounter) stan
   `[data-turn-panel]` strip's mocked box; with the bar mocked at 784, the strip ending at 650 and
   the window 844 tall, at the header.
 
-About 20 cases new or changed, in six files.
+About 20 cases new or changed, in six files. Changed on 2026-12-16 to match the build: in seven,
+with a case in `game-table.companions.integration.test.tsx` (commit 2): the card below the shown
+pane's row of tabs, not a hidden companion's, and below the game's prompts under it while it asks
+any. That case came in the round for minor points, as did these, each shown to fail without its fix:
+in U28, three rows, each failing one of `floorOf`'s tests alone, a rail below a header, 96 × 780 at
+64, a bar along the window's top, 390 × 60 at 0, and a bar 390 wide of no height at 784, each → 844;
+in the step case (commit 4), `onFoot` told 208 as the card steps and 169 as it comes back, so that
+the results follow it; in `turn-toast.test.tsx`, before any card shows, the page's scrolls listened
+for only while a strip is given, in the capture phase and passive; in C22's strip case, a scroll and
+the strip gone before its frame, the top the header's 72 then and once the frame is due; in the
+endturn Combat case, the roll results on and a sheet, their region at 322 with the card's, and at
+the header's 72 with the strip at 584-650 and the bar at 784, where the window's 844 would leave
+room; and one case more there, on a wide screen, a character with no sheet and the strip at the
+column's top, 120-184: the card's region at the header's 72, not below the strip. The lane left 458
+suites and 12,333 tests, 2 and 40 more than its base, and 12,332 once `layers`' landing deleted
+U27's menu case.
 
 **Proofs** (the reviewer's, each in a scratch copy, reverted): `toastTopWithRoom` falling through to
 the next element (U29's banner row fails); the room rule dropped (U29, U30 and the endturn case
@@ -504,7 +540,20 @@ scroll listener's removal made without `{ capture: true }`, so that it is still 
 goes (C22's scroll case fails); `held` unread (the hold case fails). And two for commit 5, each a
 scratch build with its suite run once: the strip not handed to the results, `share.panel` always
 null in `useToastShare` (`toasts` T18 fails); `TOASTS_BESIDE` off the results' region
-(`favoriting`'s one-column check fails).
+(`favoriting`'s one-column check fails). Changed on 2026-12-16 to match the build: the reviewer made
+77 Jest mutations in a scratch worktree, these among them, each put back. 14 passed every case; the
+review named three of them gaps, which the fix round filled, each with its proof: the card started
+by `resultsStart` (a case in `turn-toast.test.tsx` that the card takes its own rule), the sideways
+rule's "wider than tall" dropped (U30's row at 390 × 480), and `floorOf` without its "top within
+the window" (U28's row for a bar past the window's foot). The two scratch builds failed as named:
+`toasts` at T18, the results at 76 px, below the header, not 270, below the strip; and `favoriting`
+at its one-column check, the log at 416 to 864 against the column at 780. The round for minor points
+pinned ten of the other eleven, each shown to fail without its fix, by the cases above: `floorOf`'s
+three tests each alone (F01 to F03); the scroll listener's frame dropped as the strip goes, and the
+listener added only with a strip (W04, W05); the results told where the stepped card ends (T10); the
+shown pane's prompts handed up, and a hidden pane's tabs not (L02, L03); the strip not shared from
+1024 px (E03); and the share's bar, so that the results below the strip measure their room to a
+phone's bar (E09). The eleventh, the strip never shared (E05), is commit 5's first scratch build.
 
 ## To check at the table
 
@@ -556,7 +605,11 @@ README.md's checks 1 to 5.
   over that row, and it is what "wherever no sheet shows" builds. wildshape's part 24 moves the
   pointer to the window's foot for it, and says so. Accepted this round, beside README.md's "No
   sheet" open point, whose few lines (the switcher handed up as the place to start below) would
-  cover it.
+  cover it. Changed on 2026-12-16 to match the build: the last two risks are the lane's, written in
+  as built. ROADMAP.md records the results' missing hold as item 178; the card's hold over what
+  comes under it, with a companion's tab chosen for the first time and a resize, as item 179; and a
+  press the moment the pointer reaches a stepped card, which can send it back, as item 180
+  (`e2e.md`, Risks).
 
 ## Overlaps with the other areas
 
@@ -566,7 +619,8 @@ README.md's checks 1 to 5.
   case (`roll-toasts.test.tsx:1333-1358`) with a case for focus in something under the toasts at a
   z-index of its own, the hook's wiring, where this plan adds C25 cases, and deletes U27's
   (`roll-toasts.test.ts:1208-1216`), apart from the table this plan adds a row to. Both land on
-  commit 1.
+  commit 1. Changed on 2026-12-16 to match the build: the sentence on C25 is the `layers` lane's,
+  written in as built, where this plan had it delete the C25 menu case.
 - **`e2e`** checks every place above at 390, 768, 844 × 390 and 1280, the step and the hold, and
   lands after this plan's commit 5, whose suites it runs again.
 

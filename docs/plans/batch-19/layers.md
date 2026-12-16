@@ -59,7 +59,9 @@ risks). The results no longer step below a menu that has keyboard focus: it is o
 
 - Each of the seven lines above: `z-50` to `z-[100002]`, one word, the rest of each class string as
   it is, with a one-line comment above each in `sheet-settings.tsx:124`'s words: "Over the toasts,
-  100001, and the dice, 100000, as the cog's settings are (item 148)."
+  100001, and the dice, 100000, as the cog's settings are (item 148)." Changed on 2026-12-16 to
+  match the build: in `holdings.tsx` and `condition-tip.tsx` the comment, in the same words, wraps
+  onto two lines to keep within 100 columns.
 - A literal in each, as the two at 100002 are, not a shared constant (Calls).
 - Each one's existing test that opens it gains one line, `toHaveClass('z-[100002]')` on the open
   menu, popover or tip: `roll-menu.test.tsx`, `uses-button.test.tsx`, `hit-points-menu.test.tsx`,
@@ -90,7 +92,10 @@ risks). The results no longer step below a menu that has keyboard focus: it is o
   (item 109). U27 is handed the region itself, so can't see what the hook hands it. In its place, a
   control with keyboard focus inside something at z-index 10, under the region at 100001, which they
   step 8 pixels below. It pins the hook's wiring, not `keyboardFocusUnder`'s rule, which U27 holds,
-  so §8's one place per rule stands.
+  so §8's one place per rule stands. Changed on 2026-12-16 to match the build: this bullet, the
+  Tests' line for C25, the Proofs' last sentence and Size's words are the lane's, written in its fix
+  round where this said C25's case was deleted, after its reviewer found that no case then caught
+  the hook handing `keyboardFocusUnder` the log.
 
 ### Commits, in order
 

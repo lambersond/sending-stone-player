@@ -31,14 +31,14 @@ so an item from it is named with its number when it was built, which may since b
   under its name, such as "Gold", from its shortened amount, as 12.8k GP; and a condition's tip with
   its rules. Before, one opened from the sheet where a toast lay, by a click, a tap, a right-click
   or a long-press, or a tip shown there on hover or keyboard focus, was partly under the toast until
-  it went, or, for a result that waits, until its × was pressed, which closed the menu too; and on a
-  phone a menu could lie almost wholly under a toast. Item 109 moved the results below a row's whole
-  menu where focus showed its ring, but below only the control with focus in the popovers; that
-  rule's case for a row's menu goes, as no menu now lies under the toasts. A toast's time runs on
-  while it's covered, as chosen: a result that doesn't wait goes at its 4 seconds, and a waiting one
-  stays, still waiting, its Roll damage in reach once the menu closes. A menu opened in the party
-  sheet, over the toasts already, and one from a toast's own Roll damage, drawn inside it, are as
-  they were; the windows still open over everything, and the notes' Move and the use window's
+  it went, or, for a result that waits, until its × was pressed, which closed the menu too; and on
+  a phone a menu could lie almost wholly under a toast. Item 109 moved the results below a row's
+  whole menu where focus showed its ring, but below only the control with focus in the popovers;
+  that rule's case for a row's menu goes, as no menu now lies under the toasts. A toast's time runs
+  on while it's covered, as chosen: a result that doesn't wait goes at its 4 seconds, and a waiting
+  one stays, still waiting, its Roll damage in reach once the menu closes. A menu opened in the
+  party sheet, over the toasts already, and one from a toast's own Roll damage, drawn inside it, are
+  as they were; the windows still open over everything, and the notes' Move and the use window's
   over-limit warning stay inside their windows. (app, item 148)
 
 ### Enhancements
@@ -159,22 +159,22 @@ so an item from it is named with its number when it was built, which may since b
   focus under them (U27), and adds U28, the floor: the table's bar's top where it lies along a
   phone's foot within the window, else the window's height; U29, a start that counts only with room
   for the card and one result, which never falls through to the next element; and U30, the card's
-  and the results' starts as tables, among them a window wider than tall at 900 × 480 and 900 × 500,
-  and one taller than wide under 500 px high; with rows in U26 for the floor and the room below the
-  first toast, and in U27 for focus in either toast area. `src/hooks/use-toast-place.test.tsx`, new,
-  pins the hand-up: the shown pane's row of tabs and its prompts handed up and taken back as it's
-  hidden, and the place of a pane shown as another is hidden kept, in one render or after it. In
-  `turn-toast.test.tsx`, four cases: the card below the sheet's tabs, else the strip with room, else
-  the header, before any card shows; the page's scroll heard only while a strip is given; the step
-  below a control with keyboard focus, where a result fits below it above the bar, the card in a
-  wrapper as wide; and the hold while focus is in the card or the pointer on it, until both leave.
-  In `roll-toasts.test.tsx`, the results below the strip on a phone's Combat tab, watched and
-  measured again within a frame as its pane scrolls, and below the header where it leaves no room;
-  their region's class from 1024 px (C8); and their step held back where the first toast has no room
-  above the bar, and made once the bar, moved, leaves room.
-  `game-table.endturn.integration.test.tsx` starts the card below the header on a wide screen, not
-  the strip in the column, and the card and the results below the strip on a phone's Combat tab, or
-  below the header where it leaves no room, and its wide-screen case finds both toasts in one
+  and the results' starts as tables, among them a window wider than tall at 900 × 480 and
+  900 × 500, and one taller than wide under 500 px high; with rows in U26 for the floor and the
+  room below the first toast, and in U27 for focus in the other toast area, the turn's card's Undo.
+  `src/hooks/use-toast-place.test.tsx`, new, pins the hand-up: the shown pane's row of tabs and its
+  prompts handed up and taken back as it's hidden, and the place of a pane shown as another is
+  hidden kept, in one render or after it. In `turn-toast.test.tsx`, four cases: the card below the
+  sheet's tabs, else the strip with room, else the header, before any card shows; the page's scroll
+  heard only while a strip is given; the step below a control with keyboard focus, where a result
+  fits below it above the bar, the card in a wrapper as wide; and the hold while focus is in the
+  card or the pointer on it, until both leave. In `roll-toasts.test.tsx`, the results below the
+  strip on a phone's Combat tab, watched and measured again within a frame as its pane scrolls, and
+  below the header where it leaves no room; their region's class from 1024 px (C8); and their step
+  held back where the first toast has no room above the bar, and made once the bar, moved, leaves
+  room. `game-table.endturn.integration.test.tsx` starts the card below the header on a wide screen,
+  not the strip in the column, and the card and the results below the strip on a phone's Combat tab,
+  or below the header where it leaves no room, and its wide-screen case finds both toasts in one
   column; `game-table.companions.integration.test.tsx` starts the card below the shown pane's row of
   tabs, not a hidden companion's, and below the game's prompts under it while it asks any; and
   `game-table.loans.integration.test.tsx` finds the turn's card of a lent character at 169 px, below
@@ -200,6 +200,68 @@ so an item from it is named with its number when it was built, which may since b
   `src/hooks/use-toast-place.ts`, by which the shown pane hands up its row of tabs and prompts and
   the roll results read the strip and the bar; and the table's `useToastShare`, which holds them all
   and gives the turn's card its place. (app, item 147)
+- **Docs for v0.62.** README.md's supported-versions table gains no row: v0.62.0's comes with batch
+  20's module work, which is to join this release. The batch's plans in `docs/plans/batch-19/` are
+  made true where the build differs from them, each change with a line saying it was changed to
+  match the build: the shapes the rules and the table share written as `type` aliases, where
+  `toasts.md` showed `interface`s; both start rules asking `startWithRoom`, which carries the
+  owner's answer for a phone turned sideways, so that on Combat the results keep today's place too,
+  with U30's rows as built and one taller than wide from the fix round; `favoriting`'s part at 1280
+  scrolling Stealth's roll, where `toasts.md` said the Longsword's; `wildshape`'s part 24 moving the
+  pointer to the window's foot before its wait; the cases the toasts lane's round for minor points
+  added, which `toasts.md` didn't list, the companions integration case among them, and the ten
+  faults they pin; Jest's counts as built; the raise's comment on two lines in two of the seven,
+  where `layers.md` said one; the README's check 4 at today's place on the character's tab too, and
+  its six checks as ROADMAP.md now holds them; each lane's fix round and round for minor points,
+  with its reviewer's proofs; the card's and the results' heights as the e2e measured them, and the
+  strip's foot on a phone turned sideways, beside the room rule's 158 px, in the README and
+  `e2e.md`; the two landings, and the wide shots looked at, `favoriting`'s showing no result or
+  card; the final checks, 150 of the 151 runs at their wants; and three found items, numbered
+  from 178. The lanes had written their builds into their plans as they went: in the README, by
+  `layers`, C25's case replaced and its bullet under Jest, and by `toasts`, the card's hold among
+  the items found and the No sheet point's last two sentences; `layers.md`'s C25 case, replaced
+  where it was to be deleted, and `toasts.md`'s overlap with it; `toasts.md`'s risks of what comes
+  under the card while it holds and of a companion's tab chosen for the first time; and much of
+  `e2e.md`. A line in each names what the lanes wrote. `e2e.md` gains `lanes.conf`'s times, its
+  proofs as made, three of which passed at first until the fix round and the round for minor points
+  made them fail, and its size as built, about 600 lines and eight new shots. The table's comment on
+  its header says the toasts start below it only where nothing under it takes them, as
+  `resultsStart` and `cardStart` say, as do five older comments on it that the batch had left
+  untrue, in `CharacterPaneProps`, `TableHeader`, `RollToasts`, `CompanionPane` and
+  `CreatureSheets`; and the toasts' own comment and `overToasts`' JSDoc name the sheet's menus,
+  popovers and tips, raised, among what lies over them. `e2e/README.md`'s counts stay, 64 suites and
+  151 runs, as no suite or run is new, and its moments the suites had wrong under load gain one, the
+  turn's card's region read in a task after the page's own measure, in `endturn` part 9 and
+  `encounters` 4b, with part 9's Shift+Tab measure let finish before Tab and its pointer rested
+  300 ms before its press. Its known load races are three, as it lists `companions`' tap on a
+  creature's tab, lost as its page hydrates (item 167), which the batch's final checks met under
+  `MIDI=1`. The module's documents are as they were, as nothing it sends or takes changes: its
+  protocol stays 2. (app, items 147 and 148)
+- **ROADMAP kept current.** ROADMAP.md gains a v0.62 section, the release candidate, built and not
+  yet tagged, listing six checks to make at the table before module v0.62.0 is tagged, each of items
+  147 and 148 and made with the module Foundry has, none of them changing it, as batch 19 changes
+  none of its files; batch 20's module work is to join it, with checks of its own. The six: on a
+  phone's Combat tab, the card below the turn panel, a waiting result below it in reach, and the
+  card following the panel up as the pane scrolls; on a tablet, "Next:" and End turn clear of the
+  card; on a wide screen, the card below the tabs on the sheet's side, and a roll under it in one
+  column; on a phone turned sideways, the card below the header, on Combat and on the character's
+  tab, as chosen; the keyboard's step and Undo's hold at 1280 px; and a row's menu, the hit points
+  popover and a condition's tip over a result. The earlier sections' checks stay as they were,
+  v0.61's still its release candidate's. Under "Before v1.0", batch 19 reads as done, as batch 17
+  does, and items 147 and 148 give way to one done line; the plan's opening says batches 1 to 6, 8
+  to 17 and 19 are done, and, in its last clause, that the batches left were to come 19, 20 and then
+  18, in the past tense as 19 is done; the batch list changes in nothing else. Under "Found while
+  building Batch 19", new, numbered from 178, as batch 20's plan holds 177: a mouse's press on a
+  stepped roll result, lost, as the results have no hold (178); what comes under the turn's card
+  while it holds, left under it, with a companion's tab chosen for the first time and a resize
+  (179); and a press the moment the pointer reaches a stepped card, which can send it back (180).
+  The three are in no batch yet. The known limits' line that the turn's toast doesn't move for focus
+  gives way to two: the card's hold, through a resize and over what comes under it, and the card
+  below the header over the sheet's tabs on a phone turned sideways, unless the keyboard's focus is
+  on a tab under it. Its line that a click's toast lies over the second list's first favorite at
+  about 1296 to 1435 px names each list's now, as the toasts keep to the sheet's side. Item 167, in
+  no batch, gains that batch 19's final checks met it again, under `MIDI=1`, and that it passed run
+  again alone. (app)
 
 ## v0.61.0-rc
 

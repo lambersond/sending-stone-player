@@ -6,7 +6,11 @@ that moved batches 19 to 21 and put items 174 and 175 in batch 20) and the modul
 the batch leaves untouched. Read only: nothing was built or run, no `.env` was opened, and no
 session or user row was read from any database. The design was settled with you that evening, from
 five questions asked with 94 screenshots of today's page and a prototype's; the three areas were
-then planned from your answers against the code, and made to agree here.
+then planned from your answers against the code, and made to agree here. Changed on 2026-12-16 to
+match the build: the lanes wrote four passages into this plan as they built: `layers`, C25's menu
+case replaced, under "Files two areas change", and its bullet under "Jest"; `toasts`, the card's
+hold over what comes under it among the items the documents pass adds, and the "No sheet" point's
+last two sentences. The other lines that begin "Changed on 2026-12-16" are the documents pass's.
 
 **The items, as you set them:**
 
@@ -70,7 +74,9 @@ it's this file's.
   about 314, the card at about 322. At 844 × 390 on Combat: the strip ends about 282, and 290 + 158
   passes 390, so today's place. At 844 × 390 on Thorin's tab the tabs end about 174, and the card
   comes below them: the first Open point asks you about that. You chose today's place there on
-  2026-12-15 (Eastern), under Owner questions.
+  2026-12-15 (Eastern), under Owner questions. Changed on 2026-12-16 to match the build: at
+  844 × 390 the strip ends at 231 on Thorin's turn and 283 on Brakka's, and 239 + 158 passes 390
+  too; the sideways rule comes first in any case (Open points, Heights as constants).
 - **Roll results** start as today below the prompts or the tabs; where neither shows, below the
   strip by the same rule, its 158 px whether a card shows or not, else the header; while the card
   shows, 8 px below it (`belowTurn`, as now).
@@ -124,7 +130,8 @@ The lanes are the app's alone and light but for their e2e runs. Three steps:
    touches no file of `toasts`'; its second changes `keyboardFocusUnder`'s last line (`:117`) and
    its JSDoc (`:97-103`), where `toasts`' fourth changes its check at `:113`, the second, and the
    same JSDoc. The second to land rebases on the first and writes the JSDoc whole, as `toasts.md`'s
-   commit 4 words it.
+   commit 4 words it. Changed on 2026-12-16 to match the build: each lane built on commit 1 alone,
+   and the landing put `layers`' two commits on `toasts`' five, writing the JSDoc whole there.
 3. **`e2e`,** written alongside from step 1, run and landed last, once both are in: its checks are
    new, and read the build whole. Its proofs (a scratch build each, `e2e.md`) are made then.
 
@@ -180,6 +187,10 @@ About 30 cases new or changed, colocated, each with its commit (`toasts.md` and 
   `:38-43` do.
 - **`layers`:** a class pin in each of the seven menus' tests; U27's menu case deleted; C25's
   replaced by focus in something under the toasts at a z-index of its own, the hook's wiring.
+  Changed on 2026-12-16 to match the build: in all, 458 suites and 12,332 tests, where v0.61.0-rc
+  had 456 and 12,293; `toasts` added a case this didn't list, in
+  `game-table.companions.integration.test.tsx`: the card below the shown pane's row of tabs, not a
+  hidden companion's, and below the game's prompts under it while it asks any.
 
 Unchanged and checked: `src/features/help/constants.test.ts:128-132` and `:187-196`, Help's words.
 
@@ -193,7 +204,13 @@ unchanged, and `wildshape` waiting for the card to go before a click, its wants 
 retaken or new, among them the sideways phone's and the menus over a toast. The other suites' wide
 shots aren't listed one by one, as many wide seats keep their toasts on: the final whole e2e retakes
 every shot, and the reviewer looks at each at 1024 px or wider that shows a result or the card,
-`favoriting`'s first.
+`favoriting`'s first. Changed on 2026-12-16 to match the build: `endturn` 73, 77 and 73 to 85, 89
+and 85, with a check of the room rule at 390 × 520 in part 25, which no check reached at 844 × 390
+once the sideways rule came first; and `lanes.conf`'s times with them, `endturn` 859 to 955 s,
+`encounters` 119 to 106 and `toasts`' solo time 484 to 511. `favoriting`'s shots, all retaken, show
+no result or card, as its one-column check at 1280 reads the log's place and takes no shot of it,
+nor does `wildshape`'s part 24; at 1280 the e2e's builder and its break review looked at
+`endturn`'s, the card on the sheet's side below its row of tabs.
 
 ### No module harness
 
@@ -213,6 +230,9 @@ Answered on 2026-12-15, about 8:20 AM Eastern (asked about 10:20 PM the evening 
 top, as today". Wherever the window is wider than tall and under 500 px high, as on a phone turned
 sideways, the card and the results keep today's place, the card at the top over the tabs for its 5
 to 8 seconds; `toasts`' commit 2 builds it so, and `endturn` part 25 checks it on Thorin's tab.
+Changed on 2026-12-16 to match the build: unless the keyboard's focus is on a tab under the card,
+which it then steps below, as Q4 asks: the step doesn't ask whether the window is turned sideways
+(U26's rows for the card at a floor of 390).
 
 ## To check at the table (draft)
 
@@ -228,7 +248,15 @@ Chromium against stand-ins only. Every check is the app's, with the module as it
    in one column, not over the combat column; the cog's settings and the Rolls list still over both.
 4. **A phone turned sideways** (`toasts`): on Combat, the card at today's place under the header, a
    roll's result under it and wholly in sight; on the character's tab, below its tabs, or at today's
-   place if you choose that (Open points).
+   place if you choose that (Open points). Changed on 2026-12-16 to match the build: at today's
+   place on the character's tab too, as you chose (Owner questions), over the tabs for its 5 to 8
+   seconds, unless the keyboard's focus is on a tab under it, which it steps below as Q4 asks; and
+   on Combat a waiting result under it. ROADMAP.md's v0.62 section holds the six as built, with
+   those and, in check 1, a waiting result, and the scroll where the Combat pane scrolls, as with
+   two encounters on a small phone; in check 2, a companion next; in check 3, End turn by its
+   button; and in check 5, at 1280 px, the window short enough for the sheet to scroll, as
+   1280 × 560, and the sheet scrolled until the header card's first buttons lie under the card, and
+   that it rests on Chromium alone.
 5. **The keyboard** (`toasts`): within the card's 8 seconds, Tab onto a control under it; it steps
    just below, and comes back as focus leaves. Tab onto it again, then click Undo where the card
    stepped: the card stays put under the press, and the turn is taken back.
@@ -244,23 +272,45 @@ Chromium against stand-ins only. Every check is the app's, with the module as it
 - **Per area:** a builder; an independent reviewer who breaks the code on purpose to prove each test
   catches what it claims (each plan names its proofs: `toasts`' rule, floor, hand-up, scroll,
   column, skip and hold, and its commit 5's two scratch builds; `layers`' seven pins; `e2e`'s six
-  scratch builds); up to three fix rounds, then a round for minor points.
+  scratch builds); up to three fix rounds, then a round for minor points. Changed on 2026-12-16 to
+  match the build: one fix round each: `toasts`' for three test gaps its reviewer found (nothing
+  pinned the card to `cardStart` rather than `resultsStart`, nor the sideways rule's "wider than
+  tall", and U28's row for a bar out of sight passed whatever `floorOf` did), its reviewer making 77
+  Jest mutations and commit 5's two scratch builds; `layers`' for C25's case, replaced where it was
+  to be deleted; `e2e`'s for a stale read, the room rule no check reached and a frame bound a busy
+  machine could pass. Then a round for minor points each, `layers`' making `toasts.md`'s overlaps
+  say C25's case is replaced. Each lane wrote its changes into its plan as it went. `e2e`'s builder
+  made the six proofs its plan then named in place in the lane's worktree, one mutation per build,
+  each put back; its reviewer made them again in scratch builds, with four of its own, and its
+  rounds made them there too, the frame-late measure's for the first time (`e2e.md`, Proofs).
 - **Landing:** a lander puts the area on the branch and runs its checks: the whole Jest, typegen,
   `tsc`, ESLint and Prettier on what it writes, each commit passing Jest, `tsc` and ESLint alone;
   and the e2e suites its plan names (`toasts`: `endturn`, `toasts`, `favoriting`, `wildshape`,
   `encounters`, `attacks` and `prompts`, at the wants it leaves, `favoriting` 131 and 97; `layers`:
   `toasts` and `phone`; `e2e`: `endturn`, `encounters` and `toasts` at their new wants, and
   `favoriting`, `wildshape`, `attacks` and `prompts` again). An independent verifier checks the
-  landing. Each landing is pushed once verified.
+  landing. Each landing is pushed once verified. Changed on 2026-12-16 to match the build: two
+  landings. `toasts` and `layers` landed together, seven commits on 40ab5ca, the JSDoc written whole
+  as `toasts.md`'s commit 4 words it, each commit passing typegen, `tsc`, ESLint and its related
+  Jest alone, and eight suites run at their wants on a fresh build, 19 runs: `attacks`, `prompts`,
+  `phone`, `toasts`, `endturn`, `favoriting`, `wildshape` and `encounters`. Then `e2e`, its three
+  commits each passing `node --check`, `bash -n` and Prettier, with seven suites, 18 runs, each at
+  its want, `endturn`'s, `encounters`' and `toasts`' new.
 - **The documents pass:** a writer, then checks, each finding fixed, until a check finds nothing
   blocking. Prettier on every document changed. It adds to ROADMAP.md, as items found in this
   batch, the roll results' missing hold: after item 109's step, a mouse's press on a waiting
   result's Roll damage or × is lost, as today, and after the card's step too; and the card's hold
   over what comes under it: prompts that come under the tabs while the mouse rests on the card stay
-  under it, out of reach, until the mouse leaves (`toasts.md`, Risks).
+  under it, out of reach, until the mouse leaves (`toasts.md`, Risks). Changed on 2026-12-16 to
+  match the build: three, items 178 to 180, numbered from 178 as batch 20's plan holds 177: the two
+  above, and a press the moment the pointer reaches a stepped card, which can send it back, met in
+  `e2e`'s part 9.
 - **Final checks:** the whole e2e on a fresh build (64 suites, 151 runs, each at its want); the
   app's checks (Jest, typegen, `tsc`, ESLint, Prettier on the documents, `next build`). The module
-  harness isn't run, as nothing in the module changes.
+  harness isn't run, as nothing in the module changes. Changed on 2026-12-16 to match the build: on
+  011404a, 150 of the 151 runs at their wants, `companions` under `MIDI=1` stopping at 138 of 147 in
+  part 16, item 167's race, and passing 147 of 147 run again alone; and the app's checks each clean,
+  `prisma generate` and the migrations against the schema among them.
 - **Pull requests:** the app's one, opened on your word.
 
 ## Open points
@@ -275,12 +325,21 @@ Chromium against stand-ins only. Every check is the app's, with the module as it
   about 276 with its Roll damage in sight (358 to 390). The other way: today's place wherever the
   window is wider than tall and under 500 px high, a few lines in `cardStart` and a row in U30. With
   no answer by then, the rule as chosen is built, and the build's shots `endturn-sideways-sheet`
-  show it. Answered on 2026-12-15 (Eastern): "At the top, as today", the other way.
+  show it. Answered on 2026-12-15 (Eastern): "At the top, as today", the other way. Changed on
+  2026-12-16 to match the build: the strip ends at 231 on Thorin's turn and 283 on Brakka's (Heights
+  as constants).
 - **Two widths in one column:** the card is at most 420 px and the results' log 448, both centred,
   14 px a side apart. Unchanged here; say if you want them one width.
 - **Heights as constants:** 65 and 85 px are read from the shots, not the live page, as the card
   isn't drawn when the rule first decides. A taller result (an area attack naming many) scrolls in
   its region on a screen that only just fits, as now (C23). The e2e reports the page's numbers.
+  Changed on 2026-12-16 to match the build: the e2e measured the card at 66 px, where `TURN_CARD` is
+  65, and a check's result at about 85, so the 158 px fits the card and a check's result; a waiting
+  attack's, its Roll damage in it, measured 126 (151 to 277 at 844 × 390), and with the card would
+  want about 200, so it scrolls in its region where the room only just fits. At 844 × 390 the row
+  ends at 174, and the strip at 231 on Thorin's turn and 283 on Brakka's, where "about 282" here was
+  Brakka's; the checks hold either way, as 231, 8 and 158 make 397, past 390, and the sideways rule
+  comes first.
 - **Calls that depart from the write-up you chose from:** the placement rules and their two hooks
   move to `src/utils` and `src/hooks` first, as CLAUDE.md §4 and §7 ask of code two features share;
   the strip, the bar and the pane's tabs and prompts reach the toasts by a context in `src/hooks`,
@@ -295,9 +354,12 @@ Chromium against stand-ins only. Every check is the app's, with the module as it
   row there; it's a fix round's few lines (the no-sheet pane handing up the row). The same lines
   would cover a moment it comes over the row with a sheet: a companion's tab chosen for the first
   time hands nothing up until its sheet comes, so a card that shows goes below the header, under the
-  pointer that chose the tab, and holds there until the pointer moves (`toasts.md`, Risks).
+  pointer that chose the tab, and holds there until the pointer moves (`toasts.md`, Risks). Changed
+  on 2026-12-16 to match the build: built as said, and recorded in ROADMAP.md with the hold's other
+  cases as item 179.
 - **CHANGELOG's heading** is the documents pass's: today's top is `## v0.61.0-rc`, batch 17's
-  (CHANGELOG.md:22).
+  (CHANGELOG.md:22). Changed on 2026-12-16 to match the build: `## v0.62.0-rc`, above v0.61.0-rc,
+  which batch 20's entries are to join.
 
 ## Corrections to the write-up you chose from
 
