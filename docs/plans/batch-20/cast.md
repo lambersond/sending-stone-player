@@ -254,8 +254,10 @@ at, read from Sheets up".
 
 - `characterSheet`'s terms (`scripts/sheet.mjs:44-69`) pass the numeric `inFoundry` and `heldAt`
   to `tablingSheet`.
-- `ACTION_KEYS` (`scripts/sheet-slim.mjs:72`) gains `"heldAt"` after `"consumesSlot"`, so a slim
-  sheet keeps it.
+- `ACTION_KEYS` (`scripts/sheet-slim.mjs:72`) gains `"heldAt"` after `"consumesSlot"`, listed beside
+  it; it folds nothing today. A row is its item's first activity's, never held, so it has no
+  `heldAt`, and an action a held part leads (one of its activities on a tab of its own) keeps its
+  own through a slim sheet, as any key its row hasn't. `ACTION_KEYS`' JSDoc says so.
 
 #### `scripts/character-sync.mjs` and `scripts/creature-sync.mjs` (layer 5)
 
@@ -264,7 +266,8 @@ at, read from Sheets up".
   1 to 2 resends them. Its JSDoc says so.
 - **`noteHeldAtReader(campaignId, features, type)`**, new and exported beside it, the same shape
   over `noteHeldAtFormat` and `heldAtReader`: a heartbeat's answer that changes it sends the sheets
-  again; a hello's are sent after it anyway.
+  again; a hello's are sent after it anyway. An answer that changes both it and `inFoundry` sends
+  them twice while a spell is held, once for each, as for any two readers that send them again.
 - **`seatSheet`'s terms** (`:595-603`): `inFoundry: inFoundryFormat(campaign.id)` (`:600`) and a
   new `heldAt: heldAtReader(campaign.id)`.
 - **`creature-sync.mjs`** (`:336-351`): a companion's terms the same (`inFoundry` at `:340`).
@@ -318,7 +321,9 @@ at, read from Sheets up".
   area.
 - **`midiUseNow`** (`:1193` on): `templateRetargets` (`:1258-1259`) is false for `use.asIs`, so a
   marked card keeps Midi's Place Template, Auto Target on included; `storeUse` (`:1335-1339`) gains
-  `asIs`.
+  `asIs`; and the preview it stores (`:1332`) is none for a marked use, as `dnd5eUse`'s, asked of
+  `!use.asIs` itself rather than left to `previewDamage`, which makes none for any kind but dnd5e's
+  attack, save, damage and heal, none of which is marked today.
 - **Q2 under Midi-QOL, a held part.** What follows is read from the module's own Midi handling and
   its stand-in, `test/fvtt/midi-fake.mjs`, not from Midi's source, which isn't in the tree. Midi
   puts concentration off for any activity that requires it, whatever the usage's `begin` says
@@ -336,8 +341,15 @@ at, read from Sheets up".
     use's actor, so that Midi's own call makes no effect: dnd5e asks the hook before it makes one
     (5.3.3 `module/documents/actor/actor.mjs:1039`, 6.0.5 `:1104`), and with none made Midi ends
     nothing (`midi-fake.mjs:848`). `refuseHeldConcentration(use, actor)`, the script's own, puts it
-    on for a held use and hands back what takes it off (nothing to take off for any other use); it
-    comes off at its first refusal too. Both paths call it just before `activity.use`, inside
+    on for a held use whose part takes concentration (`activity.requiresConcentration`), as only
+    those Midi begins one for, and hands back what takes it off. Nothing for any other use, nor for
+    a part that takes none: a hook on for the whole use would refuse the spell's concentration begun
+    meanwhile, as the Gamemaster might cast it again in Foundry while the workflow waits. It answers
+    `false` only for the held spell's item on the use's actor, any other concentration begun
+    meanwhile made. Both ways off stay: it comes off at its first refusal, Midi's one beginning,
+    before the saves the workflow may wait minutes on; and what it hands back, called as the use
+    ends however it ends, takes it off where Midi began none, its use stopped before its checks
+    pass. Both paths call it just before `activity.use`, inside
     `midiQueued`: `midiUseNow` (`:1292`), taking it off in that call's `.finally` (`:1295-1300`),
     as `noPlaceTemplate` is for one use alone; and `midiEnchantNow` (`:1410`), whose
     `await activity.use(…)` gains a `.finally` that takes it off. Whether Midi itself begins the
@@ -587,7 +599,8 @@ module 0.62.0" where it's described and an entry under "Additions within protoco
   kind, another module's included; a marked `enchant` has no `enchant` block.
 - **`consumesSlot`** (`:537`, `:549`, `:611`, `:620`): false too on a held spell's parts after the
   first; **`heldAt`** beside it, and in the slim sheet's key list (`:763-767`) after `consumesSlot`,
-  as `scripts/sheet-slim.mjs`' `ACTION_KEYS` gains it.
+  as `scripts/sheet-slim.mjs`' `ACTION_KEYS` gains it, saying that a row never has one, so an
+  action's goes as its own.
 - **The hello's rolls** (`:1424`, `:1437`): `asIsTargets`, always true, after `gmCreatures`.
 - **The use command** (`:3517`, `:3530-3532`): `targets` and `self` taken on a marked use; a held
   part's `slot` ignored, used at the held level, spending none and beginning no concentration.
@@ -637,9 +650,11 @@ SLIM_CHECK=1", "MIDI=1 SLIM_CHECK=1", "X=1 DND5E6=1 SLIM_CHECK=1" and "MIDI=1 DN
 `enchant`'s two at `:42` carry F24's enchantment row; the count stays "58 harnesses, 144 runs" until
 `area`'s module commit 2 makes it 59 and 148. F1 to F15 stay as they are, Ashlands answering
 `inFoundry: 1` until F16, but F10 (`:603-625`): its "at its user" row is made now, Call the Lost
-posted with `self` ignored, as on any use whose activity takes no one (`:296`), so it leaves the
-refusals and joins F19; "at a target" is still refused `target`, by the targets' own check
-(`:324-325`), and its words say so.
+posted with `self` taken, as on any use with targets (its activity takes any number), its user on
+its card, so it leaves the refusals and joins F19; "at a target" is still refused `target`, by the
+targets' own check (`:324-325`), and its words say so. F1 gains a table for `heldAt` beside its
+`inFoundry` one, `noteHeldAtFormat` and `heldAtReader` on a probe campaign: 1 and 2 read; `true`,
+`"1"`, 0, 1.5 and nothing not; an answer with no `features`, not.
 
 **New fixtures on Thorin** (`:142-207`), each a spell: "Rite of Order" (an Order activity, at a
 creature, count 1); "Hedge Charm" (a homebrew activity, at two creatures, and a forward, "Free
@@ -655,9 +670,12 @@ dnd5e release has; `e2e.md`'s Vine Lash has `uses-e2e` register its own the same
 `scripts/command-uses.mjs:173-176`). Under MIDI the transformation is `MidiTransformActivity`
 (`test/fvtt/transform5e.mjs:571`, `installTransformActivity` `:610-616`).
 
-- **F16, the answer:** a heartbeat's answer of `inFoundry: 2, heldAt: 1` for Ashlands sends Thorin's
-  sheet once (`inFoundryFormat` 2, `heldAtReader` true); the same again sends nothing; a hello's
-  answer that sets them sends nothing of its own.
+- **F16, the answer:** a heartbeat's answer of `inFoundry: 2, heldAt: 1` for Ashlands, from format
+  1 with no spell held, sends Thorin's sheet once (`inFoundryFormat` 2, `heldAtReader` true); the
+  same again sends nothing; a hello's answer that sets them sends nothing of its own. With a spell
+  held it is sent twice, as each reader sends the sheets again on its own: `noteInFoundryReader`'s
+  without `heldAt`, then `noteHeldAtReader`'s with it. No row runs that; F16's others take
+  `inFoundry` 2 and `heldAt` 1 one at a time, and F23 the `heldAt` answer with a spell held.
 - **F17, format 2's marks:** Ashlands' sheet differs from its format 1 sheet only in the rows
   format 2 marks: Rite of Order, Hedge Charm, Bless the Blade, Briar Lash's second activity and
   Polymorph (X runs) are `{ type, inFoundry: true }`, their own `type` each, no `enchant` block;
@@ -667,16 +685,30 @@ dnd5e release has; `e2e.md`'s Vine Lash has `uses-e2e` register its own the same
   Rating). Riddle of Stone is used here under dnd5e 5 and marked under DND5E6, where no check is
   made here (`checksOffered`, `sheet-rolls.mjs:1208-1211`). Features (`orderly`, `homebrew`,
   `enchantLater`) stay as F6 has them. Mirkwood's sheet (no `inFoundry`) is unchanged.
+- **F17 for a companion:** Brakka has Thorn Ward, a spell of another module's kind (`homebrew`).
+  Renamed for the row and her sheets sent again, so both copies read are built after Ashlands reads
+  format 2: Ashlands' marks it `{ type: "homebrew", inFoundry: true }`, Mirkwood's has the row with
+  nothing marked. Its name is put back after. At format 1 nothing marks it, so F2 and F11 read her
+  sheet as before.
 - **F18, forwards:** Hedge Charm's Free casting and Call the Lost (Gifted)'s (`freeLost`, `flFree`)
   are marked as their targets are, each its id the forward's, at the forward's count, its charges
   its own; at format 1 none, as F7 (`:437-446`).
 - **F19, posted with nothing chosen:** Rite of Order, Hedge Charm and Bless the Blade from the app:
   `dnd5eUse` once each, `configure: false`, the card posted, nothing applied, the use spent; the
   stored use `asIs: true`, `preview: null`; done, its use the activity's own `type`. Bless the Blade
-  with an `enchant` choice: `invalid`.
+  with an `enchant` choice: `invalid`. Call the Lost with `self`: made, its user on its card
+  (`flags.dnd5e.targets`); Rite of Order made on its user alone for the row (`affects` self), with
+  `self`: made, `self` ignored as on any use whose activity takes no one (`:296`), its user alone on
+  its card all the same. Thorn Burst, a spell of a module's kind of damage made for the row
+  (`thornBurst`, extending dnd5e's damage activity, Midi's under MIDI): marked, used at no one
+  through `dnd5eUse`, or under MIDI through `midiUseNow`, stored `asIs: true` with `preview: null`
+  and no `damage` in the result.
 - **F20, the first form:** Shapes of the Pack at the 3rd, two forms: dnd5e's use takes `forms[0]`
   (the Wolf), flagged on the card. Under MIDI at no one: `target` (Midi transforms only its
   targets, `midiNeedsTargets`); at a pick, through `midiUseNow`, the card's Place Template kept.
+  At format 2 a marked transformation offering none is refused: Shapes of the Pack's Riding Horse
+  held to the 3rd for the row, so that at the 4th it offers no creature, sent at the Kobold, is
+  refused `activity`, nothing spent or posted. That row is module commit 2's, as it sends at a pick.
 - **F21, targets:** Hedge Charm at two picks: on the card's `flags.dnd5e.targets` (under DND5E6 in
   `system.targets` once item 176 lands; until then the flags alone); at three: `target`; with self:
   taken where it targets creatures.
@@ -687,15 +719,36 @@ dnd5e release has; `e2e.md`'s Vine Lash has `uses-e2e` register its own the same
   concentration begun, its effect's scaling 1; Thorin's sheet sent again; its save `consumesSlot:
 false` to both apps, `heldAt: 4` to Ashlands alone. Under MIDI, cast through `midiUseNow`: the
   effect Midi's stand-in begins has no scaling, and `heldAt` is 4 all the same, read from the
-  casting card's `system.scaling`, 1 (`castScalingOf`); with that card deleted, 3, the spell's own
-  level.
+  casting card's `system.scaling`, 1 (`castScalingOf`). With that card deleted, in every run: under
+  MIDI 3, the spell's own level; in the X runs 4 still, read from the effect. While it's held,
+  Briar Lash's Tangle, a later activity of another spell, is neither free nor held on either app's
+  sheet, and used from the app at the 2nd spends a 2nd-level slot, the 4th's untouched. The sheet
+  sent again is the harness's doing: in Foundry the module's `createActiveEffect` and
+  `deleteActiveEffect` hooks send it, but the stand-in's `beginConcentrating` calls no hook and its
+  actor has no `documentName` to find it by, so F23 and F25 call `characterChanged(thorin)` by hand
+  where those hooks would (`effectChanged`). The hooks' own path to it isn't run here.
+- **F23 for a companion:** Brakka has Grasping Briars, a 2nd-level spell taking concentration, a
+  utility then a save. While Ashlands reads `heldAt`, her concentration begun on it at the 3rd
+  (scaling 1, as dnd5e gives it): its save `consumesSlot: false` to both apps and `heldAt: 3` to
+  Ashlands alone; her concentration ended, neither. Both its activities are ones the app uses, so
+  no format marks them, and F2, F11 and F17 read her sheet as before.
+- **F23, an action the held part leads:** Conjure Animals put on the Actions tab (Tidy 5e's
+  `action-filter-override`) and its save given a bonus action for the row: its Bonus Actions entry,
+  led by the save, `consumesSlot: false` to both apps and `heldAt: 4` to Ashlands alone, under
+  `SLIM_CHECK` through the slim sheet; its row, led by the summon, neither.
 - **F24, Q2, the held use:** the save sent with `slot: "spell2"`: no slot spent, no concentration
   begun or ended, the usage's scaling 1, `consume.spellSlot: false`, `concentration` `{ begin:
 false, end: null }`, Thorin being at his limit of one, where dnd5e fills `end`; under MIDI the
   same through `midiUseNow`: Midi's usage `{ begin: false, end: null }` (`midi.usages`), its
   stand-in's `actor.beginConcentrating` called and refused by the module's hook, Thorin's one
   concentration effect the same before and after, the summoned creatures still there, and no
-  `dnd5e.preBeginConcentrating` hook left on after the use.
+  `dnd5e.preBeginConcentrating` hook left on after the use. Further MIDI rows: inside the held
+  save's use, before Midi's own call, Brakka's concentration on Grasping Briars and Thorin's on
+  Hedge Charm begun, both made, Midi's own refused after; the save made to take no concentration for
+  the row (`duration.override`), no hook put on, and Conjure Animals' concentration begun inside the
+  use made; after Midi's own is refused, the spell's concentration begun again inside the same use,
+  made; a held use stopped before Midi's checks (a `dnd5e.preUseActivity` hook answering `false`)
+  failed, no hook left on.
 - **F24's enchantment row, in `test/fvtt/enchant.mjs`,** whose two runs carry it, `X=1 SLIM_CHECK=1`
   and `MIDI=1 SLIM_CHECK=1` (`test/harness-all.sh:42`), under dnd5e 5.3.3 alone, as that harness
   runs: only it installs Midi's enchant activity (`test/fvtt/enchant.mjs:103-104`), which
@@ -708,22 +761,28 @@ false, end: null }`, Thorin being at his limit of one, where dnd5e fills `end`; 
   same before and after, the card's `system.concentration` none and the enchantment's `dependentOn`
   none. Under MIDI through `midiEnchantNow`: Midi's usage `{ begin: false, end: null }`
   (`midi.usages`), its stand-in's `actor.beginConcentrating` called and refused by the module's
-  hook, and no `dnd5e.preBeginConcentrating` hook left on after the use.
+  hook, and no `dnd5e.preBeginConcentrating` hook left on after the use, nor after a held use of
+  `se-edge` stopped before Midi's checks, failed `midi`.
 - **F25, Q2, a new casting:** the summoning used again spends a 3rd-level slot and begins
-  concentration anew; with concentration ended, the sheet is sent again without the marks; a
-  heartbeat answer dropping `heldAt` resends it without `heldAt`, `consumesSlot: false` kept.
+  concentration anew; with concentration ended, the sheet is sent again without the marks (by
+  `effectChanged`, as in F23); a heartbeat answer dropping `heldAt` resends it without `heldAt`,
+  `consumesSlot: false` kept.
 
-**The ten key-order lines** each gain `asIsTargets` after `gmCreatures`, in the line's own shape:
-`test/fvtt/rolls.mjs:209`, `:310`, `:311`, `:1282`; `companion-saves.mjs:324`;
-`later-dice.mjs:760`; `summons.mjs:518`; `targets.mjs:975`; `transforms.mjs:397`;
-`typed.mjs:888`. `import-layers.mjs`' `LAYERS` gains `held-at.mjs`'s row.
+**The ten key-order lines** each gain `asIsTargets` after `gmCreatures`, or right after `transforms`
+where `seats`' module commit 2 hasn't landed, in the line's own shape: `test/fvtt/rolls.mjs:209`,
+`:310`, `:311`, `:1282`; `companion-saves.mjs:324`; `later-dice.mjs:760`; `summons.mjs:518`;
+`targets.mjs:975`; `transforms.mjs:397`; `typed.mjs:888`. `rolls.mjs`' four compare whole objects
+(`assert.deepEqual`), blind to the order of their keys: they pin that `asIsTargets` is there and
+true. The other six compare lists of keys, `Object.keys(…)` or a slice of it, and pin its place.
+`import-layers.mjs`' `LAYERS` gains `held-at.mjs`'s row.
 
 ### Proofs for the reviewer
 
 Each breaks the code on purpose and names the case that must fail:
 
 - `marksAnyKind` without `NOT_AS_IS`: F17's Briar Lash attack row. Without the Midi CR
-  bound: F17's MIDI Polymorph row. Without `!usableHere`: F17's diff (used-here rows marked).
+  bound: F17's MIDI Polymorph row. Without `!usableHere`: F19's Find Familiar row, its summon, a
+  use the app makes itself, stored with no `asIs`.
 - `usedAsIs` at format 2 for features: F17's features row.
 - `forwardRolls` keeping the format 1 drop: F18. `forwardable` without `asIs`: F19's forward.
 - The picks refusal kept: F21. The forms refusal kept: F20.
@@ -735,7 +794,28 @@ Each breaks the code on purpose and names the case that must fail:
   under MIDI (two concentration effects on Ari, the enchantment tied to the second). Its spread's
   `begin: true` kept there: the same row's usage. `castScalingOf` left out: F23's MIDI row (3, not
   4).
+- `heldAt` dropped from a slimmed action (`byReference` skipping it): F23's action row, in the
+  three `SLIM_CHECK` runs, at the slim check's round trip; the harness without the row passes.
+  `"heldAt"` taken out of `ACTION_KEYS` fails nothing, as it folds nothing.
+- `refuseHeldConcentration` answering `false` for any actor's or item's concentration: F24's MIDI
+  row with Brakka's and Hedge Charm's. Its hook put on for a part that takes none: the row whose
+  save takes none. Its first refusal leaving it on: the row beginning the spell's again. The
+  `.finally` left out of `midiUseNow`: the stopped use's row; out of `midiEnchantNow`: the
+  enchantment row's stopped use.
+- `midiUseNow`'s preview without `!use.asIs`, `previewDamage` widened to any kind: F19's Thorn Burst
+  row under MIDI; `dnd5eUse`'s the same: that row in the X runs.
 - `noteInFoundryReader` comparing booleans: F16 (1 to 2 sends nothing).
+- `noteHeldAtFormat` reading any truthy value (C16f): F1's `heldAt` table.
+- A companion's sheet capped at format 1 (C16h): F17's companion row. Its `inFoundry` taken as 2
+  for every campaign once any reads format 2 (C16m): the same row's Mirkwood half, read from a copy
+  sent after the rename. A companion given no `heldAt` (C16g): F23's companion row.
+- The forms refusal's `!forms.length` taken out (C20z): F20's row offering none ("error", a
+  `TypeError`, not `activity`).
+- `heldLevelOf` matching any concentration effect, not the spell's own (C23i): F23's Tangle row.
+  Reading the casting's card alone, not the effect first (C23f): F23's deleted-card row in the X
+  runs.
+- `heldAt` on every activity for a reader, `null` where not held, or `noteHeldAtReader` left out of
+  `noteListenerFeatures`: F16's two at once (sent twice; `heldAtReader` false).
 - `asIsTargets` false in rolls off's return: the key-order lines.
 - An import of `character-sync.mjs` from `held-at.mjs`: the guard fails on the layer.
 
@@ -793,24 +873,26 @@ Each passes the guard (`node test/import-layers.mjs`) alone.
 
 1. `feat(in-foundry): any kind of spell posted as it is (item 174)`: `in-foundry.mjs`'s Map,
    `inFoundryFormat` and `ANY_KIND`; `sheet-rolls.mjs`'s `usableHere`, `usedAsIs` at format 2,
-   `marksAnyKind`, `forwardRolls`; `sheet.mjs`; `character-sync.mjs` and `creature-sync.mjs`'s
-   terms and `noteInFoundryReader`; `prepareUse`'s refusals, forms, `asIs` on forwards;
-   `dnd5eUse`'s and `midiUseNow`'s `asIs`, preview and Place Template; the fixtures; F16 (its
-   `inFoundry` half), F17 to F20, F22's template row; PROTOCOL.md's features row for `inFoundry` 2,
-   the activity's `type` and `inFoundry`, "Uses finished in Foundry"; the comment above
-   `in-foundry`'s run (`test/harness-all.sh:151-155`) gaining "Since module 0.62.0" with any kind.
+   `marksAnyKind`, `forwardRolls`; `sheet.mjs`; `character-sync.mjs` and `creature-sync.mjs`'s terms
+   and `noteInFoundryReader`; `prepareUse`'s refusals, forms, `asIs` on forwards; `dnd5eUse`'s and
+   `midiUseNow`'s `asIs`, preview and Place Template; the fixtures; F16 (its `inFoundry` half), F17
+   to F20 (F17's companion row, F19's Thorn Burst), F22's template row; PROTOCOL.md's features row
+   for `inFoundry` 2, the activity's `type` and `inFoundry`, "Uses finished in Foundry"; the comment
+   above `in-foundry`'s run (`test/harness-all.sh:151-155`) gaining "Since module 0.62.0" with any
+   kind.
 2. `feat(uses): a marked use takes the player's targets (item 174)`: the picks refusal gone;
-   `rollFeatures`' `asIsTargets`; F21, F22's refusal rows, F10's clause; the ten key-order lines;
-   PROTOCOL.md's hello row and the use command's `targets` and `self`.
+   `rollFeatures`' `asIsTargets`; F20's row offering none, F21, F22's refusal rows, F10's clause;
+   the ten key-order lines; PROTOCOL.md's hello row and the use command's `targets` and `self`.
 3. `feat(sheet): a held spell's later parts are free, heldAt (Q2)`: `held-at.mjs` and its `LAYERS`
    row; `heldLevelOf` and `castScalingOf`, `spendsNoSlot`, `activityRolls`' `heldAt`,
    `sheet-slim.mjs`; `noteHeldAtReader` and `noteListenerFeatures`; `prepareUse`'s held slot and
-   concentration; `midiUseNow`'s and `midiEnchantNow`'s spreads; their
-   `dnd5e.preBeginConcentrating` hook for a held use (`refuseHeldConcentration`, taken off in
-   `midiUseNow`'s `.finally` and in the one `midiEnchantNow`'s `activity.use` gains);
-   `activity5e.mjs`'s `beginConcentrating`; F16's `heldAt` half, F23 to F25, and F24's enchantment
-   row in `enchant.mjs` with Spirit Edge; PROTOCOL.md's `heldAt` and `consumesSlot` places, the slim
-   key list, the use's held `slot`; the run's comment gaining the held part.
+   concentration; `midiUseNow`'s and `midiEnchantNow`'s spreads; their `dnd5e.preBeginConcentrating`
+   hook for a held use (`refuseHeldConcentration`, taken off in `midiUseNow`'s `.finally` and in the
+   one `midiEnchantNow`'s `activity.use` gains); `activity5e.mjs`'s `beginConcentrating`; F1's
+   `heldAt` table; F16's `heldAt` half and its two at once; F23 to F25 (F23's Tangle, deleted-card,
+   action and companion rows, and F24's MIDI rows, with them), and F24's enchantment row in
+   `enchant.mjs` with Spirit Edge; PROTOCOL.md's `heldAt` and `consumesSlot` places, the slim key
+   list, the use's held `slot`; the run's comment gaining the held part.
 
 **Paired with module commit 2, in the app,** landing with it (README.md, "Lanes and order of work"):
 `test(e2e): the hello's asIsTargets, in its place (item 174)`: `e2e/summons-e2e.mjs:368-374`,

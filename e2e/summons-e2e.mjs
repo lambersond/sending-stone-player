@@ -365,13 +365,16 @@ part('1. the hello')
     // Changed on purpose (item 121): from module 0.56.0, moreTargets follows summons, last.
     // Changed on purpose (item 132): from module 0.59.0, transforms, true, follows it, last; and the
     // app answers transforms: 1, whichever module.
+    // Changed on purpose (module 0.62.0, item 174): asIsTargets, true, follows transforms, last, in
+    // the current module; the older ones a SKEW run names have neither.
     const keys = Object.keys(data.features.rolls)
     const kinds = data.features.rolls.kinds ?? []
     const listed = NEW ? kinds.indexOf('summonCreatures') === kinds.indexOf('endEnchantment') + 1 : !kinds.includes('summonCreatures')
-    const last = TRANSFORMS ? ['summons', 'moreTargets', 'transforms'] : ['summons', 'moreTargets']
-    check(data.features?.rolls?.summons === true && same(keys.slice(-last.length), last) && (!TRANSFORMS || data.features.rolls.transforms === true)
+    const last = TRANSFORMS ? ['summons', 'moreTargets', 'transforms', 'asIsTargets'] : ['summons', 'moreTargets']
+    check(data.features?.rolls?.summons === true && same(keys.slice(-last.length), last)
+      && (!TRANSFORMS || (data.features.rolls.transforms === true && data.features.rolls.asIsTargets === true))
       && listed && answer.features?.summons === 2 && answer.features?.transforms === 1,
-      `the hello's rolls end with ${last.join(', ')}, ${NEW ? 'its kinds listing summonCreatures after endEnchantment' : 'module 0.57.0\'s kinds no summonCreatures'}, and the app answers summons: 2 and transforms: 1 (${JSON.stringify(keys.slice(-3))}, ${answer.features?.summons}, ${answer.features?.transforms})`)
+      `the hello's rolls end with ${last.join(', ')}, ${NEW ? 'its kinds listing summonCreatures after endEnchantment' : 'module 0.57.0\'s kinds no summonCreatures'}, and the app answers summons: 2 and transforms: 1 (${JSON.stringify(keys.slice(-last.length))}, ${answer.features?.summons}, ${answer.features?.transforms})`)
   } else {
     check(!('summons' in (data.features?.rolls ?? {})) && answer.features?.summons === 2,
       `module 0.53.0's hello says nothing of summons, the app answering summons: 2 all the same (${answer.features?.summons})`)
