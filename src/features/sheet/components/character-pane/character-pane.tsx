@@ -472,6 +472,7 @@ export function CharacterPane({
           selfTargets={table.selfTargets}
           targetless={targetless}
           moreTargets={table.moreTargets}
+          asIsTargets={table.asIsTargets}
           last={picking.lastTarget}
           // Damage on its own's Spend switch, kept on this device for the seat and this pane.
           spendKey={`${ALONE_SPEND_KEY}:${role}:${characterId}`}

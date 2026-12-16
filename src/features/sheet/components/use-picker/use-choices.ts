@@ -55,6 +55,7 @@ export function useChoices({
   selfTargets,
   targetless,
   moreTargets,
+  asIsTargets,
   onPick,
 }: {
   picking: Exclude<Picking, { kind: 'alone' }>
@@ -68,6 +69,10 @@ export function useChoices({
   selfTargets: boolean
   targetless: boolean
   moreTargets: boolean
+  /**
+   * Whether the game takes the player's targets on a use finished in Foundry, from module 0.62.0.
+   */
+  asIsTargets: boolean
   onPick: (picked: Picked) => void
 }) {
   const { action } = picking
@@ -86,7 +91,9 @@ export function useChoices({
     ammunition.find(({ quantity }) => quantity > 0)?.id,
   )
   const [mode, setMode] = useState(modes[0]?.value)
-  // A use made at its user by default has them ticked already, as Self.
+  // A use made at its user by default has them ticked already, as Self. Such a use offers Self
+  // whether or not the game takes the player's targets on a use finished in Foundry (`offersSelf`),
+  // so `asIsTargets` has no say in it.
   const usable = picking.kind === 'use'
   const self = usable ? selfTarget(action, combat, selfTargets) : undefined
   const preset = self && selfDefault(action) ? self : undefined
@@ -158,6 +165,7 @@ export function useChoices({
     selfTargets,
     targetless,
     moreTargets,
+    asIsTargets,
     preset,
     helpful,
     base,

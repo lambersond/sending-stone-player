@@ -326,7 +326,13 @@ describe('features/sheet/components/character-pane/utils, seatedSheet', () => {
       const view = viewOf(row, [], using)
       return [
         firstInFoundry(row),
-        entryDetail(row, { view, cast: undefined, more: 0, uses: null }),
+        entryDetail(row, {
+          view,
+          cast: undefined,
+          more: 0,
+          uses: null,
+          role: 'player',
+        }),
         view.uses.chip === undefined,
       ]
     }

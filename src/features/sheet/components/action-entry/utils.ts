@@ -21,12 +21,15 @@ import {
   unmaximizable,
 } from '@/utils/damage-modifiers'
 import { formulaTerms } from '@/utils/formulas'
+import { seatWords } from '@/utils/seat-words'
 import { activityAction, spellAction } from '@/utils/sheet-actions'
+import { finishedFromCard } from '@/utils/uses'
 import type { DamageTarget, OtherActivity, UseActions } from './types'
 import type { AloneChoice } from '../../utils/types'
 import type { DescriptionOrigin } from '../description-actions/types'
 import type { DueDamage, MenuItem, RollChoice } from '@/features/rolling/types'
 import type { AloneRow, DamageModifiers, LocalUse } from '@/types/roll'
+import type { SeatRole } from '@/types/seats'
 import type {
   TableDamagePlan,
   SheetActivity,
@@ -139,12 +142,14 @@ function chipsOf(action: SheetAction, formula: string, using?: UseActions) {
   const use =
     using && action.activity && action.identified ? action.activity : undefined
   const save = !!use && use.type === 'save' && !!action.save
-  // An enchant activity is used through a chip of its own, as a utility is, its damage rolled here.
-  // Damage this device sends on its own, from module 0.36.0, goes so rather than using it.
+  // An enchant activity is used through a chip of its own, as a utility is, its damage rolled here;
+  // and so is one used as it is, from module 0.62.0 of any kind, as Cast. Damage this device sends
+  // on its own, from module 0.36.0, goes so rather than using it.
   const damage =
     !!use &&
     use.type !== 'utility' &&
     use.type !== 'enchant' &&
+    !use.inFoundry &&
     !!formula &&
     !action.attackId &&
     !(using?.sendsAlone && action.tableDamage)
@@ -225,23 +230,27 @@ const FROM_APP = new Set(['attack', 'save', 'damage', 'heal', 'utility'])
 
 /**
  * What a row says of a use made as it is, from module 0.58.0 (ROADMAP item 129), its card finished
- * in Foundry by the Gamemaster: of a summoning, that its creature isn't in Foundry; of a
- * transformation, that the Gamemaster transforms. Nothing of any other.
+ * in Foundry by the Gamemaster: of a transformation, that the Gamemaster transforms, at either
+ * seat; of anything else, a summoning whose creature isn't in Foundry, and from module 0.62.0 any
+ * spell's activity the app can't use itself, who finishes it, "Gamemaster finishes", or at the
+ * Gamemaster's seat "You finish". Nothing of any other.
  */
 export function inFoundryNote(
   use: SheetUse | null | undefined,
+  role: SeatRole,
 ): string | undefined {
   if (!use?.inFoundry) return undefined
   return use.type === 'transform'
     ? 'Gamemaster transforms'
-    : 'No creature in Foundry'
+    : seatWords(role).finishNote
 }
 
 /**
  * What a use made as it is leaves the Gamemaster to finish in Foundry, from module 0.58.0, as the
- * tray says it: placing a summoning's creature, or transforming; and from module 0.59.0 a
- * transformation with a choice too, but where the game transforms them as it's cast (`atOnce`);
- * nothing for any other use.
+ * tray says it: finishing it from its card, a summoning whose creature isn't in Foundry, and from
+ * module 0.62.0 any spell's activity the app can't use itself; or transforming; and from module
+ * 0.59.0 a transformation with a choice too, but where the game transforms them as it's cast
+ * (`atOnce`); nothing for any other use.
  */
 export function finishingOf(
   use: SheetUse | null | undefined,
@@ -250,7 +259,7 @@ export function finishingOf(
     return use.transform.atOnce ? undefined : 'transform'
   }
   if (!use?.inFoundry) return undefined
-  return use.type === 'transform' ? 'transform' : 'summon'
+  return finishedFromCard(use) ? 'card' : 'transform'
 }
 
 /**
@@ -467,6 +476,7 @@ export function slotNote(use: SheetUse | null | undefined): string | undefined {
  * an activity of anything but a spell spends; whether it's out of slots; from module 0.58.0, who
  * finishes a use made as it is in Foundry; and whether it's used only there.
  * @param foundry - Whether it's used only in Foundry: an activity's own, or a row's first.
+ * @param role - Whose seat it's shown at, which says who finishes a use made as it is.
  */
 export function rowNotes(
   { forward, activity }: Pick<SheetActivity, 'forward' | 'activity'>,
@@ -474,14 +484,20 @@ export function rowNotes(
     cast,
     spent,
     foundry,
-  }: { cast?: SheetCast | null; spent: boolean; foundry: boolean },
+    role,
+  }: {
+    cast?: SheetCast | null
+    spent: boolean
+    foundry: boolean
+    role: SeatRole
+  },
 ): (string | false | undefined)[] {
   return [
     castNote(cast),
     forwardNote(forward),
     slotNote(activity),
     spent && NO_SLOTS_LEFT,
-    inFoundryNote(activity),
+    inFoundryNote(activity, role),
     foundry && 'Used in Foundry',
   ]
 }
@@ -499,6 +515,7 @@ export function activityDetail(
     section,
     range = true,
     cast,
+    role,
   }: {
     /** The section of the Actions tab it's listed in. */
     section?: string
@@ -506,7 +523,9 @@ export function activityDetail(
     range?: boolean
     /** For a spell cast from an item, how, as `castOf` says. */
     cast?: SheetCast | null
-  } = {},
+    /** Whose seat it's shown at, which says who finishes a use made as it is. */
+    role: SeatRole
+  },
 ): (string | false | null | undefined)[] {
   return [
     activity.activation !== parent.activation &&
@@ -517,7 +536,12 @@ export function activityDetail(
         activity.damage.flatMap(part => (part.type ? [part.type] : [])),
       ),
     ].join(', '),
-    ...rowNotes(activity, { cast, spent, foundry: !usedFromApp(activity) }),
+    ...rowNotes(activity, {
+      cast,
+      spent,
+      foundry: !usedFromApp(activity),
+      role,
+    }),
   ]
 }
 
@@ -799,6 +823,7 @@ export function entryDetail(
     cast,
     more,
     uses,
+    role,
   }: {
     note?: string
     section?: string
@@ -806,6 +831,8 @@ export function entryDetail(
     cast: SheetCast | null | undefined
     more: number
     uses: SheetUses | null | undefined
+    /** Whose seat it's shown at, which says who finishes a use made as it is. */
+    role: SeatRole
   },
 ): string | undefined {
   return joinParts(
@@ -818,6 +845,7 @@ export function entryDetail(
       cast,
       spent: view.spent,
       foundry: firstInFoundry(action),
+      role,
     }),
     moreNote(more),
     // What recharges its uses, as dnd5e's stat block says it, in place of "Recharge [5+]".

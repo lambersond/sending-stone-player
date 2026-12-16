@@ -22,7 +22,7 @@ import type { BridgeFeatures } from '@/types/sending-stone'
  * from module 0.44.0, ask a typing player for the dice the game rolls later in their roll's run;
  * and from module 0.56.0, make a use at more targets than its count; and from module 0.62.0, list
  * a summoning's or transformation's creatures at the Gamemaster's seat, and take the creature
- * chosen there.
+ * chosen there, and take the player's targets on a use finished in Foundry.
  */
 export const HELLO_ROLL_FLAGS = [
   'modifiers',
@@ -42,6 +42,7 @@ export const HELLO_ROLL_FLAGS = [
   'diceAsks',
   'moreTargets',
   'gmCreatures',
+  'asIsTargets',
 ] as const
 
 /**

@@ -83,6 +83,7 @@ import type {
   JournalTidy,
   JournalUpdated,
   KnownForm,
+  KnownUseKind,
   MessageAsk,
   RollSummary,
   SerializedMessage,
@@ -118,6 +119,7 @@ import type {
   SheetTransformProfile,
   SummonCreature,
   SheetUse,
+  SheetUseKind,
   SheetUses,
   SheetWildShape,
   SheetWithheld,
@@ -518,26 +520,32 @@ const slotBackSchema: z.ZodType<SheetSlotBack> = z
   )
 
 /**
+ * The kinds of activity the app uses itself, as a use not marked `inFoundry` must be: from module
+ * 0.58.0, a transformation used as it is (`inFoundry`), and from module 0.59.0, with a choice too.
+ */
+const USE_KINDS: ReadonlySet<SheetUseKind> = new Set<KnownUseKind>([
+  'save',
+  'damage',
+  'heal',
+  'utility',
+  'check',
+  'enchant',
+  'summon',
+  'transform',
+])
+
+/**
  * What else an action is used through in the game, and whom at, from module 0.12.0: one of the
  * kinds of activity the game uses, or none. From module 0.21.0, an activity that asks for a check;
  * and one that enchants, with what it enchants, without which it's none; and from module 0.54.0 one
  * that summons, with what it summons, without which it's none too; and from module 0.59.0 a
- * transformation with a choice, with what it offers.
+ * transformation with a choice, with what it offers; and from module 0.62.0, marked `inFoundry`,
+ * one of any kind, dnd5e's or another module's.
  */
 const useSchema: z.ZodType<SheetUse | null | undefined> = z
   .looseObject({
     id: z.string().min(1),
-    type: z.enum([
-      'save',
-      'damage',
-      'heal',
-      'utility',
-      'check',
-      'enchant',
-      'summon',
-      // From module 0.58.0, used as it is (`inFoundry`); from module 0.59.0, with a choice too.
-      'transform',
-    ]),
+    type: z.string().min(1).max(64),
     targets: z.looseObject({
       self: z.boolean().catch(false),
       area: z.boolean().catch(false),
@@ -576,13 +584,18 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
   .nullable()
   .optional()
   .catch(null)
-  // An enchant activity that can't say what it enchants is used in Foundry, and so is a summon
-  // activity that can't say what it summons, but from module 0.58.0 one used as it is; and a
-  // transformation is, but one used as it is, or from module 0.59.0 one that says what it offers.
+  // A use not marked `inFoundry` is used in Foundry where its kind isn't one the app uses itself,
+  // and so is an enchant activity that can't say what it enchants, a summon activity that can't say
+  // what it summons, and a transformation, but from module 0.59.0 one that says what it offers. One
+  // marked is used from here as it is: from module 0.58.0 a summoning or a transformation, and from
+  // module 0.62.0 an activity of any kind, an enchantment with no `enchant` among them.
   .transform(use =>
-    (use?.type === 'enchant' && !use.enchant) ||
-    (use?.type === 'summon' && !use.summon && !use.inFoundry) ||
-    (use?.type === 'transform' && !use.transform && !use.inFoundry)
+    use &&
+    !use.inFoundry &&
+    (!USE_KINDS.has(use.type) ||
+      (use.type === 'enchant' && !use.enchant) ||
+      (use.type === 'summon' && !use.summon) ||
+      (use.type === 'transform' && !use.transform))
       ? null
       : use,
   )
@@ -1844,6 +1857,8 @@ const featuresSchema: z.ZodType<BridgeFeatures | null | undefined> = z
         // From module 0.62.0: whether the Gamemaster's seat lists a summoning's or
         // transformation's creatures and the creature chosen there is taken.
         gmCreatures: z.boolean().optional().catch(false),
+        // From module 0.62.0: whether a use finished in Foundry takes the player's targets.
+        asIsTargets: z.boolean().optional().catch(false),
       })
       .nullable()
       .optional()
@@ -2311,9 +2326,9 @@ const commandResultSchema: z.ZodType<CommandResult> = z.object({
     .nullable()
     .optional()
     .catch(null),
-  // From module 0.12.0, for a use.
+  // From module 0.12.0, for a use; from module 0.62.0, of any kind a sheet's use is.
   use: z
-    .object({ type: z.string().max(32) })
+    .object({ type: z.string().max(64) })
     .nullable()
     .optional()
     .catch(null),

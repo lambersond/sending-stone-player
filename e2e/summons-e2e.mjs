@@ -22,9 +22,10 @@
 //    chips wrapping with nothing sideways; the fourteen listed one under another; Conjure Animals'
 //    chips at the 5th read whole; the tray's line after a cast at 390.
 // 8. Since v0.58 (item 129), the 2024 Conjure Animals, its creature found nowhere, its save after
-//    its summon: "No creature in Foundry", Cast at the 4th, its picker asking only the level, the
-//    card posted, nothing placed, the tray's "…places one by hand"; at the Gamemaster's seat "…you
-//    place one by hand". With module 0.53.0, "Used in Foundry" and no Cast.
+//    its summon: since v0.62 (item 174) "Gamemaster finishes", Cast at the 4th, its picker asking
+//    only the level, the card posted, nothing placed, the tray's "…your Gamemaster finishes it from
+//    its card in Foundry"; at the Gamemaster's seat "…you finish it from its card in Foundry". With
+//    module 0.53.0, "Used in Foundry" and no Cast.
 // 9. Since v0.58 (item 130), the creature of a summoning by Challenge Rating chosen in the app, from the
 //    campaign's compendium (transform5e.mjs's pack stand-in): Conjure Animals at the 3rd as "2 ×
 //    Challenge Rating of 1 or lower", Choose…, its six Beasts strongest first, searched and checked
@@ -668,10 +669,10 @@ if (CASTS) {
 // 8. A summoning whose creature isn't in Foundry (v0.58, ROADMAP item 129)
 // =================================================================================================
 // From module 0.58.0, to an app that reads them, the 2024 Conjure Animals, its Spectral Animals found
-// nowhere, has Cast, its row saying "No creature in Foundry": cast at the 4th, its picker asking only
-// the level, a 4th-level slot spent, its card posted, nothing placed, the tray saying the Gamemaster
-// places one by hand, and at the Gamemaster's seat that they do. With module 0.53.0 or 0.57.0 it's
-// Foundry's, its row saying so, with no Cast.
+// nowhere, has Cast, its row saying, since v0.62 (item 174, Q12), "Gamemaster finishes": cast at the
+// 4th, its picker asking only the level, a 4th-level slot spent, its card posted, nothing placed, the
+// tray saying the Gamemaster finishes it from its card in Foundry, and at the Gamemaster's seat that
+// they do. With module 0.53.0 or 0.57.0 it's Foundry's, its row saying so, with no Cast.
 part('8. a summoning whose creature is lost')
 {
   await alice.tab('Spells')
@@ -680,8 +681,9 @@ part('8. a summoning whose creature is lost')
   if (NEW) {
     await lostCast.waitFor({ timeout: 20_000 })
     const row = lostCast.locator('xpath=ancestor::li[1]')
-    check(/No creature in Foundry/.test(await row.textContent()) && !/Used in Foundry/.test(await row.textContent()),
-      `the 2024 Conjure Animals has Cast, its row saying "No creature in Foundry" (${(await row.textContent()).replace(/\s+/g, ' ')})`)
+    // Changed on purpose (item 174, Q12): who finishes it, where it said "No creature in Foundry".
+    check(/Gamemaster finishes/.test(await row.textContent()) && !/Used in Foundry/.test(await row.textContent()),
+      `the 2024 Conjure Animals has Cast, its row saying "Gamemaster finishes" (${(await row.textContent()).replace(/\s+/g, ' ')})`)
     await lostCast.click()
     const picker = pickerOf(alice, 'Conjure Animals (2024)')
     await picker.waitFor({ timeout: 10_000 })
@@ -696,10 +698,11 @@ part('8. a summoning whose creature is lost')
       && made.status === 'done' && made.result?.use?.type === 'summon' && slots().spell4 === before.spell4 - 1
       && !!useCard(request.id) && screen.placed.length === placedBefore,
       `cast at the 4th, nothing chosen: a 4th-level slot spent, its card posted, nothing placed (${JSON.stringify(request.payload)}, ${made.status})`)
-    const said = await trayShows(alice, 'by hand')
-    check(/Cast at the table · its creature isn’t in Foundry: your Gamemaster places one by hand/.test(said), `the tray: "${said}"`)
+    // Changed on purpose (item 174, Q12): the Gamemaster finishes it from its card.
+    const said = await trayShows(alice, 'finishes it from its card')
+    check(/Cast at the table · your Gamemaster finishes it from its card in Foundry/.test(said), `the tray: "${said}"`)
     if (PLAIN) await shootBoth(alice, 'summons-lost-tray', tray(alice))
-    // The Gamemaster's seat casts it for Thorin, at its own level: their tray says they place one.
+    // The Gamemaster's seat casts it for Thorin, at its own level: their tray says they finish it.
     const gm = await browse({ width: 1280, height: 900, path: `/campaigns/${A}/characters/thorin`, toasts: false })
     await gm.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
     await gm.tab('Spells')
@@ -707,8 +710,8 @@ part('8. a summoning whose creature is lost')
     const gmPicker = pickerOf(gm, 'Conjure Animals (2024)')
     await gmPicker.waitFor({ timeout: 10_000 })
     const gmCast = await sent(() => gmPicker.getByRole('button', { name: /^Cast/ }).last().click(), "the 2024 Conjure Animals from the Gamemaster's seat")
-    const gmSaid = await trayShows(gm, 'by hand')
-    check(gmCast.made.status === 'done' && /Cast at the table · its creature isn’t in Foundry: you place one by hand/.test(gmSaid),
+    const gmSaid = await trayShows(gm, 'finish it from its card')
+    check(gmCast.made.status === 'done' && /Cast at the table · you finish it from its card in Foundry/.test(gmSaid),
       `at the Gamemaster's seat the tray: "${gmSaid}"`)
     await gm.view.close()
   } else {

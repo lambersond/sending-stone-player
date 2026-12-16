@@ -105,8 +105,9 @@ const FEATURES = {
   summons: 2,
   // Changed on purpose (item 121): from module 0.56.0, a use made at more targets than its count.
   moreTargets: 1,
-  // Changed on purpose (item 129): from module 0.58.0, uses finished in Foundry.
-  inFoundry: 1,
+  // Changed on purpose (item 129): from module 0.58.0, uses finished in Foundry. Changed on purpose
+  // (item 174): from module 0.62.0, at 2, any spell's activity the app can't use itself.
+  inFoundry: 2,
   // Changed on purpose (item 131): from module 0.59.0, the spell slot a feature's way spends, and a
   // higher one sent where it may. Changed on purpose (item 144): from module 0.62.0, at 2, a slot
   // given back at the level chosen.
@@ -1231,8 +1232,9 @@ describe('app/api/events', () => {
           'inFoundry',
         ])
         // The module marks a use the app may make as it is, and takes one, only for a listener
-        // whose answer says `"inFoundry": 1`, a whole number of 1 or more.
-        expect(features.inFoundry).toBe(1)
+        // whose answer says `"inFoundry": 1`, a whole number of 1 or more. Changed on purpose
+        // (item 174): at 2, from module 0.62.0, any spell's activity it can't use itself.
+        expect(features.inFoundry).toBe(2)
         expect(Number.isInteger(features.inFoundry)).toBe(true)
       }
     })

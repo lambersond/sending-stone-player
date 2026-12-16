@@ -18,6 +18,7 @@ import {
   ammunitionChips,
   creatureChooser,
   creatureListing,
+  finishLine,
   leadFor,
   levelChips,
   modeChips,
@@ -31,6 +32,7 @@ import {
 import { creatureLineWords } from '@/features/sheet/utils/summons'
 import { atOnceOf } from '@/features/sheet/utils/transforms'
 import { useTableRole } from '@/hooks/use-table-api'
+import { finishedFromCard } from '@/utils/uses'
 import type { Options, Picked, Picking, Targeting, Whom } from './types'
 import type { SummonCreatureList as CreatureList } from '@/features/rolling/types'
 import type { Belonging } from '@/features/sheet/types'
@@ -55,6 +57,8 @@ const NO_READ = async (): Promise<CreatureList> => ({ reason: 'unavailable' })
  * summoning's player may choose its creature, its list in their place while `listing`, the
  * choices kept, hidden, as they were; and from module 0.59.0 a transformation's way and creature
  * likewise, and who transforms them, made only at someone where the game makes it as it's cast.
+ * A use finished from its card in Foundry (`finishedFromCard`) says who finishes it there, above
+ * whom at.
  * From item 139, nothing is made while `turnedOff`, no slot being left for it with the switch on.
  * @param targetless - Whether it's a constant companion's with no token on any scene, from module
  *   0.54.0, which lists no one, and says why.
@@ -71,6 +75,7 @@ export function Choices({
   selfTargets,
   targetless,
   moreTargets,
+  asIsTargets = false,
   turnedOff = false,
   listing = false,
   onListing,
@@ -89,6 +94,10 @@ export function Choices({
   selfTargets: boolean
   targetless: boolean
   moreTargets: boolean
+  /**
+   * Whether the game takes the player's targets on a use finished in Foundry, from module 0.62.0.
+   */
+  asIsTargets?: boolean
   /** Whether the switch greys it, no spell slot being left for it (item 139). */
   turnedOff?: boolean
   /** Whether a summoning's creatures are listed in place of its choices (module 0.58.0). */
@@ -135,6 +144,7 @@ export function Choices({
     selfTargets,
     targetless,
     moreTargets,
+    asIsTargets,
     onPick,
   })
   const role = useTableRole()
@@ -226,6 +236,7 @@ export function Choices({
               onChoose={setMode}
             />
           )}
+          <FinishLine picking={picking} />
           <WhomChoice
             whom={whom}
             targeting={targeting}
@@ -399,6 +410,21 @@ function WhomChoice({
       )
     }
   }
+}
+
+/**
+ * Who finishes a use from its card in Foundry, by the seat, where it's one so used
+ * (`finishedFromCard`): from module 0.58.0 a summoning whose creature isn't there, and from module
+ * 0.62.0 any spell the app can't use itself; nothing for anything else.
+ */
+function FinishLine({
+  picking,
+}: Readonly<{ picking: Exclude<Picking, { kind: 'alone' }> }>) {
+  const role = useTableRole()
+  if (picking.kind !== 'use' || !finishedFromCard(picking.action.activity)) {
+    return null
+  }
+  return <p className='text-sm text-text-secondary'>{finishLine(role)}</p>
 }
 
 /** Why no one is listed to pick (item 119), in "At: Self"'s look, by the id its button names. */

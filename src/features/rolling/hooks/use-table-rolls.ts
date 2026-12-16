@@ -884,6 +884,12 @@ export function useTableRolls(
     moreTargets:
       on && kinds.includes('use') && features.includes('moreTargets'),
     /**
+     * Whether the game takes the player's targets, and its user as Self, on a use finished in
+     * Foundry (`inFoundry`), from module 0.62.0, from this device now.
+     */
+    asIsTargets:
+      on && kinds.includes('use') && features.includes('asIsTargets'),
+    /**
      * The saves the game asked for that the player has answered from this page, on their way to
      * the game or made there: not to be answered again.
      */

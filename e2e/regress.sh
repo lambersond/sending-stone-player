@@ -380,9 +380,10 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # line and dnd5e's dialog with Large chosen; Pack of Wolves used at once; the Gamemaster's seat; the
 # keyboard and the layout at 390, dnd5e's fourteen creatures listed, Conjure Animals' chips whole
 # and the tray's line; and module 0.53.0, which casts none. v0.58 (item 129): the 2024 Conjure
-# Animals, its creature found nowhere, "No creature in Foundry", cast at the 4th with only its level
-# asked, nothing placed, "…places one by hand", and at the Gamemaster's seat "…you place one by
-# hand"; with module 0.53.0 "Used in Foundry" and no Cast. v0.58 (item 130): the app answers summons:
+# Animals, its creature found nowhere, cast at the 4th with only its level asked, nothing placed;
+# since v0.62 (item 174) its row "Gamemaster finishes" and the tray's "…your Gamemaster finishes it
+# from its card in Foundry", and at the Gamemaster's seat "…you finish it from its card in Foundry";
+# with module 0.53.0 "Used in Foundry" and no Cast. v0.58 (item 130): the app answers summons:
 # 2; Conjure Animals' How many and Creature rows; Choose…, its six Beasts from the campaign's
 # compendium listed strongest first, searched, the arrows' check, Choose Wolf, focus on Back then on
 # Change…; cast with the Wolf, the tray's "…places 2 × Wolf", the card's line and the Gamemaster's

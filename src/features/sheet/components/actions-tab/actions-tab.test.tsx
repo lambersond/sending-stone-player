@@ -19,6 +19,7 @@ import { WildShaping } from '../wild-shape/wild-shaping'
 import { ActionsTab } from './actions-tab'
 import { LONG_PRESS } from '@/features/rolling/constants'
 import { SheetIdPrefix } from '@/features/sheet/hooks/use-sheet-ids'
+import { TableApiContext } from '@/hooks/use-table-api'
 import { fireBreath, lightningBreath, spiritSheet } from '@/mocks/alone'
 import {
   castingSheet,
@@ -3616,7 +3617,7 @@ describe('components/character-sheet/actions-tab, spells unprepared, from module
 // it; and, for a feature used more than one way, the way that spends a use leads.
 describe('a row in a table, as in a list', () => {
   /** A use the module marks to be made as it is, its card finished in Foundry. */
-  const marked = (id: string, type: 'summon' | 'transform') => ({
+  const marked = (id: string, type: string) => ({
     ...summonUse(id),
     type,
     summon: undefined,
@@ -3656,11 +3657,19 @@ describe('a row in a table, as in a list', () => {
     type: 'transform',
     activity: marked('shiftForm', 'transform'),
   } as SheetActivity
+  /** From module 0.62.0 (item 174), one of a kind the app doesn't know, finished from its card. */
+  const order = {
+    ...effect,
+    id: 'shiftOrder',
+    name: 'Command the Form',
+    type: 'order',
+    activity: marked('shiftOrder', 'order'),
+  } as SheetActivity
   const shifting = sheetAction({
     id: 'shifting',
     name: 'Shifting Forms',
     activity: effect.activity,
-    activities: [effect, beneath],
+    activities: [effect, beneath, order],
   })
   const companion = wildCompanionAction()
 
@@ -3694,9 +3703,9 @@ describe('a row in a table, as in a list', () => {
       expect(row('Shape of the Wolf')).toHaveTextContent(
         'Gamemaster transforms',
       )
-      expect(row('Call of the Lost')).toHaveTextContent(
-        'No creature in Foundry',
-      )
+      // Changed on purpose (item 174, Q12): a summoning finished from its card says who finishes
+      // it, at the player's seat, where it said "No creature in Foundry".
+      expect(row('Call of the Lost')).toHaveTextContent('Gamemaster finishes')
       for (const name of ['Shape of the Wolf', 'Call of the Lost']) {
         expect(row(name)).not.toHaveTextContent('Used in Foundry')
       }
@@ -3719,6 +3728,58 @@ describe('a row in a table, as in a list', () => {
         .closest(layout === 'table' ? 'tr' : 'li')
       expect(form).toHaveTextContent('Gamemaster transforms')
       expect(form).not.toHaveTextContent('Used in Foundry')
+      // From module 0.62.0 (item 174, Q12), who finishes one of another kind, at the player's seat.
+      expect(
+        scope
+          .getByText('Command the Form')
+          .closest(layout === 'table' ? 'tr' : 'li'),
+      ).toHaveTextContent('Gamemaster finishes')
+    },
+  )
+
+  // Module 0.62.0 (item 174, Q12): at the Gamemaster's seat (#156) the same rows say they finish
+  // it, its own row and one beneath another alike; a transformation still says who transforms.
+  it.each<Layout>(['list', 'table'])(
+    "says at the Gamemaster's seat that they finish a use made as it is, in a %s",
+    async layout => {
+      const user = userEvent.setup()
+      render(
+        <TableApiContext
+          value={{ role: 'gm', api: '/api/c/thorin', key: 'gm:c:thorin' }}
+        >
+          <ActionsTab
+            characterId='char-1'
+            sheet={toTableSheet(withActions(wolf, lost, shifting), GAME)}
+            onRoll={jest.fn()}
+            onRollDamage={jest.fn()}
+            layout={layout}
+          />
+        </TableApiContext>,
+      )
+      const scope =
+        layout === 'table'
+          ? within(screen.getByRole('table', { name: 'Actions' }))
+          : within(screen.getByRole('region', { name: 'Actions' }))
+      const line = layout === 'table' ? 'tr' : 'li'
+      const lostRow = scope.getByRole('button', {
+        name: /^Call of the Lost/,
+        expanded: false,
+      })
+      expect(lostRow).toHaveTextContent('You finish')
+      expect(lostRow).not.toHaveTextContent('Gamemaster finishes')
+      expect(
+        scope.getByRole('button', {
+          name: /^Shape of the Wolf/,
+          expanded: false,
+        }),
+      ).toHaveTextContent('Gamemaster transforms')
+
+      await user.click(
+        scope.getByRole('button', { name: /^Shifting Forms/, expanded: false }),
+      )
+      const order = scope.getByText('Command the Form').closest(line)
+      expect(order).toHaveTextContent('You finish')
+      expect(order).not.toHaveTextContent('Gamemaster finishes')
     },
   )
 })

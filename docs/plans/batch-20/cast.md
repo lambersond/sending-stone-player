@@ -508,15 +508,21 @@ held slot as any; no new hook.
 #### Targets (`asIsTargets`)
 
 - Threaded as `moreTargets` is: `useTableRolls`
-  (`src/features/rolling/hooks/use-table-rolls.ts:847-854`) gives `asIsTargets` where the stored
-  hello says it; the pane (`character-pane.tsx:463`), `UsePicker` (`:53`, `:141`), `Choices`
-  (`:71`, `:127`) and `useChoices` (`:49`, `:142`) pass it to `whomOf` and `whomOfUse`
-  (`utils.ts:984-1120`).
-- **`picksTargets(use, asIsTargets = false)`** (`src/utils/uses.ts:66-72`): a marked use picks where
-  `asIsTargets`, as any use of its targets would; `selfDefault` (`:107-114`) and `offersSelf`
-  (`:121-131`) take the flag through it; their callers pass it (`use-picker/utils.ts:101`, `:120`,
-  `:156-162`, `:380`, `:1081-1094`; `use-choices.ts:79`, `:92`;
-  `character-pane/roll-actions.ts:84`).
+  (`src/features/rolling/hooks/use-table-rolls.ts:859-860`) gives `asIsTargets` where the stored
+  hello says it; the pane (`character-pane.tsx:466`), `UsePicker` (`:54`, `:147`), `Choices`
+  (`:79`, `:140`) and `useChoices` (`:50`, `:150`) pass it to `whomOf` and `whomOfUse`
+  (`utils.ts:1047-1188`), and `usePicking` (`character-pane/use-picking.ts:86`) to `asks`.
+- **`picksTargets(use, asIsTargets = false)`** (`src/utils/uses.ts:74-82`): a marked use picks where
+  `asIsTargets`, as any use of its targets would. `offersSelf` (`:148-158`) takes the flag and
+  hands it to `picksTargets`; `selfTarget` and `targetsFor` (`use-picker/utils.ts:99-111`,
+  `:122-141`) take it, and `asks` (`:394`) and `whomOfUse` (`:1148`, `:1161`) pass it on.
+  `selfDefault` (`uses.ts:132-139`) and `selfPick` (`use-picker/utils.ts:165-175`, from
+  `whomOfUse` and `character-pane/roll-actions.ts:84`) don't take it, nor does `useChoices`' Self
+  ticked at the start (`use-choices.ts:81-86`), which calls `selfTarget` without it: a use made at
+  its user by default offers Self whatever the flag (`offersSelf`); a marked one used on its user
+  alone (`targets.self`) goes at no one, `targets: []`, as before; and the kinds a range of Self
+  makes at their user (`heal`, `utility`) the app uses itself, so the module never marks them
+  (`usableHere`, `scripts/sheet-rolls.mjs:735-743`).
 - **`checkUse`** (`src/utils/requests/checks.ts:372`): a marked use goes to
   `checkAsIs(input, takesPicks)`, `takesPicks` being `features.includes('asIsTargets')`. It refuses
   any choice (`unknown`) as today; with no picks it's taken; with picks or self, `target` unless
@@ -841,20 +847,27 @@ Each breaks the code on purpose and names the case that must fail:
   and "You finish"; `finishingOf` `'card'`; `viewOf` with no damage chip for a marked save-like
   kind.
 - **`actions-tab.test.tsx` (`:3695-3720`):** the marked summoning's row reads "Gamemaster
-  finishes", changed on purpose (item 174): the one wiring case for `role`.
+  finishes", changed on purpose (item 174), and one of another kind beneath a row; and, at the
+  Gamemaster's seat (`TableApiContext`), in a list and in a table, both read "You finish": `role`
+  wired into each of the four rows, which the player's seat alone can't tell from its default.
 - **`use-picker/utils.test.ts`:** `finishLine` at both seats; `heldLine(3)` and `heldLine(4)`;
   `choicesOf` with `heldAt` offering no pools; `whomOfUse` of a marked use with and without
   `asIsTargets`.
-- **`use-picker.test.tsx`:** one wiring case each: a marked homebrew use shows the finish line above
-  Cast; a held save shows the held line and no slot chips.
+- **`use-picker.test.tsx`:** a marked homebrew use shows the finish line above Cast, at the
+  player's seat and at the Gamemaster's ("You finish it in Foundry from the card."); a held save
+  shows the held line and no slot chips.
+- **`character-pane.integration.test.tsx`:** a marked use of another kind, at a creature, in a
+  fight: where the hello says `asIsTargets`, the picker opens and the Goblin picked goes with it;
+  where it doesn't, Use sends it at once, at no one, with no picker: the gate `useTableRolls` reads
+  from the stored hello, which no table below it reaches.
 - **`src/utils/requests/checks.test.ts` (`:3661`):** a marked use with picks: `target` without
   `asIsTargets`, taken with it, `target` over its count.
 - **`src/utils/casts.test.ts`:** `castAtLevel` returns `heldAt` first.
 - **`src/features/help/utils.test.ts` (`:385-393`):** `HOW`'s second sentence at both seats, changed
   on purpose (item 174).
 
-No case repeats another's: the utils' tables hold the branches; the picker, the tab and the route
-test each the wiring once.
+No case repeats another's: the utils' tables hold the branches; the picker and the tab the wiring
+at each seat, the pane the hello's gate both ways, the route test once.
 
 ### The e2e
 
@@ -956,6 +969,17 @@ has it, and names it on the card in time for the sheet (Risks).
   Midi names it later, the app shows the spell's own level until the sheet is next sent. The use
   itself is still made at the right level, as `prepareUse` asks `heldLevelOf` afresh. The table
   check above covers it.
+
+- **A marked transformation under Midi-QOL is refused at no one** (found in review, not changed in
+  this batch): Midi transforms only its targets, so the module refuses any transformation with
+  none drawn, `"target"` (`midiNeedsTargets`, `scripts/command-uses.mjs:1300-1302`, asked at
+  `:1150`). A marked one is described with `inFoundry` and `form` alone, no `transform` block
+  (`describeUse`, `scripts/sheet-rolls.mjs:1633-1661`), so the app's `atOnceOf` is false for it:
+  `whomOfUse` sets no `someone`, the picker offers No target (`choices.tsx:333`), and out of a
+  fight, with no one to pick, it goes at no one. The player learns why from the refusal, after it's
+  sent; with a target picked it's posted. A ROADMAP item for both repositories, for the docs
+  pass: the module saying of a marked transformation that the game needs someone for it under
+  Midi-QOL, and the app reading that as it reads `atOnce`.
 
 ## Overlaps with the other areas
 

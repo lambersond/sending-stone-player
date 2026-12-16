@@ -35,6 +35,7 @@ import type {
   SheetSlotSpend,
   SheetUse,
   SheetUses,
+  SheetUseTargets,
   SlotPool,
   CastIndex,
 } from '@/types/sending-stone'
@@ -355,7 +356,8 @@ function checkAttack(
  * `checkSummon` says; a transformation with a choice, from module 0.59.0, as `checkTransform` says,
  * at whom it takes. One made at its user too, from module 0.22.0, is only where the game makes
  * it so, of one with targets beyond its user, whose own combatant isn't among them too, and counts
- * as one of them.
+ * as one of them. One used as it is, from module 0.58.0, as `checkAsIs` says, and from module
+ * 0.62.0 at whom it takes where the game takes the player's targets on it (`asIsTargets`).
  * Whatever else it spends, such as its uses, the game checks as it would spend it.
  * @param actorId - The character's actor, whose combatant is its user.
  * @param features - What else the campaign's game does with its players' rolls.
@@ -371,11 +373,26 @@ function checkUse(
     ({ id, activity }) => id === input.item && activity?.id === input.activity,
   )
   if (!action?.activity || !action.identified) return 'unknown'
+  const use = action.activity
   const casts = castIndex(sheet)
   const slot = checkSlot(input, action, sheet, casts)
   if (slot) return slot
-  // From module 0.58.0 one used as it is chooses nothing and is used at no one, its user neither.
-  if (action.activity.inFoundry) return checkAsIs(input)
+  // Whom it's made at, at the level it's cast at.
+  const whom = () =>
+    checkWhom(
+      input,
+      action,
+      use.targets,
+      levelsOf(input, action, sheet, casts),
+      combats,
+      actorId,
+      features,
+    )
+  // From module 0.58.0 one used as it is chooses nothing and is used at no one, its user neither;
+  // from module 0.62.0 at the player's targets, and its user, where the game takes them.
+  if (use.inFoundry) {
+    return checkAsIs(input, features.includes('asIsTargets')) ?? whom()
+  }
   if (namesOtherChoice(input, action.activity)) return 'unknown'
   if (action.activity.type === 'enchant') {
     // It's used at no one, its user neither, as the game refuses.
@@ -390,13 +407,31 @@ function checkUse(
     const transformed = checkTransform(input, action, sheet, casts)
     if (transformed) return transformed
   }
+  return whom()
+}
+
+/**
+ * Is a use made at whom it takes: at no more combatants than it takes at the level it's cast at, or
+ * from module 0.56.0 more where the game takes them, all of them combatants its player can see;
+ * and at its user too, from module 0.22.0, only where the game makes it so, of one with targets
+ * beyond its user, whose own combatant isn't among them too, counted as one of them.
+ * @param whom - Whom its use is made at, as the sheet says.
+ * @param levels - Its spell's own level, and the level it's cast at, as `levelsOf` says.
+ */
+function checkWhom(
+  input: RollRequestInput,
+  action: SheetAction,
+  whom: SheetUseTargets,
+  { base, level }: ReturnType<typeof levelsOf>,
+  combats: CombatSnapshot[],
+  actorId: string,
+  features: readonly string[],
+): RollRefusal | undefined {
   const targets = input.targets ?? []
-  const { base, level } = levelsOf(input, action, sheet, casts)
   const self = input.self === true
   if (self && checkSelf(targets, action, combats, actorId, features)) {
     return 'target'
   }
-  const whom = action.activity.targets
   const picked = targets.length + (self ? 1 : 0)
   const more = takesMore(whom, features.includes('moreTargets'))
   if (tooMany(picked, mostTargets(whom, base, level), more)) return 'target'
@@ -447,9 +482,14 @@ function checkSummonCreatures(
 /**
  * Can a use made as it is be, from module 0.58.0, its card finished in Foundry: with no creature,
  * enchantment or, from module 0.59.0, transformation chosen, as nothing it chooses (`unknown`), and
- * at no one, its user neither (`target`), as the game refuses.
+ * at no one, its user neither (`target`), as the game refuses; but from module 0.62.0, where the
+ * game takes the player's targets on it (`takesPicks`), at whom it takes, as `checkWhom` says.
+ * @param takesPicks - Whether the game takes the player's targets on it (`asIsTargets`).
  */
-function checkAsIs(input: RollRequestInput): RollRefusal | undefined {
+function checkAsIs(
+  input: RollRequestInput,
+  takesPicks: boolean,
+): RollRefusal | undefined {
   if (
     input.summon !== undefined ||
     input.enchant !== undefined ||
@@ -457,7 +497,8 @@ function checkAsIs(input: RollRequestInput): RollRefusal | undefined {
   ) {
     return 'unknown'
   }
-  return input.self || (input.targets ?? []).length > 0 ? 'target' : undefined
+  const picked = input.self || (input.targets ?? []).length > 0
+  return picked && !takesPicks ? 'target' : undefined
 }
 
 /**

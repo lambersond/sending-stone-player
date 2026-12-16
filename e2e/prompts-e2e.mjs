@@ -179,7 +179,8 @@ const features = () => sql(`select array_to_string("rollFeatures", ',') from cam
 // Changed on purpose (round 0.41.0 §8.4): from module 0.41.0, and of companions too, wherever it asks
 // for players' saves.
 // Changed on purpose (item 135): from module 0.62.0, the creature chosen at the Gamemaster's seat, last.
-check(features() === 'prompts,activityChecks,signedDice,gmRolls,gmRollMessages,companionPrompts,gmCreatures', `the app keeps that the game asks its players for their saves (${features()})`)
+// Changed on purpose (item 174): from module 0.62.0, the player's targets on a use finished in Foundry, last.
+check(features() === 'prompts,activityChecks,signedDice,gmRolls,gmRollMessages,companionPrompts,gmCreatures,asIsTargets', `the app keeps that the game asks its players for their saves (${features()})`)
 
 // The Gamemaster's card says so.
 await gm.reload()
@@ -355,7 +356,8 @@ await banner.waitFor({ timeout: 15_000 })
 await game.settings.set('sending-stone', 'campaigns', campaigns(false))
 await until(async () => (await banner.count()) === 0, 'the banner to go once prompts are off', 15_000)
 // Changed on purpose (item 135): from module 0.62.0, the creature chosen at the Gamemaster's seat, last.
-check(promptRow(promptId).reason === 'gone' && features() === 'activityChecks,signedDice,gmRolls,gmRollMessages,gmCreatures', `turned off, the game asks no more, and what it asked closes (${features()})`)
+// Changed on purpose (item 174): from module 0.62.0, the player's targets on a use finished in Foundry, last.
+check(promptRow(promptId).reason === 'gone' && features() === 'activityChecks,signedDice,gmRolls,gmRollMessages,gmCreatures,asIsTargets', `turned off, the game asks no more, and what it asked closes (${features()})`)
 await gm.reload()
 check(!/its player is asked here/.test(await gm.getByRole('article', { name: 'Ashlands' }).textContent()), "the Gamemaster's card no longer says players are asked")
 

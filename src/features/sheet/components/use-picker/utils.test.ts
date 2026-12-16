@@ -8,6 +8,7 @@ import {
   creatureRowWords,
   creaturesFailedWords,
   defaultSlot,
+  finishLine,
   leadFor,
   levelChips,
   modeChips,
@@ -21,11 +22,14 @@ import {
   raisedSlot,
   raisedWords,
   saidLevel,
+  SELF,
+  selfTarget,
   summonChoiceOf,
   summonLine,
   summonPicks,
   tapLead,
   tapsOne,
+  targetsFor,
   tickedOf,
   transformCreatureWords,
   transformLine,
@@ -1734,4 +1738,132 @@ describe('use-picker utils for a slot above a use’s own level, its own spent (
   ])('raisedPick: %s', (_, picking, picked, raised) => {
     expect(raisedPick(picking, book, picked)?.id).toBe(raised)
   })
+})
+
+/** A homebrew use marked so, at one creature, and a combat with two to pick. */
+const command = sheetAction({
+  id: 'order',
+  name: 'Command',
+  type: 'spell',
+  level: 1,
+  activity: {
+    id: 'ord',
+    type: 'order',
+    inFoundry: true,
+    targets: {
+      self: false,
+      area: false,
+      count: 1,
+      perLevel: null,
+      affects: 'creature',
+    },
+  },
+})
+const commandFight: TableCombat = {
+  id: 'cmbt1',
+  name: null,
+  underWay: true,
+  active: true,
+  round: 1,
+  combatants: foes('a', 'b'),
+}
+/** The same combat, with the character in it too. */
+const commandFightWithMe: TableCombat = {
+  ...commandFight,
+  combatants: [
+    ...commandFight.combatants,
+    { id: 'me', name: 'Thorin', initiative: 12, defeated: false, side: 'me' },
+  ],
+}
+
+/** Whom `command` is made at, where the game takes targets, in `commandFight` or as `at` says. */
+const markedWhom = (asIsTargets?: boolean, at: { combat?: TableCombat } = {}) =>
+  whomOf({
+    picking: { kind: 'use', action: command },
+    combat: commandFight,
+    areas: true,
+    selfTargets: false,
+    targetless: false,
+    moreTargets: true,
+    asIsTargets,
+    helpful: false,
+    base: 1,
+    castAt: 1,
+    ...at,
+  })
+
+// Module 0.62.0 (item 174): a spell the app can't use itself, cast from here and finished from its
+// card in Foundry, by the seat (Q12); at the player's targets where the game takes them.
+describe('use-picker utils for a use finished in Foundry, from module 0.62.0', () => {
+  it.each<[SeatRole, string]>([
+    ['player', 'Your Gamemaster finishes it in Foundry from the card.'],
+    ['gm', 'You finish it in Foundry from the card.'],
+  ])('says at the %s’s seat: %s', (role, line) => {
+    expect(finishLine(role)).toBe(line)
+  })
+
+  it('lists the combat to tap one in where the game takes the targets, and no one where it doesn’t', () => {
+    expect(markedWhom(true)).toMatchObject({ kind: 'tap' })
+    const none = markedWhom()
+    expect(none).toMatchObject({ kind: 'use', verb: 'Cast' })
+    expect(none).not.toHaveProperty('untargeted')
+  })
+
+  it('says out of a combat why no one is listed where the game takes the targets, and nothing where it doesn’t', () => {
+    expect(markedWhom(true, { combat: undefined })).toEqual({
+      kind: 'use',
+      verb: 'Cast',
+      untargeted: 'No encounter, so there’s no one to target.',
+    })
+    expect(markedWhom(false, { combat: undefined })).toEqual({
+      kind: 'use',
+      verb: 'Cast',
+    })
+  })
+
+  // Its user too, as Self, as any use of its targets that doesn't harm enemies alone offers them:
+  // their combatant, after the rest, in a combat; else `SELF`, where the game makes a use at them.
+  it.each([
+    [true, ['a', 'b', 'me']],
+    [false, []],
+  ])(
+    'with the game taking the targets %s, lists its user in a combat after the rest: %j',
+    (asIsTargets, ids) => {
+      expect(
+        targetsFor(command, commandFightWithMe, false, asIsTargets).map(
+          ({ id }) => id,
+        ),
+      ).toEqual(ids)
+    },
+  )
+
+  it.each([
+    [true, 'Self', SELF],
+    [false, 'no one', undefined],
+  ])(
+    'with the game taking the targets %s, makes it at %s out of a combat, where the game makes a use at its user',
+    (asIsTargets, _name, self) => {
+      expect(selfTarget(command, undefined, true, asIsTargets)).toBe(self)
+    },
+  )
+
+  it.each([
+    [true, true],
+    [false, false],
+  ])(
+    'with the game taking the targets %s, asks whom at in a combat: %s',
+    (asIsTargets, said) => {
+      expect(
+        asks(
+          using(command),
+          commandFight,
+          sheet.spells,
+          NO_CASTS,
+          false,
+          false,
+          asIsTargets,
+        ),
+      ).toBe(said)
+    },
+  )
 })

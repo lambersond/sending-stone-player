@@ -163,6 +163,7 @@ const renderPicker = (
     casts,
     selfTargets,
     moreTargets,
+    seat,
   }: {
     combat?: TableCombat | null
     last?: string
@@ -170,11 +171,13 @@ const renderPicker = (
     casts?: CastIndex
     selfTargets?: boolean
     moreTargets?: boolean
+    /** The Gamemaster's seat (#156), where it's opened there; a player's page has none. */
+    seat?: TableSeat
   } = {},
 ) => {
   const onPick = jest.fn()
   const onClose = jest.fn()
-  render(
+  const picker = (
     <UsePicker
       picking={picking}
       combat={combat ?? undefined}
@@ -186,7 +189,10 @@ const renderPicker = (
       moreTargets={moreTargets}
       onPick={onPick}
       onClose={onClose}
-    />,
+    />
+  )
+  render(
+    seat ? <TableApiContext value={seat}>{picker}</TableApiContext> : picker,
   )
   return { onPick, onClose }
 }
@@ -3359,5 +3365,43 @@ describe('components/character-sheet/use-picker, a transformation with a choice,
       transform: { profile: POLYMORPH },
       creature: cr('4'),
     })
+  })
+})
+
+// Module 0.62.0 (item 174): a spell the app can't use itself, of a kind it doesn't know, cast from
+// here: who finishes it said above Cast. Its targets where the game takes them are the pane's
+// wiring, in character-pane.integration.test.tsx.
+describe('components/character-sheet/use-picker for a use finished in Foundry, from module 0.62.0 (item 174)', () => {
+  const command = spell('command', 'Command', 1, {
+    activity: { ...use('order', { count: 1 }), inFoundry: true },
+  })
+
+  it('says who finishes it above Cast, and casts it at no one where the game takes no targets', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderPicker(using(command))
+    expect(
+      comesBefore(
+        screen.getByText(
+          'Your Gamemaster finishes it in Foundry from the card.',
+        ),
+        screen.getByRole('button', { name: 'Cast' }),
+      ),
+    ).toBe(true)
+    expect(screen.queryByText(/^Choose who/)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cast' }))
+    expect(onPick).toHaveBeenCalledWith({ targets: [] })
+  })
+
+  it("says at the Gamemaster's seat that they finish it, above Cast", () => {
+    renderPicker(using(command), {
+      seat: { role: 'gm', api: '/api/c', key: 'gm' },
+    })
+    expect(
+      comesBefore(
+        screen.getByText('You finish it in Foundry from the card.'),
+        screen.getByRole('button', { name: 'Cast' }),
+      ),
+    ).toBe(true)
+    expect(screen.queryByText(/^Your Gamemaster finishes/)).toBeNull()
   })
 })

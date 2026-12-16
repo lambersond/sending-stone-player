@@ -383,15 +383,17 @@ describe('features/help/utils', () => {
   // Module 0.58.0 (item 128): restoring a use, after "Spells and features.", only where the module
   // restores a counter's uses spent from here, whatever the others say.
   describe('restoring a use', () => {
+    // Changed on purpose (item 174): from module 0.62.0 any spell Sending Stone can't use itself
+    // has a button too, which the bracket says, finished from its card.
     const HOW =
-      'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too:'
+      'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, a transformation into one creature, or any spell Sending Stone can’t use itself, such as one another module adds (Sending Stone 0.62.0 or later), has a button too:'
     // Changed on purpose (module 0.59.0, item 132): a transformation with a choice is cast from
     // here, where it has Cast, which the same part says after it, by the seat: its creature chosen
     // here at the player's alone, so under Midi-QOL one by Challenge Rating is used in Foundry at
     // the Gamemaster's.
     const CAST =
       'A transformation such as Polymorph, where it has Cast, is cast from here too: choose its form'
-    const RESTORE = `${HOW} your Gamemaster finishes it in Foundry. ${CAST} and, by Challenge Rating, its creature, and your Gamemaster transforms them from the card, or under Midi-QOL the game as it’s cast.`
+    const RESTORE = `${HOW} your Gamemaster finishes it in Foundry from its card. ${CAST} and, by Challenge Rating, its creature, and your Gamemaster transforms them from the card, or under Midi-QOL the game as it’s cast.`
     it.each([true, false])(
       'describes it only where the module restores them, every other switch %p',
       others => {
@@ -429,7 +431,7 @@ describe('features/help/utils', () => {
       // Changed on purpose (item 135): from module 0.62.0 the Gamemaster chooses the creature here
       // too, which the bracket says, as Help isn't told the module's version.
       expect(partAt(true)).toBe(
-        `${HOW} you finish it in Foundry. ${CAST} and, by Challenge Rating, its creature (Sending Stone 0.62.0 or later; before it, in Foundry), and you transform them from the card, or under Midi-QOL the game as it’s cast.`,
+        `${HOW} you finish it in Foundry from its card. ${CAST} and, by Challenge Rating, its creature (Sending Stone 0.62.0 or later; before it, in Foundry), and you transform them from the card, or under Midi-QOL the game as it’s cast.`,
       )
     })
   })

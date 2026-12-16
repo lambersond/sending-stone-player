@@ -1103,6 +1103,37 @@ describe('utils/roll-requests', () => {
       expect(more(useRequest('wind', 'breather', ['c-vex']))).toBe('target')
     })
 
+    // Module 0.62.0 (item 174): a use finished in Foundry takes the player's targets, and its user
+    // where the game makes a use at them, where the game takes them, as many as it takes; and
+    // none where it doesn't.
+    it('takes targets, and its user, for a use finished in Foundry only where the game takes them, from module 0.62.0, as many as it takes', () => {
+      const marked = cleric()
+      const bless = marked.actions[0].actions[2]
+      bless.activity = { ...bless.activity!, inFoundry: true }
+      const two = useRequest('bless', 'blessing', ['c-goblin', 'c-hob'])
+      const four = useRequest('bless', 'blessing', [
+        'c-goblin',
+        'c-hob',
+        'c-ogre',
+        'c-vex',
+      ])
+      const asIs = (input: RollRequestInput) =>
+        checkRoll(input, marked, [fight], 'actor-thorin', undefined, [
+          'asIsTargets',
+        ])
+      expect(check(two, marked)).toBe('target')
+      expect(asIs(two)).toBeUndefined()
+      expect(asIs(four)).toBe('target')
+      const atSelf = useRequest('bless', 'blessing', [], { self: true })
+      const selfAsIs = (features: string[]) =>
+        checkRoll(atSelf, marked, [fight], 'actor-thorin', undefined, [
+          'selfTargets',
+          ...features,
+        ])
+      expect(selfAsIs([])).toBe('target')
+      expect(selfAsIs(['asIsTargets'])).toBeUndefined()
+    })
+
     it.each([
       [
         'an activity the action is not used through',

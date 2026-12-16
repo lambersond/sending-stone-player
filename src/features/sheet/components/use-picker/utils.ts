@@ -102,13 +102,18 @@ export function targetsOf(combat?: TableCombat): TableCombatant[] {
  * a use not offered so, or one used on its user alone, which has none to pick, or where neither
  * holds.
  * @param selfTargets - Whether the game makes a use at its user as asked.
+ * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry,
+ *   from module 0.62.0.
  */
 export function selfTarget(
   action: SheetAction,
   combat?: TableCombat,
   selfTargets = false,
+  asIsTargets = false,
 ): TableCombatant | undefined {
-  if (!offersSelf(action) || action.activity?.targets.self) return undefined
+  if (!offersSelf(action, asIsTargets) || action.activity?.targets.self) {
+    return undefined
+  }
   const me = combat?.combatants.find(({ side }) => side === 'me')
   if (me) return me
   return selfTargets ? SELF : undefined
@@ -120,16 +125,19 @@ export function selfTarget(
  * then its user, where it may be made at them; and first, where it's made at them by default, as a
  * potion. None for a use with no targets to pick, or out of a combat.
  * @param selfTargets - Whether the game makes a use at its user as asked.
+ * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry,
+ *   from module 0.62.0.
  */
 export function targetsFor(
   action: SheetAction,
   combat?: TableCombat,
   selfTargets = false,
+  asIsTargets = false,
 ): TableCombatant[] {
   const use = action.activity
-  if (!use || !picksTargets(use) || !combat) return []
+  if (!use || !picksTargets(use, asIsTargets) || !combat) return []
   const all = combat.combatants
-  const self = selfTarget(action, combat, selfTargets)
+  const self = selfTarget(action, combat, selfTargets, asIsTargets)
   const first = self && (friendly(use) || selfDefault(action))
   const others = friendly(use)
     ? [
@@ -327,6 +335,8 @@ function slotWords(pool: SlotPool): string {
  * @param casts - How each spell an item casts is cast, by its copy's id.
  * @param selfTargets - Whether the game makes a use at its user as asked, from module 0.22.0.
  * @param choosing - Whether the seat can list a summoning's creatures, from module 0.58.0.
+ * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry,
+ *   from module 0.62.0.
  */
 export function asks(
   picking: Picking,
@@ -335,6 +345,7 @@ export function asks(
   casts: CastIndex = NO_CASTS,
   selfTargets = false,
   choosing = false,
+  asIsTargets = false,
 ): boolean {
   const { pools, levels, ammunition, modes } = choicesOf(
     picking,
@@ -394,7 +405,7 @@ export function asks(
   const targets =
     picking.kind === 'attack'
       ? targetsOf(combat)
-      : targetsFor(picking.action, combat, selfTargets)
+      : targetsFor(picking.action, combat, selfTargets, asIsTargets)
   return (
     targets.length > 0 ||
     pools.length > 0 ||
@@ -624,6 +635,16 @@ export function creatureRowWords(role: SeatRole): {
         empty: 'Your Gamemaster chooses in Foundry.',
         drop: 'Let your Gamemaster choose',
       }
+}
+
+/**
+ * The line above the button of a use finished from its card in Foundry (`finishedFromCard`), as the
+ * seat reads it: from module 0.58.0 a summoning whose creature isn't in Foundry, and from module
+ * 0.62.0 any spell the app can't use itself, which the Gamemaster finishes there, or the
+ * Gamemaster's seat does.
+ */
+export function finishLine(role: SeatRole): string {
+  return `${capitalized(seatWords(role).finishes)} it in Foundry from the card.`
 }
 
 /**
@@ -1148,6 +1169,8 @@ export function optionsOf(
  *   0.54.0, which lists no one.
  * @param someone - Whether a use must be made at someone, from module 0.59.0: a transformation the
  *   game makes as it's cast.
+ * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry,
+ *   from module 0.62.0, which picks them then as any use of its targets does.
  */
 export function whomOf({
   picking,
@@ -1165,6 +1188,7 @@ export function whomOf({
   selfTargets: boolean
   targetless: boolean
   moreTargets: boolean
+  asIsTargets?: boolean
   preset?: TableCombatant
   helpful: boolean
   base: number | null
@@ -1219,7 +1243,8 @@ export function whomOf({
  * game takes more, or at an area, at those ticked, as many as it takes at the level chosen, or
  * from module 0.56.0, where the game takes more (`soft`), more with a warning. From module 0.59.0,
  * one that must be made at someone says so (`someone`), as a transformation the game makes as it's
- * cast, and says why no one is listed where there's no one to pick.
+ * cast, and says why no one is listed where there's no one to pick. From module 0.62.0, one used
+ * as it is (`inFoundry`) picks its targets where the game takes them (`asIsTargets`).
  */
 function whomOfUse(
   action: SheetAction,
@@ -1228,6 +1253,7 @@ function whomOfUse(
     selfTargets,
     targetless,
     moreTargets,
+    asIsTargets = false,
     preset,
     helpful,
     base,
@@ -1238,6 +1264,7 @@ function whomOfUse(
     selfTargets: boolean
     targetless: boolean
     moreTargets: boolean
+    asIsTargets?: boolean
     preset?: TableCombatant
     helpful: boolean
     base: number | null
@@ -1246,7 +1273,7 @@ function whomOfUse(
   },
 ): Whom {
   const use = action.activity!
-  const targets = targetsFor(action, combat, selfTargets)
+  const targets = targetsFor(action, combat, selfTargets, asIsTargets)
   const most = mostTargets(use.targets, base, castAt)
   const verb = verbOf(action)
   const soft = takesMore(use.targets, moreTargets)
@@ -1259,7 +1286,7 @@ function whomOfUse(
       verb,
       at,
       ...(!at &&
-        (picksTargets(use) || someone) && {
+        (picksTargets(use, asIsTargets) || someone) && {
           untargeted: untargetedWords(combat, targetless),
         }),
       ...(!at && someone && { someone: true as const }),

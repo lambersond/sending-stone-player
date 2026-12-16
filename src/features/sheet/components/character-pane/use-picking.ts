@@ -83,6 +83,7 @@ export function usePicking({
         itemCasts,
         table.selfTargets,
         choosing,
+        table.asIsTargets,
       )
     ) {
       return false

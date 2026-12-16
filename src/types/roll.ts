@@ -999,11 +999,12 @@ export type LocalUse = {
    */
   creature?: string
   /**
-   * For a use made as it is, from module 0.58.0, its card finished in Foundry: a summoning whose
-   * creature isn't there, or a transformation; and from module 0.59.0 a transformation with a
-   * choice the Gamemaster finishes from its card.
+   * For a use made as it is, from module 0.58.0, its card finished in Foundry: from its card
+   * (`card`), a summoning whose creature isn't there, and from module 0.62.0 any spell the app
+   * can't use itself; or a transformation; and from module 0.59.0 a transformation with a choice
+   * the Gamemaster finishes from its card.
    */
-  finishing?: 'summon' | 'transform'
+  finishing?: 'card' | 'transform'
   /**
    * For a transformation with a choice, from module 0.59.0: the creature its player chose, such as
    * "Wolf", or the way chosen, such as "Riding Horse"; and those it's cast at, such as "Gorrak".

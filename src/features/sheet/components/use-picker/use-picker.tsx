@@ -63,6 +63,7 @@ export function UsePicker({
   selfTargets = false,
   targetless = false,
   moreTargets = false,
+  asIsTargets = false,
   spendKey = ALONE_SPEND_KEY,
   castOff = false,
   readCreatures,
@@ -97,6 +98,10 @@ export function UsePicker({
    * 0.56.0.
    */
   moreTargets?: boolean
+  /**
+   * Whether the game takes the player's targets on a use finished in Foundry, from module 0.62.0.
+   */
+  asIsTargets?: boolean
   /**
    * Where this device keeps the Spend switch of damage on its own for this character, from module
    * 0.41.0: `ALONE_SPEND_KEY`, then its seat and pane.
@@ -161,6 +166,7 @@ export function UsePicker({
           selfTargets={selfTargets}
           targetless={targetless}
           moreTargets={moreTargets}
+          asIsTargets={asIsTargets}
           turnedOff={castOff && noSlotLeft(picking.action, spellbook)}
           listing={listing}
           onListing={open => setListingOf(open ? picking : undefined)}

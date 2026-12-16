@@ -3739,8 +3739,30 @@ describe('uses finished in Foundry, from module 0.58.0', () => {
       { ...lostCall, inFoundry: undefined },
     ],
     ['one marked anything but true', { ...wolfShape, inFoundry: 1 }],
+    // Module 0.62.0 (item 174): a kind the app doesn't know is read only where it's marked.
+    [
+      'another kind, not marked',
+      { ...lostCall, type: 'order', inFoundry: undefined },
+    ],
+    ['a kind of 65 characters, marked', { ...lostCall, type: 'x'.repeat(65) }],
   ])('reads %s as none, used in Foundry', (_name, use) => {
     for (const read of readUse(use)) expect(read).toBeNull()
+  })
+
+  // Module 0.62.0 (item 174): any spell's activity the app can't use itself is marked, of any kind,
+  // dnd5e's or another module's, and an enchantment with nothing the app can choose.
+  it.each([
+    ['dnd5e’s order', { ...lostCall, id: 'ord', type: 'order' }],
+    ['a kind of 64 characters', { ...lostCall, type: 'x'.repeat(64) }],
+    ['an enchantment with no enchant block', { ...lostCall, type: 'enchant' }],
+  ])('reads a marked use of %s with its type', (_name, use) => {
+    for (const read of readUse(use)) expect(read).toEqual(use)
+  })
+
+  it('reads the type of a use’s result up to 64 characters', () => {
+    const long = 'x'.repeat(64)
+    expect(enchantResult({ use: { type: long } }).use).toEqual({ type: long })
+    expect(enchantResult({ use: { type: `${long}x` } }).use).toBeNull()
   })
 })
 
@@ -4306,6 +4328,18 @@ describe('The creature chosen at the Gamemaster’s seat, from module 0.62.0 (it
     const rolls = { enabled: true, kinds: ['summonCreatures'], reason: null }
     const said = (gmCreatures: unknown) =>
       helloWith({ rolls: { ...rolls, gmCreatures } }).features.rolls.gmCreatures
+    expect(said(true)).toBe(true)
+    expect(said(false)).toBe(false)
+    expect(said('yes')).toBe(false)
+    expect(said(1)).toBe(false)
+  })
+})
+
+describe('A use finished in Foundry takes the player’s targets, from module 0.62.0 (item 174)', () => {
+  it('reads a hello saying so, and false for what it cannot', () => {
+    const rolls = { enabled: true, kinds: ['use'], reason: null }
+    const said = (asIsTargets: unknown) =>
+      helloWith({ rolls: { ...rolls, asIsTargets } }).features.rolls.asIsTargets
     expect(said(true)).toBe(true)
     expect(said(false)).toBe(false)
     expect(said('yes')).toBe(false)

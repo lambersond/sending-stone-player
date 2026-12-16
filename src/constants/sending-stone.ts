@@ -202,7 +202,8 @@ export const MOST_ABILITIES = 10
  * saves their game asks of them (`companionPrompts`); and from module 0.42.0, take the dice a
  * typed roll's effects add (`effectDice`), and keep a typed roll's rerolls the player's where it
  * says so (`keptRerolls`); and from module 0.56.0, make a use or an area attack at more targets
- * than its count (`moreTargets`).
+ * than its count (`moreTargets`); and from module 0.62.0, take the player's targets on a use
+ * finished in Foundry (`asIsTargets`).
  */
 export const ROLL_FEATURES = [
   'modifiers',
@@ -218,6 +219,7 @@ export const ROLL_FEATURES = [
   'effectDice',
   'keptRerolls',
   'moreTargets',
+  'asIsTargets',
 ] as const
 
 /** The most dice an effect adds that one roll names, or one sheet lists, from module 0.42.0. */
@@ -436,9 +438,10 @@ export const MORE_TARGETS = 1
  * The format of uses finished in Foundry this app reads, as it tells the module (`inFoundry`): from
  * module 0.58.0, a summoning whose creature isn't in Foundry and a transformation into one set
  * creature, marked so, used from here as they are for the Gamemaster to finish there, which the
- * module marks, and takes, only then.
+ * module marks, and takes, only then; and from module 0.62.0, at 2, any spell's activity it can't
+ * use itself.
  */
-export const IN_FOUNDRY = 1
+export const IN_FOUNDRY = 2
 
 /**
  * The format of the spell slot a feature spends this app reads, as it tells the module
