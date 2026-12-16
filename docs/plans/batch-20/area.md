@@ -187,26 +187,34 @@ a script of its own because it draws on any use's card after the use, apart from
     `workflowSettled` reads them, `command-uses.mjs:1477-1494`). Another Gamemaster's client never
     had the workflow, so "gone" there would open the gate at once; it reads the two card facts
     alone. The damage flag's write re-renders the card, so the button appears then.
-  - on Midi's path with Auto Target off (`midiAutoTargetOf(activity, settings) === "none"`), where
-    the card keeps Midi's own Place Measured Template beside Place area (so never where no Place
-    area is drawn, as for Midi's area around its user), a line beneath the buttons
-    tells them apart (Q10's chosen option: "a help line on the card says which does what"): "Place
-    area checks who the area catches; Place Measured Template only draws it.", in the class of the
-    card's line, drawn once.
+  - on Midi's path, where the card keeps Midi's own Place Measured Template beside Place area (so
+    never where no Place area is drawn, as for Midi's area around its user), a line beneath the
+    buttons tells them apart (Q10's chosen option: "a help line on the card says which does
+    what"): "Place area checks who the area catches; Place Measured Template only draws it.", in
+    the class of the card's line, drawn once. Whether it keeps one is read from the card itself:
+    `data-action="placeTemplate"` in its content (dnd5e 5) or that action in its `system.buttons`
+    (dnd5e 6). Midi leaves the button where Auto Target was off as the use was made and takes it
+    off where it was on (`templateRetargets`), so the line follows the card, not Auto Target as it
+    is when the card is drawn.
 - **What it draws:** a "Place area" button (`fa-solid fa-bullseye`, as dnd5e's), with its own class
   and no `data-action`, so dnd5e's card handler ignores it; its click stopped from going on
   (`event.stopPropagation()`), as `drawTransformChoice` does. It goes in the card's
   `.card-buttons` row, else at the end of `.chat-card`. Where the card holds a check
-  (`flags["sending-stone"].areaCheck`), the line and its two buttons follow, drawn once (a class of
-  their own, as `.sending-stone-transform-choice`), and the button reads "Place again" in place of
-  "Place area". Nothing is drawn on a player's client.
+  (`flags["sending-stone"].areaCheck`), the line and then its two buttons go right after that row,
+  else at the end of `.chat-card`, drawn once (a class of their own, as
+  `.sending-stone-transform-choice`), the button among them and reading "Place again" in place of
+  "Place area"; the line telling the buttons apart comes last. Nothing is drawn on a player's
+  client.
 - **`placeArea(card)`**, Place area's and Place again's click:
   1. Without Midi-QOL (`stored.path === "dnd5e"`), dnd5e's own template from the card's activity,
      scaled as cast (`cardActivity`): under dnd5e 5 `dnd5e.canvas.AbilityTemplate.fromActivity`,
-     given the activity and `{ flags: { "sending-stone": { area: card.id } } }`, then the first's
-     `drawPreview()`; under dnd5e 6 `dnd5e.canvas.TemplatePlacement.fromActivity`, given the
-     activity and `{ createData: { flags: { "sending-stone": { area: card.id } } } }`. dnd5e's
-     links stay, so its behaviours come as with its own button (6.0.5 `mixin.mjs:1136-1158`).
+     given the activity and `{ flags: { "sending-stone": { area: card.id } } }`, then each
+     preview's `drawPreview()` in turn, one for each of the activity's templates
+     (`target.template.count`), as dnd5e's own `#placeTemplate` draws them (5.3.3
+     `mixin.mjs:1111-1126`); under dnd5e 6 `dnd5e.canvas.TemplatePlacement.fromActivity`, given the
+     activity and `{ createData: { flags: { "sending-stone": { area: card.id } } } }`, which places
+     each shape in turn. dnd5e's links stay, so its behaviours come as with its own button (6.0.5
+     `mixin.mjs:1136-1158`).
   2. Under Midi-QOL, the same with no activity link, so that Midi takes no targets from it: a hook
      registered for this placing alone strips `item`, `origin` and `activity` from the data dnd5e
      hands it before the area is made (`dnd5e.preCreateActivityTemplate`, 5.3.3
@@ -216,11 +224,14 @@ a script of its own because it draws on any use's card after the use, apart from
   3. Under Midi's Auto Target on, on Midi's path, steps 2 and 4 run through `midiQueued`, the
      Gamemaster's targets read before (`currentTargets`) and put back after (`setTargets`), as
      `midiDamage` does (`command-uses.mjs:1683-1700`): on the bridge no use from the app sets
-     targets meanwhile, and whatever Midi targeted from the new area is undone.
+     targets meanwhile, and whatever Midi targeted from the new area is undone. Auto Target is
+     read as Place area is pressed, not as the card was made: Midi targets from an area as it's
+     made by its setting then.
   4. Once made (dnd5e returns the documents), the check (`checkArea`, below) is written on the
      card: `card.setFlag("sending-stone", "areaCheck", check)`. On Place again, the card's earlier
-     areas are deleted then, after the new one is made; a placing cancelled changes nothing, the
-     earlier area and line kept.
+     areas are deleted then, after the new ones are made; a placing cancelled before any area is
+     made changes nothing, the earlier area and line kept. Under dnd5e 5, one cancelled at a later
+     template keeps those placed before it, as dnd5e's loop does, and they are checked.
 - **`checkArea(card, areas)`** gives
   `{at, areas, sceneId, inside, outside, elsewhere, insideTokens}`: `at` the time in milliseconds,
   drawn in each Gamemaster's own clock and locale
@@ -230,9 +241,10 @@ a script of its own because it draws on any use's card after the use, apart from
   scene and inside, "In it"; in the area's scene and not, "Outside it"; on another scene, gone or
   with no token, "Elsewhere"; its name is the pick's own (`stored.targets[i].name`). With no picks,
   or on a card from before 0.62.0 that has none stored, "In it" lists every token with an actor on
-  the area's scene that it catches, in the scene's order.
+  the area's scene that it catches, in the scene's order. Each of the area's documents is checked
+  on its own (`insideAnyArea`, below): under dnd5e 5 an area of two templates is two documents.
 - **`insideArea(rings, footprint, slack)`**, pure and exported for the harness (module CLAUDE.md
-  §6): `rings`, the area's polygons as point lists, holes among them; `footprint`, the token's
+  §6): `rings`, one document's polygons as point lists, holes among them; `footprint`, the token's
   space as Foundry gives it, a list of convex polygons; `slack`, `AREA_SLACK` (0.01) × the grid's
   size. Each polygon is shrunk by the slack toward its centre; the token is inside where a vertex of
   one lies in the area (even-odd over every ring, so a hole's inside is outside), a ring's vertex
@@ -241,7 +253,12 @@ a script of its own because it draws on any use's card after the use, apart from
   ring's hole is outside. The rings are the area's own, as Foundry holds them for a Region made from
   dnd5e's shapes (`circle`, `cone`, `emanation`, `line`, `rectangle`, `ring`, 6.0.5
   `template-placement.mjs:52-73`), read from the document and never rebuilt from a list of shapes
-  here. Which property v14 names them by is the builder's to confirm (Risks).
+  here. v14 names them `RegionDocument#polygons` (its API documentation, foundryvtt.com/api/v14).
+- **`insideAnyArea(areas, footprint, slack)`**, beside it and exported for the harness too:
+  `areas`, each document's rings; a token is caught where `insideArea` catches it in any of them.
+  The rings of two documents are never read as one, even-odd: where dnd5e 5's two templates
+  overlap, a token in both would be in two rings, taken for one in a hole. A Region's own shapes
+  are one document, whose polygons v14 unions.
 - **`footprintOf(token)`**, beside it, reads the space from Foundry, never a box where the grid
   says otherwise: on a square grid, the box (`x`, `y`, `width` × the grid's size, `height` × it),
   which is the squares it covers; on a hex grid, a hexagon for each space
@@ -257,10 +274,15 @@ a script of its own because it draws on any use's card after the use, apart from
   made at `_onConfirmPlacement`, `:266-271`); its own button's gate reads `REGION_CREATE` under v14
   (`documents/activity/mixin.mjs:772-773`) and the stand-in keeps that area as a Region
   (`test/fvtt/effects-core.mjs:366-368`), which suggests v14 hands back a Region, but core isn't in
-  the tree. So `recheckArea` is hooked on both `updateRegion` and `updateMeasuredTemplate`, on the
-  bridge only (`isBridge`): for a document whose `flags["sending-stone"].area` names a card holding
-  a check, where its shape changed (a Region's `shapes`; a template's `x`, `y`, `direction`,
-  `distance`, `angle` or `width`), it writes the check again with the time of the move. The flag
+  the tree. v14's API documentation (foundryvtt.com/api/v14) lists no MeasuredTemplate document or
+  placeable, and lists `RegionDocument._migrateMeasuredTemplateData`, "Migrate MeasuredTemplate
+  data to Region data"; so a template's rings, read from its placeable (`_computeShape`), are a
+  hedge for where v14 still keeps one, shown only as the stand-in has it (A12). So `recheckArea` is
+  hooked on both `updateRegion` and `updateMeasuredTemplate`, on the bridge only (`isBridge`): for a
+  document whose `flags["sending-stone"].area` names a card holding a check among whose `areas` it
+  is (a copy of the area carries the flag but isn't among them), where its shape changed (a
+  Region's `shapes`; a template's `x`, `y`, `direction`, `distance`, `angle` or `width`), it writes
+  the check again with the time of the move. The flag
   is passed in the creation data (`placeArea`, above), so it lands on whichever document Foundry
   makes and is read from there. A token moving later isn't re-checked; Place again is. Deleting the
   area leaves the line.
@@ -289,7 +311,7 @@ a script of its own because it draws on any use's card after the use, apart from
 
 - **`sixthTargets(targets)`**, new, not exported: dnd5e 6's descriptors of the picks, in order: a
   pick with a token as dnd5e's `TargetsField.getDescriptors([token])` gives it (the field where
-  `ownCard` finds it, `:1271`); one without,
+  `ownCard` finds it, `:1271`); any other, one without a token or one the field doesn't describe,
   `{ac, actor: actor.uuid, img: actor.img, name: actor.name, token: null}`, its `ac` as
   `targetDescriptor` reads it (`:693`). dnd5e 6's `resolve` takes a `null` token to the actor's
   active token or the actor.
@@ -424,7 +446,8 @@ From README.md's words table; the line's parts as README.md gives them, each lef
 
 It says nothing of Midi's Auto Target, which the app can't read (no hello key says it): the line
 that tells Place area from Midi's own Place Measured Template is the card's, drawn by the module
-where it reads Auto Target off (Q10's chosen option).
+where the card keeps that button, as it does where Auto Target was off as the use was made (Q10's
+chosen option).
 
 ## Protocol and older versions
 
@@ -462,8 +485,8 @@ what dnd5e 6's card holds, not what's sent: the app's chat reads the flags first
 - **`pickTokens` and names:** a pick's token uuid is what places it; its name is the stored
   target's, the token's name where it had one. A card from before 0.62.0 lists those caught, as
   one with no picks does: it says nothing false.
-- **Place again keeps the old area until the new is placed,** so a cancelled placing keeps both
-  line and area.
+- **Place again keeps the old area until the new is placed,** so a placing cancelled before any
+  area is made keeps both line and area.
 - **Moving the area re-checks it, on the bridge;** a token moving doesn't. A Region keeps the card's
   id in its flag for it.
 - **Select those inside views the area's scene first,** as targets are set on the viewed scene
@@ -497,51 +520,87 @@ change with `harness-all.sh`; the documents pass checks it (README.md). It's bui
 `token-core.mjs`, `effects-core.mjs`'s `regionOn` and, under MIDI, `midi-fake.mjs`. The case ids
 below are this harness's.
 
-- **A1, the hello:** `areaCheck: true` in both returns of `rollFeatures`, rolls on and off.
+- **A1, the hello:** `areaCheck: true` in both returns of `rollFeatures`, rolls on and off; with
+  rolls off, its keys end `asIsTargets`, `areaCheck`, then `reason`.
 - **A2, the card without Midi (X runs):** Ember's Fireball from the app at the Goblin and the Orc,
   in the area, and the Wolf, out of it, and a Bandit on another scene; with the stand-in's dnd5e
   Place Template on (`port.placeTemplate`, below), its card has none, in either release's shape;
   rendered on a Gamemaster's client it has one Place area, twice rendered still one; on a player's,
-  none.
+  none; without Midi under dnd5e 5.3.3, Place area in the card's row of buttons. In all four runs,
+  no line telling the buttons apart (under MIDI, `midi.placeTemplateButton` off: Midi's card has no
+  Place Measured Template). The same picks attacked with Acid Spray, an area attack
+  (`dnd5eAttack`'s own hook): its card too has no Place Template (X runs) and one Place area.
 - **A3, hidden as dnd5e hides it:** no `REGION_CREATE` for the user, or no scene viewed: none.
 - **A4, placing without Midi:** the stand-in's `fromActivity` is given the card's activity as cast
   (an upcast Fireball's scaling), linked (5: `flags.dnd5e.item` and `origin`; 6:
   `flags.dnd5e.activity`), with `flags["sending-stone"].area` the card's id; the line, with a fixed
   clock and `en`, is "Area placed at 8:12 PM. In it: Goblin, Orc. Outside it: Wolf. Elsewhere:
-  Bandit."; the app is sent one `chat.updated`, `["flags"]`, its message the same as before.
+  Bandit."; the app is sent one `chat.updated`, `["flags"]`, its message the same as before. Under
+  dnd5e 5.3.3 the line and then its buttons come right after the card's row of buttons; with no
+  row (dnd5e 6, or Midi's card), at the end of its content. Acid Spray's area placed alike: in it
+  the Goblin and the Orc, outside it the Wolf, the Bandit elsewhere, from the picks the attack kept
+  (`pickTokens`). The scene's slack: Sinking Mire's cube placed with the Goblin edge-on to it, the
+  Orc a pixel in and the Wolf half a pixel in: the Orc inside, the Goblin and the Wolf outside.
 - **A5, inside, pure (`insideArea`):** a table, each row named: a corner clipped by a circle between
-  Foundry's test points, in; a box edge-on to a square area, out; the same a pixel in, in; within
-  the slack, out; wholly in a ring's hole, out; across a ring, in; a box larger than the area round
-  it, in; a cone's concave side, out; a line's far end, in; on a hex grid, a large token whose box
-  corner is in a circle but none of its hexes, out, and one hex clipped, in; gridless, an elliptical
-  token whose box corner is in the area but not its shape, out. `footprintOf` under the stand-in's
-  square, hex and gridless grids gives the box, the hexes and the shape.
-- **A6, Select those inside:** the Gamemaster's targets become the Goblin and the Orc; viewing
-  another scene, the area's is viewed first; under MIDI, it waits for a use from the app in flight.
+  Foundry's test points, in; a circle across an edge between its corners, in; a box edge-on to a
+  square area, out; the same a pixel in, in; within the slack, out; wholly in a ring's hole, out;
+  across a ring, in; a box larger than the area round it, in; a cone's concave side, out; a line's
+  far end, in; a thin bar across a token, no corner of either in the other, their edges crossing,
+  in; the same bar beside the token, its ends past it, no edges crossing, out; on a hex grid, a
+  large token whose box corner is in a circle but none of its hexes, out, and one hex clipped, in;
+  gridless, an elliptical token whose box corner is in the area but not its shape, out, and the
+  same token, at (300, 200), caught at its shape about its position, in. `footprintOf` under the
+  stand-in's square, hex and gridless grids gives the box, the hexes and the shape about the
+  token's position. `insideAnyArea`: a token where two areas overlap, in, and the same two areas'
+  rings taken as one, out; in the second alone, in; in neither, out.
+- **A6, Select those inside:** the Gamemaster targeting the Wolf first, outside the area, the
+  targets become the Goblin and the Orc, the Wolf no longer; viewing another scene, the area's is
+  viewed first; under MIDI, it waits for a use from the app in flight.
 - **A7, Place again:** a new area, the earlier deleted after; cancelled (the stand-in's placing
   returns nothing), the earlier area and line kept.
 - **A8, no picks:** a feature's area used at no one lists everyone it catches; a card stored with no
-  `pickTokens` likewise.
+  `pickTokens` likewise, everyone with an actor (a Marker token in the area, its actor gone, not
+  listed). Picks with no token by the time the area is placed, under Elsewhere by their stored
+  names: one kept with none (`null`), and one whose token, in the area, was deleted before the
+  placing; no token looked up for a pick that kept none.
 - **A9, none where it mustn't be:** a card posted as it is (`stored.asIs`) keeps dnd5e's Place
   Template and gets no Place area; a use with no area; a card not from the app; under MIDI, Midi's
   emanation without a template; under MIDI, a Self radius Midi places around its user (Spirit
-  Guardians' shape), Auto Target on and off: no Place area and no line, Midi's own button and area
-  as today.
-- **A10, Midi with Auto Target off (MIDI runs):** Place area beside Midi's Place Template
-  (`midi.placeTemplateButton`), and beneath them, once, the line "Place area checks who the area
-  catches; Place Measured Template only draws it."; placed with no `item`, `origin` or `activity`;
-  the workflow's targets and `midi.templates` unchanged. Without Midi (A2) and with Auto Target on
-  (A11), no such line.
+  Guardians' shape), Auto Target on and off: no Place area and no line, Midi's own area as today.
+  Without Midi (X runs), Spirit Guardians' card has no Place Template and has Place area, as any
+  area's, its area placed about the Goblin: `midiAreaAroundUser` is asked on Midi's path alone.
+- **A10, Midi with Auto Target off (MIDI runs):** with `midi.placeTemplateButton` on, the card keeps
+  Midi's Place Measured Template; Place area beside it (under dnd5e 5.3.3, in its row), and beneath
+  them, once, the line "Place area checks who the area catches; Place Measured Template only draws
+  it."; placed with no `item`, `origin` or `activity` (under dnd5e 5, the preview holding neither);
+  the workflow's targets and `midi.templates` unchanged. A use from the app in flight, held as its
+  saves are asked: Place again places at once, not after it, as Midi takes no targets from the area.
+  Where the card has no Place Measured Template (A2, and A11's taken row), no such line.
 - **A11, Midi with Auto Target on (MIDI runs):** rendered before the damage, no Place area; after
   `runDamageCommand`, one; a save-only area, one at once; the Gamemaster's targets, changed by the
   stand-in as Midi might on the area's making, put back after; a use from the app sent meanwhile
   made only after the placing; on another Gamemaster's client, where no workflow was ever made,
-  rendered before the damage, no Place area, and after the damage flag, one.
+  rendered before the damage, no Place area, and after the damage flag, one. The line follows the
+  card: a mire cast with Auto Target off (`midi.placeTemplateButton` on), Midi's Place Measured
+  Template kept, drawn with Auto Target on: Place area and the line; one cast with it on, the
+  button taken off (`templateRetargets`), drawn with it off: Place area and no line.
 - **A12, moving the area:** an `updateRegion` with new shapes on the bridge rewrites the line (the
-  Orc now outside); on another Gamemaster's client, nothing written; a token's move, nothing. Under
-  X (dnd5e 5.3.3), with the stand-in's placing making a `MeasuredTemplate` in place of a Region (a
-  switch in the harness): its flag lands on the template, and an `updateMeasuredTemplate` moving it
-  on the bridge rewrites the line, on another client nothing.
+  Orc now outside); on another Gamemaster's client, nothing written; renamed on the bridge, its
+  shapes not in the change, nothing written and the app told nothing; a copy of the area, its flag
+  naming the card but not among the check's `areas`, moved on the bridge, nothing; a token's move,
+  nothing. Under X (dnd5e 5.3.3), with the stand-in's placing making a `MeasuredTemplate` in place
+  of a Region (a switch in the harness): its flag lands on the template, and an
+  `updateMeasuredTemplate` moving it on the bridge rewrites the line; on another client, nothing;
+  its colour changed on the bridge, nothing.
+- **A13, an area of two templates** (all four runs): Twin Flares, two 10-foot spheres (its
+  template's `count` 2), at the Goblin, the Orc and the Wolf, placed about the Goblin and about the
+  Wolf: a step for each, none left; in them the Goblin and the Wolf, the Orc outside. Under dnd5e
+  5.3.3 two previews drawn in turn, each holding the activity and its item, or under MIDI neither;
+  two areas, and placed again with the second cancelled, the first kept and checked alone, the
+  earlier two deleted, then placed again overlapping about the Orc, the Orc inside, the Goblin and
+  the Wolf outside; then Place again cancelled at the first preview: one preview drawn, the second
+  not, the check and its two areas as they were. Under DND5E6 one Region of two shapes, its overlap
+  not tried, as v14 unions a Region's shapes and the stand-in's Region doesn't.
 
 **The stand-ins,** which the app's e2e imports too (README.md, "Files areas share"; e2e.md):
 
@@ -551,13 +610,16 @@ below are this harness's.
   as each has it; under DND5E6, the attack roll (`rollAttack`, `:1112`) and the damage roll
   (`rollDamage`, `:1004`, which the save's and the heal's call) take `system.targets` from the
   Gamemaster's targets unless the message names them, as dnd5e 6's do (176). The second changes
-  DND5E6 cards in the e2e only where they're read.
+  DND5E6 cards in the e2e only where they're read. An activity's template there has a `count`, 1
+  where it has a type and none is given, else none, as dnd5e 5.3.3's target field gives it
+  (`data/shared/target-field.mjs:56-65`).
 - In `area-check.mjs` itself: `dnd5e.canvas.AbilityTemplate` and `TemplatePlacement` with
-  `fromActivity`, their hooks and a scripted placing (or a cancel), making a Region by `regionOn`
-  with point-list rings for a sphere, a cube, a cone, a line and a ring, or under A12's switch a
-  `MeasuredTemplate`; `updateRegion` and `updateMeasuredTemplate`; a scene grid that is square, hex
-  or gridless, with `getOccupiedGridSpaceOffsets`, the grid's vertices and the token's shape as the
-  builder confirms their v14 names.
+  `fromActivity`, their hooks and a scripted placing of each template or shape in turn (or a
+  cancel), making a Region by `regionOn` with point-list rings for a sphere, a cube, a cone, a line
+  and a ring, or under A12's switch a `MeasuredTemplate`; `updateRegion` and
+  `updateMeasuredTemplate`; a scene grid that is square, hex or gridless, with
+  `getOccupiedGridSpaceOffsets`, the grid's vertices and the token's shape as the builder confirms
+  their v14 names.
 - `midi-fake.mjs`: none needed past a switch for A11's retargeting on an area's making, beside
   `retargetsTemplate` (`:217`), off by default.
 
@@ -570,7 +632,8 @@ below are this harness's.
 - **T176b:** an attack, hit and missed: the use card's and the roll's `system.targets` the pick; an
   area attack at two, both.
 - **T176c:** the damage rolled later while the Gamemaster targets someone else: the damage roll's
-  `system.targets` the picks.
+  `system.targets` the picks; an attack's damage likewise; a card from before 0.62.0, with no
+  `pickTokens`, rolled as before, at the Gamemaster's targets.
 - **T176d:** a pick with no token (its user, `self`, unplaced): `token: null`, its actor's uuid.
 - **T176e, MIDI=1 DND5E6=1:** unchanged; `:475`'s assertion stands.
 - **T176f, X=1 (dnd5e 5):** no `system.targets` written.
@@ -586,16 +649,50 @@ Each breaks the code on purpose and names the case that must fail:
 
 - `insideArea` tests the box's centre alone: A5's clipped corner. No slack: A5's edge-on row.
   `footprintOf` giving the box on every grid: A5's hex and gridless rows.
-- The around-user gate dropped: A9's Self radius rows.
+- The slack none, half a square, or a hundredth of a pixel (G1, G2, G3): A4's slack row, all four
+  runs. `insideArea`'s edge-crossing clause dropped (I3; M7 the same): A5's thin bar row, all four.
+  `crosses` asking one segment's sides alone (X2; I3b the same): A4's slack row, all four (I3b,
+  run X=1 and MIDI=1, both), and, with A5's rows run alone, its bar beside the token.
+  `footprintOf`'s gridless shape left about its origin (G7), or moved across alone (G7b, X=1):
+  A5's moved gridless row, all four.
+- The around-user gate dropped: A9's Self radius rows. Asked off Midi's path too (P04b): A9's
+  Spirit Guardians row without Midi, X=1 and X DND5E6.
 - `drawAreaCheck` without `game.user?.isGM`: A2's player row. Without the hide rule: A3.
 - `withoutPlaceTemplate` dropped on dnd5e's path: A2. Kept on a card posted as it is: A9.
+  `dnd5eAttack`'s hook alone dropped (P07b; M1 the same): A2's Acid Spray row, X=1 and X DND5E6.
+- `pickTokens` not stored by `dnd5eAttack` (PK1): A4's attack row, X=1 and X DND5E6, and `targets`'
+  T176c attack damage row, X DND5E6.
+- With rolls off, `areaCheck` before `asIsTargets` (P19c): A1's off keys, all four runs.
+- Place area not put in dnd5e 5's row (D4b): A2's row of buttons row, X=1, and A10's beside-Midi's
+  row, MIDI=1. The line and its buttons not after the row (D4): A4's placement row, X=1. Put at the
+  end of the whole message, not its content (D4c): A4's in-the-content row, the other three runs.
 - The activity link kept under Midi: A10. The buttons' line drawn whatever Auto Target: A11's and
   A2's no-line rows; not drawn: A10's line. The damage gate dropped: A11's first row. The put-back
   dropped: A11's targets row. `midiQueued` dropped: A11's last row and A6's MIDI row. The
   workflow read off the bridge too: A11's other-client row.
+- The buttons' line drawn where Auto Target is off as the card is drawn (W1): A2's no-line row,
+  both MIDI runs. Where the card keeps Midi's button and Auto Target is off (W2): A11's kept row,
+  both MIDI runs. Where either holds (W3, A2's no-line row kept to the X runs as it was): A11's
+  taken row, both MIDI runs. The card's button read in `system.buttons` alone (W4): A10's line,
+  MIDI=1; in its content alone (W5): A10's line, MIDI DND5E6.
+- Place again queued whatever Auto Target (R3), or where it's off (R3b): A10's held-use row, both
+  MIDI runs (R3 rerun once A10's wait took the harness's own bound: timed out there).
+- Select those inside adding to the Gamemaster's targets (S2): A6's Wolf row, all four runs.
+- A pick with no token looked up all the same (C1b): A8's no-lookup row, all four runs. A pick with
+  no token (C6), or with its token deleted (C7), left out of Elsewhere: A8's picks row, all four.
+  Everyone the area catches listed with no actor asked (C2): A8's Marker row, all four.
 - Place again deletes before placing: A7's cancel row.
+- `checkArea` reads every document's rings as one: A13's overlapping row, under X.
+- Only the first of dnd5e 5's previews drawn (B01a): A13's step row, X=1 and MIDI=1. A cancel at
+  the second dropping the first (B01b): A13's second-cancelled row, X=1 and MIDI=1. Only the first
+  unlinked under Midi (B01c): A13's previews row, MIDI=1. The second drawn after a cancel at the
+  first (B01d): A13's first-cancel row, X=1 and MIDI=1.
 - `updateRegion` written on every client: A12's other client row. No `updateMeasuredTemplate`
   hook: A12's dnd5e 5.3.3 row.
+- A Region checked again whatever changed (P18c, the shapes test dropped; P18e, always shaped):
+  A12's rename row, all four runs. A template checked again whatever changed (P18d): A12's colour
+  row, X=1. A copy of the area checked for the card (G12, its `areas` not asked): A12's copy row,
+  all four.
 - `areaCheck` false in rolls off's return: A1, and the key-order lines.
 - 176: `dnd5eDamage` passes nothing: T176c. Written under dnd5e 5: T176f. `token: undefined` in
   place of `null`: T176d.
