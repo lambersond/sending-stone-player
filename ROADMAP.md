@@ -671,13 +671,13 @@ with dnd5e 5.3.3 and Midi-QOL v14.0.x where a check says so:
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
-needed may change it as it goes. Batches 1 to 6 and 8 to 17 are done (14 as reset on 2026-12-01); 7
-moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03, 15 one more on
-2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the owner's word.
-On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, and on 2026-12-10 one
-more, item 153, each on the owner's word. On 2026-12-14, on the owner's word, 19 to 21 were moved
-ahead of 18, and then 21's items and item 174 joined 20, as did item 175 on 2026-12-15, so the
-batches left come 19, 20 and then 18, as usage allows.
+needed may change it as it goes. Batches 1 to 6, 8 to 17 and 19 are done (14 as reset on
+2026-12-01); 7 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03,
+15 one more on 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the
+owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, and on
+2026-12-10 one more, item 153, each on the owner's word. On 2026-12-14, on the owner's word, 19 to
+21 were moved ahead of 18, and then 21's items and item 174 joined 20, as did item 175 on
+2026-12-15, so the batches left were to come 19, 20 and then 18, as usage allows.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -742,7 +742,7 @@ batches left come 19, 20 and then 18, as usage allows.
     on the owner's word, before v1.0, and on 2026-12-14 moved after 19 to 21, on the owner's word,
     while the owner weighs its calls.
 19. Items 147 and 148, the toasts and the layers: the turn's toast over the rows of tabs, and menus
-    and popovers under the toasts: set on 2026-12-08, on the owner's word.
+    and popovers under the toasts: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 20. Items 150 and 135, a transformation's or a summoning's creature at each seat: the tray's words
     for a set creature chosen as a transformation's Form, and a creature chosen at the Gamemaster's
     seat: set on 2026-12-08, on the owner's word; and items 144 and 139, spell slots: a slot given
@@ -1066,34 +1066,8 @@ Items 145 and 146, a fixed spell level on anything but a spell naming the wrong 
 character-pane's Bardic Inspiration test under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s
 v0.59.0.
 
-147. **The turn's toast over the sheet's row of tabs:** it starts just below the page's header
-     (`turn-toast.tsx`; from v0.61, below the Also playing strip on a page that has one), at 100001,
-     as the roll toasts are, so from 1024 px it lies for its 5 seconds, or 8 with Undo, over the
-     companions' row of tabs where a character has companions, each companion's tab under it, and
-     otherwise over the sheet's row of tabs; on a phone, over the top of the Combat pane, where End
-     turn's heading takes focus and is half hidden; and at 768 px over "Next:" and the top of End
-     turn. A tab reached by the keyboard meanwhile is under it. Item 109 moves the roll toasts
-     alone. Found planning item 109. The owner settled the design on 2026-12-14 (Eastern): the card
-     comes up below the sheet's row of tabs or the prompts under it, below the turn panel on a
-     phone's or tablet's Combat tab, and below the header on Chat, with the roll results there too,
-     unless the screen is too short for the card, a gap and one result; from 1024 px both keep to
-     the sheet's side in one column, card first; and the card steps below a control with focus under
-     it. Planned in [docs/plans/batch-19/README.md](docs/plans/batch-19/README.md). In batch 19.
-148. **Menus and popovers under the toasts:** seven are drawn at `z-50`, under the toasts' and the
-     turn's toast's 100001 and the dice's 100000: the menu of a row, a roll, concentration and a
-     description's link (`choice-menu.tsx`), the uses', hit points' and hit dice's popovers, Wild
-     Shape's Return, the holdings', and a condition's tip; the notes' Move, at `z-50` too, opens in
-     the journal's dialog, over the toasts. So one of the seven opened where a toast lies, by a
-     click, a tap, a right-click or a long-press, or a condition's tip shown there on hover, is
-     partly under it until the toast goes, or, for one that waits, until its × is pressed. Item 109
-     moves the toasts only for one opened from the keyboard: below a row's whole menu, but below
-     only the control with focus in the uses', hit points', hit dice's, Return's and holdings'
-     popovers, dialogs whose lower part a toast can still lie over. The cog's settings and the Rolls
-     popover are over them, at 100002. The owner chose, on 2026-12-03, to leave raising them to a
-     later item. Found planning item 109. The owner settled the design on 2026-12-14 (Eastern): the
-     seven are drawn at 100002, as the cog's settings and the Rolls popover are, the keyboard rule's
-     case for a row's menu goes, and a toast's time runs on while it is covered. Planned in
-     [docs/plans/batch-19/README.md](docs/plans/batch-19/README.md). In batch 19.
+Items 147 and 148, the turn's toast over the sheet's row of tabs, and menus and popovers under the
+toasts, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 Item 149, one switch drawn five times, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 
