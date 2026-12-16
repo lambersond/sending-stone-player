@@ -7,6 +7,7 @@ import { mockTurnCombat } from '@/mocks/sending-stone'
 import type { TableSeat } from '@/types/character'
 import type { TableRollState } from '@/types/roll'
 import type { EndableTurn, TableCombat, TurnUndo } from '@/types/table'
+import type { ToastPlace } from '@/types/toasts'
 
 jest.mock('@/constants/polling', () => ({
   ...jest.requireActual('@/constants/polling'),
@@ -46,6 +47,7 @@ type State = {
   combatShown?: boolean
   combat?: TableCombat
   beside?: boolean
+  place?: ToastPlace
 }
 
 const GM: TableSeat = {
@@ -85,6 +87,7 @@ const setup = (initial: State = {}, seat?: TableSeat) => {
         combatShown={state.combatShown ?? true}
         focusTurn={focusTurn}
         combat={state.combat}
+        place={state.place}
         beside={state.beside}
         onFoot={onFoot}
       />
@@ -104,6 +107,14 @@ const setup = (initial: State = {}, seat?: TableSeat) => {
   }
 }
 
+/** An element laid out at these bounds, in pixels; not laid out where none are given. */
+const laid = (top = 0, bottom = 0) => {
+  const element = document.createElement('div')
+  element.getBoundingClientRect = () =>
+    ({ top, bottom, height: bottom - top, width: 390 }) as DOMRect
+  return element
+}
+
 /** The toast's live region, portalled to the page's body. */
 const region = () => {
   const found = document.body.querySelector<HTMLElement>('[aria-live]')
@@ -113,6 +124,39 @@ const region = () => {
 
 /** The card shown, if any. */
 const card = () => document.body.querySelector<HTMLElement>('[data-turn-toast]')
+
+/**
+ * A control on the page, 100 wide at these bounds, showing its ring while it has focus, as after a
+ * key (jsdom may read `:focus-visible` as plain focus, so it's mocked).
+ */
+const ringed = (top: number, bottom: number) => {
+  const control = document.createElement('button')
+  control.getBoundingClientRect = () =>
+    DOMRect.fromRect({ x: 500, y: top, width: 100, height: bottom - top })
+  const matches = control.matches.bind(control)
+  jest
+    .spyOn(control, 'matches')
+    .mockImplementation(
+      selector => selector === ':focus-visible' || matches(selector),
+    )
+  document.body.append(control)
+  return control
+}
+
+/** The card shown laid out at its region's top, 420 wide and 58 tall, in its wrapper as wide. */
+const laidCard = () => {
+  const shown = card() as HTMLElement
+  shown.getBoundingClientRect = () =>
+    DOMRect.fromRect({ x: 473, y: 0, width: 420, height: 58 })
+  const wrapper = shown.parentElement as HTMLElement
+  wrapper.getBoundingClientRect = () =>
+    DOMRect.fromRect({
+      x: 473,
+      y: Number.parseFloat(region().style.top) || 8,
+      width: 420,
+      height: 58,
+    })
+}
 
 /** The card's words and the line under them. */
 const said = () => {
@@ -182,6 +226,8 @@ describe('components/game-table/turn-toast', () => {
     expect(live).toHaveAttribute('aria-live', 'polite')
     expect(live).toHaveAttribute('aria-atomic', 'true')
     expect(live).not.toHaveAttribute('role')
+    // A toast area: focus in it steps neither the card nor the roll results (ROADMAP item 147).
+    expect(live).toHaveAttribute('data-toast-area')
     expect(live.parentElement).toBe(document.body)
     expect(live).toHaveClass(
       'pointer-events-none',
@@ -210,6 +256,128 @@ describe('components/game-table/turn-toast', () => {
       'pr-[max(1rem,env(safe-area-inset-right))]',
       'justify-center',
     )
+  })
+
+  it('starts below the sheet’s row of tabs, else the turn panel’s strip, with room for the card and a result, else below the header, before any card shows (ROADMAP item 147)', () => {
+    const { innerHeight } = globalThis
+    globalThis.innerHeight = 844
+    const header = laid(0, 64)
+    const strip = laid(248, 314)
+    const bar = laid(784, 844)
+    try {
+      // On a sheet tab, its row handed up: 8 pixels below it, with no card shown yet.
+      const { update } = setup({
+        place: { header, tabs: laid(117, 161), panel: strip, bar },
+      })
+      expect(card()).toBeNull()
+      expect(region()).toHaveStyle({ top: '169px' })
+      // On Combat, the row not laid out: below the turn panel's strip.
+      update({ place: { header, tabs: laid(), panel: strip, bar } })
+      expect(region()).toHaveStyle({ top: '322px' })
+      // The strip so low that the card and a result would reach past the bar: below the header.
+      update({ place: { header, tabs: laid(), panel: laid(584, 650), bar } })
+      expect(region()).toHaveStyle({ top: '72px' })
+      // On a sheet tab, the bar so near that the card and a result would reach past it: below the
+      // header, by the card's own rule, where the roll results' keeps them below the row, at 169.
+      update({ place: { header, tabs: laid(117, 161), bar: laid(300, 360) } })
+      expect(region()).toHaveStyle({ top: '72px' })
+    } finally {
+      globalThis.innerHeight = innerHeight
+    }
+  })
+
+  it('hears the page scroll only while the turn panel’s strip is given, before any card shows (ROADMAP item 147)', () => {
+    const header = laid(0, 64)
+    const listening = jest.spyOn(document, 'addEventListener')
+    /** What was listened for on the page, of its scrolls. */
+    const scrolls = () =>
+      listening.mock.calls.filter(([type]) => type === 'scroll')
+    try {
+      // On a sheet tab, no strip: no scroll heard.
+      const { update } = setup({ place: { header, tabs: laid(117, 161) } })
+      expect(scrolls()).toEqual([])
+      // On Combat, the strip given: heard in the capture phase, as a scroll doesn't bubble.
+      update({ place: { header, tabs: laid(), panel: laid(248, 314) } })
+      expect(scrolls()).toEqual([
+        ['scroll', expect.any(Function), { capture: true, passive: true }],
+      ])
+    } finally {
+      listening.mockRestore()
+    }
+  })
+
+  it('steps below a control with keyboard focus that it would lie over, where that leaves room for a result below it above the bar, its card in a wrapper as wide (ROADMAP item 147)', () => {
+    const { innerHeight } = globalThis
+    globalThis.innerHeight = 844
+    const control = ringed(150, 200)
+    const tabs = laid(117, 161)
+    try {
+      const { update, onFoot } = endedByButton()
+      update({ place: { tabs, bar: laid(784, 844) } })
+      laidCard()
+      expect(card()?.parentElement).toHaveClass('w-full', 'max-w-[420px]')
+      expect(region()).toHaveStyle({ top: '169px' })
+
+      // The control under the card, which lies from 169 to 227: 8 pixels below it, and the roll
+      // results told where it ends now, to follow it.
+      act(() => control.focus())
+      wait(16)
+      expect(region()).toHaveStyle({ top: '208px' })
+      expect(onFoot).toHaveBeenLastCalledWith(208)
+      // Focus moved to the page's body: back to its own start, the results with it.
+      act(() => control.blur())
+      wait(16)
+      expect(region()).toHaveStyle({ top: '169px' })
+      expect(onFoot).toHaveBeenLastCalledWith(169)
+
+      // The bar at 330: 208, the card's 58 and the gap and a result's 93 would reach past it.
+      update({ place: { tabs, bar: laid(330, 390) } })
+      act(() => control.focus())
+      wait(16)
+      expect(region()).toHaveStyle({ top: '169px' })
+    } finally {
+      globalThis.innerHeight = innerHeight
+      control.remove()
+    }
+  })
+
+  it('stays where it stepped while focus is in it or the pointer on it, so that Undo isn’t moved from under either, and goes back as both leave (ROADMAP item 147)', () => {
+    const { innerHeight } = globalThis
+    globalThis.innerHeight = 844
+    const control = ringed(150, 200)
+    try {
+      const { update } = endedByButton()
+      update({ place: { tabs: laid(117, 161), bar: laid(784, 844) } })
+      laidCard()
+      act(() => control.focus())
+      wait(16)
+      expect(region()).toHaveStyle({ top: '208px' })
+
+      // Focus on Undo, in the card: it stays where it stepped, Undo in it.
+      const undo = screen.getByRole('button', { name: 'Undo' })
+      act(() => undo.focus())
+      wait(16)
+      expect(region()).toHaveStyle({ top: '208px' })
+      expect(region()).toContainElement(undo)
+      // Focus to the page's body: back to its own start, at once.
+      act(() => undo.blur())
+      expect(region()).toHaveStyle({ top: '169px' })
+
+      // Stepped again; the pointer onto the card, and focus to the page's body: it stays.
+      act(() => control.focus())
+      wait(16)
+      expect(region()).toHaveStyle({ top: '208px' })
+      fireEvent.pointerEnter(card() as HTMLElement)
+      act(() => control.blur())
+      wait(16)
+      expect(region()).toHaveStyle({ top: '208px' })
+      // The pointer off it: back to its own start.
+      fireEvent.pointerLeave(card() as HTMLElement)
+      expect(region()).toHaveStyle({ top: '169px' })
+    } finally {
+      globalThis.innerHeight = innerHeight
+      control.remove()
+    }
   })
 
   it('portals nothing before the page has hydrated', () => {
@@ -743,12 +911,15 @@ describe('components/game-table/turn-toast', () => {
     expect(shown).toHaveClass(
       'motion-safe:animate-toast-in',
       'pointer-events-auto',
-      'max-w-[420px]',
+      'w-full',
       'rounded-2xl',
       'border-border',
       'bg-card',
       'text-sm',
     )
+    // As wide as its wrapper, whose 420 pixels at the most are the one width written.
+    expect(shown).not.toHaveClass('max-w-[420px]')
+    expect(shown.parentElement).toHaveClass('w-full', 'max-w-[420px]')
     expect(
       shown.className.split(' ').filter(name => name.includes('animate')),
     ).toEqual(['motion-safe:animate-toast-in'])
@@ -771,9 +942,12 @@ describe('components/game-table/turn-toast', () => {
     const { onFoot } = heldToTheEnd()
     const shown = card() as HTMLElement
     // As the card's entry draws it: 8 pixels up, which moves its drawn box but not its box as
-    // laid out, 58 pixels tall at the top of its region, 64 pixels down.
-    region().getBoundingClientRect = () =>
-      ({ top: 64, bottom: 64, height: 0 }) as DOMRect
+    // laid out, 58 pixels tall at the top of its wrapper, at its region's top, 64 pixels down
+    // (ROADMAP item 147).
+    const wrapper = shown.parentElement as HTMLElement
+    expect(wrapper).not.toBe(region())
+    wrapper.getBoundingClientRect = () =>
+      ({ top: 64, bottom: 122, height: 58 }) as DOMRect
     shown.getBoundingClientRect = () =>
       ({ top: 56, bottom: 114, height: 58 }) as DOMRect
     Object.defineProperty(shown, 'offsetHeight', { value: 58 })

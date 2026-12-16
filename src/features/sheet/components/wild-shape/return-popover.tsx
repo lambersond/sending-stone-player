@@ -48,11 +48,12 @@ export function ReturnPopover({ anchor }: Readonly<{ anchor: HTMLElement }>) {
         modal={false}
         returnFocus={false}
       >
+        {/* Over the toasts, 100001, and the dice, 100000, as the cog's settings are (item 148). */}
         <div
           ref={setFloating}
           style={floatingStyles}
           aria-labelledby={titleId}
-          className='z-50 flex w-72 max-w-[calc(100vw-1rem)] flex-col gap-2.5 rounded-xl border border-border bg-card p-3.5 text-sm text-text-primary shadow-xl'
+          className='z-[100002] flex w-72 max-w-[calc(100vw-1rem)] flex-col gap-2.5 rounded-xl border border-border bg-card p-3.5 text-sm text-text-primary shadow-xl'
           {...getFloatingProps()}
         >
           <p id={titleId} className='font-semibold'>

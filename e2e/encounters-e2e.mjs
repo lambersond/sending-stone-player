@@ -10,19 +10,22 @@
 // bar's Combat tab and Pip's tab above the sheet marked too. The Combat tab held from the Character
 // tab ends Pip's turn in the den, the arena untouched, the toast naming it, and Undo takes it back.
 // Pip's tab chosen: its panel, End turn and the header's line; End turn moves the den alone; the
-// arrow keys, Home and End between the tabs. Both turns the seat's: the hold ends Thorin's in the
-// encounter shown. Pip's initiative, cleared in Foundry, rolled from its tab into the den while the
-// Gamemaster has the arena up (module 0.51.0), the arena untouched; its attack's picker lists the
-// Wolf, not the Goblin. Bob sees the arena alone (the owner's Q2 A); the Gamemaster at Thorin's page
-// sees both tabs; at 1280 the tabs sit in the Combat column, its line following the tab chosen, and
-// at 768 in the pane beside the rail. The den unchosen, then chosen again (item 19's rule, read per
-// scene); then ended. Screenshots to SHOTS at 390, 768 and 1280, in both themes. SKEW=050: module
-// 0.50.0, the same, but Pip's tab offers no initiative into the den, which that module takes only
-// where its Gamemaster has it up, and nothing is sent; no screenshots. Synthetic characters only.
+// arrow keys, Home and End between the tabs. On a shorter phone, 390 × 560, the turn's card's
+// region starts below the turn panel's strip, under the tabs, and follows it as the Combat pane
+// scrolls and the strip sticks at its top (item 147). Both turns the seat's: the hold ends Thorin's
+// in the encounter shown. Pip's initiative, cleared in Foundry, rolled from its tab into the den
+// while the Gamemaster has the arena up (module 0.51.0), the arena untouched; its attack's picker
+// lists the Wolf, not the Goblin. Bob sees the arena alone (the owner's Q2 A); the Gamemaster at
+// Thorin's page sees both tabs; at 1280 the tabs sit in the Combat column, its line following the
+// tab chosen, and at 768 in the pane beside the rail. The den unchosen, then chosen again (item
+// 19's rule, read per scene); then ended. Screenshots to SHOTS at 390, 768 and 1280, in both
+// themes. SKEW=050: module 0.50.0, the same, but Pip's tab offers no initiative into the den, which
+// that module takes only where its Gamemaster has it up, and nothing is sent; no screenshots.
+// Synthetic characters only.
 // Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
 import {
   BASE, BOB, activeScene, browse, character, check, companion, finish, foundryWorld, launch, newCampaign, note, npc,
-  part, place, postsOf, same, sceneWorld, settled, shootBoth, sideways, sql, startModule, until, wait,
+  part, place, postsOf, same, sceneWorld, settled, shootBoth, SHOTS, sideways, sql, startModule, until, wait,
 } from './world-030.mjs'
 
 /** Module 0.50.0, which takes initiative only into the encounter the Gamemaster has up. */
@@ -154,6 +157,45 @@ const toastText = seat => seat.page.locator('[data-turn-toast]').innerText().cat
 async function shots(name, seats) {
   for (const seat of seats) await shootBoth(seat, `encounters-${name}`)
 }
+/**
+ * Where the turn's card starts (item 147): the top set on its region, which is there with no card
+ * too, and the region's own top; and where it should, worked out here from the page's boxes, never
+ * read from the app. The first laid out and on screen of the game's prompts under the shown sheet's
+ * row of tabs, the row, and below 1024 px the turn panel's sticky strip (`first`), 8 px below its
+ * bottom rounded up (`start`), where that, the card with Undo, the gap and one roll result (158 px)
+ * fit above the floor, the top of the table's bar where it lies along a phone's foot, else the
+ * window's (`roomy`); else, and on a phone turned sideways (wider than tall, under 500 px), 8 px
+ * below the table's header (`under`, `want`).
+ */
+const turnPlace = page => page.evaluate(() => {
+  const boxOf = el => {
+    const b = el?.getBoundingClientRect()
+    return b ? { top: b.top, bottom: b.bottom, left: b.left, right: b.right, width: b.width, height: b.height } : null
+  }
+  const shown = b => !!b && b.bottom > 0 && b.top < innerHeight
+  const region = document.querySelector('body > [aria-live="polite"][aria-atomic="true"]')
+  const row = [...document.querySelectorAll('[role=tablist][aria-label="Character sheet"]')].map(tabs => tabs.parentElement).find(el => shown(boxOf(el))) ?? null
+  const pane = row?.parentElement
+  const prompts = pane?.querySelector(':scope > section[aria-labelledby$="dice-asks-heading"]') ?? pane?.querySelector(':scope > section[aria-labelledby$="prompts-heading"]') ?? null
+  const strip = innerWidth < 1024 ? document.querySelector('[data-turn-panel]') : null
+  const header = document.querySelector('a[aria-label="All characters"]')?.closest('header')
+  const bar = boxOf(document.querySelector('nav[aria-label="Table"]'))
+  const floor = bar && bar.height > 0 && bar.width > bar.height && bar.top > 0 && bar.top < innerHeight ? bar.top : innerHeight
+  const [first, firstBox] = [['prompts', prompts], ['row', row], ['panel', strip]].map(([name, el]) => [name, boxOf(el)]).find(([, b]) => shown(b)) ?? [null, null]
+  const start = firstBox ? Math.ceil(firstBox.bottom) + 8 : null
+  const roomy = start !== null && start + 158 <= floor
+  const sideways = innerWidth > innerHeight && innerHeight < 500
+  const headerBox = boxOf(header)
+  const headerStart = shown(headerBox) ? Math.ceil(headerBox.bottom) + 8 : null
+  const ruled = roomy && !sideways
+  return {
+    set: region?.style.top ?? null, top: boxOf(region)?.top ?? null, first, firstEnd: firstBox?.bottom ?? null, start, roomy, sideways,
+    floor, headerEnd: headerBox?.bottom ?? null, under: ruled ? first : 'header', want: ruled ? start : headerStart,
+  }
+})
+/** Whether the card's region starts where `turnPlace` says it should: its set top, and its own. */
+const placed = at => at.want !== null && at.set === `${at.want}px` && Math.abs(at.top - at.want) <= 0.5
+const placeWords = at => `set ${at.set}, want ${at.want}px (8 px below the ${at.under}); ${at.first ?? 'nothing'} ends ${at.firstEnd === null ? '-' : Math.round(at.firstEnd)}, the header ${Math.round(at.headerEnd)}, floor ${Math.round(at.floor)}${at.sideways ? ', sideways' : ''}`
 
 const phone = await open(390, 844)
 const tablet = await open(768, 1024)
@@ -277,6 +319,73 @@ check(same(steps, [
   'ArrowRight:encounter-tab-fight/encounter-tab-fight',
 ]), `ArrowLeft, ArrowRight, Home and End move focus and the choice between the tabs, wrapping (${steps.join(', ')})`)
 
+// ---- 4b. The card follows the turn panel's strip as the Combat pane scrolls (item 147) ----
+// On a phone short enough for the Combat pane to scroll with both encounters, the card's region,
+// whose top is set with no card too, starts 8 px below the strip under the encounters' tabs; the
+// pane scrolled past the tabs, the strip sticks at its top, and the region follows it within a
+// frame: the page measures in the frame the scroll is heard in, in a frame callback its own scroll
+// listener asks for, and React sets what it measured in a task after that frame, which a busy
+// machine may run after the next frame begins. So it's read where it can't come late: a scroll
+// listener added here, after the page's, asks for a frame callback that runs just after the page's
+// measure, and the task that callback posts comes after React's (`measured`). No turn ends here.
+part('4b. the card follows the turn panel')
+{
+  const short = await open(390, 560)
+  await combatShown(short)
+  await until(async () => (await tabsOf(short)).length === 2 && (await short.page.locator('[data-turn-panel]').count()) === 1, 'both encounters\' tabs at 390 × 560', 15_000)
+  // The pane is mounted on every tab, so both are there before the click is drawn; the page sets the
+  // region's top a frame and a task after the pane is laid out. So it's read once the strip shows
+  // and the page has set the top where the boxes say, or 3 s on, never before the page measures.
+  await short.page.locator('[data-turn-panel]').waitFor({ state: 'visible', timeout: 10_000 })
+  await until(async () => placed(await turnPlace(short.page)), 'the card\'s region set below the strip at 390 × 560', 3_000).catch(() => {})
+  const top = await turnPlace(short.page)
+  const tabsEnd = await encounterTabs(short).evaluate(tabs => tabs.getBoundingClientRect().bottom)
+  const stripTop = await short.page.locator('[data-turn-panel]').evaluate(strip => strip.getBoundingClientRect().top)
+  check(top.under === 'panel' && placed(top) && stripTop >= tabsEnd,
+    `at 390 × 560 on Combat, the card's region starts 8 px below the turn panel's strip, under the encounters' tabs (ending ${Math.round(tabsEnd)}), with room above the bar (${placeWords(top)})`)
+  // The pane scrolled by the tabs' height and 40 px more; the region's set top read in the task after
+  // the frame the page measures in, and in each of the ten frames after the scroll, for the frame
+  // it's drawn in and where it rests.
+  const scrolled = await short.page.evaluate(() => {
+    const strip = document.querySelector('[data-turn-panel]')
+    let pane = strip.parentElement
+    while (pane && !/auto|scroll/.test(getComputedStyle(pane).overflowY)) pane = pane.parentElement
+    if (!pane || pane.scrollHeight <= pane.clientHeight) return Promise.resolve({ scrolls: false, pane: pane ? [pane.scrollHeight, pane.clientHeight] : null })
+    const region = document.querySelector('body > [aria-live="polite"][aria-atomic="true"]')
+    const tabs = document.querySelector('[role="tablist"][aria-label="Encounters"]').getBoundingClientRect()
+    const tops = []
+    let measured = null
+    const from = Math.round(strip.getBoundingClientRect().top - pane.getBoundingClientRect().top)
+    const room = pane.scrollHeight - pane.clientHeight
+    return new Promise(resolve => {
+      document.addEventListener('scroll', () => {
+        requestAnimationFrame(() => {
+          const { port1, port2 } = new MessageChannel()
+          port1.onmessage = () => { measured = region.style.top }
+          port2.postMessage(null)
+        })
+      }, { capture: true, once: true })
+      const look = () => {
+        tops.push(region.style.top)
+        if (tops.length < 10) requestAnimationFrame(look)
+        else {
+          const box = strip.getBoundingClientRect()
+          const want = `${Math.ceil(box.bottom) + 8}px`
+          resolve({ scrolls: true, by: pane.scrollTop, from, room, stuck: Math.abs(box.top - pane.getBoundingClientRect().top) <= 1, want, measured, frame: tops.indexOf(want), last: tops.at(-1) })
+        }
+      }
+      pane.scrollTop += tabs.height + 40
+      requestAnimationFrame(look)
+    })
+  })
+  const after = await turnPlace(short.page)
+  check(scrolled.scrolls && scrolled.stuck && scrolled.measured === scrolled.want && scrolled.last === scrolled.want && after.under === 'panel' && placed(after),
+    scrolled.scrolls
+      ? `the pane scrolled ${scrolled.by} px of its ${scrolled.room}, past the tabs, the strip ${scrolled.from} px below its top before: the strip stuck at its top, and the region 8 px below it, ${scrolled.want}, within a frame, set by the task after the frame the page measures in (${scrolled.measured}); drawn ${scrolled.frame < 0 ? 'in none of the ten frames' : `in frame ${scrolled.frame + 1}`} after the scroll (${placeWords(after)})`
+      : `at 390 × 560 the Combat pane doesn't scroll with both encounters (${JSON.stringify(scrolled.pane)}): a shorter seat is wanted`)
+  await short.view.close()
+}
+
 // ---- 5. Both turns the seat's: the hold ends the one in the encounter shown ----
 part('5. both turns the seat’s')
 await denFight.setTurn(2, 1)
@@ -340,7 +449,18 @@ for (const seat of [tablet, desk]) {
   if (seat.width < 1024) await seat.character()
   await switcherTab(seat, /^Pip/).click()
 }
+if (SHOTS) {
+  // The turn's card from part 5's hold lies over the companions' row at 390, under the pointer
+  // still on Pip's tab, and holds its place there until the pointer moves: Pip's pane, chosen for
+  // the first time, handed nothing up as the card came (docs/plans/batch-19/toasts.md, Risks). The
+  // pointer leaves it, to the window's left edge, as wildshape's part 24 moves it away, so that the
+  // shots show the card below Pip's row of tabs; and once they're taken the card is waited out, as
+  // it would lie over the Initiative tile clicked next.
+  await phone.page.mouse.move(5, 600)
+  await wait(300)
+}
 await shots('pip', seats)
+if (SHOTS) await until(async () => (await phone.page.locator('[data-turn-toast]').count()) === 0, 'the turn\'s card gone at 390', 15_000)
 if (OLD) {
   check(initiativeRows() === rolledFrom && denFight.combatants.get('cbPip').initiative === null && arenaUntouched(),
     `nothing is sent to the game: no initiative asked of it, the den's Pip still unrolled, the arena's untouched (${initiativeRows() - rolledFrom} sent)`)

@@ -19,6 +19,250 @@ one. ROADMAP.md began with v0.34, so the versions before it have none, and an it
 version's list names that version, such as v0.44 item 4. v1.x's list is renumbered as it changes,
 so an item from it is named with its number when it was built, which may since be another's.
 
+## v0.62.0-rc
+
+### Fixes
+
+- **Menus, popovers and tips over the toasts.** Seven menus, popovers and tips now open over the
+  roll results, the turn's card and the dice, as the cog's settings and the Rolls list already did:
+  the menu of a row, a roll, concentration or a description's link; a counter's "Spend Second Wind"
+  or "Restore Second Wind"; "Hit points", from its tile; "Use d10 hit dice" or "Use hit dice", from
+  a Use button's right-click or long-press; Wild Shape's "Return to Elowen?"; a coin's exact amount,
+  under its name, such as "Gold", from its shortened amount, as 12.8k GP; and a condition's tip with
+  its rules. Before, one opened from the sheet where a toast lay, by a click, a tap, a right-click
+  or a long-press, or a tip shown there on hover or keyboard focus, was partly under the toast until
+  it went, or, for a result that waits, until its × was pressed, which closed the menu too; and on
+  a phone a menu could lie almost wholly under a toast. Item 109 moved the results below a row's
+  whole menu where focus showed its ring, but below only the control with focus in the popovers;
+  that rule's case for a row's menu goes, as no menu now lies under the toasts. A toast's time runs
+  on while it's covered, as chosen: a result that doesn't wait goes at its 4 seconds, and a waiting
+  one stays, still waiting, its Roll damage in reach once the menu closes. A menu opened in the
+  party sheet, over the toasts already, and one from a toast's own Roll damage, drawn inside it, are
+  as they were; the windows still open over everything, and the notes' Move and the use window's
+  over-limit warning stay inside their windows. (app, item 148)
+
+### Enhancements
+
+- **The turn's card below the tabs, where there's room.** The card that says "Your turn has ended.",
+  with Undo, after End turn comes up 8 px below the sheet's row of tabs, the character's or a
+  companion's, on any sheet tab, or below the game's prompts under that row while it asks any; and
+  on a phone's or tablet's Combat tab, with an encounter under way, below the turn panel's strip,
+  which stays at the top of the Combat pane as it scrolls, so that the card follows it up past the
+  encounters' tabs. On a phone, 390 × 844, on Combat, it starts at about 322 px, below the strip,
+  the panel's heading and what it says next in sight; at 768 px on Combat, "Next:" and End turn are
+  clear of it; and from 1024 px it comes below the character's or the companion's tabs, on the
+  sheet's side. It takes that place only where the card, a gap and one roll result, 158 px in all,
+  fit above the table's bar at a phone's foot, else above the window's foot; where they don't, as on
+  a phone 390 × 520 on Combat, and wherever the window is wider than tall and under 500 px high, as
+  on a phone turned sideways, on Combat and on a sheet tab alike, it keeps its place below the
+  header, or the Also playing strip, as before. So it does on Chat, on Combat with no encounter, and
+  for a character with no sheet, over its companions' row where it has one. Before, it came up below
+  the header or the strip at every width: from 1024 px over the companions' row of tabs, each
+  companion's tab under it, the character's own tab at the row's left clear of it at 1280 and half
+  covered at 1024; on a phone's Combat tab over the top of the turn panel, its heading half hidden,
+  the heading taking focus after End turn's own button, not after a hold; after a hold of the bar's
+  Combat tab, over the sheet's tabs, or with two encounters over theirs; and at 768 px over "Next:"
+  and the top of End turn, where a companion is next. Its look, words and times are as they were:
+  5 seconds, or 8 with Undo, standing still while the pointer or focus is on it. (app, item 147)
+- **Roll results below the turn panel, and in one column on a wide screen.** A roll's result starts
+  as before below the game's prompts or the sheet's row of tabs, and below the turn's card while it
+  shows. Where neither shows, on a phone's or tablet's Combat tab with an encounter under way, it
+  now starts 8 px below the turn panel's strip, by the card's room rule, whether a card shows or
+  not, following the strip as the pane scrolls, where it started below the header, over the strip;
+  else below the header, as on a phone turned sideways. From 1024 px, with the combat and chat
+  column beside the sheet, the results keep to the sheet's side, as the card does: the card first,
+  the results under it, neither over the column. Before, they were centred on the whole screen, so
+  that at 1280 the log ran from about 416 to 864 px, over the column from 780. The card is up to
+  420 px wide and the log 448, each centred on the sheet's side. Their 4 seconds are as they were.
+  (app, item 147)
+- **The turn's card steps below keyboard focus, and holds while it's used.** Within the card's
+  seconds, where a control the keyboard reaches, such as a tab or a button of the header card, lies
+  under the card, or its focus ring does, the card steps to 8 px below the control's own box,
+  rounded up, as item 109 sends the roll results, and the results follow it; it comes back as focus
+  leaves. It steps only where it, a gap and one result fit above the table's bar at a phone's foot,
+  else the window's foot; otherwise it stays. Focus on Undo, or anywhere in the card or the results,
+  moves neither. While the pointer is on the card or focus is in it, the card holds where it is
+  drawn, stepped or not, through a resize too, so that Undo never moves under a press or from under
+  focus; once both have left, it goes where it should at once. Before, the card never moved for
+  focus, and a tab the keyboard reached under it stayed under it. The results' own step now measures
+  to the phone's bar too, where it measured to the window's foot. (app, item 147)
+
+### Maintenance
+
+- **End-to-end checks.** Three suites follow the toasts where they moved. `toasts`' `measurePlace`
+  learns the turn panel's strip, where the sheet's row isn't shown and the strip leaves room for the
+  card and a result above the floor, and its T18, on Combat during the fight at 390 and 768, finds
+  the results 8 px below the strip, not the header, the header's back link still in reach.
+  `favoriting` at 1280: in one column the log no longer lies over the Longsword's chips at the rows'
+  right, so the part scrolls Stealth's roll, its row's whole width from its left, under the log's
+  place instead, rolled by Enter as before, and one check more finds the log in one column, its
+  right edge left of the combat and chat column's left edge and its centre that of the sheet's side;
+  its wants go from 130 and 96 (`DND5E6=1`) to 131 and 97, its two module runs' 9 and 6 unchanged.
+  `wildshape` part 24 moves the pointer to the window's foot and clicks the Owl's Perception once no
+  card is drawn, waiting up to 15 s: the card from part 5's End turn may lie over the Owl's first
+  rows, below its row of tabs, or over the switcher, where it came below the header while the Owl's
+  sheet was on its way, under the pointer still on the Owl's tab, which holds it; its wants
+  unchanged (111, 37 and 8). Each of two scratch builds, made and put back by the builder and made
+  again by its break review, failed where it should, at the same check and count both times: the
+  strip never handed to the toasts failed `toasts` at T18 at 390 × 844, the results at 76 px, not
+  270 (58 of 153 checks), and the results' region without the sheet's side failed `favoriting`'s
+  one-column check, the log at about 416 to 864 against the column at 780 (97 of 131). `endturn`
+  gains twelve checks, each place worked out in the page from the boxes, the room rule's 158 px and
+  the bar's top: in part 2, at 390 on Combat, the card's region 8 px below the turn panel's strip,
+  with room for a result above the bar, the strip's heading and "Next:" their own at their centres;
+  in part 5, at 390 on Character, 8 px below the sheet's row of tabs; in part 8, at 768 on Combat,
+  below the strip, "Next:" and the panel uncovered; in part 9, at 1280, below the sheet's row on its
+  side, then, with the window 560 px tall and the sheet scrolled 60 px, Tab onto the header card's
+  first control under the card stepping the region below it within a frame, read so that no late
+  frame can move it, Shift+Tab's own measure let finish first; the card holding there as focus moves
+  onto Undo, and as the mouse, rested 300 ms on its words, presses them, focus going to the page;
+  and in part 25, on a phone turned sideways, 844 × 390, toasts on, no horizontal page scroll, the
+  card 8 px below the header on Thorin's tab and on Combat, and, with a Longsword hit's result
+  waiting, its d20 forced to 15, the results 8 px below the card's foot, the result's foot within
+  390 and its Roll damage its own; then, at 390 × 520 on Combat, too short for the card and a result
+  below the strip, the card 8 px below the header. Its wants go from 73, 77 (`MIDI=1`) and 73
+  (`DND5E6=1`) to 85, 89 and 85, `SKEW=035`'s 5 unchanged, and its time in `lanes.conf` from 859 to
+  955 s. `encounters` gains part 4b, a phone at 390 × 560 on Combat with both encounters' tabs, two
+  checks at no turn's end: the card's region 8 px below the strip, under the tabs, with room above
+  the bar; and, the pane scrolled past the tabs and the strip stuck at its top, the region 8 px
+  below it again within a frame. The plan's 390 × 640 left the pane too little to scroll for the
+  strip to stick. Its wants go from 37 and 37 to 39 and 39, the `SKEW=050` run reaching the part as
+  the main does, and its time from 119 to 106 s; Pip's shots are taken with the pointer moved off
+  the card. `toasts` gains T10b, after T10's tail at 390 and 768, the Longsword's hit waiting for
+  Alice, two checks at each width: a row's own menu, from a long-press held low on Second Wind's
+  name at 390 and a right-click on Breath Weapon's name left of the toast at 768, reaching under the
+  toast and its own at the overlap's centre; and the hit points popover, from its tile under the
+  waiting toast, hanging over it and its own there; each closed by Escape, the toast still there,
+  still waiting, its Roll damage in reach. Its want goes from 153 to 157, and its solo time from 484
+  to 511 s. Shots, where `SHOTS` is set: `endturn-sideways-sheet` and `endturn-sideways-combat`,
+  light and dark; `toasts-390-menu-over` and `toasts-390-hp-over`, and the same at 768, light; and
+  part 25's retaken, as the card now lies below the strip on Combat. The plan's proofs, the six it
+  first named made by the lane in place and all of them by its reviews and rounds in scratch builds,
+  each put back, failed at the checks they name: the strip never handed to the card at `endturn`
+  part 2 and at 4b's first check (4 of 85 and 22 of 39 checks); the scroll listener removed at 4b's
+  second (23 of 39); `choice-menu.tsx` back at `z-50` at T10b's menu check at 390; the card's step
+  turned off at part 9's step check (34 of 85); its hold dropped at the hold on focus, and, with
+  that check only noted, at the press, Undo's click lost, as the suite then pressed Undo; and a
+  measure a frame late at the step check (34 of 85). Three passed at first and failed only once
+  their checks changed: the sideways rule dropped, at part 25 (80 of 85) once the suite's first fix
+  round read the places with a card shown, where a stale read of the Combat place had let it pass;
+  the room rule dropped, at the check at 390 × 520 that round added (83 of 85), as no check reached
+  that rule before; and the pointer's hold dropped, at the press's check (36 of 85), the focus check
+  passing, once the minor round pressed the card's words after a 300 ms rest, where the press had
+  been on Undo, whose focus held the card. A frame forced late by a 150 ms busy task left both
+  suites passing, as their reading is built for. Two of the reviewer's own, the hit points popover
+  back at `z-50` and the results not placed below the card, failed at T10b and at part 25's card and
+  result. `e2e/README.md`'s 64 suites and 151 runs stand, as no suite or run is added. (app, items
+  147 and 148)
+- **Jest tests.** `src/utils/toast-place.test.ts`, new, takes the placement rules' cases from the
+  rolling feature's `roll-toasts.test.ts`, where the toasts start (U24, U26) and what has keyboard
+  focus under them (U27), and adds U28, the floor: the table's bar's top where it lies along a
+  phone's foot within the window, else the window's height; U29, a start that counts only with room
+  for the card and one result, which never falls through to the next element; and U30, the card's
+  and the results' starts as tables, among them a window wider than tall at 900 × 480 and
+  900 × 500, and one taller than wide under 500 px high; with rows in U26 for the floor and the
+  room below the first toast, and in U27 for focus in the other toast area, the turn's card's Undo.
+  `src/hooks/use-toast-place.test.tsx`, new, pins the hand-up: the shown pane's row of tabs and its
+  prompts handed up and taken back as it's hidden, and the place of a pane shown as another is
+  hidden kept, in one render or after it. In `turn-toast.test.tsx`, four cases: the card below the
+  sheet's tabs, else the strip with room, else the header, before any card shows; the page's scroll
+  heard only while a strip is given; the step below a control with keyboard focus, where a result
+  fits below it above the bar, the card in a wrapper as wide; and the hold while focus is in the
+  card or the pointer on it, until both leave. In `roll-toasts.test.tsx`, the results below the
+  strip on a phone's Combat tab, watched and measured again within a frame as its pane scrolls, and
+  below the header where it leaves no room; their region's class from 1024 px (C8); and their step
+  held back where the first toast has no room above the bar, and made once the bar, moved, leaves
+  room. `game-table.endturn.integration.test.tsx` starts the card below the header on a wide screen,
+  not the strip in the column, and the card and the results below the strip on a phone's Combat tab,
+  or below the header where it leaves no room, and its wide-screen case finds both toasts in one
+  column; `game-table.companions.integration.test.tsx` starts the card below the shown pane's row of
+  tabs, not a hidden companion's, and below the game's prompts under it while it asks any; and
+  `game-table.loans.integration.test.tsx` finds the turn's card of a lent character at 169 px, below
+  the row of tabs, where it was at 125, below the Also playing strip; the roll results were at 169
+  there already, and 125 on Combat. A case that needs a window taller than jsdom's 768 px sets it to
+  844 and puts it back after. Each of the seven menus' tests that opens it pins its class,
+  `z-[100002]`: `roll-menu.test.tsx`, `uses-button.test.tsx`, `hit-points-menu.test.tsx`,
+  `hit-dice.test.tsx`, `wild-shape.test.tsx`, `inventory-tab.test.tsx` and
+  `description-link.test.tsx`. U27's case for focus in a row's menu goes, as its row for the cog's
+  settings pins what a raised menu takes, and C25's in `roll-toasts.test.tsx` gives way to focus in
+  something drawn under the toasts at a z-index of its own, as the combat tracker's sticky header
+  is, their region's z-index read and not the log's. In all, 458 suites and 12,332 tests, where
+  v0.61.0-rc had 456 and 12,293. (app, items 147 and 148)
+- **Refactors.** The toasts' placement rules, `TOAST_GAP`, `toastTop`, `belowTurn`, `FOCUS_RING`,
+  `keyboardFocusUnder`, `clearOfFocus` and the helpers they read, move from the rolling feature's
+  `roll-toasts.ts` to `src/utils/toast-place.ts`, and `useToastTop` and `useClearOfFocus` from its
+  hooks to `src/hooks/`, as the turn's card and the roll results share them; the card no longer
+  imports the rolling feature's own hook, and the rest of `roll-toasts.ts`, the toasts' own
+  bookkeeping, stays. The move alone changed nothing, and the new rules join them there. Beside
+  them, new: `ToastPlace` and `SheetPlace` in `src/types/toasts.ts`; `TOASTS_BESIDE`, the padding
+  that keeps both toasts to the sheet's side from 1024 px, in `src/constants/toasts.ts`, where the
+  card had it as a class of its own; `ToastPlaceContext`, `useToastPlace` and `useHandSheetPlace` in
+  `src/hooks/use-toast-place.ts`, by which the shown pane hands up its row of tabs and prompts and
+  the roll results read the strip and the bar; and the table's `useToastShare`, which holds them all
+  and gives the turn's card its place. (app, item 147)
+- **Docs for v0.62.** README.md's supported-versions table gains no row: v0.62.0's comes with batch
+  20's module work, which is to join this release. The batch's plans in `docs/plans/batch-19/` are
+  made true where the build differs from them, each change with a line saying it was changed to
+  match the build: the shapes the rules and the table share written as `type` aliases, where
+  `toasts.md` showed `interface`s; both start rules asking `startWithRoom`, which carries the
+  owner's answer for a phone turned sideways, so that on Combat the results keep today's place too,
+  with U30's rows as built and one taller than wide from the fix round; `favoriting`'s part at 1280
+  scrolling Stealth's roll, where `toasts.md` said the Longsword's; `wildshape`'s part 24 moving the
+  pointer to the window's foot before its wait; the cases the toasts lane's round for minor points
+  added, which `toasts.md` didn't list, the companions integration case among them, and the ten
+  faults they pin; Jest's counts as built; the raise's comment on two lines in two of the seven,
+  where `layers.md` said one; the README's check 4 at today's place on the character's tab too, and
+  its six checks as ROADMAP.md now holds them; each lane's fix round and round for minor points,
+  with its reviewer's proofs; the card's and the results' heights as the e2e measured them, and the
+  strip's foot on a phone turned sideways, beside the room rule's 158 px, in the README and
+  `e2e.md`; the two landings, and the wide shots looked at, `favoriting`'s showing no result or
+  card; the final checks, 150 of the 151 runs at their wants; and three found items, numbered
+  from 178. The lanes had written their builds into their plans as they went: in the README, by
+  `layers`, C25's case replaced and its bullet under Jest, and by `toasts`, the card's hold among
+  the items found and the No sheet point's last two sentences; `layers.md`'s C25 case, replaced
+  where it was to be deleted, and `toasts.md`'s overlap with it; `toasts.md`'s risks of what comes
+  under the card while it holds and of a companion's tab chosen for the first time; and much of
+  `e2e.md`. A line in each names what the lanes wrote. `e2e.md` gains `lanes.conf`'s times, its
+  proofs as made, three of which passed at first until the fix round and the round for minor points
+  made them fail, and its size as built, about 600 lines and eight new shots. The table's comment on
+  its header says the toasts start below it only where nothing under it takes them, as
+  `resultsStart` and `cardStart` say, as do five older comments on it that the batch had left
+  untrue, in `CharacterPaneProps`, `TableHeader`, `RollToasts`, `CompanionPane` and
+  `CreatureSheets`; and the toasts' own comment and `overToasts`' JSDoc name the sheet's menus,
+  popovers and tips, raised, among what lies over them. `e2e/README.md`'s counts stay, 64 suites and
+  151 runs, as no suite or run is new, and its moments the suites had wrong under load gain one, the
+  turn's card's region read in a task after the page's own measure, in `endturn` part 9 and
+  `encounters` 4b, with part 9's Shift+Tab measure let finish before Tab and its pointer rested
+  300 ms before its press. Its known load races are three, as it lists `companions`' tap on a
+  creature's tab, lost as its page hydrates (item 167), which the batch's final checks met under
+  `MIDI=1`. The module's documents are as they were, as nothing it sends or takes changes: its
+  protocol stays 2. (app, items 147 and 148)
+- **ROADMAP kept current.** ROADMAP.md gains a v0.62 section, the release candidate, built and not
+  yet tagged, listing six checks to make at the table before module v0.62.0 is tagged, each of items
+  147 and 148 and made with the module Foundry has, none of them changing it, as batch 19 changes
+  none of its files; batch 20's module work is to join it, with checks of its own. The six: on a
+  phone's Combat tab, the card below the turn panel, a waiting result below it in reach, and the
+  card following the panel up as the pane scrolls; on a tablet, "Next:" and End turn clear of the
+  card; on a wide screen, the card below the tabs on the sheet's side, and a roll under it in one
+  column; on a phone turned sideways, the card below the header, on Combat and on the character's
+  tab, as chosen; the keyboard's step and Undo's hold at 1280 px; and a row's menu, the hit points
+  popover and a condition's tip over a result. The earlier sections' checks stay as they were,
+  v0.61's still its release candidate's. Under "Before v1.0", batch 19 reads as done, as batch 17
+  does, and items 147 and 148 give way to one done line; the plan's opening says batches 1 to 6, 8
+  to 17 and 19 are done, and, in its last clause, that the batches left were to come 19, 20 and then
+  18, in the past tense as 19 is done; the batch list changes in nothing else. Under "Found while
+  building Batch 19", new, numbered from 178, as batch 20's plan holds 177: a mouse's press on a
+  stepped roll result, lost, as the results have no hold (178); what comes under the turn's card
+  while it holds, left under it, with a companion's tab chosen for the first time and a resize
+  (179); and a press the moment the pointer reaches a stepped card, which can send it back (180).
+  The three are in no batch yet. The known limits' line that the turn's toast doesn't move for focus
+  gives way to two: the card's hold, through a resize and over what comes under it, and the card
+  below the header over the sheet's tabs on a phone turned sideways, unless the keyboard's focus is
+  on a tab under it. Its line that a click's toast lies over the second list's first favorite at
+  about 1296 to 1435 px names each list's now, as the toasts keep to the sheet's side. Item 167, in
+  no batch, gains that batch 19's final checks met it again, under `MIDI=1`, and that it passed run
+  again alone. (app)
+
 ## v0.61.0-rc
 
 ### Features

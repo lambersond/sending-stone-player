@@ -66,6 +66,7 @@ describe('features/sheet/components/hit-points-editor/hit-points-menu', () => {
     await renderMenu()
 
     expect(screen.getByRole('dialog', { name: 'Hit points' })).toBeVisible()
+    expect(screen.getByRole('dialog')).toHaveClass('z-[100002]')
     expect(field('Hit points')).toHaveValue('22')
     expect(described(field('Hit points'))).toBe('of 30')
     expect(field('Temporary hit points')).toHaveValue('3')

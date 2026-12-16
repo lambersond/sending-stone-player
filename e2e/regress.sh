@@ -93,8 +93,10 @@ run rolling 47 MIDI=1 SHOTS=$O/shots-022
 run sync 62 SHOTS=$O/shots-022
 run favres 21 SHOTS=$O/shots-023
 # Item 109, in T10a at 390 and 768: keyboard focus on the first control in Actions under the
-# waiting toast starts the toasts 8 px below it, and Tab on past their place puts them back.
-run toasts 153 TIMEOUT=900 SHOTS=$O/shots-026
+# waiting toast starts the toasts 8 px below it, and Tab on past their place puts them back. Item
+# 148, in T10b at both: a row's own menu and the hit points popover, where they reach under the
+# waiting toast, drawn over it, and the toast still waiting once Escape has closed them.
+run toasts 157 TIMEOUT=900 SHOTS=$O/shots-026
 run gmerr 58 SHOTS=$O/shots-025
 run gmroll 73 SHOTS=$O/shots-026
 run gmroll 6 SKEW=1 MODULE=$O/module-0.22.0 SHOTS=$O/shots-026
@@ -216,10 +218,15 @@ run alone 7 SKEW=035 MODULE=$O/module-0.35.0 SHOTS=$O/shots-036
 run alone 7 SKEW=040 MODULE=$O/module-0.40.0 SHOTS=$O/shots-041
 # Module 0.36.0: ending a turn from the app, the character's or a companion's: the turn panel's
 # End turn and the Combat tab held, as the user's End Turn prototype draws them, with Undo; and
-# module 0.35.0 (neither). Its screenshots from the first run only.
-run endturn 73 TIMEOUT=900 SHOTS=$O/shots-036f
-run endturn 77 MIDI=1 TIMEOUT=900
-run endturn 73 DND5E6=1 TIMEOUT=900
+# module 0.35.0 (neither). Item 147: the card's place, below the turn panel's strip on Combat at 390
+# and 768 and below the sheet's row of tabs on Character at 390 and 1280; its step below a control
+# with keyboard focus under it, and its hold while focus is in it or a press is on it, at 1280 × 560
+# with the sheet scrolled; on a phone turned sideways, 844 × 390, below the header, with a roll
+# result waiting below it; and below the header on a phone too short for the card and a result below
+# the strip, 390 × 520 (the room rule). Its screenshots from the first run only.
+run endturn 85 TIMEOUT=900 SHOTS=$O/shots-036f
+run endturn 89 MIDI=1 TIMEOUT=900
+run endturn 85 DND5E6=1 TIMEOUT=900
 run endturn 5 SKEW=035 MODULE=$O/module-0.35.0 SHOTS=$O/shots-036f
 # Module 0.37.0: favorites added and removed from the app by a right-click or long-press, as
 # dnd5e's own favorites; and module 0.36.0 (none). Since module 0.47.0 (item 28), part 14: put in
@@ -239,12 +246,13 @@ run endturn 5 SKEW=035 MODULE=$O/module-0.35.0 SHOTS=$O/shots-036f
 # opened among them, Cast Fireball beneath it, a favorite too, offering Remove from favorites alone
 # there, its own row still moving. And (item 109): at 1366 Enter on Stealth's roll, first of the
 # second list, starts its toast 8 px below it, a click on the header puts them back below the row,
-# and a mouse click leaves its toast over it; at 1280 a damage chip under their place, rolled by
-# Enter, the same. And (item 110): an order lost on its way puts the favorite back with focus on it,
-# across the lists at 1366, and within one at 1280, where React keeps focus on the row it moves; and
-# focus stays on the first of the second list as the window narrows to one list and widens again.
-run favoriting 130 SHOTS=$O/shots-037
-run favoriting 96 DND5E6=1 SHOTS=$O/shots-037
+# and a mouse click leaves its toast over it; at 1280 Stealth's roll under their place, rolled by
+# Enter, the same, the log in one column (item 147). And (item 110): an order lost on its way puts
+# the favorite back with focus on it, across the lists at 1366, and within one at 1280, where React
+# keeps focus on the row it moves; and focus stays on the first of the second list as the window
+# narrows to one list and widens again.
+run favoriting 131 SHOTS=$O/shots-037
+run favoriting 97 DND5E6=1 SHOTS=$O/shots-037
 run favoriting 9 SKEW=036 MODULE=$O/module-0.36.0 SHOTS=$O/shots-037
 run favoriting 6 SKEW=046 MODULE=$O/module-0.46.0 SHOTS=$O/shots-037
 # Module 0.38.0: dishes from the Magical Recipe Book, posted by the cookbook's server with a link
@@ -335,10 +343,12 @@ run health 6 SKEW=049 MODULE=$O/module-0.49.0 SHOTS=$O/shots-050
 # each, the dot and the live line for a turn in the other, the hold and Undo in the den from the
 # Character tab, Pip's tab and its keys, both turns the seat's, Pip's initiative into the den while
 # the Gamemaster has the arena up and its attack's targets, Bob's arena alone, the Gamemaster's
-# seat, the column at 1280 and the pane at 768, the den unchosen and ended; and module 0.50.0
-# (Pip's tab offering no initiative into the den, the arena heard of last, and nothing sent).
-run encounters 37 SHOTS=$O/shots-051
-run encounters 37 SKEW=050 MODULE=$O/module-0.50.0
+# seat, the column at 1280 and the pane at 768, the den unchosen and ended; item 147 on a phone at
+# 390 × 560: the turn's card's region below the turn panel's strip, under the tabs, and following it
+# within a frame as the Combat pane scrolls and the strip sticks; and module 0.50.0 (Pip's tab
+# offering no initiative into the den, the arena heard of last, and nothing sent).
+run encounters 39 SHOTS=$O/shots-051
+run encounters 39 SKEW=050 MODULE=$O/module-0.50.0
 # Item 61 (module 0.50.0): quieter fetching while Foundry is open and nobody is in the app, in
 # world-030's world: full fetches every 10 seconds for two minutes after the hello, then quiet looks
 # every 20, the game counted as fetching throughout; someone arriving and rolling at once; a dish

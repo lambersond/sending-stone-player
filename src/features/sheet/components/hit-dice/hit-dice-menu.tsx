@@ -91,13 +91,14 @@ export function HitDiceMenu({
         initialFocus={opened && roomFor(opened) ? more : spend}
         modal={false}
       >
+        {/* Over the toasts, 100001, and the dice, 100000, as the cog's settings are (item 148). */}
         <form
           ref={setFloating}
           style={floatingStyles}
           aria-labelledby={title}
           onSubmit={submit}
           noValidate
-          className='z-50 flex max-w-[calc(100vw-1rem)] min-w-56 flex-col gap-3 rounded-xl border border-border bg-card p-3 text-text-primary shadow-xl'
+          className='z-[100002] flex max-w-[calc(100vw-1rem)] min-w-56 flex-col gap-3 rounded-xl border border-border bg-card p-3 text-text-primary shadow-xl'
           {...getFloatingProps()}
         >
           <p id={title} className='text-xs font-semibold text-text-secondary'>

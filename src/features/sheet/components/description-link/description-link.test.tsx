@@ -2283,6 +2283,7 @@ describe('components/character-sheet/description-link', () => {
       await user.hover(link)
       const tip = await screen.findByRole('tooltip')
       expect(tip).toHaveTextContent(/^Prone/)
+      expect(tip).toHaveClass('z-[100002]')
       expect(tip).toHaveTextContent('Restricted Movement.')
       expect(tip).not.toHaveTextContent('You have it')
       expect(tip).not.toHaveTextContent('2024 rules')

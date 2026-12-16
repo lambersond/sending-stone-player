@@ -62,6 +62,7 @@ describe('UsesButton', () => {
       }),
     )
     const popover = screen.getByRole('dialog', { name: 'Spend Wild Shape' })
+    expect(popover).toHaveClass('z-[100002]')
     expect(
       within(popover)
         .getAllByRole('button')

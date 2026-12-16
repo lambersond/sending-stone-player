@@ -208,7 +208,7 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
   If a run fails only in lanes, read its FAIL line before blaming the lanes. Rerun it with `ONLY=name`,
   serially, or with `RETRY=1`. Never loosen the check.
 
-- **Two known load races**, each failed only on a loaded machine and passed when rerun alone:
+- **Three known load races**, each failed only on a loaded machine and passed when rerun alone:
   - **companions DND5E6=1**, "a portrait changed in Foundry after one failed: … never a broken image
     drawn": a count of animation frames watches Thorin's header as his new portrait, which the game
     answers no image for, is tried, and allows the broken image one frame before his initials take
@@ -221,6 +221,15 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
     game answering each check before the fourth lands; under load its answer came after. It runs alone
     already (`solo`), and failed so twice in a row there, straight after a pass's lanes, then passed
     when rerun with `ONLY=toasts`.
+  - **companions MIDI=1**, and `DND5E6=1` before it, part 16, "the pane's states", on the loading
+    loop's fresh page at 768 × 1024: `choose()` taps Bat 1's tab once, and its wait throws "Timed
+    out waiting for arena-bat6 chosen", ending the run. The server draws the creature switcher's row
+    as tabs; once hydrated, the row finds them wider than itself and draws avatars, moving Bat 1's
+    tab. React hydrates at the press, and where the row is redrawn before the release, as load makes
+    likelier, the press lands on Bat 1 and the release on another creature: no click is taken, so
+    nothing is chosen, and `choose()` doesn't tap again. It is ROADMAP item 167, seen in batch 16's
+    final checks and batch 19's, with its fix of one line in each `choose()`: wait for the header's
+    Full screen before the tap, as the next bullet asks.
 - **Five pages show a skeleton before their content** (v0.48.0): your characters, your campaigns, a
   character's sheet, the Gamemaster's seat at one and an invite link. Each sends what it knows at
   once (your characters' headings and invite form, a sheet's name in its skeleton's header), a
@@ -279,6 +288,20 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
     5 s on, before reading it, as removals and givetake already did; and sheet waits up to 10 s for
     the chat read the page saves from an effect, by a Server Action, and reads the one the click on
     Chat saves, not the epoch its first visit saved.
+  - The turn's card's region is read where the page has set it, in a task after the page's own
+    measure (v0.62.0, item 147). The page measures in a frame callback its own listener asks for,
+    and React sets what it measured in a task after that frame, which a busy machine may run after
+    the next frame begins: read within two frames of the key, endturn's part 9 failed so three
+    times, the card stepped to the right place but in the third frame: once in the builder's pass on
+    a busy machine (34 of 84), and twice in the break review's scratch builds, whose faults left the
+    step alone. endturn part 9's step and encounters 4b's follow add a listener after the page's,
+    whose frame callback runs just after the page's measure and posts a task that comes after
+    React's, and read the region's set top in it, so no late frame can move it; 4b reads its first
+    place once the page has set it, or 3 s on. Part 9 lets Shift+Tab's own measure finish, the set
+    top unchanged three frames running, before it presses Tab, as a measure a frame late could run
+    after Tab's focus move; and it brings the pointer onto the card's words and rests it there
+    300 ms before it presses them, as the page holds the card only once it has rendered with the
+    pointer on it (item 180).
 - **The launch page leaves as it is read** (v0.49.0, `launch-e2e.mjs`): its own script hands over to
   your characters at once, so the document never says it has loaded. Open `/launch` with
   `waitUntil: 'commit'`, and never wait for its load. While the suite holds its first page by a

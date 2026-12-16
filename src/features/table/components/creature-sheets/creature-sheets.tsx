@@ -27,7 +27,8 @@ import type { ReactNode } from 'react'
  * @param companions - The row of companions, as `useCompanionRow` keeps it.
  * @param asking - Whether the game asks a save of the character, or its player's dice, that still
  *   waits.
- * @param header - The table's header, which the sheets' roll toasts start below.
+ * @param header - The table's header, which the sheets' roll toasts start below where nothing under
+ *   it takes them (item 147, `resultsStart`).
  * @param parties - The party sheets the character may open, where there are any.
  * @param playing - Whether the character plays one of its campaign's characters.
  * @param entry - The Magical Recipe Book's button and dialog with no sheet, as `useCookbookEntry`

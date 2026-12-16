@@ -338,22 +338,111 @@ describe('components/game-table/game-table, End Turn', () => {
     onTab('Character')
   })
 
-  it('keeps the toast over the sheet, clear of the column’s Combat tab, on a wide screen', async () => {
+  it('keeps the toast over the sheet, clear of the column’s Combat tab, on a wide screen, in one column with the roll results (ROADMAP item 147)', async () => {
     wideScreen()
-    renderTable()
+    // The roll results on, as by default, and a sheet, so that their region is drawn.
+    globalThis.localStorage.setItem(TOASTS_KEY, 'on')
+    renderTable(
+      view({
+        sheet: toTableSheet(shapedSheet(), 'https://my-game.forge-vtt.com'),
+      }),
+    )
+    const clear =
+      'lg:pr-[calc(clamp(320px,40%,500px)_+_max(1rem,env(safe-area-inset-right)))]'
     const region = [
       ...document.body.querySelectorAll<HTMLElement>(
         ':scope > [aria-live="polite"]',
       ),
     ].find(element => !element.hasAttribute('role'))
-    expect(region).toHaveClass(
-      'lg:pr-[calc(clamp(320px,40%,500px)_+_max(1rem,env(safe-area-inset-right)))]',
-    )
+    expect(region).toHaveClass(clear)
+    // The roll results' region keeps to the same side, the two centred in one column.
+    expect(
+      screen.getByRole('log', { name: 'Roll results' }).parentElement,
+    ).toHaveClass(clear)
     // The column it keeps clear of, as wide as that says.
     expect(
       screen.getByRole('tablist', { name: 'Combat or chat' }).parentElement
         ?.parentElement,
     ).toHaveClass('lg:w-[clamp(320px,40%,500px)]')
+  })
+
+  it('starts the toast below the header on a wide screen, not the turn panel’s strip in the column beside the sheet (ROADMAP item 147)', () => {
+    wideScreen()
+    // A character with no sheet, whose pane hands up no row of tabs, and the column on Combat.
+    renderTable()
+    const region = document.querySelector(
+      'body > [aria-live="polite"][aria-atomic="true"]',
+    )
+    const strip = document.querySelector('[data-turn-panel]') as HTMLElement
+    expect(strip).toContainElement(turnHeading())
+    // As a wide screen lays them out: the header, and the strip at the column's top, with room
+    // below it for the card and a result.
+    const at = (element: Element, top: number, bottom: number) => {
+      element.getBoundingClientRect = () =>
+        ({ top, bottom, height: bottom - top, width: 500 }) as DOMRect
+    }
+    at(
+      screen.getByRole('heading', { level: 1 }).closest('header') as Element,
+      0,
+      64,
+    )
+    at(strip, 120, 184)
+    act(() => {
+      globalThis.dispatchEvent(new Event('resize'))
+    })
+    expect(region).toHaveStyle({ top: '72px' })
+  })
+
+  it('starts the toast and the roll results below the turn panel’s strip on a phone’s Combat tab, and below the header where the strip leaves no room above the bar (ROADMAP item 147)', async () => {
+    const { innerHeight } = globalThis
+    globalThis.innerHeight = 844
+    // The roll results on, and a sheet, its pane hidden behind Combat, so that their region is
+    // drawn and its row of tabs isn't laid out.
+    globalThis.localStorage.setItem(TOASTS_KEY, 'on')
+    try {
+      renderTable(
+        view({
+          sheet: toTableSheet(shapedSheet(), 'https://my-game.forge-vtt.com'),
+        }),
+      )
+      fireEvent.click(combatTab())
+      await untilOffered()
+      const region = document.querySelector(
+        'body > [aria-live="polite"][aria-atomic="true"]',
+      )
+      const results = screen.getByRole('log', {
+        name: 'Roll results',
+      }).parentElement
+      const strip = document.querySelector('[data-turn-panel]') as HTMLElement
+      expect(strip).toContainElement(turnHeading())
+      // As a phone lays them out: the header, the strip at the Combat pane's top, the bar.
+      const at = (element: Element, top: number, bottom: number) => {
+        element.getBoundingClientRect = () =>
+          ({ top, bottom, height: bottom - top, width: 390 }) as DOMRect
+      }
+      at(
+        screen.getByRole('heading', { level: 1 }).closest('header') as Element,
+        0,
+        64,
+      )
+      at(strip, 248, 314)
+      at(screen.getByRole('navigation', { name: 'Table' }), 784, 844)
+      const resized = () =>
+        act(() => {
+          globalThis.dispatchEvent(new Event('resize'))
+        })
+      resized()
+      expect(region).toHaveStyle({ top: '322px' })
+      expect(results).toHaveStyle({ top: '322px' })
+      // 658 and the card and a result's 158 pass the bar's top, which the results measure to as
+      // the card does, though the window's foot, 844, would leave room.
+      at(strip, 584, 650)
+      resized()
+      expect(region).toHaveStyle({ top: '72px' })
+      expect(results).toHaveStyle({ top: '72px' })
+    } finally {
+      globalThis.innerHeight = innerHeight
+    }
   })
 
   it('ends it by the column’s Combat tab held with a mouse, on a wide screen', async () => {

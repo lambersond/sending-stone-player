@@ -41,7 +41,9 @@ import type { Ref } from 'react'
  * at the Gamemaster's seat (#156), or from item 107 the Lent pill at a character lent to the
  * seat's user, and what's happening in the tab shown; the live state, Help (ROADMAP item 12), full
  * screen, and for its player, a way to delete it, which from item 107 says the loans it ends.
- * @param ref - The header, which the sheet's roll toasts start below while its tabs aren't shown.
+ * @param ref - The header, which the sheet's roll toasts start below where nothing under it takes
+ *   them: not the sheet's tabs or the prompts under them, nor from item 147 the turn panel's strip
+ *   where it leaves room (`resultsStart`).
  * @param playing - Whether the character plays one of its campaign's characters.
  * @param lent - Whether the character is lent to the seat's user (item 107), as a player: it has
  *   no Delete then, as `deleteCharacter` isn't given, and goes back to their own characters.

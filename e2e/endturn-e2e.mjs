@@ -15,6 +15,11 @@
 // Gamemaster's page; stale and doubled requests; the keyboard; the words a screen reader hears;
 // reduced motion; Banner and Send to the table off; the turn moving under a hold, and a tap as it
 // moves; a rewind; a companion's tab chosen; numbered companions; every width in both themes.
+// Where the card starts (item 147): below the turn panel's strip on Combat at 390 and 768, below
+// the sheet's row of tabs on Character at 390 and 1280; at 1280 stepped below a control under it
+// with keyboard focus, and held there while focus is in it or a press is on it; on a phone turned
+// sideways, 844 × 390, below the header, with a roll result waiting below it; and below the header
+// on a phone too short for the card and a result below the strip, 390 × 520 (the room rule).
 // MIDI=1: an area damage of Vex's holding the Gamemaster's targets, then Alice's Undo, made after
 // it. DND5E6=1: the same. SKEW=035 with MODULE=module-0.35.0: no End Turn in the hello or on the
 // page, and the app refuses one. Holds on a touch screen are CDP touches, as a phone's; the page's
@@ -39,7 +44,16 @@ game.modules.get('sending-stone').version = SKEW035 ? '0.35.0' : '0.36.0'
 // ---- The world ----
 const hits = (formula, type) => ({ formula, damageType: type, label: `${formula} ${capital(type)}` })
 const thorin = character({ id: 'thorin', name: 'Thorin', owners: ['alice'], mods: { str: 3, dex: 2 }, hp: { value: 30, max: 40, temp: 0 } }, {
-  ac: 18, items: [{ id: 'findFamiliar', name: 'Find Familiar', type: 'spell', system: { level: 1, method: 'spell', properties: [] }, activities: [{ id: 'ffSummon', type: 'summon' }] }],
+  ac: 18,
+  items: [
+    { id: 'findFamiliar', name: 'Find Familiar', type: 'spell', system: { level: 1, method: 'spell', properties: [] }, activities: [{ id: 'ffSummon', type: 'summon' }] },
+    // A sword, whose hit waits for its damage: a roll result under the card on a phone turned
+    // sideways (step 25, item 147).
+    {
+      id: 'longsword', name: 'Longsword', type: 'weapon', system: { properties: [], quantity: 1, attackType: 'melee', equipped: true },
+      activities: [{ id: 'swing', attack: { ability: 'str' }, damage: [{ number: 1, denomination: 8, bonus: '@mod', types: ['slashing'] }], labels: { modifier: '+6', damage: [hits('1d8 + 3', 'slashing')] } }],
+    },
+  ],
 })
 thorin.system.details = { level: 5 }
 // Under Midi-QOL, Vex's Fireball, whose damage holds the Gamemaster's targets while it waits (step 22).
@@ -249,9 +263,9 @@ async function pollGate(who) {
     take: () => held.shift(),
   }
 }
-/** A page of Alice's, watched, its polls through a gate. */
-async function seat(width, height) {
-  const who = await browse({ width, height, toasts: false })
+/** A page of Alice's, watched, its polls through a gate; its roll results as toasts where `toasts`. */
+async function seat(width, height, toasts = false) {
+  const who = await browse({ width, height, toasts })
   await who.view.addInitScript(INSTRUMENT)
   who.gate = await pollGate(who)
   await who.page.goto(`${BASE}/characters/sheet-thorin`)
@@ -290,7 +304,8 @@ const post = (who, path, body) => who.page.evaluate(async ({ path, body }) => {
 }, { path, body })
 const rollRow = id => JSON.parse(sql(`select row_to_json(r)::text from (select id, kind, status, result, "completedAt" from roll_request where id = '${id}') r`) || 'null')
 const lastOf = kind => sql(`select id from roll_request where kind = '${kind}' and "campaignId" = '${A}' order by "createdAt" desc limit 1`)
-const paced = () => until(() => Number(sql(`select count(*) from roll_request where "campaignId" = '${A}' and "createdAt" > now() - interval '1 minute'`)) < 14, 'room under the rate limit', 70_000)
+/** Until the campaign made fewer than `below` requests in the last minute: room under the rate limit for a step's. */
+const paced = (below = 14) => until(() => Number(sql(`select count(*) from roll_request where "campaignId" = '${A}' and "createdAt" > now() - interval '1 minute'`)) < below, 'room under the rate limit', 70_000)
 /** The combat as the app has it stored, as its own checks read it. */
 const stored = () => JSON.parse(sql(`select json_build_object('round', data->'round', 'combatantId', data->'combatantId')::text from combat where "combatId" = 'fight'`) || '{}')
 /** The Gamemaster's own Next Turn, to this combatant, made in Foundry; once the app has heard it. */
@@ -466,6 +481,66 @@ async function quickShot(who, name) {
   if (!SHOTS) return
   await who.page.screenshot({ path: `${SHOTS}/${name}-${who.width}-${who.scheme}${VARIANT}.png`, style: '[id^=dice-canvas-threejs] { visibility: hidden !important; }' })
 }
+/**
+ * Where the turn's card starts (item 147): the top set on its region, which is there with no card
+ * too, and the region's own top; and where it should, worked out here from the page's boxes, never
+ * read from the app. The first laid out and on screen of the game's prompts under the shown sheet's
+ * row of tabs, the row, and below 1024 px the turn panel's sticky strip (`first`), 8 px below its
+ * bottom rounded up (`start`), where that, the card with Undo, the gap and one roll result (158 px)
+ * fit above the floor, the top of the table's bar where it lies along a phone's foot, else the
+ * window's (`roomy`); else, and on a phone turned sideways (wider than tall, under 500 px), 8 px
+ * below the table's header (`under`, `want`).
+ */
+const turnPlace = page => page.evaluate(() => {
+  const boxOf = el => {
+    const b = el?.getBoundingClientRect()
+    return b ? { top: b.top, bottom: b.bottom, left: b.left, right: b.right, width: b.width, height: b.height } : null
+  }
+  const shown = b => !!b && b.bottom > 0 && b.top < innerHeight
+  const region = document.querySelector('body > [aria-live="polite"][aria-atomic="true"]')
+  const row = [...document.querySelectorAll('[role=tablist][aria-label="Character sheet"]')].map(tabs => tabs.parentElement).find(el => shown(boxOf(el))) ?? null
+  const pane = row?.parentElement
+  const prompts = pane?.querySelector(':scope > section[aria-labelledby$="dice-asks-heading"]') ?? pane?.querySelector(':scope > section[aria-labelledby$="prompts-heading"]') ?? null
+  const strip = innerWidth < 1024 ? document.querySelector('[data-turn-panel]') : null
+  const header = document.querySelector('a[aria-label="All characters"]')?.closest('header')
+  const bar = boxOf(document.querySelector('nav[aria-label="Table"]'))
+  const floor = bar && bar.height > 0 && bar.width > bar.height && bar.top > 0 && bar.top < innerHeight ? bar.top : innerHeight
+  const [first, firstBox] = [['prompts', prompts], ['row', row], ['panel', strip]].map(([name, el]) => [name, boxOf(el)]).find(([, b]) => shown(b)) ?? [null, null]
+  const start = firstBox ? Math.ceil(firstBox.bottom) + 8 : null
+  const roomy = start !== null && start + 158 <= floor
+  const sideways = innerWidth > innerHeight && innerHeight < 500
+  const headerBox = boxOf(header)
+  const headerStart = shown(headerBox) ? Math.ceil(headerBox.bottom) + 8 : null
+  const ruled = roomy && !sideways
+  return {
+    set: region?.style.top ?? null, top: boxOf(region)?.top ?? null, first, firstEnd: firstBox?.bottom ?? null, start, roomy, sideways,
+    floor, headerEnd: headerBox?.bottom ?? null, under: ruled ? first : 'header', want: ruled ? start : headerStart,
+  }
+})
+/** Whether the card's region starts where `turnPlace` says it should: its set top, and its own. */
+const placed = at => at.want !== null && at.set === `${at.want}px` && Math.abs(at.top - at.want) <= 0.5
+const placeWords = at => `set ${at.set}, want ${at.want}px (8 px below the ${at.under}); ${at.first ?? 'nothing'} ends ${at.firstEnd === null ? '-' : Math.round(at.firstEnd)}, the header ${Math.round(at.headerEnd)}, floor ${Math.round(at.floor)}${at.sideways ? ', sideways' : ''}`
+/**
+ * What's at the centre of an element, by `elementFromPoint`: whether it's the element's own, and
+ * else what it is, the turn's card, a roll result or a tag. The element by its selector, and the
+ * start of its words where several match.
+ */
+const under = (page, selector, text) => page.evaluate(([selector, text]) => {
+  const el = [...document.querySelectorAll(selector)].find(each => each.getBoundingClientRect().height > 0 && (!text || each.textContent.startsWith(text)))
+  if (!el) return { own: false, what: `no ${selector}` }
+  const b = el.getBoundingClientRect()
+  const [x, y] = [b.left + b.width / 2, b.top + b.height / 2]
+  const hit = document.elementFromPoint(x, y)
+  const own = !!hit && (hit === el || el.contains(hit))
+  let what = 'its own'
+  if (!own) what = hit?.closest('[data-turn-toast]') ? 'the card' : hit?.closest('[data-roll-toast]') ? 'a roll result' : hit?.tagName ?? 'nothing'
+  return { own, what, at: [Math.round(x), Math.round(y)] }
+}, [selector, text])
+/** Until the turn's card has slid in, so that its box is where it rests. */
+const cardSettled = who => who.page.locator('[data-turn-toast]').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished.catch(() => {}))))
+/** Forcing the next d20 the app throws, as toasts-e2e does, or Math.random again. */
+const forceD20 = (who, value) => who.page.evaluate(v => { globalThis.__random ??= Math.random; Math.random = () => (v - 0.5) / 20 }, value)
+const unforce = who => who.page.evaluate(() => { if (globalThis.__random) Math.random = globalThis.__random })
 
 if (SKEW035) {
   // =================================================================================================
@@ -541,6 +616,15 @@ await armed(alice)
   const focused = await alice.page.evaluate(() => document.activeElement?.id ?? document.activeElement?.tagName)
   check(said.words === 'Your turn has ended.' && said.line === 'Brakka is acting.' && said.undo && (await since(alice, m)).cards[0].kind === 'ended' && focused === 'turn-heading',
     `once the panel shows "Brakka’s turn", the toast "Your turn has ended." · "Brakka is acting." · Undo, its first; focus on #turn-heading (${JSON.stringify({ said, focused })})`)
+  // Item 147: below the turn panel's strip, which ends near the top on a phone's Combat tab. The
+  // heading and "Next:", in the strip, are what a card at today's place would cover; the panel's
+  // own centre lies far below any card.
+  await cardSettled(alice)
+  const at = await turnPlace(alice.page)
+  const onHeading = await under(alice.page, '#turn-heading')
+  const onNext = await under(alice.page, 'section[aria-labelledby="turn-heading"] span', 'Next:')
+  check(at.under === 'panel' && placed(at) && onHeading.own && onNext.own,
+    `at 390 on Combat, the card's region starts 8 px below the turn panel's strip, with room for a result above the bar (${placeWords(at)}); the heading's and "Next:"'s centres their own (${onHeading.what}, ${onNext.what})`)
 }
 
 // =================================================================================================
@@ -665,6 +749,10 @@ await armed(alice)
   check(sent.length === 1 && sent[0].t - after.presses[0].at <= 1100 && (await shownTab(alice)) === 'Character',
     `held 2 s before letting go: the turn ends at ${sent[0] ? Math.round(sent[0].t - after.presses[0].at) : '?'} ms, and after the let-go the page is still on Character`)
   await until(() => current() === 'cbBrakka', 'the turn ended', 30_000)
+  // Item 147: on the Character tab, below the sheet's row of tabs, or the game's prompts under it.
+  await undoButton(alice).waitFor({ timeout: 20_000 })
+  const at = await turnPlace(alice.page)
+  check(['row', 'prompts'].includes(at.under) && placed(at), `at 390 on Character, the card's region starts 8 px below the sheet's row of tabs, or its prompts (${placeWords(at)})`)
   await undoFromToast(alice, 'cbThorin', 'Your turn')
 }
 
@@ -718,6 +806,8 @@ await armed(alice)
 part('8. 768')
 const tablet = await seat(768, 1024)
 await untilHeading(tablet, 'Your turn')
+// With the Combat pane shown, whose turn panel's strip the card starts below (item 147).
+await showTab(tablet, 'Combat')
 await armed(tablet)
 {
   await paced()
@@ -727,6 +817,13 @@ await armed(tablet)
   await until(() => current() === 'cbBrakka', 'the rail\'s hold ends the turn', 30_000)
   check(fill.left && after.posts.filter(x => x.kind === 'endTurn').length === 1, `the rail's Combat tab held 1.1 s → the turn ends; at 600 ms the fill's drawn box starts at the tab's left edge, narrower than the tab (${fill.shares})`)
   await untilHeading(tablet, 'Brakka’s turn')
+  await undoButton(tablet).waitFor({ timeout: 20_000 })
+  await cardSettled(tablet)
+  const at = await turnPlace(tablet.page)
+  const next = await under(tablet.page, 'section[aria-labelledby="turn-heading"] span', 'Next:')
+  const strip = await under(tablet.page, 'section[aria-labelledby="turn-heading"]')
+  check(at.under === 'panel' && placed(at) && next.own && strip.own,
+    `at 768 on Combat, the card's region starts 8 px below the turn panel's strip (${placeWords(at)}); "Next:" and the panel uncovered (${next.what}, ${strip.what})`)
   await undoFromToast(tablet, 'cbThorin', 'Your turn')
 }
 
@@ -782,11 +879,163 @@ await armed(laptop)
     const column = tab.closest('[role="tablist"]').parentElement.parentElement.getBoundingClientRect()
     return { card: card ? [Math.round(card.left), Math.round(card.right)] : null, column: Math.round(column.left), under: tab.contains(document.elementFromPoint(tab.getBoundingClientRect().x + tab.getBoundingClientRect().width / 2, tab.getBoundingClientRect().y + tab.getBoundingClientRect().height / 2)) }
   }, COMBAT_COLUMN)
+  const at = await turnPlace(laptop.page)
   await until(async () => (await cardNow(laptop, done.n)).gone !== null, 'the card with Undo to go at 1280', 15_000)
   const life = await cardNow(laptop, done.n)
   check(place.card !== null && place.card[1] <= place.column && place.under && life.gone - life.at >= 7950 && life.gone - life.at <= 8250,
     `held again, the mouse resting where it let go: the card with Undo over the sheet, clear of the column (${JSON.stringify(place)}), the tab still under the pointer; gone at ${Math.round(life.gone - life.at)} ms (8 s)`)
+  // Item 147: and it starts 8 px below the sheet's row of tabs, or the game's prompts under it.
+  check(['row', 'prompts'].includes(at.under) && placed(at), `at 1280, that card's region starts 8 px below the sheet's row of tabs, or its prompts, on the sheet's side (${placeWords(at)})`)
   await undoByRequest(laptop, 'cbBrakka', 'cbThorin', 'Your turn')
+}
+{
+  // Item 147, the keyboard (the owner, 2026-12-15): a second card, as the first's 8 s are checked
+  // with no pointer or focus on it. A control under it in the sheet's header card, focused with its
+  // ring, steps it to 8 px below the control within a frame (read as `ringed` says); focus inside
+  // it, or the pointer pressed on it, holds it where it is. At the sheet's top the card lies over
+  // the header card's name and level, and none of its controls, the first 4 px below its foot: the
+  // sheet is scrolled first, as favoriting scrolls Stealth's roll under the toasts, until the first
+  // of them across the card lies 10 px under its top, or as far as it goes. At 800 px tall the
+  // Character tab doesn't scroll, so the window is made 560 px tall for it, as favoriting makes its
+  // own taller, and put back after.
+  await laptop.page.setViewportSize({ width: 1280, height: 560 })
+  const { card } = await endByButton(laptop, 'Brakka’s turn', 'cbBrakka')
+  await until(async () => (await cardNow(laptop, card.n)).seen.some(seen => seen.undo), 'Undo on the second card at 1280', 10_000)
+  await cardSettled(laptop)
+  const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+  const HEADER_CARD = '[role="tabpanel"][id$="sheet-panel"] header'
+  const scrolledBy = await laptop.page.evaluate(([focusable, headerCard]) => {
+    const card = document.querySelector('[data-turn-toast]').getBoundingClientRect()
+    const header = [...document.querySelectorAll(headerCard)].find(each => each.getBoundingClientRect().height > 0)
+    const across = header && [...header.querySelectorAll(focusable)].find(each => {
+      const b = each.getBoundingClientRect()
+      return !each.disabled && b.height > 0 && b.left < card.right && b.right > card.left
+    })
+    let scroller = header?.parentElement
+    while (scroller && !(scroller.scrollHeight > scroller.clientHeight && /auto|scroll/.test(getComputedStyle(scroller).overflowY))) scroller = scroller.parentElement
+    scroller ??= document.scrollingElement
+    const said = `${scroller.tagName.toLowerCase()}.${String(scroller.className).split(' ').slice(0, 4).join('.')} ${scroller.scrollHeight}/${scroller.clientHeight}`
+    if (!across) return { by: 0, said: `${said}, none across` }
+    window.__e2eScroller = scroller
+    const before = scroller.scrollTop
+    const want = Math.max(0, across.getBoundingClientRect().top - (card.top + 10))
+    scroller.scrollTop += want
+    return { by: scroller.scrollTop - before, said: `${said}, ${want} wanted` }
+  }, [FOCUSABLE, HEADER_CARD])
+  await wait(200)
+  const found = await laptop.page.evaluate(([focusable, headerCard]) => {
+    const card = document.querySelector('[data-turn-toast]').getBoundingClientRect()
+    const meets = b => b.width > 0 && b.height > 0 && b.left < card.right && b.right > card.left && b.top < card.bottom && b.bottom > card.top
+    const header = [...document.querySelectorAll(headerCard)].find(each => each.getBoundingClientRect().height > 0)
+    const controls = header ? [...header.querySelectorAll(focusable)].filter(each => !each.disabled) : []
+    const control = controls.find(each => meets(each.getBoundingClientRect()))
+    control?.setAttribute('data-e2e-under-card', '')
+    const named = each => (each.getAttribute('aria-label') ?? each.textContent.trim()).slice(0, 40)
+    const at = b => [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]
+    return { name: control ? named(control) : null, card: at(card), controls: controls.map(each => `${named(each)} ${at(each.getBoundingClientRect())}`) }
+  }, [FOCUSABLE, HEADER_CARD])
+  const control = laptop.page.locator('[data-e2e-under-card]')
+  // Focused with its ring, as a key gives it: focus, then back and on by the keyboard, as favoriting
+  // does. Within a frame: the page measures in the first frame after the key, in a frame callback its
+  // own keydown listener asks for, and React sets what it measured in a task after that frame, which
+  // a busy machine may run after the next frame begins. So the step is read where it can't come
+  // late: a keydown listener added here, after the page's, asks for a frame callback that runs just
+  // after the page's measure, in the same frame, and the task that callback posts comes after
+  // React's; the region's set top read in it is the step the page took within a frame (`measured`).
+  // The set top is also read in each of the ten frames after the key: the frame it's drawn in, and
+  // where it rests. Shift+Tab's own measure is let finish first, the set top unchanged three frames
+  // running (thirty at most), before the listener is added and Tab pressed: else a page whose
+  // measure came a frame late could have Shift+Tab's still to come, run after Tab's focus move, and
+  // pass by the gap between the keys.
+  const ringed = async () => {
+    await control.focus()
+    await laptop.page.keyboard.press('Shift+Tab')
+    await laptop.page.evaluate(async () => {
+      const region = document.querySelector('body > [aria-live="polite"][aria-atomic="true"]')
+      await new Promise(resolve => {
+        let [last, same, frames] = [region.style.top, 0, 0]
+        const settle = () => {
+          same = region.style.top === last ? same + 1 : 0
+          last = region.style.top
+          frames += 1
+          if (same >= 3 || frames >= 30) resolve()
+          else requestAnimationFrame(settle)
+        }
+        requestAnimationFrame(settle)
+      })
+      const seen = { key: false, tops: [], measured: null }
+      window.__e2eFrames = seen
+      document.addEventListener('keydown', () => {
+        seen.key = true
+        requestAnimationFrame(() => {
+          const { port1, port2 } = new MessageChannel()
+          port1.onmessage = () => { seen.measured = region.style.top }
+          port2.postMessage(null)
+        })
+      }, { capture: true, once: true })
+      const look = () => {
+        if (seen.key) seen.tops.push(region.style.top)
+        if (seen.tops.length < 10) requestAnimationFrame(look)
+      }
+      requestAnimationFrame(look)
+    })
+    await laptop.page.keyboard.press('Tab')
+    await laptop.page.waitForFunction(() => window.__e2eFrames.tops.length >= 10 && window.__e2eFrames.measured !== null, null, { polling: 'raf', timeout: 5_000 })
+    return laptop.page.evaluate(() => {
+      const box = document.querySelector('[data-e2e-under-card]').getBoundingClientRect()
+      const want = `${Math.ceil(box.bottom) + 8}px`
+      const { tops, measured } = window.__e2eFrames
+      return { want, measured, frame: tops.indexOf(want), last: tops.at(-1), focused: document.activeElement?.hasAttribute('data-e2e-under-card') && document.activeElement.matches(':focus-visible') }
+    })
+  }
+  const step = found.name ? await ringed() : null
+  check(!!step && step.focused && step.measured === step.want && step.last === step.want,
+    found.name
+      ? `at 1280 × 560, the sheet scrolled ${scrolledBy.by} px, "${found.name}" in the header card under the card, focused with its ring: the card's region steps to 8 px below it, rounded up, ${step.want}, within a frame, set by the task after the frame the page measures in (${step.measured}); drawn ${step.frame < 0 ? 'in none of the ten frames' : `in frame ${step.frame + 1}`} after the key (${JSON.stringify(step)})`
+      : `at 1280 × 560, the sheet scrolled ${scrolledBy.by} px (${scrolledBy.said}), no control in the sheet's header card meets the card's box ${JSON.stringify(found.card)}: none to step it (${found.controls.join('; ')})`)
+  await undoButton(laptop).focus()
+  await wait(300)
+  const onUndo = await laptop.page.evaluate(() => {
+    const region = document.querySelector('body > [aria-live="polite"][aria-atomic="true"]')
+    const undo = document.querySelector('[data-turn-toast] button')
+    return { top: region.style.top, inside: region.contains(undo) && document.activeElement === undo }
+  })
+  check(!!step && onUndo.top === step.want && onUndo.inside, `focus moved onto Undo: the card holds where it stepped, Undo inside its region (${JSON.stringify(onUndo)})`)
+  // Stepped again, then the mouse pressed on the card's words and held 100 ms: where the region is
+  // as the button goes up. The words, not Undo: a press on Undo focuses it, and focus's hold,
+  // checked above, would keep the card whatever the pointer's did. The words take no focus, so the
+  // press moves it from the control to the page, none in the card, and the pointer's hold alone,
+  // which a phone's tap leans on, keeps the card where it stepped. The pointer is brought onto the
+  // words and rests there 300 ms before it presses, as a hand's does: the page holds the card once
+  // it has rendered with the pointer on it, a moment after the pointer comes, and a press in the
+  // same instant moves focus, and the page measures, before then. Checked before Undo is pressed,
+  // so that a miss says so; then Undo by its button, the turn back to Thorin.
+  const again = found.name ? await ringed() : null
+  await laptop.page.evaluate(() => {
+    const region = document.querySelector('body > [aria-live="polite"][aria-atomic="true"]')
+    document.addEventListener('pointerup', event => {
+      const focused = document.activeElement
+      let focus = focused?.tagName ?? 'none'
+      if (focused?.closest('[data-turn-toast]')) focus = 'the card'
+      else if (focused?.hasAttribute('data-e2e-under-card')) focus = 'the control'
+      window.__e2eUp = { top: region.style.top, on: !!event.target.closest?.('[data-turn-toast] p'), focus }
+    }, { capture: true, once: true })
+  })
+  const words = await laptop.page.locator('[data-turn-toast] p').boundingBox()
+  const press = { x: words.x + 24, y: words.y + words.height / 2 }
+  await laptop.page.mouse.move(press.x, press.y)
+  await wait(300)
+  await laptop.page.mouse.click(press.x, press.y, { delay: 100 })
+  const up = await laptop.page.evaluate(() => window.__e2eUp ?? null)
+  check(!!again && again.last === again.want && up?.top === again.want && up.on && up.focus === 'BODY',
+    `focused with its ring again, then the mouse pressed on the card's words for 100 ms, focus going from the control to the page: the region still where it stepped as the button goes up, by the pointer's hold alone (${JSON.stringify({ again, up })})`)
+  await undoFromToast(laptop, 'cbThorin', 'Your turn')
+  await laptop.page.evaluate(() => {
+    document.querySelector('[data-e2e-under-card]')?.removeAttribute('data-e2e-under-card')
+    if (window.__e2eScroller) window.__e2eScroller.scrollTop = 0
+  })
+  await laptop.page.setViewportSize({ width: 1280, height: 800 })
+  await laptop.page.mouse.move(5, 600)
 }
 
 // =================================================================================================
@@ -1316,11 +1565,102 @@ part('24. numbered companions')
 // =================================================================================================
 part('25. widths and themes')
 const phone = await seat(360, 780)
+// A phone turned sideways, its roll results as toasts (item 147).
+const turned = await seat(844, 390, true)
 {
-  for (const who of [phone, alice, tablet, laptop]) check(await sideways(who.page) === 0, `no horizontal page scroll at ${who.width}`)
+  for (const who of [phone, alice, tablet, laptop, turned]) check(await sideways(who.page) === 0, `no horizontal page scroll at ${who.width}`)
+}
+{
+  // On a phone turned sideways, wider than tall and under 500 px high, the card and the results keep
+  // their place below the header, wherever they'd have room (the owner, 2026-12-15). Each place is
+  // read once a card shows on its tab, never straight after the tab is chosen: the sheet's row of
+  // tabs and the strip stay in the page on every tab, laid out on their own only, so the page
+  // measures again as one comes to be laid out, in a frame after the tab shows and a task after
+  // that, which a read at once can come before.
+  await gmTurnTo('cbThorin')
+  // A card on Thorin's tab: the turn ended by a hold of the rail's Combat tab, which stays there.
+  await showTab(turned, 'Character')
+  await until(async () => (await turned.page.locator('#creature-tab-self').getAttribute('aria-selected')) === 'true', 'Thorin\'s tab at 844', 5_000)
+  // The page hears of the turn gmTurnTo moved by its own poll, seconds later: until then the tab
+  // offers to end the Bat's turn, and a hold would end that.
+  await until(async () => (await axOf(turned, COMBAT_BAR))?.description === 'Press and hold to end your turn', 'Thorin\'s turn offered at 844', 20_000)
+  await armed(turned)
+  await paced(13)
+  await hold(turned, 1100)
+  await until(() => current() === 'cbBrakka', 'the turn ended from Thorin\'s tab at 844', 30_000)
+  await undoButton(turned).waitFor({ timeout: 20_000 })
+  await cardSettled(turned)
+  const sheet = await turnPlace(turned.page)
+  check(sheet.sideways && sheet.first === 'row' && sheet.roomy && sheet.under === 'header' && placed(sheet),
+    `at 844 × 390 on Thorin's tab, with his companions' row, the card's region 8 px below the header, though the sheet's row leaves room (${placeWords(sheet)})`)
+  if (SHOTS) {
+    const cardBox = await turned.page.locator('[data-turn-toast]').boundingBox()
+    await turned.page.mouse.move(cardBox.x + cardBox.width / 2, cardBox.y + cardBox.height / 2)
+    await shootBoth(turned, 'endturn-sideways-sheet')
+    await turned.page.mouse.move(5, 600)
+  }
+  await undoFromToast(turned, 'cbThorin', 'Your turn')
+  // A card and a result: the Longsword's hit at the goblin, waiting for its damage, then the turn
+  // ended by End turn on Combat.
+  await paced(12)
+  await turned.tab('Actions')
+  const swing = turned.page.getByRole('tabpanel').getByRole('button', { name: 'Longsword attack, +6' })
+  const picker = turned.page.getByRole('dialog', { name: 'Longsword attack' })
+  await forceD20(turned, 15)
+  await press(turned, swing)
+  await picker.waitFor({ timeout: 10_000 })
+  await press(turned, picker.getByRole('button', { name: /^Goblin/ }))
+  const waiting = turned.page.locator('[data-roll-toast][data-waits]').filter({ hasText: 'Longsword attack' })
+  await waiting.getByRole('button', { name: 'Roll damage' }).waitFor({ timeout: 30_000 })
+  await unforce(turned)
+  await showTab(turned, 'Combat')
+  await endByButton(turned, 'Brakka’s turn', 'cbBrakka')
+  await undoButton(turned).waitFor({ timeout: 20_000 })
+  await cardSettled(turned)
+  await waiting.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished.catch(() => {}))))
+  const combat = await turnPlace(turned.page)
+  check(combat.sideways && combat.first === 'panel' && combat.under === 'header' && placed(combat),
+    `at 844 × 390 on Combat, a phone turned sideways: the card's region 8 px below the header, as before (${placeWords(combat)})`)
+  const results = await turned.page.evaluate(() => {
+    const card = document.querySelector('[data-turn-toast]').getBoundingClientRect()
+    const result = document.querySelector('[data-roll-toast][data-waits]')
+    const region = result.closest('[data-toast-area]')
+    return { set: region.style.top, want: `${Math.ceil(card.bottom) + 8}px`, foot: Math.round(result.getBoundingClientRect().bottom), card: [Math.round(card.top), Math.round(card.bottom)] }
+  })
+  const damage = await under(turned.page, '[data-roll-toast][data-waits] button', 'Roll damage')
+  check(results.set === results.want && results.foot <= 390 && damage.own,
+    `at 844 × 390, a card and a result: the results' region 8 px below the card's foot, the waiting result's foot within 390 (${JSON.stringify(results)}); its Roll damage its own at its centre (${damage.what})`)
+  if (SHOTS) {
+    const cardBox = await turned.page.locator('[data-turn-toast]').boundingBox()
+    await turned.page.mouse.move(cardBox.x + cardBox.width / 2, cardBox.y + cardBox.height / 2)
+    await shootBoth(turned, 'endturn-sideways-combat')
+    await turned.page.mouse.move(5, 600)
+  }
+  await undoFromToast(turned, 'cbThorin', 'Your turn')
+  await press(turned, waiting.getByRole('button', { name: 'Dismiss' }))
+  await until(async () => (await waiting.count()) === 0, 'the waiting result dismissed at 844', 10_000)
+  await turned.view.close()
+}
+{
+  // The room rule (the owner, 2026-12-14): on a phone not turned sideways, but too short for the
+  // card with Undo, the gap and one roll result below the turn panel's strip and above the bar, the
+  // card keeps its place below the header. Alice's window made 390 × 520 for it, as part 9 makes the
+  // laptop's 560 tall, and put back after; the place read once the card shows, as on the sideways
+  // phone.
+  await alice.page.setViewportSize({ width: 390, height: 520 })
+  await showTab(alice, 'Combat')
+  await untilHeading(alice, 'Your turn')
+  await endByButton(alice, 'Brakka’s turn', 'cbBrakka')
+  await undoButton(alice).waitFor({ timeout: 20_000 })
+  await cardSettled(alice)
+  const short = await turnPlace(alice.page)
+  check(!short.sideways && short.first === 'panel' && !short.roomy && short.under === 'header' && placed(short),
+    `at 390 × 520 on Combat, not turned sideways, the card's region 8 px below the header, as the turn panel's strip leaves no room for the card and a result above the bar (${placeWords(short)})`)
+  await undoFromToast(alice, 'cbThorin', 'Your turn')
+  await alice.page.setViewportSize({ width: 390, height: 844 })
 }
 if (SHOTS) {
-  await gmTurnTo('cbThorin')
+  if (current() !== 'cbThorin') await gmTurnTo('cbThorin')
   await combatShown(phone)
   await untilHeading(phone, 'Your turn')
   await armed(phone)

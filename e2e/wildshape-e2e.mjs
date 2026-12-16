@@ -811,6 +811,16 @@ part('24. her familiar')
   await paced()
   const skills = () => JSON.parse(sql(`select coalesce(json_agg(r order by r."createdAt")::text, '[]') from (select id, "actorId", payload, "createdAt" from roll_request where "campaignId" = '${A}' and kind = 'skill') r`))
   const before = skills().length
+  // The turn's card from part 5's End turn may lie over the Owl's first rows, below its row of tabs
+  // (item 147); or, as known behaviour, over the switcher below the header: the Owl's pane, chosen
+  // for the first time, hands nothing up until its sheet comes, so the card goes below the header,
+  // under the pointer still on the Owl's tab, and holds its place and its time there until the
+  // pointer moves (docs/plans/batch-19/toasts.md, Risks). So the pointer leaves it, to the window's
+  // foot, and the Perception is clicked once no card is drawn: it lasts 8 s from when the page
+  // shows the turn moved, a poll or more after the click, so the wait is 15 s, as endturn's for its
+  // card with Undo.
+  await desk.page.mouse.move(0, 799)
+  await until(async () => (await desk.page.locator('[data-turn-toast]').count()) === 0, "the turn's card gone", 15_000)
   await perception.click()
   await until(() => skills().length > before, "the Owl's Perception sent", 15_000)
   const sent = skills().at(-1)

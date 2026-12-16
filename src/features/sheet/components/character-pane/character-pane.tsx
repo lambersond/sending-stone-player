@@ -44,6 +44,7 @@ import { useSpentOffers } from '@/features/sheet/hooks/use-spent-offers'
 import { useWidth } from '@/features/sheet/hooks/use-width'
 import { belongingsOf } from '@/features/sheet/utils/enchantments'
 import { useTableRole } from '@/hooks/use-table-api'
+import { useHandSheetPlace } from '@/hooks/use-toast-place'
 import { castIndex } from '@/utils/casts'
 import { favoriteEntries, favoriteKeys } from '@/utils/favorites'
 import type { CharacterPaneProps } from './types'
@@ -193,6 +194,8 @@ export function CharacterPane({
   const [promptBanner, setPromptBanner] = useState<HTMLElement | null>(null)
   // And the dice the game asks for beneath them, from module 0.44.0, which the toasts start below.
   const [diceBanner, setDiceBanner] = useState<HTMLElement | null>(null)
+  // From item 147, handed up to the page while the pane is the one shown, for the turn's card.
+  useHandSheetPlace(paneShown, tabRow, diceBanner ?? promptBanner)
   const width = useWidth(body)
   // What the character has that an enchantment may be put on.
   const belongings = useMemo(() => belongingsOf(sheet), [sheet])
