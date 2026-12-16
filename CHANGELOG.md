@@ -106,8 +106,54 @@ so an item from it is named with its number when it was built, which may since b
   again by its break review, failed where it should, at the same check and count both times: the
   strip never handed to the toasts failed `toasts` at T18 at 390 × 844, the results at 76 px, not
   270 (58 of 153 checks), and the results' region without the sheet's side failed `favoriting`'s
-  one-column check, the log at about 416 to 864 against the column at 780 (97 of 131). (app,
-  item 147)
+  one-column check, the log at about 416 to 864 against the column at 780 (97 of 131). `endturn`
+  gains twelve checks, each place worked out in the page from the boxes, the room rule's 158 px and
+  the bar's top: in part 2, at 390 on Combat, the card's region 8 px below the turn panel's strip,
+  with room for a result above the bar, the strip's heading and "Next:" their own at their centres;
+  in part 5, at 390 on Character, 8 px below the sheet's row of tabs; in part 8, at 768 on Combat,
+  below the strip, "Next:" and the panel uncovered; in part 9, at 1280, below the sheet's row on its
+  side, then, with the window 560 px tall and the sheet scrolled 60 px, Tab onto the header card's
+  first control under the card stepping the region below it within a frame, read so that no late
+  frame can move it, Shift+Tab's own measure let finish first; the card holding there as focus moves
+  onto Undo, and as the mouse, rested 300 ms on its words, presses them, focus going to the page;
+  and in part 25, on a phone turned sideways, 844 × 390, toasts on, no horizontal page scroll, the
+  card 8 px below the header on Thorin's tab and on Combat, and, with a Longsword hit's result
+  waiting, its d20 forced to 15, the results 8 px below the card's foot, the result's foot within
+  390 and its Roll damage its own; then, at 390 × 520 on Combat, too short for the card and a result
+  below the strip, the card 8 px below the header. Its wants go from 73, 77 (`MIDI=1`) and 73
+  (`DND5E6=1`) to 85, 89 and 85, `SKEW=035`'s 5 unchanged, and its time in `lanes.conf` from 859 to
+  955 s. `encounters` gains part 4b, a phone at 390 × 560 on Combat with both encounters' tabs, two
+  checks at no turn's end: the card's region 8 px below the strip, under the tabs, with room above
+  the bar; and, the pane scrolled past the tabs and the strip stuck at its top, the region 8 px
+  below it again within a frame. The plan's 390 × 640 left the pane too little to scroll for the
+  strip to stick. Its wants go from 37 and 37 to 39 and 39, the `SKEW=050` run reaching the part as
+  the main does, and its time from 119 to 106 s; Pip's shots are taken with the pointer moved off
+  the card. `toasts` gains T10b, after T10's tail at 390 and 768, the Longsword's hit waiting for
+  Alice, two checks at each width: a row's own menu, from a long-press held low on Second Wind's
+  name at 390 and a right-click on Breath Weapon's name left of the toast at 768, reaching under the
+  toast and its own at the overlap's centre; and the hit points popover, from its tile under the
+  waiting toast, hanging over it and its own there; each closed by Escape, the toast still there,
+  still waiting, its Roll damage in reach. Its want goes from 153 to 157, and its solo time from 484
+  to 511 s. Shots, where `SHOTS` is set: `endturn-sideways-sheet` and `endturn-sideways-combat`,
+  light and dark; `toasts-390-menu-over` and `toasts-390-hp-over`, and the same at 768, light; and
+  part 25's retaken, as the card now lies below the strip on Combat. The plan's proofs, the six it
+  first named made by the lane in place and all of them by its reviews and rounds in scratch builds,
+  each put back, failed at the checks they name: the strip never handed to the card at `endturn`
+  part 2 and at 4b's first check (4 of 85 and 22 of 39 checks); the scroll listener removed at 4b's
+  second (23 of 39); `choice-menu.tsx` back at `z-50` at T10b's menu check at 390; the card's step
+  turned off at part 9's step check (34 of 85); its hold dropped at the hold on focus, and, with
+  that check only noted, at the press, Undo's click lost, as the suite then pressed Undo; and a
+  measure a frame late at the step check (34 of 85). Three passed at first and failed only once
+  their checks changed: the sideways rule dropped, at part 25 (80 of 85) once the suite's first fix
+  round read the places with a card shown, where a stale read of the Combat place had let it pass;
+  the room rule dropped, at the check at 390 × 520 that round added (83 of 85), as no check reached
+  that rule before; and the pointer's hold dropped, at the press's check (36 of 85), the focus check
+  passing, once the minor round pressed the card's words after a 300 ms rest, where the press had
+  been on Undo, whose focus held the card. A frame forced late by a 150 ms busy task left both
+  suites passing, as their reading is built for. Two of the reviewer's own, the hit points popover
+  back at `z-50` and the results not placed below the card, failed at T10b and at part 25's card and
+  result. `e2e/README.md`'s 64 suites and 151 runs stand, as no suite or run is added. (app, items
+  147 and 148)
 - **Jest tests.** `src/utils/toast-place.test.ts`, new, takes the placement rules' cases from the
   rolling feature's `roll-toasts.test.ts`, where the toasts start (U24, U26) and what has keyboard
   focus under them (U27), and adds U28, the floor: the table's bar's top where it lies along a
