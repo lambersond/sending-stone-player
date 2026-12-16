@@ -1,6 +1,8 @@
 import {
   ammunitionChips,
   asks,
+  backChips,
+  backPoints,
   choicesOf,
   creatureListing,
   creatureRowWords,
@@ -30,19 +32,24 @@ import {
   whomOf,
 } from './utils'
 import {
+  counted,
   sheetAction,
   summonProfile,
   summoningSheet,
   transformProfile,
   transformUse,
+  utilityUse,
   wildCompanionAction,
 } from '@/mocks/sending-stone'
 import { sheetActions } from '@/utils/sheet-actions'
+import { counterKey } from '@/utils/sheet-counters'
 import type { ChipOption, ChosenCreature, Picking, Whom } from './types'
+import type { ShownCounter } from '@/types/counters'
 import type { SeatRole } from '@/types/seats'
 import type {
   SheetAction,
   SheetCastLevel,
+  SheetSlotBack,
   SheetSlotSpend,
   SheetSpellSection,
   SheetUse,
@@ -1346,5 +1353,173 @@ describe('use-picker utils for a feature’s spell slot, from module 0.59.0', ()
       ['spell2', true],
       ['spell3', false],
     ])
+  })
+})
+
+// Module 0.62.0 (item 144): the slot an activity of anything but a spell gives back, such as Font
+// of Magic's, chosen in the picker with what each level costs.
+describe('use-picker utils for a slot given back, from module 0.62.0', () => {
+  /** A sorcerer's slots: her 1st full, a 2nd and a 3rd used, none of the 4th; pact magic's too. */
+  const book: SheetSpellSection[] = (
+    [
+      ['spell1', '1st Level', 1, 4, 4],
+      ['spell2', '2nd Level', 2, 2, 3],
+      ['spell3', '3rd Level', 3, 1, 2],
+      ['spell4', '4th Level', 4, 0, 0],
+      ['pact', 'Pact Magic — 2nd Level', 2, 2, 2],
+    ] as const
+  ).map(([id, label, level, value, max]) => ({
+    id,
+    label,
+    slots: { value, max, level },
+    spells: [],
+  }))
+  const SORCERY = { counter: { item: 'sorcery' }, amount: null }
+  /** Font of Magic's Regain Spell Slot, giving a slot back as said for Sorcery Points. */
+  const regain = (
+    slotBack?: SheetSlotBack,
+    spends: NonNullable<SheetUse['spends']> = [SORCERY],
+  ): SheetAction =>
+    sheetAction({
+      id: 'fontOfMagic',
+      name: 'Font of Magic',
+      activity: { ...utilityUse('fmRegain', spends), slotBack },
+    })
+  const FONT = { levels: [1, 2, 3], costs: [2, 3, 5] }
+  const pool = (level: number, value: number, max = 3): SlotPool => ({
+    id: `spell${level}`,
+    label: `${['1st', '2nd', '3rd'][level - 1]} Level`,
+    level,
+    value,
+    max,
+  })
+
+  it('offers each of its levels that the character has slots of, a full one too, never pact magic, and asks', () => {
+    const action = regain(FONT)
+    expect(
+      choicesOf(using(action), book, NO_CASTS).pools.map(({ id }) => id),
+    ).toEqual(['spell1', 'spell2', 'spell3'])
+    expect(asks(using(action), undefined, book)).toBe(true)
+  })
+
+  it('offers and asks where it gives a slot back at one level alone, for what it costs', () => {
+    const action = regain({ levels: [1], costs: [2] })
+    expect(
+      choicesOf(using(action), book, NO_CASTS).pools.map(({ id }) => id),
+    ).toEqual(['spell1'])
+    expect(asks(using(action), undefined, book)).toBe(true)
+  })
+
+  it('calls its row "Slot to regain", a full one chosen too, its creatures none', () => {
+    expect(poolRow(regain(FONT))).toEqual({
+      label: 'Slot to regain',
+      least: 0,
+      levelled: false,
+    })
+  })
+
+  it('names each level with whether it’s full and what it costs, one too dear greyed', () => {
+    expect(backChips([pool(1, 3), pool(2, 2), pool(3, 1)], FONT, 4)).toEqual([
+      {
+        id: 'spell1',
+        label: '1st Level, full, costs 2',
+        name: '1st',
+        note: 'full · costs 2',
+        disabled: false,
+      },
+      {
+        id: 'spell2',
+        label: '2nd Level, costs 3',
+        name: '2nd',
+        note: 'costs 3',
+        disabled: false,
+      },
+      {
+        id: 'spell3',
+        label: '3rd Level, costs 5',
+        name: '3rd',
+        note: 'costs 5',
+        disabled: true,
+      },
+    ])
+  })
+
+  it.each<
+    [string, SlotPool, SheetSlotBack, number | undefined, Partial<ChipOption>]
+  >([
+    [
+      'a full one, its cost thrown by dice',
+      pool(1, 3),
+      { levels: [1], costs: [null] },
+      0,
+      { label: '1st Level, full', note: 'full', disabled: false },
+    ],
+    [
+      'one its cost thrown by dice',
+      pool(2, 1),
+      { levels: [2], costs: [null] },
+      0,
+      { label: '2nd Level', disabled: false },
+    ],
+    [
+      'one of levels costing the same',
+      pool(2, 1),
+      { levels: [1, 2] },
+      0,
+      { label: '2nd Level', disabled: false },
+    ],
+    [
+      'one costing as much as is left',
+      pool(3, 1),
+      FONT,
+      5,
+      { label: '3rd Level, costs 5', note: 'costs 5', disabled: false },
+    ],
+    [
+      'one dear, what’s left not known',
+      pool(3, 1),
+      FONT,
+      undefined,
+      { label: '3rd Level, costs 5', note: 'costs 5', disabled: false },
+    ],
+  ])('names %s', (_name, slots, slotBack, left, chip) => {
+    const [named] = backChips([slots], slotBack, left)
+    expect(named).toMatchObject(chip)
+    if (!chip.note) expect(named).not.toHaveProperty('note')
+  })
+
+  it.each<[string, NonNullable<SheetUse['spends']>, number | undefined]>([
+    ['the count left of the one counter it spends', [SORCERY], 4],
+    ['nothing, where it spends none', [], undefined],
+    [
+      'nothing, where it spends two',
+      [SORCERY, { counter: { item: 'lucky' }, amount: 1 }],
+      undefined,
+    ],
+    [
+      'nothing, where the counter isn’t one spent from here',
+      [{ counter: { item: 'wand' }, amount: 1 }],
+      undefined,
+    ],
+  ])('pays with %s', (_name, spends, left) => {
+    const counters = new Map<string, ShownCounter>([
+      [
+        counterKey({ item: 'sorcery' }),
+        { name: 'Sorcery Points', uses: counted(4, 20, { item: 'sorcery' }) },
+      ],
+      [
+        counterKey({ item: 'lucky' }),
+        { name: 'Lucky', uses: counted(3, 3, { item: 'lucky' }) },
+      ],
+    ])
+    expect(backPoints(regain(FONT, spends), counters)).toBe(left)
+  })
+
+  it.each<[string, number | undefined, string | undefined]>([
+    ['its lowest with a slot used that what’s left pays for', 4, 'spell2'],
+    ['its lowest with a slot used, what’s left not known', undefined, 'spell2'],
+    ['none, where what’s left pays for none', 1, undefined],
+  ])('is preset to %s', (_name, left, slot) => {
+    expect(defaultSlot(regain(FONT), book, NO_CASTS, left)).toBe(slot)
   })
 })

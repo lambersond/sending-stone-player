@@ -1,4 +1,9 @@
-import { featureSlotPools, slotPools, outOfSlots } from '@/utils/action-groups'
+import {
+  featureSlotPools,
+  slotBackOf,
+  slotPools,
+  outOfSlots,
+} from '@/utils/action-groups'
 import { alonePlan, alonePicks } from '@/utils/alone-choices'
 import { castIndex, castOf, castAtLevel } from '@/utils/casts'
 import { formulaDice } from '@/utils/formulas'
@@ -26,6 +31,7 @@ import type {
   FoundLink,
   SheetAction,
   SheetEnchantment,
+  SheetSlotBack,
   SheetSlotSpend,
   SheetUse,
   SheetUses,
@@ -611,7 +617,8 @@ function levelsOf(
  * an item casts, and each of its activities, is cast at one of the levels the item offers, from
  * module 0.20.0, and never with a slot otherwise; whether the item has the charges for it is the
  * game's to check, as it spends them. An activity of anything but a spell that spends one, from
- * module 0.59.0, as `checkFeatureSlot` says; one from an older module, which names none, as before.
+ * module 0.59.0, as `checkFeatureSlot` says, and one that gives one back, from module 0.62.0, as
+ * `checkSlotBack` says; one from an older module, which names none, as before.
  */
 function checkSlot(
   input: RollRequestInput,
@@ -635,6 +642,8 @@ function checkSlot(
       featureSlotPools(action, sheet.spells) ?? [],
     )
   }
+  const back = slotBackOf(action)
+  if (back) return checkSlotBack(input.slot, back)
   const pools = slotPools(action, sheet.spells)
   if (!input.slot) return outOfSlots(action, pools) ? 'slots' : undefined
   if (!pools) return undefined
@@ -662,6 +671,22 @@ function checkFeatureSlot(
       : 'slots'
   }
   return enough(pools.find(({ id }) => id === slot)) ? undefined : 'slot'
+}
+
+/**
+ * Can an activity of anything but a spell give a spell slot back at the level chosen, from module
+ * 0.62.0 (item 144): one of the levels it may give one back at, a full one too, as one may be
+ * chosen (`slot` else)? With none chosen, the game gives one back at its own level. Whether what it
+ * costs there is left is the game's to check, as it spends it.
+ */
+function checkSlotBack(
+  slot: string | null | undefined,
+  slotBack: SheetSlotBack,
+): RollRefusal | undefined {
+  if (!slot) return undefined
+  return slotBack.levels.some(level => `spell${level}` === slot)
+    ? undefined
+    : 'slot'
 }
 
 /**

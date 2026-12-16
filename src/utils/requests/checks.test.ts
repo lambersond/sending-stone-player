@@ -4629,6 +4629,31 @@ describe('utils/roll-requests for concentration, charges and Heroic Inspiration,
   })
 })
 
+/** Ember's Font of Magic giving a slot back at this one (module 0.62.0), as her sheet stands. */
+const regain = (slot?: string) =>
+  charge({
+    kind: 'use',
+    item: 'fontOfMagic',
+    activity: 'fmRegain',
+    targets: [],
+    ...(slot && { slot }),
+  })
+
+// Module 0.62.0 (item 144): the slot an activity of anything but a spell gives back, at a level it
+// names; how full it is and what it costs are the game's to say.
+describe('utils/roll-requests for a slot given back, from module 0.62.0', () => {
+  it.each<[string, string | undefined, string | undefined]>([
+    ['none named, its own', undefined, undefined],
+    ['one of its levels', 'spell2', undefined],
+    ['one of its levels that is full', 'spell1', undefined],
+    ['a level it gives none back at', 'spell4', 'slot'],
+    ['pact magic', 'pact', 'slot'],
+    ['a cantrip’s', 'spell0', 'slot'],
+  ])('checks %s', (_name, slot, refusal) => {
+    expect(regain(slot)).toBe(refusal)
+  })
+})
+
 /** Thorin's sheet, with his rapier, which dnd5e gives Elven Accuracy, and his greataxe. */
 const elven = (rapier = rapierAction()) =>
   characterSheet({

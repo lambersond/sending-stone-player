@@ -10,6 +10,7 @@ import {
   featureSlotsOut,
   ordinal,
   outOfSlots,
+  slotBackPools,
   slotPools,
 } from '@/utils/action-groups'
 import { alonePicks, alonePlan, aloneSelection } from '@/utils/alone-choices'
@@ -77,9 +78,10 @@ const KINDS: Record<string, string> = {
 /**
  * An action as it's shown, worked out once for a row: its damage or healing and their kinds, for a
  * spell cast with slots, or from module 0.59.0 an activity of anything but a spell that spends one
- * (item 131), which it can be cast with, or spend, and whether enough are left; and, while the
- * Gamemaster's game takes spells and features, which of its chips use it there: its saving throw's
- * and damage's, for an activity that calls for one or deals it, or else one of its own.
+ * (item 131), which it can be cast with, or spend, and whether enough are left, or from module
+ * 0.62.0 one that gives one back (item 144), which it may give back; and, while the Gamemaster's
+ * game takes spells and features, which of its chips use it there: its saving throw's and
+ * damage's, for an activity that calls for one or deals it, or else one of its own.
  */
 export function viewOf(
   action: SheetAction,
@@ -88,8 +90,10 @@ export function viewOf(
 ) {
   const healing =
     action.damage.length > 0 && action.damage.every(part => part.healing)
-  const pools =
+  const spending =
     slotPools(action, spellbook) ?? featureSlotPools(action, spellbook)
+  // From module 0.62.0, the slots a way gives back, which are never spent, so never out.
+  const pools = spending ?? slotBackPools(action, spellbook)
   const formula = action.damage.map(part => part.formula).join(' + ')
   const use =
     using && action.activity && action.identified ? action.activity : undefined
@@ -115,7 +119,7 @@ export function viewOf(
       ...new Set(action.damage.flatMap(part => (part.type ? [part.type] : []))),
     ],
     pools,
-    spent: outOfSlots(action, pools) || featureSlotsOut(action, pools),
+    spent: outOfSlots(action, spending) || featureSlotsOut(action, spending),
     /** What the chips do in the game, if anything. */
     uses: {
       save: save ? onUse : undefined,
@@ -407,9 +411,11 @@ export function firstInFoundry(action: SheetAction): boolean {
 /**
  * The spell slot an activity of anything but a spell spends, from module 0.59.0 (item 131), as its
  * row says it: "1st-level slot", "2 1st-level slots", or where it may spend a higher one,
- * "1st-level slot or higher". Nothing for one that spends none.
+ * "1st-level slot or higher"; or from module 0.62.0 (item 144), "Regains a spell slot" for one that
+ * gives a slot back. Nothing for one that does neither.
  */
 export function slotNote(use: SheetUse | null | undefined): string | undefined {
+  if (use?.slotBack) return 'Regains a spell slot'
   const spend = use?.spellSlot
   if (!spend) return undefined
   const slots = `${ordinal(spend.level)}-level ${spend.amount === 1 ? 'slot' : 'slots'}`

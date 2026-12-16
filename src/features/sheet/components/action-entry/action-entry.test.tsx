@@ -29,6 +29,7 @@ import {
   sheetSpell,
   summonUse,
   summonProfile,
+  utilityUse,
   wildCompanionAction,
 } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
@@ -1603,5 +1604,116 @@ describe('action-entry for a feature’s spell slot, from module 0.59.0', () => 
       '2nd 1/32nd Level, 1 of 3 slots left',
     ])
     expect(within(dialog).queryByText('Cast at')).toBeNull()
+  })
+})
+
+// Module 0.62.0 (item 144): a feature's way that gives a slot back says so, lists the slots it may
+// give back, and is never out of them, as it spends none.
+/** One of Font of Magic's ways, a Bonus Action used from here. */
+const fontWay = (
+  id: string,
+  name: string,
+  activity: SheetActivity['activity'],
+): SheetActivity => ({
+  id,
+  name,
+  type: 'utility',
+  activation: 'Bonus Action',
+  range: null,
+  target: null,
+  toHit: null,
+  save: null,
+  damage: [],
+  uses: null,
+  activity,
+})
+
+/** Font of Magic's Regain Spell Slot, giving a 1st or a 2nd back for Sorcery Points. */
+const regainWay = fontWay('fmRegain', 'Regain Spell Slot', {
+  ...utilityUse('fmRegain', [{ counter: { item: 'sorcery' }, amount: null }]),
+  slotBack: { levels: [1, 2], costs: [2, 3] },
+})
+
+/** Rook with Font of Magic of these ways alone on his Actions tab, every 1st and 2nd slot used. */
+const renderFont = (ways: SheetActivity[]) => {
+  const sheet = checkingSheet()
+  renderRook({
+    sheet: {
+      ...sheet,
+      spells: (
+        [
+          ['spell1', '1st Level', 1],
+          ['spell2', '2nd Level', 2],
+        ] as const
+      ).map(([id, label, level]) => ({
+        id,
+        label,
+        slots: { value: 0, max: 3, level },
+        spells: [],
+      })),
+      actions: [
+        {
+          id: 'bonus',
+          label: 'Bonus Actions',
+          actions: [
+            sheetAction({
+              id: 'fontOfMagic',
+              name: 'Font of Magic',
+              activation: 'Bonus Action',
+              activity: ways[0].activity,
+              ...(ways.length > 1 && { activities: ways }),
+            }),
+          ],
+        },
+      ],
+    },
+  })
+}
+
+/** The slots listed in a "Spell slot" row, as read, within this. */
+const slotRow = (scope: HTMLElement) =>
+  within(
+    within(scope).getByText('Spell slot').nextElementSibling as HTMLElement,
+  ).getAllByRole('listitem')
+
+describe('action-entry for a slot given back, from module 0.62.0', () => {
+  afterEach(cleanup)
+
+  it('says it regains a slot, every one used, and lists them unmarked in its "Spell slot" row', async () => {
+    const user = userEvent.setup()
+    renderFont([regainWay])
+    const row = rowOf('Font of Magic')
+    expect(row).toHaveTextContent('Regains a spell slot')
+    expect(row).not.toHaveTextContent('No slots left')
+    expect(toggle('Font of Magic')).not.toHaveClass('opacity-60')
+
+    await user.click(toggle('Font of Magic'))
+    const pools = slotRow(row)
+    expect(pools.map(pool => pool.textContent)).toEqual([
+      '1st 0/31st Level, 0 of 3 slots left',
+      '2nd 0/32nd Level, 0 of 3 slots left',
+    ])
+    for (const pool of pools) expect(pool).not.toHaveClass('text-ruby')
+  })
+
+  it('lists them in the Info of the way beneath its row that gives one back', async () => {
+    const user = userEvent.setup()
+    const spendWay = fontWay(
+      'fmSpend',
+      'Spend a Point',
+      utilityUse('fmSpend', [{ counter: { item: 'sorcery' }, amount: 1 }]),
+    )
+    renderFont([spendWay, regainWay])
+    await user.click(toggle('Font of Magic'))
+    await user.click(
+      screen.getByRole('button', {
+        name: 'About Font of Magic (Regain Spell Slot)',
+      }),
+    )
+    const dialog = screen.getByRole('dialog', { name: 'Regain Spell Slot' })
+    expect(slotRow(dialog).map(pool => pool.textContent)).toEqual([
+      '1st 0/31st Level, 0 of 3 slots left',
+      '2nd 0/32nd Level, 0 of 3 slots left',
+    ])
   })
 })

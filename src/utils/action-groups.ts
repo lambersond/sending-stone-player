@@ -1,5 +1,6 @@
 import type {
   SheetAction,
+  SheetSlotBack,
   SheetSlotSpend,
   SheetSpellSection,
   ActionGroup,
@@ -230,7 +231,17 @@ export function featureSlotPools(
 ): SlotPool[] | null {
   const spend = featureSlotOf(action)
   if (!spend) return null
-  const levels = new Set(spend.levels ?? [spend.level])
+  return levelPools(spellbook, new Set(spend.levels ?? [spend.level]))
+}
+
+/**
+ * The spellbook's spell level sections of these levels, of which the character has any, lowest
+ * first: the slots an activity of anything but a spell spends or gives back. Never pact magic's.
+ */
+function levelPools(
+  spellbook: SheetSpellSection[],
+  levels: ReadonlySet<number>,
+): SlotPool[] {
   return spellbook
     .flatMap(({ id, label, slots }) => {
       const level = spellLevelOf(id)
@@ -270,6 +281,70 @@ export function featureDefaultPool(
   if (!spend || !pools) return null
   const enough = pools.filter(pool => pool.value >= spend.amount)
   return enough.find(pool => pool.level === spend.level) ?? enough[0] ?? null
+}
+
+/**
+ * The spell slot an activity of anything but a spell gives back, from module 0.62.0 (`slotBack`),
+ * such as Font of Magic's "Regain Spell Slot"; none for a spell, or an activity that gives none.
+ */
+export function slotBackOf(action: SheetAction): SheetSlotBack | undefined {
+  return action.type === 'spell' ? undefined : action.activity?.slotBack
+}
+
+/**
+ * The slots an activity of anything but a spell may give back, from module 0.62.0 (item 144): the
+ * spellbook's spell level sections of each level it may give one back at, of which the character
+ * has any, lowest first, full ones too. Never pact magic's. Null for a spell, or anything that
+ * gives none back.
+ */
+export function slotBackPools(
+  action: SheetAction,
+  spellbook: SheetSpellSection[],
+): SlotPool[] | null {
+  const back = slotBackOf(action)
+  return back ? levelPools(spellbook, new Set(back.levels)) : null
+}
+
+/**
+ * What else a slot given back at a level costs, from module 0.62.0: the level's own cost, such as 5
+ * Sorcery Points for the 3rd; undefined where the module says none, every level costing the same,
+ * or a cost that throws dice (null).
+ */
+export function backCost(
+  slotBack: SheetSlotBack,
+  level: number | null,
+): number | undefined {
+  const at = level === null ? -1 : slotBack.levels.indexOf(level)
+  return slotBack.costs?.[at] ?? undefined
+}
+
+/**
+ * Can a slot given back at a level be paid for with what's left, such as 5 Sorcery Points with 4
+ * left? Always where what it costs, or what's left, isn't known.
+ */
+export function canPayBack(
+  slotBack: SheetSlotBack,
+  level: number | null,
+  left: number | undefined,
+): boolean {
+  const cost = backCost(slotBack, level)
+  return left === undefined || cost === undefined || cost <= left
+}
+
+/**
+ * The slot an activity of anything but a spell is preset to give back, from module 0.62.0: the
+ * lowest level with a slot used whose cost can be paid with what's left, else the lowest that can
+ * be paid, a full one, else none. Null for anything that gives none back.
+ */
+export function backDefaultPool(
+  action: SheetAction,
+  pools: SlotPool[] | null,
+  left: number | undefined,
+): SlotPool | null {
+  const back = slotBackOf(action)
+  if (!back || !pools) return null
+  const payable = pools.filter(pool => canPayBack(back, pool.level, left))
+  return payable.find(pool => pool.value < pool.max) ?? payable[0] ?? null
 }
 
 /**

@@ -47,6 +47,7 @@ import { useTableRole } from '@/hooks/use-table-api'
 import { useHandSheetPlace } from '@/hooks/use-toast-place'
 import { castIndex } from '@/utils/casts'
 import { favoriteEntries, favoriteKeys } from '@/utils/favorites'
+import { spendableCounters } from '@/utils/sheet-counters'
 import type { CharacterPaneProps } from './types'
 import type { TableRolls } from '@/features/rolling/types'
 
@@ -201,6 +202,8 @@ export function CharacterPane({
   const width = useWidth(body)
   // What the character has that an enchantment may be put on.
   const belongings = useMemo(() => belongingsOf(sheet), [sheet])
+  // The counters spent from here, from module 0.62.0 what pays for a slot given back (item 144).
+  const counters = useMemo(() => spendableCounters(sheet), [sheet])
   const offers = paneOffers({
     favorites: favoritesOn,
     prepares: table.lists('prepare'),
@@ -459,6 +462,7 @@ export function CharacterPane({
           spellbook={sheet.spells}
           casts={itemCasts}
           belongings={belongings}
+          counters={counters}
           areas={table.areas}
           selfTargets={table.selfTargets}
           targetless={targetless}

@@ -10,6 +10,7 @@ import { Modal } from '@/components/modal/modal'
 import type { Picked, Picking } from './types'
 import type { SummonCreatureList } from '@/features/rolling/types'
 import type { Belonging } from '@/features/sheet/types'
+import type { ShownCounter } from '@/types/counters'
 import type { SummonCreaturesInput } from '@/types/roll'
 import type { CastIndex, SheetSpellSection } from '@/types/sending-stone'
 import type { TableCombat } from '@/types/table'
@@ -17,13 +18,17 @@ import type { TableCombat } from '@/types/table'
 /*
  * What an attack or the use of a spell or feature is made with, chosen as it's made: whom at, and
  * with which spell slot, ammunition or attack mode, or at which level a spell an item casts is
- * cast, where there's a choice; and for one that enchants, how, and which item. And since module
- * 0.41.0 damage on its own, at the level chosen, in the attack mode and with the ammunition chosen,
- * and whether it spends what its use would.
+ * cast, where there's a choice, or from module 0.62.0 the level a slot is given back at; and for
+ * one that enchants, how, and which item. And since module 0.41.0 damage on its own, at the level
+ * chosen, in the attack mode and with the ammunition chosen, and whether it spends what its use
+ * would.
  */
 
 /** Nothing of the character's to enchant, as for a sheet that lists nothing. */
 const NO_BELONGINGS: ReadonlyMap<string, Belonging> = new Map()
+
+/** No counters spent from here, as for a sheet that shows none. */
+const NO_COUNTERS: ReadonlyMap<string, ShownCounter> = new Map()
 
 /**
  * What an attack, or a spell or feature used, is made with, chosen as it's made: the spell slot,
@@ -46,6 +51,7 @@ export function UsePicker({
   spellbook,
   casts = NO_CASTS,
   belongings = NO_BELONGINGS,
+  counters = NO_COUNTERS,
   last,
   areas = false,
   selfTargets = false,
@@ -63,6 +69,11 @@ export function UsePicker({
   casts?: CastIndex
   /** What the character has that an enchantment may be put on, by id. */
   belongings?: ReadonlyMap<string, Belonging>
+  /**
+   * The counters the sheet shows spent from here, by key (`spendableCounters`): from module 0.62.0
+   * what pays for a slot given back, such as Sorcery Points.
+   */
+  counters?: ReadonlyMap<string, ShownCounter>
   /** The combatant last attacked, if any. */
   last?: string
   /** Whether the game makes an area attack at the combatants picked. */
@@ -134,6 +145,7 @@ export function UsePicker({
           spellbook={spellbook}
           casts={casts}
           belongings={belongings}
+          counters={counters}
           last={last}
           areas={areas}
           selfTargets={selfTargets}

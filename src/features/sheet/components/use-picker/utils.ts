@@ -19,10 +19,15 @@ import {
 import {
   slotPools,
   ordinal,
+  backCost,
+  backDefaultPool,
+  canPayBack,
   defaultPool,
   featureDefaultPool,
   featureSlotPools,
   poolName,
+  slotBackOf,
+  slotBackPools,
   slotRowLabel,
 } from '@/utils/action-groups'
 import { aloneSelection } from '@/utils/alone-choices'
@@ -31,6 +36,7 @@ import { capitalized } from '@/utils/capitals'
 import { castOf, castAtLevel } from '@/utils/casts'
 import { reasons } from '@/utils/roll-reasons'
 import { seatWords } from '@/utils/seat-words'
+import { counterKey } from '@/utils/sheet-counters'
 import {
   offersSelf,
   picksTargets,
@@ -51,6 +57,7 @@ import type {
   Whom,
 } from './types'
 import type { AloneChoice } from '@/features/sheet/utils/types'
+import type { ShownCounter } from '@/types/counters'
 import type { AloneSelection, SummonCreaturesInput } from '@/types/roll'
 import type { SeatRole } from '@/types/seats'
 import type {
@@ -58,6 +65,7 @@ import type {
   CastIndex,
   SheetAction,
   SheetEnchant,
+  SheetSlotBack,
   SheetSpellSection,
   SheetSummon,
   SheetTransform,
@@ -169,7 +177,9 @@ export function selfPick(
 /**
  * The choices an attack or a use offers beyond its targets: slots, or the levels a spell an item
  * casts may be cast at, from module 0.20.0, which has no slots; from module 0.59.0 the slots an
- * activity of anything but a spell may spend (item 131); ammunition and modes.
+ * activity of anything but a spell may spend (item 131), and from module 0.62.0 those one may give
+ * back (item 144), even one level alone, to say whether it's full and what it costs; ammunition
+ * and modes, where there's more than one.
  */
 export function choicesOf(
   picking: Picking,
@@ -184,10 +194,12 @@ export function choicesOf(
       ? []
       : (slotPools(action, spellbook) ??
         featureSlotPools(action, spellbook) ??
+        slotBackPools(action, spellbook) ??
         [])
   const attack = picking.kind === 'attack'
+  const least = slotBackOf(action) ? 1 : 2
   return {
-    pools: pools.length > 1 ? pools : [],
+    pools: pools.length >= least ? pools : [],
     levels,
     ammunition:
       attack && (action.ammunition?.length ?? 0) > 1 ? action.ammunition! : [],
@@ -304,11 +316,13 @@ function slotWords(pool: SlotPool): string {
 /**
  * Does an attack or a use ask anything before it's made: whom at, in a combat with anyone to pick,
  * or with which slot, ammunition or mode, where there's more than one, or at which level a spell an
- * item casts is cast, where it may be cast higher? One that enchants another item always asks
- * which, or to leave it on its card; one that enchants its own, how, where it may more ways than
- * one. One that summons, from module 0.54.0, asks where a level may be chosen, where it offers
- * other than one creature at the level it's cast at by default, or a choice of type or size; and
- * from module 0.58.0, where its player may choose its creature at a seat that can list them.
+ * item casts is cast, where it may be cast higher? From module 0.62.0 one that gives a slot back
+ * asks which, even at one level alone, as `choicesOf` offers it. One that enchants another item
+ * always asks which, or to leave it on its card; one that enchants its own, how, where it may more
+ * ways than one. One that summons, from module 0.54.0, asks where a level may be chosen, where it
+ * offers other than one creature at the level it's cast at by default, or a choice of type or
+ * size; and from module 0.58.0, where its player may choose its creature at a seat that can list
+ * them.
  * @param casts - How each spell an item casts is cast, by its copy's id.
  * @param selfTargets - Whether the game makes a use at its user as asked, from module 0.22.0.
  * @param choosing - Whether the seat can list a summoning's creatures, from module 0.58.0.
@@ -836,14 +850,18 @@ const ANY_LEVEL = () => true
  * pool for it to be chosen where it spends them (`least`); and whether what it's used with, an
  * enchantment's ways or a summoning's creatures, hangs on the level chosen (`levelled`). From
  * module 0.59.0 an activity of anything but a spell that spends a slot (item 131) is "Spell slot",
- * as many left as it spends, its creatures the same at any; a spell's is "Cast at", or "At level"
- * for one of its activities used without spending one, one left, and levelled.
+ * as many left as it spends, its creatures the same at any; from module 0.62.0 one that gives a
+ * slot back (item 144) is "Slot to regain", a full one chosen too; a spell's is "Cast at", or "At
+ * level" for one of its activities used without spending one, one left, and levelled.
  */
 export function poolRow(action: SheetAction): {
   label: string
   least: number
   levelled: boolean
 } {
+  if (slotBackOf(action)) {
+    return { label: 'Slot to regain', least: 0, levelled: false }
+  }
   const spend = action.type === 'spell' ? undefined : action.activity?.spellSlot
   if (spend) {
     return { label: slotRowLabel(action), least: spend.amount, levelled: false }
@@ -875,6 +893,49 @@ export function poolChips(
     ...(spends && { note: `${pool.value} left` }),
     disabled: (spends && pool.value < least) || !choosable(pool.level),
   }))
+}
+
+/**
+ * The chips of a row of slots an activity of anything but a spell may give back, from module
+ * 0.62.0 (item 144): each named for its level, with whether it's full, as one may be chosen all
+ * the same, and what it costs, such as "1st · full · costs 2", and told so, "1st Level, full,
+ * costs 2"; one that costs more than is `left` not to be chosen. Nothing is said of a cost that
+ * throws dice, or where every level costs the same.
+ */
+export function backChips(
+  pools: SlotPool[],
+  slotBack: SheetSlotBack,
+  left: number | undefined,
+): ChipOption[] {
+  return pools.map(pool => {
+    const cost = backCost(slotBack, pool.level)
+    const said = [
+      ...(pool.value >= pool.max ? ['full'] : []),
+      ...(cost === undefined ? [] : [`costs ${cost}`]),
+    ]
+    return {
+      id: pool.id,
+      label: [pool.label, ...said].join(', '),
+      name: poolName(pool),
+      ...(said.length > 0 && { note: said.join(' · ') }),
+      disabled: !canPayBack(slotBack, pool.level, left),
+    }
+  })
+}
+
+/**
+ * What's left to pay for a slot given back with, from module 0.62.0, such as Sorcery Points: the
+ * count left of the one counter its activity spends, as the sheet shows it spent from here;
+ * undefined where it spends none or more than one, or one the sheet doesn't show so.
+ */
+export function backPoints(
+  action: SheetAction,
+  counters: ReadonlyMap<string, ShownCounter>,
+): number | undefined {
+  const spends = action.activity?.spends ?? []
+  return spends.length === 1
+    ? counters.get(counterKey(spends[0].counter))?.uses.value
+    : undefined
 }
 
 /**
@@ -925,18 +986,25 @@ export function modeChips(
  * The slot an attack or a use is preset to: for a spell an item casts at more than one level, the
  * level it's cast at by default, as "spell" and the level; else the pool dnd5e would choose; or
  * from module 0.59.0, for an activity of anything but a spell that spends one, its own level's
- * where enough are left, else the lowest with enough, else none (`featureDefaultPool`).
+ * where enough are left, else the lowest with enough, else none (`featureDefaultPool`); or from
+ * module 0.62.0, for one that gives one back, the lowest with a slot used that what's `left` pays
+ * for, else the lowest it pays for, else none (`backDefaultPool`).
+ * @param left - What's left to pay for a slot given back with, where it's known (`backPoints`).
  */
 export function defaultSlot(
   action: SheetAction,
   spellbook: SheetSpellSection[],
   casts: CastIndex = NO_CASTS,
+  left?: number,
 ): string | undefined {
   const cast = castOf(action, casts)
   return cast?.levels && cast.levels.length > 0
     ? `spell${cast.level}`
-    : (defaultPool(action, spellbook) ?? featureDefaultPool(action, spellbook))
-        ?.id
+    : (
+        defaultPool(action, spellbook) ??
+        featureDefaultPool(action, spellbook) ??
+        backDefaultPool(action, slotBackPools(action, spellbook), left)
+      )?.id
 }
 
 /**

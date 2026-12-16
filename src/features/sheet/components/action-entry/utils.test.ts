@@ -14,6 +14,7 @@ import {
   sheetAction,
   summonUse,
   transformUse,
+  utilityUse,
   wildCompanionAction,
 } from '@/mocks/sending-stone'
 import type {
@@ -205,6 +206,37 @@ describe('slotNote and viewOf for a feature’s spell slot', () => {
   ])('is spent by the slots it spends: %s', (_name, action, spellbook) => {
     expect(viewOf(action, spellbook).spent).toBe(true)
   })
+})
+
+// Module 0.62.0 (item 144): a feature's way that gives a slot back says so, and is never out of
+// slots, as it spends none.
+describe('slotNote and viewOf for a slot given back', () => {
+  const fontOfMagic = sheetAction({
+    id: 'fontOfMagic',
+    name: 'Font of Magic',
+    activity: {
+      ...utilityUse('fmRegain', [
+        { counter: { item: 'sorcery' }, amount: null },
+      ]),
+      slotBack: { levels: [1, 2], costs: [2, 3] },
+    },
+  })
+
+  it('says "Regains a spell slot"', () => {
+    expect(slotNote(fontOfMagic.activity)).toBe('Regains a spell slot')
+  })
+
+  it.each([
+    ['every slot used', book(0, 0)],
+    ['every slot full', book(4, 4)],
+  ])(
+    'lists the slots it gives back, and is not spent, with %s',
+    (_name, spellbook) => {
+      const view = viewOf(fontOfMagic, spellbook)
+      expect(view.pools?.map(({ id }) => id)).toEqual(['spell1', 'spell2'])
+      expect(view.spent).toBe(false)
+    },
+  )
 })
 
 // Module 0.58.0 (item 129): what a row says of a use made as it is, and what the tray says is left.

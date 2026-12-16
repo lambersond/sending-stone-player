@@ -22,7 +22,6 @@ import {
   levelChips,
   modeChips,
   noCreatureWords,
-  poolChips,
   sectionsOf,
   tickedOf,
   tickGo,
@@ -35,6 +34,7 @@ import { useTableRole } from '@/hooks/use-table-api'
 import type { Options, Picked, Picking, Targeting, Whom } from './types'
 import type { SummonCreatureList as CreatureList } from '@/features/rolling/types'
 import type { Belonging } from '@/features/sheet/types'
+import type { ShownCounter } from '@/types/counters'
 import type { SummonCreaturesInput } from '@/types/roll'
 import type {
   CastIndex,
@@ -64,6 +64,7 @@ export function Choices({
   spellbook,
   casts,
   belongings,
+  counters,
   last,
   areas,
   selfTargets,
@@ -79,6 +80,8 @@ export function Choices({
   spellbook: SheetSpellSection[]
   casts: CastIndex
   belongings: ReadonlyMap<string, Belonging>
+  /** The counters the sheet shows spent from here, by key, from module 0.62.0 (item 144). */
+  counters: ReadonlyMap<string, ShownCounter>
   last?: string
   areas: boolean
   selfTargets: boolean
@@ -112,6 +115,8 @@ export function Choices({
     transforming,
     row,
     choosableAt,
+    chips,
+    slotHeld,
     whom,
     targeting,
     over,
@@ -120,6 +125,7 @@ export function Choices({
     combat,
     spellbook,
     casts,
+    counters,
     last,
     areas,
     selfTargets,
@@ -169,7 +175,7 @@ export function Choices({
           {pools.length > 0 && (
             <ChipRow
               label={row.label}
-              chips={poolChips(pools, spends, choosableAt, row.least)}
+              chips={chips}
               chosen={slot}
               onChoose={setSlot}
             />
@@ -224,7 +230,7 @@ export function Choices({
             profile={profile}
             summon={summoning.choice}
             creature={summoning.creature?.name}
-            held={transforming.held}
+            held={transforming.held || slotHeld}
             combat={combat}
             belongings={belongings}
             onPick={onPick}
@@ -261,7 +267,8 @@ export function Choices({
  * (`over`, from module 0.56.0), one to tap, what to enchant, no one for one that summons, or no one
  * to pick, saying why where it would pick (item 119), its button described by it. From module
  * 0.59.0, one that must be made at someone isn't made at no one, and none of it is made while
- * `held`, as a transformation the game makes as it's cast waits for its creature.
+ * `held`, as a transformation the game makes as it's cast waits for its creature, and from module
+ * 0.62.0 a slot given back for its level.
  */
 function WhomChoice({
   whom,
@@ -284,7 +291,10 @@ function WhomChoice({
   summon?: Picked['summon']
   /** The name of the creature its player chose, from module 0.58.0. */
   creature?: string
-  /** Whether it waits for its creature to be chosen, from module 0.59.0. */
+  /**
+   * Whether it waits for its creature to be chosen, from module 0.59.0, or for the level of a slot
+   * given back, from module 0.62.0.
+   */
   held?: boolean
   combat?: TableCombat
   belongings: ReadonlyMap<string, Belonging>
