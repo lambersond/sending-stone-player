@@ -712,7 +712,7 @@ needed may change it as it goes. Batches 1 to 6, 8 to 17 and 19 are done (14 as 
 15 one more on 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the
 owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, and on
 2026-12-10 one more, item 153, each on the owner's word. On 2026-12-14, on the owner's word, 19 to
-21 were moved ahead of 18, and then 21's items and item 174 joined 20, as did item 175 on
+21 were moved ahead of 18, and then 21's items and item 174 joined 20, as did items 175 and 176 on
 2026-12-15, so the batches left were to come 19, 20 and then 18, as usage allows.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
@@ -788,7 +788,9 @@ owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its ite
     174, a spell used in Foundry cast from the app, its card posted there for the Gamemaster: asked
     for and set in 20 on 2026-12-14, on the owner's word; and item 175, an area cast from the app
     placed and checked by the Gamemaster: asked for and set in 20 on 2026-12-15, on the owner's
-    word.
+    word; and item 176, under dnd5e 6 a card from the app naming the player's picks, not the
+    Gamemaster's targets: found while looking into item 175 and joined to 20 on 2026-12-15, on the
+    owner's word, in item 175's lane.
 21. Joined to 20 on 2026-12-14, on the owner's word: its items, 144 and 139, are in 20.
 
 **Found while untangling the module's imports**
@@ -1042,8 +1044,12 @@ the app, and a spell's card from Wild Shape after the return, are done, in
      targets as it's cast, it has no Cast there and is used in Foundry. The picker could list them
      at the Gamemaster's seat as it does at the player's. Its Creature row's "Let your Gamemaster
      choose" and "Your Gamemaster chooses in Foundry." (`summon-creature-row.tsx`) would then need
-     the Gamemaster's own words, as they don't follow the seat. Found building items 130 and 132. In
-     batch 20.
+     the Gamemaster's own words, as they don't follow the seat. Found building items 130 and 132.
+     The owner settled the design on 2026-12-15 (Eastern): the Gamemaster lists and chooses the
+     creature at their seat as the player does, in "Shorter words" (Q6): "Or leave it to Foundry."
+     before a choice, the × "Clear", and "Nothing fits: choose in Foundry."; a companion's summoning
+     or transformation became item 177 ("Not now (Recommended)", Q8). Planned in
+     [docs/plans/batch-20/seats.md](docs/plans/batch-20/seats.md). In batch 20.
 
 Item 136, the tidy-ups found building item 130, is done, in [CHANGELOG.md](CHANGELOG.md)'s
 v0.60.0-rc.
@@ -1075,7 +1081,14 @@ knocked Unconscious, which could lose the rest of the return, found building ite
      setting it is (each player's, in the sheet's settings, or the Gamemaster's, for the campaign),
      whether "at that level" turns off a spell whose own level is empty but a higher one isn't, and
      the Gamemaster's seat. Item 131 (batch 15) fades a feature's spell-slot way with none left too,
-     by `featureSlotsOut`, not `outOfSlots`. In batch 20.
+     by `featureSlotsOut`, not `outOfSlots`. The owner settled the design on 2026-12-15 (Eastern):
+     the switch is each player's, on each device, the Gamemaster's seat having its own ("Each
+     player, per device (Recommended)", Q1); while the character concentrates on a spell, its later
+     parts are free ("Later parts free (Recommended)", Q2); and with the switch on, a spell whose
+     own level is empty but a higher one isn't stays bright and is cast with the higher slot, "A,
+     but with a confirmation prompt" (Q3): its Go asks first, such as "Cast with a 3rd-level spell
+     slot?", with Cast and Back. Planned in
+     [docs/plans/batch-20/slots.md](docs/plans/batch-20/slots.md). In batch 20.
 
 **Asked for on 2026-12-07**
 
@@ -1096,7 +1109,11 @@ minute, and companionsaves' part 8 straight after part 7's card, under load, are
      activity spends one. Its row could say it regains a 1st-level slot or higher, and its picker
      ask the level, with no slot left needed, only slots of that level, and its Sorcery Points' cost
      by level shown; Midi-QOL's handling of it isn't read. The owner chose, on 2026-12-03, spent
-     slots only for batch 15. Found planning item 131. In batch 20.
+     slots only for batch 15. Found planning item 131. The owner settled the design on 2026-12-15
+     (Eastern): its row reads "Regains a spell slot" (Q7), and its picker asks the level, a full one
+     marked but choosable ("Yes, full ones marked (Recommended)", Q4), each with its cost in Sorcery
+     Points, those the points don't cover greyed ("Costs shown, short greyed (Recommended)", Q5).
+     Planned in [docs/plans/batch-20/slots.md](docs/plans/batch-20/slots.md). In batch 20.
 
 Items 145 and 146, a fixed spell level on anything but a spell naming the wrong slot, and
 character-pane's Bardic Inspiration test under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s
@@ -1120,7 +1137,11 @@ Item 149, one switch drawn five times, is done, in [CHANGELOG.md](CHANGELOG.md)'
      both where the picker asks (`transformPicks`) and where it asks nothing and the use is preset
      (`transformPresets`), a second path to the tray, where `transforms.integration.test.tsx`'s
      Shape of the Wolf, used with nothing to pick (item 151), now pins the words without "into a
-     Wolf". Found building item 132. In batch 20.
+     Wolf". Found building item 132. The owner settled batch 20's design on 2026-12-15 (Eastern),
+     asking nothing of this item: the module sends a transformation into set creatures as such,
+     `set`, and the one creature a use finished in Foundry turns into, `form`, so that the tray
+     names it on both paths, "into a Riding Horse". Planned in
+     [docs/plans/batch-20/seats.md](docs/plans/batch-20/seats.md). In batch 20.
 
 Item 151, a transformation's request and tray words, pinned by the e2e alone, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
@@ -1310,7 +1331,16 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      a summoning whose creatures can't be found, and a transformation into one set creature; any
      other comes with no activity, and the app sends nothing. Why Conjure Animals is one, which
      other spells are, and what the card leaves the Gamemaster to do for each (place a template,
-     pick targets, place a creature) are left to its planning. In batch 20.
+     pick targets, place a creature) are left to its planning. The owner settled the design on
+     2026-12-15 (Eastern): Cast posts any spell's activity the app can't use itself, of whatever
+     kind, with nothing chosen, at the player's targets ("Post them all, nothing chosen", Q13: "we
+     want to be as agnostic as possible so that people can use homebrew or third-party spells and
+     not run into issues"); its row and picker say the Gamemaster finishes it ("Gamemaster finishes
+     (Recommended)", Q12); and while the character concentrates on a spell, its later parts are free
+     ("Later parts free (Recommended)", Q2). Three facts asked of the owner are still owed: the
+     versions at the table, Conjure Animals' first activity and summon profile there, and Midi-QOL's
+     Requires Targets. Planned in [docs/plans/batch-20/cast.md](docs/plans/batch-20/cast.md). In
+     batch 20.
 
 **Asked for on 2026-12-15**
 
@@ -1327,7 +1357,15 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      and on Auto Target: "Yes and yes. We want to handle if Midi-QOL is not installed or if midi is
      installed and auto-target is off." So it works with Auto Target on, with it off, and without
      Midi-QOL. The button, what it does to the use's targets, and how it shows who is inside are
-     left to its planning. In batch 20.
+     left to its planning. The owner settled the design on 2026-12-15 (Eastern): the damage lands on
+     the player's picks at once, and the Gamemaster puts right by hand anyone the check shows was
+     missed or caught by mistake ("Check after, fix by hand (Recommended)", Q9); Place area takes
+     the place of dnd5e's Place Measured Template and sits beside Midi-QOL's ("Replace dnd5e's,
+     beside Midi's (Recommended)", Q10), with a line on the card saying which does what where Auto
+     Target is off; a creature counts as inside where any part of its space is ("Any part of its
+     space (Recommended)", Q14); and the player's picker says the Gamemaster can check ("A line in
+     the picker (Recommended)", Q15). Planned in
+     [docs/plans/batch-20/area.md](docs/plans/batch-20/area.md). In batch 20.
 
 **Found while looking into item 175**
 
@@ -1336,14 +1374,35 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      module's `scripts/command-uses.mjs`), which dnd5e 5 reads. dnd5e 6 reads the card's
      `system.targets`, which its `activity.use` fills with the Gamemaster's own targets of the
      moment (`messageConfig`, dnd5e 6.0.5's `module/documents/activity/mixin.mjs:239-243`), so the
-     card, and the targets the app's chat is told of (`chat-data.mjs`), name whoever the Gamemaster
-     had targeted, or no one, in place of the player's picks. The module's plain rolls and a
-     creature's own uses already write `system.targets` under dnd5e 6 (`command-plain.mjs`,
-     `command-alone.mjs`); under Midi-QOL the module sets the Gamemaster's targets to the picks
-     before the use (`midiUseNow`), so the card names them. The harness doesn't see it: its
-     targets cases read the flags alone (`test/fvtt/targets.mjs`), and its stand-in copies the
-     Gamemaster's targets. Found while looking into item 175, whose check would read the card's
-     targets. In no batch yet.
+     card names whoever the Gamemaster had targeted, or no one, in place of the player's picks; the
+     targets the app's chat is told of are the picks all the same, as it reads the flags first
+     (`chat-data.mjs`). The module's plain and alone rolls write `system.targets` under dnd5e 6 only
+     as an empty list, not the picks (`command-plain.mjs`, `command-alone.mjs`); under Midi-QOL the
+     module sets the Gamemaster's targets to the picks before the use (`midiUseNow`), so the card
+     names them. The harness doesn't see it: its targets cases read the flags alone
+     (`test/fvtt/targets.mjs`), and its stand-in copies the Gamemaster's targets. Found while
+     looking into item 175, whose check would read the card's targets. Joined batch 20 on
+     2026-12-15, on the owner's word ("Yes, in item 175's lane (Recommended)", Q11), and planned in
+     [docs/plans/batch-20/area.md](docs/plans/batch-20/area.md). In batch 20.
+
+**Found while planning Batch 20**
+
+177. **A companion's summoning or transformation choosing its creature in the app:** a familiar's or
+     a sidekick's summoning by Challenge Rating, or its transformation, can't have its creature
+     chosen in the app, at either seat, as batch 20 lets a character's own be (item 135). The module
+     sends a companion's summonings and transformations never marked `choosable`
+     (`scripts/creature-sync.mjs:333-336`, `:343-345`), so a transformation by Challenge Rating that
+     Midi-QOL makes as it's cast isn't used from the app for one (`transformInPlay`,
+     `scripts/sheet-transform.mjs:156`); never takes a use naming a companion as a transformation
+     with a choice (`transformable`'s `choosable`, `scripts/command-uses.mjs:233-235`); and refuses
+     a listing of a summoning's creatures for one with `of` (`summonCreatures` in
+     `COMPANION_UNTAKEN`, `scripts/constants.mjs:534-537`, refused at
+     `scripts/command-rolls.mjs:318`). The app lists creatures at a character's own pane at the
+     player's seat alone (`choosesCreatures`,
+     `src/features/sheet/components/character-pane/character-pane.tsx:101`): at a companion's pane a
+     summoning asks how many only and a transformation its profile, the Gamemaster choosing the
+     creature in Foundry from the card. The owner chose on 2026-12-15 to leave it to an item of its
+     own ("Not now (Recommended)", Q8 of batch 20's questions). In no batch yet.
 
 **Found while building Batch 19**
 
