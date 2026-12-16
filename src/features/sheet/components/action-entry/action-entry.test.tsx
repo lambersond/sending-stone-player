@@ -13,6 +13,7 @@ import { sheetTools } from '../description-actions/utils'
 import { Favoriting } from '../favoriting/favoriting'
 import { useDamageRolls } from './use-damage-rolls'
 import { forwardNote } from './utils'
+import { CAST_OFF_KEY, NO_SLOTS_LEFT } from '@/features/sheet/constants'
 import { RollsLocked } from '@/hooks/use-rolls-locked'
 import {
   fireBreath,
@@ -230,6 +231,8 @@ describe('action-entry: checks activities ask for, and activities that use other
   afterEach(() => {
     cleanup()
     jest.restoreAllMocks()
+    // A case turns on "Turn off Cast with no slots left": it's off again for the next.
+    globalThis.localStorage.removeItem(CAST_OFF_KEY)
   })
 
   it("shows a check's chip in place of the Use chip: one way's name and its DC, with a hammer for a tool's", () => {
@@ -593,6 +596,32 @@ describe('action-entry: checks activities ask for, and activities that use other
     expect(onUse.mock.calls[0][0]).toMatchObject({
       activity: { id: 'escape-plants' },
       consumesSlot: false,
+    })
+  })
+
+  it('greys a check another creature makes with no slot left while "Turn off Cast" is on, a tap using nothing, but not one that spends none (item 139)', async () => {
+    const user = userEvent.setup()
+    globalThis.localStorage.setItem(CAST_OFF_KEY, 'on')
+    const { onUse } = renderRook({ sheet: entangling(0) })
+
+    const maze = within(rowOf('Maze')).getByRole('button', {
+      name: 'Maze, DC 20 Intelligence (Investigation) check',
+    })
+    expect(maze).toHaveAttribute('aria-disabled', 'true')
+    expect(maze).toHaveAttribute('title', NO_SLOTS_LEFT)
+    await user.click(maze)
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(onUse).not.toHaveBeenCalled()
+
+    await user.click(toggle('Entangle'))
+    const escape = screen.getByRole('button', {
+      name: 'Entangle (Escape Plants Check), DC 18 Strength check',
+    })
+    expect(escape).not.toHaveAttribute('aria-disabled')
+    await user.click(escape)
+    expect(onUse).toHaveBeenCalledTimes(1)
+    expect(onUse.mock.calls[0][0]).toMatchObject({
+      activity: { id: 'escape-plants' },
     })
   })
 })
@@ -1144,6 +1173,45 @@ describe('action-entry: damage on its own and recharges, from module 0.36.0', ()
       }),
     ).toBe(true)
   })
+
+  it.each<[string, boolean]>([
+    ['goes on its own where the game takes it', true],
+    ['is rolled here where the game takes none, nothing sent', false],
+  ])(
+    'a free roll, its Cast turned off with no slot left (item 139), %s',
+    (_name, takesAlone) => {
+      const onRollDamage = jest.fn()
+      const { result } = renderHook(() =>
+        useDamageRolls(
+          onRollDamage,
+          tableOf({ sendsAlone: false, takesAlone }),
+          { open: jest.fn(), modify: jest.fn(), damage: jest.fn() },
+        ),
+      )
+      const target: DamageTarget = {
+        label: 'Longsword damage',
+        parts: [],
+        formula: '1d8 + 4',
+        alone: {
+          item: 'longsword',
+          activity: 'longswordAttack',
+          plan: longsword().tableDamage!,
+          free: true,
+        },
+      }
+
+      expect(result.current.actions.goesAlone(target)).toBe(takesAlone)
+      result.current.actions.onRoll(target, document.body)
+      expect(onRollDamage).toHaveBeenCalledTimes(1)
+      expect(onRollDamage).toHaveBeenCalledWith(
+        takesAlone
+          ? expect.objectContaining({
+              alone: expect.objectContaining({ free: true }),
+            })
+          : expect.not.objectContaining({ alone: expect.anything() }),
+      )
+    },
+  )
 
   it('says what recharges its uses last on the row, as dnd5e’s stat block says it', () => {
     renderSpirit()

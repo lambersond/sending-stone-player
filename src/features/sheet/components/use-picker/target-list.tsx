@@ -69,8 +69,9 @@ export function TargetList({
       {onNone && (
         <button
           type='button'
+          disabled={held}
           onClick={onNone}
-          className='mt-1.5 w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-text-secondary transition-colors hover:bg-primary/5 hover:text-text-primary'
+          className='mt-1.5 w-full rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-text-secondary transition-colors hover:bg-primary/5 hover:text-text-primary disabled:opacity-40'
         >
           No target
         </button>

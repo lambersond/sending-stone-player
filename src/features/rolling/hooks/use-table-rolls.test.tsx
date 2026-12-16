@@ -4257,6 +4257,43 @@ describe("hooks/use-table-rolls, damage on its own's choices, from module 0.41.0
     })
   })
 
+  // Item 139: the damage of a use whose Cast "Turn off Cast with no slots left" greys.
+  it('sends a free roll on its own whatever its switch, where the game takes it, never spending', () => {
+    globalThis.localStorage.setItem(ALONE_KEY, 'off')
+    const roll = handsAt({ slot: 'spell2', consume: true })
+    const free = { ...roll, alone: { ...roll.alone!, free: true as const } }
+    const { result } = render(['itemDamage'], ['aloneChoices'])
+    expect(result.current).toMatchObject({
+      sendsAlone: false,
+      takesAlone: true,
+    })
+
+    act(() => result.current.sendDamage(free, burnt()))
+    expect(sent()).toMatchObject({ kind: 'itemDamage', slot: 'spell2' })
+    expect(sent()).not.toHaveProperty('consume')
+    expect(result.current.states.get('b1')).toEqual({
+      status: 'sending',
+      alone: true,
+    })
+    // Not a roll whose Cast isn't turned off, with the switch off.
+    act(() => result.current.sendDamage(roll, burnt({ id: 'b2' })))
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('holds a free roll while Send to the table is off, or the game takes no damage on its own', () => {
+    const roll = handsAt({ slot: 'spell2' })
+    const free = { ...roll, alone: { ...roll.alone!, free: true as const } }
+    const unsent = render(['itemDamage'], ['aloneChoices'])
+    act(() => unsent.result.current.setSending(false))
+    expect(unsent.result.current.takesAlone).toBe(false)
+    act(() => unsent.result.current.sendDamage(free, burnt()))
+
+    const untaken = render(['damage'], ['aloneChoices'])
+    expect(untaken.result.current.takesAlone).toBe(false)
+    act(() => untaken.result.current.sendDamage(free, burnt()))
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
   it('posts a weapon’s attack mode and ammunition as picked', () => {
     const bow = longbowAction()
     const { result } = render(['itemDamage'], ['aloneChoices'])

@@ -103,14 +103,35 @@ export function useTableRolls(
     SEND_CHOICES,
     'off',
   )
-  const sendsAlone = on && alone === 'on' && kinds.includes('itemDamage')
+  // Whether the game takes it from this device, whatever the switch: for a use whose Cast "Turn off
+  // Cast with no slots left" greys (item 139), whose damage goes so with nothing spent.
+  const takesAlone = on && kinds.includes('itemDamage')
+  const sendsAlone = takesAlone && alone === 'on'
   // The pane's view read again as the game answers a roll (ROADMAP item 39), so that what the
   // roll changed on the sheet, such as a recharge's chip, goes as the tray says it's made.
   const readAgain = useTableRead()
   // As the latest render has them, for `send` to stay the same function.
-  const latest = useRef({ api, kinds, features, on, gm, sendsAlone, readAgain })
+  const latest = useRef({
+    api,
+    kinds,
+    features,
+    on,
+    gm,
+    sendsAlone,
+    takesAlone,
+    readAgain,
+  })
   useEffect(() => {
-    latest.current = { api, kinds, features, on, gm, sendsAlone, readAgain }
+    latest.current = {
+      api,
+      kinds,
+      features,
+      on,
+      gm,
+      sendsAlone,
+      takesAlone,
+      readAgain,
+    }
   })
   const followRoll = useFollow()
   // The requests awaited here, as rolls sent one after another are, each given up on as the page
@@ -253,14 +274,18 @@ export function useTableRolls(
     (roll: SheetDamageRoll, damage: LocalDamage) => {
       const { use, text, alone } = roll
       // An action's damage or healing on its own, from module 0.36.0, where the player sends it so:
-      // no attack or use made, for the Gamemaster to apply from dnd5e's card. Otherwise, it's the
-      // player's alone.
+      // no attack or use made, for the Gamemaster to apply from dnd5e's card; and from item 139 a
+      // use's whose Cast the switch greys (`free`), whatever Damage on its own's switch, wherever
+      // the game takes it. Otherwise, it's the player's alone.
       if (alone) {
-        if (!latest.current.sendsAlone) return
+        const going =
+          latest.current.sendsAlone ||
+          (!!alone.free && latest.current.takesAlone)
+        if (!going) return
         // Its slot, attack mode and ammunition, and whether it spends what its use would, from
-        // module 0.41.0, only to a game that takes them (round 0.41.0 §2.10).
+        // module 0.41.0, only to a game that takes them (round 0.41.0 §2.10); a free one never.
         const choosing = latest.current.features.includes('aloneChoices')
-        const consume = choosing && alone.consume === true
+        const consume = choosing && alone.consume === true && !alone.free
         start(
           damage.id,
           toAloneRequest(roll, damage, alone, { choosing, consume }),
@@ -790,6 +815,12 @@ export function useTableRolls(
      * module 0.36.0: with Send to the table on, their switch on, and the game taking it.
      */
     sendsAlone,
+    /**
+     * Whether the game takes damage on its own from this device now, whatever the player's switch
+     * for it: with Send to the table on, and the game taking it. A use's whose Cast "Turn off Cast
+     * with no slots left" greys goes so (item 139).
+     */
+    takesAlone,
     /** Whether the game takes damage on its own, for the player's switch to show. */
     aloneOffered: kinds.includes('itemDamage'),
     /**

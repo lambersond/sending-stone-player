@@ -2,6 +2,7 @@
 
 import clsx from 'clsx'
 import { useDescriptionActions } from '../description-actions/use-description-actions'
+import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
 import { abilityAbbreviation, gameNames } from '@/utils/game-names'
 import type { DamageModifiers } from '@/types/roll'
 import type { SheetAction } from '@/types/sending-stone'
@@ -9,16 +10,20 @@ import type { SheetAction } from '@/types/sending-stone'
 /**
  * The saving throw an action calls for, such as DEX 14, by the sheet's abbreviation of its ability,
  * as its grid shows it, such as SAG in French; while the Gamemaster's game takes spells and
- * features, a button that uses it there, calling for it.
+ * features, a button that uses it there, calling for it; from item 139 greyed, doing nothing,
+ * where "Turn off Cast with no slots left" greys it (`turnedOff`).
  */
 export function SaveChip({
   name,
   save,
   onUse,
+  turnedOff = false,
 }: Readonly<{
   name: string
   save: NonNullable<SheetAction['save']>
   onUse?: (modifiers?: DamageModifiers) => void
+  /** Whether the switch greys it, no spell slot being left for it (item 139). */
+  turnedOff?: boolean
 }>) {
   const chip =
     'shrink-0 rounded-lg border border-border px-2 py-1 text-xs font-semibold whitespace-nowrap tabular-nums'
@@ -33,14 +38,20 @@ export function SaveChip({
       {save.dc !== null && ` ${save.dc}`}
     </>
   )
-  if (onUse) {
+  if (onUse || turnedOff) {
     return (
       <button
         type='button'
         aria-label={`${name}, ${title}${save.dc === null ? '' : ` DC ${save.dc}`}`}
-        title={title}
-        onClick={() => onUse()}
-        className={clsx(chip, 'transition-colors hover:bg-primary/5')}
+        aria-disabled={turnedOff || undefined}
+        title={turnedOff ? NO_SLOTS_LEFT : title}
+        onClick={() => {
+          if (!turnedOff) onUse?.()
+        }}
+        className={clsx(
+          chip,
+          'transition-colors hover:bg-primary/5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent',
+        )}
       >
         {content}
       </button>

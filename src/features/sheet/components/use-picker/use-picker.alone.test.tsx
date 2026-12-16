@@ -420,6 +420,43 @@ describe('components/character-sheet/use-picker, damage on its own, from module 
     expect(onPick).toHaveBeenCalledWith({ targets: [], slot: 'spell2' })
   })
 
+  // Item 139: damage of a use whose Cast is turned off with no slot left goes, spending nothing.
+  const freePicking: Picking = {
+    kind: 'alone',
+    action: burningHandsAction(),
+    healing: false,
+    choice: {},
+    free: true,
+  }
+  it('offers every level of a free roll, empty or not, with no switch, spending nothing', async () => {
+    const user = userEvent.setup()
+    const onPick = jest.fn()
+    render(
+      <UsePicker
+        picking={freePicking}
+        spellbook={aloneSpells(0, 0)}
+        spendKey={THORIN}
+        onPick={onPick}
+        onClose={jest.fn()}
+      />,
+    )
+
+    expect(chips('At level')).toEqual([
+      ['1st', 'true', false],
+      ['2nd', 'false', false],
+    ])
+    expect(within(dialog()).queryByRole('switch')).toBeNull()
+    await user.click(screen.getByRole('radio', { name: '2nd Level' }))
+    await user.click(screen.getByRole('button', { name: 'Roll damage' }))
+    expect(onPick).toHaveBeenCalledWith({ targets: [], slot: 'spell2' })
+  })
+
+  it('asks nothing of a free roll with no level to choose', () => {
+    const spellbook = [aloneSpells()[0]]
+    expect(asks(picking(burningHandsAction()), undefined, spellbook)).toBe(true)
+    expect(asks(freePicking, undefined, spellbook)).toBe(false)
+  })
+
   describe("a weapon's mode and ammunition (round 0.41.0 §2.11.2)", () => {
     it('offers a versatile weapon’s modes, the first chosen, with no switch where it spends nothing', async () => {
       const user = userEvent.setup()

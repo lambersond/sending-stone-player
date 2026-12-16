@@ -7,6 +7,7 @@ import { Choices } from './choices'
 import { ALONE_SPEND_KEY } from './constants'
 import { NO_CASTS } from './utils'
 import { Modal } from '@/components/modal/modal'
+import { noSlotLeft } from '@/utils/action-groups'
 import type { Picked, Picking } from './types'
 import type { SummonCreatureList } from '@/features/rolling/types'
 import type { Belonging } from '@/features/sheet/types'
@@ -43,7 +44,8 @@ const NO_COUNTERS: ReadonlyMap<string, ShownCounter> = new Map()
  * enchants, of those it offers at the level chosen, and for one that enchants another item, the
  * item tapped, or none, to leave on its card. From module 0.58.0, where a summoning's player may
  * choose its creature (`readCreatures`), the same dialog turns to its list, "Choose a creature",
- * and Back turns it back, the choices made kept.
+ * and Back turns it back, the choices made kept. From item 139, while "Turn off Cast with no slots
+ * left" greys a use with none left for it (`castOff`), nothing is made from its choices.
  */
 export function UsePicker({
   picking,
@@ -58,6 +60,7 @@ export function UsePicker({
   targetless = false,
   moreTargets = false,
   spendKey = ALONE_SPEND_KEY,
+  castOff = false,
   readCreatures,
   onPick,
   onClose,
@@ -95,6 +98,8 @@ export function UsePicker({
    * 0.41.0: `ALONE_SPEND_KEY`, then its seat and pane.
    */
   spendKey?: string
+  /** Whether the seat's switch greys a use with no spell slot left for it (item 139). */
+  castOff?: boolean
   /**
    * Lists a summoning's creatures, from module 0.58.0, at the seat of a player who may choose one;
    * none elsewhere, where the Gamemaster chooses in Foundry.
@@ -151,6 +156,7 @@ export function UsePicker({
           selfTargets={selfTargets}
           targetless={targetless}
           moreTargets={moreTargets}
+          turnedOff={castOff && noSlotLeft(picking.action, spellbook)}
           listing={listing}
           onListing={open => setListingOf(open ? picking : undefined)}
           readCreatures={readCreatures}

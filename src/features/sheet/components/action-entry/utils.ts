@@ -5,11 +5,11 @@ import { joinParts } from '../../utils/join-parts'
 import { castCost, chargesOf, spellKind } from '../action-info/utils'
 import { spellOrigin } from '../description-actions/utils'
 import { damageRollOf } from '@/features/rolling/utils/damage-due'
+import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
 import {
   featureSlotPools,
-  featureSlotsOut,
+  noSlotLeft,
   ordinal,
-  outOfSlots,
   slotBackPools,
   slotPools,
 } from '@/utils/action-groups'
@@ -81,7 +81,10 @@ const KINDS: Record<string, string> = {
  * (item 131), which it can be cast with, or spend, and whether enough are left, or from module
  * 0.62.0 one that gives one back (item 144), which it may give back; and, while the Gamemaster's
  * game takes spells and features, which of its chips use it there: its saving throw's and
- * damage's, for an activity that calls for one or deals it, or else one of its own.
+ * damage's, for an activity that calls for one or deals it, or else one of its own. From item
+ * 139, while "Turn off Cast with no slots left" greys one with no slot left, none uses it: those
+ * that would are greyed (`off`), and its damage goes on its own with nothing spent (`alone.free`),
+ * but a concentration spell's, greyed once the character no longer concentrates on it.
  */
 export function viewOf(
   action: SheetAction,
@@ -90,11 +93,49 @@ export function viewOf(
 ) {
   const healing =
     action.damage.length > 0 && action.damage.every(part => part.healing)
-  const spending =
-    slotPools(action, spellbook) ?? featureSlotPools(action, spellbook)
   // From module 0.62.0, the slots a way gives back, which are never spent, so never out.
-  const pools = spending ?? slotBackPools(action, spellbook)
+  const pools =
+    slotPools(action, spellbook) ??
+    featureSlotPools(action, spellbook) ??
+    slotBackPools(action, spellbook)
+  const spent = noSlotLeft(action, spellbook)
+  const off = !!using?.castOff && spent
   const formula = action.damage.map(part => part.formula).join(' + ')
+  const { save, damage, chip } = chipsOf(action, formula, using)
+  const onUse =
+    using && !off
+      ? (modifiers?: DamageModifiers) =>
+          modifiers ? using.onUse(action, modifiers) : using.onUse(action)
+      : undefined
+  return {
+    healing,
+    formula,
+    target: damageTarget(action, healing, off),
+    types: [
+      ...new Set(action.damage.flatMap(part => (part.type ? [part.type] : []))),
+    ],
+    pools,
+    spent,
+    /** What the chips do in the game, if anything. */
+    uses: {
+      save: save ? onUse : undefined,
+      damage: damage ? onUse : undefined,
+      chip: chip ? onUse : undefined,
+    },
+    /** Which chips the switch greys, that would use it otherwise (item 139). */
+    off: {
+      save: off && save,
+      chip: off && chip,
+      damage: off && concentrationGone(action, using?.concentrating),
+    },
+  }
+}
+
+/**
+ * Which of an action's chips use it in the game, while it takes spells and features: its saving
+ * throw's or damage's, for an activity that calls for one or deals it, or else one of its own.
+ */
+function chipsOf(action: SheetAction, formula: string, using?: UseActions) {
   const use =
     using && action.activity && action.identified ? action.activity : undefined
   const save = !!use && use.type === 'save' && !!action.save
@@ -107,26 +148,23 @@ export function viewOf(
     !!formula &&
     !action.attackId &&
     !(using?.sendsAlone && action.tableDamage)
-  const onUse =
-    using &&
-    ((modifiers?: DamageModifiers) =>
-      modifiers ? using.onUse(action, modifiers) : using.onUse(action))
-  return {
-    healing,
-    formula,
-    target: damageTarget(action, healing),
-    types: [
-      ...new Set(action.damage.flatMap(part => (part.type ? [part.type] : []))),
-    ],
-    pools,
-    spent: outOfSlots(action, spending) || featureSlotsOut(action, spending),
-    /** What the chips do in the game, if anything. */
-    uses: {
-      save: save ? onUse : undefined,
-      damage: damage ? onUse : undefined,
-      chip: use && !save && !damage ? onUse : undefined,
-    },
-  }
+  return { save, damage, chip: !!use && !save && !damage }
+}
+
+/**
+ * Is a concentration spell no longer held, for its damage to grey while its Cast is turned off
+ * (item 139): one the character concentrates on nothing of, as the sheet says from module 0.29.0?
+ * Never where the sheet says nothing of concentration, nor for a spell that takes none.
+ */
+function concentrationGone(
+  action: SheetAction,
+  concentrating: readonly string[] | undefined,
+): boolean {
+  return (
+    action.concentration &&
+    !!concentrating &&
+    !concentrating.includes(action.id)
+  )
 }
 
 /**
@@ -442,7 +480,7 @@ export function rowNotes(
     castNote(cast),
     forwardNote(forward),
     slotNote(activity),
-    spent && 'No slots left',
+    spent && NO_SLOTS_LEFT,
     inFoundryNote(activity),
     foundry && 'Used in Foundry',
   ]
@@ -575,11 +613,13 @@ function kindOf(action: SheetAction): string | undefined {
  * An action's damage or healing, read for rolling: each part's formula as dice and numbers, its
  * dice with what Foundry does with them, such as Great Weapon Fighting's 2d6r<=2. Unset when
  * there's none, or a formula is beyond reading, such as one with a function in it. From module
- * 0.36.0, where the game plans it on its own, its item and activity and that plan too.
+ * 0.36.0, where the game plans it on its own, its item and activity and that plan too; and from
+ * item 139 that it goes so with nothing spent where its use's Cast is turned off (`free`).
  */
 function damageTarget(
   action: SheetAction,
   healing: boolean,
+  free: boolean,
 ): DamageTarget | undefined {
   if (action.damage.length === 0) return undefined
   const parts: DamageTarget['parts'] = []
@@ -601,7 +641,12 @@ function damageTarget(
     }),
     ...(action.tableDamage &&
       activity && {
-        alone: { item: action.id, activity, plan: action.tableDamage },
+        alone: {
+          item: action.id,
+          activity,
+          plan: action.tableDamage,
+          ...(free && { free: true as const }),
+        },
         // Its row, for its choices, from module 0.41.0.
         action,
       }),

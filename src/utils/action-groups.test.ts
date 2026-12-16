@@ -6,6 +6,7 @@ import {
   featureSlotPools,
   featureSlotsOut,
   groupActions,
+  noSlotLeft,
   ordinal,
   outOfSlots,
   poolName,
@@ -546,6 +547,41 @@ describe('utils/action-groups', () => {
       expect(
         backDefaultPool(action, slotBackPools(action, book), left)?.id ?? null,
       ).toBe(preset)
+    })
+  })
+
+  // Item 139: one rule for a row, its chips, its attack and its picker, a spell's pools or a
+  // feature's, as `outOfSlots` and `featureSlotsOut` each say (their own branches are above).
+  describe('noSlotLeft', () => {
+    /** Every slot spent but the 3rd level's one. */
+    const thirdLeft = spellbook.map(section =>
+      section.slots && section.id !== 'spell3'
+        ? { ...section, slots: { ...section.slots, value: 0 } }
+        : section,
+    )
+    it.each([
+      [
+        'a spell with a higher slot left',
+        spell('mirror', 'Mirror Image', 2),
+        false,
+      ],
+      [
+        'a spell with none at its level or above',
+        spell('door', 'Dimension Door', 4),
+        true,
+      ],
+      [
+        "a feature's way with a slot it may spend left",
+        companion({ level: 1, amount: 1, levels: [1, 2, 3] }),
+        false,
+      ],
+      [
+        "a feature's way with none it may spend",
+        companion({ level: 1, amount: 1, levels: [1, 2] }),
+        true,
+      ],
+    ])('%s', (_name, action, out) => {
+      expect(noSlotLeft(action, thirdLeft)).toBe(out)
     })
   })
 

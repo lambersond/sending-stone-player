@@ -46,7 +46,14 @@ export function ActionChips({
           source={attackSource(action)}
         />
       )}
-      {save && <SaveChip name={name} save={save} onUse={view.uses.save} />}
+      {save && (
+        <SaveChip
+          name={name}
+          save={save}
+          onUse={view.uses.save}
+          turnedOff={view.off.save}
+        />
+      )}
       {damage === 'inline' && view.formula && (
         <DamageChip
           name={name}
@@ -56,6 +63,7 @@ export function ActionChips({
           damage={rows.damage}
           onUse={view.uses.damage}
           verb={verbOf(action)}
+          turnedOff={view.off.damage}
         />
       )}
       {action.rollFormula && (

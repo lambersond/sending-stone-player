@@ -484,5 +484,22 @@ describe('utils/damage-alone, its choices, from module 0.41.0', () => {
         })?.alone,
       ).toEqual({ item: 'hands', activity: 'handsSave', critical: false })
     })
+
+    it('spends nothing for a use whose Cast is turned off, its Spend switch on (item 139)', () => {
+      expect(
+        aloneRollOf(
+          'Burning Hands',
+          { ...aloneOf(hands), free: true },
+          { slot: 'spell2', consume: true },
+          rowOf(hands),
+        )?.alone,
+      ).toEqual({
+        item: 'hands',
+        activity: 'handsSave',
+        critical: false,
+        slot: 'spell2',
+        free: true,
+      })
+    })
   })
 })

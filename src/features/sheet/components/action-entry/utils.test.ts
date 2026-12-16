@@ -11,12 +11,15 @@ import {
   waysOf,
 } from './utils'
 import {
+  burningHandsAction,
   sheetAction,
+  sheetSpell,
   summonUse,
   transformUse,
   utilityUse,
   wildCompanionAction,
 } from '@/mocks/sending-stone'
+import type { UseActions } from './types'
 import type {
   SheetAction,
   SheetActivity,
@@ -235,6 +238,95 @@ describe('slotNote and viewOf for a slot given back', () => {
       const view = viewOf(fontOfMagic, spellbook)
       expect(view.pools?.map(({ id }) => id)).toEqual(['spell1', 'spell2'])
       expect(view.spent).toBe(false)
+    },
+  )
+})
+
+/** Her slots, as `book` has them, with Burning Hands listed at the 1st. */
+const handsBook = (first: number, second: number) =>
+  book(first, second).map(section =>
+    section.id === 'spell1'
+      ? {
+          ...section,
+          spells: [sheetSpell({ id: 'hands', name: 'Burning Hands' })],
+        }
+      : section,
+  )
+
+// Item 139: while "Turn off Cast with no slots left" is on, a use with no slot left for it uses
+// nothing: the chips that would are greyed, and its damage goes on its own with nothing spent.
+describe('viewOf while Cast is turned off with no slots left', () => {
+  const using = (fields: Partial<UseActions> = {}): UseActions => ({
+    onUse: jest.fn(),
+    sendsAlone: false,
+    castOff: true,
+    ...fields,
+  })
+
+  it('greys the save of a spell with no slot left, its damage going free', () => {
+    const view = viewOf(burningHandsAction(), handsBook(0, 0), using())
+    expect(view.spent).toBe(true)
+    expect(view.uses.save).toBeUndefined()
+    expect(view.off).toEqual({ save: true, chip: false, damage: false })
+    expect(view.target?.alone).toMatchObject({ item: 'hands', free: true })
+  })
+
+  it.each<[string, SheetAction, SheetSpellSection[], Partial<UseActions>]>([
+    [
+      'with the switch off',
+      burningHandsAction(),
+      handsBook(0, 0),
+      { castOff: false },
+    ],
+    ['with a slot left', burningHandsAction(), handsBook(0, 1), {}],
+    [
+      'for a use that spends none',
+      burningHandsAction({ consumesSlot: false }),
+      handsBook(0, 0),
+      {},
+    ],
+  ])('greys nothing %s', (_name, action, spellbook, fields) => {
+    const view = viewOf(action, spellbook, using(fields))
+    expect(view.uses.save).toBeDefined()
+    expect(view.off).toEqual({ save: false, chip: false, damage: false })
+    expect(view.target?.alone).not.toHaveProperty('free')
+  })
+
+  it('greys nothing of a way that gives a slot back', () => {
+    const fontOfMagic = sheetAction({
+      id: 'fontOfMagic',
+      name: 'Font of Magic',
+      activity: {
+        ...utilityUse('fmRegain', []),
+        slotBack: { levels: [1, 2], costs: [2, 3] },
+      },
+    })
+    const view = viewOf(fontOfMagic, book(0, 0), using())
+    expect(view.uses.chip).toBeDefined()
+    expect(view.off.chip).toBe(false)
+  })
+
+  it('greys a feature’s own chip with no slot of its way left', () => {
+    const view = viewOf(companion, book(0, 0), using())
+    expect(view.uses.chip).toBeUndefined()
+    expect(view.off.chip).toBe(true)
+  })
+
+  // A concentration spell's later damage is rolled while it's held, which no slot is spent on.
+  it.each<[string, boolean, readonly string[] | undefined, boolean]>([
+    ['held', true, ['hands'], false],
+    ['no longer held', true, [], true],
+    ['where the sheet says nothing of concentration', true, undefined, false],
+    ['that takes no concentration', false, [], false],
+  ])(
+    'greys the damage of a concentration spell %s',
+    (_name, concentration, concentrating, greyed) => {
+      const view = viewOf(
+        burningHandsAction({ concentration }),
+        handsBook(0, 0),
+        using({ concentrating }),
+      )
+      expect(view.off.damage).toBe(greyed)
     },
   )
 })

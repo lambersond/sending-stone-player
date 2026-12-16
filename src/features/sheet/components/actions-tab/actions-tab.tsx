@@ -543,6 +543,7 @@ function ActionTableRow({
                 damage={rows.damage}
                 onUse={view.uses.damage}
                 verb={verbOf(action)}
+                turnedOff={view.off.damage}
               />
             </span>
           )}
@@ -688,6 +689,7 @@ function ActivityTableRow({
               damage={rows.damage}
               onUse={view.uses.damage}
               verb={verbOf(action)}
+              turnedOff={view.off.damage}
             />
           </span>
         )}

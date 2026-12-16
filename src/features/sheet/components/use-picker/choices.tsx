@@ -55,6 +55,7 @@ const NO_READ = async (): Promise<CreatureList> => ({ reason: 'unavailable' })
  * summoning's player may choose its creature, its list in their place while `listing`, the
  * choices kept, hidden, as they were; and from module 0.59.0 a transformation's way and creature
  * likewise, and who transforms them, made only at someone where the game makes it as it's cast.
+ * From item 139, nothing is made while `turnedOff`, no slot being left for it with the switch on.
  * @param targetless - Whether it's a constant companion's with no token on any scene, from module
  *   0.54.0, which lists no one, and says why.
  */
@@ -70,6 +71,7 @@ export function Choices({
   selfTargets,
   targetless,
   moreTargets,
+  turnedOff = false,
   listing = false,
   onListing,
   readCreatures,
@@ -87,6 +89,8 @@ export function Choices({
   selfTargets: boolean
   targetless: boolean
   moreTargets: boolean
+  /** Whether the switch greys it, no spell slot being left for it (item 139). */
+  turnedOff?: boolean
   /** Whether a summoning's creatures are listed in place of its choices (module 0.58.0). */
   listing?: boolean
   onListing?: (open: boolean) => void
@@ -230,7 +234,7 @@ export function Choices({
             profile={profile}
             summon={summoning.choice}
             creature={summoning.creature?.name}
-            held={transforming.held || slotHeld}
+            held={transforming.held || slotHeld || turnedOff}
             combat={combat}
             belongings={belongings}
             onPick={onPick}
@@ -268,7 +272,8 @@ export function Choices({
  * to pick, saying why where it would pick (item 119), its button described by it. From module
  * 0.59.0, one that must be made at someone isn't made at no one, and none of it is made while
  * `held`, as a transformation the game makes as it's cast waits for its creature, and from module
- * 0.62.0 a slot given back for its level.
+ * 0.62.0 a slot given back for its level, and from item 139 one with no slot left while the switch
+ * greys it.
  */
 function WhomChoice({
   whom,
@@ -335,7 +340,7 @@ function WhomChoice({
           enchant={whom.enchant}
           verb={whom.verb}
           belongings={belongings}
-          ready={!!profile}
+          ready={!!profile && !held}
           onGo={item =>
             profile &&
             onPick({
@@ -351,7 +356,7 @@ function WhomChoice({
       return (
         <SummonGo
           verb={whom.verb}
-          ready={!!summon}
+          ready={!!summon && !held}
           onGo={() =>
             summon &&
             onPick({
@@ -371,6 +376,7 @@ function WhomChoice({
           {untargeted && <Untargeted id={reason} words={untargeted} />}
           <Go
             label='Attack'
+            disabled={held}
             describedBy={untargeted ? reason : undefined}
             onGo={() => pick([])}
           />

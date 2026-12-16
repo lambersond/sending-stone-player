@@ -306,6 +306,7 @@ export function CharacterPane({
     sheet,
     entries,
     combat: pickFrom,
+    castOff: castOff.greys,
   })
   // The features resources stand for are marked as favorites too, as their entries say.
   const marks = useMemo(
@@ -474,6 +475,7 @@ export function CharacterPane({
           last={picking.lastTarget}
           // Damage on its own's Spend switch, kept on this device for the seat and this pane.
           spendKey={`${ALONE_SPEND_KEY}:${role}:${characterId}`}
+          castOff={castOff.greys}
           readCreatures={readCreatures}
           onPick={picking.pick}
           onClose={picking.closePicker}

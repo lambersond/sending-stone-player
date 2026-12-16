@@ -181,6 +181,7 @@ export function usePicking({
       action: pick.action,
       healing: pick.healing,
       choice: pick.choice,
+      ...(pick.free && { free: true as const }),
     }
     if (!asks(asking, combat, sheet.spells)) {
       pick.onPicked({}, { action: pick.action, spells: sheet.spells })

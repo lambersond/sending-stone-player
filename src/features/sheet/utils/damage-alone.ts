@@ -19,7 +19,8 @@ import type { SheetDamageRoll, AloneRow } from '@/types/roll'
  * with none never makes one. None where the game said nothing of its dice. From module 0.41.0,
  * where the game sends the row's choices and the row is given, from the plan its choices pick,
  * naming them, the slot always where the spell has a pool to cast it with, as `aloneSelection` has
- * it, and spending what its use would where the player asks and it spends anything.
+ * it, and spending what its use would where the player asks and it spends anything; from item
+ * 139, free where its Cast is turned off, spending nothing.
  * @param name - What it's of, such as "Longsword".
  * @param alone - Its item and activity, and the game's plan of its dice.
  * @param row - The row it's of, and the spellbook, for its choices; none rolls the row's own plan.
@@ -47,7 +48,9 @@ export function aloneRollOf(
     choice.modifiers,
   )
   delete roll.use
+  // A use's whose Cast is turned off spends nothing (item 139).
   const consume =
+    !alone.free &&
     choice.consume === true &&
     !!row &&
     !!plan.choices &&
@@ -62,6 +65,7 @@ export function aloneRollOf(
       ...(chosen.attackMode && { attackMode: chosen.attackMode }),
       ...(chosen.ammunition && { ammunition: chosen.ammunition }),
       ...(consume && { consume: true as const }),
+      ...(alone.free && { free: true as const }),
     },
   }
 }

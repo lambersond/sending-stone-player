@@ -34,6 +34,7 @@ import {
 import { castIndex } from '@/utils/casts'
 import { activityActions, itemAction, spellAction } from '@/utils/sheet-actions'
 import type { Picking } from './types'
+import type { Belonging } from '@/features/sheet/types'
 import type { TableSeat } from '@/types/character'
 import type {
   SheetAction,
@@ -410,6 +411,106 @@ describe('components/character-sheet/use-picker', () => {
       slot: 'spell2',
     })
   })
+
+  /** Every slot of a spellbook spent. */
+  const spentOf = (book: SheetSpellSection[]) =>
+    book.map(section => ({
+      ...section,
+      slots: section.slots && { ...section.slots, value: 0 },
+    }))
+  const summoner = summoningSheet()
+  const enchanter = enchantingSheet()
+  /**
+   * Each kind of Go a spell is made with, its slots all spent: the picking, its spellbook and what
+   * it may enchant, who's ticked first where it's made at those ticked, and its Go's, by name.
+   */
+  const GOS: {
+    goes: string
+    picking: Picking
+    combat?: TableCombat
+    book: SheetSpellSection[]
+    belongings?: ReadonlyMap<string, Belonging>
+    tick?: RegExp
+    names: (string | RegExp)[]
+  }[] = [
+    {
+      goes: 'Cure Wounds’ taps and No target',
+      picking: using(cureWounds()),
+      combat: fight,
+      book: spentOf(spellbook),
+      names: [/^Vex/, 'No target'],
+    },
+    {
+      goes: 'Bless’s Cast at those ticked',
+      picking: using(
+        spell('bless', 'Bless', 1, {
+          activity: use('utility', { count: 3, perLevel: 1, affects: 'ally' }),
+        }),
+      ),
+      combat: fight,
+      book: spentOf(spellbook),
+      tick: /^Vex/,
+      names: ['Cast at 1 target'],
+    },
+    {
+      goes: 'Find Familiar’s Cast',
+      picking: using(spellAction(summoner.spells[0].spells[0])!),
+      combat: fight,
+      book: spentOf(summoner.spells),
+      names: ['Cast'],
+    },
+    {
+      goes: 'Magic Weapon’s items and Leave it on the card',
+      picking: using(spellAction(enchanter.spells[1].spells[0])!),
+      combat: fight,
+      book: spentOf(enchanter.spells),
+      belongings: belongingsOf(enchanter),
+      names: ['Longsword', /^Leave it on the card/],
+    },
+    {
+      goes: 'Chromatic Orb’s Attack, out of an encounter',
+      picking: attacking(
+        spell('orb', 'Chromatic Orb', 1, { attackId: 'orbCast', toHit: 5 }),
+      ),
+      book: spentOf(spellbook),
+      names: ['Attack'],
+    },
+  ]
+  it.each(
+    GOS.flatMap(go => [
+      { ...go, castOff: true, state: 'on', does: 'held' },
+      { ...go, castOff: false, state: 'off', does: 'sent' },
+    ]),
+  )(
+    'with no slot left and the switch $state, $goes: $does (item 139)',
+    async ({ picking, combat, book, belongings, tick, names, castOff }) => {
+      const user = userEvent.setup()
+      const onPick = jest.fn()
+      render(
+        <UsePicker
+          picking={picking}
+          combat={combat}
+          spellbook={book}
+          belongings={belongings}
+          castOff={castOff}
+          onPick={onPick}
+          onClose={jest.fn()}
+        />,
+      )
+
+      const dialog = screen.getByRole('dialog')
+      if (tick)
+        await user.click(within(dialog).getByRole('checkbox', { name: tick }))
+      const gos = names.map(name =>
+        within(dialog).getByRole('button', { name }),
+      )
+      for (const go of gos) {
+        expect((go as HTMLButtonElement).disabled).toBe(castOff)
+      }
+      await user.click(gos[0])
+      expect(onPick).toHaveBeenCalledTimes(castOff ? 0 : 1)
+    },
+  )
 
   it('heals the one tapped, or no one', async () => {
     const user = userEvent.setup()

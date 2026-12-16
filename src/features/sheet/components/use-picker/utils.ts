@@ -341,17 +341,18 @@ export function asks(
     casts,
   )
   // Damage on its own asks where it has chips to choose from, or a switch to show for what it'd
-  // spend as the game would preset it; never whom at.
+  // spend as the game would preset it, which a free one shows none of (item 139); never whom at.
   if (picking.kind === 'alone') {
     return (
       pools.length > 0 ||
       ammunition.length > 0 ||
       modes.length > 0 ||
-      spendParts(
-        picking.action,
-        spellbook,
-        alonePicksOf(picking.action, spellbook, picking.choice),
-      ).length > 0
+      (!picking.free &&
+        spendParts(
+          picking.action,
+          spellbook,
+          alonePicksOf(picking.action, spellbook, picking.choice),
+        ).length > 0)
     )
   }
   const enchant =

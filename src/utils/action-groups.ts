@@ -268,6 +268,22 @@ export function featureSlotsOut(
 }
 
 /**
+ * Is no spell slot left for a use, one rule for its row, its chips, its attack and its picker: a
+ * spell with none at its level or above, nor a use of its own (`outOfSlots`), or from module 0.59.0
+ * an activity of anything but a spell with too few at any level it may spend (`featureSlotsOut`).
+ * Never for one that spends none, nor one that gives a slot back (item 144).
+ */
+export function noSlotLeft(
+  action: SheetAction,
+  spellbook: SheetSpellSection[],
+): boolean {
+  return (
+    outOfSlots(action, slotPools(action, spellbook)) ||
+    featureSlotsOut(action, featureSlotPools(action, spellbook))
+  )
+}
+
+/**
  * The slots an activity of anything but a spell is preset to spend, from module 0.59.0: its own
  * level's where it has as many left as it spends, else the lowest with enough, else none, which the
  * game is then asked to use at its own level, and refuses. Null for anything that spends no slot.

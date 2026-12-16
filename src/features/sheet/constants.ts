@@ -67,3 +67,9 @@ export const ON_ITS_WAY = 'It’s on its way already'
 export const CAST_OFF_KEY = 'sending-stone:cast-off'
 
 export const GM_CAST_OFF_KEY = `${CAST_OFF_KEY}:gm`
+
+/**
+ * Why a spell or a feature's way with no spell slot left for it isn't cast or used: its row's
+ * note, and from item 139 the title of a chip "Turn off Cast with no slots left" greys.
+ */
+export const NO_SLOTS_LEFT = 'No slots left'

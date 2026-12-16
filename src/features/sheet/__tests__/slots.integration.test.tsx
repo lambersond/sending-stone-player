@@ -1,14 +1,26 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CharacterPane } from '../components/character-pane/character-pane'
+import { CAST_OFF_KEY, NO_SLOTS_LEFT } from '../constants'
 import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
-import { chargingSheet, counted } from '@/mocks/sending-stone'
+import { chromaticOrb } from '@/mocks/alone'
+import {
+  burningHandsAction,
+  characterSheet,
+  chargingSheet,
+  counted,
+  sheetAction,
+  sheetSpell,
+  utilityUse,
+} from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
 import type { CharacterSheet } from '@/types/sending-stone'
 
 /*
  * A slot given back, from module 0.62.0 (item 144): Ember's Font of Magic, from its row to the use
- * sent with the slot chosen, each of her levels named with what it costs in Sorcery Points.
+ * sent with the slot chosen, each of her levels named with what it costs in Sorcery Points. And
+ * "Turn off Cast with no slots left" (item 139): a spell with none left greyed, its damage sent on
+ * its own with nothing spent.
  */
 
 // Without WebGL the renderer is never ready, so rolls resolve at once, without dice.
@@ -221,4 +233,134 @@ describe('a slot given back, from module 0.62.0', () => {
       expect(posted).toMatchObject(sent)
     },
   )
+})
+
+/** Mirror Image, a 2nd-level spell that rolls nothing, its Cast a chip of its own. */
+const mirrorImage = () =>
+  sheetAction({
+    id: 'mirror',
+    name: 'Mirror Image',
+    type: 'spell',
+    level: 2,
+    activity: utilityUse('mirrorCast'),
+  })
+
+/**
+ * Thorin, every slot of his 1st and 2nd levels spent, Burning Hands and Chromatic Orb among his
+ * 1st-level spells, Mirror Image his 2nd.
+ */
+const spentThorin = () =>
+  characterSheet({
+    actions: [
+      {
+        id: 'action',
+        label: 'Actions',
+        actions: [burningHandsAction(), chromaticOrb(), mirrorImage()],
+      },
+    ],
+    spells: [
+      {
+        id: 'spell1',
+        label: '1st Level',
+        slots: { value: 0, max: 2, level: 1 },
+        spells: [
+          sheetSpell({ id: 'hands', name: 'Burning Hands' }),
+          sheetSpell({ id: 'orb', name: 'Chromatic Orb' }),
+        ],
+      },
+      {
+        id: 'spell2',
+        label: '2nd Level',
+        slots: { value: 0, max: 1, level: 2 },
+        spells: [sheetSpell({ id: 'mirror', name: 'Mirror Image', level: 2 })],
+      },
+    ],
+  })
+
+/** Thorin's pane, the game taking attacks, uses and damage on its own with its choices. */
+const renderSpent = () =>
+  render(
+    <CharacterPane
+      characterId='char-1'
+      name='Thorin Oakenshield'
+      sheet={toTableSheet(spentThorin(), GAME)}
+      rollsToTable={['attack', 'use', 'itemDamage']}
+      rollFeatures={['aloneChoices']}
+    />,
+  )
+
+describe('Turn off Cast with no slots left (item 139)', () => {
+  it.each([
+    ['rolls it here, sending nothing', 'on', false],
+    ['asks the slot for the table, as before', 'off', true],
+  ])(
+    'with the switch %s, the attack of a spell with no slot left',
+    async (_name, choice, asked) => {
+      const user = userEvent.setup()
+      globalThis.localStorage.setItem(CAST_OFF_KEY, choice)
+      const posted = answering()
+      renderSpent()
+      await user.click(screen.getByRole('tab', { name: /^Actions/ }))
+
+      await user.click(
+        screen.getByRole('button', { name: 'Chromatic Orb attack, +5' }),
+      )
+      const picker = screen.queryByRole('dialog', {
+        name: 'Chromatic Orb attack',
+      })
+      expect(!!picker).toBe(asked)
+      if (!asked) {
+        const rolls = screen.getByRole('region', { name: 'Your rolls' })
+        await waitFor(() =>
+          expect(rolls).toHaveTextContent('Chromatic Orb attack'),
+        )
+      }
+      expect(posted).toHaveLength(0)
+    },
+  )
+
+  it('greys the Save and Cast of spells with no slot left, and sends a spell’s damage on its own with nothing spent', async () => {
+    const user = userEvent.setup()
+    globalThis.localStorage.setItem(CAST_OFF_KEY, 'on')
+    const posted = answering()
+    renderSpent()
+    await user.click(screen.getByRole('tab', { name: /^Actions/ }))
+
+    const save = screen.getByRole('button', {
+      name: 'Burning Hands, DEX saving throw DC 13',
+    })
+    expect(save).toHaveAttribute('aria-disabled', 'true')
+    expect(save).toHaveAttribute('title', NO_SLOTS_LEFT)
+    await user.click(save)
+    const cast = screen.getByRole('button', { name: 'Cast Mirror Image' })
+    expect(cast).toHaveAttribute('aria-disabled', 'true')
+    expect(cast).toHaveAttribute('title', NO_SLOTS_LEFT)
+    await user.click(cast)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(posted).toHaveLength(0)
+
+    // Damage on its own's switch is off, and its damage goes so all the same.
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Burning Hands damage, 3d6, goes to the table on its own',
+      }),
+    )
+    const picker = screen.getByRole('dialog', { name: 'Burning Hands' })
+    expect(within(picker).queryByRole('switch')).toBeNull()
+    for (const level of within(picker).getAllByRole('radio')) {
+      expect(level).toBeEnabled()
+    }
+    await user.click(
+      within(picker).getByRole('button', { name: 'Roll damage' }),
+    )
+
+    await waitFor(() => expect(posted).toHaveLength(1))
+    expect(posted[0]).toMatchObject({
+      kind: 'itemDamage',
+      item: 'hands',
+      activity: 'handsSave',
+      slot: 'spell1',
+    })
+    expect(posted[0]).not.toHaveProperty('consume')
+  })
 })

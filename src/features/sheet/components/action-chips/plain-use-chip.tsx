@@ -5,6 +5,7 @@ import { actionTitle, verbOf } from '../action-entry/utils'
 import { NONE_LEFT } from '../hit-dice/constants'
 import { usePressMenu } from '../press-menu/press-menu'
 import { spendsToo } from '../uses-button/utils'
+import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
 import type { MenuPoint } from '@/features/rolling/types'
 import type { DamageModifiers } from '@/types/roll'
 import type { SheetAction, SheetUses } from '@/types/sending-stone'
@@ -13,7 +14,8 @@ import type { SheetAction, SheetUses } from '@/types/sending-stone'
  * A spell or feature that rolls nothing of its own, such as Bless, Shield or Action Surge, as a
  * button that casts or uses it in the Gamemaster's game. Where the module says it spends the very
  * counter its row shows, from 0.29.0, and none of it is left, it can't be: it says so, and a tap
- * does nothing, as the game would only turn it down.
+ * does nothing, as the game would only turn it down. From item 139, so too where "Turn off Cast
+ * with no slots left" greys it (`turnedOff`), saying there's no slot left.
  * @param uses - The uses its row shows.
  * @param onMenu - From module 0.58.0, opens its row's menu, as a right-click, a long-press, the
  *   context menu key or Shift+F10 on the button opens it, a press that opens it using nothing.
@@ -23,11 +25,14 @@ export function PlainUseChip({
   onUse,
   uses,
   onMenu,
+  turnedOff = false,
 }: Readonly<{
   action: SheetAction
-  onUse: (modifiers?: DamageModifiers) => void
+  onUse?: (modifiers?: DamageModifiers) => void
   uses?: SheetUses | null
   onMenu?: (anchor: HTMLElement, point?: MenuPoint) => void
+  /** Whether the switch greys it, no spell slot being left for it (item 139). */
+  turnedOff?: boolean
 }>) {
   const press = usePressMenu(onMenu)
   const verb = verbOf(action)
@@ -35,14 +40,15 @@ export function PlainUseChip({
     !!uses &&
     uses.value === 0 &&
     spendsToo(action.activity?.spends, uses.counter)
+  const blocked = turnedOff || spent
   return (
     <button
       type='button'
       aria-label={`${verb} ${actionTitle(action)}`}
-      aria-disabled={spent || undefined}
-      title={spent ? NONE_LEFT : undefined}
+      aria-disabled={blocked || undefined}
+      title={(turnedOff && NO_SLOTS_LEFT) || (spent && NONE_LEFT) || undefined}
       onClick={() => {
-        if (!spent) onUse()
+        if (!blocked) onUse?.()
       }}
       {...press.props}
       className={clsx(
