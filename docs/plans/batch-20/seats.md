@@ -566,10 +566,14 @@ checks each sheet with `set` and `form` slims and expands back.
   `:310`, `:311`, `:1282`; `companion-saves.mjs:324`; `later-dice.mjs:760`; `summons.mjs:518`;
   `targets.mjs:975`; `transforms.mjs:397`; `typed.mjs:888`. `alone.mjs:589` doesn't change.
 
-**Proofs for the reviewer**, each failing the case named: put `:1068` back (U24, U29, T3, T10);
-send `set` at format 1 (T2), or for `"cr"` (T2); name `form` from the first profile alone (T2's
-Shapes Apart); compare yes or no in `noteTransformReader` (T1's 1 to 2); leave
-`gmCreatures` out of one return (T1 and the key-order lines).
+**Proofs for the reviewer**, each failing the case named: put `:1068` back (U29, T3, the two that
+send a listing `by: 'gm'`: U24 keeps no Gamemaster's row, and T10's use, its creature named, is
+never asked of `checkSummonCreaturesCommand`); refuse `"by"` in `transformChoice` where a use
+`by: 'gm'` names its creature (T10, which pins the Gamemaster's use with a creature instead); send
+`set` at format 1, or whatever the format (T1's "at 1, no set and no form", as T2 runs at 2
+alone), or for `"cr"` (T2); name `form` from the first profile alone (T2's Shapes Apart); compare
+yes or no in `noteTransformReader` (T1's 1 to 2); leave `gmCreatures` out of one return (T1 and
+the key-order lines).
 
 ### Jest, colocated
 

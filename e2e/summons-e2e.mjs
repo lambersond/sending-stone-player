@@ -365,14 +365,16 @@ part('1. the hello')
     // Changed on purpose (item 121): from module 0.56.0, moreTargets follows summons, last.
     // Changed on purpose (item 132): from module 0.59.0, transforms, true, follows it, last; and the
     // app answers transforms: 1, whichever module.
-    // Changed on purpose (module 0.62.0, item 174): asIsTargets, true, follows transforms, last, in
+    // Changed on purpose (module 0.62.0, item 135): gmCreatures, true, follows transforms, last, in
     // the current module; the older ones a SKEW run names have neither.
+    // Changed on purpose (module 0.62.0, item 174): asIsTargets, true, follows gmCreatures, last, in
+    // the current module too.
     const keys = Object.keys(data.features.rolls)
     const kinds = data.features.rolls.kinds ?? []
     const listed = NEW ? kinds.indexOf('summonCreatures') === kinds.indexOf('endEnchantment') + 1 : !kinds.includes('summonCreatures')
-    const last = TRANSFORMS ? ['summons', 'moreTargets', 'transforms', 'asIsTargets'] : ['summons', 'moreTargets']
+    const last = TRANSFORMS ? ['summons', 'moreTargets', 'transforms', 'gmCreatures', 'asIsTargets'] : ['summons', 'moreTargets']
     check(data.features?.rolls?.summons === true && same(keys.slice(-last.length), last)
-      && (!TRANSFORMS || (data.features.rolls.transforms === true && data.features.rolls.asIsTargets === true))
+      && (!TRANSFORMS || (data.features.rolls.transforms === true && data.features.rolls.gmCreatures === true && data.features.rolls.asIsTargets === true))
       && listed && answer.features?.summons === 2 && answer.features?.transforms === 1,
       `the hello's rolls end with ${last.join(', ')}, ${NEW ? 'its kinds listing summonCreatures after endEnchantment' : 'module 0.57.0\'s kinds no summonCreatures'}, and the app answers summons: 2 and transforms: 1 (${JSON.stringify(keys.slice(-last.length))}, ${answer.features?.summons}, ${answer.features?.transforms})`)
   } else {
