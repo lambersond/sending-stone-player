@@ -17,6 +17,9 @@ import {
   poolChips,
   poolRow,
   overOf,
+  raisedPick,
+  raisedSlot,
+  raisedWords,
   saidLevel,
   summonChoiceOf,
   summonLine,
@@ -31,9 +34,11 @@ import {
   untargetedWords,
   whomOf,
 } from './utils'
+import { chromaticOrb } from '@/mocks/alone'
 import {
   counted,
   sheetAction,
+  sheetSpell,
   summonProfile,
   summoningSheet,
   transformProfile,
@@ -43,10 +48,11 @@ import {
 } from '@/mocks/sending-stone'
 import { sheetActions } from '@/utils/sheet-actions'
 import { counterKey } from '@/utils/sheet-counters'
-import type { ChipOption, ChosenCreature, Picking, Whom } from './types'
+import type { ChipOption, ChosenCreature, Picked, Picking, Whom } from './types'
 import type { ShownCounter } from '@/types/counters'
 import type { SeatRole } from '@/types/seats'
 import type {
+  AloneSpend,
   SheetAction,
   SheetCastLevel,
   SheetSlotBack,
@@ -1521,5 +1527,211 @@ describe('use-picker utils for a slot given back, from module 0.62.0', () => {
     ['none, where what’s left pays for none', 1, undefined],
   ])('is preset to %s', (_name, left, slot) => {
     expect(defaultSlot(regain(FONT), book, NO_CASTS, left)).toBe(slot)
+  })
+})
+
+/** Chromatic Orb, its damage on its own spending these with its Spend switch on. */
+const orb = (spends: AloneSpend[]) =>
+  chromaticOrb({ tableDamage: { ...chromaticOrb().tableDamage!, spends } })
+
+describe('use-picker utils for a slot above a use’s own level, its own spent (item 139)', () => {
+  /** A pool of slots of a level: a spell level's, or pact magic's. */
+  const pool = (
+    id: string,
+    level: number | null,
+    value: number,
+    max = 2,
+  ): SlotPool => ({ id, label: id, level, value, max })
+  const mirror = (fields: Partial<SheetAction> = {}) =>
+    sheetAction({
+      id: 'mirror',
+      name: 'Mirror Image',
+      type: 'spell',
+      level: 2,
+      ...fields,
+    })
+  /** Wild Companion, its slot way spending this. */
+  const companion = (spellSlot: SheetSlotSpend): SheetAction => {
+    const action = wildCompanionAction()
+    return { ...action, activity: { ...action.activity!, spellSlot } }
+  }
+  const ANY = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+  it.each<[string, SheetAction, SlotPool[] | null, string, string | undefined]>(
+    [
+      [
+        'its own level spent, a higher chosen, asks',
+        mirror(),
+        [pool('spell2', 2, 0), pool('spell3', 3, 1)],
+        'spell3',
+        'spell3',
+      ],
+      [
+        'one of its own level left asks nothing',
+        mirror(),
+        [pool('spell2', 2, 1), pool('spell3', 3, 1)],
+        'spell3',
+        undefined,
+      ],
+      [
+        'its own level chosen asks nothing',
+        mirror(),
+        [pool('spell2', 2, 0), pool('spell3', 3, 1)],
+        'spell2',
+        undefined,
+      ],
+      [
+        'no slots of its own level, only pact magic’s, asks nothing',
+        mirror({ level: 1 }),
+        [pool('pact', 3, 1)],
+        'pact',
+        undefined,
+      ],
+      [
+        'pact magic’s of its own level spent, a higher spell slot chosen, asks',
+        mirror(),
+        [pool('pact', 2, 0), pool('spell3', 3, 1)],
+        'spell3',
+        'spell3',
+      ],
+      [
+        'pact magic’s of its own level left asks nothing',
+        mirror(),
+        [pool('spell2', 2, 0), pool('pact', 2, 1), pool('spell3', 3, 1)],
+        'spell3',
+        undefined,
+      ],
+      [
+        'a level an older module didn’t send asks nothing',
+        mirror(),
+        [pool('spell2', 2, 0), pool('pact', null, 1)],
+        'pact',
+        undefined,
+      ],
+      [
+        'an activity that spends no slot asks nothing',
+        mirror({ consumesSlot: false }),
+        [pool('spell2', 2, 0), pool('spell3', 3, 1)],
+        'spell3',
+        undefined,
+      ],
+      [
+        'a way spending two with one of its own level left asks',
+        companion({ level: 1, amount: 2, levels: ANY }),
+        [pool('spell1', 1, 1, 4), pool('spell2', 2, 2, 3)],
+        'spell2',
+        'spell2',
+      ],
+      [
+        'a way spending two with two of its own level left asks nothing',
+        companion({ level: 1, amount: 2, levels: ANY }),
+        [pool('spell1', 1, 2, 4), pool('spell2', 2, 2, 3)],
+        'spell2',
+        undefined,
+      ],
+      [
+        'a slot given back asks nothing',
+        sheetAction({
+          id: 'fontOfMagic',
+          name: 'Font of Magic',
+          activity: {
+            ...utilityUse('fmRegain'),
+            slotBack: { levels: [1, 2], costs: [2, 3] },
+          },
+        }),
+        [pool('spell1', 1, 0, 4), pool('spell2', 2, 2, 3)],
+        'spell2',
+        undefined,
+      ],
+      [
+        'a spell cast without slots asks nothing',
+        mirror(),
+        null,
+        'spell3',
+        undefined,
+      ],
+    ],
+  )('raisedSlot: %s', (_, action, pools, slot, raised) => {
+    expect(raisedSlot(action, pools, slot)?.id).toBe(raised)
+  })
+
+  it.each<[string, SheetAction, SlotPool, string, string]>([
+    [
+      'a spell slot',
+      mirror(),
+      pool('spell3', 3, 1),
+      'Cast with a 3rd-level spell slot?',
+      'No 2nd-level spell slots are left for Mirror Image. 1 of 2 left, 0 once it’s spent.',
+    ],
+    [
+      'pact magic’s',
+      mirror(),
+      pool('pact', 3, 2),
+      'Cast with a pact slot (3rd level)?',
+      'No 2nd-level spell slots are left for Mirror Image. 2 of 2 left, 1 once it’s spent.',
+    ],
+    [
+      'a feature’s, spending two',
+      companion({ level: 1, amount: 2, levels: ANY }),
+      pool('spell2', 2, 3, 3),
+      'Use with a 2nd-level spell slot?',
+      'No 1st-level spell slots are left for Wild Companion. 3 of 3 left, 1 once it’s spent.',
+    ],
+  ])('raisedWords: %s', (_, action, raised, title, body) => {
+    expect(raisedWords(action, raised)).toEqual({ title, body })
+  })
+
+  /** Chromatic Orb's slots: none of the 1st left, one 2nd. */
+  const book: SheetSpellSection[] = [
+    {
+      id: 'spell1',
+      label: '1st Level',
+      slots: { value: 0, max: 2, level: 1 },
+      spells: [sheetSpell({ id: 'orb', name: 'Chromatic Orb' })],
+    },
+    {
+      id: 'spell2',
+      label: '2nd Level',
+      slots: { value: 1, max: 2, level: 2 },
+      spells: [],
+    },
+  ]
+  it.each<[string, Picking, Picked, string | undefined]>([
+    [
+      'an attack with a higher slot asks',
+      {
+        kind: 'attack',
+        action: orb([]),
+        request: { label: 'Orb', modifier: 5 },
+      },
+      { targets: [], slot: 'spell2' },
+      'spell2',
+    ],
+    [
+      'damage on its own spending its slot asks',
+      { kind: 'alone', action: orb(['slot']), healing: false, choice: {} },
+      { targets: [], slot: 'spell2', consume: true },
+      'spell2',
+    ],
+    [
+      'damage on its own spending nothing asks nothing',
+      { kind: 'alone', action: orb(['slot']), healing: false, choice: {} },
+      { targets: [], slot: 'spell2' },
+      undefined,
+    ],
+    [
+      'damage on its own spending no slot asks nothing',
+      { kind: 'alone', action: orb(['uses']), healing: false, choice: {} },
+      { targets: [], slot: 'spell2', consume: true },
+      undefined,
+    ],
+    [
+      'a feature’s slot way with a higher slot, its own level spent, asks',
+      { kind: 'use', action: companion({ level: 1, amount: 1, levels: ANY }) },
+      { targets: [], slot: 'spell2' },
+      'spell2',
+    ],
+  ])('raisedPick: %s', (_, picking, picked, raised) => {
+    expect(raisedPick(picking, book, picked)?.id).toBe(raised)
   })
 })

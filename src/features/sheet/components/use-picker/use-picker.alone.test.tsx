@@ -457,6 +457,44 @@ describe('components/character-sheet/use-picker, damage on its own, from module 
     expect(asks(freePicking, undefined, spellbook)).toBe(false)
   })
 
+  it('asks first before spending a slot above its own level while the switch is on, its own spent (item 139)', async () => {
+    const user = userEvent.setup()
+    const onPick = jest.fn()
+    render(
+      <UsePicker
+        picking={picking(burningHandsAction())}
+        spellbook={aloneSpells(0, 1)}
+        spendKey={THORIN}
+        castOff
+        onPick={onPick}
+        onClose={jest.fn()}
+      />,
+    )
+    const title = 'Cast with a 2nd-level spell slot?'
+    const roll = () =>
+      user.click(screen.getByRole('button', { name: 'Roll damage' }))
+
+    // Spending nothing, it asks nothing.
+    await user.click(spend())
+    await user.click(screen.getByRole('radio', { name: '2nd Level' }))
+    await roll()
+    expect(onPick).toHaveBeenLastCalledWith({ targets: [], slot: 'spell2' })
+
+    await user.click(spend())
+    await roll()
+    const prompt = screen.getByRole('dialog', { name: title })
+    expect(prompt).toHaveTextContent(
+      'No 1st-level spell slots are left for Burning Hands. 1 of 1 left, 0 once it’s spent.',
+    )
+    await user.click(within(prompt).getByRole('button', { name: 'Cast' }))
+    expect(onPick).toHaveBeenCalledTimes(2)
+    expect(onPick).toHaveBeenLastCalledWith({
+      targets: [],
+      slot: 'spell2',
+      consume: true,
+    })
+  })
+
   describe("a weapon's mode and ammunition (round 0.41.0 §2.11.2)", () => {
     it('offers a versatile weapon’s modes, the first chosen, with no switch where it spends nothing', async () => {
       const user = userEvent.setup()

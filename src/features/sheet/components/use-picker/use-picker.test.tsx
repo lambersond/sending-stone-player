@@ -512,6 +512,69 @@ describe('components/character-sheet/use-picker', () => {
     },
   )
 
+  it('asks first before a slot above a spell’s own level, its own spent, while the switch is on (item 139)', async () => {
+    const user = userEvent.setup()
+    const onPick = jest.fn()
+    const onClose = jest.fn()
+    const aid = spell('aid', 'Aid', 2, {
+      activity: use('heal', { count: 3, affects: 'ally' }),
+    })
+    render(
+      <UsePicker
+        picking={using(aid)}
+        combat={fight}
+        spellbook={spellbook.map(section =>
+          section.id === 'spell2'
+            ? { ...section, spells: [sheetSpell({ id: 'aid', name: 'Aid' })] }
+            : section,
+        )}
+        castOff
+        onPick={onPick}
+        onClose={onClose}
+      />,
+    )
+    const title = 'Cast with a 3rd-level spell slot?'
+    const prompt = () => screen.getByRole('dialog', { name: title })
+    const go = () =>
+      user.click(screen.getByRole('button', { name: 'Cast at 1 target' }))
+
+    // Its own level spent, it opens on the 3rd.
+    await user.click(screen.getByRole('checkbox', { name: /^Vex/ }))
+    await go()
+    expect(
+      within(prompt()).getByText(
+        'No 2nd-level spell slots are left for Aid. 1 of 2 left, 0 once it’s spent.',
+      ),
+    ).toBeInTheDocument()
+    const back = within(prompt()).getByRole('button', { name: 'Back' })
+    expect(back).toHaveFocus()
+    expect(
+      within(prompt()).getByRole('button', { name: 'Cast' }),
+    ).toBeInTheDocument()
+
+    // Back, and Escape, leave the picker as it was, open, sending nothing.
+    await user.click(back)
+    expect(screen.queryByRole('dialog', { name: title })).toBeNull()
+    expect(onClose).not.toHaveBeenCalled()
+    await go()
+    fireEvent(prompt(), new Event('close'))
+    expect(screen.queryByRole('dialog', { name: title })).toBeNull()
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByRole('checkbox', { name: /^Vex/ })).toBeChecked()
+    expect(
+      screen.getByRole('radio', { name: '3rd Level, 1 slot left' }),
+    ).toHaveAttribute('aria-checked', 'true')
+    expect(onPick).not.toHaveBeenCalled()
+
+    await go()
+    await user.click(within(prompt()).getByRole('button', { name: 'Cast' }))
+    expect(onPick).toHaveBeenCalledTimes(1)
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [fight.combatants[2]],
+      slot: 'spell3',
+    })
+  })
+
   it('heals the one tapped, or no one', async () => {
     const user = userEvent.setup()
     const cure = spell('cure', 'Cure Wounds', 1, {
@@ -2839,13 +2902,14 @@ describe('components/character-sheet/use-picker, a feature’s spell slot, from 
     },
     spells: [],
   }))
-  const renderCompanion = (action: SheetAction) => {
+  const renderCompanion = (action: SheetAction, castOff = false) => {
     const onPick = jest.fn()
     render(
       <UsePicker
         picking={using(action)}
         combat={fight}
         spellbook={book}
+        castOff={castOff}
         onPick={onPick}
         onClose={jest.fn()}
       />,
@@ -2911,6 +2975,36 @@ describe('components/character-sheet/use-picker, a feature’s spell slot, from 
       targets: [],
       slot: 'spell3',
       summon: { profile: 'wcProfileFey0000' },
+    })
+  })
+
+  it('asks first before a slot above its own level, its own spent, while the switch is on, its button Use (item 139)', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderCompanion(
+      slotCompanion({ level: 1, amount: 1, levels: ANY }),
+      true,
+    )
+    const title = 'Use with a 2nd-level spell slot?'
+    const prompt = () => screen.getByRole('dialog', { name: title })
+
+    await user.click(screen.getByRole('button', { name: 'Use' }))
+    expect(
+      within(prompt()).getByText(
+        'No 1st-level spell slots are left for Wild Companion. 2 of 3 left, 1 once it’s spent.',
+      ),
+    ).toBeInTheDocument()
+    expect(within(prompt()).getByRole('button', { name: 'Back' })).toHaveFocus()
+    expect(
+      within(prompt()).queryByRole('button', { name: 'Cast' }),
+    ).not.toBeInTheDocument()
+    expect(onPick).not.toHaveBeenCalled()
+
+    await user.click(within(prompt()).getByRole('button', { name: 'Use' }))
+    expect(onPick).toHaveBeenCalledTimes(1)
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [],
+      slot: 'spell2',
+      summon: { profile: 'wcProfile0000000' },
     })
   })
 

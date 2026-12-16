@@ -3,6 +3,7 @@ import { chargesOf } from '../action-info/utils'
 import { PILLS } from './constants'
 import { MAX_USE_TARGETS } from '@/constants/sending-stone'
 import { enchantOf, offeredProfiles } from '@/features/sheet/utils/enchantments'
+import { slotWords as sheetSlotWords } from '@/features/sheet/utils/slot-words'
 import {
   choosableOf,
   offeredSummons,
@@ -1006,6 +1007,75 @@ export function defaultSlot(
         featureDefaultPool(action, spellbook) ??
         backDefaultPool(action, slotBackPools(action, spellbook), left)
       )?.id
+}
+
+/**
+ * The level a use spends a spell slot of, and how many: a spell's own, one, 0 for a cantrip or
+ * anything else; or from module 0.59.0 an activity of anything but a spell's, as its `spellSlot`
+ * says, such as Wild Companion's 1st.
+ */
+function slotSpendOf(action: SheetAction): { level: number; amount: number } {
+  const spend = action.type === 'spell' ? undefined : action.activity?.spellSlot
+  return spend ?? { level: action.level ?? 0, amount: 1 }
+}
+
+/**
+ * The slot chosen, where casting or using with it asks first (item 139, Q3): a use that spends a
+ * slot, never one marked `consumesSlot: false` (one that gives a slot back spends none), with a
+ * pool above its own level, where its own level has slots, pact magic's included, and none of them
+ * has any left: for an activity that spends two, fewer than two, as `featureSlotsOut` counts them.
+ * Undefined otherwise: a warlock's lower spell with only pact slots has no pool of its own level,
+ * so never asks.
+ * @param pools - The slots it may be cast or used with (`slotPools`, `featureSlotPools`), which
+ *   leave out any level the character has no slots of.
+ */
+export function raisedSlot(
+  action: SheetAction,
+  pools: SlotPool[] | null,
+  slot: string | undefined,
+): SlotPool | undefined {
+  const { level, amount } = slotSpendOf(action)
+  if (!pools || !level || action.consumesSlot === false) return undefined
+  const own = pools.filter(pool => pool.level === level)
+  if (own.length === 0 || own.some(({ value }) => value >= amount)) {
+    return undefined
+  }
+  return pools.find(pool => pool.id === slot && (pool.level ?? 0) > level)
+}
+
+/**
+ * The slot a pick casts or uses it with that asks first (`raisedSlot`): an attack's or a use's,
+ * or damage on its own's where it spends the slot its use would, its Spend switch on.
+ */
+export function raisedPick(
+  picking: Picking,
+  spellbook: SheetSpellSection[],
+  picked: Picked,
+): SlotPool | undefined {
+  const { action } = picking
+  const spends =
+    picking.kind !== 'alone' ||
+    (picked.consume === true && !!action.tableDamage?.spends?.includes('slot'))
+  if (!spends) return undefined
+  const pools =
+    slotPools(action, spellbook) ?? featureSlotPools(action, spellbook)
+  return raisedSlot(action, pools, picked.slot)
+}
+
+/**
+ * What asks before a slot above a use's own level is spent (item 139, Q3): "Cast with a 3rd-level
+ * spell slot?", and "No 2nd-level spell slots are left for Mirror Image. 1 of 2 left, 0 once it’s
+ * spent.", the pool's count in the words its dots are spent in.
+ */
+export function raisedWords(
+  action: SheetAction,
+  pool: SlotPool,
+): { title: string; body: string } {
+  const { level, amount } = slotSpendOf(action)
+  return {
+    title: `${verbOf(action)} with ${sheetSlotWords(pool)}?`,
+    body: `No ${ordinal(level)}-level spell slots are left for ${action.name}. ${pool.value} of ${pool.max} left, ${pool.value - amount} once it’s spent.`,
+  }
 }
 
 /**

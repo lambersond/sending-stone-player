@@ -20,7 +20,7 @@ import type { CharacterSheet } from '@/types/sending-stone'
  * A slot given back, from module 0.62.0 (item 144): Ember's Font of Magic, from its row to the use
  * sent with the slot chosen, each of her levels named with what it costs in Sorcery Points. And
  * "Turn off Cast with no slots left" (item 139): a spell with none left greyed, its damage sent on
- * its own with nothing spent.
+ * its own with nothing spent; and one cast higher, its own level spent, asked first.
  */
 
 // Without WebGL the renderer is never ready, so rolls resolve at once, without dice.
@@ -277,17 +277,50 @@ const spentThorin = () =>
     ],
   })
 
+/** Thorin as spent, but for one 3rd-level slot of two. */
+const thirdLeft = () => {
+  const sheet = spentThorin()
+  sheet.spells.push({
+    id: 'spell3',
+    label: '3rd Level',
+    slots: { value: 1, max: 2, level: 3 },
+    spells: [],
+  })
+  return sheet
+}
+
 /** Thorin's pane, the game taking attacks, uses and damage on its own with its choices. */
-const renderSpent = () =>
+const renderSpent = (sheet: CharacterSheet = spentThorin()) =>
   render(
     <CharacterPane
       characterId='char-1'
       name='Thorin Oakenshield'
-      sheet={toTableSheet(spentThorin(), GAME)}
+      sheet={toTableSheet(sheet, GAME)}
       rollsToTable={['attack', 'use', 'itemDamage']}
       rollFeatures={['aloneChoices']}
     />,
   )
+
+/**
+ * Thorin with no slot left and the switch on, Burning Hands made a
+ * concentration spell and `held`'s concentration his: its damage chip.
+ */
+const concentrating = async (
+  user: ReturnType<typeof userEvent.setup>,
+  held: string,
+) => {
+  globalThis.localStorage.setItem(CAST_OFF_KEY, 'on')
+  const sheet = spentThorin()
+  sheet.actions[0].actions[0] = burningHandsAction({ concentration: true })
+  sheet.concentration = {
+    effects: [{ id: 'held', name: 'A spell', item: held }],
+  }
+  renderSpent(sheet)
+  await user.click(screen.getByRole('tab', { name: /^Actions/ }))
+  return screen.getByRole('button', {
+    name: 'Burning Hands damage, 3d6, goes to the table on its own',
+  })
+}
 
 describe('Turn off Cast with no slots left (item 139)', () => {
   it.each([
@@ -362,5 +395,80 @@ describe('Turn off Cast with no slots left (item 139)', () => {
       slot: 'spell1',
     })
     expect(posted[0]).not.toHaveProperty('consume')
+  })
+
+  it('a concentration spell with no slot left, the switch on, Thorin holding it: its damage is bright and goes on its own, free', async () => {
+    const user = userEvent.setup()
+    const posted = answering()
+    const damage = await concentrating(user, 'hands')
+
+    expect(damage).not.toHaveAttribute('aria-disabled')
+    await user.click(damage)
+    const picker = screen.getByRole('dialog', { name: 'Burning Hands' })
+    expect(within(picker).queryByRole('switch')).toBeNull()
+    await user.click(
+      within(picker).getByRole('button', { name: 'Roll damage' }),
+    )
+    await waitFor(() => expect(posted).toHaveLength(1))
+    expect(posted[0]).toMatchObject({
+      kind: 'itemDamage',
+      item: 'hands',
+      activity: 'handsSave',
+    })
+    expect(posted[0]).not.toHaveProperty('consume')
+  })
+
+  it('a concentration spell with no slot left, the switch on, Thorin holding another: its damage is greyed, sending nothing', async () => {
+    const user = userEvent.setup()
+    const posted = answering()
+    const damage = await concentrating(user, 'bless')
+
+    expect(damage).toHaveAttribute('aria-disabled', 'true')
+    expect(damage).toHaveAttribute('title', NO_SLOTS_LEFT)
+    await user.click(damage)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(posted).toHaveLength(0)
+  })
+
+  it('asks before casting Mirror Image with his 3rd, his 2nd spent: Back keeps the picker, Cast sends it', async () => {
+    const user = userEvent.setup()
+    globalThis.localStorage.setItem(CAST_OFF_KEY, 'on')
+    const posted = answering()
+    renderSpent(thirdLeft())
+    await user.click(screen.getByRole('tab', { name: /^Actions/ }))
+
+    await user.click(screen.getByRole('button', { name: 'Cast Mirror Image' }))
+    const picker = screen.getByRole('dialog', { name: 'Mirror Image' })
+    const third = within(picker).getByRole('radio', {
+      name: '3rd Level, 1 slot left',
+    })
+    expect(third).toBeChecked()
+    const title = 'Cast with a 3rd-level spell slot?'
+    const cast = () =>
+      user.click(within(picker).getByRole('button', { name: 'Cast' }))
+
+    await cast()
+    const prompt = screen.getByRole('dialog', { name: title })
+    expect(prompt).toHaveTextContent(
+      'No 2nd-level spell slots are left for Mirror Image. 1 of 2 left, 0 once it’s spent.',
+    )
+    await user.click(within(prompt).getByRole('button', { name: 'Back' }))
+    expect(screen.queryByRole('dialog', { name: title })).toBeNull()
+    expect(third).toBeChecked()
+    expect(posted).toHaveLength(0)
+
+    await cast()
+    await user.click(
+      within(screen.getByRole('dialog', { name: title })).getByRole('button', {
+        name: 'Cast',
+      }),
+    )
+    await waitFor(() => expect(posted).toHaveLength(1))
+    expect(posted[0]).toMatchObject({
+      kind: 'use',
+      item: 'mirror',
+      activity: 'mirrorCast',
+      slot: 'spell3',
+    })
   })
 })

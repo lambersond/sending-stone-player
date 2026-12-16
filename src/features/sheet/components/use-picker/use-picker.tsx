@@ -5,7 +5,9 @@ import { actionTitle } from '../action-entry/utils'
 import { AloneChoices } from './alone-choices'
 import { Choices } from './choices'
 import { ALONE_SPEND_KEY } from './constants'
+import { useSlotConfirm } from './use-slot-confirm'
 import { NO_CASTS } from './utils'
+import { ConfirmModal } from '@/components/modal/confirm-modal'
 import { Modal } from '@/components/modal/modal'
 import { noSlotLeft } from '@/utils/action-groups'
 import type { Picked, Picking } from './types'
@@ -45,7 +47,9 @@ const NO_COUNTERS: ReadonlyMap<string, ShownCounter> = new Map()
  * item tapped, or none, to leave on its card. From module 0.58.0, where a summoning's player may
  * choose its creature (`readCreatures`), the same dialog turns to its list, "Choose a creature",
  * and Back turns it back, the choices made kept. From item 139, while "Turn off Cast with no slots
- * left" greys a use with none left for it (`castOff`), nothing is made from its choices.
+ * left" greys a use with none left for it (`castOff`), nothing is made from its choices; and while
+ * it's on, one made with a slot above its own level, its own level having none left, asks first,
+ * its Back leaving the choices as they were (`useSlotConfirm`).
  */
 export function UsePicker({
   picking,
@@ -115,6 +119,7 @@ export function UsePicker({
   // Damage on its own's picker gives focus to its first row of chips' stop: the choice made, or
   // the first chip that can be chosen; else to its switch where it shows none (module 0.41.0).
   const first = useRef<HTMLElement>(null)
+  const confirm = useSlotConfirm({ picking, spellbook, castOff, onPick })
   let title = ''
   if (picking) {
     title =
@@ -140,7 +145,7 @@ export function UsePicker({
           spellbook={spellbook}
           spendKey={spendKey}
           first={first}
-          onPick={onPick}
+          onPick={confirm.pick}
         />
       )}
       {picking && picking.kind !== 'alone' && (
@@ -160,9 +165,20 @@ export function UsePicker({
           listing={listing}
           onListing={open => setListingOf(open ? picking : undefined)}
           readCreatures={readCreatures}
-          onPick={onPick}
+          onPick={confirm.pick}
         />
       )}
+      <ConfirmModal
+        open={confirm.open}
+        onClose={confirm.onBack}
+        title={confirm.words.title}
+        confirmLabel={confirm.verb}
+        cancelLabel='Back'
+        focusCancel
+        onConfirm={confirm.onConfirm}
+      >
+        <p>{confirm.words.body}</p>
+      </ConfirmModal>
     </Modal>
   )
 }
