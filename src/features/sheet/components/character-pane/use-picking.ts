@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { actionTitle, finishingOf, verbOf } from '../action-entry/utils'
+import { actionTitle, finishingOf, formOf, verbOf } from '../action-entry/utils'
 import {
   asks,
   enchantPicks,
@@ -104,8 +104,9 @@ export function usePicking({
       placingFor(action, picked),
       // From module 0.58.0, what a use made as it is leaves to the Gamemaster, for the tray.
       finishingOf(action.activity),
-      // From module 0.58.0, the creature its player chose, as many as it summons, for the tray.
-      creatureFor(action, picked),
+      // From module 0.58.0, the creature its player chose, as many as it summons, for the tray;
+      // and from module 0.62.0 the one creature a transformation used as it is turns into.
+      creatureFor(action, picked) ?? formOf(action.activity),
       // From module 0.59.0, what a transformation with a choice transforms, and whom, for the tray.
       transformingOf(action.activity, picked, name),
     )

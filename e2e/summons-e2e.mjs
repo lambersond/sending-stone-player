@@ -369,14 +369,15 @@ part('1. the hello')
     // the current module; the older ones a SKEW run names have neither.
     // Changed on purpose (module 0.62.0, item 174): asIsTargets, true, follows gmCreatures, last, in
     // the current module too.
+    // Changed on purpose (item 150): the app answers transforms: 2, whichever module.
     const keys = Object.keys(data.features.rolls)
     const kinds = data.features.rolls.kinds ?? []
     const listed = NEW ? kinds.indexOf('summonCreatures') === kinds.indexOf('endEnchantment') + 1 : !kinds.includes('summonCreatures')
     const last = TRANSFORMS ? ['summons', 'moreTargets', 'transforms', 'gmCreatures', 'asIsTargets'] : ['summons', 'moreTargets']
     check(data.features?.rolls?.summons === true && same(keys.slice(-last.length), last)
       && (!TRANSFORMS || (data.features.rolls.transforms === true && data.features.rolls.gmCreatures === true && data.features.rolls.asIsTargets === true))
-      && listed && answer.features?.summons === 2 && answer.features?.transforms === 1,
-      `the hello's rolls end with ${last.join(', ')}, ${NEW ? 'its kinds listing summonCreatures after endEnchantment' : 'module 0.57.0\'s kinds no summonCreatures'}, and the app answers summons: 2 and transforms: 1 (${JSON.stringify(keys.slice(-last.length))}, ${answer.features?.summons}, ${answer.features?.transforms})`)
+      && listed && answer.features?.summons === 2 && answer.features?.transforms === 2,
+      `the hello's rolls end with ${last.join(', ')}, ${NEW ? 'its kinds listing summonCreatures after endEnchantment' : 'module 0.57.0\'s kinds no summonCreatures'}, and the app answers summons: 2 and transforms: 2 (${JSON.stringify(keys.slice(-last.length))}, ${answer.features?.summons}, ${answer.features?.transforms})`)
   } else {
     check(!('summons' in (data.features?.rolls ?? {})) && answer.features?.summons === 2,
       `module 0.53.0's hello says nothing of summons, the app answering summons: 2 all the same (${answer.features?.summons})`)
@@ -1034,8 +1035,10 @@ if (TRANSFORMS && !MIDI) {
   check(sameJson(horse.request.payload.transform, { profile: PACK.horse }) && same(horse.request.payload.targets, []) && horse.request.payload.slot === 'spell3'
     && horse.made.status === 'done' && horseCard?.flags?.dnd5e?.transform?.uuid === SET_HORSE && same(horseLines, [['Chosen on Sending Stone: Riding Horse', null]]),
     `cast at no one at the 3rd as the Riding Horse: its card flagged with it, its line "${horseLines[0]?.[0]}" (${JSON.stringify(horse.request.payload.transform)})`)
-  const horseSaid = await trayShows(alice, 'transforms the targets')
-  check(/Cast at the table · your Gamemaster transforms the targets from the card/.test(horseSaid), `the tray: "${horseSaid}"`)
+  // Changed on purpose (item 150): from module 0.62.0 the sheet says it's into set creatures, so
+  // the tray names the one chosen.
+  const horseSaid = await trayShows(alice, 'into a Riding Horse')
+  check(/Cast at the table · your Gamemaster transforms the targets into a Riding Horse from the card/.test(horseSaid), `the tray: "${horseSaid}"`)
 } else if (TRANSFORMS && MIDI) {
   part('12. polymorph under midi-qol')
   await alice.page.reload()

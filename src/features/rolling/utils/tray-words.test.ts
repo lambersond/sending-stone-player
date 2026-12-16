@@ -262,6 +262,25 @@ describe('features/rolling/utils/tray-words, a use finished in Foundry (module 0
       'gm',
       'Used at the table · you transform from its card in Foundry',
     ],
+    // Module 0.62.0 (item 150): one whose creature the sheet names says it, with its article.
+    [
+      'a transformation into a creature named, at the player’s seat',
+      { ...shape, creature: 'Wolf' },
+      'player',
+      'Used at the table · your Gamemaster transforms the targets into a Wolf from its card in Foundry',
+    ],
+    [
+      'a transformation into a creature named, at the Gamemaster’s',
+      { ...shape, creature: 'Wolf' },
+      'gm',
+      'Used at the table · you transform the targets into a Wolf from its card in Foundry',
+    ],
+    [
+      'a transformation into an Owl',
+      { ...shape, creature: 'Owl' },
+      'player',
+      'Used at the table · your Gamemaster transforms the targets into an Owl from its card in Foundry',
+    ],
   ])('says what’s left of %s', (_name, roll, role, words) => {
     expect(usedWords(roll, { status: 'done' }, role)).toBe(words)
   })

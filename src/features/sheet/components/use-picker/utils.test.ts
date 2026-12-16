@@ -237,6 +237,37 @@ describe('use-picker utils for a transformation with a choice, from module 0.59.
     expect(transformPresets(wolves(), sheet.spells)).toEqual({})
   })
 
+  // Module 0.62.0 (item 150): one into set creatures names, for the tray, the first way offered at
+  // the level it's cast at, as dnd5e's dialog writes it there; one without `set` names none.
+  it('names, for the tray, the first way of one into set creatures at its level, and of no other', () => {
+    const rider = transformProfile('packHorse000000', 'Riding Horse', {
+      higher: [{ level: 3, name: 'Riding Horse, at the 3rd' }],
+    })
+    expect(transformPresets(shapes({ set: true }), sheet.spells)).toEqual({
+      transform: { profile: 'packWolf0000000' },
+      creature: 'Wolf',
+    })
+    // A spell of the 3rd into set creatures, the Riding Horse its first way: named as dnd5e's
+    // dialog writes it at the 3rd.
+    expect(
+      transformPresets(
+        shapes({ set: true, profiles: [rider] }, true),
+        sheet.spells,
+      ),
+    ).toEqual({
+      slot: 'spell3',
+      transform: { profile: 'packHorse000000' },
+      creature: 'Riding Horse, at the 3rd',
+    })
+    // No way at its level: none named either.
+    expect(
+      transformPresets(
+        shapes({ set: true, profiles: [PACK[1]] }, true),
+        sheet.spells,
+      ),
+    ).toEqual({ slot: 'spell3' })
+  })
+
   const WOLF: ChosenCreature = {
     uuid: 'Compendium.dnd5e.monsters.Actor.wolf000000000000',
     name: 'Wolf',
@@ -280,6 +311,25 @@ describe('use-picker utils for a transformation with a choice, from module 0.59.
       ),
     ).toEqual(picks)
   })
+
+  // Module 0.62.0 (item 150): Shapes of the Pack's Wolf, cast from the card with no creature
+  // chosen. Into set creatures, the way names its creature for the tray, as the game's own does;
+  // the same way with neither `set` nor `atOnce` names none.
+  it.each<[string, Pick<NonNullable<SheetUse['transform']>, 'set'>, object]>([
+    [
+      'into set creatures',
+      { set: true },
+      { transform: { profile: 'packWolf0000000' }, creature: 'Wolf' },
+    ],
+    ['not marked set', {}, { transform: { profile: 'packWolf0000000' } }],
+  ])(
+    'casts Shapes of the Pack’s Wolf from the card, %s',
+    (_name, set, picks) => {
+      expect(
+        transformPicks({ profiles: PACK, ...set }, PACK[0].id, PACK[0].name),
+      ).toEqual(picks)
+    },
+  )
 
   it.each<[SeatRole, boolean, string]>([
     [

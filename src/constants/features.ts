@@ -91,7 +91,8 @@ export const BRIDGE_SWITCHES = [
  * (`featureSlots`), and a higher one where its activity scales, which the module names, and takes,
  * only then; and from module 0.59.0 transformations with a choice cast from here, the way chosen
  * and a creature by Challenge Rating listed for its player (`transforms`), which the module sends,
- * lists and takes only then.
+ * lists and takes only then, and from module 0.62.0, at 2, a transformation into set creatures
+ * said and the creature of one used as it is named, which the module sends only then.
  */
 export const FEATURES = {
   commands: true,

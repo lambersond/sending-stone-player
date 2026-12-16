@@ -4075,6 +4075,55 @@ describe('transformations with a choice, from module 0.59.0', () => {
   })
 })
 
+// Module 0.62.0 (item 150): a transformation into set creatures says so, and one used as it is
+// names the one creature it turns into, for the tray.
+describe('a set creature said and named, from module 0.62.0 (item 150)', () => {
+  const pack = transformUse('shapesOfPack000', {
+    profiles: [transformProfile('packWolf0000000', 'Wolf')],
+    set: true,
+  })
+  const wolfShape = {
+    id: 'shapeOfTheWoForm',
+    type: 'transform',
+    targets: {
+      self: false,
+      area: false,
+      count: null,
+      perLevel: null,
+      affects: null,
+    },
+    inFoundry: true,
+    form: 'Wolf',
+  }
+
+  it('reads a transformation into set creatures, and anything but true as not', () => {
+    for (const use of readUse(pack)) expect(use).toEqual(pack)
+    for (const flag of [false, 'true', 1, null]) {
+      const [read] = readUse({
+        ...pack,
+        transform: { ...pack.transform, set: flag },
+      })
+      expect(read.transform).toEqual({ profiles: pack.transform!.profiles })
+    }
+  })
+
+  it('reads the creature a transformation used as it is turns into, trimmed', () => {
+    for (const use of readUse(wolfShape)) expect(use).toEqual(wolfShape)
+    const [trimmed] = readUse({ ...wolfShape, form: '  Wolf ' })
+    expect(trimmed.form).toBe('Wolf')
+  })
+
+  it.each([
+    ['empty', ' '],
+    ['over 200', 'W'.repeat(201)],
+    ['not a name', 3],
+  ])('leaves out a creature %s, the use read as before', (_name, form) => {
+    for (const read of readUse({ ...wolfShape, form })) {
+      expect(read).toEqual({ ...wolfShape, form: undefined })
+    }
+  })
+})
+
 describe('dice damage takes away, from module 0.21.0', () => {
   /** The rest of what a hello says of rolls, kept whatever it says of these. */
   const rolls = {

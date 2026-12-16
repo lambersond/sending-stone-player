@@ -2311,8 +2311,10 @@ if (!SKEW042) {
       && card?.flags?.dnd5e?.transform?.uuid === 'Compendium.dnd5e.actors24.Actor.mmWolf0000000000'
       && thorin.items.get('shapeOfTheWolf0').system.uses.spent === spentBefore + 1 && thorin.name === 'Thorin',
       `its Use posts its card, flagged with the Wolf, spends its use, and transforms no one (${JSON.stringify(used.made.result?.use)})`)
-    await status.getByText('Used at the table · your Gamemaster transforms from its card in Foundry').waitFor({ timeout: 15_000 })
-    check(true, `the tray says the Gamemaster transforms: "${await status.textContent()}"`)
+    // Changed on purpose (module 0.62.0, item 150): the sheet names the creature it turns into
+    // (`form`), so the tray says it.
+    await status.getByText('Used at the table · your Gamemaster transforms the targets into a Wolf from its card in Foundry').waitFor({ timeout: 15_000 })
+    check(true, `the tray says the Gamemaster transforms the targets into a Wolf: "${await status.textContent()}"`)
     // Its own use counted on its row, as dnd5e prepares its "1", and restored from its menu, held.
     await until(async () => /0\/1/.test(await wolfRow.evaluate(el => el.closest('li')?.textContent ?? '')), 'the sheet to show its use spent', 20_000)
     const beforeNone = requests()

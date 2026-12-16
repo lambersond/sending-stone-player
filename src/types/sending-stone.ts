@@ -856,6 +856,12 @@ export type SheetUse = {
    */
   inFoundry?: true
   /**
+   * From module 0.62.0, to an app that reads it (`transforms` 2): for a transformation used as it
+   * is (`inFoundry`), the name of the one creature it turns into, such as "Wolf", where every
+   * profile it has names that one. Absent otherwise.
+   */
+  form?: string
+  /**
    * What using it spends, from module 0.29.0: each counter, and how many of it, null for a cost
    * worked out by a formula. Absent before, and where it spends none of the character's counters.
    */
@@ -995,13 +1001,15 @@ export type SheetSummonOption = { key: string; label: string }
 /**
  * What a transformation with a choice offers, from module 0.59.0, such as Polymorph or Shapes of
  * the Pack: its profiles, at most twenty, at least one; whether its player chooses the creature of
- * one by Challenge Rating (`choosable`, on the character's own sheet alone); and whether the game
- * transforms its targets as it's cast (`atOnce`, Midi-QOL's), rather than the Gamemaster from its
- * card.
+ * one by Challenge Rating (`choosable`, on the character's own sheet alone); whether, from module
+ * 0.62.0 to an app that reads it (`transforms` 2), it transforms into set creatures (`set`), each
+ * way one creature, rather than by Challenge Rating; and whether the game transforms its targets
+ * as it's cast (`atOnce`, Midi-QOL's), rather than the Gamemaster from its card.
  */
 export type SheetTransform = {
   profiles: SheetTransformProfile[]
   choosable?: true
+  set?: true
   atOnce?: true
 }
 

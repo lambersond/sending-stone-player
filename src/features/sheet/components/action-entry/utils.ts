@@ -212,6 +212,15 @@ export function finishingOf(
 }
 
 /**
+ * The one creature a transformation used as it is turns into, from module 0.62.0, as the tray
+ * names it: the sheet's `form`, such as "Wolf", for a transformation marked `inFoundry`; nothing
+ * for any other use, or where the sheet names none.
+ */
+export function formOf(use: SheetUse | null | undefined): string | undefined {
+  return use?.type === 'transform' && use.inFoundry ? use.form : undefined
+}
+
+/**
  * The ways a row's own activities offer to use it (ROADMAP item 127): two or more, all of one kind
  * and all used from here, none a Cast, a use of another or one used after a spell is cast, on
  * anything but a spell, such as Wild Companion's two ways to summon, with a spell slot or with Wild

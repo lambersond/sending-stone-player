@@ -2,6 +2,7 @@ import { joinParts } from '../../utils/join-parts'
 import {
   activityDetail,
   finishingOf,
+  formOf,
   inFoundryNote,
   ledAction,
   otherActivities,
@@ -252,6 +253,30 @@ describe('inFoundryNote and finishingOf', () => {
   ])('says of %s: %p, leaving %p', (_name, use, note, finishing) => {
     expect(inFoundryNote(use)).toBe(note)
     expect(finishingOf(use)).toBe(finishing)
+  })
+
+  // Module 0.62.0 (item 150): the one creature a transformation used as it is turns into, for the
+  // tray, where the sheet names it.
+  it.each([
+    [
+      'a transformation marked, naming its creature',
+      { ...marked('transform'), form: 'Wolf' },
+      'Wolf',
+    ],
+    ['a transformation marked, naming none', marked('transform'), undefined],
+    [
+      'a summoning marked, as no transformation',
+      { ...marked('summon'), form: 'Wolf' },
+      undefined,
+    ],
+    [
+      'a transformation with a choice, not marked',
+      { ...transformUse('use'), form: 'Wolf' },
+      undefined,
+    ],
+    ['nothing', null, undefined],
+  ])('names the creature of %s: %p', (_name, use, form) => {
+    expect(formOf(use)).toBe(form)
   })
 })
 

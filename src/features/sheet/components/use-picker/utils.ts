@@ -13,6 +13,7 @@ import {
   offeredTransforms,
   transformChoiceOf,
   transformChoosable,
+  transformLabelAt,
   transformOf,
 } from '@/features/sheet/utils/transforms'
 import {
@@ -457,14 +458,16 @@ export function summonPicks(
 /**
  * How a transformation with a choice is cast where nothing is asked, from module 0.59.0, as dnd5e's
  * dialog would preset it: at the level a spell is cast at by default, with its slot, or for one an
- * item casts, the level; in the first way it offers there. Nothing for anything else; no way for
- * one that offers none there, which the game then refuses.
+ * item casts, the level; in the first way it offers there; and from module 0.62.0, for one into set
+ * creatures (`set`), that way's name for the tray, as dnd5e's dialog writes it there, which is then
+ * one set creature's. Nothing for anything else; no way for one that offers none there, which the
+ * game then refuses.
  */
 export function transformPresets(
   action: SheetAction,
   spellbook: SheetSpellSection[],
   casts: CastIndex = NO_CASTS,
-): Pick<Picked, 'slot' | 'transform'> {
+): Pick<Picked, 'slot' | 'transform' | 'creature'> {
   const transform = transformOf(action.activity)
   if (!transform) return {}
   const slot = defaultSlot(action, spellbook, casts)
@@ -473,14 +476,17 @@ export function transformPresets(
   return {
     ...(slot && { slot }),
     ...(profile && { transform: transformChoiceOf(profile.id) }),
+    ...(profile &&
+      transform.set && { creature: transformLabelAt(profile, level) }),
   }
 }
 
 /**
  * What a transformation with a choice is cast with, from module 0.59.0: the way chosen and the
  * creature its player chose, where they chose one, for the game; and for the tray, the creature's
- * name, or, where the game transforms its targets as it's cast, the way's, which is then one set
- * creature's, as one by Challenge Rating needs its creature.
+ * name, or, where it transforms into set creatures (`set`, from module 0.62.0) or the game
+ * transforms its targets as it's cast, the way's, which is then one set creature's, as one by
+ * Challenge Rating needs its creature.
  * @param label - The way's name, as dnd5e's dialog writes it at the level it's cast at.
  */
 export function transformPicks(
@@ -489,7 +495,8 @@ export function transformPicks(
   label: string,
   creature?: ChosenCreature,
 ): Pick<Options, 'transform' | 'creature'> {
-  const name = creature?.name ?? (atOnceOf(transform) ? label : undefined)
+  const named = transform.set === true || atOnceOf(transform)
+  const name = creature?.name ?? (named ? label : undefined)
   return {
     transform: transformChoiceOf(profile, creature?.uuid),
     ...(name && { creature: name }),

@@ -453,9 +453,11 @@ export const FEATURE_SLOTS = 1
  * (`transforms`): from module 0.59.0, a transformation by Challenge Rating, or into one of several
  * set creatures, and Midi-QOL's own, cast from here with the way it transforms chosen, and the
  * creature of one by Challenge Rating listed for its player to choose, which the module sends,
- * lists and takes only then.
+ * lists and takes only then; and from module 0.62.0, at 2, a transformation into set creatures
+ * said (`set`) and the creature of one used as it is named (`form`), which the module sends only
+ * then.
  */
-export const TRANSFORMS = 1
+export const TRANSFORMS = 2
 
 /**
  * A creature type or size's key, as dnd5e names one, such as "fey" or "lg": one a summon activity

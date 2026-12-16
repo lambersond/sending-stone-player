@@ -347,9 +347,10 @@ const transformProfileSchema: z.ZodType<SheetTransformProfile> = z
 /**
  * What a transformation with a choice offers, from module 0.59.0, such as Polymorph or Shapes of
  * the Pack: its profiles, each once, at least one; whether its player chooses the creature of one
- * by Challenge Rating, `choosable`; and whether the game transforms its targets as it's cast,
- * `atOnce`, under Midi-QOL; anything but `true` read as no. A malformed profile is dropped, and so
- * is the whole where none is left, so that the activity reads as used in Foundry.
+ * by Challenge Rating, `choosable`; from module 0.62.0, whether it transforms into set creatures,
+ * `set`; and whether the game transforms its targets as it's cast, `atOnce`, under Midi-QOL;
+ * anything but `true` read as no. A malformed profile is dropped, and so is the whole where none is
+ * left, so that the activity reads as used in Foundry.
  */
 const transformSchema: z.ZodType<SheetTransform | undefined> = leftOut(
   z.looseObject({
@@ -364,6 +365,7 @@ const transformSchema: z.ZodType<SheetTransform | undefined> = leftOut(
       )
       .refine(profiles => profiles.length > 0),
     choosable: z.literal(true).optional().catch(undefined),
+    set: z.literal(true).optional().catch(undefined),
     atOnce: z.literal(true).optional().catch(undefined),
   }),
 )
@@ -547,6 +549,9 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
     spends: spendsSchema,
     // From module 0.58.0: used from here as it is, its card finished in Foundry.
     inFoundry: leftOut(z.literal(true)),
+    // From module 0.62.0: the one creature a transformation used as it is turns into, by name; a
+    // malformed one left out, the use read as before.
+    form: leftOut(z.string().trim().min(1).max(200)),
     // From module 0.59.0: the spell slot an activity of anything but a spell spends.
     spellSlot: leftOut(slotSpendSchema),
   })

@@ -986,7 +986,8 @@ export type LocalUse = {
   placing?: 'one' | 'many'
   /**
    * For a summoning by Challenge Rating, from module 0.58.0: the creature its player chose, as many
-   * as it summons, such as "2 × Wolf", which the Gamemaster places in Foundry.
+   * as it summons, such as "2 × Wolf", which the Gamemaster places in Foundry; or from module
+   * 0.62.0, the one creature a transformation used as it is turns into, such as "Wolf".
    */
   creature?: string
   /**

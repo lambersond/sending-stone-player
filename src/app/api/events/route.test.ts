@@ -111,8 +111,10 @@ const FEATURES = {
   // higher one sent where it may.
   featureSlots: 1,
   // Changed on purpose (item 132): from module 0.59.0, transformations with a choice cast from the
-  // app, and a creature by Challenge Rating chosen.
-  transforms: 1,
+  // app, and a creature by Challenge Rating chosen. Changed on purpose (item 150): from module
+  // 0.62.0, at 2, a transformation into set creatures said, and the creature of one used as it is
+  // named.
+  transforms: 2,
 }
 const world = { id: 'erebor', title: 'Return to Erebor' }
 const campaign = { id: 'camp-a', title: 'The Lonely Mountain' }
@@ -1271,8 +1273,9 @@ describe('app/api/events', () => {
         ])
         // The module sends a transformation with a choice, lists its creatures and takes its
         // `transform` only for a listener whose answer says `"transforms": 1`, a whole number of 1
-        // or more.
-        expect(features.transforms).toBe(1)
+        // or more. Changed on purpose (item 150): from module 0.62.0, at 2, a transformation into
+        // set creatures said, and the creature of one used as it is named.
+        expect(features.transforms).toBe(2)
         expect(Number.isInteger(features.transforms)).toBe(true)
       }
     })
