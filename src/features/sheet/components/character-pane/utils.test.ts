@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 import { entryDetail, firstInFoundry, viewOf } from '../action-entry/utils'
-import { paneOffers, seatedSheet, transformingOf } from './utils'
+import { paneOffers, paneSettings, seatedSheet, transformingOf } from './utils'
 import {
   characterSheet,
   sheetAction,
@@ -14,6 +14,7 @@ import {
   transformUse,
   wildCompanionAction,
 } from '@/mocks/sending-stone'
+import type { PaneTable } from './types'
 import type {
   SheetAction,
   SheetActivityFavorite,
@@ -53,6 +54,55 @@ describe('features/sheet/components/character-pane/utils, paneOffers', () => {
       paneOffers({ prepares: false, role: 'player', shaped: false }).hitPoints,
     ).toBe(false)
   })
+})
+
+describe('features/sheet/components/character-pane/utils, paneSettings', () => {
+  const setOn = jest.fn()
+  /** The settings offered where the game takes rolls or not, and Send to the table on or off. */
+  const offered = (available: boolean, sending: boolean) =>
+    paneSettings({
+      table: {
+        available,
+        sending,
+        setSending: jest.fn(),
+        aloneOffered: false,
+      } as unknown as PaneTable,
+      toasts: { on: true, onChange: jest.fn() },
+      characterFavorites: { on: false, onChange: jest.fn() },
+      hasFavorites: false,
+      actionsLayout: { offered: [], layout: 'list', choose: jest.fn() },
+      hasActions: false,
+      cookbookOn: false,
+      cookbookEntry: {
+        shown: false,
+        onCogOpenChange: jest.fn(),
+        open: jest.fn(),
+      },
+      castOff: { on: true, setOn, name: 'Thorin' },
+    })
+
+  it.each([
+    ['not at all, where the game takes no rolls', false, false, undefined],
+    [
+      'with Send to the table, enabled while it is on',
+      true,
+      true,
+      { on: true, onChange: setOn, disabled: false, name: 'Thorin' },
+    ],
+    [
+      'disabled while it is off',
+      true,
+      false,
+      { on: true, onChange: setOn, disabled: true, name: 'Thorin' },
+    ],
+  ])(
+    'offers Turn off Cast with no slots left (item 139) %s',
+    (_name, available, sending, castOff) => {
+      const settings = offered(available, sending)
+      expect(settings.castOff).toEqual(castOff)
+      expect(settings.send !== undefined).toBe(available)
+    },
+  )
 })
 
 /** Combatants of these names, as the picker gives them. */

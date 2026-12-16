@@ -40,6 +40,7 @@ import { RollTray } from '@/features/rolling/components/roll-tray/roll-tray'
 import { useDiceAsks } from '@/features/rolling/hooks/use-dice-asks'
 import { useTableRolls } from '@/features/rolling/hooks/use-table-rolls'
 import { useToastSetting } from '@/features/rolling/hooks/use-toast-setting'
+import { useCastOff } from '@/features/sheet/hooks/use-cast-off'
 import { useSpentOffers } from '@/features/sheet/hooks/use-spent-offers'
 import { useWidth } from '@/features/sheet/hooks/use-width'
 import { belongingsOf } from '@/features/sheet/utils/enchantments'
@@ -95,6 +96,8 @@ export function CharacterPane({
 }: Readonly<CharacterPaneProps>) {
   const table = useTableRolls(characterId, rollsToTable, rollFeatures)
   const role = useTableRole()
+  // "Turn off Cast with no slots left" (item 139), this device's at this seat (Q1).
+  const castOff = useCastOff(role === 'gm')
   // From module 0.58.0, a summoning's creatures are listed for its player to choose one, and from
   // module 0.59.0 a transformation's: at the character's own pane, at the player's seat, where the
   // game lists them; and from module 0.62.0 at the Gamemaster's too, where its hello says
@@ -383,6 +386,7 @@ export function CharacterPane({
             cookbookOn: !!cookbookPlace,
             cookbookEntry,
             loan: creature ? undefined : loan,
+            castOff: { ...castOff, name },
           })}
           cookbookModal={cookbookEntry.modal}
         />

@@ -336,6 +336,108 @@ exports[`golden C7: storage browser storage, after each gesture that stores some
 ]
 `;
 
+exports[`golden C7: storage browser storage, after each gesture that stores something the switch to turn off Cast, at the Gamemaster’s seat (item 139): cast off 1`] = `
+[
+  [
+    "mounted",
+    "{
+ "local": {},
+ "session": {}
+}",
+  ],
+  [
+    "turned on",
+    "{
+ "local": {
+  "sending-stone:cast-off:gm": "on"
+ },
+ "session": {}
+}",
+  ],
+  [
+    "send to the table off",
+    "{
+ "local": {
+  "sending-stone:cast-off:gm": "on",
+  "sending-stone:send-rolls:gm": "off"
+ },
+ "session": {}
+}",
+  ],
+  [
+    "send to the table on",
+    "{
+ "local": {
+  "sending-stone:cast-off:gm": "on",
+  "sending-stone:send-rolls:gm": "on"
+ },
+ "session": {}
+}",
+  ],
+  [
+    "turned off",
+    "{
+ "local": {
+  "sending-stone:cast-off:gm": "off",
+  "sending-stone:send-rolls:gm": "on"
+ },
+ "session": {}
+}",
+  ],
+]
+`;
+
+exports[`golden C7: storage browser storage, after each gesture that stores something the switch to turn off Cast, at the player’s seat (item 139): cast off 1`] = `
+[
+  [
+    "mounted",
+    "{
+ "local": {},
+ "session": {}
+}",
+  ],
+  [
+    "turned on",
+    "{
+ "local": {
+  "sending-stone:cast-off": "on"
+ },
+ "session": {}
+}",
+  ],
+  [
+    "send to the table off",
+    "{
+ "local": {
+  "sending-stone:cast-off": "on",
+  "sending-stone:send-rolls": "off"
+ },
+ "session": {}
+}",
+  ],
+  [
+    "send to the table on",
+    "{
+ "local": {
+  "sending-stone:cast-off": "on",
+  "sending-stone:send-rolls": "on"
+ },
+ "session": {}
+}",
+  ],
+  [
+    "turned off",
+    "{
+ "local": {
+  "sending-stone:cast-off": "off",
+  "sending-stone:send-rolls": "on"
+ },
+ "session": {}
+}",
+  ],
+]
+`;
+
 exports[`golden C7: storage rows written, per command kind, over a small database Wild Shape: a change: Wild Shape: a change 1`] = `
 "{
  "answer": {

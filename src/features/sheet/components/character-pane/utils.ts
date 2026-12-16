@@ -185,12 +185,14 @@ function hasFor(sheet: TableSheet, tab: SheetTab): boolean {
 /**
  * What the sheet's settings, behind its cog, offer: Send to the table, while the game takes any of
  * the player's rolls; where the game takes damage on its own, from module 0.36.0, this device's
- * switch, and from module 0.41.0 whether it takes its choices, which its hint says; where the game
- * lets the player type in their own dice, from module 0.32.0; toasts; from v0.44, whether the
- * Character tab shows the favorites too, where the character has any (`hasFavorites`); the Actions
- * tab's layouts, where the sheet is wide enough for more than one and has actions; the
- * player's Magical Recipe Book, at their own seat (`cookbookOn`), read again as the cog opens; and
- * from item 107 the character's loan, at its own pane.
+ * switch, and from module 0.41.0 whether it takes its choices, which its hint says; with Send to
+ * the table, from item 139, this device's "Turn off Cast with no slots left", disabled while Send
+ * is off, the character's name for the Gamemaster's hint (`castOff`); where the game lets the
+ * player type in their own dice, from module 0.32.0; toasts; from v0.44, whether the Character tab
+ * shows the favorites too, where the character has any (`hasFavorites`); the Actions tab's layouts,
+ * where the sheet is wide enough for more than one and has actions; the player's Magical Recipe
+ * Book, at their own seat (`cookbookOn`), read again as the cog opens; and from item 107 the
+ * character's loan, at its own pane.
  */
 export function paneSettings({
   table,
@@ -203,6 +205,7 @@ export function paneSettings({
   cookbookOn,
   cookbookEntry,
   loan,
+  castOff,
 }: Readonly<{
   table: PaneTable
   manualDice?: SheetSettingsProps['manualDice']
@@ -217,6 +220,7 @@ export function paneSettings({
     'shown' | 'onCogOpenChange' | 'open'
   >
   loan?: SheetSettingsProps['loan']
+  castOff: { on: boolean; setOn: (on: boolean) => void; name: string }
 }>): SheetSettingsProps {
   return {
     send: table.available
@@ -228,6 +232,14 @@ export function paneSettings({
           onChange: table.setAlone,
           disabled: !table.sending,
           choices: table.aloneChoices,
+        }
+      : undefined,
+    castOff: table.available
+      ? {
+          on: castOff.on,
+          onChange: castOff.setOn,
+          disabled: !table.sending,
+          name: castOff.name,
         }
       : undefined,
     manualDice,

@@ -212,6 +212,43 @@ describe('golden C7: storage', () => {
       },
     )
 
+    it.each([
+      ['the player’s seat', undefined],
+      ['the Gamemaster’s seat', GM_SEAT],
+    ] as const)(
+      'the switch to turn off Cast, at %s (item 139)',
+      async (_name, seat) => {
+        const node = pane(fullerSheet())
+        render(
+          seat ? (
+            <TableApiContext.Provider value={seat}>
+              {node}
+            </TableApiContext.Provider>
+          ) : (
+            node
+          ),
+        )
+        const steps: [string, string][] = [['mounted', stored()]]
+        const dialog = await settings()
+        const castOff = within(dialog).getByRole('switch', {
+          name: 'Turn off Cast with no slots left',
+        })
+        await user().click(castOff)
+        steps.push(['turned on', stored()])
+        await user().click(
+          within(dialog).getByRole('switch', { name: 'Send to the table' }),
+        )
+        steps.push(['send to the table off', stored()])
+        await user().click(
+          within(dialog).getByRole('switch', { name: 'Send to the table' }),
+        )
+        steps.push(['send to the table on', stored()])
+        await user().click(castOff)
+        steps.push(['turned off', stored()])
+        expect(steps).toMatchSnapshot('cast off')
+      },
+    )
+
     it('the Actions tab: its layout, a group closed and opened again', async () => {
       jest
         .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
