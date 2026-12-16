@@ -21,6 +21,26 @@ so an item from it is named with its number when it was built, which may since b
 
 ## v0.62.0-rc
 
+### Fixes
+
+- **Menus, popovers and tips over the toasts.** Seven menus, popovers and tips now open over the
+  roll results, the turn's card and the dice, as the cog's settings and the Rolls list already did:
+  the menu of a row, a roll, concentration or a description's link; a counter's "Spend Second Wind"
+  or "Restore Second Wind"; "Hit points", from its tile; "Use d10 hit dice" or "Use hit dice", from
+  a Use button's right-click or long-press; Wild Shape's "Return to Elowen?"; a coin's exact amount,
+  under its name, such as "Gold", from its shortened amount, as 12.8k GP; and a condition's tip with
+  its rules. Before, one opened from the sheet where a toast lay, by a click, a tap, a right-click
+  or a long-press, or a tip shown there on hover or keyboard focus, was partly under the toast until
+  it went, or, for a result that waits, until its × was pressed, which closed the menu too; and on a
+  phone a menu could lie almost wholly under a toast. Item 109 moved the results below a row's whole
+  menu where focus showed its ring, but below only the control with focus in the popovers; that
+  rule's case for a row's menu goes, as no menu now lies under the toasts. A toast's time runs on
+  while it's covered, as chosen: a result that doesn't wait goes at its 4 seconds, and a waiting one
+  stays, still waiting, its Roll damage in reach once the menu closes. A menu opened in the party
+  sheet, over the toasts already, and one from a toast's own Roll damage, drawn inside it, are as
+  they were; the windows still open over everything, and the notes' Move and the use window's
+  over-limit warning stay inside their windows. (app, item 148)
+
 ### Enhancements
 
 - **The turn's card below the tabs, where there's room.** The card that says "Your turn has ended.",
@@ -114,7 +134,14 @@ so an item from it is named with its number when it was built, which may since b
   `game-table.loans.integration.test.tsx` finds the turn's card of a lent character at 169 px, below
   the row of tabs, where it was at 125, below the Also playing strip; the roll results were at 169
   there already, and 125 on Combat. A case that needs a window taller than jsdom's 768 px sets it to
-  844 and puts it back after. (app, item 147)
+  844 and puts it back after. Each of the seven menus' tests that opens it pins its class,
+  `z-[100002]`: `roll-menu.test.tsx`, `uses-button.test.tsx`, `hit-points-menu.test.tsx`,
+  `hit-dice.test.tsx`, `wild-shape.test.tsx`, `inventory-tab.test.tsx` and
+  `description-link.test.tsx`. U27's case for focus in a row's menu goes, as its row for the cog's
+  settings pins what a raised menu takes, and C25's in `roll-toasts.test.tsx` gives way to focus in
+  something drawn under the toasts at a z-index of its own, as the combat tracker's sticky header
+  is, their region's z-index read and not the log's. In all, 458 suites and 12,332 tests, where
+  v0.61.0-rc had 456 and 12,293. (app, items 147 and 148)
 - **Refactors.** The toasts' placement rules, `TOAST_GAP`, `toastTop`, `belowTurn`, `FOCUS_RING`,
   `keyboardFocusUnder`, `clearOfFocus` and the helpers they read, move from the rolling feature's
   `roll-toasts.ts` to `src/utils/toast-place.ts`, and `useToastTop` and `useClearOfFocus` from its
