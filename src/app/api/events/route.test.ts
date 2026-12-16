@@ -108,8 +108,9 @@ const FEATURES = {
   // Changed on purpose (item 129): from module 0.58.0, uses finished in Foundry.
   inFoundry: 1,
   // Changed on purpose (item 131): from module 0.59.0, the spell slot a feature's way spends, and a
-  // higher one sent where it may.
-  featureSlots: 1,
+  // higher one sent where it may. Changed on purpose (item 144): from module 0.62.0, at 2, a slot
+  // given back at the level chosen.
+  featureSlots: 2,
   // Changed on purpose (item 132): from module 0.59.0, transformations with a choice cast from the
   // app, and a creature by Challenge Rating chosen. Changed on purpose (item 150): from module
   // 0.62.0, at 2, a transformation into set creatures said, and the creature of one used as it is
@@ -1252,8 +1253,9 @@ describe('app/api/events', () => {
         ])
         // The module names the spell slot an activity of anything but a spell spends, and takes
         // a higher one, only for a listener whose answer says `"featureSlots": 1`, a whole number
-        // of 1 or more.
-        expect(features.featureSlots).toBe(1)
+        // of 1 or more. Changed on purpose (item 144): from module 0.62.0, at 2, the slot one gives
+        // back, and the level it's given back at.
+        expect(features.featureSlots).toBe(2)
         expect(Number.isInteger(features.featureSlots)).toBe(true)
       }
     })

@@ -3783,6 +3783,66 @@ describe('a feature’s spell slot, from module 0.59.0', () => {
   })
 })
 
+// Module 0.62.0 (item 144): the spell slot an activity of anything but a spell gives back.
+describe('a feature’s slot given back, from module 0.62.0', () => {
+  const regain = {
+    id: 'fmRegain',
+    type: 'utility',
+    targets: {
+      self: false,
+      area: false,
+      count: null,
+      perLevel: null,
+      affects: null,
+    },
+    spends: [{ counter: { item: 'sorcery' }, amount: null }],
+    slotBack: { levels: [1, 2, 3], costs: [2, 3, 5] },
+  }
+
+  it('reads the levels it gives one back at and what each costs, dice and none too', () => {
+    for (const use of readUse(regain)) expect(use).toEqual(regain)
+    const dice = { ...regain, slotBack: { levels: [1, 2], costs: [null, 3] } }
+    for (const use of readUse(dice)) expect(use).toEqual(dice)
+    const same = { ...regain, slotBack: { levels: [2] } }
+    for (const use of readUse(same)) expect(use).toEqual(same)
+  })
+
+  it.each([
+    ['levels falling', { levels: [2, 1] }],
+    ['no levels', { levels: [] }],
+    ['a level of 10', { levels: [9, 10] }],
+  ])(
+    'leaves out a slot with %s, the rest of the activity kept',
+    (_name, back) => {
+      for (const use of readUse({ ...regain, slotBack: back })) {
+        expect(use).toEqual({ ...regain, slotBack: undefined })
+      }
+    },
+  )
+
+  it.each([
+    ['fewer costs than levels', [2, 3]],
+    ['more costs than levels', [2, 3, 5, 6]],
+    ['a cost below 0', [2, -1, 5]],
+  ])('drops %s, the levels kept', (_name, costs) => {
+    for (const use of readUse({
+      ...regain,
+      slotBack: { levels: [1, 2, 3], costs },
+    })) {
+      expect(use.slotBack).toEqual({ levels: [1, 2, 3] })
+    }
+  })
+
+  it('drops a slot given back beside one spent, that one kept', () => {
+    const spellSlot = { level: 1, amount: 1 }
+    for (const use of readUse({ ...regain, spellSlot })) {
+      expect(use.slotBack).toBeUndefined()
+      expect(use.spellSlot).toEqual(spellSlot)
+      expect(use.spends).toEqual(regain.spends)
+    }
+  })
+})
+
 describe('summon activities, from module 0.54.0', () => {
   const familiar = summonUse('ffSummon', {
     profiles: [

@@ -873,6 +873,13 @@ export type SheetUse = {
    * keep it apart from a use's `slot`; never among `spends`. Absent otherwise.
    */
   spellSlot?: SheetSlotSpend
+  /**
+   * From module 0.62.0, to an app that reads it (`featureSlots` 2): the spell slot an activity of
+   * anything but a spell gives back, such as Font of Magic's "Regain Spell Slot", at the level
+   * chosen among those it may, and what else it costs at each. Never with `spellSlot`. Absent
+   * otherwise.
+   */
+  slotBack?: SheetSlotBack
 }
 
 /** A counter an activity spends as it's used, and how many of it; null where it's a formula's. */
@@ -887,6 +894,17 @@ export type SheetSlotSpend = {
   level: number
   amount: number
   levels?: number[]
+}
+
+/**
+ * The spell slot an activity of anything but a spell gives back, from module 0.62.0: the levels it
+ * may give one back at, of those the character has slots of, one or more, rising; and where it
+ * spends one other thing, such as Sorcery Points, what that costs at each of them, one for each
+ * level, null for one that throws dice, left out where every level costs the same.
+ */
+export type SheetSlotBack = {
+  levels: number[]
+  costs?: (number | null)[]
 }
 
 /**

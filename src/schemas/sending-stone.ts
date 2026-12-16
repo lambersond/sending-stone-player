@@ -109,6 +109,7 @@ import type {
   SheetInventory,
   SheetItem,
   SheetSpell,
+  SheetSlotBack,
   SheetSlotSpend,
   SheetSpend,
   SheetSummon,
@@ -482,6 +483,10 @@ const spendsSchema: z.ZodType<SheetSpend[] | undefined> = listOf(
 /** A spell level, 1 to 9, as a slot is spent at. */
 const slotLevelSchema = z.int().min(1).max(9)
 
+/** Whether levels rise, each above the one before. */
+const rising = (levels: number[]) =>
+  levels.every((level, i) => i === 0 || level > levels[i - 1])
+
 /**
  * The spell slot an activity of anything but a spell spends, from module 0.59.0: its level and how
  * many, and where it may spend a higher one, the levels it may: two or more, rising, its own among
@@ -491,15 +496,26 @@ const slotSpendSchema: z.ZodType<SheetSlotSpend> = z
   .looseObject({
     level: slotLevelSchema,
     amount: z.int().min(1),
-    levels: z
-      .array(slotLevelSchema)
-      .min(2)
-      .refine(levels =>
-        levels.every((level, i) => i === 0 || level > levels[i - 1]),
-      )
-      .optional(),
+    levels: z.array(slotLevelSchema).min(2).refine(rising).optional(),
   })
   .refine(({ level, levels }) => !levels || levels.includes(level))
+
+/**
+ * The spell slot an activity of anything but a spell gives back, from module 0.62.0: the levels it
+ * may, one or more, rising; and what else it costs at each, a whole number or null for dice, kept
+ * only where there's one for each level. Anything else is no slot given back (`leftOut`), the rest
+ * of the activity kept; costs that can't be read are left out, the levels kept.
+ */
+const slotBackSchema: z.ZodType<SheetSlotBack> = z
+  .looseObject({
+    levels: z.array(slotLevelSchema).min(1).refine(rising),
+    costs: leftOut(z.array(z.int().min(0).nullable())),
+  })
+  .transform(({ costs, ...slotBack }) =>
+    costs?.length === slotBack.levels.length
+      ? { ...slotBack, costs }
+      : slotBack,
+  )
 
 /**
  * What else an action is used through in the game, and whom at, from module 0.12.0: one of the
@@ -554,6 +570,8 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
     form: leftOut(z.string().trim().min(1).max(200)),
     // From module 0.59.0: the spell slot an activity of anything but a spell spends.
     spellSlot: leftOut(slotSpendSchema),
+    // From module 0.62.0: the spell slot an activity of anything but a spell gives back.
+    slotBack: leftOut(slotBackSchema),
   })
   .nullable()
   .optional()
@@ -568,6 +586,12 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
       ? null
       : use,
   )
+  // A slot given back is never said beside one spent: such a use is read as spending it alone.
+  .transform(use => {
+    if (!use) return use
+    const { slotBack, ...spending } = use
+    return slotBack && use.spellSlot ? spending : use
+  })
 
 const usesSchema: z.ZodType<SheetUses | null> = orNull(
   z.looseObject({
