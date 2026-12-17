@@ -25,7 +25,7 @@ export const GM_NOTE =
 /**
  * The ten sections (H4 B), each part a bold lead and what follows it, which carries its own
  * punctuation. "Dice an item rolls later" is the campaign's module's alone (`later`, H6 B), and
- * restoring a use too, from module 0.58.0 (`restore`).
+ * restoring a use too, from module 0.58.0 (`restore`), and "Areas.", from module 0.62.0 (`area`).
  */
 export const HELP_SECTIONS: HelpSection[] = [
   {
@@ -52,6 +52,12 @@ export const HELP_SECTIONS: HelpSection[] = [
         text: 'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, a transformation into one creature, or any spell Sending Stone can’t use itself, such as one another module adds (Sending Stone 0.62.0 or later), has a button too: your Gamemaster finishes it in Foundry from its card. A transformation such as Polymorph, where it has Cast, is cast from here too: choose its form and, by Challenge Rating, its creature, and your Gamemaster transforms them from the card, or under Midi-QOL the game as it’s cast.',
         gm: 'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, a transformation into one creature, or any spell Sending Stone can’t use itself, such as one another module adds (Sending Stone 0.62.0 or later), has a button too: you finish it in Foundry from its card. A transformation such as Polymorph, where it has Cast, is cast from here too: choose its form and, by Challenge Rating, its creature (Sending Stone 0.62.0 or later; before it, in Foundry), and you transform them from the card, or under Midi-QOL the game as it’s cast.',
         restore: true,
+      },
+      {
+        lead: 'Areas.',
+        text: ' Where your Gamemaster’s game makes a spell or feature with an area, such as Fireball, at those you tick, your Gamemaster can place the area in Foundry from its card and see which of them it catches. The damage goes to those you ticked; your Gamemaster puts right by hand anyone it shows was missed or caught by mistake.',
+        gm: ' Where your game makes a spell or feature with an area, such as Fireball, at those your player ticks, you can place the area in Foundry from its card and see which of them it catches. The damage goes to those they ticked; you put right by hand anyone it shows was missed or caught by mistake.',
+        area: true,
       },
       {
         lead: 'Hit dice.',

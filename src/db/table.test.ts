@@ -1853,6 +1853,36 @@ describe('db/table, companions on every scene, from module 0.51.0', () => {
   )
 })
 
+describe('db/table, Help’s areas, from module 0.62.0', () => {
+  const thorin = { ...character, actorId: roster[0].id }
+
+  // Item 175: for Help's "Areas.", at either seat, from the hello it stored, whatever its switches.
+  it.each([
+    ['the player', thorin],
+    [
+      'the Gamemaster',
+      { ...thorin, role: 'gm' as const, userId: 'gm-1', characterId: null },
+    ],
+  ])(
+    'tells %s, for Help, whether its module checks an area, from its stored roll features, whatever its switches',
+    async (_, seat) => {
+      // Its rolls off and polled an hour ago, so that none of its features is offered now.
+      givenCampaign({
+        ...taking(['prompts', 'areaCheck']),
+        rollsEnabled: false,
+        bridgePolledAt: new Date(Date.now() - 3_600_000),
+      })
+      const view = await getTableView(seat)
+      expect(view.areaCheck).toBe(true)
+      expect(view.rollFeatures).toEqual([])
+
+      // A module that doesn't, its rolls on.
+      givenCampaign(taking(['prompts']))
+      expect(await getTableView(seat)).not.toHaveProperty('areaCheck')
+    },
+  )
+})
+
 /** The campaign, its game removing items as given, and fetching as lately as given. */
 const removing = (
   removalsEnabled = true,

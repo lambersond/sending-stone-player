@@ -298,6 +298,7 @@ describe('features/help/utils', () => {
           companionsAway: true,
           companionsConstant: true,
           restoresUses: true,
+          areaCheck: true,
         })
           .find(({ id }) => id === 'typing')
           ?.parts.map(({ lead }) => lead)
@@ -314,14 +315,16 @@ describe('features/help/utils', () => {
       // Changed on purpose (item 140): and the last section, Signing in and out, with its two.
       // Changed on purpose (item 107): and Lending a character, with its three, before it.
       // Changed on purpose (item 139): and Settings' part on turning off Cast with no slots left.
+      // Changed on purpose (item 175): and Rolling's part on areas, from module 0.62.0.
       expect(
         helpSections({
           laterDice: false,
           companionsAway: true,
           companionsConstant: true,
           restoresUses: true,
+          areaCheck: true,
         }).map(({ parts }) => parts.length),
-      ).toEqual([11, 7, 1, 7, 3, 3, 11, 16, 3, 2])
+      ).toEqual([12, 7, 1, 7, 3, 3, 11, 16, 3, 2])
     })
   })
 
@@ -337,6 +340,7 @@ describe('features/help/utils', () => {
             companionsAway,
             companionsConstant: true,
             restoresUses: true,
+            areaCheck: true,
           }).flatMap(({ parts }) => parts.map(({ lead }) => lead))
         const shown = leadsOf(true)
         expect(shown[shown.indexOf('Companions and conditions.') + 1]).toBe(
@@ -367,6 +371,7 @@ describe('features/help/utils', () => {
             companionsAway,
             companionsConstant,
             restoresUses: true,
+            areaCheck: true,
           }).flatMap(({ parts }) => parts.map(({ lead }) => lead))
         const shown = leadsOf(true)
         const before = companionsAway
@@ -403,6 +408,7 @@ describe('features/help/utils', () => {
             companionsAway: others,
             companionsConstant: others,
             restoresUses,
+            areaCheck: others,
           }).find(({ id }) => id === 'rolling')?.parts ?? []
         const shown = rollingOf(true)
         const after = shown.findIndex(
@@ -423,6 +429,7 @@ describe('features/help/utils', () => {
           companionsAway: true,
           companionsConstant: true,
           restoresUses: true,
+          areaCheck: true,
           gm,
         })
           .flatMap(({ parts }) => parts)
@@ -434,6 +441,44 @@ describe('features/help/utils', () => {
         `${HOW} you finish it in Foundry from its card. ${CAST} and, by Challenge Rating, its creature (Sending Stone 0.62.0 or later; before it, in Foundry), and you transform them from the card, or under Midi-QOL the game as it’s cast.`,
       )
     })
+  })
+
+  // Module 0.62.0 (item 175): "Areas.", after the part on restoring a use and before "Hit dice.",
+  // only where the module draws Place area on an area use's card, in the seat's words.
+  describe('areas (item 175)', () => {
+    it.each([
+      [
+        'player’s',
+        false,
+        ' Where your Gamemaster’s game makes a spell or feature with an area, such as Fireball, at those you tick, your Gamemaster can place the area in Foundry from its card and see which of them it catches. The damage goes to those you ticked; your Gamemaster puts right by hand anyone it shows was missed or caught by mistake.',
+      ],
+      [
+        'Gamemaster’s',
+        true,
+        ' Where your game makes a spell or feature with an area, such as Fireball, at those your player ticks, you can place the area in Foundry from its card and see which of them it catches. The damage goes to those they ticked; you put right by hand anyone it shows was missed or caught by mistake.',
+      ],
+    ])(
+      'at the %s seat, describes them in its words only where the module checks an area',
+      (_seat, gm, words) => {
+        const rollingOf = (areaCheck: boolean) =>
+          helpSections({
+            laterDice: true,
+            companionsAway: true,
+            companionsConstant: true,
+            restoresUses: true,
+            areaCheck,
+            gm,
+          }).find(({ id }) => id === 'rolling')?.parts ?? []
+        const shown = rollingOf(true)
+        const at = shown.findIndex(({ lead }) => lead === 'Areas.')
+        expect(shown[at]).toMatchObject({ text: words, area: true })
+        expect(shown[at - 1]?.restore).toBe(true)
+        expect(shown[at + 1]?.lead).toBe('Hit dice.')
+        expect(rollingOf(false)).toEqual(
+          shown.filter(({ lead }) => lead !== 'Areas.'),
+        )
+      },
+    )
   })
 
   // Item 107: Lending a character's In Foundry tells the Gamemaster, at their seat alone, not to
@@ -453,6 +498,7 @@ describe('features/help/utils', () => {
           companionsAway: true,
           companionsConstant: true,
           restoresUses: true,
+          areaCheck: true,
           gm,
         })
           .find(({ id }) => id === 'lending')
