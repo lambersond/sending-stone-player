@@ -73,10 +73,11 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # level costs, those past the points left greyed, the 2nd chosen (item 144); Turn off Cast with no
 # slots left, its switch and hint, Bless asked before a higher slot is spent, Cast and a save that
 # would spend one greyed with none left, damage, an attack and a concentration's later part going
-# still, and the Gamemaster's page hinting it of Thorin (item 139). And a fourth run, with
-# module 0.59.0 (below).
-run uses 212 SHOTS=$O/shots-uses
-run uses 210 MIDI=1 SHOTS=$O/shots-uses
+# still, and the Gamemaster's page hinting it of Thorin (item 139); Vine Lash, of another module's
+# kind, cast at the goblin and finished from its card, "You finish" at the Gamemaster's seat
+# (item 174). And a fourth run, with module 0.59.0 (below).
+run uses 218 SHOTS=$O/shots-uses
+run uses 216 MIDI=1 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned
 # down; and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text; the
 # transformation Foundry's, in a table too; and none of batch 20's parts, as 0.42.0 spends no slot
@@ -85,8 +86,9 @@ run uses 141 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 # Module 0.59.0, from before batch 20: all of it, the app's answers of format 2 turning nothing of
 # 0.59.0's off (Wild Companion's slot way, Shape of the Wolf used as it is), its tray naming no
 # Wolf, as 0.59.0 sends no `form`, and the app keeping no feature 0.62.0 says: Font of Magic's 1st
-# given back as 0.59.0 gives it. And the switch, the app's alone, as in the plain run.
-run uses 209 SKEW=059 MODULE=$O/module-0.59.0 SHOTS=$O/shots-uses
+# given back as 0.59.0 gives it, Vine Lash with nothing to cast, as 0.59.0 offers no use of a kind
+# it doesn't know. And the switch, the app's alone, as in the plain run.
+run uses 211 SKEW=059 MODULE=$O/module-0.59.0 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts
 run prompts 25 MIDI=1 SHOTS=$O/shots-prompts
 run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027

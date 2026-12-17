@@ -68,6 +68,11 @@
 // Chromatic Orb's attack rolled on the phone and Spirit Guardians' save each turn sent; and the
 // Gamemaster's page of Thorin, at 1280, hinting it in his words. The switch is the app's alone: the
 // same with module 0.59.0.
+// And (item 174) Vine Lash, a spell of another module's kind, in a second fight: its row's Cast and
+// "Gamemaster finishes", its picker saying so, cast at the goblin with a 1st spent and its card
+// posted at it, the tray saying the Gamemaster finishes it from its card; at the Gamemaster's seat,
+// "You finish". With module 0.59.0, which offers no use of a kind it doesn't know, no Cast and
+// nothing sent.
 // Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { readFileSync } from 'node:fs'
@@ -230,7 +235,7 @@ settings.set('criticalDamageMaxDice', false)
 settings.set('attackRollVisibility', 'hideAC')
 
 const { Actor5e } = await import('./fvtt/actor5e.mjs')
-const { AttackActivity, SaveActivity, DamageActivity, HealActivity, Collection, Item5e, equip, screen } = await import('./fvtt/activity5e.mjs')
+const { AttackActivity, SaveActivity, DamageActivity, HealActivity, Collection, Item5e, equip, screen, activityTypes, Activity } = await import('./fvtt/activity5e.mjs')
 const { midi, placeables, installMidi } = await import('./fvtt/midi-fake.mjs')
 // dnd5e's ActivityCollection finds activities by type, as the sheet's actions do.
 Collection.prototype.getByType ??= function (type) { return this.contents.filter(activity => activity.type === type) }
@@ -2705,6 +2710,84 @@ if (!SKEW042) {
 }
 
 
+// ---- A spell of another module's kind, cast at the table and finished in Foundry (v0.62, item 174) ----
+// Vine Lash, a 1st-level spell whose one activity is of a kind no dnd5e release has, `homebrew`, as
+// the module's harness registers it (test/fvtt/in-foundry.mjs), at one creature. From module 0.62.0
+// it's cast from the app as it is, at the creature chosen, its slot spent, for the Gamemaster to
+// finish from its card; under Midi-QOL too, through dnd5e's use, as any activity not Midi's own.
+// Module 0.59.0 offers no use of it at all. It holds for a round, so that Tidy 5e's rules list it
+// among his actions, as they do a spell that lasts a round or a minute. In a second fight, the
+// goblin and Thorin, which the Gamemaster's page below is opened in too. His slots are set first,
+// whatever the sections before it left, a 1st among them: it's cast with the switch on or off.
+let vines
+if (!SKEW042) {
+  await setCompanionSlots([4, 3, 3, 1])
+  activityTypes.homebrew ??= class HomebrewActivity extends Activity { static type = 'homebrew'; static title = 'Homebrew' }
+  thorin.items.set('vineLash', new Item5e(thorin, spell('vineLash', 'Vine Lash', 1, {
+    id: 'lash', type: 'homebrew', affects: 'creature', count: 1, activation: { type: 'action', value: 1 },
+    labels: { activation: 'Action', range: '30 ft' },
+  }, { duration: { units: 'round', value: 1 } })))
+  await Hooks.callAll('createItem', thorin.items.get('vineLash'), {}, 'gm')
+  vines = combat('vines')
+  combatant(vines, 'cbVineGob', goblin.actor, { name: 'Goblin', initiative: 17, token: goblin.token })
+  combatant(vines, 'cbVineThorin', thorin, { initiative: 15, token: tokens.thorin })
+  vines.getCombatantsByActor = actor => vines.combatants.filter(cb => cb.actor?.id === actor.id)
+  vines.started = true
+  vines.round = 1
+  Object.defineProperty(game, 'combat', { get: () => game.combats.get('vines'), configurable: true })
+  await Hooks.callAll('createCombat', vines)
+  await until(() => sql('select count(*) from combat') === '1', 'the app to hear of the second fight', 15_000)
+  const lashRow = panel.getByRole('button', { name: /^Vine Lash\b/ }).first()
+  await lashRow.waitFor({ timeout: 20_000 })
+  await lashRow.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  const lashCast = panel.getByRole('button', { name: 'Cast Vine Lash', exact: true })
+  if (!SKEW059) {
+    await lashCast.waitFor({ timeout: 20_000 })
+    const lashSays = await lashRow.textContent()
+    check(/Gamemaster finishes/.test(lashSays) && !/Used in Foundry/.test(lashSays),
+      `Vine Lash, of another module's kind, has Cast, its row saying "Gamemaster finishes", not "Used in Foundry" (${lashSays})`)
+    await lashCast.click()
+    const lashPicker = page.getByRole('dialog', { name: 'Vine Lash' })
+    await lashPicker.waitFor()
+    // One target at its own level, the goblin is tapped, as Hex's is, once the page has heard of
+    // the fight, as it next asks: waited for here, and the check below fails if it never does.
+    const lashGoblin = lashPicker.getByRole('button', { name: /^Goblin\b/ })
+    await lashGoblin.waitFor({ timeout: 15_000 }).catch(() => {})
+    const lashChips = await chipsOf(lashPicker.getByRole('radiogroup', { name: 'Cast at' }))
+    const choose = await lashPicker.getByText('Choose who to cast it at. Up to 1 at 1st level.', { exact: true }).count()
+    const finishing = await lashPicker.getByText('Your Gamemaster finishes it in Foundry from the card.', { exact: true }).count()
+    const lashShown = lashChips[0]?.[2] === 'true' && /^1st/.test(lashChips[0]?.[0]) && choose === 1 && await lashGoblin.count() === 1 && finishing === 1
+    const lashSaid = lashShown ? undefined : await lashPicker.innerText()
+    check(lashShown,
+      `its picker has the slot row, the 1st chosen, "Choose who to cast it at. Up to 1 at 1st level." with the goblin to tap, and "Your Gamemaster finishes it in Foundry from the card." (${JSON.stringify({ lashChips, lashSaid })})`)
+    await shoot(page, 'phone-vine-lash-picker')
+    const slotsBefore = companionSlots()
+    const lashed = await sent(() => lashGoblin.click(), 'Vine Lash')
+    const lashCard = useCard(lashed.request.id)
+    check(lashed.request.payload.item === 'vineLash' && lashed.request.payload.activity === 'lash' && lashed.request.payload.slot === 'spell1'
+      && same(lashed.request.payload.targets, [{ combatId: 'vines', combatantId: 'cbVineGob' }])
+      && lashed.made.status === 'done' && lashed.made.result?.use?.type === 'homebrew' && companionSlots()[0] === slotsBefore[0] - 1,
+      `the goblin tapped, it is sent with "spell1", and the game casts it as it is, a 1st spent (${JSON.stringify({ payload: lashed.request.payload, use: lashed.made.result?.use, slots: companionSlots() })})`)
+    check(same(lashCard?.flags?.dnd5e?.targets?.map(t => t.name), ['Goblin']),
+      `its card is posted with the goblin its target, for the Gamemaster to finish (${JSON.stringify(lashCard?.flags?.dnd5e?.targets ?? null)})`)
+    await status.getByText('Cast at the table · your Gamemaster finishes it from its card in Foundry').waitFor({ timeout: 20_000 })
+    check(true, `the tray says the Gamemaster finishes it: "${await status.textContent()}"`)
+    await shoot(page, 'phone-vine-lash-tray')
+  } else {
+    // Module 0.59.0 offers no use of a kind outside its own (its `USES`): the row has nothing to
+    // cast, and says nothing of who finishes it.
+    const lashSays = await lashRow.textContent()
+    const before = requests()
+    await lashRow.click()
+    await wait(1500)
+    check(!/Gamemaster finishes|You finish|Used in Foundry/.test(lashSays) && await lashCast.count() === 0 && requests() === before,
+      `with module 0.59.0, which offers no use of a kind it doesn't know, Vine Lash has no Cast and says nothing of who finishes it; tapped, nothing sent (${lashSays})`)
+    await shoot(page, 'phone-vine-lash-picker')
+    await lashRow.click()
+  }
+}
+
+
 // ---- The Gamemaster's page of Thorin (v0.62, item 139) ----
 // Opened in the Gamemaster's own browser at 1280, as summons opens it: the settings' switch hinted
 // in the Gamemaster's words, naming Thorin.
@@ -2727,7 +2810,35 @@ if (!SKEW042) {
   await shoot(gmSheet, 'gm-cast-off-hint')
   await gmSheet.keyboard.press('Escape')
   await gmSettings.waitFor({ state: 'detached' })
+  // Item 174: Vine Lash, at the Gamemaster's seat, is the seat's to finish.
+  const gmPanel = gmSheet.getByRole('tabpanel')
+  const gmLash = gmPanel.getByRole('button', { name: /^Vine Lash\b/ }).first()
+  await gmLash.waitFor({ timeout: 20_000 })
+  const gmLashSays = await gmLash.textContent()
+  const gmBefore = requests()
+  if (!SKEW059) {
+    await gmPanel.getByRole('button', { name: 'Cast Vine Lash', exact: true }).click()
+    const gmLashPicker = gmSheet.getByRole('dialog', { name: 'Vine Lash' })
+    await gmLashPicker.waitFor()
+    const gmFinishing = await gmLashPicker.getByText('You finish it in Foundry from the card.', { exact: true }).count()
+    await gmSheet.keyboard.press('Escape')
+    await gmLashPicker.waitFor({ state: 'hidden' })
+    await wait(1000)
+    check(/You finish/.test(gmLashSays) && !/Gamemaster finishes|Used in Foundry/.test(gmLashSays) && gmFinishing === 1 && requests() === gmBefore,
+      `at the Gamemaster's seat Vine Lash's row says "You finish", its picker "You finish it in Foundry from the card."; closed, nothing sent (${gmLashSays})`)
+  } else {
+    check(!/You finish|Gamemaster finishes|Used in Foundry/.test(gmLashSays) && await gmPanel.getByRole('button', { name: 'Cast Vine Lash', exact: true }).count() === 0,
+      `with module 0.59.0, at the Gamemaster's seat Vine Lash has no Cast and says nothing of who finishes it, as before (${gmLashSays})`)
+  }
   await gmSheet.close()
+}
+
+
+// The second fight over.
+if (vines) {
+  game.combats.delete('vines')
+  await Hooks.callAll('deleteCombat', vines)
+  await until(() => sql('select count(*) from combat') === '0', 'the second fight to end in the app', 15_000)
 }
 
 await finish()
