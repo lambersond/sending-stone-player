@@ -19,6 +19,7 @@ import {
   creatureChooser,
   creatureListing,
   finishLine,
+  heldLine,
   leadFor,
   levelChips,
   modeChips,
@@ -40,6 +41,7 @@ import type { ShownCounter } from '@/types/counters'
 import type { SummonCreaturesInput } from '@/types/roll'
 import type {
   CastIndex,
+  SheetAction,
   SheetEnchantProfile,
   SheetSpellSection,
 } from '@/types/sending-stone'
@@ -58,7 +60,8 @@ const NO_READ = async (): Promise<CreatureList> => ({ reason: 'unavailable' })
  * choices kept, hidden, as they were; and from module 0.59.0 a transformation's way and creature
  * likewise, and who transforms them, made only at someone where the game makes it as it's cast.
  * A use finished from its card in Foundry (`finishedFromCard`) says who finishes it there, above
- * whom at.
+ * whom at; and from module 0.62.0 a held spell's later part says the level it's used at in place
+ * of slots, which it offers none of (`choicesOf`).
  * From item 139, nothing is made while `turnedOff`, no slot being left for it with the switch on.
  * @param targetless - Whether it's a constant companion's with no token on any scene, from module
  *   0.54.0, which lists no one, and says why.
@@ -186,6 +189,7 @@ export function Choices({
     <>
       <div hidden={listing}>
         <div className='flex flex-col gap-4'>
+          <HeldLine action={picking.action} />
           {pools.length > 0 && (
             <ChipRow
               label={row.label}
@@ -425,6 +429,17 @@ function FinishLine({
     return null
   }
   return <p className='text-sm text-text-secondary'>{finishLine(role)}</p>
+}
+
+/**
+ * The level a held spell's later part is used at, from module 0.62.0 (Q2), where it's held
+ * (`heldAt`), in place of the slots it offers none of; nothing for anything else.
+ */
+function HeldLine({ action }: Readonly<{ action: SheetAction }>) {
+  if (!action.heldAt) return null
+  return (
+    <p className='text-sm text-text-secondary'>{heldLine(action.heldAt)}</p>
+  )
 }
 
 /** Why no one is listed to pick (item 119), in "At: Self"'s look, by the id its button names. */

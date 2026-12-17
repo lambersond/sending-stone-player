@@ -333,5 +333,20 @@ describe('utils/casts', () => {
       expect(castAtLevel(bless, spellbook, undefined, casts)).toBe(2)
       expect(castAtLevel(bless, spellbook, 'spell1', casts)).toBe(1)
     })
+
+    // Module 0.62.0 (Q2): a held spell's later part is used at the level held, whatever's chosen.
+    it('is the level a held spell is held at first, for a spell an item casts and any other', () => {
+      const held = { ...wandRow, heldAt: 4 }
+      expect(castAtLevel(held, sheet.spells, 'spell2', casts)).toBe(4)
+      expect(castAtLevel(held, sheet.spells, undefined, casts)).toBe(4)
+      const bless = sheetAction({
+        id: 'bless',
+        name: 'Bless',
+        type: 'spell',
+        level: 1,
+        heldAt: 3,
+      })
+      expect(castAtLevel(bless, sheet.spells, 'spell1', casts)).toBe(3)
+    })
   })
 })

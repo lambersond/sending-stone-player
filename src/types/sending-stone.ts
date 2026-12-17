@@ -678,6 +678,12 @@ export type SheetAction = {
    */
   consumesSlot?: boolean
   /**
+   * The level a spell its character concentrates on is held at, for one of its activities after
+   * the first, used at it with no slot spent. Module 0.62.0, to an app that reads it; absent
+   * otherwise.
+   */
+  heldAt?: number
+  /**
    * Each of its activities, for an item with more than one: its first, which the rest of the action
    * is, such as Hex's curse, then the others, such as its Bonus Hex Damage. Module 0.14.0; absent
    * otherwise.
@@ -1136,6 +1142,7 @@ export type SheetActivity = Pick<
   | 'damage'
   | 'tableDamage'
   | 'consumesSlot'
+  | 'heldAt'
   | 'cast'
   | 'rollFormula'
   | 'attackArea'
@@ -1214,6 +1221,7 @@ export type SheetRolls = Pick<
   | 'damage'
   | 'tableDamage'
   | 'consumesSlot'
+  | 'heldAt'
   | 'cast'
   | 'spellId'
   | 'rollFormula'
@@ -1261,6 +1269,7 @@ export type SheetActivityFavorite = Pick<
   | 'damage'
   | 'tableDamage'
   | 'consumesSlot'
+  | 'heldAt'
   | 'cast'
   | 'spellId'
   | 'rollFormula'

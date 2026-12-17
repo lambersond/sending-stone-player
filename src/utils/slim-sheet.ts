@@ -130,6 +130,7 @@ const ACTION_KEYS = [
   'rollFormula',
   'check',
   'consumesSlot',
+  'heldAt',
   'cast',
   'spellId',
   'forward',

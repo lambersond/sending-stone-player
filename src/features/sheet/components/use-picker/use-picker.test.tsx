@@ -3405,3 +3405,28 @@ describe('components/character-sheet/use-picker for a use finished in Foundry, f
     expect(screen.queryByText(/^Your Gamemaster finishes/)).toBeNull()
   })
 })
+
+// Module 0.62.0 (Q2): a held spell's later part, used at the level it was cast at, spending none:
+// the level said in place of its slots.
+describe('components/character-sheet/use-picker for a held spell’s later part, from module 0.62.0 (Q2)', () => {
+  it('says the level it’s held at in place of the slots, and uses it at that level with none', async () => {
+    const user = userEvent.setup()
+    // Spirit Guardians' save each turn, the spell held at 3rd level.
+    const aura = spell('shield', 'Shield (Emanation Save)', 1, {
+      activity: use('save', { count: 1 }),
+      consumesSlot: false,
+      heldAt: 3,
+    })
+    const { onPick } = renderPicker(using(aura))
+
+    expect(
+      screen.getByText('As cast at the 3rd level · no slot spent'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('radio')).toBeNull()
+    expect(
+      screen.getByText('Choose who to use it at. Up to 1 at 3rd level.'),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Goblin$/ }))
+    expect(onPick).toHaveBeenCalledWith({ targets: [fight.combatants[0]] })
+  })
+})

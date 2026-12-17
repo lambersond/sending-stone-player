@@ -408,7 +408,9 @@ held slot as any; no new hook.
   from module 0.62.0, at 2, any spell's activity it can't use itself"; **`HELD_AT = 1`** beside it,
   with its JSDoc: "a held spell's later parts, the level they're used at (module 0.62.0)".
 - **`FEATURES`** (`src/constants/features.ts:96-124`): `inFoundry: IN_FOUNDRY` stays at `:121`;
-  `heldAt: HELD_AT` last; its JSDoc (`:78-94`) gains it.
+  `heldAt: HELD_AT` last; its JSDoc (`:78-94`) gains it. As built, `HELD_AT` sits after
+  `TRANSFORMS` (`src/constants/sending-stone.ts:471`), not beside `IN_FOUNDRY`: the format
+  constants, `HEALTH` to `HELD_AT` (`:387-471`), run in `FEATURES`' order, where `heldAt` is last.
 - **`HELLO_ROLL_FLAGS`** (`src/utils/hello-features.ts:25-42`) gains `'asIsTargets'` after
   `seats`' `'gmCreatures'`; its JSDoc (`:20-24`) gains "and from module 0.62.0, take the player's
   targets on a use finished in Foundry".
@@ -457,7 +459,10 @@ held slot as any; no new hook.
 
 `heldAt` is carried where `consumesSlot` is: `src/utils/sheet-actions.ts:88`, `:259`;
 `src/utils/favorites.ts:369`; `src/utils/slim-sheet.ts:132`; and `LEAD_ONLY`
-(`action-entry/utils.ts:242-252`), as a row led by another drops it.
+(`action-entry/utils.ts:242-252`), as a row led by another drops it. `rollsOf`'s (`:259`) is kept
+though no row is sent one (PROTOCOL.md: its spell's first activity is never held), as the schema
+and `SheetRolls` let a row have it as they do `consumesSlot`, and the module's `ACTION_KEYS` lists
+both; its comment says so, and `sheet-actions.test.ts` carries it from a row.
 
 #### Words (`src/utils/seat-words.ts`, `src/utils/uses.ts`, the tray)
 
@@ -862,6 +867,8 @@ Each breaks the code on purpose and names the case that must fail:
   from the stored hello, which no table below it reaches.
 - **`src/utils/requests/checks.test.ts` (`:3661`):** a marked use with picks: `target` without
   `asIsTargets`, taken with it, `target` over its count.
+- **`src/utils/sheet-actions.test.ts`:** `heldAt` carried from an activity (`activityAction`) and
+  from a row (`spellAction`), beside `consumesSlot: false`, and none where there's none.
 - **`src/utils/casts.test.ts`:** `castAtLevel` returns `heldAt` first.
 - **`src/features/help/utils.test.ts` (`:385-393`):** `HOW`'s second sentence at both seats, changed
   on purpose (item 174).
@@ -970,6 +977,15 @@ has it, and names it on the card in time for the sheet (Risks).
   itself is still made at the right level, as `prepareUse` asks `heldLevelOf` afresh. The table
   check above covers it.
 
+- **Damage on its own of a held part isn't rolled at the level held** (found in review, not changed
+  in this batch): the module's alone command (`scripts/command-alone.mjs:88-94`) never asks
+  `heldLevelOf`, so with no slot named it's rolled at the spell's own level; its picks
+  (`alonePicksOf`, `scripts/sheet-rolls.mjs:579-598`) offer each slot level above the spell's own,
+  while `aloneSpendsOf` (`:610-613`) leaves `"slot"` out for it (`spendsNoSlot`); and the app's
+  `aloneChoicesOf` (`use-picker/utils.ts:217-238`) offers those as chips, reading only the plan's
+  `choices` and `spends`. The part used is at the level held, with no chips; its damage alone isn't.
+  A ROADMAP item for both repositories, for the docs pass: the module rolls it at `heldLevelOf`
+  and offers no levels for it, and the app shows none where `heldAt` is.
 - **A marked transformation under Midi-QOL is refused at no one** (found in review, not changed in
   this batch): Midi transforms only its targets, so the module refuses any transformation with
   none drawn, `"target"` (`midiNeedsTargets`, `scripts/command-uses.mjs:1300-1302`, asked at

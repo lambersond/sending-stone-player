@@ -302,6 +302,7 @@ function spendsCounted(way: SheetActivity): boolean {
 const LEAD_ONLY = [
   'tableDamage',
   'consumesSlot',
+  'heldAt',
   'cast',
   'rollFormula',
   'attackArea',

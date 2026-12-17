@@ -188,7 +188,8 @@ export function selfPick(
  * casts may be cast at, from module 0.20.0, which has no slots; from module 0.59.0 the slots an
  * activity of anything but a spell may spend (item 131), and from module 0.62.0 those one may give
  * back (item 144), even one level alone, to say whether it's full and what it costs; ammunition
- * and modes, where there's more than one.
+ * and modes, where there's more than one. From module 0.62.0 a held spell's later part (`heldAt`)
+ * offers no slot or level: it's used at the level held.
  */
 export function choicesOf(
   picking: Picking,
@@ -197,9 +198,10 @@ export function choicesOf(
 ) {
   const { action } = picking
   if (picking.kind === 'alone') return aloneChoicesOf(action, spellbook)
-  const levels = castOf(action, casts)?.levels ?? []
+  const held = !!action.heldAt
+  const levels = held ? [] : (castOf(action, casts)?.levels ?? [])
   const pools =
-    levels.length > 0
+    held || levels.length > 0
       ? []
       : (slotPools(action, spellbook) ??
         featureSlotPools(action, spellbook) ??
@@ -645,6 +647,15 @@ export function creatureRowWords(role: SeatRole): {
  */
 export function finishLine(role: SeatRole): string {
   return `${capitalized(seatWords(role).finishes)} it in Foundry from the card.`
+}
+
+/**
+ * The line a held spell's later part shows in place of its slots, from module 0.62.0 (Q2): that
+ * it's used at the level the spell was cast at, spending none, such as "As cast at the 3rd level ·
+ * no slot spent".
+ */
+export function heldLine(level: number): string {
+  return `As cast at the ${ordinal(level)} level · no slot spent`
 }
 
 /**

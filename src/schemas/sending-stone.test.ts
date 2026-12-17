@@ -4347,6 +4347,48 @@ describe('A use finished in Foundry takes the player’s targets, from module 0.
   })
 })
 
+/** A spell its character casts, as read from its spells' list, with these fields. */
+const spellRead = (fields: object) =>
+  readSheet(
+    characterSheet({
+      spells: [
+        {
+          id: 'spell3',
+          label: '3rd Level',
+          slots: null,
+          spells: [sheetSpell({ id: 'bolt', name: 'Bolt', ...fields })],
+        },
+      ],
+    }),
+  ).spells[0].spells[0]
+
+describe('A held spell’s later parts, from module 0.62.0 (Q2)', () => {
+  it.each([1, 4, 9])(
+    'keeps the level %i an action, an activity, a favorite and a spell are held at',
+    heldAt => {
+      for (const read of [
+        ...readRolls({ consumesSlot: false, heldAt }),
+        spellRead({ consumesSlot: false, heldAt }),
+      ]) {
+        expect(read).toMatchObject({ consumesSlot: false, heldAt })
+      }
+    },
+  )
+
+  it.each([0, 10, 1.5, '3', null, true])(
+    'drops a level held of %p, the rest kept',
+    heldAt => {
+      for (const read of [
+        ...readRolls({ consumesSlot: false, heldAt }),
+        spellRead({ consumesSlot: false, heldAt }),
+      ]) {
+        expect(read.consumesSlot).toBe(false)
+        expect(read.heldAt).toBeUndefined()
+      }
+    },
+  )
+})
+
 /** The Gamemaster's roll a chat message claims it was made for, as read. */
 const claimOf = (gmRoll?: unknown) => {
   const { message } = parseGameEvent('chat.message.created', {

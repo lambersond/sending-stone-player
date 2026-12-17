@@ -748,6 +748,8 @@ const rollFields = {
   ),
   // From module 0.14.0: false for a spell's activity that spends no slot; anything else spends one.
   consumesSlot: z.boolean().optional().catch(true),
+  // From module 0.62.0, to an app that reads it: the level a held spell's later part is used at.
+  heldAt: leftOut(slotLevelSchema),
   // From module 0.15.0: how a spell an item casts is cast, for a Cast activity.
   cast: z
     .looseObject({
@@ -850,6 +852,8 @@ const itemRollFields = {
   // From module 0.36.0, for one whose damage may go on its own.
   tableDamage: rollFields.tableDamage,
   consumesSlot: rollFields.consumesSlot,
+  // From module 0.62.0, for a held spell's later part.
+  heldAt: rollFields.heldAt,
   attackArea: rollFields.attackArea,
   rollFormula: rollFields.rollFormula,
   // From module 0.15.0, for a Cast, how its spell is cast; and from 0.17.0, its description.

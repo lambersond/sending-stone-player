@@ -13,6 +13,7 @@ import {
   GM_ROLL_MESSAGES,
   GROUPS,
   HEALTH,
+  HELD_AT,
   HIT_POINTS,
   MAX_ENVELOPE_BYTES,
   MIDI_PROMPTS,
@@ -94,7 +95,8 @@ export const BRIDGE_SWITCHES = [
  * from here, the way chosen and a creature by Challenge Rating listed for its player
  * (`transforms`), which the module sends, lists and takes only then, and from module 0.62.0, at 2,
  * a transformation into set creatures said and the creature of one used as it is named, which the
- * module sends only then.
+ * module sends only then; and from module 0.62.0 the level a held spell's later parts are used at
+ * (`heldAt`), which the module sends only then.
  */
 export const FEATURES = {
   commands: true,
@@ -124,6 +126,7 @@ export const FEATURES = {
   inFoundry: IN_FOUNDRY,
   featureSlots: FEATURE_SLOTS,
   transforms: TRANSFORMS,
+  heldAt: HELD_AT,
 }
 
 /**

@@ -137,10 +137,13 @@ describe('ledAction', () => {
       uses: { value: 1, max: 1, recovery: 'Long Rest' },
       rollFormula: { formula: '1d4', name: null },
       consumesSlot: false,
+      heldAt: 3,
     }
     const led = ledAction(row)
     expect(led.rollFormula).toBeUndefined()
     expect(led.consumesSlot).toBeUndefined()
+    // From module 0.62.0 (Q2): a held spell's later part's level, as its first way's alone.
+    expect(led.heldAt).toBeUndefined()
     expect([led.text, led.uses]).toEqual(['companion-text', row.uses])
   })
 })

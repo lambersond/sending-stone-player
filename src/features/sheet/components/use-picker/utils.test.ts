@@ -9,6 +9,7 @@ import {
   creaturesFailedWords,
   defaultSlot,
   finishLine,
+  heldLine,
   leadFor,
   levelChips,
   modeChips,
@@ -40,6 +41,7 @@ import {
 } from './utils'
 import { chromaticOrb } from '@/mocks/alone'
 import {
+  castingSheet,
   counted,
   sheetAction,
   sheetSpell,
@@ -1866,4 +1868,51 @@ describe('use-picker utils for a use finished in Foundry, from module 0.62.0', (
       ).toBe(said)
     },
   )
+})
+
+// Module 0.62.0 (Q2): a held spell's later parts, used at the level it was cast at, no slot spent.
+describe('use-picker utils for a held spell’s later parts, from module 0.62.0', () => {
+  it.each([
+    [3, 'As cast at the 3rd level · no slot spent'],
+    [4, 'As cast at the 4th level · no slot spent'],
+  ])('says of one held at the level %i: %s', (level, line) => {
+    expect(heldLine(level)).toBe(line)
+  })
+
+  it('offers no slot, or level of a spell an item casts, to one held, as it does to one spending none', () => {
+    const hex = sheetAction({
+      id: 'hex',
+      name: 'Hex',
+      type: 'spell',
+      level: 1,
+      consumesSlot: false,
+    })
+    const spellbook: SheetSpellSection[] = [
+      {
+        id: 'spell1',
+        label: '1st Level',
+        slots: { value: 1, max: 2, level: 1 },
+        spells: [sheetSpell({ id: 'hex', name: 'Hex' })],
+      },
+      {
+        id: 'spell3',
+        label: '3rd Level',
+        slots: { value: 1, max: 1, level: 3 },
+        spells: [],
+      },
+    ]
+    const poolsOf = (action: SheetAction) =>
+      choicesOf(using(action), spellbook, NO_CASTS).pools.map(({ id }) => id)
+    expect(poolsOf(hex)).toEqual(['spell1', 'spell3'])
+    expect(poolsOf({ ...hex, heldAt: 3 })).toEqual([])
+    const [wand] = castingSheet().actions[0].actions
+    const free = { ...wand, consumesSlot: false }
+    expect(choicesOf(using(free), [], NO_CASTS).levels).toHaveLength(3)
+    expect(
+      choicesOf(using({ ...free, heldAt: 2 }), [], NO_CASTS),
+    ).toMatchObject({
+      pools: [],
+      levels: [],
+    })
+  })
 })
