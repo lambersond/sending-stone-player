@@ -5291,6 +5291,40 @@ describe("utils/roll-requests, damage on its own's choices, from module 0.41.0",
   })
 })
 
+// Module 0.62.0 (item 181): a held spell's later part's damage on its own, at the level held.
+describe("utils/roll-requests, damage on its own of a held spell's later part, from module 0.62.0", () => {
+  /**
+   * Burning Hands as a later part held at 2nd level, as module 0.62.0 sends it: the level held's
+   * 4d6, no level offered, no slot spent; Thorin with none left.
+   */
+  const later = burningHandsAction({
+    consumesSlot: false,
+    tableDamage: {
+      normal: handsPlan().choices![0].normal,
+      critical: null,
+      choices: [],
+      spends: [],
+    },
+  })
+  const held = handsSheet({ ...later, heldAt: 2 }, aloneSpells(0, 0))
+
+  it('takes it with no slot named, as its use, at the dice of the level held', () => {
+    expect(checkAlone(handsAlone(4), held)).toBeUndefined()
+    expect(checkAlone(handsAlone(3), held)).toBe('dice')
+    // A slot named is still one of its pools, none left or some, as its use's.
+    expect(checkAlone(handsAlone(4, { slot: 'spell2' }), held)).toBeUndefined()
+    expect(checkAlone(handsAlone(4, { slot: 'pact' }), held)).toBe('slot')
+  })
+
+  it('refuses none named where it isn’t held, as before', () => {
+    const unheld = handsSheet(later, aloneSpells(0, 0))
+    expect(checkAlone(handsAlone(4), unheld)).toBe('slot')
+    expect(
+      checkAlone(handsAlone(4, { slot: 'spell1' }), unheld),
+    ).toBeUndefined()
+  })
+})
+
 /** Thorin's spellbook: 1st-level slots `first` of 4, and Pact Magic's at 3rd level, `pact` of 2. */
 const slotted = (first = 3, pact = 1, fields: Partial<CharacterSheet> = {}) =>
   characterSheet({

@@ -1,4 +1,6 @@
 import {
+  aloneChoicesOf,
+  alonePicksOf,
   ammunitionChips,
   areaCheckLine,
   asks,
@@ -26,6 +28,7 @@ import {
   saidLevel,
   SELF,
   selfTarget,
+  spendLabel,
   summonChoiceOf,
   summonLine,
   summonPicks,
@@ -42,6 +45,8 @@ import {
 } from './utils'
 import { chromaticOrb } from '@/mocks/alone'
 import {
+  aloneSpells,
+  burningHandsAction,
   castingSheet,
   counted,
   sheetAction,
@@ -1915,6 +1920,34 @@ describe('use-picker utils for a held spell’s later parts, from module 0.62.0'
       pools: [],
       levels: [],
     })
+  })
+
+  // Item 181: its damage on its own, rolled at the level held, offers no slot either.
+  it('offers no slot to damage on its own of one held, though its plan offers levels', () => {
+    // Burning Hands as a later part whose plan offers its levels, spending no slot.
+    const later = burningHandsAction({
+      consumesSlot: false,
+      tableDamage: { ...burningHandsAction().tableDamage!, spends: [] },
+    })
+    expect(
+      aloneChoicesOf(later, aloneSpells()).pools.map(({ id }) => id),
+    ).toEqual(['spell1', 'spell2'])
+    expect(
+      aloneChoicesOf({ ...later, heldAt: 2 }, aloneSpells()).pools,
+    ).toEqual([])
+  })
+
+  // Nor is one picked before the player picks, nor named by the Spend switch, even where its plan
+  // says its use spends a slot, which no module sends of one held.
+  it('picks no slot for damage on its own of one held, and its Spend switch names none', () => {
+    const hands = burningHandsAction({ consumesSlot: false })
+    const held = { ...hands, heldAt: 2 }
+    const spendOf = (action: SheetAction) =>
+      spendLabel(action, aloneSpells(), alonePicksOf(action, aloneSpells()))
+    expect(alonePicksOf(hands, aloneSpells())).toEqual({ slot: 'spell1' })
+    expect(spendOf(hands)).toBe('Spend a 1st-level spell slot')
+    expect(alonePicksOf(held, aloneSpells())).toEqual({})
+    expect(spendOf(held)).toBeUndefined()
   })
 })
 

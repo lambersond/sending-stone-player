@@ -225,7 +225,9 @@ export function choicesOf(
  * The choices damage on its own offers, from module 0.41.0, where the game sends them (round 0.41.0
  * §2.3.2, §2.11.2): the slots it may be rolled at, where there's more than one and the level or the
  * slot matters, some plan of the game's being at a level or its use spending a slot; and for its
- * weapon's attack, its ammunition and modes, where there's more than one. Never whom at.
+ * weapon's attack, its ammunition and modes, where there's more than one. Never whom at. From
+ * module 0.62.0 a held spell's later part (`heldAt`) offers no slot, as `choicesOf` offers it none:
+ * it's rolled at the level held.
  */
 export function aloneChoicesOf(
   action: SheetAction,
@@ -233,8 +235,9 @@ export function aloneChoicesOf(
 ) {
   const plan = action.tableDamage
   const levelled =
-    !!plan?.choices?.some(({ level }) => level !== undefined) ||
-    !!plan?.spends?.includes('slot')
+    !action.heldAt &&
+    (!!plan?.choices?.some(({ level }) => level !== undefined) ||
+      !!plan?.spends?.includes('slot'))
   const pools = levelled ? (slotPools(action, spellbook) ?? []) : []
   // A weapon's choices are its attack's, which its damage on its own is the damage of.
   const attack = !!action.attackId
@@ -252,9 +255,10 @@ export function aloneChoicesOf(
 
 /**
  * What damage on its own is rolled with before the player picks anything, as the game would have
- * it (module 0.41.0): what they chose already, else its slot, as dnd5e would pick it, and its
- * ammunition, the first with any left, as `aloneSelection` has them; and its weapon's first mode,
- * where the picker offers its modes, as the attack picker presets it.
+ * it (module 0.41.0): what they chose already, else its slot, as dnd5e would pick it, none for a
+ * held spell's later part from module 0.62.0, and its ammunition, the first with any left, as
+ * `aloneSelection` has them; and its weapon's first mode, where the picker offers its modes, as the
+ * attack picker presets it.
  */
 export function alonePicksOf(
   action: SheetAction,

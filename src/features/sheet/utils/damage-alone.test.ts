@@ -327,7 +327,7 @@ describe('utils/damage-alone, its choices, from module 0.41.0', () => {
   })
 
   describe('aloneSelection', () => {
-    it("names the slot always where the spell is cast with one: the chosen, else dnd5e's own", () => {
+    it("names the slot where the spell is cast with one and isn't held: the chosen, else dnd5e's own", () => {
       expect(
         aloneSelection(planOf(hands), rowOf(hands), { slot: 'spell2' }),
       ).toEqual({
@@ -368,6 +368,24 @@ describe('utils/damage-alone, its choices, from module 0.41.0', () => {
       expect(
         aloneSelection(planOf(axe), rowOf(axe), { attackMode: 'twoHanded' }),
       ).toEqual({ attackMode: 'twoHanded' })
+    })
+
+    // Module 0.62.0 (item 181): a held spell's later part, rolled at the level held.
+    it('names no slot, chosen or not, for a held spell’s later part, and its own level’s where it isn’t held', () => {
+      // As module 0.62.0 sends it: no level offered, no slot spent.
+      const later = {
+        ...hands,
+        consumesSlot: false,
+        tableDamage: { ...planOf(hands), choices: [], spends: [] },
+      }
+      const held = { ...later, heldAt: 2 }
+      expect(aloneSelection(planOf(later), rowOf(later))).toEqual({
+        slot: 'spell1',
+      })
+      expect(aloneSelection(planOf(held), rowOf(held))).toEqual({})
+      expect(
+        aloneSelection(planOf(held), rowOf(held), { slot: 'spell2' }),
+      ).toEqual({})
     })
 
     it('names nothing for a row the game sends no choices for', () => {

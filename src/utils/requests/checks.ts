@@ -540,10 +540,11 @@ function checkSelf(
  * makes one of it; and are its dice those the game said it throws, changed as the player chose,
  * each kind chosen one it offers? Not once only: it follows no attack or use. From module 0.41.0,
  * its choices only where the game sends them for the row and takes them (`slot`, `mode`, `ammo`,
- * `consume`): the slot always where the spell has a pool to cast it with, one of its pools, with
- * one left where it spends one (`slots`); the attack mode one of the weapon's; the ammunition one
- * of its, with some left where it's spent; spending only where its use spends anything; and its
- * dice those of the plan its choices pick.
+ * `consume`): the slot where the spell has a pool to cast it with and isn't held, one of its pools,
+ * with one left where it spends one (`slots`), as from module 0.62.0 a held spell's later part
+ * needs none, rolled at the level held; the attack mode one of the weapon's; the ammunition one of
+ * its, with some left where it's spent; spending only where its use spends anything; and its dice
+ * those of the plan its choices pick.
  * @param features - What else the campaign's game does with its players' rolls, as its hello said:
  *   its choices only with `aloneChoices`.
  */
