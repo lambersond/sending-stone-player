@@ -61,6 +61,13 @@
 // points left greyed and the 2nd chosen; Use giving the 2nd back for 3 points; opened again with 1
 // point left, every level greyed and nothing sent. With module 0.59.0, no such row, its Use giving
 // the 1st back as dnd5e's activity does; with module 0.42.0, none of the batch's parts.
+// And (item 139) Turn off Cast with no slots left, the phone's switch under Send to the table,
+// hinted, and disabled with Send off: off, Bless cast at the 2nd with no 1st left, nothing asked;
+// on, Cast asking first, focus on Back, Escape keeping the picker; with no slot left, Bless's Cast
+// and Fireball's save chip greyed, "No slots left", its damage going on its own with nothing spent,
+// Chromatic Orb's attack rolled on the phone and Spirit Guardians' save each turn sent; and the
+// Gamemaster's page of Thorin, at 1280, hinting it in his words. The switch is the app's alone: the
+// same with module 0.59.0.
 // Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { readFileSync } from 'node:fs'
@@ -2123,6 +2130,10 @@ const companionSlots = () => [1, 2, 3, 4].map(level => thorin.system.spells[`spe
 /** His slots of the 1st to the 4th level set in the game, once the Actions tab's Spell slots shows them. */
 async function setCompanionSlots(values) {
   await thorin.update(Object.fromEntries(values.map((value, i) => [`system.spells.spell${i + 1}.value`, value])))
+  await slotsShown(values)
+}
+/** Waits for the sheet to show Thorin's slots left, the 1st to the 4th, as the game set or spent them. */
+async function slotsShown(values) {
   const shown = values.map((value, i) => `${value} of ${[4, 3, 3, 1][i]} spell slots left`)
   const block = panel.getByRole('region', { name: 'Spell slots', exact: true })
   await until(async () => same(await block.locator('.sr-only').filter({ hasText: 'spell slots left' }).allTextContents(), shown),
@@ -2531,6 +2542,192 @@ if (!SKEW042) {
   }
   // His slots set back as they were before it, as Wild Companion's section sets back his.
   await setCompanionSlots(slotsHad)
+}
+
+
+// ---- Turn off Cast with no slots left (v0.62, item 139) ----
+// The phone's switch, under Send to the table: off out of the box, disabled with Send off. Off, a
+// spell with none of its own level left is cast higher, asking nothing; on, the picker asks first
+// (Q3), Back leaving it as it was; and with no slot left at all, Cast and a save that would spend
+// one grey, damage goes on its own with nothing spent, an attack is rolled on the phone, and a
+// concentration spell's later part, which spends none, is used as ever. The switch is the app's
+// alone: module 0.59.0 sees the same.
+if (!SKEW042) {
+  const CAST_OFF = 'Cast greys on a spell or feature with no spell slot left for it. Damage still goes to Foundry, and while you concentrate on a spell its later parts are free.'
+  const settings = page.getByRole('dialog', { name: 'Settings' })
+  const cog = async () => {
+    if (!(await settings.isVisible())) {
+      await page.getByRole('button', { name: 'Settings', exact: true }).click()
+      await settings.waitFor()
+    }
+  }
+  const closeCog = async () => {
+    await page.keyboard.press('Escape')
+    await settings.waitFor({ state: 'detached' })
+  }
+  const send = settings.getByRole('switch', { name: 'Send to the table', exact: true })
+  const castOff = settings.getByRole('switch', { name: 'Turn off Cast with no slots left', exact: true })
+  /** A switch flipped as a finger does it: on its label, the input itself being drawn by the track. */
+  const flip = input => input.locator('xpath=ancestor::label[1]').click()
+  /** What a switch shows: checked, disabled and its hint. */
+  const switchLook = input => input.evaluate(el => ({
+    checked: el.checked, disabled: el.disabled, hint: document.getElementById(el.getAttribute('aria-describedby'))?.textContent ?? null,
+  }))
+  await cog()
+  await castOff.waitFor({ timeout: 15_000 })
+  const order = await settings.evaluate(el => [...el.querySelectorAll('input[role=switch]')].map(input => input.closest('label').textContent.trim()))
+  const at = order.findIndex(label => label.startsWith('Turn off Cast with no slots left'))
+  const look = await switchLook(castOff)
+  const aloneOff = !(await settings.getByRole('switch', { name: 'Damage on its own', exact: true }).isChecked())
+  check(order[at - 1]?.startsWith('Damage on its own') && order[at - 2]?.startsWith('Send to the table') && !look.checked && !look.disabled && look.hint === CAST_OFF,
+    `the phone's settings have "Turn off Cast with no slots left" under Send to the table, after Damage on its own, off, hinted "${look.hint}" (${JSON.stringify(order)})`)
+  await shoot(page, 'phone-cast-off-switch')
+  await flip(send)
+  await until(async () => (await switchLook(castOff)).disabled, 'the switch disabled with Send off', 5_000).catch(() => {})
+  const sendOff = await switchLook(castOff)
+  await flip(send)
+  await until(async () => !(await switchLook(castOff)).disabled, 'the switch enabled again', 5_000).catch(() => {})
+  const sendOn = await switchLook(castOff)
+  check(sendOff.disabled && !sendOff.checked && sendOff.hint === 'Turn on Send to the table first.' && !sendOn.disabled && !sendOn.checked && sendOn.hint === CAST_OFF,
+    `with Send to the table off it's disabled, hinted "${sendOff.hint}"; Send back on, as it was`)
+  await closeCog()
+
+  // Off, with no 1st left: Bless is cast at the 2nd, asking nothing.
+  const slotPrompt = page.getByRole('dialog', { name: 'Cast with a 2nd-level spell slot?' })
+  const blessCast = panel.getByRole('button', { name: 'Cast Bless' })
+  await setCompanionSlots([0, 3, 3, 1])
+  await blessCast.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await blessCast.click()
+  await blessPicker.waitFor()
+  const quietly = await sent(() => blessPicker.getByRole('button', { name: 'Cast', exact: true }).click(), 'Bless at the 2nd, the switch off')
+  check(quietly.request.payload.item === 'bless' && quietly.request.payload.slot === 'spell2' && quietly.made.status === 'done' && await slotPrompt.count() === 0,
+    `with the switch off and no 1st-level slot left, Bless's Cast sends it at the 2nd with no prompt (${JSON.stringify(quietly.request.payload)})`)
+  await blessPicker.waitFor({ state: 'hidden' })
+  // The 2nd it spent on the sheet before it's given back, so that the sheet ends at 3 of 3.
+  await slotsShown([0, 2, 3, 1])
+
+  // On: the picker asks before the 2nd is spent; Back leaves it as it was.
+  await cog()
+  await flip(castOff)
+  await until(async () => (await switchLook(castOff)).checked, 'the switch on', 5_000)
+  await closeCog()
+  await setCompanionSlots([0, 3, 3, 1])
+  await blessCast.click()
+  await blessPicker.waitFor()
+  const castAtRow = blessPicker.getByRole('radiogroup', { name: 'Cast at' })
+  const before = requests()
+  await blessPicker.getByRole('button', { name: 'Cast', exact: true }).click()
+  await slotPrompt.waitFor({ timeout: 10_000 })
+  const asked = await slotPrompt.evaluate(d => ({
+    body: [...d.querySelectorAll('p')].map(p => p.textContent.trim()),
+    buttons: [...d.querySelectorAll('button')].map(b => b.textContent.trim()).filter(Boolean),
+    focused: document.activeElement?.textContent.trim(),
+  }))
+  check(asked.body.includes('No 1st-level spell slots are left for Bless. 3 of 3 left, 2 once it’s spent.') && same(asked.buttons.slice(-2), ['Back', 'Cast']) && asked.focused === 'Back',
+    `switched on, Cast asks "Cast with a 2nd-level spell slot?": "No 1st-level spell slots are left for Bless. 3 of 3 left, 2 once it’s spent.", Cast and Back, focus on Back (${JSON.stringify(asked)})`)
+  await shoot(page, 'phone-slot-confirm')
+  await page.keyboard.press('Escape')
+  await slotPrompt.waitFor({ state: 'hidden' })
+  await wait(1000)
+  const kept = await castAtRow.getByRole('radio', { name: /^2nd Level/ }).getAttribute('aria-checked')
+  check(await blessPicker.isVisible() && kept === 'true' && requests() === before,
+    `Escape keeps the picker and its choice, the 2nd, and sends nothing (${kept})`)
+  await blessPicker.getByRole('button', { name: 'Cast', exact: true }).click()
+  await slotPrompt.waitFor({ timeout: 10_000 })
+  const confirmed = await sent(() => slotPrompt.getByRole('button', { name: 'Cast', exact: true }).click(), 'Bless at the 2nd, confirmed')
+  check(confirmed.request.payload.item === 'bless' && confirmed.request.payload.slot === 'spell2' && confirmed.made.status === 'done',
+    `its Cast sends Bless at the 2nd (${JSON.stringify(confirmed.request.payload)})`)
+  await blessPicker.waitFor({ state: 'hidden' })
+  await slotsShown([0, 2, 3, 1])
+
+  // On, with no slot left: Cast and a save that would spend one grey; the rest go.
+  await setCompanionSlots([0, 0, 0, 0])
+  const fireDamage = panel.getByRole('button', { name: 'Fireball damage, 8d6' })
+  await until(async () => (await blessCast.getAttribute('aria-disabled')) === 'true', "Bless's Cast to grey", 20_000)
+  const greyed = async button => ({ disabled: await button.getAttribute('aria-disabled'), title: await button.getAttribute('title') })
+  const blessLook = await greyed(blessCast)
+  const saveLook = await greyed(fireballChip)
+  const tapped = requests()
+  await blessCast.click({ force: true })
+  await fireballChip.click({ force: true })
+  await wait(1500)
+  check(same(blessLook, { disabled: 'true', title: 'No slots left' }) && same(saveLook, { disabled: 'true', title: 'No slots left' })
+    && requests() === tapped && await page.getByRole('dialog').count() === 0,
+    `with every slot spent, Bless's Cast and Fireball's save chip are greyed, titled "No slots left", and a tap sends nothing (${JSON.stringify({ blessLook, saveLook })})`)
+  await fireballChip.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await shoot(page, 'phone-no-slots-left')
+  // Its damage chip says it goes on its own; its picker offers every level, empty as they are, and
+  // no switch for a slot spent.
+  const freeName = await fireDamage.getAttribute('aria-label')
+  let freeLook = null
+  const freeDamage = await sent(async () => {
+    await fireDamage.click()
+    await fireballPicker.waitFor({ timeout: 10_000 })
+    freeLook = await fireballPicker.evaluate(d => ({
+      switches: d.querySelectorAll('[role=switch]').length,
+      levels: [...d.querySelectorAll('[role=radio]')].map(r => r.disabled || r.getAttribute('aria-disabled') === 'true' ? 'greyed' : 'open'),
+    }))
+    await fireballPicker.getByRole('button', { name: 'Roll damage' }).click()
+  }, "Fireball's damage on its own")
+  check(aloneOff && /goes to the table on its own$/.test(freeName ?? '') && freeLook.switches === 0 && freeLook.levels.length > 0 && freeLook.levels.every(level => level === 'open')
+    && freeDamage.request.kind === 'itemDamage' && freeDamage.request.payload.item === 'fireball' && freeDamage.request.payload.consume === undefined
+    && freeDamage.made.status === 'done' && same(companionSlots(), [0, 0, 0, 0]),
+    `Fireball's damage goes on its own, Damage on its own off, its picker every level and no switch, with nothing spent (${JSON.stringify({ freeName, freeLook, payload: freeDamage.request.payload })})`)
+  const orbBefore = requests()
+  await panel.getByRole('button', { name: 'Chromatic Orb attack, +6' }).click()
+  await status.getByText('Chromatic Orb attack').waitFor({ timeout: 20_000 })
+  await wait(1500)
+  check(requests() === orbBefore && await page.getByRole('dialog').count() === 0,
+    "Chromatic Orb's attack is rolled on the phone, nothing sent")
+  const auraChip = panel.getByRole('button', { name: 'Spirit Guardians (Emanation Save), WIS saving throw DC 14' })
+  if (!(await auraChip.isVisible())) await panel.getByRole('button', { name: /^Spirit Guardians/, expanded: false }).click()
+  await auraChip.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  const auraLook = await auraChip.getAttribute('aria-disabled')
+  const auraPicker = page.getByRole('dialog', { name: 'Spirit Guardians (Emanation Save)' })
+  const aura = await sent(async () => {
+    await auraChip.click()
+    await auraPicker.waitFor()
+    await auraPicker.getByRole('button', { name: /^Use\b/ }).click()
+  }, "Spirit Guardians' save with no slot left")
+  check(auraLook === null && aura.request.payload.item === 'guardians' && aura.made.status === 'done' && same(companionSlots(), [0, 0, 0, 0]),
+    `Spirit Guardians' save each turn, which spends no slot, stays bright and is sent (${JSON.stringify(aura.request.payload)})`)
+  await followed(aura.request.id, "the save's damage").catch(() => {})
+
+  // Off again: Bless's Cast is bright.
+  await cog()
+  await flip(castOff)
+  await until(async () => !(await switchLook(castOff)).checked, 'the switch off', 5_000)
+  await closeCog()
+  await until(async () => (await blessCast.getAttribute('aria-disabled')) === null, "Bless's Cast to brighten", 10_000).catch(() => {})
+  check(await blessCast.getAttribute('aria-disabled') === null && await blessCast.getAttribute('title') === null,
+    "the switch off again, Bless's Cast is bright, though no slot is left")
+  await setCompanionSlots([4, 3, 3, 1])
+}
+
+
+// ---- The Gamemaster's page of Thorin (v0.62, item 139) ----
+// Opened in the Gamemaster's own browser at 1280, as summons opens it: the settings' switch hinted
+// in the Gamemaster's words, naming Thorin.
+if (!SKEW042) {
+  const ashlands = sql("select id from campaign where title = 'Ashlands'")
+  const gmSheet = await context.newPage()
+  gmSheet.on('pageerror', e => problems.push(`pageerror (the Gamemaster's page): ${e.message}`))
+  await gmSheet.setViewportSize({ width: 1280, height: 900 })
+  await gmSheet.goto(`${BASE}/campaigns/${ashlands}/characters/thorin`)
+  await gmSheet.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
+  await gmSheet.getByRole('tab', { name: 'Actions' }).click()
+  await gmSheet.getByRole('button', { name: 'Settings', exact: true }).click()
+  const gmSettings = gmSheet.getByRole('dialog', { name: 'Settings' })
+  await gmSettings.waitFor()
+  const gmCastOff = gmSettings.getByRole('switch', { name: 'Turn off Cast with no slots left', exact: true })
+  await gmCastOff.waitFor({ timeout: 15_000 })
+  const gmHint = await gmCastOff.evaluate(el => document.getElementById(el.getAttribute('aria-describedby'))?.textContent ?? null)
+  check(gmHint === 'Cast greys on Thorin’s spells and features with no spell slot left for them. Damage still goes to Foundry, and while Thorin concentrates on a spell its later parts are free.',
+    `at the Gamemaster's seat the switch's hint names Thorin: "${gmHint}"`)
+  await shoot(gmSheet, 'gm-cast-off-hint')
+  await gmSheet.keyboard.press('Escape')
+  await gmSettings.waitFor({ state: 'detached' })
+  await gmSheet.close()
 }
 
 await finish()
