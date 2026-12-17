@@ -506,8 +506,9 @@ const features = sql(`select array_to_string("rollFeatures", ',') from campaign 
 // Changed on purpose (item 121): from module 0.56.0, `moreTargets`, last; module 0.42.0 says nothing of it.
 // Changed on purpose (item 135): from module 0.62.0, `gmCreatures`, last, kept with the rolls on or off.
 // Changed on purpose (item 174): from module 0.62.0, `asIsTargets`, last, kept with the rolls on or off.
-const keptFeatures = `modifiers,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,aloneChoices${SKEW042 ? '' : ',moreTargets,gmCreatures,asIsTargets'}`
-check(features === keptFeatures, `and that it takes damage a player changed, makes area attacks, makes a use at its user, and, from module 0.23.0, the Gamemaster's rolls as a character, from 0.25.0 each one's result listing its messages${SKEW042 ? '' : ', from 0.56.0 a use at more targets than its count, and from 0.62.0 the creature chosen at the Gamemaster\'s seat and the player\'s targets on a use finished in Foundry'} (${features})`)
+// Changed on purpose (item 175): from module 0.62.0, `areaCheck`, last, kept with the rolls on or off.
+const keptFeatures = `modifiers,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,aloneChoices${SKEW042 ? '' : ',moreTargets,gmCreatures,asIsTargets,areaCheck'}`
+check(features === keptFeatures, `and that it takes damage a player changed, makes area attacks, makes a use at its user, and, from module 0.23.0, the Gamemaster's rolls as a character, from 0.25.0 each one's result listing its messages${SKEW042 ? '' : ', from 0.56.0 a use at more targets than its count, and from 0.62.0 the creature chosen at the Gamemaster\'s seat, the player\'s targets on a use finished in Foundry, and Place area on an area use\'s card'} (${features})`)
 
 // The Gamemaster's card says so.
 await gm.reload()

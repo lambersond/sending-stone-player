@@ -203,7 +203,8 @@ export const MOST_ABILITIES = 10
  * typed roll's effects add (`effectDice`), and keep a typed roll's rerolls the player's where it
  * says so (`keptRerolls`); and from module 0.56.0, make a use or an area attack at more targets
  * than its count (`moreTargets`); and from module 0.62.0, take the player's targets on a use
- * finished in Foundry (`asIsTargets`).
+ * finished in Foundry (`asIsTargets`), and draw Place area on an area use's card for the
+ * Gamemaster (`areaCheck`).
  */
 export const ROLL_FEATURES = [
   'modifiers',
@@ -220,6 +221,7 @@ export const ROLL_FEATURES = [
   'keptRerolls',
   'moreTargets',
   'asIsTargets',
+  'areaCheck',
 ] as const
 
 /** The most dice an effect adds that one roll names, or one sheet lists, from module 0.42.0. */

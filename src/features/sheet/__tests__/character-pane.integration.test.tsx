@@ -2065,6 +2065,26 @@ describe('components/character-sheet/character-pane', () => {
       )
     })
 
+    it('says in an area’s picker that the Gamemaster can check who it catches, where the game draws Place area, from module 0.62.0 (item 175)', async () => {
+      const user = userEvent.setup()
+      const words = 'Your Gamemaster can check in Foundry who the area catches.'
+      const open = async () => {
+        await user.click(screen.getByRole('tab', { name: 'Actions' }))
+        await user.click(
+          screen.getByRole('button', {
+            name: 'Fire Breath, DEX saving throw DC 13',
+          }),
+        )
+        return screen.getByRole('dialog', { name: 'Fire Breath' })
+      }
+      const { unmount } = renderCasting()
+      expect(within(await open()).queryByText(words)).toBeNull()
+
+      unmount()
+      renderCasting({ features: ['areaCheck'] })
+      expect(within(await open()).getByText(words)).toBeInTheDocument()
+    })
+
     it("uses a feature with its damage changed, from its damage chip's menu, where the game takes it so", async () => {
       const user = userEvent.setup()
       const posted = answering({

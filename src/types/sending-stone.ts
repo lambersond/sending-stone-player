@@ -1790,6 +1790,11 @@ export type BridgeFeatures = {
      * Self, as any use of its targets does. Module 0.62.0.
      */
     asIsTargets?: boolean
+    /**
+     * Whether an area use's card in Foundry gets Place area for the Gamemaster, which places the
+     * area and says on the card who it catches; nothing more is sent or taken. Module 0.62.0.
+     */
+    areaCheck?: boolean
   } | null
   /**
    * Whether its players may move items and coins from here, apart from the rolls: on, with

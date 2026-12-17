@@ -330,7 +330,8 @@ if (SKEW) {
   // Changed on purpose (item 121): from module 0.56.0, a use at more targets than its count, last.
   // Changed on purpose (item 135): from module 0.62.0, the creature chosen at the Gamemaster's seat, last.
   // Changed on purpose (item 174): from module 0.62.0, the player's targets on a use finished in Foundry, last.
-  check(hello.data.features.rolls.midiPrompts === true && features() === 'modifiers,prompts,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,midiPrompts,aloneChoices,companionPrompts,moreTargets,gmCreatures,asIsTargets',
+  // Changed on purpose (item 175): from module 0.62.0, Place area on an area use's card, last.
+  check(hello.data.features.rolls.midiPrompts === true && features() === 'modifiers,prompts,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,midiPrompts,aloneChoices,companionPrompts,moreTargets,gmCreatures,asIsTargets,areaCheck',
     `module 0.27.0's hello says Midi's saves are asked in the app, and the app keeps that (${features()})`)
 }
 

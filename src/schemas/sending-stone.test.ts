@@ -4347,6 +4347,19 @@ describe('A use finished in Foundry takes the player’s targets, from module 0.
   })
 })
 
+describe('Place area on an area use’s card, from module 0.62.0 (item 175)', () => {
+  it('reads a hello saying an area use’s card gets Place area, and false for what it cannot', () => {
+    const rolls = { enabled: true, kinds: ['use'], reason: null }
+    const said = (areaCheck: unknown) =>
+      helloWith({ rolls: { ...rolls, areaCheck } }).features.rolls.areaCheck
+    expect(said(true)).toBe(true)
+    expect(said(false)).toBe(false)
+    expect(said('yes')).toBe(false)
+    expect(said(1)).toBe(false)
+    expect(said(null)).toBe(false)
+  })
+})
+
 /** A spell its character casts, as read from its spells' list, with these fields. */
 const spellRead = (fields: object) =>
   readSheet(

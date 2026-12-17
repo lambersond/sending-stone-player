@@ -47,13 +47,16 @@ describe('utils/roll-requests', () => {
         'keptRerolls',
         'moreTargets',
         'asIsTargets',
+        'areaCheck',
       ],
     }
 
     // Changed on purpose (item 121): from module 0.56.0, a use at more targets than its count,
     // last. Changed on purpose (item 174): from module 0.62.0, the player's targets on a use
     // finished in Foundry, after it.
-    it("offers what else the game does with the rolls, a typed roll's effects' dice and rerolls kept, then more targets than a count, then targets on a use finished in Foundry, last", () => {
+    // Changed on purpose (item 175): from module 0.62.0, Place area on an area use's card, after
+    // that.
+    it("offers what else the game does with the rolls, a typed roll's effects' dice and rerolls kept, then more targets than a count, then targets on a use finished in Foundry, then an area use's card's Place area, last", () => {
       expect(availableRollFeatures(campaign, NOW)).toEqual([
         'manualDice',
         'companionPrompts',
@@ -61,6 +64,7 @@ describe('utils/roll-requests', () => {
         'keptRerolls',
         'moreTargets',
         'asIsTargets',
+        'areaCheck',
       ])
       expect(
         availableRollFeatures(

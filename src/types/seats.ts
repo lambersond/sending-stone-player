@@ -37,6 +37,11 @@ export type SeatWords = {
    * card in Foundry: "your Gamemaster transforms", "you transform".
    */
   transforms: string
+  /**
+   * Who can check in Foundry who an area catches, from module 0.62.0: "your Gamemaster can check",
+   * "you can check".
+   */
+  canCheck: string
   /** Said of a roll the game made blind. */
   hidden: string
   /** The heading over the saves the game asks for. */

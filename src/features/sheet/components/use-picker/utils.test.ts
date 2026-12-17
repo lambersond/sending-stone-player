@@ -1,5 +1,6 @@
 import {
   ammunitionChips,
+  areaCheckLine,
   asks,
   backChips,
   backPoints,
@@ -1914,5 +1915,111 @@ describe('use-picker utils for a held spell’s later parts, from module 0.62.0'
       pools: [],
       levels: [],
     })
+  })
+})
+
+describe('use-picker utils for the area check, from module 0.62.0 (item 175)', () => {
+  const fireball = sheetAction({
+    id: 'fireball',
+    name: 'Fireball',
+    type: 'spell',
+    level: 3,
+    activity: {
+      id: 'fireballSave',
+      type: 'save',
+      targets: {
+        self: false,
+        area: true,
+        count: null,
+        perLevel: null,
+        affects: 'creature',
+      },
+    },
+  })
+  const cast = using(fireball)
+  /** An area attack, its attack made at each it catches, as Acid Spray's. */
+  const spray = attack(
+    sheetAction({
+      id: 'spray',
+      name: 'Acid Spray',
+      attackId: 'spray',
+      toHit: 5,
+      attackArea: { count: null, perLevel: null, affects: 'creature' },
+    }),
+  )
+  /**
+   * An area spell of a kind the app can't use itself, cast from here as it is and finished from its
+   * card in Foundry (item 174), ticked at where the game takes its targets (`asIsTargets`).
+   */
+  const asIs = using({
+    ...fireball,
+    activity: { ...fireball.activity!, type: 'blast', inFoundry: true },
+  })
+  /** An area's tick list, or with `area` false one at a count. */
+  const ticks = (area: boolean): Whom => ({
+    kind: 'tick',
+    targets: foes('a', 'b'),
+    area,
+    most: 20,
+    level: 3,
+    soft: false,
+    spell: true,
+    verb: 'Cast at',
+    helps: false,
+  })
+  const tap: Whom = { kind: 'tap', lead: 'Tap who to target.', sections: [] }
+
+  it.each<[string, Whom, boolean, Picking, SeatRole, string | undefined]>([
+    [
+      'an area’s tick list, at the player’s seat',
+      ticks(true),
+      true,
+      cast,
+      'player',
+      'Your Gamemaster can check in Foundry who the area catches.',
+    ],
+    [
+      'an area’s tick list, at the Gamemaster’s seat',
+      ticks(true),
+      true,
+      cast,
+      'gm',
+      'You can check in Foundry who the area catches.',
+    ],
+    [
+      'an area attack’s tick list, at the player’s seat',
+      ticks(true),
+      true,
+      spray,
+      'player',
+      'Your Gamemaster can check in Foundry who the area catches.',
+    ],
+    [
+      'nothing where the game draws no Place area',
+      ticks(true),
+      false,
+      cast,
+      'player',
+      undefined,
+    ],
+    [
+      'nothing for a tick list with no area',
+      ticks(false),
+      true,
+      cast,
+      'player',
+      undefined,
+    ],
+    ['nothing for a tap list', tap, true, cast, 'gm', undefined],
+    [
+      'nothing for a use cast from here as it is, finished from its card',
+      ticks(true),
+      true,
+      asIs,
+      'player',
+      undefined,
+    ],
+  ])('says %s', (_, whom, areaCheck, picking, role, line) => {
+    expect(areaCheckLine(whom, areaCheck, picking, role)).toBe(line)
   })
 })

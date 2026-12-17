@@ -890,6 +890,11 @@ export function useTableRolls(
     asIsTargets:
       on && kinds.includes('use') && features.includes('asIsTargets'),
     /**
+     * Whether an area use's or area attack's card gets Place area for the Gamemaster, from module
+     * 0.62.0, from this device now.
+     */
+    areaCheck: on && features.includes('areaCheck'),
+    /**
      * The saves the game asked for that the player has answered from this page, on their way to
      * the game or made there: not to be answered again.
      */

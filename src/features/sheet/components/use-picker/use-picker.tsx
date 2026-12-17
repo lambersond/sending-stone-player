@@ -64,6 +64,7 @@ export function UsePicker({
   targetless = false,
   moreTargets = false,
   asIsTargets = false,
+  areaCheck = false,
   spendKey = ALONE_SPEND_KEY,
   castOff = false,
   readCreatures,
@@ -102,6 +103,11 @@ export function UsePicker({
    * Whether the game takes the player's targets on a use finished in Foundry, from module 0.62.0.
    */
   asIsTargets?: boolean
+  /**
+   * Whether an area use's or area attack's card gets Place area for the Gamemaster, from module
+   * 0.62.0, which its tick list says above its rows (item 175).
+   */
+  areaCheck?: boolean
   /**
    * Where this device keeps the Spend switch of damage on its own for this character, from module
    * 0.41.0: `ALONE_SPEND_KEY`, then its seat and pane.
@@ -167,6 +173,7 @@ export function UsePicker({
           targetless={targetless}
           moreTargets={moreTargets}
           asIsTargets={asIsTargets}
+          areaCheck={areaCheck}
           turnedOff={castOff && noSlotLeft(picking.action, spellbook)}
           listing={listing}
           onListing={open => setListingOf(open ? picking : undefined)}

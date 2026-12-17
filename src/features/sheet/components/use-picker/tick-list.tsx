@@ -13,10 +13,12 @@ import type { Section } from './types'
  * button, where the game takes them; then made at those ticked. Those ticked stay in the list
  * whatever is searched. Beneath them, above the button, that only those in the encounter can be
  * targeted (`Sections`, item 119). From module 0.59.0 not made while `held`, as at none ticked
- * where it must be made at someone.
+ * where it must be made at someone. From module 0.62.0 (item 175), a line beneath the lead, above
+ * the rows (`note`).
  */
 export function TickList({
   lead,
+  note,
   sections,
   query,
   onQuery,
@@ -29,6 +31,11 @@ export function TickList({
   onGo,
 }: Readonly<{
   lead: string
+  /**
+   * A line beneath the lead, in its look, above the rows, from module 0.62.0 (item 175): who can
+   * check in Foundry who an area catches.
+   */
+  note?: string
   sections: Section[]
   query: string
   onQuery: (query: string) => void
@@ -49,6 +56,7 @@ export function TickList({
   return (
     <div>
       <p className='mb-3 text-sm text-text-secondary'>{lead}</p>
+      {note && <p className='mb-3 text-sm text-text-secondary'>{note}</p>}
       <Sections
         sections={sections}
         query={query}

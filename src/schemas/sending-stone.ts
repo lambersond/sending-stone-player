@@ -1863,6 +1863,9 @@ const featuresSchema: z.ZodType<BridgeFeatures | null | undefined> = z
         gmCreatures: z.boolean().optional().catch(false),
         // From module 0.62.0: whether a use finished in Foundry takes the player's targets.
         asIsTargets: z.boolean().optional().catch(false),
+        // From module 0.62.0: whether an area use's card in Foundry gets Place area for the
+        // Gamemaster.
+        areaCheck: z.boolean().optional().catch(false),
       })
       .nullable()
       .optional()

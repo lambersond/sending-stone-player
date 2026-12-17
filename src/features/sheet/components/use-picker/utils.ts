@@ -622,6 +622,27 @@ export function summonLine(role: SeatRole): string {
 }
 
 /**
+ * The line above an area's tick list, from module 0.62.0 (item 175), as the seat reads it: that
+ * the Gamemaster, or the Gamemaster's seat, can check in Foundry who the area catches, where the
+ * game draws Place area on its card (`areaCheck`). Nothing for anything but an area's tick list,
+ * a use's or an area attack's, nor for a use cast from here as it is (its activity's `inFoundry`),
+ * ticked at where the game takes its targets (`asIsTargets`, item 174), whose card keeps dnd5e's
+ * own Place Measured Template.
+ */
+export function areaCheckLine(
+  whom: Whom,
+  areaCheck: boolean,
+  picking: Picking,
+  role: SeatRole,
+): string | undefined {
+  const asIs = picking.kind === 'use' && !!picking.action.activity?.inFoundry
+  if (!areaCheck || whom.kind !== 'tick' || !whom.area || asIs) {
+    return undefined
+  }
+  return `${capitalized(seatWords(role).canCheck)} in Foundry who the area catches.`
+}
+
+/**
  * What a creature row says while none is chosen, and what its × that lets go of one is named, from
  * module 0.58.0, as the seat reads it: at the player's, that their Gamemaster chooses in Foundry,
  * and "Let your Gamemaster choose"; from module 0.62.0 at the Gamemaster's, which chooses here,

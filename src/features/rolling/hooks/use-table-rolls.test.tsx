@@ -1732,6 +1732,16 @@ describe('hooks/use-table-rolls', () => {
     })
   })
 
+  describe('the area check, from module 0.62.0 (item 175)', () => {
+    it('says the Gamemaster can check who an area catches only from a device sending rolls', () => {
+      const { result } = render(['use', 'attack'], ['areaCheck'])
+      expect(result.current.areaCheck).toBe(true)
+
+      act(() => result.current.setSending(false))
+      expect(result.current.areaCheck).toBe(false)
+    })
+  })
+
   describe('hit dice and formulas', () => {
     it('sends a hit die spent where the game takes them, and follows it until the game has made it', async () => {
       jest

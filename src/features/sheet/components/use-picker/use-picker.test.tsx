@@ -163,6 +163,7 @@ const renderPicker = (
     casts,
     selfTargets,
     moreTargets,
+    areaCheck,
     seat,
   }: {
     combat?: TableCombat | null
@@ -171,6 +172,7 @@ const renderPicker = (
     casts?: CastIndex
     selfTargets?: boolean
     moreTargets?: boolean
+    areaCheck?: boolean
     /** The Gamemaster's seat (#156), where it's opened there; a player's page has none. */
     seat?: TableSeat
   } = {},
@@ -187,6 +189,7 @@ const renderPicker = (
       areas={areas}
       selfTargets={selfTargets}
       moreTargets={moreTargets}
+      areaCheck={areaCheck}
       onPick={onPick}
       onClose={onClose}
     />
@@ -1004,6 +1007,37 @@ describe('components/character-sheet/use-picker', () => {
     expect(screen.queryByRole('radio')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Cast' }))
     expect(onPick).toHaveBeenCalledWith({ targets: [] })
+  })
+
+  it('says beneath an area’s lead, above its rows, that the Gamemaster can check who it catches, where the game draws Place area, in the seat’s words (module 0.62.0, item 175)', () => {
+    const fireball = spell('fireball', 'Fireball', 3, {
+      activity: use('save', { area: true }),
+    })
+    const words = 'Your Gamemaster can check in Foundry who the area catches.'
+    renderPicker(using(fireball))
+    expect(screen.queryByText(words)).not.toBeInTheDocument()
+
+    cleanup()
+    renderPicker(using(fireball), { areaCheck: true })
+    const lead = screen.getByText('Tick who is caught in the area. Up to 20.')
+    const line = screen.getByText(words)
+    const [first] = screen.getAllByRole('checkbox')
+    expect(
+      lead.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(
+      line.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+
+    // The picker reads its seat for the line: at the Gamemaster's, it's they who check.
+    cleanup()
+    renderPicker(using(fireball), {
+      areaCheck: true,
+      seat: { role: 'gm', api: '/api/c', key: 'gm' },
+    })
+    expect(
+      screen.getByText('You can check in Foundry who the area catches.'),
+    ).toBeInTheDocument()
   })
 
   describe('an area attack', () => {
