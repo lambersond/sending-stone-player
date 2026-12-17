@@ -69,12 +69,17 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # scaled 2; with no 1st left, the 1st not to be chosen and the 2nd preset; at 1280 in a table too
 # (item 131).
 # v0.60: Show's All and Prepared a radio group, one Tab stop, the arrows choosing (item 153).
+# v0.62 (batch 20): a fourth run, with module 0.59.0 (below).
 run uses 196 SHOTS=$O/shots-uses
 run uses 194 MIDI=1 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned down;
 # and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text; the
 # transformation Foundry's, in a table too.
 run uses 141 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
+# Module 0.59.0, from before batch 20: all of it, the app's answers of format 2 turning nothing of
+# 0.59.0's off (Wild Companion's slot way, Shape of the Wolf used as it is), its tray naming no Wolf,
+# as 0.59.0 sends no `form`, and the app keeping no feature 0.62.0 says.
+run uses 196 SKEW=059 MODULE=$O/module-0.59.0 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts
 run prompts 25 MIDI=1 SHOTS=$O/shots-prompts
 run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027
