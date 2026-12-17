@@ -73,6 +73,9 @@
 // posted at it, the tray saying the Gamemaster finishes it from its card; at the Gamemaster's seat,
 // "You finish". With module 0.59.0, which offers no use of a kind it doesn't know, no Cast and
 // nothing sent.
+// And (item 175) Fireball's picker saying above its tick list that the Gamemaster can check in
+// Foundry who the area catches, and at the Gamemaster's seat that you can; with an older module,
+// nothing.
 // Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { readFileSync } from 'node:fs'
@@ -651,6 +654,19 @@ const ticks = await fireballPicker.getByRole('checkbox').allTextContents()
 check(JSON.stringify(ticks) === JSON.stringify(['Goblin', 'Hobgoblin', 'Ogre', 'Vex, Ally', 'Self, You'])
   && (await fireballPicker.getByRole('checkbox').evaluateAll(boxes => boxes.map(box => box.getAttribute('aria-checked')))).every(on => on === 'false'),
   `whoever is caught in the area is ticked, Thorin himself, as Self, last, none to start with: ${JSON.stringify(ticks)}`)
+// From module 0.62.0 (item 175), which draws Place area on the card, the picker says above its tick
+// list that the Gamemaster can check in Foundry who the area catches; an older module, nothing.
+const areaLine = await fireballPicker.evaluate(d => {
+  const line = [...d.querySelectorAll('p')].find(p => /who the area catches/.test(p.textContent))
+  const first = d.querySelector('[role=checkbox], input[type=checkbox]')
+  return { line: line?.textContent.trim() ?? null, before: !!line && !!first && !!(line.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING) }
+})
+if (!OLDER) {
+  check(areaLine.line === 'Your Gamemaster can check in Foundry who the area catches.' && areaLine.before,
+    `above its tick list the picker says "${areaLine.line}", before the first checkbox`)
+} else {
+  check(areaLine.line === null, `with module ${SKEW042 ? '0.42.0' : '0.59.0'}, nothing is said of who the area catches (${JSON.stringify(areaLine)})`)
+}
 await castAt.getByRole('radio', { name: '4th Level, 1 slot left' }).click()
 await fireballPicker.getByRole('checkbox', { name: 'Goblin', exact: true }).click()
 await fireballPicker.getByRole('checkbox', { name: 'Hobgoblin' }).click()
@@ -2829,6 +2845,28 @@ if (!SKEW042) {
   } else {
     check(!/You finish|Gamemaster finishes|Used in Foundry/.test(gmLashSays) && await gmPanel.getByRole('button', { name: 'Cast Vine Lash', exact: true }).count() === 0,
       `with module 0.59.0, at the Gamemaster's seat Vine Lash has no Cast and says nothing of who finishes it, as before (${gmLashSays})`)
+  }
+  // Item 175: Fireball's picker, in the fight, says above its tick list that the seat can check in
+  // Foundry who the area catches; module 0.59.0 draws no Place area, so says nothing.
+  await gmPanel.getByRole('button', { name: 'Fireball, DEX saving throw DC 15' }).click()
+  const gmFireball = gmSheet.getByRole('dialog', { name: 'Fireball' })
+  await gmFireball.waitFor()
+  await gmFireball.getByRole('checkbox').first().waitFor({ timeout: 10_000 })
+  const gmAreaLine = await gmFireball.evaluate(d => {
+    const line = [...d.querySelectorAll('p')].find(p => /who the area catches/.test(p.textContent))
+    const first = d.querySelector('[role=checkbox], input[type=checkbox]')
+    return { line: line?.textContent.trim() ?? null, before: !!line && !!first && !!(line.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING) }
+  })
+  await shoot(gmSheet, 'gm-area-line')
+  await gmSheet.keyboard.press('Escape')
+  await gmFireball.waitFor({ state: 'hidden' })
+  await wait(1000)
+  if (!SKEW059) {
+    check(gmAreaLine.line === 'You can check in Foundry who the area catches.' && gmAreaLine.before && requests() === gmBefore,
+      `at the Gamemaster's seat Fireball's picker says "${gmAreaLine.line}" above its tick list; closed, nothing sent`)
+  } else {
+    check(gmAreaLine.line === null && requests() === gmBefore,
+      `with module 0.59.0, at the Gamemaster's seat Fireball's picker says nothing of who the area catches (${JSON.stringify(gmAreaLine)})`)
   }
   await gmSheet.close()
 }
