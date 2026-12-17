@@ -56,6 +56,11 @@
 // Since v0.62 (batch 20), SKEW=059 with MODULE=module-0.59.0, from before the batch: all of it, the
 // app's answers turning nothing of that module's off, Shape of the Wolf's tray naming no creature,
 // as it sends no `form`, and the app keeping none of the features module 0.62.0 says.
+// Since v0.62 (item 144), Font of Magic: its row saying "Regains a spell slot", its Use opening the
+// picker with "Slot to regain", Thorin's 1st to 4th each saying what it costs, those past the
+// points left greyed and the 2nd chosen; Use giving the 2nd back for 3 points; opened again with 1
+// point left, every level greyed and nothing sent. With module 0.59.0, no such row, its Use giving
+// the 1st back as dnd5e's activity does; with module 0.42.0, none of the batch's parts.
 // Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { readFileSync } from 'node:fs'
@@ -2421,6 +2426,111 @@ if (!SKEW042) {
     await page.keyboard.press('Escape')
     await widePicker.waitFor({ state: 'hidden' })
   }
+}
+
+
+// ---- Batch 20's sections (v0.62): the phone back at 390, its Actions tab a list again ----
+// Last, so that their items and slots touch no earlier check. Module 0.42.0 spends no slot from the
+// app: they're skipped with it.
+if (!SKEW042) {
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  const settings = page.getByRole('dialog', { name: 'Settings' })
+  await settings.waitFor()
+  await settings.getByRole('radiogroup', { name: 'Actions layout' }).getByRole('radio', { name: 'List', exact: true }).click()
+  await page.keyboard.press('Escape')
+  await settings.waitFor({ state: 'detached' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await panel.getByRole('table', { name: 'Actions', exact: true }).waitFor({ state: 'detached', timeout: 20_000 })
+}
+
+// ---- Font of Magic gives a slot back, by its level and what it costs (v0.62, item 144) ----
+// Sorcery Points its own uses, 4 of 5 left; Regain Spell Slot gives a slot back for points, its most
+// the 5th: dnd5e's `1 + @scaling + floor(@scaling / 3)`, written as the module's harness writes it
+// for the stand-in's bare `@scaling` and its rolls, which take no floor() (feature-slots.mjs), to the
+// same 2, 3, 5 and 6 at the 1st to the 4th, where Thorin's slots end. From module 0.62.0 its row says
+// "Regains a spell slot" and its Use opens the picker with "Slot to regain", the levels it may give
+// back and what each costs, the 2nd chosen, the lowest with a slot used; module 0.59.0 sends no
+// `slotBack`, and its Use gives the 1st back as dnd5e's activity does, full or not, for 2 points.
+if (!SKEW042) {
+  const FONT_POINTS = '2 + @scaling + min(@scaling, 2) - min(@scaling, 1)'
+  thorin.items.set('fontOfMagic', new Item5e(thorin, {
+    id: 'fontOfMagic', name: 'Font of Magic', type: 'feat', system: { properties: [], uses: { max: 5, spent: 1, recovery: [{ period: 'lr' }] } },
+    activities: [{
+      id: 'fmRegainSlot0000', name: 'Regain Spell Slot', type: 'utility', affects: '', activation: { type: 'bonus', value: 1 },
+      scaling: { allowed: true, max: '5' },
+      consumption: [{ type: 'itemUses', value: FONT_POINTS }, { type: 'spellSlots', target: '1', value: '-1', scaling: { mode: 'level' } }],
+    }],
+  }))
+  await Hooks.callAll('createItem', thorin.items.get('fontOfMagic'), {}, 'gm')
+  const slotsHad = companionSlots()
+  await setCompanionSlots([4, 2, 1, 0])
+  const fontRow = panel.getByRole('button', { name: /^Font of Magic\b/ }).first()
+  const fontUse = panel.getByRole('button', { name: /^Use Font of Magic\b/ }).first()
+  await fontUse.waitFor({ timeout: 20_000 })
+  await fontRow.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  const fontSays = await fontRow.textContent()
+  const fontPicker = page.getByRole('dialog', { name: /^Font of Magic\b/ })
+  const regain = fontPicker.getByRole('radiogroup', { name: 'Slot to regain' })
+  const pointsLeft = () => 5 - thorin.items.get('fontOfMagic').system.uses.spent
+  if (!SKEW059) {
+    check(/Regains a spell slot/.test(fontSays), `Font of Magic's row says "Regains a spell slot" (${fontSays})`)
+    await fontUse.click()
+    await fontPicker.waitFor({ timeout: 10_000 })
+    const backed = await chipsOf(regain)
+    check(same(backed, [
+      ['1st · full · costs 2', '1st Level, full, costs 2', 'false', true],
+      ['2nd · costs 3', '2nd Level, costs 3', 'true', true],
+      ['3rd · costs 5', '3rd Level, costs 5', 'false', false],
+      ['4th · costs 6', '4th Level, costs 6', 'false', false],
+    ]), `its Use opens the picker with "Slot to regain": the 1st, full, for 2, the 2nd chosen, for 3, the 3rd and 4th greyed, at 5 and 6, more than the 4 points left (${JSON.stringify(backed)})`)
+    await shoot(page, 'phone-font-of-magic')
+    const given = await sent(() => fontPicker.getByRole('button', { name: 'Use', exact: true }).click(), 'a 2nd given back')
+    await until(() => thorin.system.spells.spell2.value === 3, 'the 2nd to be given back', 10_000).catch(() => {})
+    check(given.request.payload.item === 'fontOfMagic' && given.request.payload.activity === 'fmRegainSlot0000' && given.request.payload.slot === 'spell2'
+      && given.made.status === 'done' && same(companionSlots(), [4, 3, 1, 0]) && pointsLeft() === 1,
+      `Use sends it with "spell2", and the game gives the 2nd back, 3 of 3, for 3 points, 1 left (${JSON.stringify({ payload: given.request.payload, slots: companionSlots(), points: pointsLeft() })})`)
+    // With 1 point left: nothing it can pay for. Opened until the sheet says so, every chip greyed,
+    // then once more, so that what it chose while the sheet still said 4 isn't what's read.
+    const before = requests()
+    const reopen = async () => {
+      await fontUse.click()
+      await fontPicker.waitFor({ timeout: 10_000 })
+      return chipsOf(regain)
+    }
+    await until(async () => {
+      const greyed = (await reopen()).every(([, , , enabled]) => !enabled)
+      await page.keyboard.press('Escape')
+      await fontPicker.waitFor({ state: 'hidden' })
+      return greyed
+    }, 'the picker to read 1 point left', 20_000)
+    const again = await reopen()
+    const go = await fontPicker.getByRole('button', { name: 'Use', exact: true }).isDisabled()
+    await page.keyboard.press('Escape')
+    await fontPicker.waitFor({ state: 'hidden' })
+    await wait(1000)
+    check(again.every(([, , checked, enabled]) => checked === 'false' && !enabled) && go && requests() === before,
+      `opened again with 1 point left, every chip is greyed and none chosen, Use held; closed, nothing sent (${JSON.stringify(again)})`)
+  } else {
+    const before = requests()
+    let regainRows = 0
+    const given = await sent(async () => {
+      await fontUse.click()
+      // Module 0.59.0 asks the app nothing of it: a picker, if any, offers no slot to regain.
+      // Either the picker opens or the use is sent at once.
+      await until(async () => (await fontPicker.isVisible()) || requests() > before, 'a picker or the use sent', 10_000)
+      if (await fontPicker.isVisible()) {
+        regainRows = await regain.count()
+        await fontPicker.getByRole('button', { name: 'Use', exact: true }).click()
+      }
+    }, 'Font of Magic with module 0.59.0')
+    await until(() => thorin.system.spells.spell1.value === 5, 'the 1st to be given back', 10_000).catch(() => {})
+    check(!/Regains a spell slot/.test(fontSays) && regainRows === 0 && given.made.status === 'done' && requests() === before + 1
+      && same(companionSlots(), [5, 2, 1, 0]) && pointsLeft() === 2,
+      `with module 0.59.0, its row says nothing of a slot regained, no "Slot to regain", and its Use gives the 1st back, 5 of 4, for 2 points (${JSON.stringify({ said: fontSays, payload: given.request.payload, slots: companionSlots(), points: pointsLeft() })})`)
+    await shoot(page, 'phone-font-of-magic')
+  }
+  // His slots set back as they were before it, as Wild Companion's section sets back his.
+  await setCompanionSlots(slotsHad)
 }
 
 await finish()
