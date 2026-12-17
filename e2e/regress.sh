@@ -414,9 +414,14 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # and 1280; Shapes of the Pack's Form by level, the arrows, cast as the Riding Horse; under MIDI=1
 # Polymorph Midi-QOL's own, Gorrak transformed as it's cast; and with modules 0.53.0, 0.57.0 and
 # 0.58.0 no Cast for Polymorph, 0.58.0 using Shapes of the Pack and Shape of the Wolf as they are.
-run summons 68 SHOTS=$O/shots-summons
-run summons 59 MIDI=1
-run summons 68 DND5E6=1
+# Batch 20 (module 0.62.0, the stand-in's version now): the app's answer's inFoundry: 2,
+# featureSlots: 2 and heldAt: 1; item 135 at the Gamemaster's seat, Conjure Animals' six Beasts
+# listed from it, the Wolf chosen, its × "Clear", cast, "…you place 2 × Wolf", the listing kept
+# from the player's table view; Polymorph's seven listed there, nothing cast, and under MIDI=1 its
+# Cast, the game transforming them as it's cast.
+run summons 74 SHOTS=$O/shots-summons
+run summons 65 MIDI=1
+run summons 74 DND5E6=1
 run summons 6 SKEW=053 MODULE=$O/module-0.53.0
 run summons 38 SKEW=057 MODULE=$O/module-0.57.0
 run summons 57 SKEW=058 MODULE=$O/module-0.58.0

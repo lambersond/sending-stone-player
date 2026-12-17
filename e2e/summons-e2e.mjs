@@ -4,7 +4,8 @@
 // Ashlands: Find Familiar, a Bat, a Cat or an Owl, Celestial, Fey or Fiend; Summon Beast, a Land or
 // Sea spirit, an Air one from the 3rd level; Conjure Animals, by Challenge Rating; a Find Familiar
 // of dnd5e's fourteen creatures; and Pack of Wolves, a feature summoning two wolves once a day.
-// 1. The hello's rolls carry summons and the app answers summons: 1.
+// 1. The hello's rolls carry summons and the app answers summons: 2 and transforms: 2; since v0.62
+//    inFoundry: 2, featureSlots: 2 and heldAt: 1 too.
 // 2. Find Familiar has Cast, not "Used in Foundry"; its picker offers the creatures and types and
 //    says who places it; Owl, Fey, Cast: a 1st-level slot spent, the tray's line, the card's
 //    "Chosen on Sending Stone: Owl (Fey)".
@@ -32,19 +33,23 @@
 //    by the arrows, Choose Wolf; Cast, "…places 2 × Wolf", the card's line; the card's Summon placing
 //    the Wolves without dnd5e's compendium browser, Shift-click opening it; the list at 390 and
 //    1280, nothing of it showing below Choose; the Gamemaster's seat choosing none, or from module
-//    0.62.0 (item 135) offering Choose… too, "Or leave it to Foundry.".
+//    0.62.0 (item 135) offering Choose… too, "Or leave it to Foundry.": the six listed, asked from
+//    their seat; Choose Wolf, its × "Clear"; Cast, "…you place 2 × Wolf", and the player's table
+//    view showing no listing among the Gamemaster's rolls.
 // 10. Since v0.59 (item 132), Polymorph cast from the app at the 4th: its Creature row and the line saying
 //    the Gamemaster transforms them from the card; Choose…, its seven Beasts of Challenge Rating 4 or
 //    lower; Choose Wolf, Gorrak tapped: the request's transform, the tray's "…transforms Gorrak into a
 //    Wolf from the card", no browser opened as it's cast, the card's flags and line; the card's
 //    Transform with Gorrak's token controlled making him the Wolf, Shift-click opening the browser;
-//    the picker at 390 and 1280, nothing sideways.
+//    the picker at 390 and 1280, nothing sideways. Since v0.62 (item 135), from the Gamemaster's seat:
+//    "Or leave it to Foundry." with Choose…, listing the seven; nothing cast.
 // 11. Since v0.59, Shapes of the Pack's Form: the Wolf alone at the 2nd, the Riding Horse too at the
 //    3rd, the arrows choosing along it; cast at no one as the Riding Horse, the card's line.
 // 12. Since v0.59, under MIDI=1 Polymorph is Midi-QOL's own: its Creature row says the game
 //    transforms them as it's cast, Gorrak not to be tapped and no "No target" until the Wolf is
 //    chosen; cast at Gorrak, Midi transforms him as it's cast, the tray's "Gorrak transformed into a
-//    Wolf". With modules 0.53.0, 0.57.0 and 0.58.0 (SKEW=058), Polymorph with no Cast and no request
+//    Wolf". Since v0.62 (item 135), from the Gamemaster's seat: Cast, the same Creature row, Choose…
+//    listing the seven; nothing cast. With modules 0.53.0, 0.57.0 and 0.58.0 (SKEW=058), Polymorph with no Cast and no request
 //    naming a transformation; with 0.58.0, Shapes of the Pack and Shape of the Wolf used as they are.
 // MIDI=1: the uses through Midi-QOL's stand-in. DND5E6=1: dnd5e 6.0.5's card and dice. SKEW=053 with
 // MODULE=module-0.53.0: nothing to cast, and no request naming a summon. SKEW=057 with
@@ -53,7 +58,7 @@
 // Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
 // Screenshots to SHOTS.
 import {
-  DND5E6, MIDI, SHOTS, W, activeScene, browse, character, check, companion, finish, focusInside, foundryWorld, launch,
+  DND5E6, MIDI, SHOTS, W, activeScene, browse, call, character, check, companion, finish, focusInside, foundryWorld, launch,
   newCampaign, part, place, postsOf, same, sameJson, sceneWorld, settled, shootBoth, sideways, sql, startModule, summoned, until,
 } from './world-030.mjs'
 import { combat, combatant } from './fvtt/stub.mjs'
@@ -83,7 +88,8 @@ const { id: A } = await newCampaign({ title: TITLE, address: 'ashlands-summons.f
 await foundryWorld({ dice6: DND5E6 })
 await sceneWorld()
 // Changed on purpose (item 132): the module it stands in for is 0.59.0, or the older one a SKEW run names.
-game.modules.get('sending-stone').version = { '053': '0.53.0', '057': '0.57.0', '058': '0.58.0' }[process.env.SKEW] ?? '0.59.0'
+// Changed on purpose (batch 20): 0.62.0 now.
+game.modules.get('sending-stone').version = { '053': '0.53.0', '057': '0.57.0', '058': '0.58.0' }[process.env.SKEW] ?? '0.62.0'
 const { clickSummon, screen } = await import('./fvtt/activity5e.mjs')
 const { renderCard } = await import('./fvtt/dish-core.mjs')
 
@@ -374,14 +380,17 @@ part('1. the hello')
     // Changed on purpose (module 0.62.0, item 175): areaCheck, true, follows asIsTargets, last, in
     // the current module too.
     // Changed on purpose (item 150): the app answers transforms: 2, whichever module.
+    // Changed on purpose (batch 20): and inFoundry: 2 (item 174), featureSlots: 2 (item 144) and
+    // heldAt: 1 (item 174, Q2), whichever module.
     const keys = Object.keys(data.features.rolls)
     const kinds = data.features.rolls.kinds ?? []
     const listed = NEW ? kinds.indexOf('summonCreatures') === kinds.indexOf('endEnchantment') + 1 : !kinds.includes('summonCreatures')
     const last = TRANSFORMS ? ['summons', 'moreTargets', 'transforms', 'gmCreatures', 'asIsTargets', 'areaCheck'] : ['summons', 'moreTargets']
     check(data.features?.rolls?.summons === true && same(keys.slice(-last.length), last)
       && (!TRANSFORMS || (data.features.rolls.transforms === true && data.features.rolls.gmCreatures === true && data.features.rolls.asIsTargets === true && data.features.rolls.areaCheck === true))
-      && listed && answer.features?.summons === 2 && answer.features?.transforms === 2,
-      `the hello's rolls end with ${last.join(', ')}, ${NEW ? 'its kinds listing summonCreatures after endEnchantment' : 'module 0.57.0\'s kinds no summonCreatures'}, and the app answers summons: 2 and transforms: 2 (${JSON.stringify(keys.slice(-last.length))}, ${answer.features?.summons}, ${answer.features?.transforms})`)
+      && listed && answer.features?.summons === 2 && answer.features?.transforms === 2
+      && answer.features?.inFoundry === 2 && answer.features?.featureSlots === 2 && answer.features?.heldAt === 1,
+      `the hello's rolls end with ${last.join(', ')}, ${NEW ? 'its kinds listing summonCreatures after endEnchantment' : 'module 0.57.0\'s kinds no summonCreatures'}, and the app answers summons: 2, transforms: 2, inFoundry: 2, featureSlots: 2 and heldAt: 1 (${JSON.stringify(keys.slice(-last.length))}; ${['summons', 'transforms', 'inFoundry', 'featureSlots', 'heldAt'].map(key => answer.features?.[key]).join(', ')})`)
   } else {
     check(!('summons' in (data.features?.rolls ?? {})) && answer.features?.summons === 2,
       `module 0.53.0's hello says nothing of summons, the app answering summons: 2 all the same (${answer.features?.summons})`)
@@ -732,7 +741,8 @@ part('8. a summoning whose creature is lost')
 // check; Choose Wolf; Cast, the tray's "…places 2 × Wolf", the card's line; the card's Summon placing
 // the Wolves without dnd5e's compendium browser, Shift-click opening it; the list at 390 and 1280,
 // one column, nothing sideways, nothing of it below Choose, Back and Choose keeping focus; the
-// Gamemaster's seat choosing none, or from module 0.62.0 (item 135) offering Choose… too.
+// Gamemaster's seat choosing none, or from module 0.62.0 (item 135) offering Choose… too: the six
+// listed from their seat, the Wolf chosen and cast, the listing kept from the player's table view.
 // With module 0.57.0 none is chosen: no Choose…, nothing listed or sent, the browser opened.
 /** The creatures a summoning lists, each card's name, in order. */
 const cardNames = list => list.getByRole('radiogroup', { name: 'Creatures' }).getByRole('radio')
@@ -872,7 +882,11 @@ if (NEW) {
 
   // The Gamemaster's seat: with module 0.58.0, no Creature row to choose from; they choose in
   // Foundry. Changed on purpose (item 135): from module 0.62.0, whose hello says gmCreatures, its
-  // Creature row as the player's, in its own words, with Choose….
+  // Creature row as the player's, in its own words, with Choose…; new (item 135, Q6), the six
+  // listed from their seat, the Wolf chosen, its × "Clear", and cast, the listing kept from the
+  // player's table view, which shows them the Gamemaster's rolls as Thorin.
+  // Parts 4, 8 and 9 spent his 3rd-level slots: his three back, as after a long rest.
+  if (!SKEW058) await thorin.update({ 'system.spells.spell3.value': 3 })
   const gm = await browse({ width: 1280, height: 900, path: `/campaigns/${A}/characters/thorin`, toasts: false })
   await gm.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
   await gm.tab('Spells')
@@ -885,9 +899,43 @@ if (NEW) {
     check(gmChoose === 0 && gmLegends.includes('Creature') && !gmLegends.includes('How many'),
       `with module 0.58.0, at the Gamemaster's seat Conjure Animals' bands are its Creature row, with no Choose… (${gmLegends.join(', ')})`)
   } else {
-    const gmRow = (await gmAnimals.getByRole('group', { name: 'Creature', exact: true }).textContent()).replace(/\s+/g, ' ').trim()
+    const creatureRow = gmAnimals.getByRole('group', { name: 'Creature', exact: true })
+    const gmRow = ((await creatureRow.count()) ? await creatureRow.textContent() : '').replace(/\s+/g, ' ').trim()
     check(gmChoose === 1 && /Or leave it to Foundry\./.test(gmRow) && !/Your Gamemaster/.test(gmRow) && gmLegends.includes('How many') && gmLegends.includes('Creature'),
       `at the Gamemaster's seat Conjure Animals' Creature row says "Or leave it to Foundry." with Choose…, its bands How many (${gmLegends.join(', ')}; "${gmRow}")`)
+    await gmAnimals.getByRole('radio', { name: '3rd Level, 3 slots left', exact: true }).click({ timeout: 20_000 })
+    await gmAnimals.getByRole('radio', { name: `${cr(1)}, 2 of them`, exact: true }).click()
+    if (PLAIN) await shootBoth(gm, 'summons-gm-creature', gmAnimals)
+    // Choose…: the game asked once, from their seat, as the player's is.
+    const gmAsked = requests()
+    await gmAnimals.getByRole('button', { name: 'Choose a creature', exact: true }).click()
+    const gmList = pickerOf(gm, 'Choose a creature')
+    await gmList.getByText('6 creatures of CR 1 or lower', { exact: true }).waitFor({ timeout: 30_000 }).catch(() => {})
+    const gmListing = rowsSince(gmAsked).filter(row => row.kind === 'summonCreatures')
+    const gmRole = gmListing.length ? sql(`select role from roll_request where id = '${gmListing[0].id}'`) : null
+    const gmNames = await cardNames(gmList)
+    check(gmListing.length === 1 && gmRole === 'gm'
+      && sameJson(gmListing[0].payload.summonCreatures, { item: 'conjureAnimals', activity: 'caSummon', profile: P1, level: 3 })
+      && same(gmNames, ['Brown Bear', 'Dire Wolf', 'Boar', 'Panther', 'Wolf', 'Owl']),
+      `at the Gamemaster's seat Choose… lists the six, strongest first, the game asked once from their seat (role ${gmRole}; ${gmNames.join(', ')}; ${JSON.stringify(gmListing[0]?.payload?.summonCreatures)})`)
+    await gmList.getByRole('radio', { name: /^Wolf,/ }).click()
+    await gmList.getByRole('button', { name: 'Choose Wolf', exact: true }).click()
+    await gmAnimals.waitFor({ timeout: 10_000 })
+    const clear = await gmAnimals.getByRole('button', { name: 'Clear', exact: true }).count()
+    const letChoose = await gmAnimals.getByRole('button', { name: 'Let your Gamemaster choose', exact: true }).count()
+    check(await focused(gm) === 'Change the creature, Wolf' && clear === 1 && letChoose === 0,
+      `Choose Wolf turns back, focus on Change…, its × named "Clear" and none "Let your Gamemaster choose" (Clear ${clear}, Let your Gamemaster choose ${letChoose})`)
+    if (PLAIN) await shootBoth(gm, 'summons-gm-chosen', gmAnimals)
+    const gmWolves = await sent(() => gmAnimals.getByRole('button', { name: /^Cast/ }).last().click(), "Conjure Animals as two Wolves from the Gamemaster's seat")
+    const gmTray = await trayShows(gm, 'place 2 × Wolf in Foundry')
+    check(sameJson(gmWolves.request.payload.summon, { profile: P1, creature: POOL_UUID('Wolf') }) && gmWolves.request.payload.slot === 'spell3' && gmWolves.made.status === 'done'
+      && /Cast at the table · you place 2 × Wolf in Foundry/.test(gmTray),
+      `cast at the 3rd with the Wolf chosen (${JSON.stringify(gmWolves.request.payload.summon)}, ${gmWolves.made.status}); the tray: "${gmTray}"`)
+    // The player's table view: the Gamemaster's cast among their rolls as Thorin, the listing not.
+    const view = await call(alice.page, '/api/characters/sheet-thorin/table')
+    const kinds = (view.json?.gmRolls ?? []).map(roll => roll.kind)
+    check(view.status === 200 && !!view.json.gmRolls?.some(roll => roll.id === gmWolves.request.id) && !kinds.includes('summonCreatures'),
+      `the player's table view holds the Gamemaster's cast among their rolls as Thorin and no listing of creatures (${kinds.join(', ')})`)
   }
   await gm.view.close()
 } else if (SKEW057) {
@@ -910,7 +958,8 @@ if (NEW) {
 // From module 0.59.0, to an app that answers transforms: 1, Polymorph's player chooses its creature
 // from the campaign's compendium, and the Gamemaster transforms them from the card; Shapes of the
 // Pack's form is chosen at the level cast at; under Midi-QOL the game transforms them as it's cast.
-// With an older module Polymorph has no Cast; 0.58.0 uses Shapes of the Pack as it is.
+// From module 0.62.0 (item 135) the Gamemaster's seat lists Polymorph's creatures too, and casts it
+// under Midi-QOL. With an older module Polymorph has no Cast; 0.58.0 uses Shapes of the Pack as it is.
 const POLY = { item: 'polymorph000000', activity: 'polymorphForm000', profile: 'polymorphCr00000' }
 const PACK = { item: 'packShapes00000', activity: 'packShapesForm00', wolf: 'wolfProfile00000', horse: 'horseProfile0000' }
 const transformRequests = () => Number(sql(`select count(*) from roll_request where "campaignId" = '${A}' and payload::jsonb ? 'transform'`))
@@ -1025,6 +1074,35 @@ if (TRANSFORMS && !MIDI) {
   }
   await phone.view.close()
 
+  // New (item 135, Q6): from the Gamemaster's seat, Polymorph's Creature row in their words, and
+  // Choose… listing the seven, asked from their seat; closed with nothing cast.
+  part('10b. polymorph at the gamemaster\'s seat')
+  const gm = await browse({ width: 1280, height: 900, path: `/campaigns/${A}/characters/thorin`, toasts: false })
+  await gm.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
+  await gm.tab('Spells')
+  await button(gm, 'Cast Polymorph').click()
+  const gmPoly = pickerOf(gm, 'Polymorph')
+  await gmPoly.waitFor({ timeout: 10_000 })
+  const gmCreature = gmPoly.getByRole('group', { name: 'Creature', exact: true })
+  const gmRow = ((await gmCreature.count()) ? await gmCreature.textContent() : '').replace(/\s+/g, ' ').trim()
+  check(/Or leave it to Foundry\./.test(gmRow) && !/Your Gamemaster/.test(gmRow) && await gmPoly.getByRole('button', { name: 'Choose a creature', exact: true }).count() === 1,
+    `at the Gamemaster's seat Polymorph's Creature row says "Or leave it to Foundry." with Choose… ("${gmRow}")`)
+  const gmAsked = requests()
+  const gmTransforms = transformRequests()
+  await gmPoly.getByRole('button', { name: 'Choose a creature', exact: true }).click()
+  const gmList = pickerOf(gm, 'Choose a creature')
+  await gmList.getByText('7 creatures of CR 4 or lower', { exact: true }).waitFor({ timeout: 30_000 }).catch(() => {})
+  const gmNames = await cardNames(gmList)
+  await gmList.getByRole('button', { name: 'Back', exact: true }).click()
+  await gm.page.keyboard.press('Escape')
+  await gmPoly.waitFor({ state: 'hidden', timeout: 10_000 })
+  const gmListing = rowsSince(gmAsked)
+  check(gmListing.length === 1 && gmListing[0].kind === 'summonCreatures'
+    && sameJson(gmListing[0].payload.summonCreatures, { item: POLY.item, activity: POLY.activity, profile: POLY.profile, level: 4 })
+    && same(gmNames, BEASTS_4) && transformRequests() === gmTransforms,
+    `Choose… lists Polymorph's seven Beasts at the 4th, strongest first, and closed nothing's cast: the listing alone asked (${gmNames.join(', ')}; ${JSON.stringify(gmListing.map(row => row.kind))})`)
+  await gm.view.close()
+
   part('11. shapes of the pack')
   // Parts 4 and 9 spent his 3rd-level slots: his three back, as after a long rest.
   await thorin.update({ 'system.spells.spell3.value': 3 })
@@ -1084,6 +1162,40 @@ if (TRANSFORMS && !MIDI) {
     `cast at Gorrak with the Wolf, Midi-QOL transforms him as it's cast, no browser opened (${JSON.stringify(request.payload.transform)}, ${made.status}, ${transformed.join(', ')})`)
   const said = await trayShows(alice, 'transformed into')
   check(/Cast at the table · Gorrak transformed into a Wolf/.test(said), `the tray: "${said}"`)
+
+  // New (item 135): from the Gamemaster's seat, Polymorph has Cast, where it was used in Foundry,
+  // its Creature row as the player's, and Choose… listing the seven; closed with nothing cast,
+  // Gorrak the Wolf already.
+  const gm = await browse({ width: 1280, height: 900, path: `/campaigns/${A}/characters/thorin`, toasts: false })
+  await gm.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
+  await gm.tab('Spells')
+  const gmCast = button(gm, 'Cast Polymorph')
+  await gmCast.waitFor({ timeout: 20_000 }).catch(() => {})
+  const gmHasCast = await gmCast.count() === 1
+  const gmPoly = pickerOf(gm, 'Polymorph')
+  if (gmHasCast) {
+    await gmCast.click()
+    await gmPoly.waitFor({ timeout: 10_000 })
+  }
+  const gmCreature = gmPoly.getByRole('group', { name: 'Creature', exact: true })
+  const gmRow = ((await gmCreature.count()) ? await gmCreature.textContent() : '').replace(/\s+/g, ' ').trim()
+  check(gmHasCast && /Choose the creature: the game transforms them as it’s cast\./.test(gmRow) && await gmPoly.getByRole('button', { name: 'Choose a creature', exact: true }).count() === 1,
+    `at the Gamemaster's seat Polymorph has Cast, its Creature row saying the game transforms them as it's cast, with Choose… ("${gmRow}")`)
+  const gmAsked = requests()
+  const gmTransforms = transformRequests()
+  await gmPoly.getByRole('button', { name: 'Choose a creature', exact: true }).click()
+  const gmList = pickerOf(gm, 'Choose a creature')
+  await gmList.getByText('7 creatures of CR 4 or lower', { exact: true }).waitFor({ timeout: 30_000 }).catch(() => {})
+  const gmNames = await cardNames(gmList)
+  await gmList.getByRole('button', { name: 'Back', exact: true }).click()
+  await gm.page.keyboard.press('Escape')
+  await gmPoly.waitFor({ state: 'hidden', timeout: 10_000 })
+  const gmListing = rowsSince(gmAsked)
+  check(gmListing.length === 1 && gmListing[0].kind === 'summonCreatures'
+    && sameJson(gmListing[0].payload.summonCreatures, { item: POLY.item, activity: POLY.activity, profile: POLY.profile, level: 4 })
+    && same(gmNames, BEASTS_4) && transformRequests() === gmTransforms,
+    `Choose… lists Polymorph's seven Beasts at the 4th, strongest first, and closed nothing's cast: the listing alone asked (${gmNames.join(', ')}; ${JSON.stringify(gmListing.map(row => row.kind))})`)
+  await gm.view.close()
 } else if (!TRANSFORMS) {
   // Modules 0.53.0, 0.57.0 and 0.58.0 cast no transformation with a choice from here: Polymorph has
   // no Cast, and no request names a transformation. Module 0.58.0 uses Shapes of the Pack as it is,
