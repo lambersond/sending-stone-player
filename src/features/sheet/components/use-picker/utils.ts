@@ -630,8 +630,8 @@ export function summonLine(role: SeatRole): string {
  * the Gamemaster, or the Gamemaster's seat, can check in Foundry who the area catches, where the
  * game draws Place area on its card (`areaCheck`). Nothing for anything but an area's tick list,
  * a use's or an area attack's, nor for a use cast from here as it is (its activity's `inFoundry`),
- * ticked at where the game takes its targets (`asIsTargets`, item 174), whose card keeps dnd5e's
- * own Place Measured Template.
+ * ticked at where the game takes its targets (`asIsTargets`, item 174), whose card keeps its Place
+ * Measured Template, dnd5e's or Midi's.
  */
 export function areaCheckLine(
   whom: Whom,
