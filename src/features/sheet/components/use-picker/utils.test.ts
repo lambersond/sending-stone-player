@@ -2052,6 +2052,19 @@ describe('use-picker utils for the area check, from module 0.62.0 (item 175)', (
       'player',
       undefined,
     ],
+    // Its card keeps Place Measured Template whatever its kind, though the Gamemaster transforms
+    // from it rather than finishing it there (`finishedFromCard`).
+    [
+      'nothing for a transformation cast from here as it is',
+      ticks(true),
+      true,
+      using({
+        ...fireball,
+        activity: { ...fireball.activity!, type: 'transform', inFoundry: true },
+      }),
+      'player',
+      undefined,
+    ],
   ])('says %s', (_, whom, areaCheck, picking, role, line) => {
     expect(areaCheckLine(whom, areaCheck, picking, role)).toBe(line)
   })

@@ -6,6 +6,7 @@ import {
   inFoundryNote,
   ledAction,
   otherActivities,
+  rowNotes,
   slotNote,
   viewOf,
   waysOf,
@@ -313,6 +314,35 @@ describe('viewOf while Cast is turned off with no slots left', () => {
     const view = viewOf(companion, book(0, 0), using())
     expect(view.uses.chip).toBeUndefined()
     expect(view.off.chip).toBe(true)
+  })
+
+  // Item 174 with it: a spell finished from its card in Foundry greys as any other, its row still
+  // saying who finishes it.
+  it('greys the Cast of a spell finished from its card, its row saying both', () => {
+    const command = sheetAction({
+      id: 'command',
+      name: 'Command',
+      type: 'spell',
+      level: 1,
+      activity: { ...utilityUse('order'), type: 'order', inFoundry: true },
+    })
+    const spellbook = book(0, 0).map(section =>
+      section.id === 'spell1'
+        ? {
+            ...section,
+            spells: [sheetSpell({ id: 'command', name: 'Command' })],
+          }
+        : section,
+    )
+    const view = viewOf(command, spellbook, using())
+    expect(view.off.chip).toBe(true)
+    expect(
+      rowNotes(command, {
+        spent: view.spent,
+        foundry: false,
+        role: 'player',
+      }).filter(Boolean),
+    ).toEqual(['No slots left', 'Gamemaster finishes'])
   })
 
   // A concentration spell's later damage is rolled while it's held, which no slot is spent on.

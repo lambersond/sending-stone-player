@@ -1088,6 +1088,16 @@ describe('utils/roll-requests', () => {
       ).toBeUndefined()
     })
 
+    // Module 0.62.0 (Q2): a held spell's later part is counted at the level it's held at, whatever
+    // slots are left, with none chosen.
+    it('takes as many targets as a held part takes at the level it’s held at, from module 0.62.0 (Q2)', () => {
+      const held = cleric(0, 0)
+      const bless = held.actions[0].actions[2]
+      held.actions[0].actions[2] = { ...bless, consumesSlot: false, heldAt: 3 }
+      const four = ['c-goblin', 'c-hob', 'c-ogre', 'c-vex']
+      expect(check(useRequest('bless', 'blessing', four), held)).toBeUndefined()
+    })
+
     it('takes more targets than a count where the game takes them, from module 0.56.0, but where it holds the count', () => {
       const four = ['c-goblin', 'c-hob', 'c-ogre', 'c-vex']
       const more = (input: RollRequestInput, sheet = cleric()) =>

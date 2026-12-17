@@ -165,6 +165,8 @@ const renderPicker = (
     moreTargets,
     areaCheck,
     seat,
+    book = spellbook,
+    castOff,
   }: {
     combat?: TableCombat | null
     last?: string
@@ -175,6 +177,10 @@ const renderPicker = (
     areaCheck?: boolean
     /** The Gamemaster's seat (#156), where it's opened there; a player's page has none. */
     seat?: TableSeat
+    /** The slots and spells it's made with, `spellbook`'s unless given. */
+    book?: SheetSpellSection[]
+    /** Whether the seat's switch greys a use with no slot left for it (item 139). */
+    castOff?: boolean
   } = {},
 ) => {
   const onPick = jest.fn()
@@ -183,13 +189,14 @@ const renderPicker = (
     <UsePicker
       picking={picking}
       combat={combat ?? undefined}
-      spellbook={spellbook}
+      spellbook={book}
       casts={casts}
       last={last}
       areas={areas}
       selfTargets={selfTargets}
       moreTargets={moreTargets}
       areaCheck={areaCheck}
+      castOff={castOff}
       onPick={onPick}
       onClose={onClose}
     />
@@ -3402,6 +3409,27 @@ describe('components/character-sheet/use-picker, a transformation with a choice,
   })
 })
 
+/**
+ * `spellbook` with so many 1st- and 3rd-level slots left, its 2nd's spent, and these spells listed
+ * at the 1st besides its own.
+ */
+const slotsLeft = (
+  first: number,
+  third: number,
+  listed: SheetSpellSection['spells'] = [],
+): SheetSpellSection[] => {
+  const [one, two, three] = spellbook
+  return [
+    {
+      ...one,
+      slots: { ...one.slots!, value: first },
+      spells: [...one.spells, ...listed],
+    },
+    two,
+    { ...three, slots: { ...three.slots!, value: third } },
+  ]
+}
+
 // Module 0.62.0 (item 174): a spell the app can't use itself, of a kind it doesn't know, cast from
 // here: who finishes it said above Cast. Its targets where the game takes them are the pane's
 // wiring, in character-pane.integration.test.tsx.
@@ -3438,20 +3466,51 @@ describe('components/character-sheet/use-picker for a use finished in Foundry, f
     ).toBe(true)
     expect(screen.queryByText(/^Your Gamemaster finishes/)).toBeNull()
   })
+
+  /** Command listed at the 1st level, whose slots it's cast with. */
+  const listed = [sheetSpell({ id: 'command', name: 'Command' })]
+
+  // Item 139's switch on: it greys as any spell with no slot left, still saying who finishes it.
+  it('greys Cast with every slot spent and the switch on, still saying who finishes it (item 139)', () => {
+    renderPicker(using(command), {
+      book: slotsLeft(0, 0, listed),
+      castOff: true,
+    })
+    expect(
+      screen.getByText('Your Gamemaster finishes it in Foundry from the card.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cast' })).toBeDisabled()
+  })
+
+  it('asks first with only a higher slot left and the switch on, then casts with it (item 139, Q3)', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderPicker(using(command), {
+      book: slotsLeft(0, 1, listed),
+      castOff: true,
+    })
+    await user.click(screen.getByRole('button', { name: 'Cast' }))
+    const asked = screen.getByRole('dialog', {
+      name: 'Cast with a 3rd-level spell slot?',
+    })
+    await user.click(within(asked).getByRole('button', { name: 'Cast' }))
+    expect(onPick).toHaveBeenCalledWith({ targets: [], slot: 'spell3' })
+  })
 })
+
+/** Spirit Guardians' save each turn, the spell held at 3rd level, at one target or an area. */
+const heldAura = (targets: Partial<SheetUse['targets']>) =>
+  spell('shield', 'Shield (Emanation Save)', 1, {
+    activity: use('save', targets),
+    consumesSlot: false,
+    heldAt: 3,
+  })
 
 // Module 0.62.0 (Q2): a held spell's later part, used at the level it was cast at, spending none:
 // the level said in place of its slots.
 describe('components/character-sheet/use-picker for a held spell’s later part, from module 0.62.0 (Q2)', () => {
   it('says the level it’s held at in place of the slots, and uses it at that level with none', async () => {
     const user = userEvent.setup()
-    // Spirit Guardians' save each turn, the spell held at 3rd level.
-    const aura = spell('shield', 'Shield (Emanation Save)', 1, {
-      activity: use('save', { count: 1 }),
-      consumesSlot: false,
-      heldAt: 3,
-    })
-    const { onPick } = renderPicker(using(aura))
+    const { onPick } = renderPicker(using(heldAura({ count: 1 })))
 
     expect(
       screen.getByText('As cast at the 3rd level · no slot spent'),
@@ -3462,5 +3521,40 @@ describe('components/character-sheet/use-picker for a held spell’s later part,
     ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /^Goblin$/ }))
     expect(onPick).toHaveBeenCalledWith({ targets: [fight.combatants[0]] })
+  })
+
+  // Item 139's switch on: a held part spends no slot, so it's never greyed, and never asks before a
+  // higher one, which only a slot left above its level could ask of.
+  it.each([
+    ['every slot spent', slotsLeft(0, 0)],
+    ['its 1st-level slots spent and a 3rd left', slotsLeft(0, 1)],
+  ])(
+    'is used at once with %s and the switch on (item 139)',
+    async (_name, book) => {
+      const user = userEvent.setup()
+      const { onPick } = renderPicker(using(heldAura({ count: 1 })), {
+        book,
+        castOff: true,
+      })
+      await user.click(screen.getByRole('button', { name: /^Goblin$/ }))
+      expect(onPick).toHaveBeenCalledWith({ targets: [fight.combatants[0]] })
+    },
+  )
+
+  // Module 0.62.0 (item 175): an area's held part says its level first, as any held part, and its
+  // list still says who can check the area, as any area's.
+  it('says the level it’s held at above an area’s list, which says who can check the area (item 175)', () => {
+    renderPicker(using(heldAura({ area: true })), { areaCheck: true })
+    expect(
+      comesBefore(
+        screen.getByText('As cast at the 3rd level · no slot spent'),
+        screen.getByText(/^Tick who is caught in the area\./),
+      ),
+    ).toBe(true)
+    expect(
+      screen.getByText(
+        'Your Gamemaster can check in Foundry who the area catches.',
+      ),
+    ).toBeInTheDocument()
   })
 })
