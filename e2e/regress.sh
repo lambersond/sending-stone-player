@@ -404,15 +404,16 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # Change…; cast with the Wolf, the tray's "…places 2 × Wolf", the card's line and the Gamemaster's
 # Shift-click words; the card's Summon placing the Wolves without dnd5e's compendium browser and
 # Shift-click opening it; the list at 390 and 1280, nothing of it below Choose; the Gamemaster's
-# seat choosing none; and module 0.57.0, its picker's Creature row with no Choose…, nothing listed
-# or sent, the browser opened. v0.59 (item 123): at 390, Tab reaching only the chosen Creature and
-# Type, then Cast, one stop a row; Right on Bat choosing Cat, focus with it, Left back and Left
-# again wrapping to Owl. v0.59 (item 132): the hello's transforms and the app's transforms: 1;
-# Polymorph cast from the player, Choose… listing its seven Beasts at the 4th, the Wolf chosen, cast
-# at Gorrak, the tray's "…transforms Gorrak into a Wolf from the card", the card's flag and line;
-# its Transform making Gorrak the Wolf with no browser, Shift-click opening it; the picker at 390
-# and 1280; Shapes of the Pack's Form by level, the arrows, cast as the Riding Horse; under MIDI=1
-# Polymorph Midi-QOL's own, Gorrak transformed as it's cast; and with modules 0.53.0, 0.57.0 and
+# seat choosing none, or from module 0.62.0 (item 135) offering Choose… too; and module 0.57.0, its
+# picker's Creature row with no Choose…, nothing listed or sent, the browser opened. v0.59
+# (item 123): at 390, Tab reaching only the chosen Creature and Type, then Cast, one stop a row;
+# Right on Bat choosing Cat, focus with it, Left back and Left again wrapping to Owl. v0.59
+# (item 132): the hello's transforms and the app's transforms: 1; Polymorph cast from the player,
+# Choose… listing its seven Beasts at the 4th, the Wolf chosen, cast at Gorrak, the tray's
+# "…transforms Gorrak into a Wolf from the card", the card's flag and line; its Transform making
+# Gorrak the Wolf with no browser, Shift-click opening it; the picker at 390 and 1280; Shapes of the
+# Pack's Form by level, the arrows, cast as the Riding Horse; under MIDI=1 Polymorph Midi-QOL's own,
+# Gorrak transformed as it's cast; and with modules 0.53.0, 0.57.0 and
 # 0.58.0 no Cast for Polymorph, 0.58.0 using Shapes of the Pack and Shape of the Wolf as they are.
 # Batch 20 (module 0.62.0, the stand-in's version now): the app's answer's inFoundry: 2,
 # featureSlots: 2 and heldAt: 1; item 135 at the Gamemaster's seat, Conjure Animals' six Beasts
