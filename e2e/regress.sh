@@ -418,13 +418,19 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # featureSlots: 2 and heldAt: 1; item 135 at the Gamemaster's seat, Conjure Animals' six Beasts
 # listed from it, the Wolf chosen, its × "Clear", cast, "…you place 2 × Wolf", the listing kept
 # from the player's table view; Polymorph's seven listed there, nothing cast, and under MIDI=1 its
-# Cast, the game transforming them as it's cast.
-run summons 74 SHOTS=$O/shots-summons
-run summons 65 MIDI=1
-run summons 74 DND5E6=1
+# Cast, the game transforming them as it's cast. Item 174's finishing line above the 2024 Conjure
+# Animals' Cast, "Your Gamemaster finishes it in Foundry from the card.", and at the Gamemaster's
+# seat "You finish" in its row and picker; Q2, its save while Thorin concentrates on it held at the
+# 4th on his sheet, used at once with no picker, no slot spent and no concentration begun again,
+# and in the plain run, Alice's "Turn off Cast with no slots left" on with every slot spent, the
+# spell's Cast greyed and the save's chip bright, then off; with module 0.58.0 its slot row and a
+# slot spent, given back.
+run summons 79 SHOTS=$O/shots-summons
+run summons 69 MIDI=1
+run summons 78 DND5E6=1
 run summons 6 SKEW=053 MODULE=$O/module-0.53.0
 run summons 38 SKEW=057 MODULE=$O/module-0.57.0
-run summons 57 SKEW=058 MODULE=$O/module-0.58.0
+run summons 61 SKEW=058 MODULE=$O/module-0.58.0
 # Guest access (v0.61, item 107): the Gamemaster lends Bob's Thorin to Carol, who plays Vex; the
 # form's words, the toast, "Played by Carol" and focus; Carol's list, her strip, the Lent pill,
 # Thorin's own sheet and her cog's Give back, at 390 and 360; her Perception check made in Foundry
