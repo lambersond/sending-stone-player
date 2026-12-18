@@ -398,8 +398,8 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # Animals, its creature found nowhere, cast at the 4th with only its level asked, nothing placed;
 # since v0.62 (item 174) its row "Gamemaster finishes" and the tray's "…your Gamemaster finishes it
 # from its card in Foundry", and at the Gamemaster's seat "…you finish it from its card in Foundry";
-# with module 0.53.0 "Used in Foundry" and no Cast. v0.58 (item 130): the app answers summons:
-# 2; Conjure Animals' How many and Creature rows; Choose…, its six Beasts from the campaign's
+# with module 0.53.0 "Used in Foundry" and no Cast. v0.58 (item 130): the app answers summons: 2;
+# Conjure Animals' How many and Creature rows; Choose…, its six Beasts from the campaign's
 # compendium listed strongest first, searched, the arrows' check, Choose Wolf, focus on Back then on
 # Change…; cast with the Wolf, the tray's "…places 2 × Wolf", the card's line and the Gamemaster's
 # Shift-click words; the card's Summon placing the Wolves without dnd5e's compendium browser and
@@ -413,21 +413,22 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # "…transforms Gorrak into a Wolf from the card", the card's flag and line; its Transform making
 # Gorrak the Wolf with no browser, Shift-click opening it; the picker at 390 and 1280; Shapes of the
 # Pack's Form by level, the arrows, cast as the Riding Horse; under MIDI=1 Polymorph Midi-QOL's own,
-# Gorrak transformed as it's cast; and with modules 0.53.0, 0.57.0 and
-# 0.58.0 no Cast for Polymorph, 0.58.0 using Shapes of the Pack and Shape of the Wolf as they are.
+# Gorrak transformed as it's cast; and with modules 0.53.0, 0.57.0 and 0.58.0 no Cast for
+# Polymorph, 0.58.0 using Shapes of the Pack and Shape of the Wolf as they are.
 # Batch 20 (module 0.62.0, the stand-in's version now): the app's answer's inFoundry: 2,
 # featureSlots: 2 and heldAt: 1; item 135 at the Gamemaster's seat, Conjure Animals' six Beasts
-# listed from it, the Wolf chosen, its × "Clear", cast, "…you place 2 × Wolf", the listing kept
-# from the player's table view; Polymorph's seven listed there, nothing cast, and under MIDI=1 its
-# Cast, the game transforming them as it's cast. Item 174's finishing line above the 2024 Conjure
-# Animals' Cast, "Your Gamemaster finishes it in Foundry from the card.", and at the Gamemaster's
-# seat "You finish" in its row and picker; Q2, its save while Thorin concentrates on it held at the
-# 4th on his sheet, used at once with no picker, no slot spent and no concentration begun again,
-# and in the plain run, Alice's "Turn off Cast with no slots left" on with every slot spent, the
-# spell's Cast greyed and the save's chip bright, then off; with module 0.58.0 its slot row and a
-# slot spent, given back. Item 181: the held save's damage on its own, its chip asking nothing, no
-# slot named, rolled at the 4th held, 4d8 = 24 with sixes, no slot spent, Thorin's concentration
-# kept; with module 0.58.0 its slot chips, rolled at the preset with nothing spent.
+# listed from it, the Wolf chosen, its × "Clear", cast, "…you place 2 × Wolf", the listing kept from
+# the player's table view; Polymorph's seven listed there, nothing cast, and under MIDI=1 its Cast,
+# the game transforming them as it's cast. Item 174's finishing line above the 2024 Conjure Animals'
+# Cast, "Your Gamemaster finishes it in Foundry from the card.", and at the Gamemaster's seat "You
+# finish" in its row and picker; Q2, its save while Thorin concentrates on it held at the 4th on his
+# sheet, opened in a fight with Gorrak, its picker saying "As cast at the 4th level · no slot spent"
+# in place of the slot row, used at no one, no slot spent and no concentration begun again, and in
+# the plain run, Alice's "Turn off Cast with no slots left" on with every slot spent, the spell's
+# Cast greyed and the save's chip bright, then off; with module 0.58.0 its slot row and a slot
+# spent, given back. Item 181: the held save's damage on its own, its chip asking nothing, no slot
+# named, rolled at the 4th held, 4d8 = 24 with sixes, no slot spent, Thorin's concentration kept;
+# with module 0.58.0 its slot chips, rolled at the preset with nothing spent.
 run summons 80 SHOTS=$O/shots-summons
 run summons 70 MIDI=1
 run summons 79 DND5E6=1
