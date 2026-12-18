@@ -29,13 +29,15 @@
 //    Gamemaster's seat "You finish", "You finish it in Foundry from the card." and "…you finish it
 //    from its card in Foundry". With module 0.53.0, "Used in Foundry" and no Cast.
 // 8b. Since v0.62 (item 174, Q2), its save while Thorin concentrates on it at the 4th: held at the
-//    4th on his sheet, asking nothing out of an encounter, no slot row, its chip using it at once;
+//    4th on his sheet; opened in a fight with Gorrak, the page read afresh, its picker saying "As
+//    cast at the 4th level · no slot spent" in place of the slot row, the fight's creatures listed;
 //    used at no one as a save, no slot spent, no concentration begun again; with every slot spent
 //    and "Turn off Cast with no slots left" on, its chip still bright. With module 0.58.0, its
 //    picker's slot row, and a slot spent. Since v0.62 (item 181), its damage on its own (the 2024
-//    spell's 3d8, a d8 more a level above the 3rd) while it's held: its chip asking nothing, no slot
-//    named, rolled at the 4th, 4d8 = 24 with sixes, no slot spent, Thorin's concentration kept. With
-//    module 0.58.0, its picker's slot chips, rolled at the one preset with nothing spent.
+//    spell's 3d8, a d8 more a level above the 3rd) while it's held: its chip asking nothing, no
+//    slot named, rolled at the 4th, 4d8 = 24 with sixes, no slot spent, Thorin's concentration
+//    kept. With module 0.58.0, its picker's slot chips, rolled at the one preset with nothing
+//    spent.
 // 9. Since v0.58 (item 130), the creature of a summoning by Challenge Rating chosen in the app, from the
 //    campaign's compendium (transform5e.mjs's pack stand-in): Conjure Animals at the 3rd as "2 ×
 //    Challenge Rating of 1 or lower", Choose…, its six Beasts strongest first, searched and checked
