@@ -62,11 +62,11 @@ so an item from it is named with its number when it was built, which may since b
   nor for an area Midi-QOL places around the caster. Above the list where the player ticks those in
   the area, the picker says "Your Gamemaster can check in Foundry who the area catches.", or at the
   Gamemaster's seat "You can check in Foundry who the area catches.", and Help's Rolling gains
-  Areas., which says what the Gamemaster can do. The line and Help say so too for a Midi-QOL area
-  around the caster and a Self area such as Spirit Guardians', whose cards have no Place area
-  (ROADMAP's known limits). Needs Sending Stone 0.62.0 in Foundry; with an older one, the card keeps
-  dnd5e's or Midi-QOL's button alone, and the picker and Help say nothing of it. (app and module,
-  item 175)
+  Areas., which says what the Gamemaster can do. The line and Help say so too under Midi-QOL for an
+  emanation with no template and for a Self area Midi places around the caster, such as Spirit
+  Guardians', whose cards have no Place area (ROADMAP's known limits). Needs Sending Stone 0.62.0 in
+  Foundry; with an older one, the card keeps dnd5e's or Midi-QOL's button alone, and the picker and
+  Help say nothing of it. (app and module, item 175)
 - **A slot given back at the level chosen.** Font of Magic's Regain Spell Slot, and any feature's
   way that gives a spell slot back, gives it back at the level the player chooses. Its row says
   "Regains a spell slot"; its Use's picker has a Slot to regain row of the levels the character has
@@ -565,11 +565,12 @@ so an item from it is named with its number when it was built, which may since b
   line that a click's toast lies over the second list's first favorite at about 1296 to 1435 px
   names each list's now, as the toasts keep to the sheet's side. Its line that under Midi-QOL with
   Auto Target on an area's card has no Place Template button is said of a module before 0.62.0; and
-  a new one says the picker's area line and Help's Areas. show for an area Midi-QOL places around
-  its caster without a template, and for a Self area such as Spirit Guardians', whose cards get no
-  Place area. Another new one says that Place area reads neither a token's elevation nor the scene's
-  levels, so that an area on one level catches a token below it. Item 167, in no batch, gains that
-  batch 19's final checks met it again, under `MIDI=1`, and that it passed run again alone. (app)
+  a new one says that under Midi-QOL the picker's area line and Help's Areas. show for an emanation
+  with no template and for a Self area Midi places around its caster, such as Spirit Guardians',
+  whose cards get no Place area. Another new one says that Place area reads neither a token's
+  elevation nor the scene's levels, so that an area on one level catches a token below it. Item 167,
+  in no batch, gains that batch 19's final checks met it again, under `MIDI=1`, and that it passed
+  run again alone. (app)
 
 ## v0.61.0-rc
 

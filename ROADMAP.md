@@ -1607,10 +1607,10 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   it before the damage has Midi target whoever is in the template. From 0.62.0 the card has Place
   area at once where the app rolls none of the damage, as with no damage at all, and otherwise Place
   area once the damage is rolled (item 175).
-- The picker's line above the list where the player ticks those in an area, "Your Gamemaster can
-  check in Foundry who the area catches.", and Help's Areas. show too for an area Midi-QOL places
-  around its caster without a template, and for a Self area of a radius or a square radius, such as
-  Spirit Guardians'; neither's card gets Place area.
+- Under Midi-QOL, the picker's line above the list where the player ticks those in an area, "Your
+  Gamemaster can check in Foundry who the area catches.", and Help's Areas. show too for an
+  emanation with no template and for a Self area of a radius or a square radius that Midi places
+  around its caster, such as Spirit Guardians'; neither's card gets Place area.
 - Under Midi-QOL with Auto Target off, its default, the damage of an area that isn't an attack can't
   be rolled from the app while the Gamemaster views another scene, or another level than one of its
   targets', unless Allow targets off your screen is on; then Midi applies it only to those their
