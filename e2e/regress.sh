@@ -424,13 +424,15 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # 4th on his sheet, used at once with no picker, no slot spent and no concentration begun again,
 # and in the plain run, Alice's "Turn off Cast with no slots left" on with every slot spent, the
 # spell's Cast greyed and the save's chip bright, then off; with module 0.58.0 its slot row and a
-# slot spent, given back.
-run summons 79 SHOTS=$O/shots-summons
-run summons 69 MIDI=1
-run summons 78 DND5E6=1
+# slot spent, given back. Item 181: the held save's damage on its own, its chip asking nothing, no
+# slot named, rolled at the 4th held, 4d8 = 24 with sixes, no slot spent, Thorin's concentration
+# kept; with module 0.58.0 its slot chips, rolled at the preset with nothing spent.
+run summons 80 SHOTS=$O/shots-summons
+run summons 70 MIDI=1
+run summons 79 DND5E6=1
 run summons 6 SKEW=053 MODULE=$O/module-0.53.0
 run summons 38 SKEW=057 MODULE=$O/module-0.57.0
-run summons 61 SKEW=058 MODULE=$O/module-0.58.0
+run summons 62 SKEW=058 MODULE=$O/module-0.58.0
 # Guest access (v0.61, item 107): the Gamemaster lends Bob's Thorin to Carol, who plays Vex; the
 # form's words, the toast, "Played by Carol" and focus; Carol's list, her strip, the Lent pill,
 # Thorin's own sheet and her cog's Give back, at 390 and 360; her Perception check made in Foundry

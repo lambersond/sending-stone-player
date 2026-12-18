@@ -32,7 +32,10 @@
 //    4th on his sheet, asking nothing out of an encounter, no slot row, its chip using it at once;
 //    used at no one as a save, no slot spent, no concentration begun again; with every slot spent
 //    and "Turn off Cast with no slots left" on, its chip still bright. With module 0.58.0, its
-//    picker's slot row, and a slot spent.
+//    picker's slot row, and a slot spent. Since v0.62 (item 181), its damage on its own (the 2024
+//    spell's 3d8, a d8 more a level above the 3rd) while it's held: its chip asking nothing, no slot
+//    named, rolled at the 4th, 4d8 = 24 with sixes, no slot spent, Thorin's concentration kept. With
+//    module 0.58.0, its picker's slot chips, rolled at the one preset with nothing spent.
 // 9. Since v0.58 (item 130), the creature of a summoning by Challenge Rating chosen in the app, from the
 //    campaign's compendium (transform5e.mjs's pack stand-in): Conjure Animals at the 3rd as "2 ×
 //    Challenge Rating of 1 or lower", Choose…, its six Beasts strongest first, searched and checked
@@ -228,9 +231,14 @@ const thorin = character({ id: 'thorin', name: 'Thorin', owners: ['alice'], mods
     // Dexterity save after its summon. Changed on purpose (item 174, Q2): the save takes its spell's
     // duration, concentration with it, as a dnd5e activity that doesn't override it does (5.3.3
     // base-activity.mjs:579, spell.mjs:414), so that 8b's held save asks for concentration and the
-    // module's not beginning it is read.
+    // module's not beginning it is read. Changed on purpose (item 181): its 3d8 grows a d8 for each
+    // level above the 3rd it's cast at, as the 2024 spell's does (dnd5e's whole scaling, the
+    // stand-in's `scaling: 1`), and is labelled as dnd5e labels it on the sheet (`labels.damage`, at
+    // the spell's own level), so that 8b's damage on its own has its chip and at the 4th held rolls
+    // the 4th's dice.
     (spell => ({ ...spell, activities: [...spell.activities, { id: 'caDexSave0000000', type: 'save', save: ['dex'], dc: 13, affects: 'creature',
-      activation: { type: 'action', value: 1 }, duration: { override: false }, damage: [{ number: 3, denomination: 8, types: ['slashing'] }] }] }))(summonSpell('conjureLost', 'Conjure Animals (2024)', 3, {
+      activation: { type: 'action', value: 1 }, duration: { override: false }, damage: [{ number: 3, denomination: 8, types: ['slashing'], scaling: 1 }],
+      labels: { damage: [{ formula: '3d8', damageType: 'slashing', label: '3d8 Slashing' }] } }] }))(summonSpell('conjureLost', 'Conjure Animals (2024)', 3, {
       id: 'phbsplConjureAni', profiles: [profile('spectralProfile0', { uuid: 'Compendium.dnd5e.actors24.Actor.phbSpectralAnima' })],
     }, { properties: ['concentration'] })),
     // Pack of Wolves, a feature: two wolves, once a day.
@@ -698,8 +706,9 @@ if (CASTS) {
 // 4th, its picker asking only the level and saying the Gamemaster finishes it from the card, a
 // 4th-level slot spent, its card posted, nothing placed, the tray saying the Gamemaster finishes it
 // from its card in Foundry, and at the Gamemaster's seat that they do, in their own words. Since
-// v0.62 (Q2, 8b), its save as Thorin concentrates on it: used at the 4th, spending nothing. With
-// module 0.53.0 or 0.57.0 it's Foundry's, its row saying so, with no Cast.
+// v0.62 (Q2, 8b), its save as Thorin concentrates on it: used at the 4th, spending nothing, and
+// (item 181) its damage on its own rolled at the 4th, spending nothing. With module 0.53.0 or 0.57.0
+// it's Foundry's, its row saying so, with no Cast.
 part('8. a summoning whose creature is lost')
 {
   await alice.tab('Spells')
@@ -829,6 +838,75 @@ part('8. a summoning whose creature is lost')
         `used at no one as a save, no slot spent and no concentration begun again (${JSON.stringify(held.request.payload)}; ${held.made.status}; slots ${JSON.stringify(heldBefore)} to ${JSON.stringify(slots())}; concentrating ${concentratingBefore.join(', ')} to ${concentrations().join(', ')}; damage ${followUps().join(', ') || 'none'})`)
     }
     await endFight()
+    // New (item 181): its damage on its own, Thorin still concentrating on the spell cast at the
+    // 4th, its 3d8 and a d8 a level above the 3rd. From module 0.62.0 it's rolled at the level held:
+    // with "Damage on its own" on, its chip asks nothing (no slot to choose, nothing it spends), and
+    // the game rolls the 4th's 4d8, its card naming the 4th, no slot spent, Thorin's concentration
+    // the same one. With module 0.58.0, its picker's slot chips, rolled at the one preset with
+    // nothing spent. Alice's d8s fixed at sixes; the switch off again after.
+    {
+      const settings = alice.page.getByRole('dialog', { name: 'Settings' })
+      const aloneSwitch = settings.getByRole('switch', { name: 'Damage on its own', exact: true })
+      const setAlone = async on => {
+        await alice.page.getByRole('button', { name: 'Settings', exact: true }).first().click()
+        await aloneSwitch.waitFor({ timeout: 15_000 })
+        if ((await aloneSwitch.isChecked()) !== on) await aloneSwitch.locator('xpath=ancestor::label[1]').click()
+        await until(async () => (await aloneSwitch.isChecked()) === on, `"Damage on its own" ${on ? 'on' : 'off'}`, 5_000)
+        await alice.page.keyboard.press('Escape')
+        await settings.waitFor({ state: 'detached' })
+      }
+      await setAlone(true)
+      await showSave()
+      const damageChip = alice.page.getByRole('tabpanel').getByRole('button', { name: /^Conjure Animals \(2024\).* damage, .*, goes to the table on its own$/ }).first()
+      const chipShown = await damageChip.waitFor({ timeout: 15_000 }).then(() => true, () => false)
+      if (!chipShown) {
+        const rowButtons = await alice.page.getByRole('tabpanel').getByRole('button', { name: /^Conjure Animals \(2024\)/ })
+          .evaluateAll(all => all.map(el => el.getAttribute('aria-label') ?? el.textContent.trim()))
+        const plans = []
+        JSON.stringify(postsOf('character.updated').filter(post => post.data?.character?.id === 'thorin' && post.data.character.sheet).at(-1)?.data.character.sheet ?? {}, (key, value) => {
+          if (value?.activity?.id === 'caDexSave0000000') plans.push({ damage: value.damage, tableDamage: value.tableDamage ?? null, heldAt: value.heldAt ?? null })
+          return value
+        })
+        throw new Error(`no damage chip going on its own: its row's buttons ${JSON.stringify(rowButtons)}; its sheet's ${JSON.stringify(plans).slice(0, 1500)}`)
+      }
+      const chipName = await damageChip.getAttribute('aria-label')
+      const slotsBefore = slots()
+      const concentratingNow = concentrations()
+      /** What the picker asked, if it opened: its rows of chips and its switch's words. */
+      let asked = null
+      await alice.page.evaluate(() => { globalThis.__random ??= Math.random; Math.random = () => (6 - 0.5) / 8 })
+      const alone = await sent(async () => {
+        await damageChip.click()
+        if (!(await savePicker.waitFor({ timeout: 3_000 }).then(() => true, () => false))) return
+        const rows = await savePicker.getByRole('radiogroup').evaluateAll(all => all.map(group => [group.getAttribute('aria-label') ?? group.querySelector('legend')?.textContent.trim(),
+          [...group.querySelectorAll('[role=radio]')].map(chip => [chip.getAttribute('aria-label') ?? chip.textContent.trim(), chip.getAttribute('aria-checked')])]))
+        const spend = savePicker.getByRole('switch')
+        asked = { rows, spend: await spend.count() ? (await spend.locator('xpath=ancestor::label[1]').textContent()).trim() : null }
+        if (await spend.count() && await spend.isChecked()) await spend.locator('xpath=ancestor::label[1]').click()
+        await savePicker.getByRole('button', { name: 'Roll damage' }).click()
+      }, 'its damage on its own').finally(() => alice.page.evaluate(() => { if (globalThis.__random) Math.random = globalThis.__random }))
+      const card = W.messages.contents.find(message => message.flags?.['sending-stone']?.request === alone.request.id)
+      const roll = card?.rolls?.[0]
+      const chosen = card?.flags?.['sending-stone']?.chosen
+      const said = alone.made.status === 'done' ? await trayShows(alice, 'on its own').catch(() => '') : ''
+      const facts = `"${chipName}": ${JSON.stringify(alone.request.payload)}; ${alone.made.status}${alone.made.result?.reason ? ` ${alone.made.result.reason}` : ''}; ${roll?.formula} = ${roll?.total}, "${card?.flavor}", chosen ${JSON.stringify(chosen)}; asked ${JSON.stringify(asked)}; slots ${JSON.stringify(slotsBefore)} to ${JSON.stringify(slots())}; concentrating ${concentratingNow.join(', ')} to ${concentrations().join(', ')}; the tray "${said}"`
+      if (SKEW058) {
+        const levels = asked?.rows.find(([legend]) => legend === 'At level')?.[1] ?? []
+        const preset = Number(/^(\d+)/.exec(levels.find(([, checked]) => checked === 'true')?.[0] ?? '')?.[1] ?? 0)
+        check(alone.request.kind === 'itemDamage' && levels.length > 1 && preset >= 3 && alone.request.payload.slot === `spell${preset}` && !('consume' in alone.request.payload)
+          && alone.made.status === 'done' && roll?.formula === `${preset}d8` && roll.total === 6 * preset && chosen?.level === preset && / · nothing spent$/.test(card.flavor ?? '')
+          && same(slots(), slotsBefore) && said.includes(`At the table: ${6 * preset} · on its own`),
+          `with module 0.58.0 its damage on its own offers its slot chips, rolled at the one preset, level ${preset}, with nothing spent (${facts})`)
+      } else {
+        check(alone.request.kind === 'itemDamage' && asked === null && alone.request.payload.activity === 'caDexSave0000000'
+          && !('slot' in alone.request.payload) && !('consume' in alone.request.payload) && sameJson(alone.request.payload.dice, [{ faces: 8, results: [6, 6, 6, 6] }])
+          && alone.made.status === 'done' && roll?.formula === '4d8' && roll.total === 24 && chosen?.level === 4 && / · 4th Level · nothing spent$/.test(card.flavor ?? '')
+          && same(slots(), slotsBefore) && same(concentrations(), concentratingNow) && same(concentrations(), concentratingBefore)
+          && said.includes('At the table: 24 · on its own'),
+          `its damage on its own, asking nothing, no slot named: rolled at the 4th held, 4d8 = 24 with sixes, no slot spent, Thorin's concentration the same one (${facts})`)
+      }
+      await setAlone(false)
+    }
     if (PLAIN && !SKEW058) {
       // With every slot spent and "Turn off Cast with no slots left" on, the spell's Cast greys, its
       // held save not: its chip, which is its Go here, stays bright. Then the switch off and the
