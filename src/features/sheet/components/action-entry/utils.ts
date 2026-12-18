@@ -474,8 +474,9 @@ export function slotNote(use: SheetUse | null | undefined): string | undefined {
 /**
  * What a row says of how it's used, alike in a list's row, a table's and an activity's beneath
  * either: what casting it from an item, or using another, costs; from module 0.59.0, the spell slot
- * an activity of anything but a spell spends; whether it's out of slots; from module 0.58.0, who
- * finishes a use made as it is in Foundry; and whether it's used only there.
+ * an activity of anything but a spell spends, or from module 0.62.0 that it gives one back; whether
+ * it's out of slots; from module 0.58.0, who finishes a use made as it is in Foundry; and whether
+ * it's used only there.
  * @param foundry - Whether it's used only in Foundry: an activity's own, or a row's first.
  * @param role - Whose seat it's shown at, which says who finishes a use made as it is.
  */
