@@ -7,7 +7,10 @@ said here of Midi comes from the module's own handling of it and its stand-in,
 `test/fvtt/midi-fake.mjs`. Both repositories change; the batch ships as module 0.62.0
 ([README.md](README.md), "What ships"). Code is cited as path:line in the repository its root
 names: `scripts/`, `test/` and `PROTOCOL.md` are the module's; `src/`, `e2e/` and `ROADMAP.md` the
-app's. Where this plan and [README.md](README.md) differ, README.md wins.
+app's. Where this plan and [README.md](README.md) differ, README.md wins. Changed on 2026-12-17 to
+match the build: the lane wrote into this plan as it built, with module commit 2's paired app commit
+(9d6f5d9): its proofs for the reviewer, said again as built, naming the cases each fails. This line
+is the documents pass's.
 
 ## The items
 
@@ -520,6 +523,26 @@ names there (`summons` and `companionsaves` plain, `MIDI=1` and `DND5E6=1`, `lat
    the hello schema; `gmWith`, `gmSends`, `rollGate`, `seatRolls` and `gmRollsOf` together;
    `choosesCreatures`; Q6's words; Help; their Jest; the e2e checks it breaks (below), the four
    checks of the stored `rollFeatures` among them.
+
+Changed on 2026-12-17 to match the build: beyond what the lane wrote above. The module: T1 also
+checks Brakka's companion sheet as each format changes, `set` at 2 and nothing at 1; T2 also checks
+dnd5e's Wild Shape row's form, "Wolf", and Shape of the Lost, used in Foundry with no form under
+dnd5e as its one creature isn't found, and with no row under Midi-QOL; T3 also checks that a
+companion's listing sent by the Gamemaster is refused `"of"`; U29 sets Thorin's 3rd-level slots to 1
+before its cast, as under Midi-QOL all of them are spent by the end of U26; and PROTOCOL.md's hello
+row moved "last," from `transforms` to `gmCreatures`, which at landing went before cast's
+`asIsTargets`, so "last," stayed with `asIsTargets` until area's `areaCheck` took it. The paired app
+commit's `summons-e2e.mjs` checks `rolls.gmCreatures === true` too. The app: `BridgeFeatures.rolls`
+gains `gmCreatures?: boolean` (`src/types/sending-stone.ts`), which `HELLO_ROLL_FLAGS` needs, as it
+filters that type's keys; `use-picker.test.tsx` covers the Gamemaster's seat in two places, a
+summoning case and a transformation `it.each`; and `summons-e2e.mjs` part 9's flipped check at the
+Gamemaster's seat reads Choose…, the Creature row's words and the legends. There were three app
+commits where two were planned: 4ba19fb updated six routes-golden snapshots that record
+`gmRollsOf`'s new filter, and folded into app commit 2 at landing. A fix, ffa55ba, moved the set row
+and the "a way neither set nor made as it's cast" row out of Polymorph's table in
+`use-picker/utils.test.ts` to Shapes of the Pack's Wolf, with and without `set`, and folded into app
+commit 1. Landed: the module's c7e5bd3 and 8f883eb, the paired app commit 9d6f5d9, and the app's
+b7eb0b4 and b651b29.
 
 ## Tests
 

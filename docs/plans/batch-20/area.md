@@ -11,7 +11,13 @@ what is said of its Regions comes from dnd5e's code and the module's stand-in
 ([README.md](README.md), "What ships"). Code is cited as path:line in the repository its root
 names: `scripts/`, `test/`, `lang/`, `styles/` and `PROTOCOL.md` are the module's; `src/`, `e2e/`
 and `ROADMAP.md` the app's; dnd5e's say so. Where this plan and [README.md](README.md) differ,
-README.md wins, and the difference is in the result's problems.
+README.md wins, and the difference is in the result's problems. Changed on 2026-12-17 to match the
+build: the module lane wrote into this plan as it built, with its paired app commit (f18546d):
+`area-check.mjs` as built, where its line and buttons go on the card, each preview placed in turn,
+Auto Target read as Place area is pressed, Place again keeping the old area until the new one is
+placed, each of an area's documents checked on its own, and v14's Regions as its API documentation
+names them; the harness's rows A1 to A13 as built; and their proofs. The other lines that begin
+"Changed on 2026-12-17" are the documents pass's.
 
 ## The items
 
@@ -347,7 +353,13 @@ a script of its own because it draws on any use's card after the use, apart from
 
 ### The app
 
-Lane 2, after `cast`'s app part (README.md). The line follows the hello's word alone.
+Lane 2, after `cast`'s app part (README.md). The line follows the hello's word alone. Changed on
+2026-12-17 to match the build: built on `slots`' landing beside `cast`'s app part, and landed after
+it (5682be3, b0de9d7). `areaCheckLine` takes the picking and tells a use posted as it is itself, as
+`Choices` was at ESLint's cognitive-complexity limit; `WhomChoice` passes the line on to `TickStep`;
+`useTableRolls`' `areaCheck` holds for an area attack too, as the module draws Place area on its
+card; and Jest cases beyond the plan pin the pane's and Help's panel's wiring, Help's Rolling
+counting 12 parts.
 
 #### Types, schemas and constants
 
@@ -783,10 +795,14 @@ on a hex grid a large token counts only where the area reaches one of its hexes.
   under Auto Target on covers a Midi that targets from it all the same.
 - **The bridge's queue waits while you place.** Under Auto Target on, a use from the app sent while
   the Gamemaster positions the area is made once it's placed or cancelled, as uses wait for one
-  another now.
+  another now. Changed on 2026-12-17 to match the build: as planned, Place area under Midi-QOL with
+  Auto Target on places through the queue that uses from the app wait in (`placeArea`,
+  `scripts/area-check.mjs:235` and `:253` at 147571f). No document of either repository lists what
+  waits in that queue; the module's pull request says it, under Worth knowing.
 - **Elevation isn't read.** A token's footprint is its space on the grid as Foundry gives it (a
   box, its hexes, or its shape), but its elevation and the scene's levels aren't read: an area on
-  one level catches a token below.
+  one level catches a token below. Changed on 2026-12-17 to match the build: ROADMAP's known limits
+  say so.
 - **Midi's area around its user gets no check.** Spirit Guardians and its like keep Midi's own area
   and targeting, with no Place area and no line: checking the area Midi placed would need its
   uuid, read here only from the stand-in (`workflow.templateUuids`), and Q10 never offered it. The
@@ -794,9 +810,15 @@ on a hex grid a large token counts only where the area reaches one of its hexes.
 - **The app's line shows for Midi's emanation without a template, and for its area around its
   user,** which get no Place area: the sheet's `area` is the template type alone
   (`scripts/sheet-rolls.mjs:1471`), whatever path the table takes. Said in Help's terms, a rare
-  case; telling them apart would need a protocol field.
+  case; telling them apart would need a protocol field. Changed on 2026-12-17 to match the build:
+  ROADMAP's known limits say so, under Midi-QOL.
 - **A player with Region rights** loses dnd5e's Place Measured Template on the app's area cards
-  (Q10 replaces it); Place area is the Gamemaster's.
+  (Q10 replaces it); Place area is the Gamemaster's. Changed on 2026-12-17 to match the build: as
+  planned, the card of an area use from the app is made without dnd5e's button (`placeTemplateOff`,
+  `scripts/command-uses.mjs:1272` at 147571f), and Place area is drawn on a Gamemaster's client
+  alone (`drawAreaCheck`, `scripts/area-check.mjs:72` there). The module's README.md says Place area
+  takes dnd5e's place, for the Gamemaster; the module's pull request says what a player loses, under
+  Worth knowing.
 - **Each placing sends the app a `chat.updated`** that changes nothing it shows.
 
 ## Overlaps with the other areas

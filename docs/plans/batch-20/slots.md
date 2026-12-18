@@ -8,7 +8,12 @@ A path under `scripts/`, `test/` or `PROTOCOL.md` is the module's (`fvtt-sending
 in those partial clones: Font of Magic was read from GitHub at the pinned SHAs, 965ad2d and 3ee48de,
 the same at both. Where the batch's [README.md](README.md) fixes a key, field, word, count or order,
 this plan takes it from there; where the two differ, README.md wins and the difference is in the
-result's problems.
+result's problems. Changed on 2026-12-17 to match the build: the lane wrote into this plan as it
+built (cdb2c37): a slot given back asked at one level too, after review (behaviour-r1-01); a free
+roll's picker opened with `free` rather than `consumesSlot: false`; the integration file landing
+with app commit 2; `alone-e2e.mjs`'s check of the cog's order, which moved with app commit 3, here
+and in `e2e.md`; and S3's sheets sent again as built. The other lines that begin "Changed on
+2026-12-17" are the documents pass's.
 
 ## The items
 
@@ -423,6 +428,23 @@ at format 2, its "never named" holding at format 1 alone.
 6. `docs(help): the switch and a slot given back (items 139, 144)`: the Settings part and the
    module line, in README.md's words; Help's tests.
 
+Changed on 2026-12-17 to match the build: beyond what the lane wrote above. A slot given back: the
+cost rule is `backCost` and `canPayBack` in `src/utils/action-groups.ts`, beside `backDefaultPool`;
+where the points left pay for no level, nothing is preset and Use is held; the sheet's counters
+reach the picker through a `counters` prop, from the pane to `useChoices`; Info lists the levels in
+a folded way's dialog too (`use-action-info.ts`), and `facts.tsx` never shows an empty one in ruby;
+`viewOf` counts the spending pools alone, so such a way never greys as out of slots; a `costs` that
+can't be read is dropped whole, `slotBack` kept; and the tests' Ember has Font of Magic in a new
+Bonus Actions section, last. The switch: it's offered wherever the table is, its hint saying to turn
+on Send to the table while that's off; `viewOf`'s `off` is `{ save, chip, damage }`; Go is held
+through the picker's `held`, No target held with it; `NO_SLOTS_LEFT` is shared from
+`src/features/sheet/constants.ts`; an attack with no slot left is rolled with its source dropped, so
+not even its roll goes to the table; and the prompt's choice of pools and Spend rule are a
+`raisedPick` util beside `raisedSlot` and `raisedWords`, the hook holding only state. Jest cases
+beyond the plan pin `paneSettings`, `askBlocked` and the alone path's prompt
+(`use-picker.alone.test.tsx`); Help's part count changed at about
+`src/features/help/utils.test.ts:323`, not `:389-429`.
+
 ## Protocol and older versions
 
 [release.md](release.md) lists PROTOCOL.md's entries and holds the CHANGELOG's lines; this area's
@@ -465,7 +487,9 @@ area adds to that list, each "Since module 0.62.0":
   it (`spendableCounters`); with no single counter no chip greys and the module refuses.
 - **The switch sits after Damage on its own**, both children of Send to the table.
 - **Free damage's picker** keeps its slot chips as "At level", any choosable, the own level preset
-  (`src/utils/alone-choices.ts`): nothing is spent, and the level still scales the dice.
+  (`src/utils/alone-choices.ts`): nothing is spent, and the level still scales the dice. Changed on
+  2026-12-17 to match the build: a held spell's later part is the exception since item 181; its
+  damage on its own offers no slot and rolls at the level held (`cast.md`, Risks).
 - **Q3 covers an attack's picker too** (a spell attack with a slot chosen), as it covers a use's, a
   feature's slot way and Damage on its own with Spend on; for a way spending two, "none left" is
   fewer than two, as `featureSlotsOut` and `featureDefaultPool` count it
@@ -567,6 +591,18 @@ with and without Midi-QOL's stand-in. No run is added: README.md's "59 harnesses
 - **S16 (new):** no `slot`, or `null`, gives a 1st back for 2 points, as dnd5e's own.
 - **S4 to S9, S11 and S12 don't move:** they guard that the cost check on a scaled clone gives
   item 131's ways, which spend a slot, the same result as before.
+
+Changed on 2026-12-17 to match the build: the module lane's departures, beyond S3's above. The
+stand-in's rolls take no `floor()`, as the Risk below foresaw, so the fixture's formula is
+`2 + @scaling + min(@scaling, 2) - min(@scaling, 1)` (`test/fvtt/feature-slots.mjs:154` at module
+147571f), giving the same 2, 3, 5, 6, 7. The app at format 2 is a third campaign, Cragmoor
+(`camp-c`), answering `featureSlots` 2 (`:277-283`, `:330`), with Thorin, Ember, the sorcerer with
+slots to her 3rd alone, and Brom, with none; Ashlands keeps 1, and Mirkwood none. `made()` and
+`refused()` read the slots of the character a use's `actorId` names, Thorin by default (`:552-568`),
+so S15 refuses Ember's own 4th, and checks too that no Sorcery Points go. Commit 2 extends the
+sentence commit 1 gave `harness-all.sh`'s comment: used from the app at the level chosen, what else
+it spends worked out there, or refused. And `slotBackOf` is exported only with commit 2, for
+`command-uses.mjs`.
 
 ### The e2e
 

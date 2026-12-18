@@ -13,7 +13,18 @@ order, this file wins. Code is cited as path:line in the repository its root nam
 `test/`, `PROTOCOL.md` and `module.json` are the module's (fvtt-sending-stone); `src/`, `e2e/`,
 `docs/`, `ROADMAP.md` and `CHANGELOG.md` the app's (sending-stone-player); dnd5e's say so; a
 README.md or CLAUDE.md says whose. ROADMAP.md's lines are cited as they stand at c0b774e, before
-this plan's own records on its items.
+this plan's own records on its items. Changed on 2026-12-17 to match the build: batch 19 merged as
+c2ce192 on 2026-12-16 (pull request #87), after its documents pass, and this plan's commit was
+cherry-picked onto it as d2140e3. The cites here stay as they were at c0b774e and 60b3af0: batch
+19's merge moved ROADMAP.md's lines by 36 from :670 to :1068, by 10 from :1097 to :1220 and by 13
+from :1222 to :1334, and CHANGELOG.md's by 244 from :22; every cite of ROADMAP.md here falls in
+those three ranges. The merge moved `e2e/regress.sh`'s lines by 2 from :98 to :218, by 7 from :223
+to :338 and by 9 from :343, where this file's cites of its runs at :127-128, :273-275 and :392-397
+fall, and left those at :72-77 where they were. Module v0.60.0 had been tagged at 60b3af0 and
+released on 2026-12-10, at about 6:10 PM, five days before this plan: the module's latest tag is
+v0.60.0, not v0.59.0, and the tags left are v0.61.0, if wanted, then v0.62.0. The lanes wrote
+nothing into this file; what they wrote into the area plans as they built, each says at its top.
+This line and the others that begin "Changed on 2026-12-17" are the documents pass's.
 
 **The items, as you set them:**
 
@@ -68,13 +79,19 @@ this plan's own records on its items.
   first. This plan words the prompt and says where it shows ("The design as decided", item 139).
 - **Q8:** the companions' choice becomes ROADMAP item 177, in no batch yet, written with this plan
   under "Found while planning Batch 20". This plan's commit, which writes it, lands before batch
-  19's documents pass, so the items that pass finds start at 178.
+  19's documents pass, so the items that pass finds start at 178. Changed on 2026-12-17 to match the
+  build: it landed after that pass, as d2140e3, the pass having left 177 free and numbered its own
+  from 178.
 - **Q11:** item 176 joins batch 20, in item 175's lane. Its text is corrected as it lands: plain and
   alone rolls write `system.targets` only as an empty list (`scripts/command-plain.mjs:83`,
   `scripts/command-alone.mjs:176-180`), not the picks ("The stale claims", below). Q11's page also
   said the player's chat in the app shows the Gamemaster's targets (`scripts/chat-data.mjs:860`),
   but the app reads the picks from `flags.dnd5e` first (`scripts/chat-data.mjs:788-792`), so the
   fix covers Foundry's card alone; your answer stands.
+- Changed on 2026-12-17 to match the build: **item 181**, damage on its own of a held spell's later
+  part not rolled at the level held, found in review of `cast`'s app part (`cast.md`, Risks), joined
+  batch 20 on your word on 2026-12-17, about 8:55 AM: "Fix it in batch 20". It was built in both
+  repositories once `area`'s parts had landed, and ships in 0.62.0 with the rest.
 
 **The standing rule, from your Q13 answer:** "we don't want to keep track of every variant; we want
 to be as agnostic as possible so that people can use homebrew or third-party spells and not run into
@@ -114,7 +131,9 @@ README.md release table gains a v0.62.0 row. Batch 19 ships with the app alone, 
 release (`docs/plans/batch-19/README.md:44-46`); if it gets a module pair after all, every 0.62.0
 here becomes 0.63.0 (Open points). `PROTOCOL_VERSION` stays 2 (`scripts/constants.mjs:16`): every
 change is an addition an older listener ignores or is never sent. `module.json`'s version is never
-edited by hand: the release workflow stamps it from the `v0.62.0` tag.
+edited by hand: the release workflow stamps it from the `v0.62.0` tag. Changed on 2026-12-17 to
+match the build: batch 19 shipped with no module release, under `## v0.62.0-rc` with this batch, so
+module 0.62.0 stands; its cite is now `docs/plans/batch-19/README.md:48-50`.
 
 **At the table.** Bob turns on "Turn off Cast with no slots left" on his phone. Vex is out of
 2nd-level slots with one 3rd left: Mirror Image still opens with the 3rd chosen, and its Cast asks
@@ -410,7 +429,10 @@ shows.
 - **App.** Nothing: the app's chat already reads the picks from the flags
   (`scripts/chat-data.mjs:789-792`). The roll-type gap dnd5e 6's messages leave in `chat-data.mjs`,
   seen while planning, goes to the ROADMAP at the next free number after batch 19's found items,
-  which start at 178 as item 177 lands first with this plan (the documents pass).
+  which start at 178 as item 177 lands first with this plan (the documents pass). Changed on
+  2026-12-17 to match the build: it is item 183, under "Found while planning Batch 20", numbered
+  after item 181, which joined the batch, and 182, found in review; not traced end to end, as no
+  harness case reads it.
 
 ### The agnostic rule, applied
 
@@ -533,7 +555,15 @@ order: both touch the picker and `src/constants/sending-stone.ts`); `area`'s mod
 `cast`'s; `cast`'s app part on `cast`'s module part and `slots`' app part (the picker's Go, Q3's
 hook); `area`'s app part on `area`'s module part and `cast`'s app part; `e2e` on all of them;
 `release`'s documents on every landing. The batch builds after batch 19 is merged, from its merge,
-with `e2e/regress.sh` and `e2e/lanes/lanes.conf` merged from it.
+with `e2e/regress.sh` and `e2e/lanes/lanes.conf` merged from it. Changed on 2026-12-17 to match the
+build: the parts landed in the lanes' order, `cast`'s module part, `seats`' parts, `area`'s module
+part, `slots`' parts, then `cast`'s app part and `area`'s, each paired e2e commit with its module
+commit. Two app parts were built before what they waited on had landed: `cast`'s beside `slots`',
+landed on `slots`' landing; and `area`'s on `slots`' landing, landed after `cast`'s. `cast`'s paired
+commit was built on this plan's commit, b2ca075 on c0b774e, before batch 19's merge, and restacked
+onto it as c369a6a. Item 181 came after `area`'s app part, a module commit and an app commit; then
+the together lane, Jest cases where `slots`, `cast` and `area` meet and a JSDoc, and the e2e lane,
+on top.
 
 The hello's three keys are sent in this order after `transforms`, in both returns of `rollFeatures`
 (`scripts/commands.mjs:278`, `:317`): `gmCreatures` (`seats`' module commit 2), `asIsTargets`
@@ -716,7 +746,12 @@ The three facts already owed for item 174, and one question (4). Each changes th
 
 For v0.62's "To check at the table", which the documents pass writes: built and tested against
 stand-ins only, with dnd5e 5.3.3 and 6.0.5, and Midi-QOL's stand-in. It holds every area plan's
-checks at the table, its risks' included, so the documents pass writes it whole.
+checks at the table, its risks' included, so the documents pass writes it whole. Changed on
+2026-12-17 to match the build: batch 19 had opened v0.62's section, so these went in after its six,
+as checks 7 to 14, its opening rewritten and its "with dnd5e 5.3.3" widened to "6.0.5 or Midi-QOL
+v14.0.x where a check says so"; a ninth, 15, is item 181's, the 2024 Conjure Animals' Save's damage
+on its own at the level held. Check 1 casts at the 4th there, under Midi-QOL or not, and reads the
+Save's line where its picker opens.
 
 1. **Item 174, your Conjure Animals:** cast it from Thorin's sheet in the app; its row reads
    "Gamemaster finishes", and dnd5e's own summoning card appears in Foundry for you to finish. Its
@@ -728,7 +763,10 @@ checks at the table, its risks' included, so the documents pass writes it whole.
    from its stand-in (`cast.md`, "Risks").
 2. **Item 174, a homebrew or another module's spell** marked Used in Foundry today: it gets Cast,
    and its card is posted as dnd5e would post it with nothing chosen. With Midi-QOL's Requires
-   Targets on, such a spell at no one is refused with Midi's words; at a target, posted.
+   Targets on, such a spell at no one is refused with Midi's words; at a target, posted. Changed on
+   2026-12-17 to match the build: it's refused before any card, as the module refuses a use Midi
+   would need targets for (`midiNeedsTargets`), in the app's words, "a target can’t be picked, or
+   there are too many", not Midi's; ROADMAP's check 8.
 3. **Item 175, with Midi-QOL and Auto Target on (your table):** a Fireball from the app at three
    picks, one outside; once the damage is in, Place area shows; placed, the line names the one
    outside; Select those inside targets the other two.
@@ -749,7 +787,8 @@ checks at the table, its risks' included, so the documents pass writes it whole.
 ## How the batch is built and checked
 
 - **Before work:** batch 19 merged; each lane's worktree from its merge; the three owed facts read
-  if they've come, none waited on.
+  if they've come, none waited on. Changed on 2026-12-17 to match the build: `cast`'s lane began
+  before it, its paired app commit on b2ca075, restacked as c369a6a ("Lanes and order of work").
 - **Per area:** a builder per lane part (module, then app); an independent reviewer who breaks the
   code on purpose to prove each test catches what it claims (each plan names its proofs); up to
   three fix rounds, then a round for minor points.
@@ -779,7 +818,9 @@ checks at the table, its risks' included, so the documents pass writes it whole.
   first if not yet pushed, then `v0.62.0`, one at a time in version order, each pushed once the last
   one's release workflow has finished: the workflow creates each release with no `--latest`, and
   Foundry reads `releases/latest/download/module.json`, which must end at 0.62.0. The release
-  workflow stamps `module.json`.
+  workflow stamps `module.json`. Changed on 2026-12-17 to match the build: `v0.60.0` was tagged at
+  60b3af0 and released on 2026-12-10, at about 6:10 PM, before this plan, so the tags left are
+  `v0.61.0`, if wanted, then `v0.62.0`.
 
 ## Open points
 
@@ -793,6 +834,7 @@ checks at the table, its risks' included, so the documents pass writes it whole.
 - **The attack chip with the switch on** rolls in the app rather than greying, so a concentration
   spell's attack can still be rolled; say if it should grey.
 - **The module's version** is 0.62.0 while batch 19 ships with no module release; 0.63.0 otherwise.
+  Changed on 2026-12-17 to match the build: settled, batch 19 having shipped with none.
 - **Hello order** follows the landing order (`seats`, `cast`, `area`); a lane that lands out of
   order still writes its key in this order.
 - **`form`** names a creature only where every profile names the same one; a transformation into
@@ -854,7 +896,11 @@ the batch list is kept; item 21's pointer stays; the dnd5e 6 roll-type item is a
 free number after batch 19's found items. Item 177 and item 176's corrected text are written with
 this plan, whose commit lands before batch 19's documents pass (its found items start at 178), as
 are the records on items 135, 139, 144, 150, 174 and 175 that you settled their design on
-2026-12-15, and item 176's joining batch 20 in the batch list and the intro.
+2026-12-15, and item 176's joining batch 20 in the batch list and the intro. Changed on 2026-12-17
+to match the build: each done line reads v0.62.0-rc, as the heading does until the tag. This plan's
+commit landed after batch 19's documents pass, which left 177 free; the roll-type item is 183, under
+"Found while planning Batch 20", and a new "Found while building Batch 20" holds item 181's done
+line, 182 and 184.
 
 ## The size
 

@@ -11,6 +11,15 @@ module's 0.62.0 ([README.md](README.md)). Code is cited as path:line in the repo
 names: `scripts/`, `test/` and `PROTOCOL.md` are the module's (`fvtt-sending-stone`); `src/`,
 `e2e/` and `ROADMAP.md` the app's (`sending-stone-player`); dnd5e's say so. Where this plan and
 [README.md](README.md) differ, README.md wins, and the difference is in the result's problems.
+Changed on 2026-12-17 to match the build: the lanes wrote into this plan as they built. `cast`'s
+module lane, with its paired app commit (c369a6a, 122 lines added and 40 taken out), wrote its
+review fixes: `ACTION_KEYS` gaining `heldAt`, the preview none for a marked use,
+`refuseHeldConcentration`'s hook on only for a held part that takes concentration, the harness's F
+rows as built, the ten key-order lines, and the proofs that go with them. `cast`'s app lane (cbe0194
+and 247861a) wrote the Targets section re-cited, `HELD_AT`'s place, a row's `heldAt` kept, its Jest
+cases as built, and two risks found in review: a marked transformation refused at no one under
+Midi-QOL, and damage on its own of a held part not rolled at the level held. The other lines that
+begin "Changed on 2026-12-17" are the documents pass's.
 
 ## The items
 
@@ -889,7 +898,9 @@ take the else branch (`:705-710`), unchanged. The builder runs `summons` for the
 ## Commits, in order
 
 **The module, lane 1, first** (README.md): after batch 19's merge, before `area`'s module part.
-Each passes the guard (`node test/import-layers.mjs`) alone.
+Each passes the guard (`node test/import-layers.mjs`) alone. Changed on 2026-12-17 to match the
+build: its paired app commit was built on this plan's commit, b2ca075 on c0b774e, before batch 19's
+merge, and restacked onto it as c369a6a.
 
 1. `feat(in-foundry): any kind of spell posted as it is (item 174)`: `in-foundry.mjs`'s Map,
    `inFoundryFormat` and `ANY_KIND`; `sheet-rolls.mjs`'s `usableHere`, `usedAsIs` at format 2,
@@ -923,7 +934,14 @@ messages and "Changed on purpose" lines. Its lander runs the eight e2e runs READ
 with the module at commit 2.
 
 **The app, lane 2, after `cast`'s module part and `slots`' app part.** Each passes Jest, `tsc` and
-ESLint alone.
+ESLint alone. Changed on 2026-12-17 to match the build: built beside `slots`' app part and landed on
+its landing (cbe0194, 247861a). `finishLine` and `heldLine` are drawn by private components in
+`choices.tsx`, `FinishLine` and `HeldLine`, where this plan says no new component, as `Choices` was
+at ESLint's cognitive-complexity limit of 15. `checkUse` asks a private `checkWhom` for each kind's
+checks, a marked use taking `checkAsIs` first; the golden routes snapshot's heartbeat answers moved
+with each commit, `inFoundry` 2 then `heldAt` 1; and the marked use's tick list is pinned in
+`character-pane.integration.test.tsx`, through the whole thread, rather than in
+`use-picker.test.tsx`.
 
 1. `feat(sheet): a spell the app can't use, cast from here (item 174)`: `IN_FOUNDRY` 2,
    `HELLO_ROLL_FLAGS`, `ROLL_FEATURES`, the hello's and use's schemas and types; `seat-words.ts`,
@@ -947,7 +965,12 @@ Under Midi-QOL, Conjure Animals cast at the 4th, then its Save from the app: Tho
 on it stays, the creatures stay, no second concentration appears, and the Save, opened straight
 after the cast, reads "As cast at the 4th level · no slot spent". That shows whether Midi begins a
 deferred concentration through `actor.beginConcentrating` within the use, as the module's stand-in
-has it, and names it on the card in time for the sheet (Risks).
+has it, and names it on the card in time for the sheet (Risks). Changed on 2026-12-17 to match the
+build: they are ROADMAP's v0.62 checks 7 and 8; 7 casts at the 4th, under Midi-QOL or not, and reads
+the Save's line where its picker opens; in 8, such a spell at no one is refused before any card, as
+the module refuses a use Midi would need targets for (`midiNeedsTargets`,
+`scripts/command-uses.mjs:1178`), in the app's words, "a target can’t be picked, or there are too
+many", not Midi's.
 
 ## Risks
 
@@ -985,7 +1008,11 @@ has it, and names it on the card in time for the sheet (Risks).
   `aloneChoicesOf` (`use-picker/utils.ts:217-238`) offers those as chips, reading only the plan's
   `choices` and `spends`. The part used is at the level held, with no chips; its damage alone isn't.
   A ROADMAP item for both repositories, for the docs pass: the module rolls it at `heldLevelOf`
-  and offers no levels for it, and the app shows none where `heldAt` is.
+  and offers no levels for it, and the app shows none where `heldAt` is. Changed on 2026-12-17 to
+  match the build: fixed in this batch as item 181, set in it on 2026-12-17 on the owner's word,
+  "Fix it in batch 20": the module rolls it at `heldLevelOf` and offers it no levels, and the app's
+  picker offers no slot where `heldAt` is (module 147571f, app 65be245). Its row's plain damage chip
+  still shows the spell's own level's dice: ROADMAP item 184.
 - **A marked transformation under Midi-QOL is refused at no one** (found in review, not changed in
   this batch): Midi transforms only its targets, so the module refuses any transformation with
   none drawn, `"target"` (`midiNeedsTargets`, `scripts/command-uses.mjs:1300-1302`, asked at
@@ -995,7 +1022,10 @@ has it, and names it on the card in time for the sheet (Risks).
   fight, with no one to pick, it goes at no one. The player learns why from the refusal, after it's
   sent; with a target picked it's posted. A ROADMAP item for both repositories, for the docs
   pass: the module saying of a marked transformation that the game needs someone for it under
-  Midi-QOL, and the app reading that as it reads `atOnce`.
+  Midi-QOL, and the app reading that as it reads `atOnce`. Changed on 2026-12-17 to match the build:
+  ROADMAP item 182, in no batch yet; at the module's head `midiNeedsTargets` is
+  `scripts/command-uses.mjs:1328-1336`, asked at `:1178`, and `describeUse` is at
+  `scripts/sheet-rolls.mjs:1708`.
 
 ## Overlaps with the other areas
 

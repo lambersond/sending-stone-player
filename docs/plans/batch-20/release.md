@@ -9,7 +9,14 @@ read from any database. Cited lines are at those heads: `scripts/`, `test/`, `la
 whose. Midi-QOL's source isn't in the tree: what this plan says of Midi comes from the module's own
 handling of it and its stand-in, `test/fvtt/midi-fake.mjs`. Every key, field, word, count, version
 and order here is the batch's [README.md](README.md)'s; where this plan and README.md differ,
-README.md wins and the difference is in the result's problems.
+README.md wins and the difference is in the result's problems. Changed on 2026-12-17 to match the
+build: batch 19 merged as c2ce192 on 2026-12-16 and this plan was cherry-picked onto it as d2140e3;
+the cites stay as at those heads, batch 19's merge having left ROADMAP.md's lines before :670 where
+they were and moved those from :670 to :1068 by 36, and CHANGELOG.md's by 244 from :22; no cite of
+ROADMAP.md here falls past :1068. Module v0.60.0 had been tagged at 60b3af0 and released on
+2026-12-10, at about 6:10 PM, five days before this plan: the module's latest tag is v0.60.0, not
+v0.59.0, and the tags left are v0.61.0, if wanted, then v0.62.0. No lane wrote into this file. This
+line and the others that begin "Changed on 2026-12-17" are the documents pass's.
 
 This area writes no code. It gathers what the four module areas send and take into one list, says
 how an older app and an older module meet each addition, and plans the documents and the release
@@ -26,7 +33,10 @@ that close the batch: the documents pass, the pull requests and the tags.
   and not yet tagged (`CHANGELOG.md:22`, `:308`; `ROADMAP.md:580`, `:625-630`). Batch 19 ships with
   the app alone (`docs/plans/batch-19/README.md:44-46`); if it gets a module pair after all,
   every 0.62.0 here becomes 0.63.0 (README.md, "Open points"), changed everywhere at once by the
-  documents pass (Risks); `e2e/skew.conf`, which lists older modules, is untouched by it.
+  documents pass (Risks); `e2e/skew.conf`, which lists older modules, is untouched by it. Changed on
+  2026-12-17 to match the build: batch 19 shipped with no module release, so 0.62.0 stands; its cite
+  is now `docs/plans/batch-19/README.md:48-50`. And of the two, only 0.61.0 is untagged: `v0.60.0`
+  was tagged at 60b3af0 and released on 2026-12-10, before this plan.
 - **`PROTOCOL_VERSION` stays 2** (`scripts/constants.mjs:16`): it "changes only for what a listener
   must adapt to" (module CLAUDE.md §9), and every change here is an addition an older listener
   ignores or is never sent. Item 176 changes what dnd5e 6's card in Foundry holds, which no listener
@@ -57,6 +67,13 @@ gate below names a kind, spell or feature).
 | 0.60.0  | batch 16, merged at 60b3af0        | none      | `## v0.60.0-rc` (`:308`)          | `## v0.60 (release candidate)` (`:580`)           |
 | 0.61.0  | none (batch 17 is the app's)       | none      | `## v0.61.0-rc` (`:22`)           | `## v0.61 (release candidate)` (`:625`)           |
 | 0.62.0  | batch 20: seats, slots, cast, area | none      | `## v0.62.0-rc`, new, above `:22` | `## v0.62 (release candidate)`, new, after `:668` |
+
+Changed on 2026-12-17 to match the build: neither heading is new. Batch 19's documents pass opened
+`## v0.62.0-rc` and `## v0.62 (release candidate)`, and batch 20 extends them, its entries beside
+batch 19's in each section of the CHANGELOG and its checks after batch 19's six in the ROADMAP. Nor
+is 0.60.0's tag none: `v0.60.0` names 60b3af0, released on 2026-12-10 at about 6:10 PM, before this
+plan, so the tags left are `v0.61.0`, if wanted, then `v0.62.0`, and the order below starts at
+`v0.61.0`.
 
 - **Order, on the owner's word, once both pull requests are merged** (README.md, "How the batch is
   built and checked"): `v0.60.0` and `v0.61.0` first, if not yet pushed, then `v0.62.0`. `v0.60.0`
@@ -342,13 +359,27 @@ And the sentences the batch makes untrue or incomplete, each with "Since 0.62.0"
   slot given back never named" holds at format 1 alone) and `transforms` (`:162-166`, `set`, `form`
   and the Gamemaster's listing). Each lands with its cases, the comment being the run's.
 
+Changed on 2026-12-17 to match the build: the module's documents went in as above but for these.
+`held-at.mjs`' row and README.md's sentence for Q2 say that each of a leveled spell's activities
+after its first, not one an item casts, is used at the level held, as `sheet-rolls.mjs`'
+`heldLevelOf` has it, not each part after the one it was cast with; that sentence went under
+README.md's "Items with several activities", where the claim it changes stands, not "Spell slots";
+`command-uses.mjs`' clause for a slot given back went in with `docs(slots)`, as item 144's, not
+`docs(cast)`; `effects-core.mjs`' row stands as it was, the stand-in being unchanged;
+`area-check.mjs`' row stands as `area`'s module landing wrote it, not in the words above; and
+PROTOCOL.md has ten entries, not nine, the tenth item 181's, and marks the sixteen additions and
+item 181 "Since module 0.62.0" in 38 places.
+
 ## The app's documents
 
 ### CHANGELOG.md: `## v0.62.0-rc`, above `## v0.61.0-rc` (`:22`)
 
 The lines, as the documents pass writes them out in the voice of v0.59.0's (`CHANGELOG.md:589-958`):
 each entry a bold lead, what changes at the table in README.md's words, "Needs Sending Stone 0.62.0
-in Foundry; with an older one, …", and where it lives with its item (`CHANGELOG.md:17-20`).
+in Foundry; with an older one, …", and where it lives with its item (`CHANGELOG.md:17-20`). Changed
+on 2026-12-17 to match the build: batch 19's documents pass had opened `## v0.62.0-rc` already, as
+it had ROADMAP.md's `## v0.62 (release candidate)`, so neither is new, as the line under the table
+above says: batch 20's entries went into it beside batch 19's, section by section.
 
 **Features**
 
@@ -415,10 +446,13 @@ in Foundry; with an older one, …", and where it lives with its item (`CHANGELO
   v0.62.0 row, and its Tested line gaining module 0.59.0; Help's paragraphs; the module's
   `PROTOCOL.md` with nine "Module 0.62.0" entries; its `README.md`'s rows for `held-at.mjs` and
   `area-check.mjs` and the sentences above; its `CLAUDE.md`'s layers and count; its
-  `test/README.md`'s stand-in rows.
+  `test/README.md`'s stand-in rows. Changed on 2026-12-17 to match the build: ten, item 181 adding
+  one.
 - **ROADMAP kept current.** (app) A v0.62 section, the release candidate, with its checks to make at
   the table before module v0.62.0 is tagged; items 135, 139, 144, 150, 174, 175 and 176 done; item
-  177, written with the batch's plan, and the dnd5e 6 roll-type item added; batch 20 done.
+  177, written with the batch's plan, and the dnd5e 6 roll-type item added; batch 20 done. Changed
+  on 2026-12-17 to match the build: the v0.62 section was batch 19's, extended to fifteen checks;
+  the roll-type item is 183, and items 181, done, 182 and 184 were found building the batch.
 
 The module has no CHANGELOG of its own: CHANGELOG.md is both projects' (`CHANGELOG.md:3-6`), the
 module's part of it the entries that say "module", and its own record of what it sends is
@@ -442,7 +476,10 @@ README.md's "The done record" says what the documents pass writes; for the relea
 (`:670`), in v0.61's shape: "Built, not yet tagged: what it holds is in CHANGELOG.md's v0.62.0-rc
 entry.", then "**To check at the table before module v0.62.0 is tagged** (built and tested against
 stand-ins only), with dnd5e 5.3.3 and 6.0.5 and Midi-QOL's stand-in", and README.md's eight checks,
-as drafted ("To check at the table (draft)").
+as drafted ("To check at the table (draft)"). Changed on 2026-12-17 to match the build: batch 19 had
+opened that section, so batch 20's checks went in after its six as 7 to 15, item 181's last; its "To
+check" line reads "with dnd5e 5.3.3, and 6.0.5 or Midi-QOL v14.0.x where a check says so"; and its
+opening, which said the version changes none of the module's files, was rewritten.
 
 ## Data flow
 
@@ -525,7 +562,14 @@ the app's Prettier on what it changes) and ends with the batch's two attribution
    slim sheet's `heldAt` among them; `activity5e.mjs`' row in `test/README.md`.
 4. `docs(area): Place area and dnd5e 6's targets, as landed (items 175, 176)`: `area-check.mjs`'s
    new row, Areas are picked and Without Midi-QOL, CLAUDE.md §2's layer 6 words for the area check
-   and §8's count checked; places 15 and 16; `midi-fake.mjs`' and `effects-core.mjs`' rows.
+   and §8's count checked; places 15 and 16; `midi-fake.mjs`' and `effects-core.mjs`' rows. Changed
+   on 2026-12-17 to match the build: after these four, b28046b, 8b9bc2b, 17674ca and a424e29, the
+   fix for item 181, 147571f, carried its own PROTOCOL.md entry and places and its README.md
+   sentences and `command-alone.mjs`' row; and the documents' last read and its reviews made three
+   more on it before the pull request, named here by their subjects, as each gets a new hash as it
+   lands: "docs: a spell an item casts is never held"; "docs: a forward through an activity used as
+   it is, taken since 0.62.0"; and "docs: a held spell's later part, the 2024 Conjure Animals' save,
+   not Moonbeam's damage".
 
 **The app,** on top of every landing and `e2e`'s:
 
@@ -536,9 +580,15 @@ the app's Prettier on what it changes) and ends with the batch's two attribution
    checks; README.md's done record; the roll-type item at the next free number after batch 19's
    found items, which start at 178 (item 177, Q8's, is written with this plan, whose commit lands
    before batch 19's documents pass, as are the records on the batch's items);
-   batch 20 done in the intro (`ROADMAP.md:674`).
+   batch 20 done in the intro (`ROADMAP.md:674`). Changed on 2026-12-17 to match the build: the plan
+   landed after batch 19's documents pass, which left 177 free and numbered its found items from
+   178; the roll-type item is 183. The app's documents went in as two commits of comments, then
+   CHANGELOG.md, README.md and ROADMAP.md, one correcting how CHANGELOG.md and ROADMAP.md word a
+   known limit, and these plans.
 4. `docs: batch 20's documents read whole`: what the checks find, each fixed, until a check finds
-   nothing blocking (README.md, "How the batch is built and checked").
+   nothing blocking (README.md, "How the batch is built and checked"). Changed on 2026-12-17 to
+   match the build: no such commit is made. Each check's fixes are commits of their own, each saying
+   which writing commit it folds into, and they land folded into those.
 
 **After the merges and the tags, on the owner's word:** `docs: v0.60.0, v0.61.0 and v0.62.0
 released` (the app): the three headings dated, ROADMAP.md's Released line and the three sections,
@@ -558,6 +608,7 @@ each pointer to a `-rc` heading followed.
   PROTOCOL.md entries, sixteen "Since module 0.62.0" places, the Layout rows, the app's "From
   module 0.62.0" comments and pins, the stand-in's default version, and Help where it names the
   version. A grep for `0.62` across both repositories before the pull requests finds them all.
+  Changed on 2026-12-17 to match the build: it didn't; 0.62.0 stands.
 - **Hello order out of turn.** A lane that lands out of order and adds its key last breaks the ten
   key-order lines and `hello-features.test.ts`; the order above is the fix, not the landing order.
 - **A count left stale.** If `area`'s module commit 2 leaves `test/README.md:4` or CLAUDE.md §8 at

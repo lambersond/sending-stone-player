@@ -10,6 +10,12 @@ README.md's; where this plan found README.md's e2e paragraph ("The e2e") at odds
 they stand, it plans by the suites, and README.md now says the same (Calls made in planning).
 Written while the areas are planned; built in the e2e lane (README.md's "Lanes and order of work",
 step 3), once `seats`, `slots`, `cast` and `area` have each landed their module and app parts.
+Changed on 2026-12-17 to match the build: the cites stay as at c0b774e, batch 19's merge having
+moved `e2e/regress.sh`'s runs; the `slots` lane wrote one row into "Existing checks that move",
+`alone-e2e.mjs`'s check of the cog's order (cdb2c37); and the e2e lane was built on the app at
+b0de9d7, `area`'s app landing, and run against the module at a424e29, the four areas' landings with
+their documents, both before item 181's; it lands on 65be245, item 181's app landing, where
+`summons` part 8b gains item 181's check. This line is the documents pass's.
 
 ## What and why
 
@@ -297,6 +303,25 @@ once.
 Each ends with the batch's two attribution lines. The suites keep their own style
 (`.prettierignore`). The Gamemaster's page section is begun in commit 3 (its hint) and grown in 4
 (Vine Lash's words) and 5 (the area line), so that each commit's checks pass alone.
+
+Changed on 2026-12-17 to match the build: the e2e lane's departures from this plan. `uses`: its
+plain, `MIDI=1` and `SKEW=059` wants are a few above the figures in the table under
+`e2e/regress.sh`, each set from its commit's own runs, and `SKEW=042`'s is as the table has it; Font
+of Magic's section keeps Thorin's slots as it found them and sets them back at its end; Vine Lash's
+section sets Thorin's slots itself and casts in a second combat, `vines`, of the goblin and Thorin,
+with a one-round duration so that the Actions tab lists it, its goblin tapped in the picker, not
+ticked, and under `SKEW=059` no Cast, so no tray shot, its picker shot showing the row opened.
+`summons`: its wants, before item 181's check is added at landing, are as the table has them; a
+ninth commit, folding into commit 7 at landing, gives the held save `duration: { override: false }`,
+without which proof 8 passed, as the save took no concentration; part 8b opens the held save in a
+fight of Thorin and Gorrak, the page reloaded, and takes a `summons-held-row` shot beside
+`summons-held-picker`; and in part 9, just before the Gamemaster's seat, Thorin gets back his
+3rd-level slots, outside `SKEW=058`; the seat then checks the one `summonCreatures` listing asked
+from it, and that the player's table view holds the Gamemaster's cast among the Gamemaster's rolls
+and no listing. Some proofs fail at a wait in the check's step, not at its FAIL line. Commit 8's
+seconds come from two lanes passes, `uses` beside `companions` and `endturn` and `summons` beside
+`laterdice` and `links`, not from the lane's whole pass; they stand until the final whole e2e pass
+confirms them.
 
 ## Protocol and older versions
 
