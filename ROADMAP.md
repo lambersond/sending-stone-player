@@ -670,14 +670,17 @@ with dnd5e 5.3.3 and Midi-QOL v14.0.x where a check says so:
 ## v0.62 (release candidate)
 
 Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc entry. These
-checks are made at a real table before module v0.62.0 is tagged. Batch 19 changes none of the
-module's files, so every check below is the app's, made with the module Foundry has, and none of
-them changes it; batch 20's module work, which joins this version, brings its own. Only the turn's
-card's place, its step and hold, the roll results' place, and the seven menus, popovers and tips
-over the toasts change anything at the table; the tests, the e2e and the refactors add no check.
+checks are made at a real table before module v0.62.0 is tagged. Batch 19 changed none of the
+module's files: its six checks, the first below, are the app's, made with the module Foundry has,
+and module 0.62.0 changes none of them. Batch 20 is the module's and the app's together: its nine,
+the rest, are made with module 0.62.0 in Foundry, which every one of its items needs but the switch
+that turns off Cast with no slots left, the app's alone. Of batch 19, only the turn's card's place,
+its step and hold, the roll results' place, and the seven menus, popovers and tips over the toasts
+change anything at the table; of batch 20, what its items cast, post, ask and say. The tests, the
+e2e, the module's harness and the refactors add no check.
 
 **To check at the table before module v0.62.0 is tagged** (built and tested in Chromium against
-stand-ins only), with dnd5e 5.3.3:
+stand-ins only), with dnd5e 5.3.3, and 6.0.5 or Midi-QOL v14.0.x where a check says so:
 
 1. **The card on a phone's Combat tab** (item 147): on a phone, an attack made and its result
    waiting for its damage, End turn on the Combat tab: the card comes up below the turn panel, its
@@ -702,12 +705,59 @@ stand-ins only), with dnd5e 5.3.3:
 6. **Menus on top** (item 148): where a roll result shows, a row's menu, the hit points popover and
    a condition's tip open over it; a result that doesn't wait goes at its time, covered or not; a
    waiting one is still there once the menu is closed, still waiting, its Roll damage in reach.
+7. **The 2024 Conjure Animals, cast and finished from its card** (items 174 and 139, Q2): on
+   Thorin's sheet in the app, its row reads "Gamemaster finishes"; cast at the 4th, its slot is
+   spent and dnd5e's own summoning card appears in Foundry for the Gamemaster to finish. Then,
+   straight after the cast, its Save while Thorin concentrates on it: where its picker opens, it
+   reads "As cast at the 4th level · no slot spent" and offers no slot. No slot goes, and under
+   Midi-QOL (the owner's table) Thorin's concentration on it stays, as do the creatures, and no
+   second concentration appears: the one real test of how Midi begins the concentration it puts off,
+   which the module knows only from its stand-in.
+8. **A homebrew spell, cast and finished from its card** (item 174): under Midi-QOL with Requires
+   Targets on, a spell made at a creature, of a kind the app can't use, such as a homebrew one that
+   read "Used in Foundry" before: its row reads "Gamemaster finishes", with Cast. Cast at a target,
+   its card is posted in Foundry as dnd5e posts it with nothing chosen, the Gamemaster's targets set
+   to the player's pick while it's used; cast at no one, it's refused before any card, "a target
+   can’t be picked, or there are too many".
+9. **Place area under Midi-QOL's Auto Target** (item 175): with Auto Target on (the owner's table),
+   a Fireball from the app at three picks, one of them away from where the area goes: once its
+   damage is rolled, the card has Place area; placed, it says "Area placed at" and the time, then
+   "In it:" naming two and "Outside it:" the third; Select those inside targets the two.
+10. **Place area elsewhere** (item 175): with Auto Target off, Place area stands beside Midi-QOL's
+    Place Measured Template, with the line "Place area checks who the area catches; Place Measured
+    Template only draws it."; without Midi-QOL, in a test world, it stands in place of dnd5e's.
+    Under dnd5e 5.3.3, a placed area moved is checked again; a token whose corner the area clips
+    counts as in it; and on a hex grid a Large token counts only where the area reaches one of its
+    hexes.
+11. **Turn off Cast with no slots left** (item 139): on a phone, under dnd5e 5.3.3 with and without
+    Midi-QOL, then 6.0.5, the switch turned on in the cog: a spell with no slot left at its level or
+    above greys, titled "No slots left", its damage on its own still going; Mirror Image, with only
+    a 3rd-level slot left, asks "Cast with a 3rd-level spell slot?" before it's cast. At the
+    Gamemaster's page of the character, the switch is off until turned on there, and its hint names
+    the character.
+12. **Font of Magic** (item 144): under dnd5e 5.3.3, then 6.0.5, its row reads "Regains a spell
+    slot"; its picker's Slot to regain shows each level's cost in Sorcery Points, a full level
+    marked, and one the points left don't cover greyed; used, the slot comes back in Foundry at the
+    level chosen. Under Midi-QOL, the points spent are that level's cost, not 2.
+13. **Polymorph's creature at the Gamemaster's page** (item 135): on the Gamemaster's page of a
+    character, in a world without Midi-QOL, Polymorph's Creature row says "Or leave it to Foundry."
+    with Choose…, which lists the creatures that fit; one chosen and cast, the target becomes that
+    creature from its card's Transform. Under Midi-QOL the row says "Choose the creature: the game
+    transforms them as it’s cast.", and the target becomes the creature chosen as it's cast.
+14. **dnd5e 6's cards** (item 176): in a dnd5e 6.0.5 world without Midi-QOL, the Gamemaster's own
+    targets on someone else: a use from the app at two picks names those two on its card, as do its
+    attack roll and its damage rolled later.
+15. **A held spell's damage on its own** (item 181): the 2024 Conjure Animals cast at the 4th from
+    the app, as in check 7; while Thorin concentrates on it, its Save's damage on its own offers no
+    slot, and its card in Foundry reads "Conjure Animals - Damage Roll · 4th Level · nothing spent"
+    and rolls 4d10; with Spend on, no slot goes and the concentration stays. Its row's chip still
+    shows 3d10, the spell's own level's (item 184).
 
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
-needed may change it as it goes. Batches 1 to 6, 8 to 17 and 19 are done (14 as reset on
+needed may change it as it goes. Batches 1 to 6, 8 to 17, 19 and 20 are done (14 as reset on
 2026-12-01); 7 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03,
 15 one more on 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the
 owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, and on
@@ -790,7 +840,9 @@ owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its ite
     placed and checked by the Gamemaster: asked for and set in 20 on 2026-12-15, on the owner's
     word; and item 176, under dnd5e 6 a card from the app naming the player's picks, not the
     Gamemaster's targets: found while looking into item 175 and joined to 20 on 2026-12-15, on the
-    owner's word, in item 175's lane.
+    owner's word, in item 175's lane; and item 181, a held spell's later part's damage on its own at
+    the level held, found in review of item 174's later parts and set in 20 on 2026-12-17, on the
+    owner's word: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 21. Joined to 20 on 2026-12-14, on the owner's word: its items, 144 and 139, are in 20.
 
 **Found while untangling the module's imports**
@@ -1034,22 +1086,9 @@ the app, and a spell's card from Wild Shape after the return, are done, in
      the Gamemaster takes it off her token. Since module 0.40.0. The module could carry the mark
      over with it, so that healing lifts it as it lifts dnd5e's own; v0.58's check 5 at the table
      would show it. Found building item 76. In no batch yet.
-135. **A summoning's or a transformation's creature chosen at the Gamemaster's seat:** at a
-     character's sheet in the app, the Gamemaster casts a summoning by Challenge Rating with no
-     creature to choose (its bands read Creature, as before), and picks its creature in Foundry, as
-     listing a summoning's creatures (`summonCreatures`) is the player's alone. Since batch 15 a
-     transformation by Challenge Rating is the same: under dnd5e it's cast there with its form
-     alone, its Creature row saying "You choose in Foundry from the card.", and the Gamemaster picks
-     the creature in dnd5e's browser from the card's Transform; under Midi-QOL, which transforms the
-     targets as it's cast, it has no Cast there and is used in Foundry. The picker could list them
-     at the Gamemaster's seat as it does at the player's. Its Creature row's "Let your Gamemaster
-     choose" and "Your Gamemaster chooses in Foundry." (`summon-creature-row.tsx`) would then need
-     the Gamemaster's own words, as they don't follow the seat. Found building items 130 and 132.
-     The owner settled the design on 2026-12-15 (Eastern): the Gamemaster lists and chooses the
-     creature at their seat as the player does, in "Shorter words" (Q6): "Or leave it to Foundry."
-     before a choice, the × "Clear", and "Nothing fits: choose in Foundry."; a companion's summoning
-     or transformation became item 177 ("Not now (Recommended)", Q8). Planned in
-     [docs/plans/batch-20/seats.md](docs/plans/batch-20/seats.md). In batch 20.
+
+Item 135, a summoning's or a transformation's creature chosen at the Gamemaster's seat, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 Item 136, the tidy-ups found building item 130, is done, in [CHANGELOG.md](CHANGELOG.md)'s
 v0.60.0-rc.
@@ -1060,35 +1099,8 @@ knocked Unconscious, which could lose the rest of the return, found building ite
 
 **Asked for on 2026-12-05**
 
-139. **A setting that turns a spell's Cast off when no slot is left for it:** "the ability for a
-     user to enable a setting to disable the cast action when no spell slots at that level are
-     available", the owner asked, but not so as to stop "damage from concentration spells where the
-     player can apply damage on meeting a condition in later rounds". Today a leveled spell with no
-     slot left at its level or above is faded, "No slots left" (`action-entry/utils.ts`), but its
-     attack, save, damage and Cast chips and the picker's Cast stay pressable, and the app's server
-     refuses the cast before Foundry is asked: "Not cast at the table: you have no spell slots left
-     for it" (`checkSlot`, `src/utils/requests/checks.ts`). One whose own level is empty but a
-     higher one isn't is cast with the higher slot, preset. A switch keyed on being out of slots
-     (`outOfSlots`) would leave alone the later damage made today without casting again: a spell's
-     activity that spends no slot (Spirit Guardians' save in some of dnd5e's builds, and under
-     dnd5e 6 the 2014 Moonbeam's and Call Lightning's saves), a summoned sphere's own features,
-     Damage on its own with Spend off, and Send to the table off. But where dnd5e puts a spell's
-     later damage only in activities that cast it, spending a slot (Moonbeam and Call Lightning
-     under dnd5e 5, and their 2024 builds under dnd5e 6, among others), or marks a later round's own
-     activity as spending one (dnd5e 6's 2014 Heat Metal's Scorch Object and Moonbeam's Move
-     Moonbeam), turning the Cast off turns those off too: the row could keep its damage, rolled with
-     nothing spent, while the character concentrates on the spell. Left to its planning: whose
-     setting it is (each player's, in the sheet's settings, or the Gamemaster's, for the campaign),
-     whether "at that level" turns off a spell whose own level is empty but a higher one isn't, and
-     the Gamemaster's seat. Item 131 (batch 15) fades a feature's spell-slot way with none left too,
-     by `featureSlotsOut`, not `outOfSlots`. The owner settled the design on 2026-12-15 (Eastern):
-     the switch is each player's, on each device, the Gamemaster's seat having its own ("Each
-     player, per device (Recommended)", Q1); while the character concentrates on a spell, its later
-     parts are free ("Later parts free (Recommended)", Q2); and with the switch on, a spell whose
-     own level is empty but a higher one isn't stays bright and is cast with the higher slot, "A,
-     but with a confirmation prompt" (Q3): its Go asks first, such as "Cast with a 3rd-level spell
-     slot?", with Cast and Back. Planned in
-     [docs/plans/batch-20/slots.md](docs/plans/batch-20/slots.md). In batch 20.
+Item 139, a setting that turns a spell's Cast off when no slot is left for it, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 **Asked for on 2026-12-07**
 
@@ -1102,18 +1114,8 @@ picker's one stop and arrows, now in `src/utils/arrows.ts`), cookbook's count of
 minute, and companionsaves' part 8 straight after part 7's card, under load, are done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
-144. **A slot given back at a higher level:** a way that gives a spell slot back, such as Font of
-     Magic's Regain Spell Slot (Sorcery Points into a slot of the 1st to the 5th), is used from the
-     app at its own level, the 1st: the sheet names no slot for it (`spentSlotOf`, the module's
-     `scripts/sheet-rolls.mjs`, names only a slot spent), and a use's slot is taken only where its
-     activity spends one. Its row could say it regains a 1st-level slot or higher, and its picker
-     ask the level, with no slot left needed, only slots of that level, and its Sorcery Points' cost
-     by level shown; Midi-QOL's handling of it isn't read. The owner chose, on 2026-12-03, spent
-     slots only for batch 15. Found planning item 131. The owner settled the design on 2026-12-15
-     (Eastern): its row reads "Regains a spell slot" (Q7), and its picker asks the level, a full one
-     marked but choosable ("Yes, full ones marked (Recommended)", Q4), each with its cost in Sorcery
-     Points, those the points don't cover greyed ("Costs shown, short greyed (Recommended)", Q5).
-     Planned in [docs/plans/batch-20/slots.md](docs/plans/batch-20/slots.md). In batch 20.
+Item 144, a slot given back at a higher level, is done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.62.0-rc.
 
 Items 145 and 146, a fixed spell level on anything but a spell naming the wrong slot, and
 character-pane's Bardic Inspiration test under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s
@@ -1124,24 +1126,8 @@ toasts, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 Item 149, one switch drawn five times, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
 
-150. **The tray's words for a set creature chosen as a transformation's Form:** under dnd5e, the
-     tray doesn't name it, where under Midi-QOL it does. `summons` part 11 casts its Shapes of the
-     Pack as the Riding Horse at no one, and the tray reads "your Gamemaster transforms the targets
-     from the card", without "into a Riding Horse". No suite casts it at a target, where it would
-     read "your Gamemaster transforms Gorrak from the card". The app can't tell a transformation
-     into set creatures from one by Challenge Rating, whose way's name, "Challenge Rating of 4 or
-     lower", is no creature: the sheet's `transform` names no mode, and a companion's Polymorph, or
-     a Cast row's, as a staff's, comes without `choosable`, as Shapes of the Pack does. The tray
-     alone leaves it out: the module's card names it ("Chosen on Sending Stone: Riding Horse"). The
-     module could send the mode, an addition to the protocol, for the tray to name a set creature,
-     both where the picker asks (`transformPicks`) and where it asks nothing and the use is preset
-     (`transformPresets`), a second path to the tray, where `transforms.integration.test.tsx`'s
-     Shape of the Wolf, used with nothing to pick (item 151), now pins the words without "into a
-     Wolf". Found building item 132. The owner settled batch 20's design on 2026-12-15 (Eastern),
-     asking nothing of this item: the module sends a transformation into set creatures as such,
-     `set`, and the one creature a use finished in Foundry turns into, `form`, so that the tray
-     names it on both paths, "into a Riding Horse". Planned in
-     [docs/plans/batch-20/seats.md](docs/plans/batch-20/seats.md). In batch 20.
+Item 150, the tray's words for a set creature chosen as a transformation's Form, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 Item 151, a transformation's request and tray words, pinned by the e2e alone, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
@@ -1318,72 +1304,23 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
 
 **Asked for on 2026-12-14**
 
-174. **A spell used in Foundry cast from the app, its card posted there:** a spell the app marks
-     "Used in Foundry" (`rowNotes`, `src/features/sheet/components/action-entry/utils.ts`) has no
-     Cast, as a 2024 Conjure Animals at the owner's table shows: its Save's chips are there, but
-     the spell can't be cast, so the Gamemaster opens the character's sheet in Foundry to use it.
-     "Regardless of whether it is "used in foundry," I should be able to cast it and send it to
-     foundry otherwise the GM needs to open the character sheet, find the spell and use it from
-     foundry. As the GM I don't want to have to do that I just want to have the actions from the
-     spell on a chat card. This should be the same for any spell that is "used in foundry"", the
-     owner asked, as the Gamemaster. Since module 0.58.0 the app casts two kinds of these as they
-     are, their cards finished in Foundry (`inFoundry`, PROTOCOL.md's "Uses finished in Foundry"):
-     a summoning whose creatures can't be found, and a transformation into one set creature; any
-     other comes with no activity, and the app sends nothing. Why Conjure Animals is one, which
-     other spells are, and what the card leaves the Gamemaster to do for each (place a template,
-     pick targets, place a creature) are left to its planning. The owner settled the design on
-     2026-12-15 (Eastern): Cast posts any spell's activity the app can't use itself, of whatever
-     kind, with nothing chosen, at the player's targets ("Post them all, nothing chosen", Q13: "we
-     want to be as agnostic as possible so that people can use homebrew or third-party spells and
-     not run into issues"); its row and picker say the Gamemaster finishes it ("Gamemaster finishes
-     (Recommended)", Q12); and while the character concentrates on a spell, its later parts are free
-     ("Later parts free (Recommended)", Q2). Three facts asked of the owner are still owed: the
-     versions at the table, Conjure Animals' first activity and summon profile there, and Midi-QOL's
-     Requires Targets. Planned in [docs/plans/batch-20/cast.md](docs/plans/batch-20/cast.md). In
-     batch 20.
+Item 174, a spell used in Foundry cast from the app, its card posted there, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc. Three facts asked of the owner are still owed: the
+versions of the module, dnd5e and Midi-QOL at the table, Conjure Animals' first activity type and
+summon profile there, and Midi-QOL's Requires Targets setting. Whether a feature's activities the
+app can't use itself should follow the same rule is the owner's to say; until then they keep "Used
+in Foundry". Both are in [docs/plans/batch-20/README.md](docs/plans/batch-20/README.md)'s "Owner
+questions".
 
 **Asked for on 2026-12-15**
 
-175. **An area cast from the app placed and checked by the Gamemaster:** an area spell cast from
-     the app, such as Fireball, is used with no template placed, at the targets the player ticked
-     (PROTOCOL.md: "an area's targets are those the player picked"). Its card keeps dnd5e's Place
-     Template button without Midi-QOL, and with Midi-QOL's Auto Target off, where it only draws the
-     area; with Auto Target on, as at the owner's table, item 116 (module 0.57.0) takes the button
-     off, as pressed before the damage it had Midi take whoever was in the template as the targets
-     and count none hit. Nowhere does the card say whether the player's targets are inside the
-     area. "For spells that have an Area of Effect, is there a way we can have a button to place
-     the template for the DM if a player cast it from the app? This gives the DM the ability to
-     place and confirm the targets that the player selected is within the aoe.", the owner asked,
-     and on Auto Target: "Yes and yes. We want to handle if Midi-QOL is not installed or if midi is
-     installed and auto-target is off." So it works with Auto Target on, with it off, and without
-     Midi-QOL. The button, what it does to the use's targets, and how it shows who is inside are
-     left to its planning. The owner settled the design on 2026-12-15 (Eastern): the damage lands on
-     the player's picks at once, and the Gamemaster puts right by hand anyone the check shows was
-     missed or caught by mistake ("Check after, fix by hand (Recommended)", Q9); Place area takes
-     the place of dnd5e's Place Measured Template and sits beside Midi-QOL's ("Replace dnd5e's,
-     beside Midi's (Recommended)", Q10), with a line on the card saying which does what where Auto
-     Target is off; a creature counts as inside where any part of its space is ("Any part of its
-     space (Recommended)", Q14); and the player's picker says the Gamemaster can check ("A line in
-     the picker (Recommended)", Q15). Planned in
-     [docs/plans/batch-20/area.md](docs/plans/batch-20/area.md). In batch 20.
+Item 175, an area cast from the app placed and checked by the Gamemaster, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 **Found while looking into item 175**
 
-176. **Under dnd5e 6 without Midi-QOL, a use's card names the Gamemaster's targets:** a use made
-     from the app is posted with the player's picks only in `flags.dnd5e.targets` (`dnd5eUse`, the
-     module's `scripts/command-uses.mjs`), which dnd5e 5 reads. dnd5e 6 reads the card's
-     `system.targets`, which its `activity.use` fills with the Gamemaster's own targets of the
-     moment (`messageConfig`, dnd5e 6.0.5's `module/documents/activity/mixin.mjs:239-243`), so the
-     card names whoever the Gamemaster had targeted, or no one, in place of the player's picks; the
-     targets the app's chat is told of are the picks all the same, as it reads the flags first
-     (`chat-data.mjs`). The module's plain and alone rolls write `system.targets` under dnd5e 6 only
-     as an empty list, not the picks (`command-plain.mjs`, `command-alone.mjs`); under Midi-QOL the
-     module sets the Gamemaster's targets to the picks before the use (`midiUseNow`), so the card
-     names them. The harness doesn't see it: its targets cases read the flags alone
-     (`test/fvtt/targets.mjs`), and its stand-in copies the Gamemaster's targets. Found while
-     looking into item 175, whose check would read the card's targets. Joined batch 20 on
-     2026-12-15, on the owner's word ("Yes, in item 175's lane (Recommended)", Q11), and planned in
-     [docs/plans/batch-20/area.md](docs/plans/batch-20/area.md). In batch 20.
+Item 176, a use's card under dnd5e 6 without Midi-QOL naming the Gamemaster's targets, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 **Found while planning Batch 20**
 
@@ -1391,18 +1328,35 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      a sidekick's summoning by Challenge Rating, or its transformation, can't have its creature
      chosen in the app, at either seat, as batch 20 lets a character's own be (item 135). The module
      sends a companion's summonings and transformations never marked `choosable`
-     (`scripts/creature-sync.mjs:333-336`, `:343-345`), so a transformation by Challenge Rating that
+     (`scripts/creature-sync.mjs:335-337`, `:346-348`), so a transformation by Challenge Rating that
      Midi-QOL makes as it's cast isn't used from the app for one (`transformInPlay`,
-     `scripts/sheet-transform.mjs:156`); never takes a use naming a companion as a transformation
-     with a choice (`transformable`'s `choosable`, `scripts/command-uses.mjs:233-235`); and refuses
+     `scripts/sheet-transform.mjs:177`); never takes a use naming a companion as a transformation
+     with a choice (`transformable`'s `choosable`, `scripts/command-uses.mjs:267-269`); and refuses
      a listing of a summoning's creatures for one with `of` (`summonCreatures` in
      `COMPANION_UNTAKEN`, `scripts/constants.mjs:534-537`, refused at
-     `scripts/command-rolls.mjs:318`). The app lists creatures at a character's own pane at the
-     player's seat alone (`choosesCreatures`,
-     `src/features/sheet/components/character-pane/character-pane.tsx:101`): at a companion's pane a
-     summoning asks how many only and a transformation its profile, the Gamemaster choosing the
-     creature in Foundry from the card. The owner chose on 2026-12-15 to leave it to an item of its
-     own ("Not now (Recommended)", Q8 of batch 20's questions). In no batch yet.
+     `scripts/command-rolls.mjs:318`). The app lists creatures at a character's own pane, at the
+     player's seat and, from module 0.62.0 where the hello says `gmCreatures`, at the Gamemaster's
+     (item 135; `choosesCreatures`,
+     `src/features/sheet/components/character-pane/character-pane.tsx:106-107`): at a companion's
+     pane, at either seat, a summoning asks how many only and a transformation its profile, the
+     Gamemaster choosing the creature in Foundry from the card. The owner chose on 2026-12-15 to
+     leave it to an item of its own ("Not now (Recommended)", Q8 of batch 20's questions). In no
+     batch yet.
+
+Seen while planning too, and held by batch 20's plan for its documents pass
+(`docs/plans/batch-20/README.md:430-435`), which numbered it with the items found building the
+batch:
+
+183. **Under dnd5e 6, a roll's kind lost where the module's own dnd5e flags are on its message:**
+     the module writes `flags.dnd5e.targets` on a use's card and on its attack and damage rolls
+     under dnd5e 6 too (`scripts/command-uses.mjs:854`, `:875`, `:931`), and its chat events take
+     what a message is from its dnd5e flags wherever they name its roll, its type or its targets
+     (`dnd5eSource`, `scripts/chat-data.mjs:788-805`). dnd5e 6 writes no `flags.dnd5e.roll`, keeping
+     a roll's kind in the message's own data, which the module reads only where the flags say
+     nothing (`systemSource`, `:841-860`, and `systemRollType`, `:877`), so such a message's roll
+     and type read as none; an attack's hit or miss is told only where its roll's type is "attack"
+     (`attackResults`, `:1008`). So an attack from the app under dnd5e 6 may reach the app's chat
+     without its hit or miss. Not traced end to end, and no harness case reads it. In no batch yet.
 
 **Found while building Batch 19**
 
@@ -1444,6 +1398,36 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      card. In Chromium a mouse moved and pressed in one instant failed `endturn` part 9's press
      check on a correct page, so the check rests the pointer 300 ms first. Found in batch 19's e2e.
      In no batch yet.
+
+**Found while building Batch 20**
+
+Item 181, damage on its own of a held spell's later part not rolled at the level held (its picker
+offering slots above the spell's own, and Spend spending one and beginning the concentration again),
+found in review of item 174's later parts (`docs/plans/batch-20/cast.md`'s risks) and answered on
+2026-12-17 (Eastern), "Fix it in batch 20", is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+
+182. **A transformation finished from its card, under Midi-QOL, refused at no one:** Midi-QOL
+     transforms only its targets, so the module refuses a transformation with none drawn, "target"
+     (`midiNeedsTargets`, `scripts/command-uses.mjs:1328-1336`, asked at `:1178`), whatever Requires
+     Targets says. One marked to be finished in Foundry (item 174) is described with `inFoundry` and
+     `form` alone, no `transform` block (`describeUse`, `scripts/sheet-rolls.mjs:1708`), so the
+     app's `atOnceOf` is false for it (`src/features/sheet/utils/transforms.ts:80`): its picker
+     offers No target, and out of a fight, with no one to pick, it goes at no one. The player learns
+     why only from the refusal, "a target can’t be picked, or there are too many", once it's sent;
+     with a target picked it's posted. It wants the module to say of such a transformation that the
+     game needs someone for it under Midi-QOL, and the app to read that as it reads `atOnce`. Found
+     in review of item 174 (`docs/plans/batch-20/cast.md`'s risks). In no batch yet.
+
+Item 183, seen while planning batch 20, is under "Found while planning Batch 20".
+
+184. **A held part's row shows its damage chip at the spell's own level:** while a character
+     concentrates on a spell held at a higher level, its later part's row shows its plain damage
+     chip at the spell's own level, such as "3d10" for the 2024 Conjure Animals' Save held at the
+     4th, where its damage on its own rolls 4d10 (item 181). Display only: what is rolled is right.
+     The row's `damage` is the module's `damageOf` (`scripts/sheet-rolls.mjs:1866`), sent at the
+     spell's own level. It wants the app to show `tableDamage.normal`'s formulas on a row with
+     `heldAt`, or the module to send the row's `damage` at the level held, with nothing new for an
+     older app. Found in review of item 181. In no batch yet.
 
 ## v1.0
 
@@ -1617,14 +1601,22 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   Midi places, at no one when upcast under dnd5e 5.
 - Under Midi-QOL, a spell whose area spreads from its caster is cast from the app at the creatures
   ticked; its aura, such as Spirit Guardians', acts on later turns as Midi has it set.
-- Under Midi-QOL, the card of an area cast from the app while Midi's Auto Target is on has no Place
-  Template button: the Gamemaster draws the area by hand to see it. Auto Target is read as the area
-  is cast: turned on after, the card keeps its button, and pressing it before the damage has Midi
-  target whoever is in the template.
+- With a module before 0.62.0, under Midi-QOL, the card of an area cast from the app while Midi's
+  Auto Target is on has no Place Template button: the Gamemaster draws the area by hand to see it.
+  Auto Target is read as the area is cast: turned on after, the card keeps its button, and pressing
+  it before the damage has Midi target whoever is in the template. From 0.62.0 the card has Place
+  area at once where the app rolls none of the damage, as with no damage at all, and otherwise Place
+  area once the damage is rolled (item 175).
+- The picker's line above the list where the player ticks those in an area, "Your Gamemaster can
+  check in Foundry who the area catches.", and Help's Areas. show too for an area Midi-QOL places
+  around its caster without a template, and for a Self area of a radius or a square radius, such as
+  Spirit Guardians'; neither's card gets Place area.
 - Under Midi-QOL with Auto Target off, its default, the damage of an area that isn't an attack can't
   be rolled from the app while the Gamemaster views another scene, or another level than one of its
   targets', unless Allow targets off your screen is on; then Midi applies it only to those their
   screen shows, and the rest are applied from the card.
+- Place area, from module 0.62.0, reads neither a token's elevation nor the scene's levels: an area
+  placed on one level catches a token below it, which its card's line names as in it.
 - The picker lists only the combatants of the encounter shown, and says so: a party member who isn't
   in it can't be targeted from the app, and with no encounter an attack or a spell goes without a
   target, or at its user where it's made there by default; under Midi-QOL, where its Requires
