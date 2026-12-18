@@ -21,6 +21,90 @@ so an item from it is named with its number when it was built, which may since b
 
 ## v0.62.0-rc
 
+### Features
+
+- **A spell the app can't use itself, cast from here.** A spell's part that Sending Stone doesn't
+  use itself, of any kind, dnd5e's own or another module's, such as a homebrew spell's, now has
+  Cast. Its row says "Gamemaster finishes", or "You finish" at the Gamemaster's seat; its picker
+  says, below its slot and above Cast, "Your Gamemaster finishes it in Foundry from the card.", or
+  "You finish it in Foundry from the card.", and, where it's made at someone, above who, as "Choose
+  who to cast it at. Up to 1 at 1st level."; and the tray, after "Cast at the table", " · your
+  Gamemaster finishes it from its card in Foundry". The slot chosen is spent, and the spell's card
+  is posted in Foundry as dnd5e posts it with nothing chosen, dnd5e taking the first profile or
+  enchantment it offers, at the player's targets, which under Midi-QOL are the Gamemaster's targets
+  while it's used, for the Gamemaster to finish there, its Place Measured Template kept. Before,
+  such a spell read "Used in Foundry", with no Cast. A summoning whose creature isn't in Foundry,
+  cast from the app since module 0.58.0, reads the same words, where its row said "No creature in
+  Foundry" and the tray "its creature isn’t in Foundry: your Gamemaster places one by hand". A
+  transformation still says "Gamemaster transforms", and a feature's parts are as they were. Help's
+  Rolling says so. Needs Sending Stone 0.62.0 in Foundry; with an older one, such a spell keeps
+  "Used in Foundry". (app and module, item 174)
+- **A concentration spell's later parts, free.** While a character concentrates on a leveled spell,
+  each of its parts after the first, such as the 2024 Conjure Animals' save while its creatures
+  fight, is used at the level the spell was cast at, spending no slot, and begins or ends no
+  concentration, under Midi-QOL too. Where its picker opens, it says "As cast at the 4th level · no
+  slot spent" and offers no slot or level; out of an encounter, a part that asks for no one is used
+  at once. A cantrip, a spell's first part, and a spell an item casts are never held. Before, a
+  later part that spends a slot asked for one and spent it, and began the spell's concentration
+  again. Needs Sending Stone 0.62.0 in Foundry; with an older one, such a part spends a slot, as
+  before. (app and module, items 139 and 174)
+- **Place area, and who it catches.** The card of a use or an attack from the app with an area, such
+  as Fireball, has Place area for the Gamemaster in Foundry, in place of dnd5e's Place Measured
+  Template, where dnd5e would show that. It places the area as dnd5e does, and writes on the card
+  who it catches, any part of a token's space counting: "Area placed at 8:12 PM.", then "In it:",
+  "Outside it:" and "Elsewhere:", naming the player's picks, or, for a use at no one, everyone on
+  the scene in it; with Select those inside, which targets those in it, and Place again. Moving the
+  area checks it again. The damage stays on the player's picks; the Gamemaster puts right by hand
+  anyone it shows was missed or caught by mistake. Under Midi-QOL with Auto Target on, it's offered
+  once the use's damage is rolled, or at once where the app rolls none of it; where the card keeps
+  Midi's own Place Measured Template, it stands beside it, with a line: "Place area checks who the
+  area catches; Place Measured Template only draws it." It isn't offered on a card used as it is,
+  nor for an area Midi-QOL places around the caster. Above the list where the player ticks those in
+  the area, the picker says "Your Gamemaster can check in Foundry who the area catches.", or at the
+  Gamemaster's seat "You can check in Foundry who the area catches.", and Help's Rolling gains
+  Areas., which says what the Gamemaster can do. The line and Help say so too for a Midi-QOL area
+  around the caster and a Self area such as Spirit Guardians', whose cards have no Place area
+  (ROADMAP's known limits). Needs Sending Stone 0.62.0 in Foundry; with an older one, the card keeps
+  dnd5e's or Midi-QOL's button alone, and the picker and Help say nothing of it. (app and module,
+  item 175)
+- **A slot given back at the level chosen.** Font of Magic's Regain Spell Slot, and any feature's
+  way that gives a spell slot back, gives it back at the level the player chooses. Its row says
+  "Regains a spell slot"; its Use's picker has a Slot to regain row of the levels the character has
+  slots of, asked even where there's one, each with its cost, as "1st · full · costs 2", a full one
+  marked, and one that costs more than the Sorcery Points left greyed. It starts on the lowest level
+  with a slot used that can be paid for, else the lowest that can, a full one; where none can, on
+  none, Use held. No cost is said where every level costs the same or the cost is dice. Its Info
+  lists the levels. The points spent are the level's, as dnd5e scales the use, under Midi-QOL too.
+  Before, the slot came back at the way's own level, the 1st for Font of Magic, whatever was chosen.
+  Needs Sending Stone 0.62.0 in Foundry; with an older one, the slot comes back at its own level, as
+  before. (app and module, item 144)
+- **Turn off Cast with no slots left.** A new switch in the cog, under Send to the table, after
+  Damage on its own, off until turned on, kept on the device as Send to the table is, the
+  Gamemaster's seat's apart: "Cast greys on a spell or feature with no spell slot left for it.
+  Damage still goes to Foundry, and while you concentrate on a spell its later parts are free." At
+  the Gamemaster's seat its words name the character; while Send to the table is off, it's disabled:
+  "Turn on Send to the table first." On, a spell's or feature's Cast, Use or save with no slot left
+  at its level or above greys, titled "No slots left", and does nothing; its damage on its own still
+  goes, spending none, but a concentration spell's only while the character concentrates on it,
+  greyed otherwise; an attack with no slot left is rolled on the device, with nothing sent; and a
+  part that spends no slot, such as Spirit Guardians' save each turn or a held spell's later part,
+  stays bright. Where only a higher slot is left, Cast asks first: "Cast with a 3rd-level spell
+  slot?", "No 2nd-level spell slots are left for Mirror Image. 1 of 2 left, 0 once it’s spent.",
+  with Cast and Back, focus on Back, and Escape keeping the picker and what was chosen. Help's
+  Settings says so. The app's alone, with any module that takes uses. (app, item 139)
+- **The Gamemaster chooses the creature.** At the Gamemaster's seat, a summoning's or a
+  transformation's creature by Challenge Rating is chosen from a list, as its player chooses it: its
+  Creature row says "Or leave it to Foundry." with Choose…, which lists the creatures that fit in
+  the campaign's compendiums; one chosen, its × is "Clear"; with none that fits, "Nothing fits:
+  choose in Foundry."; and Cast sends it, the tray saying, for one, "you place 2 × Wolf in Foundry".
+  A transformation by Challenge Rating that Midi-QOL makes as it's cast, used in Foundry at that
+  seat before, now has Cast there too: "Choose the creature: the game transforms them as it’s cast."
+  A companion's creature is still chosen in Foundry (item 177). Before, the Gamemaster's seat listed
+  none, and the creature was chosen in Foundry, a transformation's row saying "You choose in Foundry
+  from the card.", as it still does with an older module. Help says so of a transformation's
+  creature. Needs Sending Stone 0.62.0 in Foundry; with an older one, the creature is chosen in
+  Foundry. (app and module, item 135)
+
 ### Fixes
 
 - **Menus, popovers and tips over the toasts.** Seven menus, popovers and tips now open over the
@@ -40,6 +124,27 @@ so an item from it is named with its number when it was built, which may since b
   party sheet, over the toasts already, and one from a toast's own Roll damage, drawn inside it, are
   as they were; the windows still open over everything, and the notes' Move and the use window's
   over-limit warning stay inside their windows. (app, item 148)
+- **Under dnd5e 6, a card from the app names the player's targets.** Under dnd5e 6 without Midi-QOL,
+  the card of a use from the app, its attack roll and the damage rolled later took the Gamemaster's
+  targets of the moment, so that Foundry listed whoever the Gamemaster had targeted; they now name
+  the player's picks, in order, one with no token, such as the user of a use on its user alone, by
+  its actor alone. The app's chat read the picks already. Under dnd5e 5, and with Midi-QOL, nothing
+  changes. Needs Sending Stone 0.62.0 in Foundry. (module, item 176)
+- **A held spell's later part's damage on its own, at the level held.** Damage on its own of a held
+  spell's later part, such as the 2024 Conjure Animals' save's while its caster concentrates on it,
+  is rolled at the level the spell was cast at, spending nothing: cast at the 4th, its card reads
+  "Conjure Animals - Damage Roll · 4th Level · nothing spent", and with its Spend switch on, no slot
+  goes and the concentration stays. Its picker offers no slot. Before, it was rolled at the slot
+  picked, else the spell's own level, so that the 2024 Conjure Animals' save held at the 4th rolled
+  3d10, not 4d10, and with Spend on it spent a slot and began the concentration again. Its row's
+  damage chip still shows the spell's own level's dice (item 184). Needs Sending Stone 0.62.0 in
+  Foundry, as a held part does. (app and module, item 181)
+- **A feature's way that spends a spell slot, cast higher, checks its costs at that slot.** What
+  else a feature's way that spends a spell slot spends, where it's cast with a slot above its own
+  level, is checked as dnd5e spends it at that slot, and where too little is left it's refused
+  before anything is spent: "there’s nothing left to use it with". Before, it was checked at the
+  way's own level, so that a shortfall at the higher slot was found only as the use was made, in
+  Foundry. Needs Sending Stone 0.62.0 in Foundry. (module, item 144)
 
 ### Enhancements
 
@@ -86,6 +191,13 @@ so an item from it is named with its number when it was built, which may since b
   focus; once both have left, it goes where it should at once. Before, the card never moved for
   focus, and a tab the keyboard reached under it stayed under it. The results' own step now measures
   to the phone's bar too, where it measured to the window's foot. (app, item 147)
+- **The tray names a transformation's creature.** A transformation into set creatures, such as
+  Shapes of the Pack, says which in the tray: "your Gamemaster transforms Gorrak into a Riding Horse
+  from the card", its first way's creature at the level cast, or the way chosen in its picker; and
+  one used as it is, into one creature, such as Shape of the Wolf, " · your Gamemaster transforms
+  the targets into a Wolf from its card in Foundry". Before, the tray named no creature. Needs
+  Sending Stone 0.62.0 in Foundry; with an older one, the tray names none, as before. (app and
+  module, item 150)
 
 ### Maintenance
 
@@ -152,8 +264,77 @@ so an item from it is named with its number when it was built, which may since b
   been on Undo, whose focus held the card. A frame forced late by a 150 ms busy task left both
   suites passing, as their reading is built for. Two of the reviewer's own, the hit points popover
   back at `z-50` and the results not placed below the card, failed at T10b and at part 25's card and
-  result. `e2e/README.md`'s 64 suites and 151 runs stand, as no suite or run is added. (app, items
-  147 and 148)
+  result. Batch 20's checks follow its items, with module 0.62.0's stand-in and, where the module's
+  part changes what the app shows, against an older one. The hello's rolls, as `companionsaves`,
+  `laterdice` and `summons` read their order, end with `transforms`, `gmCreatures`, `asIsTargets`
+  and `areaCheck`, and the campaign's stored `rollFeatures`, as `uses`, `midi` and `prompts`' two
+  read them, with `gmCreatures`, `asIsTargets` and `areaCheck`; the stand-in module is 0.62.0, and
+  `summons` part 1 reads the app's answer's `transforms` 2, `inFoundry` 2, `featureSlots` 2 and
+  `heldAt` 1. Item 150: `summons` part 11 names the Riding Horse, and `uses`' Shape of the Wolf its
+  Wolf. Item 135: `summons` part 9, at the Gamemaster's seat, lists Conjure Animals' six Beasts at
+  the 3rd, one `summonCreatures` row asked from the seat, chooses the Wolf, its × "Clear", and casts
+  it, the tray saying "you place 2 × Wolf in Foundry", the player's table view holding the cast
+  among the Gamemaster's rolls as Thorin and no listing of creatures; part 10b lists Polymorph's
+  seven Beasts there, its row "Or leave it to Foundry.", and part 12, under `MIDI=1`, Midi's
+  Polymorph, with Cast there. Item 174 and its later parts: part 8, the 2024 Conjure Animals'
+  finishing line at both seats and the tray's; part 8b, its save while Thorin concentrates on it,
+  cast at the 4th, `heldAt` 4, opened in a fight with Gorrak, its picker saying "As cast at the 4th
+  level · no slot spent" with no slot row, used at no one with no slot spent and no concentration
+  begun again, its chip bright with "Turn off Cast with no slots left" on and every slot spent, and
+  with module 0.58.0 its picker's slot row and a slot spent; and in `uses`, Vine Lash, a homebrew
+  spell of a kind no dnd5e release has, with Cast and "Gamemaster finishes", its picker's slot row,
+  "Choose who to cast it at. Up to 1 at 1st level." and its finishing line, cast as it is at the
+  goblin with a 1st spent, its card naming the goblin, and "You finish" on the Gamemaster's page.
+  Item 144: Font of Magic's "Regains a spell slot" and its Slot to regain, the 1st full for 2, the
+  2nd chosen for 3, the 3rd and 4th greyed at 5 and 6 with 4 points left, the 2nd given back for 3,
+  and with 1 point left every level greyed, none chosen and Use held. Item 139: the switch under
+  Send to the table with its hint, disabled with Send off; on, Bless asking "Cast with a 2nd-level
+  spell slot?", Escape keeping the picker and its choice; every slot spent, Bless's Cast and
+  Fireball's save greyed and sending nothing, Fireball's damage still going on its own, Chromatic
+  Orb's attack rolled on the phone, and Spirit Guardians' save each turn bright and sent; the hint
+  naming Thorin at the Gamemaster's page; and `alone` part 1 reading the new switch in the cog's
+  order, after Damage on its own, its want unchanged. Item 175: Fireball's picker's line above its
+  list at both seats. `uses SKEW=059`, a new run against module 0.59.0, its line in `e2e/skew.conf`,
+  finds none of these but the switch, the app's alone, and Shape of the Wolf's tray naming no
+  creature. Item 181: in part 8b, with Damage on its own on, the held save's damage chip asking
+  nothing and naming no slot, the game rolling the 4th's 4d8, 24 with Alice's d8s at sixes, its card
+  naming the 4th with nothing spent, no slot spent and Thorin's concentration the same one, the
+  world's save part growing a d8 a level above the 3rd, as the 2024 spell's does, and labelled as
+  dnd5e labels it, so that its row has a damage chip; and with module 0.58.0, its picker's At level
+  chips, rolled at the preset 3rd with nothing spent. Their wants: `uses` from 196, 194 (`MIDI=1`)
+  and 141 (`SKEW=042`) to 220, 218 and 142, and `SKEW=059`'s 213; `summons` from 68, 59 (`MIDI=1`),
+  68 (`DND5E6=1`), 6 (`SKEW=053`), 38 (`SKEW=057`) and 57 (`SKEW=058`) to 80, 70, 79, 6, 38 and 62;
+  their times in `lanes.conf` from 637 to 1041 s and from 331 to 419 s, the sums of their runs in
+  two lanes passes, `uses` beside `companions` and `endturn` and `summons` beside `laterdice` and
+  `links`. Shots, where `SHOTS` is set: `summons-held-picker` and `summons-held-row` (part 8b) and
+  `summons-gm-creature` and `summons-gm-chosen` (part 9's seat), light and dark at 1280, with part
+  8's `summons-lost-picker` and `summons-lost-tray` retaken; and `phone-font-of-magic`,
+  `phone-cast-off-switch`, `phone-slot-confirm`, `phone-no-slots-left`, `phone-vine-lash-picker`,
+  `phone-vine-lash-tray`, `gm-cast-off-hint` and `gm-area-line`, each with its `-midi` and
+  `-skew059` copies but `phone-vine-lash-tray`, which has no `-skew059`, as module 0.59.0 gives Vine
+  Lash no Cast, and `phone-fireball-picker` with its `-midi` and `-skew042` retaken and a new
+  `-skew059`. Proofs: the plan's 22, each made once in a scratch build of its commit, run alone at
+  its want with `RETRY` off, and put back, with two of the lane's own, failed at the checks they
+  name or at a wait in that check's step: in `uses`, of 220, `featureScaling` as before, a 1st given
+  back for 2 (198); `slotBack.costs` dropped by the app's schema (197); the first choice the lowest
+  payable level (197); Q3's ask not gated on the switch (202), bypassed (203) and with focus on Cast
+  (203); the greying not gated on `consumesSlot` (209); the attack greyed, its roll doing nothing
+  (208); the free damage path left out (207); the module marking at format 2 only the kinds it
+  marked before (211); the app's server refusing picks on a marked use (213); the area line not
+  drawn (6) and, under `SKEW=059`, drawn without `areaCheck` (6 of 213); and `form` not sent (188);
+  in `summons`, at commit 6, `choosesCreatures` not widened (53 of 74), the module's refusal of `by`
+  `"gm"` put back (54 of 74), `gmRollsOf` without its `summonCreatures` exclusion (57 of 74) and the
+  Gamemaster's × kept as "Let your Gamemaster choose" (55 of 74); Q12's line not drawn (36 of 79,
+  and 36 of 61 under `SKEW=058`); `heldAt` not answered, caught first at part 1's check (0 of 79)
+  and, with that term dropped, at 8b's send (39 of 79), the lane's own; a held part made with a slot
+  (40 of 79); and concentration begun again, which passed until a ninth commit, folded into the
+  seventh, gave the held save its spell's duration, then failed at 8b's check (40 of 79), as did,
+  the lane's own, under `MIDI=1`, the module's `preBeginConcentrating` refusal left off (40 of 69).
+  Item 181's, the module rolling a held part's damage at the spell's own level, failed at 8b's new
+  check (41 of 80). At the landing's head its verifier made four more, each caught: item 139's and
+  item 174's in the app by `uses` (206 and 212 of 220), and item 181's in the module and in the app
+  by `summons` (41 of 80 each). `e2e/README.md` counts 64 suites and 152 runs, where it counted 64
+  suites and 151 runs. (app, items 135, 139, 144, 147, 148, 150, 174, 175 and 181)
 - **Jest tests.** `src/utils/toast-place.test.ts`, new, takes the placement rules' cases from the
   rolling feature's `roll-toasts.test.ts`, where the toasts start (U24, U26) and what has keyboard
   focus under them (U27), and adds U28, the floor: the table's bar's top where it lies along a
@@ -186,8 +367,85 @@ so an item from it is named with its number when it was built, which may since b
   `description-link.test.tsx`. U27's case for focus in a row's menu goes, as its row for the cog's
   settings pins what a raised menu takes, and C25's in `roll-toasts.test.tsx` gives way to focus in
   something drawn under the toasts at a z-index of its own, as the combat tracker's sticky header
-  is, their region's z-index read and not the log's. In all, 458 suites and 12,332 tests, where
-  v0.61.0-rc had 456 and 12,293. (app, items 147 and 148)
+  is, their region's z-index read and not the log's. Batch 20's: `slots.integration.test.tsx`, new
+  in the sheet feature's `__tests__/`, plays Font of Magic's slot from its row to what is sent, each
+  level with its cost, and none chosen with Use held where the points pay for no level (item 144);
+  and the switch, greying the Save and Cast of spells with no slot left and sending a spell's damage
+  on its own with nothing spent, a concentration spell's damage bright while the character holds it
+  and greyed while they hold another, and Mirror Image asked before its 3rd is spent, Back keeping
+  the picker (item 139). `use-cast-off.test.ts`, new, pins the switch as the device keeps it, off
+  until turned on, the player's and the Gamemaster's apart; `use-slot-confirm.test.ts`, new, a pick
+  of a higher slot held with its words while the switch is on, sent once on its verb, nothing on
+  Back; and `action-chips/utils.test.ts`, new, why a chip can't be used, "No slots left" among them.
+  In the use picker's `utils.test.ts`: a slot given back's row and chips, `raisedSlot` and
+  `raisedWords`, `finishLine`, the targets of a use finished in Foundry with `asIsTargets`,
+  `heldLine` and a held part's choices and level, `areaCheckLine` at both seats and where it isn't
+  said, the Gamemaster's creature rows, a set transformation's presets and picks, and
+  `aloneChoicesOf` and `aloneSelection` naming no slot for a held part (item 181); in
+  `use-picker.test.tsx`, the picker drawing each; in the action entry's `utils.test.ts` and
+  `action-entry.test.tsx`, "Gamemaster finishes", "You finish" and "Regains a spell slot", and the
+  rows and chips the switch greys; in `checks.test.ts`, a slot given back checked, a use finished in
+  Foundry at its targets, and a held part's damage on its own taken with no slot; the schemas'
+  `slotBack`, `set`, `form` and `heldAt`, and the hello's `gmCreatures`, `asIsTargets` and
+  `areaCheck`; the features answer's `inFoundry` 2, `featureSlots` 2, `transforms` 2 and `heldAt` 1,
+  in `route.test.ts` and the routes golden; `table.test.ts`, the Gamemaster's listings left out of a
+  player's page and the table's `areaCheck` for Help; Help's Areas., its switch and its module line;
+  the tray's words for a use finished from its card and a transformation's creature; the slim sheet
+  and favorites keeping `heldAt`; and the storage golden's two new keys, `sending-stone:cast-off`
+  and `sending-stone:cast-off:gm`. The together tests pin where two of the batch's areas meet: a
+  spell finished from its card, every slot spent and the switch on, its Cast greyed, its row saying
+  both "No slots left" and "Gamemaster finishes", and its picker still saying who finishes it, and
+  with only a higher slot left asking first; a held part used at once with the switch on, every slot
+  spent or a higher one left; a held part counted at the level held, every slot spent and none
+  chosen; a held area part saying its level above its list, the list still saying who can check the
+  area; and no area line for a transformation cast as it is. In all, {FINAL_JEST_SUITES} suites and
+  {FINAL_JEST_TESTS} tests, where batch 19 left 458 and 12,332, and v0.61.0-rc had 456 and 12,293.
+  (app, items 135, 139, 144, 147, 148, 150, 174, 175 and 181)
+- **The module harness.** `area-check.mjs`, a new harness, runs in four runs, `X=1 SLIM_CHECK=1`,
+  `MIDI=1 SLIM_CHECK=1`, `X=1 DND5E6=1 SLIM_CHECK=1` and `MIDI=1 DND5E6=1`, at 15, 21, 15 and 20
+  checks (item 175): Place area on the card of an area use or area attack from the app, in place of
+  dnd5e's Place Measured Template or beside Midi-QOL's where the card keeps it, every preview of an
+  area with several placed; who it catches written on the card, any part of a token's space
+  counting, each pick in it, outside it or elsewhere, with Select those inside and Place again, a
+  moved area checked again, and a token in two overlapping areas in both; under Midi-QOL with Auto
+  Target on, offered once the damage is rolled, the targets put back after; none on a card used as
+  it is, nor for an area Midi places around the caster; and the hello's rolls ending with
+  `areaCheck`. `in-foundry.mjs` gains F16 to F25 (item 174 and its later parts): a spell's activity
+  of any kind marked at format 2, by its structure, dnd5e's own and another module's, and the 0.58.0
+  marks byte for byte at 1; a marked use posted through dnd5e's own use with nothing chosen, at the
+  player's targets, and under Midi-QOL set as the Gamemaster's while it's used; and a held part,
+  with `heldAt` and `consumesSlot` false, used at the level held, spending no slot and beginning no
+  concentration, the level read from the concentration effect or the casting's card. Its four runs
+  go from 20, 20, 20 and 19 checks to 37, 41, 37 and 40, and `enchant`'s two from 38 and 24 to 39
+  and 25, Spirit Edge's held row. `transforms.mjs` extends T1, T2 and T3 and gains T10 (items 150
+  and 135): `set` and `form` at format 2 and neither at 1, sent again on a heartbeat's answer that
+  moves between them, and the Gamemaster's listing and choice of a transformation's creature; and
+  `summons.mjs` U29, the Gamemaster's listing of a summoning's creatures answered and its choice
+  taken, U24 losing its Gamemaster's row. `feature-slots.mjs` gains S13 to S16 (item 144):
+  `slotBack`'s levels and costs, read from the activity; the slot given back at the level chosen,
+  its Sorcery Points scaled to it, a level not offered refused "slot" and too few points "consume",
+  exactly the 5 the 4th costs taken; and a higher slot's cost checked scaled. Its four runs go from
+  14, 14, 14 and 13 to 18, 18, 18 and 17. `targets.mjs` gains T176a to T176f (item 176): under dnd5e
+  6 without Midi-QOL, a use's card, its attack roll and the damage rolled later naming the player's
+  picks in order, a target with no token as `token: null`, and nothing written under dnd5e 5; its
+  `X=1 SLIM_CHECK=1` and `X=1 DND5E6=1 SLIM_CHECK=1` runs go from 13 to 14. `alone.mjs` gains cases
+  15, "A held spell's later part", its damage on its own planned and rolled at the level held, no
+  slot spent or concentration begun with Spend on, and its card's "nothing spent", and 16, "Never
+  held", a cantrip and the copy of a spell an item casts (item 181); its `X=1` run goes from 30 to
+  32, `MIDI=1` from 32 to 34 and `X=1 DND5E6=1` from 30 to 32. dnd5e's activity stand-in gains
+  dnd5e's Place Measured Template on the card of an activity with a template type, an attack's and a
+  damage roll's `system.targets` under dnd5e 6, and the concentration effect holding the scaling
+  it's begun with (`activity5e.mjs`); Midi-QOL's, `midi.retargetsArea`, which supposes Auto Target
+  targeting those in an area placed from Place area (`midi-fake.mjs`); the app's slim expansion's
+  action keys, `heldAt` after `consumesSlot` (`slim-expand.mjs`); and dnd5e's transformation, its
+  card's buttons other than Transform hidden as any activity's are (`transform5e.mjs`). The hello's
+  key order, in ten lines across seven harnesses, now ends `transforms`, `gmCreatures`,
+  `asIsTargets`, `areaCheck`. `test/README.md` and `CLAUDE.md` count 59 harnesses and 148 runs,
+  where they counted 58 and 144. The import guard puts the new `held-at.mjs` in the Ground layer and
+  `area-check.mjs` in the Commands layer (`test/import-layers.mjs`): the module's 94 scripts, 92 in
+  v0.61.0, still stand in seven layers with no loop among their imports. `npm test` passed 3,908
+  checks at 147571f, where main passed 3,727, every run exit 0. (module, items 135, 144, 150, 174,
+  175, 176 and 181)
 - **Refactors.** The toasts' placement rules, `TOAST_GAP`, `toastTop`, `belowTurn`, `FOCUS_RING`,
   `keyboardFocusUnder`, `clearOfFocus` and the helpers they read, move from the rolling feature's
   `roll-toasts.ts` to `src/utils/toast-place.ts`, and `useToastTop` and `useClearOfFocus` from its
@@ -200,68 +458,118 @@ so an item from it is named with its number when it was built, which may since b
   `src/hooks/use-toast-place.ts`, by which the shown pane hands up its row of tabs and prompts and
   the roll results read the strip and the bar; and the table's `useToastShare`, which holds them all
   and gives the turn's card its place. (app, item 147)
-- **Docs for v0.62.** README.md's supported-versions table gains no row: v0.62.0's comes with batch
-  20's module work, which is to join this release. The batch's plans in `docs/plans/batch-19/` are
-  made true where the build differs from them, each change with a line saying it was changed to
-  match the build: the shapes the rules and the table share written as `type` aliases, where
-  `toasts.md` showed `interface`s; both start rules asking `startWithRoom`, which carries the
-  owner's answer for a phone turned sideways, so that on Combat the results keep today's place too,
-  with U30's rows as built and one taller than wide from the fix round; `favoriting`'s part at 1280
-  scrolling Stealth's roll, where `toasts.md` said the Longsword's; `wildshape`'s part 24 moving the
-  pointer to the window's foot before its wait; the cases the toasts lane's round for minor points
-  added, which `toasts.md` didn't list, the companions integration case among them, and the ten
-  faults they pin; Jest's counts as built; the raise's comment on two lines in two of the seven,
-  where `layers.md` said one; the README's check 4 at today's place on the character's tab too, and
-  its six checks as ROADMAP.md now holds them; each lane's fix round and round for minor points,
-  with its reviewer's proofs; the card's and the results' heights as the e2e measured them, and the
-  strip's foot on a phone turned sideways, beside the room rule's 158 px, in the README and
-  `e2e.md`; the two landings, and the wide shots looked at, `favoriting`'s showing no result or
-  card; the final checks, 150 of the 151 runs at their wants; and three found items, numbered
-  from 178. The lanes had written their builds into their plans as they went: in the README, by
-  `layers`, C25's case replaced and its bullet under Jest, and by `toasts`, the card's hold among
-  the items found and the No sheet point's last two sentences; `layers.md`'s C25 case, replaced
-  where it was to be deleted, and `toasts.md`'s overlap with it; `toasts.md`'s risks of what comes
-  under the card while it holds and of a companion's tab chosen for the first time; and much of
-  `e2e.md`. A line in each names what the lanes wrote. `e2e.md` gains `lanes.conf`'s times, its
-  proofs as made, three of which passed at first until the fix round and the round for minor points
-  made them fail, and its size as built, about 600 lines and eight new shots. The table's comment on
-  its header says the toasts start below it only where nothing under it takes them, as
-  `resultsStart` and `cardStart` say, as do five older comments on it that the batch had left
-  untrue, in `CharacterPaneProps`, `TableHeader`, `RollToasts`, `CompanionPane` and
-  `CreatureSheets`; and the toasts' own comment and `overToasts`' JSDoc name the sheet's menus,
-  popovers and tips, raised, among what lies over them. `e2e/README.md`'s counts stay, 64 suites and
-  151 runs, as no suite or run is new, and its moments the suites had wrong under load gain one, the
-  turn's card's region read in a task after the page's own measure, in `endturn` part 9 and
-  `encounters` 4b, with part 9's Shift+Tab measure let finish before Tab and its pointer rested
-  300 ms before its press. Its known load races are three, as it lists `companions`' tap on a
-  creature's tab, lost as its page hydrates (item 167), which the batch's final checks met under
-  `MIDI=1`. The module's documents are as they were, as nothing it sends or takes changes: its
-  protocol stays 2. (app, items 147 and 148)
+- **Docs for v0.62.** README.md's supported-versions table gains v0.62.0, above v0.61.0: what the
+  app uses module 0.62.0 for, a transformation's creature named in the tray, the Gamemaster's choice
+  of a creature, a slot given back at the level chosen, any spell the app can't use cast from here
+  and finished from its card, a concentration spell's later parts and their damage on its own free
+  at the level held, Place area, and dnd5e 6's cards naming the player's targets; and what an older
+  module does instead; and its Tested line gains module 0.59.0, which `uses SKEW=059` runs against.
+  Batch 19's plans in `docs/plans/batch-19/` are made true where the build differs from them, each
+  change with a line saying it was changed to match the build: the shapes the rules and the table
+  share written as `type` aliases, where `toasts.md` showed `interface`s; both start rules asking
+  `startWithRoom`, which carries the owner's answer for a phone turned sideways, so that on Combat
+  the results keep today's place too, with U30's rows as built and one taller than wide from the fix
+  round; `favoriting`'s part at 1280 scrolling Stealth's roll, where `toasts.md` said the
+  Longsword's; `wildshape`'s part 24 moving the pointer to the window's foot before its wait; the
+  cases the toasts lane's round for minor points added, which `toasts.md` didn't list, the
+  companions integration case among them, and the ten faults they pin; Jest's counts as built; the
+  raise's comment on two lines in two of the seven, where `layers.md` said one; the README's check 4
+  at today's place on the character's tab too, and its six checks as ROADMAP.md now holds them; each
+  lane's fix round and round for minor points, with its reviewer's proofs; the card's and the
+  results' heights as the e2e measured them, and the strip's foot on a phone turned sideways, beside
+  the room rule's 158 px, in the README and `e2e.md`; the two landings, and the wide shots looked
+  at, `favoriting`'s showing no result or card; the final checks, 150 of the 151 runs at their
+  wants; and three found items, numbered from 178. The lanes had written their builds into their
+  plans as they went: in the README, by `layers`, C25's case replaced and its bullet under Jest, and
+  by `toasts`, the card's hold among the items found and the No sheet point's last two sentences;
+  `layers.md`'s C25 case, replaced where it was to be deleted, and `toasts.md`'s overlap with it;
+  `toasts.md`'s risks of what comes under the card while it holds and of a companion's tab chosen
+  for the first time; and much of `e2e.md`. A line in each names what the lanes wrote. `e2e.md`
+  gains `lanes.conf`'s times, its proofs as made, three of which passed at first until the fix round
+  and the round for minor points made them fail, and its size as built, about 600 lines and eight
+  new shots. The table's comment on its header says the toasts start below it only where nothing
+  under it takes them, as `resultsStart` and `cardStart` say, as do five older comments on it that
+  the batch had left untrue, in `CharacterPaneProps`, `TableHeader`, `RollToasts`, `CompanionPane`
+  and `CreatureSheets`; and the toasts' own comment and `overToasts`' JSDoc name the sheet's menus,
+  popovers and tips, raised, among what lies over them. `e2e/README.md`'s moments the suites had
+  wrong under load gain one, the turn's card's region read in a task after the page's own measure,
+  in `endturn` part 9 and `encounters` 4b, with part 9's Shift+Tab measure let finish before Tab and
+  its pointer rested 300 ms before its press. Its known load races are three, as it lists
+  `companions`' tap on a creature's tab, lost as its page hydrates (item 167), which the batch's
+  final checks met under `MIDI=1`. Batch 20's plans in `docs/plans/batch-20/` keep the planner's
+  text, with lines that begin "Changed on 2026-12-17 to match the build": the lanes as they were
+  built, `cast`'s app part beside `slots`' and `area`'s on `slots`' landing after `cast`'s, item 181
+  added, and the together tests and the e2e lane on top; item 181 in the README, with the owner's
+  answer, and in `cast.md`, whose risk that damage on its own of a held part isn't rolled at the
+  level held it fixes; each lane's departures from its plan; the restack's nine notes, among them
+  that the plan's cites are as at c0b774e, that batch 19 merged as c2ce192 before the plan landed,
+  and that 0.62.0 is the version; the README's eight drafted checks as ROADMAP.md now holds them,
+  and a ninth for item 181; and the found items, numbered from 182, with the dnd5e 6 roll-type item
+  at 183. The lanes had written into their plans as they built: `cast`, 162 lines of `cast.md` in
+  c369a6a, the module's reviews' fixes, and its app part's in cbe0194 and 247861a; `slots`,
+  `slots.md` and a line of `e2e.md` in cdb2c37; `area`, `area.md` in f18546d; and `seats`,
+  `seats.md` in 9d6f5d9. A line in each names what the lanes wrote. Three comments the batch had
+  left untrue now say what module 0.62.0 adds: `FEATURES`' JSDoc, `inFoundry` at 2 for any spell's
+  activity the app can't use itself; `rowNotes`', a slot given back; and `regress.sh`'s on the
+  `summons` runs, the Gamemaster's seat offering Choose… from module 0.62.0, as the suite's own
+  header says. The together lane's `areaCheckLine` JSDoc names Midi-QOL's Place Measured Template
+  beside dnd5e's, which a card used as it is keeps. The module's documents follow the build:
+  PROTOCOL.md gains ten entries under "Additions within protocol 2", each "Module 0.62.0", and 38
+  places marked "Since module 0.62.0", among them `heldAt`, `slotBack`, `set` and `form`, the
+  Gamemaster's listing, Place area, and dnd5e 6's `system.targets`, its protocol staying 2;
+  README.md's bullets for set creatures, the Gamemaster's listing, Place area, dnd5e 6's targets,
+  `slotBack`, items with several activities and Finished in Foundry, and its Layout's rows for
+  `held-at.mjs` and `area-check.mjs`, new, and for `sheet-transform.mjs`, `sheet-rolls.mjs`,
+  `in-foundry.mjs`, `feature-slots.mjs`, `command-uses.mjs`, `command-summon.mjs` and
+  `command-alone.mjs`; CLAUDE.md's words for layers 1 and 6; and its and `test/README.md`'s count,
+  59 harnesses and 148 runs, with `test/README.md`'s rows for `activity5e.mjs` and `midi-fake.mjs`.
+  (app and module, items 135, 139, 144, 147, 148, 150, 174, 175, 176 and 181)
 - **ROADMAP kept current.** ROADMAP.md gains a v0.62 section, the release candidate, built and not
-  yet tagged, listing six checks to make at the table before module v0.62.0 is tagged, each of items
-  147 and 148 and made with the module Foundry has, none of them changing it, as batch 19 changes
-  none of its files; batch 20's module work is to join it, with checks of its own. The six: on a
-  phone's Combat tab, the card below the turn panel, a waiting result below it in reach, and the
-  card following the panel up as the pane scrolls; on a tablet, "Next:" and End turn clear of the
-  card; on a wide screen, the card below the tabs on the sheet's side, and a roll under it in one
-  column; on a phone turned sideways, the card below the header, on Combat and on the character's
-  tab, as chosen; the keyboard's step and Undo's hold at 1280 px; and a row's menu, the hit points
-  popover and a condition's tip over a result. The earlier sections' checks stay as they were,
-  v0.61's still its release candidate's. Under "Before v1.0", batch 19 reads as done, as batch 17
-  does, and items 147 and 148 give way to one done line; the plan's opening says batches 1 to 6, 8
-  to 17 and 19 are done, and, in its last clause, that the batches left were to come 19, 20 and then
-  18, in the past tense as 19 is done; the batch list changes in nothing else. Under "Found while
+  yet tagged, listing fifteen checks to make at the table before module v0.62.0 is tagged, with
+  dnd5e 5.3.3, and 6.0.5 or Midi-QOL where a check says so. Batch 19's six, each of items 147 and
+  148 and made with the module Foundry has: on a phone's Combat tab, the card below the turn panel,
+  a waiting result below it in reach, and the card following the panel up as the pane scrolls; on a
+  tablet, "Next:" and End turn clear of the card; on a wide screen, the card below the tabs on the
+  sheet's side, and a roll under it in one column; on a phone turned sideways, the card below the
+  header, on Combat and on the character's tab, as chosen; the keyboard's step and Undo's hold at
+  1280 px; and a row's menu, the hit points popover and a condition's tip over a result. Batch 20's
+  nine, each made with module 0.62.0 in Foundry: the 2024 Conjure Animals cast from the app and
+  finished from its card, and its save while it's held, free; a homebrew spell of a kind the app
+  can't use, cast at a target under Midi-QOL with Requires Targets on; Place area under Midi-QOL
+  with Auto Target on; Place area with Auto Target off or without Midi-QOL, the area moved, a corner
+  caught and a hex grid; the switch that turns off Cast with no slots left, and the ask before a
+  higher slot; Font of Magic's slot given back at the level chosen; Polymorph's creature chosen at
+  the Gamemaster's page; a card from the app under dnd5e 6 naming the player's targets; and the 2024
+  Conjure Animals' save's damage on its own, held, at the level held. The earlier sections' checks
+  stay as they were, v0.61's still its release candidate's. Under "Before v1.0", batches 19 and 20
+  read as done, as batch 17 does: items 147 and 148 give way to one done line, and items 135, 139,
+  144, 150, 174, 175 and 176 to one each, where each came from, item 174's keeping the three facts
+  still owed by the owner and the plan's open question on a feature's activities; the plan's opening
+  says that batches 1 to 6, 8 to 17, 19 and 20 are done, and, in its last clause, as batch 19 left
+  it, that the batches left were to come 19, 20 and then 18, in the past tense; batch 20's entry in
+  the list gains item 181, on the owner's word of 2026-12-17; and the list changes in nothing else.
+  Under "Found while planning Batch 20", item 183, the roll's kind under dnd5e 6 lost where a
+  message carries the module's dnd5e flags, as batch 20's plan held it for. Under "Found while
   building Batch 19", new, numbered from 178, as batch 20's plan holds 177: a mouse's press on a
   stepped roll result, lost, as the results have no hold (178); what comes under the turn's card
   while it holds, left under it, with a companion's tab chosen for the first time and a resize
   (179); and a press the moment the pointer reaches a stepped card, which can send it back (180).
-  The three are in no batch yet. The known limits' line that the turn's toast doesn't move for focus
-  gives way to two: the card's hold, through a resize and over what comes under it, and the card
-  below the header over the sheet's tabs on a phone turned sideways, unless the keyboard's focus is
-  on a tab under it. Its line that a click's toast lies over the second list's first favorite at
-  about 1296 to 1435 px names each list's now, as the toasts keep to the sheet's side. Item 167, in
-  no batch, gains that batch 19's final checks met it again, under `MIDI=1`, and that it passed run
-  again alone. (app)
+  Under "Found while building Batch 20", new: item 181, damage on its own of a held spell's later
+  part not rolled at the level held, found in review and answered on 2026-12-17, "Fix it in batch
+  20", done; a transformation finished from its card under Midi-QOL, used at no one, refused
+  "target" (182); and a held part's row showing its damage chip at the spell's own level, where its
+  damage on its own rolls at the level held (184). Items 178 to 180 and 182 to 184 are in no batch
+  yet. The known limits' line that the turn's toast doesn't move for focus gives way to two: the
+  card's hold, through a resize and over what comes under it, and the card below the header over the
+  sheet's tabs on a phone turned sideways, unless the keyboard's focus is on a tab under it. Its
+  line that a click's toast lies over the second list's first favorite at about 1296 to 1435 px
+  names each list's now, as the toasts keep to the sheet's side. Its line that under Midi-QOL with
+  Auto Target on an area's card has no Place Template button is said of a module before 0.62.0; and
+  a new one says the picker's area line and Help's Areas. show for an area Midi-QOL places around
+  its caster without a template, and for a Self area such as Spirit Guardians', whose cards get no
+  Place area. Another new one says that Place area reads neither a token's elevation nor the scene's
+  levels, so that an area on one level catches a token below it. Item 167, in no batch, gains that
+  batch 19's final checks met it again, under `MIDI=1`, and that it passed run again alone. (app)
 
 ## v0.61.0-rc
 
