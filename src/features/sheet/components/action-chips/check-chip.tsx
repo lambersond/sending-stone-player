@@ -10,10 +10,10 @@ import {
   checkWayName,
   tableUseItems,
 } from '../description-link/utils'
-import { tableUseHint } from './utils'
+import { askBlocked, tableUseHint } from './utils'
+import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
 import { useRollsLocked } from '@/hooks/use-rolls-locked'
 import { checkTitle } from '@/utils/description-links'
-import { REASONS } from '@/utils/roll-reasons'
 import type { ActionRows } from '../action-entry/types'
 import type { DamageModifiers } from '@/types/roll'
 import type { SheetAction, SheetCheck } from '@/types/sending-stone'
@@ -27,19 +27,24 @@ import type { SheetAction, SheetCheck } from '@/types/sending-stone'
  * its DC, which spends nothing and uses nothing, as the card's buttons don't: for each way the
  * character can make it, and for one, with advantage, with disadvantage, or modified first. For one
  * another creature makes, such as a spell's, a tap uses it in the game, as a saving throw's chip
- * does; and while the game doesn't take spells and features, it's only shown.
+ * does; and while the game doesn't take spells and features, it's only shown. From item 139,
+ * where "Turn off Cast with no slots left" greys it (`turnedOff`), the table isn't asked: its menu
+ * says why, and one another creature makes is greyed, doing nothing.
  */
 export function CheckChip({
   action,
   check,
   rows,
   onUse,
+  turnedOff = false,
 }: Readonly<{
   action: SheetAction
   check: SheetCheck
   rows: ActionRows
   /** Uses it in the game, while the game takes spells and features. */
   onUse?: (modifiers?: DamageModifiers) => void
+  /** Whether the switch greys it, no spell slot being left for it (item 139). */
+  turnedOff?: boolean
 }>) {
   const actions = useDescriptionActions()
   // A gone companion's pane rolls nothing, its own check among them (module 0.36.0).
@@ -78,7 +83,7 @@ export function CheckChip({
           ask: {
             items: tableUseItems(
               tableUseHint(action, rows),
-              onUse ? undefined : (actions?.useBlocked ?? REASONS.activity),
+              askBlocked(!!onUse, turnedOff, actions?.useBlocked),
               actions,
             ),
             choose: id => {
@@ -112,16 +117,19 @@ export function CheckChip({
       </button>
     )
   }
-  if (onUse) {
+  if (onUse || turnedOff) {
     return (
       <button
         type='button'
         aria-label={named}
-        title={title}
-        onClick={() => onUse()}
+        aria-disabled={turnedOff || undefined}
+        title={turnedOff ? NO_SLOTS_LEFT : title}
+        onClick={() => {
+          if (!turnedOff) onUse?.()
+        }}
         className={clsx(
           chip,
-          'border border-border transition-colors hover:bg-primary/5',
+          'border border-border transition-colors hover:bg-primary/5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-transparent',
         )}
       >
         {content}

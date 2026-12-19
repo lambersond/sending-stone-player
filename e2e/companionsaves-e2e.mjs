@@ -220,8 +220,11 @@ part('1. the hello and the answer')
   // summons, true whatever the rolls.
   // Changed on purpose (item 121): since module 0.56.0, its moreTargets, last.
   // Changed on purpose (module 0.59.0, item 132): its transforms follows, last.
-  check(rolls.companionPrompts === true && rolls.prompts === true && rolls.anyAbility === true && same(keys.slice(keys.indexOf('companionPrompts')), ['companionPrompts', 'effectDice', 'keptRerolls', 'diceAsks', 'diceAsksReason', 'anyAbility', 'summons', 'moreTargets', 'transforms']),
-    `features.rolls.companionPrompts true, as prompts is, and last of module 0.41.0's, only 0.42.0's effectDice and keptRerolls, 0.44.0's diceAsks and diceAsksReason, 0.52.0's anyAbility, 0.54.0's summons, 0.56.0's moreTargets and 0.59.0's transforms after it (${JSON.stringify(keys)})`)
+  // Changed on purpose (module 0.62.0, item 135): its gmCreatures follows, last.
+  // Changed on purpose (module 0.62.0, item 174): its asIsTargets follows, last.
+  // Changed on purpose (module 0.62.0, item 175): its areaCheck follows, last.
+  check(rolls.companionPrompts === true && rolls.prompts === true && rolls.anyAbility === true && same(keys.slice(keys.indexOf('companionPrompts')), ['companionPrompts', 'effectDice', 'keptRerolls', 'diceAsks', 'diceAsksReason', 'anyAbility', 'summons', 'moreTargets', 'transforms', 'gmCreatures', 'asIsTargets', 'areaCheck']),
+    `features.rolls.companionPrompts true, as prompts is, and last of module 0.41.0's, only 0.42.0's effectDice and keptRerolls, 0.44.0's diceAsks and diceAsksReason, 0.52.0's anyAbility, 0.54.0's summons, 0.56.0's moreTargets, 0.59.0's transforms and 0.62.0's gmCreatures, asIsTargets and areaCheck after it (${JSON.stringify(keys)})`)
   // Changed on purpose (module 0.51.0, ROADMAP item 18): the app reads companions on every scene too.
   // Changed on purpose (module 0.54.0, ROADMAP item 98): and the Gamemaster's constant companions.
   check(JSON.parse(hello().body ?? '{}').features?.companions === 4, `the app answers companions: 4 (${hello().body})`)

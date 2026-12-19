@@ -662,6 +662,96 @@ describe('utils/slim-sheet', () => {
         ).toEqual(['feature'])
       })
 
+      // Module 0.62.0 (Q2): a held spell's later part, on a tab of its own, has the level it's used
+      // at (`heldAt`) beside its `consumesSlot`, which its row never has, so it goes as its own.
+      // It's sent here as the module's `slimSheet` slims this sheet.
+      it("puts back a held spell's later part as the module built it, key for key, heldAt beside consumesSlot", () => {
+        const save = { ability: 'DEX', dc: 13 }
+        const built = {
+          id: 'conjure',
+          name: 'Conjure Animals',
+          img: 'conjure.webp',
+          type: 'spell',
+          activityName: 'Pack Damage',
+          activation: '1 Bonus Action',
+          activationType: 'bonus',
+          range: '60 ft',
+          target: null,
+          toHit: null,
+          attackId: null,
+          activity: {
+            id: 'packSave',
+            type: 'save',
+            targets: {
+              self: false,
+              area: true,
+              count: null,
+              perLevel: null,
+              affects: 'creature',
+            },
+          },
+          attackModes: null,
+          ammunition: null,
+          save,
+          damage: [{ formula: '3d10', type: 'Slashing', healing: false }],
+          tableDamage: null,
+          consumesSlot: false,
+          heldAt: 3,
+          uses: null,
+          level: 3,
+          castFrom: null,
+          concentration: true,
+          identified: true,
+          text: null,
+        }
+        const sent = slim({
+          ...withSpells([
+            {
+              id: 'conjure',
+              name: 'Conjure Animals',
+              img: 'conjure.webp',
+              level: 3,
+              concentration: true,
+              activation: '1 Action',
+              range: '60 ft',
+              activity: { id: 'pack', type: 'summon', targets: {} },
+              damage: [],
+              tableDamage: null,
+            },
+          ]),
+          actions: [
+            {
+              id: 'bonus',
+              label: 'Bonus Actions',
+              actions: [
+                {
+                  id: 'conjure',
+                  ref: true,
+                  type: 'spell',
+                  activityName: 'Pack Damage',
+                  activation: '1 Bonus Action',
+                  activationType: 'bonus',
+                  activity: {
+                    id: 'packSave',
+                    type: 'save',
+                    targets: { area: true, affects: 'creature' },
+                  },
+                  save,
+                  damage: [{ formula: '3d10', type: 'Slashing' }],
+                  consumesSlot: false,
+                  heldAt: 3,
+                  identified: true,
+                },
+              ],
+            },
+          ],
+        })
+        const [action] = (expandSheet(sent) as Json).actions[0].actions
+
+        expect(action).toEqual(built)
+        expect(Object.keys(action)).toEqual(Object.keys(built))
+      })
+
       it('leaves an action sent whole, as one in no tab is, as it is but for its defaults', () => {
         const whole = {
           id: 'class',

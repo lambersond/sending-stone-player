@@ -732,6 +732,114 @@ describe('components/character-sheet/sheet-settings', () => {
     })
   })
 
+  describe('Turn off Cast with no slots left (item 139)', () => {
+    const LABEL = 'Turn off Cast with no slots left'
+    const HINT =
+      'Cast greys on a spell or feature with no spell slot left for it. Damage still goes to Foundry, and while you concentrate on a spell its later parts are free.'
+    const GM_HINT =
+      'Cast greys on Thorin’s spells and features with no spell slot left for them. Damage still goes to Foundry, and while Thorin concentrates on a spell its later parts are free.'
+    const castOffSwitch = () =>
+      within(settings()).getByRole('switch', { name: LABEL })
+
+    it('shows only with `castOff`, after Damage on its own and before Enter dice results manually, a child of Send to the table', async () => {
+      const user = userEvent.setup()
+      const onChange = jest.fn()
+      const shown = (castOff?: { on: boolean; disabled: boolean }) => (
+        <SheetSettings
+          send={{ on: true, onChange: jest.fn() }}
+          alone={{ on: false, onChange: jest.fn(), disabled: false }}
+          castOff={castOff && { ...castOff, onChange, name: 'Thorin' }}
+          manualDice={{ on: false, onChange: jest.fn() }}
+        />
+      )
+      const { rerender } = render(shown())
+      await user.click(cog())
+      expect(
+        within(settings()).queryByRole('switch', { name: LABEL }),
+      ).toBeNull()
+
+      rerender(shown({ on: false, disabled: false }))
+      expect(within(settings()).getAllByRole('switch')).toEqual([
+        within(settings()).getByRole('switch', { name: 'Send to the table' }),
+        aloneSwitch(),
+        castOffSwitch(),
+        manualSwitch(),
+      ])
+      expect(castOffSwitch()).toHaveAccessibleDescription(HINT)
+      expect(castOffSwitch()).toBeEnabled()
+      expect(castOffSwitch()).not.toBeChecked()
+      const box = castOffSwitch().closest('label')?.parentElement as HTMLElement
+      expect(box).toHaveClass('ml-1', 'border-l', 'border-border', 'pl-4')
+      expect(box).not.toHaveClass('border-t', 'pt-3')
+      expect(castOffSwitch().closest('label')).toHaveClass('min-h-11')
+
+      await user.click(castOffSwitch())
+      expect(onChange).toHaveBeenCalledWith(true)
+      expect(settings()).toBeInTheDocument()
+
+      rerender(shown({ on: true, disabled: false }))
+      expect(castOffSwitch()).toBeChecked()
+      await user.click(castOffSwitch())
+      expect(onChange).toHaveBeenLastCalledWith(false)
+    })
+
+    it('is drawn and announced off while Send to the table is off, though it is stored on, saying why', async () => {
+      const user = userEvent.setup()
+      const onChange = jest.fn()
+      render(
+        <SheetSettings
+          send={{ on: false, onChange: jest.fn() }}
+          castOff={{ on: true, onChange, disabled: true, name: 'Thorin' }}
+        />,
+      )
+      await user.click(cog())
+
+      expect(castOffSwitch()).toBeDisabled()
+      expect(castOffSwitch()).not.toBeChecked()
+      expect(castOffSwitch()).toHaveAccessibleDescription(
+        'Turn on Send to the table first.',
+      )
+      expect(castOffSwitch().closest('label')).toHaveClass(
+        'cursor-not-allowed',
+        'opacity-60',
+      )
+      await user.click(castOffSwitch())
+      expect(onChange).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      ['the player’s', undefined, HINT],
+      [
+        'the Gamemaster’s, naming the character',
+        {
+          role: 'gm',
+          api: '/api/campaigns/c1/characters/a1',
+          key: 'gm:c1:a1',
+        } as const,
+        GM_HINT,
+      ],
+    ] as const)('says %s hint', async (_name, seat, hint) => {
+      const user = userEvent.setup()
+      const node = (
+        <SheetSettings
+          send={{ on: true, onChange: jest.fn() }}
+          castOff={{
+            on: false,
+            onChange: jest.fn(),
+            disabled: false,
+            name: 'Thorin',
+          }}
+        />
+      )
+      render(
+        seat ? <TableApiContext value={seat}>{node}</TableApiContext> : node,
+      )
+      await user.click(cog())
+
+      expect(castOffSwitch()).toHaveAccessibleDescription(hint)
+    })
+  })
+
   describe('favorites on the Character tab (v0.44)', () => {
     const LABEL = 'Favorites on the Character tab'
 

@@ -384,6 +384,15 @@ describe('utils/sheet-actions', () => {
       })
     })
 
+    // Module 0.62.0 (Q2): no row is sent `heldAt`, its spell's first activity never held; the
+    // sheet's types and schema let a row have one as they do `consumesSlot`, so it's carried alike.
+    it('carries the level a row is held at beside its free slot, and none where it has none', () => {
+      expect(
+        spellAction(hex({ consumesSlot: false, heldAt: 3 })),
+      ).toMatchObject({ consumesSlot: false, heldAt: 3 })
+      expect(spellAction(hex())).not.toHaveProperty('heldAt')
+    })
+
     it('rolls a spell not prepared here only, and has nothing for one that is only cast', () => {
       const witch = spellAction(
         sheetSpell({ id: 'witch', name: 'Witch Bolt', prepared: 0, ...bolt }),
@@ -526,6 +535,19 @@ describe('utils/sheet-actions', () => {
         text: null,
       })
       expect(activityAction(action, { ...hit, name: 'Hex' }).name).toBe('Hex')
+    })
+
+    // Module 0.62.0 (Q2): a held spell's later part, used at the level held with no slot spent.
+    it('carries the level a held spell’s later part is used at, and none where it isn’t held', () => {
+      const action = spellAction(hex())
+      if (!action) throw new Error('Hex is cast')
+      const [, hit] = hexActivities()
+
+      expect(activityAction(action, { ...hit, heldAt: 3 })).toMatchObject({
+        consumesSlot: false,
+        heldAt: 3,
+      })
+      expect(activityAction(action, hit)).not.toHaveProperty('heldAt')
     })
 
     it('makes a spell an item casts an action that casts it, taking concentration as the spell does', () => {

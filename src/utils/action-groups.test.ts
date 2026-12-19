@@ -1,22 +1,27 @@
 import {
+  backDefaultPool,
   castAtLevel,
   defaultPool,
   featureDefaultPool,
   featureSlotPools,
   featureSlotsOut,
   groupActions,
+  noSlotLeft,
   ordinal,
   outOfSlots,
   poolName,
+  slotBackPools,
   slotPools,
   slotRowLabel,
 } from './action-groups'
 import {
   sheetAction,
   sheetSpell,
+  utilityUse,
   wildCompanionAction,
 } from '@/mocks/sending-stone'
 import type {
+  SheetSlotBack,
   SheetSlotSpend,
   SheetSpellSection,
   SlotPool,
@@ -468,6 +473,115 @@ describe('utils/action-groups', () => {
         'Spell slot',
       )
       expect(slotRowLabel(spell('missile', 'Magic Missile', 1))).toBe('Cast at')
+    })
+  })
+
+  // Module 0.62.0 (item 144): the slots a feature's way gives back, such as Font of Magic's, and
+  // the one it's preset to, by what's left to pay for it with.
+  describe("a feature's slot given back", () => {
+    /** Font of Magic's Regain Spell Slot, giving a slot back as said. */
+    const regain = (slotBack?: SheetSlotBack) =>
+      sheetAction({
+        id: 'fontOfMagic',
+        name: 'Font of Magic',
+        activity: { ...utilityUse('fmRegain'), slotBack },
+      })
+    // Its 1st: 4 of 4 left, full; 2nd: 1 of 3; 3rd: 1 of 2; 4th: none at all; pact magic's 2 of 2.
+    const book = spellbook.map(section =>
+      section.id === 'spell1' && section.slots
+        ? { ...section, slots: { ...section.slots, value: 4 } }
+        : section,
+    )
+
+    it.each([
+      [
+        'each of its levels, a full one too, those with no slots and pact magic left out',
+        regain({ levels: [1, 2, 3, 4] }),
+        ['spell1', 'spell2', 'spell3'],
+      ],
+      [
+        'its one level, not pact magic of that level',
+        regain({ levels: [2] }),
+        ['spell2'],
+      ],
+      ['none, where it gives none back', regain(undefined), null],
+      [
+        'none for a spell',
+        {
+          ...spell('missile', 'Magic Missile', 1),
+          activity: regain({ levels: [1] }).activity,
+        },
+        null,
+      ],
+    ])('gives back %s', (_name, action, pools) => {
+      expect(ids(slotBackPools(action, book))).toEqual(pools)
+    })
+
+    const COSTS = { levels: [1, 2, 3], costs: [2, 3, 5] }
+    it.each<
+      [string, SheetSlotBack | undefined, number | undefined, string | null]
+    >([
+      ['its lowest with a slot used that it can pay for', COSTS, 4, 'spell2'],
+      [
+        'its lowest it can pay for, full, where it can pay for none used',
+        COSTS,
+        2,
+        'spell1',
+      ],
+      ['none, where it can pay for none', COSTS, 1, null],
+      [
+        'its lowest with a slot used, where what’s left isn’t known',
+        COSTS,
+        undefined,
+        'spell2',
+      ],
+      [
+        'its lowest with a slot used, where its costs throw dice',
+        { levels: [1, 2, 3], costs: [null, null, null] },
+        0,
+        'spell2',
+      ],
+      ['none, where it gives none back', undefined, 10, null],
+    ])('is preset to %s', (_name, slotBack, left, preset) => {
+      const action = regain(slotBack)
+      expect(
+        backDefaultPool(action, slotBackPools(action, book), left)?.id ?? null,
+      ).toBe(preset)
+    })
+  })
+
+  // Item 139: one rule for a row, its chips, its attack and its picker, a spell's pools or a
+  // feature's, as `outOfSlots` and `featureSlotsOut` each say (their own branches are above).
+  describe('noSlotLeft', () => {
+    /** Every slot spent but the 3rd level's one. */
+    const thirdLeft = spellbook.map(section =>
+      section.slots && section.id !== 'spell3'
+        ? { ...section, slots: { ...section.slots, value: 0 } }
+        : section,
+    )
+    it.each([
+      [
+        'a spell with a higher slot left',
+        spell('mirror', 'Mirror Image', 2),
+        false,
+      ],
+      [
+        'a spell with none at its level or above',
+        spell('door', 'Dimension Door', 4),
+        true,
+      ],
+      [
+        "a feature's way with a slot it may spend left",
+        companion({ level: 1, amount: 1, levels: [1, 2, 3] }),
+        false,
+      ],
+      [
+        "a feature's way with none it may spend",
+        companion({ level: 1, amount: 1, levels: [1, 2] }),
+        true,
+      ],
+    ])('%s', (_name, action, out) => {
+      expect(noSlotLeft(action, thirdLeft)).toBe(out)
     })
   })
 

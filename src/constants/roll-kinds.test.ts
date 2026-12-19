@@ -165,6 +165,12 @@ describe('constants/roll-kinds, the request-kind table', () => {
       ],
     ],
     [
+      'the Gamemaster’s after all, from a flag of the hello’s (utils/requests/commands.ts gmSends)',
+      kindsWhere(kind => 'gmWith' in ROLL_KIND_INFO[kind]),
+      // Item 135: from module 0.62.0, a summoning's creatures listed, where it says gmCreatures.
+      ['summonCreatures'],
+    ],
+    [
       'never a companion’s (constants/sending-stone.ts:460 COMPANION_UNTAKEN)',
       kindsWhere(kind => 'companion' in ROLL_KIND_INFO[kind]),
       [

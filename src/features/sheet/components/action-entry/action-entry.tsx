@@ -25,6 +25,7 @@ import {
 } from './utils'
 import { Chevron } from '@/components/chevron/chevron'
 import { EntryIcon } from '@/components/entry-icon/entry-icon'
+import { useTableRole } from '@/hooks/use-table-api'
 import { castOf } from '@/utils/casts'
 import type { ActionRows, EntryLook } from './types'
 import type { FavoriteTarget } from '@/types/roll'
@@ -89,6 +90,7 @@ export function ActionEntry({
   const cast = castOf(action, rows.casts)
   const others = otherActivities(action, rows.spellbook)
   const uses = look.uses === undefined ? action.uses : look.uses
+  const role = useTableRole()
   const detail =
     look.detail ??
     entryDetail(action, {
@@ -98,6 +100,7 @@ export function ActionEntry({
       cast,
       more: open ? 0 : others.length,
       uses,
+      role,
     })
 
   return (

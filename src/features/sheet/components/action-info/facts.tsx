@@ -4,7 +4,7 @@ import clsx from 'clsx'
 import { useDescriptionActions } from '../description-actions/use-description-actions'
 import { UsesButton } from '../uses-button/uses-button'
 import { recoveryOf } from './utils'
-import { poolName, slotRowLabel } from '@/utils/action-groups'
+import { poolName, slotBackOf, slotRowLabel } from '@/utils/action-groups'
 import { formatModifier } from '@/utils/format-modifier'
 import { abilityAbbreviation, gameNames } from '@/utils/game-names'
 import type { UsesSpending } from './types'
@@ -14,9 +14,10 @@ import type { ReactNode } from 'react'
 /**
  * All there is to know of how an action is used, each with its label, and for a spell cast with
  * slots, the slots it can be cast with, or from module 0.59.0 for an activity of anything but a
- * spell that spends one, its "Spell slot", those it may spend. More of its own, such as a spell's
- * duration, follow whom it's used at. Where its row folds its count away, its uses are spent from
- * here in a narrow list, as they are from the count wherever that's shown.
+ * spell that spends one, its "Spell slot", those it may spend, or from module 0.62.0 for one that
+ * gives one back, those it may give back. More of its own, such as a spell's duration, follow
+ * whom it's used at. Where its row folds its count away, its uses are spent from here in a narrow
+ * list, as they are from the count wherever that's shown.
  */
 export function Facts({
   action,
@@ -31,7 +32,8 @@ export function Facts({
   uses?: SheetUses | null
   /**
    * For a spell cast with slots, the slots it can be cast with; from module 0.59.0, for anything
-   * else that spends one, those it may spend.
+   * else that spends one, those it may spend; from module 0.62.0, for one that gives one back,
+   * those it may give back.
    */
   pools?: SlotPool[] | null
   more?: { label: string; value: string }[]
@@ -93,7 +95,9 @@ export function Facts({
     ],
     [
       slotRowLabel(action),
-      pools && pools.length > 0 && <CastAt pools={pools} />,
+      pools && pools.length > 0 && (
+        <CastAt pools={pools} spends={!slotBackOf(action)} />
+      ),
     ],
   ]
   const shown = facts.filter(([, value]) => Boolean(value))
@@ -111,10 +115,13 @@ export function Facts({
 }
 
 /**
- * The slots a spell can be cast with, or anything else spends, each with how many are left, such as
- * "3rd 1/2".
+ * The slots a spell can be cast with, or anything else spends or gives back, each with how many are
+ * left, such as "3rd 1/2", one with none left marked where they're spent.
  */
-function CastAt({ pools }: Readonly<{ pools: SlotPool[] }>) {
+function CastAt({
+  pools,
+  spends,
+}: Readonly<{ pools: SlotPool[]; spends: boolean }>) {
   return (
     <ul className='flex flex-wrap gap-1'>
       {pools.map(pool => (
@@ -122,7 +129,9 @@ function CastAt({ pools }: Readonly<{ pools: SlotPool[] }>) {
           key={pool.id}
           className={clsx(
             'rounded-md border px-1.5 font-semibold tabular-nums',
-            pool.value === 0 ? 'border-ruby/40 text-ruby' : 'border-border',
+            spends && pool.value === 0
+              ? 'border-ruby/40 text-ruby'
+              : 'border-border',
           )}
         >
           <span aria-hidden>

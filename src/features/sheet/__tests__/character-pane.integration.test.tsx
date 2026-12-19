@@ -2065,6 +2065,26 @@ describe('components/character-sheet/character-pane', () => {
       )
     })
 
+    it('says in an area’s picker that the Gamemaster can check who it catches, where the game draws Place area, from module 0.62.0 (item 175)', async () => {
+      const user = userEvent.setup()
+      const words = 'Your Gamemaster can check in Foundry who the area catches.'
+      const open = async () => {
+        await user.click(screen.getByRole('tab', { name: 'Actions' }))
+        await user.click(
+          screen.getByRole('button', {
+            name: 'Fire Breath, DEX saving throw DC 13',
+          }),
+        )
+        return screen.getByRole('dialog', { name: 'Fire Breath' })
+      }
+      const { unmount } = renderCasting()
+      expect(within(await open()).queryByText(words)).toBeNull()
+
+      unmount()
+      renderCasting({ features: ['areaCheck'] })
+      expect(within(await open()).getByText(words)).toBeInTheDocument()
+    })
+
     it("uses a feature with its damage changed, from its damage chip's menu, where the game takes it so", async () => {
       const user = userEvent.setup()
       const posted = answering({
@@ -2886,6 +2906,81 @@ describe('components/character-sheet/character-pane', () => {
           name: 'Over the limit of 2 targets.',
         }),
       ).toBeInTheDocument()
+    })
+
+    /**
+     * Thorin with Commanding Word, from module 0.62.0 (item 174) a use of a kind the app doesn't
+     * know, finished from its card in Foundry, at a creature; in the fight, the game taking what
+     * it says it takes.
+     */
+    const renderOrder = (features: RollFeature[]) => {
+      const sheet = selfish()
+      const order = sheetAction({
+        id: 'order',
+        name: 'Commanding Word',
+        activity: {
+          ...activity('word', 'order', { count: 1, affects: 'creature' }),
+          inFoundry: true,
+        },
+      })
+      render(
+        <CharacterPane
+          characterId='char-1'
+          name='Thorin Oakenshield'
+          sheet={toTableSheet(
+            {
+              ...sheet,
+              actions: sheet.actions.map(section =>
+                section.id === 'action'
+                  ? { ...section, actions: [...section.actions, order] }
+                  : section,
+              ),
+            },
+            GAME,
+          )}
+          combat={fight}
+          rollsToTable={['use']}
+          rollFeatures={features}
+        />,
+      )
+    }
+
+    it('makes a use finished in Foundry at the one picked where the game takes the targets, from module 0.62.0', async () => {
+      const user = userEvent.setup()
+      const posted = answering({})
+      renderOrder(['asIsTargets'])
+      await show('Actions')
+
+      await user.click(
+        screen.getByRole('button', { name: 'Use Commanding Word' }),
+      )
+      const picker = screen.getByRole('dialog', { name: 'Commanding Word' })
+      await user.click(within(picker).getByRole('button', { name: /^Goblin/ }))
+      expect(posted[0]).toMatchObject({
+        kind: 'use',
+        item: 'order',
+        activity: 'word',
+        targets: [{ combatId: 'cmbt1', combatantId: 'goblin1' }],
+      })
+    })
+
+    it('makes a use finished in Foundry at no one, asking nothing, where the game takes no targets on it', async () => {
+      const user = userEvent.setup()
+      const posted = answering({})
+      // No `asIsTargets`: a module before 0.62.0 refuses targets on a use finished in Foundry.
+      renderOrder([])
+      await show('Actions')
+
+      await user.click(
+        screen.getByRole('button', { name: 'Use Commanding Word' }),
+      )
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(posted[0]).toMatchObject({
+        kind: 'use',
+        item: 'order',
+        activity: 'word',
+        targets: [],
+      })
     })
 
     it('uses Wild Shape at Self, first and the default, or at its user where it is not in the fight', async () => {

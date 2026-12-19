@@ -28,6 +28,15 @@ describe('utils/hello-features', () => {
       rolls: { enabled: true, kinds: [], reason: null, ...rolls },
     })
     expect(JSON.stringify(rollFeatures)).toBe(JSON.stringify(HELLO_ROLL_FLAGS))
+    // From module 0.62.0 (item 135), the Gamemaster's seat's creatures, after more targets; then
+    // (item 174) the player's targets on a use finished in Foundry; and (item 175) an area use's
+    // card's Place area, last.
+    expect(HELLO_ROLL_FLAGS.slice(-4)).toEqual([
+      'moreTargets',
+      'gmCreatures',
+      'asIsTargets',
+      'areaCheck',
+    ])
   })
 
   it('clears everything a hello from a module that says nothing of its features leaves out', () => {

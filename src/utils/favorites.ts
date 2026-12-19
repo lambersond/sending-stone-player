@@ -331,6 +331,20 @@ function actionNote(
 }
 
 /**
+ * What a favorite activity says of the slot it's used with: that it spends none, where it does;
+ * and from module 0.62.0, for a held spell's later part, the level it's used at.
+ */
+function slotFieldsOf({
+  consumesSlot,
+  heldAt,
+}: SheetActivityFavorite): Pick<SheetAction, 'consumesSlot' | 'heldAt'> {
+  return {
+    ...(consumesSlot === false && { consumesSlot: false }),
+    ...(heldAt && { heldAt }),
+  }
+}
+
+/**
  * An activity as an action: what it does, from the favorite, and of its item, from the rest of the
  * sheet, its spell level, whether it's identified, and its description. One of a spell not
  * prepared, or that its item can't cast now, is rolled here only, as on the Spells tab, as the game
@@ -366,7 +380,7 @@ function activityAction(
       // Its damage on its own, from module 0.36.0, only while the game may make it, as its use.
       ...(inGame &&
         favorite.tableDamage && { tableDamage: favorite.tableDamage }),
-      ...(favorite.consumesSlot === false && { consumesSlot: false }),
+      ...slotFieldsOf(favorite),
       ...(favorite.cast && { cast: favorite.cast }),
       // For a Cast, its spell's copy, whose other activities are used beneath it.
       ...(favorite.spellId && { spellId: favorite.spellId }),

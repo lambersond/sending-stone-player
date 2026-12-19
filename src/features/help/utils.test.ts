@@ -298,6 +298,7 @@ describe('features/help/utils', () => {
           companionsAway: true,
           companionsConstant: true,
           restoresUses: true,
+          areaCheck: true,
         })
           .find(({ id }) => id === 'typing')
           ?.parts.map(({ lead }) => lead)
@@ -313,14 +314,17 @@ describe('features/help/utils', () => {
       // Changed on purpose (item 128): and Rolling's part on restoring a use, from module 0.58.0.
       // Changed on purpose (item 140): and the last section, Signing in and out, with its two.
       // Changed on purpose (item 107): and Lending a character, with its three, before it.
+      // Changed on purpose (item 139): and Settings' part on turning off Cast with no slots left.
+      // Changed on purpose (item 175): and Rolling's part on areas, from module 0.62.0.
       expect(
         helpSections({
           laterDice: false,
           companionsAway: true,
           companionsConstant: true,
           restoresUses: true,
+          areaCheck: true,
         }).map(({ parts }) => parts.length),
-      ).toEqual([11, 7, 1, 7, 3, 3, 10, 16, 3, 2])
+      ).toEqual([12, 7, 1, 7, 3, 3, 11, 16, 3, 2])
     })
   })
 
@@ -336,6 +340,7 @@ describe('features/help/utils', () => {
             companionsAway,
             companionsConstant: true,
             restoresUses: true,
+            areaCheck: true,
           }).flatMap(({ parts }) => parts.map(({ lead }) => lead))
         const shown = leadsOf(true)
         expect(shown[shown.indexOf('Companions and conditions.') + 1]).toBe(
@@ -366,6 +371,7 @@ describe('features/help/utils', () => {
             companionsAway,
             companionsConstant,
             restoresUses: true,
+            areaCheck: true,
           }).flatMap(({ parts }) => parts.map(({ lead }) => lead))
         const shown = leadsOf(true)
         const before = companionsAway
@@ -382,15 +388,17 @@ describe('features/help/utils', () => {
   // Module 0.58.0 (item 128): restoring a use, after "Spells and features.", only where the module
   // restores a counter's uses spent from here, whatever the others say.
   describe('restoring a use', () => {
+    // Changed on purpose (item 174): from module 0.62.0 any spell Sending Stone can't use itself
+    // has a button too, which the bracket says, finished from its card.
     const HOW =
-      'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, or a transformation into one creature, has a button too:'
+      'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, a transformation into one creature, or any spell Sending Stone can’t use itself, such as one another module adds (Sending Stone 0.62.0 or later), has a button too:'
     // Changed on purpose (module 0.59.0, item 132): a transformation with a choice is cast from
     // here, where it has Cast, which the same part says after it, by the seat: its creature chosen
     // here at the player's alone, so under Midi-QOL one by Challenge Rating is used in Foundry at
     // the Gamemaster's.
     const CAST =
       'A transformation such as Polymorph, where it has Cast, is cast from here too: choose its form'
-    const RESTORE = `${HOW} your Gamemaster finishes it in Foundry. ${CAST} and, by Challenge Rating, its creature, and your Gamemaster transforms them from the card, or under Midi-QOL the game as it’s cast.`
+    const RESTORE = `${HOW} your Gamemaster finishes it in Foundry from its card. ${CAST} and, by Challenge Rating, its creature, and your Gamemaster transforms them from the card, or under Midi-QOL the game as it’s cast.`
     it.each([true, false])(
       'describes it only where the module restores them, every other switch %p',
       others => {
@@ -400,6 +408,7 @@ describe('features/help/utils', () => {
             companionsAway: others,
             companionsConstant: others,
             restoresUses,
+            areaCheck: others,
           }).find(({ id }) => id === 'rolling')?.parts ?? []
         const shown = rollingOf(true)
         const after = shown.findIndex(
@@ -420,15 +429,56 @@ describe('features/help/utils', () => {
           companionsAway: true,
           companionsConstant: true,
           restoresUses: true,
+          areaCheck: true,
           gm,
         })
           .flatMap(({ parts }) => parts)
           .find(({ text }) => text.startsWith(HOW))?.text
       expect(partAt(false)).toBe(RESTORE)
+      // Changed on purpose (item 135): from module 0.62.0 the Gamemaster chooses the creature here
+      // too, which the bracket says, as Help isn't told the module's version.
       expect(partAt(true)).toBe(
-        `${HOW} you finish it in Foundry. ${CAST}, and you transform them from the card, choosing there the creature of one by Challenge Rating. Under Midi-QOL the game transforms them as it’s cast, so one by Challenge Rating is used in Foundry: only your player chooses its creature here.`,
+        `${HOW} you finish it in Foundry from its card. ${CAST} and, by Challenge Rating, its creature (Sending Stone 0.62.0 or later; before it, in Foundry), and you transform them from the card, or under Midi-QOL the game as it’s cast.`,
       )
     })
+  })
+
+  // Module 0.62.0 (item 175): "Areas.", after the part on restoring a use and before "Hit dice.",
+  // only where the module draws Place area on an area use's card, in the seat's words.
+  describe('areas (item 175)', () => {
+    it.each([
+      [
+        'player’s',
+        false,
+        ' Where your Gamemaster’s game makes a spell or feature with an area, such as Fireball, at those you tick, your Gamemaster can place the area in Foundry from its card and see which of them it catches. The damage goes to those you ticked; your Gamemaster puts right by hand anyone it shows was missed or caught by mistake.',
+      ],
+      [
+        'Gamemaster’s',
+        true,
+        ' Where your game makes a spell or feature with an area, such as Fireball, at those your player ticks, you can place the area in Foundry from its card and see which of them it catches. The damage goes to those they ticked; you put right by hand anyone it shows was missed or caught by mistake.',
+      ],
+    ])(
+      'at the %s seat, describes them in its words only where the module checks an area',
+      (_seat, gm, words) => {
+        const rollingOf = (areaCheck: boolean) =>
+          helpSections({
+            laterDice: true,
+            companionsAway: true,
+            companionsConstant: true,
+            restoresUses: true,
+            areaCheck,
+            gm,
+          }).find(({ id }) => id === 'rolling')?.parts ?? []
+        const shown = rollingOf(true)
+        const at = shown.findIndex(({ lead }) => lead === 'Areas.')
+        expect(shown[at]).toMatchObject({ text: words, area: true })
+        expect(shown[at - 1]?.restore).toBe(true)
+        expect(shown[at + 1]?.lead).toBe('Hit dice.')
+        expect(rollingOf(false)).toEqual(
+          shown.filter(({ lead }) => lead !== 'Areas.'),
+        )
+      },
+    )
   })
 
   // Item 107: Lending a character's In Foundry tells the Gamemaster, at their seat alone, not to
@@ -448,6 +498,7 @@ describe('features/help/utils', () => {
           companionsAway: true,
           companionsConstant: true,
           restoresUses: true,
+          areaCheck: true,
           gm,
         })
           .find(({ id }) => id === 'lending')

@@ -515,6 +515,31 @@ describe('utils/favorites', () => {
     expect(rollsAny(entries.slice(1))).toBe(false)
   })
 
+  // Module 0.62.0 (Q2): a held spell's later part, used at the level held with no slot spent.
+  it('keeps the level a favorite held spell’s later part is used at, and none where it isn’t held', () => {
+    const sheet = checkingSheet()
+    const [, free] = sheet.actions[0].actions[2].activities!
+    const later = { ...free, forward: undefined }
+    const favorite = (id: string, fields: object): SheetFavorite => ({
+      ...later,
+      ...fields,
+      id,
+      type: 'activity',
+      itemId: 'bless',
+      itemType: 'spell',
+      itemName: 'Bless',
+      img: null,
+    })
+    const [held, unheld] = favoriteEntries({
+      ...sheet,
+      favorites: [favorite('held', { heldAt: 2 }), favorite('unheld', {})],
+    }).map(entry => (entry.kind === 'action' ? entry.action : undefined))
+
+    expect(held).toMatchObject({ consumesSlot: false, heldAt: 2 })
+    expect(unheld).toMatchObject({ consumesSlot: false })
+    expect(unheld).not.toHaveProperty('heldAt')
+  })
+
   it('rolls an activity favorite of a spell not prepared here only, and keeps its formula and area', () => {
     const sheet = fullerSheet()
     const [cantrips, ...spellbook] = sheet.spells

@@ -63,6 +63,8 @@ describe('features/help/constants', () => {
     const entries = [
       'Send to the table',
       'Damage on its own',
+      // Changed on purpose (item 139): the switch to turn off Cast, after Damage on its own.
+      'Turn off Cast with no slots left',
       'Enter dice results manually',
       'Roll results',
       'Theme',
@@ -124,6 +126,21 @@ describe('features/help/constants', () => {
     expect(textOf('What your Gamemaster turns on')).toContain(
       'a feature’s spell slot (0.59.0)',
     )
+  })
+
+  it('says in Spells and features’ module line that a slot given back at the level chosen needs module 0.62.0 (item 144)', () => {
+    expect(textOf('What your Gamemaster turns on')).toContain(
+      'a feature’s spell slot (0.59.0), and a spell slot given back at the level you choose (0.62.0).',
+    )
+  })
+
+  it('says in Settings what turning off Cast with no slots left does, after Damage on its own (item 139)', () => {
+    const parts = HELP_SECTIONS.find(({ id }) => id === 'settings')?.parts ?? []
+    const damage = parts.findIndex(({ lead }) => lead === 'Damage on its own.')
+    expect(parts[damage + 1]).toEqual({
+      lead: 'Turn off Cast with no slots left.',
+      text: ' Cast greys on a spell or feature with no spell slot left for it; its damage still goes, and a spell with only a higher slot left asks first. It needs Send to the table.',
+    })
   })
 
   it('says in Settings that the toasts keep below what the keyboard reached (item 109)', () => {

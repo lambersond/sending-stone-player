@@ -1011,6 +1011,7 @@ const finds = (row: Record<string, any>, where: Record<string, any>) =>
   Object.entries(where).every(([field, test]) => {
     if (field === 'createdAt') return row.createdAt > test.gt
     if (Array.isArray(test?.in)) return test.in.includes(row[field])
+    if (test?.not !== undefined) return row[field] !== test.not
     return row[field] === test
   })
 
@@ -1083,6 +1084,8 @@ describe("db/table, the Gamemaster's rolls as the player's character (#156)", ()
           campaignId: 'c1',
           actorId: 'actor-thorin',
           role: 'gm',
+          // Changed on purpose (item 135): no listing of a summoning's creatures, from 0.62.0.
+          kind: { not: 'summonCreatures' },
           createdAt: { gt: expect.any(Date) },
         },
         orderBy: { createdAt: 'desc' },
@@ -1104,6 +1107,36 @@ describe("db/table, the Gamemaster's rolls as the player's character (#156)", ()
       expect.objectContaining({ id: 'req-gm-older', label: 'A check' }),
     ])
     expect(view.gmRollsKey).toEqual(expect.any(String))
+  })
+
+  // Item 135: from module 0.62.0 the Gamemaster lists a summoning's creatures at their seat, which
+  // is no roll, and theirs to choose from.
+  it('shows the player none of the Gamemaster’s listings of a summoning’s creatures', async () => {
+    rolls.push(
+      held({
+        id: 'req-gm-listing',
+        kind: 'summonCreatures',
+        label: null,
+        payload: {
+          kind: 'summonCreatures',
+          summonCreatures: {
+            item: 'conjureAnimals',
+            activity: 'caSummon',
+            profile: 'caCr1',
+            level: 3,
+          },
+        },
+        createdAt: ago(1000),
+        result: { id: 'req-gm-listing', status: 'done', messages: [] },
+      }),
+    )
+    const view = await getTableView(character)
+    rolls.pop()
+
+    expect(view.gmRolls?.map(({ id }) => id)).toEqual([
+      'req-gm',
+      'req-gm-older',
+    ])
   })
 
   it('shows at most ten', async () => {
@@ -1816,6 +1849,36 @@ describe('db/table, companions on every scene, from module 0.51.0', () => {
       expect(view.companionsConstant).toBe(true)
       givenCampaign({ ...asking, companionsConstant: false })
       expect(await getTableView(seat)).not.toHaveProperty('companionsConstant')
+    },
+  )
+})
+
+describe('db/table, Help’s areas, from module 0.62.0', () => {
+  const thorin = { ...character, actorId: roster[0].id }
+
+  // Item 175: for Help's "Areas.", at either seat, from the hello it stored, whatever its switches.
+  it.each([
+    ['the player', thorin],
+    [
+      'the Gamemaster',
+      { ...thorin, role: 'gm' as const, userId: 'gm-1', characterId: null },
+    ],
+  ])(
+    'tells %s, for Help, whether its module checks an area, from its stored roll features, whatever its switches',
+    async (_, seat) => {
+      // Its rolls off and polled an hour ago, so that none of its features is offered now.
+      givenCampaign({
+        ...taking(['prompts', 'areaCheck']),
+        rollsEnabled: false,
+        bridgePolledAt: new Date(Date.now() - 3_600_000),
+      })
+      const view = await getTableView(seat)
+      expect(view.areaCheck).toBe(true)
+      expect(view.rollFeatures).toEqual([])
+
+      // A module that doesn't, its rolls on.
+      givenCampaign(taking(['prompts']))
+      expect(await getTableView(seat)).not.toHaveProperty('areaCheck')
     },
   )
 })

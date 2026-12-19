@@ -1,6 +1,8 @@
 'use client'
 
 import { X } from 'lucide-react'
+import { creatureRowWords } from './utils'
+import { useTableRole } from '@/hooks/use-table-api'
 import type { ChosenCreature } from './types'
 import type { RefObject } from 'react'
 
@@ -14,7 +16,8 @@ const ROW_BUTTON =
  * chosen, its size, type and Challenge Rating under it, with Change… and a way to let their
  * Gamemaster choose after all. From module 0.59.0 a transformation's too, saying otherwise what
  * happens with none chosen (`empty`), and with no way to let them choose where the game needs one
- * (no `onDrop`).
+ * (no `onDrop`). From module 0.62.0 at the Gamemaster's seat too, in its own words
+ * (`creatureRowWords`).
  */
 export function SummonCreatureRow({
   creature,
@@ -22,7 +25,7 @@ export function SummonCreatureRow({
   changeRef,
   onChoose,
   onDrop,
-  empty = 'Your Gamemaster chooses in Foundry.',
+  empty,
 }: Readonly<{
   creature?: ChosenCreature
   chooseRef: RefObject<HTMLButtonElement | null>
@@ -32,6 +35,7 @@ export function SummonCreatureRow({
   /** What it says while none is chosen. */
   empty?: string
 }>) {
+  const words = creatureRowWords(useTableRole())
   return (
     <fieldset className='min-w-0'>
       <legend className='mb-1.5 text-xs font-semibold text-text-secondary'>
@@ -59,7 +63,7 @@ export function SummonCreatureRow({
           {onDrop && (
             <button
               type='button'
-              aria-label='Let your Gamemaster choose'
+              aria-label={words.drop}
               onClick={onDrop}
               className='inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-text-secondary hover:bg-primary/5'
             >
@@ -69,7 +73,9 @@ export function SummonCreatureRow({
         </div>
       ) : (
         <div className='flex items-center gap-2'>
-          <p className='min-w-0 flex-1 text-sm text-text-secondary'>{empty}</p>
+          <p className='min-w-0 flex-1 text-sm text-text-secondary'>
+            {empty ?? words.empty}
+          </p>
           <button
             ref={chooseRef}
             type='button'

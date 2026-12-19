@@ -1993,7 +1993,9 @@ const classFeature = (
  * Ember, a sorcerer, as module 0.29.0 sends her: concentrating on Bless; Sorcery Points 8/20, with
  * a Use that spends one of them; Lucky, used up, with a Use that spends it; Replicate Magic Item, a
  * counter with nothing to use; a wand whose charges may be spent, and a potion whose may not; and
- * an old-style resource among her favorites.
+ * an old-style resource among her favorites. From module 0.62.0 (item 144), Font of Magic's Regain
+ * Spell Slot, as dnd5e's 2024 rules have it, which gives a slot of the 1st to the 3rd back for 2, 3
+ * or 5 of her Sorcery Points, with her slots of those levels: the 1st full, a 2nd and a 3rd used.
  */
 export function chargingSheet(
   fields: Partial<CharacterSheet> = {},
@@ -2086,6 +2088,26 @@ export function chargingSheet(
       encumbrance: null,
       attunement: null,
     },
+    spells: [
+      {
+        id: 'spell1',
+        label: '1st Level',
+        slots: { value: 4, max: 4 },
+        spells: [],
+      },
+      {
+        id: 'spell2',
+        label: '2nd Level',
+        slots: { value: 2, max: 3 },
+        spells: [],
+      },
+      {
+        id: 'spell3',
+        label: '3rd Level',
+        slots: { value: 1, max: 2 },
+        spells: [],
+      },
+    ],
     actions: [
       {
         id: 'special',
@@ -2108,6 +2130,23 @@ export function chargingSheet(
               { counter: { item: 'lucky' }, amount: 1 },
             ]),
             uses: lucky,
+          }),
+        ],
+      },
+      {
+        id: 'bonus',
+        label: 'Bonus Actions',
+        actions: [
+          sheetAction({
+            id: 'fontOfMagic',
+            name: 'Font of Magic',
+            activation: 'Bonus Action',
+            activity: {
+              ...utilityUse('fmRegain', [
+                { counter: { item: 'sorcery' }, amount: null },
+              ]),
+              slotBack: { levels: [1, 2, 3], costs: [2, 3, 5] },
+            },
           }),
         ],
       },

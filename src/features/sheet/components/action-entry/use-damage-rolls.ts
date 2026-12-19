@@ -28,7 +28,8 @@ import type { ReactNode } from 'react'
  * of it. A menu that would offer nothing isn't opened. The menu and its dialog are in `dialogs`,
  * to be put on the page. From module 0.41.0, where the game takes damage on its own's choices and
  * sends a row's, its choices are asked first, after the menu's where it was long-pressed, and it's
- * rolled from the plan they pick, its kind asked from that plan.
+ * rolled from the plan they pick, its kind asked from that plan. From item 139, damage of a use
+ * whose Cast is turned off goes on its own wherever the game takes it, spending nothing.
  * @param menus - Where a choice of its kind is asked, from the chip.
  * @param spellbook - The slots a spell's damage on its own may be rolled at.
  */
@@ -45,8 +46,12 @@ export function useDamageRolls(
   // Damage due on an attack made at the table goes on that attack, whatever the switch.
   const dueOf = (target: DamageTarget) =>
     target.source && table?.dueFor(target.source)
+  // On its own where this device sends it so, or from item 139 where its use's Cast is turned off
+  // (`free`) and the game takes it, whatever the switch for it.
+  const sendsAlone = (target: DamageTarget) =>
+    !!table?.sendsAlone || (!!target.alone?.free && !!table?.takesAlone)
   const goesAlone = (target: DamageTarget) =>
-    !!target.alone?.plan && !!table?.sendsAlone && !dueOf(target)
+    !!target.alone?.plan && sendsAlone(target) && !dueOf(target)
   const roll = (
     target: DamageTarget,
     choice: AloneChoice & { picked?: true },
@@ -67,7 +72,7 @@ export function useDamageRolls(
     const { alone } = target
     // Due damage first, which the pane rolls on its attack whatever the switch; then damage on
     // its own; else as ever, rolled here, or using its spell or feature.
-    if (dueOf(target) || !alone?.plan || !table?.sendsAlone) {
+    if (!table || !alone?.plan || !goesAlone(target)) {
       onRollDamage(request)
       return
     }
@@ -85,6 +90,7 @@ export function useDamageRolls(
         action: row.action,
         healing: target.healing === true,
         choice,
+        ...(alone.free && { free: true as const }),
         anchor,
         // Rolled from the row the picker showed as they picked, and its plans: the page's next
         // poll may have changed both since the chip was tapped, as a slot the Gamemaster gives

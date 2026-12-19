@@ -10,7 +10,8 @@ import type { SheetSpellSection } from '@/types/sending-stone'
  * Damage on its own's choices as they're made, from module 0.41.0: the picks, kept here; the Spend
  * switch, kept on this device for the character (`spendKey`), on the first time; and what the
  * switch spends, said again where a pick changes it. Turned on, a pick of a slot or an ammunition
- * with none left moves off it (`movedOff`).
+ * with none left moves off it (`movedOff`). From item 139, a free one's switch is neither read nor
+ * shown: it spends nothing.
  */
 export function useAloneChoices({
   picking,
@@ -21,20 +22,23 @@ export function useAloneChoices({
   spellbook: SheetSpellSection[]
   spendKey: string
 }) {
-  const { action, choice } = picking
+  const { action, choice, free } = picking
   const spends = action.tableDamage?.spends ?? []
   const { pools, ammunition, modes } = aloneChoicesOf(action, spellbook)
   const [picks, setPicks] = useState(() =>
     alonePicksOf(action, spellbook, choice),
   )
   const [stored, store] = useStoredChoice(spendKey, SPEND_CHOICES, 'on')
-  const on = stored === 'on'
-  const label = spendLabel(action, spellbook, picks)
+  const on = !free && stored === 'on'
+  // What the switch spends as picked, named for it: nothing for a free one, which shows none.
+  const labelOf = (picked: AloneSelection) =>
+    free ? undefined : spendLabel(action, spellbook, picked)
+  const label = labelOf(picks)
   // What the switch spends, said again where a pick changes it.
   const [said, say] = useState('')
   const choose = (next: AloneSelection) => {
     const picked = { ...picks, ...next }
-    const now = spendLabel(action, spellbook, picked)
+    const now = labelOf(picked)
     if (now && now !== label) say(now)
     setPicks(picked)
   }

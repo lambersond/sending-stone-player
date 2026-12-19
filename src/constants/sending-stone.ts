@@ -202,7 +202,9 @@ export const MOST_ABILITIES = 10
  * saves their game asks of them (`companionPrompts`); and from module 0.42.0, take the dice a
  * typed roll's effects add (`effectDice`), and keep a typed roll's rerolls the player's where it
  * says so (`keptRerolls`); and from module 0.56.0, make a use or an area attack at more targets
- * than its count (`moreTargets`).
+ * than its count (`moreTargets`); and from module 0.62.0, take the player's targets on a use
+ * finished in Foundry (`asIsTargets`), and draw Place area on an area use's card for the
+ * Gamemaster (`areaCheck`).
  */
 export const ROLL_FEATURES = [
   'modifiers',
@@ -218,6 +220,8 @@ export const ROLL_FEATURES = [
   'effectDice',
   'keptRerolls',
   'moreTargets',
+  'asIsTargets',
+  'areaCheck',
 ] as const
 
 /** The most dice an effect adds that one roll names, or one sheet lists, from module 0.42.0. */
@@ -436,26 +440,39 @@ export const MORE_TARGETS = 1
  * The format of uses finished in Foundry this app reads, as it tells the module (`inFoundry`): from
  * module 0.58.0, a summoning whose creature isn't in Foundry and a transformation into one set
  * creature, marked so, used from here as they are for the Gamemaster to finish there, which the
- * module marks, and takes, only then.
+ * module marks, and takes, only then; and from module 0.62.0, at 2, any spell's activity it can't
+ * use itself.
  */
-export const IN_FOUNDRY = 1
+export const IN_FOUNDRY = 2
 
 /**
  * The format of the spell slot a feature spends this app reads, as it tells the module
  * (`featureSlots`): from module 0.59.0, the slot an activity of anything but a spell spends
  * (`spellSlot`), with the levels it may spend where its activity scales by the slot's level, which
- * the module names, and takes a use's `slot` for, only then.
+ * the module names, and takes a use's `slot` for, only then; and from module 0.62.0, at 2, the slot
+ * one gives back (`slotBack`), with the levels it may give it back at and what else each costs,
+ * which the module names, and takes a use's `slot` for, only then.
  */
-export const FEATURE_SLOTS = 1
+export const FEATURE_SLOTS = 2
 
 /**
  * The format of transformations with a choice this app reads, as it tells the module
  * (`transforms`): from module 0.59.0, a transformation by Challenge Rating, or into one of several
  * set creatures, and Midi-QOL's own, cast from here with the way it transforms chosen, and the
  * creature of one by Challenge Rating listed for its player to choose, which the module sends,
- * lists and takes only then.
+ * lists and takes only then; and from module 0.62.0, at 2, a transformation into set creatures
+ * said (`set`) and the creature of one used as it is named (`form`), which the module sends only
+ * then.
  */
-export const TRANSFORMS = 1
+export const TRANSFORMS = 2
+
+/**
+ * The format of a held spell's later parts this app reads, as it tells the module (`heldAt`): from
+ * module 0.62.0, a held spell's later parts, the level they're used at: on each of a spell's
+ * activities after its first, while its character concentrates on the spell, the level it was cast
+ * at, which the module sends only then, and uses it at with no slot spent.
+ */
+export const HELD_AT = 1
 
 /**
  * A creature type or size's key, as dnd5e names one, such as "fey" or "lg": one a summon activity

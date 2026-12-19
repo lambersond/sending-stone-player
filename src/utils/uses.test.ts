@@ -1,4 +1,5 @@
 import {
+  finishedFromCard,
   friendly,
   fromSelf,
   mostTargets,
@@ -105,6 +106,34 @@ describe('utils/uses', () => {
     )
   })
 
+  // Module 0.62.0 (item 174): one used as it is takes the player's targets where the hello says
+  // so, as any use of its targets would; but none on oneself or at no one.
+  it.each<[string, SheetUse, boolean]>([
+    ['another kind at a creature', use('order'), true],
+    ['a save at an area', use('save', { area: true, affects: null }), true],
+    ['a summoning', use('summon'), false],
+    ['one on oneself', use('order', { self: true, affects: 'self' }), false],
+  ])(
+    'picks targets for a use finished in Foundry, %s, only where it takes them: %s',
+    (_name, made, picks) => {
+      const marked = { ...made, inFoundry: true as const }
+      expect(picksTargets(marked)).toBe(false)
+      expect(picksTargets(marked, true)).toBe(picks)
+    },
+  )
+
+  // Module 0.62.0 (item 174, Q12): a use finished in Foundry from its card, but a transformation,
+  // whose words are its own.
+  it.each<[string, Pick<SheetUse, 'type' | 'inFoundry'> | null, boolean]>([
+    ['a summoning marked', { type: 'summon', inFoundry: true }, true],
+    ['another kind marked', { type: 'order', inFoundry: true }, true],
+    ['a transformation marked', { type: 'transform', inFoundry: true }, false],
+    ['a summoning not marked', { type: 'summon' }, false],
+    ['nothing', null, false],
+  ])('finishes %s from its card: %s', (_name, made, finished) => {
+    expect(finishedFromCard(made)).toBe(finished)
+  })
+
   it('has no targets to pick for an enchant activity, from module 0.21.0, whatever dnd5e says it affects', () => {
     expect(picksTargets(use('enchant'))).toBe(false)
     expect(
@@ -209,6 +238,19 @@ describe('utils/uses', () => {
       (_name, action, byDefault, offered) => {
         expect(selfDefault(action)).toBe(byDefault)
         expect(offersSelf(action)).toBe(offered)
+      },
+    )
+
+    // Module 0.62.0 (item 174): one used as it is offers its user, as any use of its targets
+    // does, only where the game takes the player's targets on it (`asIsTargets`).
+    it.each([
+      [true, true],
+      [false, false],
+    ])(
+      'offers Self on a use finished in Foundry at a creature, with the game taking its targets %s: %s',
+      (asIsTargets, offered) => {
+        const marked = at('60 ft', { ...use('order'), inFoundry: true })
+        expect(offersSelf(marked, asIsTargets)).toBe(offered)
       },
     )
 

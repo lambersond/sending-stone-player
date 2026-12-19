@@ -15,6 +15,7 @@ import {
   usesName,
   viewOf,
 } from './utils'
+import { useTableRole } from '@/hooks/use-table-api'
 import { castOf } from '@/utils/casts'
 import type { ActionRows, OtherActivity } from './types'
 import type { SheetAction } from '@/types/sending-stone'
@@ -45,8 +46,9 @@ export function ActivityEntry({
   const view = viewOf(action, rows.spellbook, rows.use)
   const cast = castOf(action, rows.casts)
   const uses = ownUses(activity, parent)
+  const role = useTableRole()
   const detail = joinParts(
-    ...activityDetail(activity, parent, view.spent, { section, cast }),
+    ...activityDetail(activity, parent, view.spent, { section, cast, role }),
   )
   const { onMenu, menu } = useActivityMenu(other, rows.counter)
   const press = usePressMenu(onMenu)

@@ -163,6 +163,19 @@ describe('features/help/components/help-panel', () => {
     },
   )
 
+  // Module 0.62.0 (item 175): and its word on areas; which parts it shows is helpSections'.
+  it.each([
+    [true, true],
+    [undefined, false],
+  ] as const)(
+    'with the view’s areaCheck %p, describes areas: %p',
+    (areaCheck, shown) => {
+      renderPanel({ shown: view({ areaCheck }) })
+
+      expect(screen.queryByText('Areas.') !== null).toBe(shown)
+    },
+  )
+
   // The owner's answer on concentration with no token: asked as Foundry asks it; initiative into
   // a fight and a save the Gamemaster asks of tokens wait for a token. Its initiative still rolls
   // as a check, in the app alone, so Help says what waits, not that it can't roll.

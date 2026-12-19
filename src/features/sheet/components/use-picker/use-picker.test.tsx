@@ -34,6 +34,7 @@ import {
 import { castIndex } from '@/utils/casts'
 import { activityActions, itemAction, spellAction } from '@/utils/sheet-actions'
 import type { Picking } from './types'
+import type { Belonging } from '@/features/sheet/types'
 import type { TableSeat } from '@/types/character'
 import type {
   SheetAction,
@@ -162,6 +163,10 @@ const renderPicker = (
     casts,
     selfTargets,
     moreTargets,
+    areaCheck,
+    seat,
+    book = spellbook,
+    castOff,
   }: {
     combat?: TableCombat | null
     last?: string
@@ -169,23 +174,35 @@ const renderPicker = (
     casts?: CastIndex
     selfTargets?: boolean
     moreTargets?: boolean
+    areaCheck?: boolean
+    /** The Gamemaster's seat (#156), where it's opened there; a player's page has none. */
+    seat?: TableSeat
+    /** The slots and spells it's made with, `spellbook`'s unless given. */
+    book?: SheetSpellSection[]
+    /** Whether the seat's switch greys a use with no slot left for it (item 139). */
+    castOff?: boolean
   } = {},
 ) => {
   const onPick = jest.fn()
   const onClose = jest.fn()
-  render(
+  const picker = (
     <UsePicker
       picking={picking}
       combat={combat ?? undefined}
-      spellbook={spellbook}
+      spellbook={book}
       casts={casts}
       last={last}
       areas={areas}
       selfTargets={selfTargets}
       moreTargets={moreTargets}
+      areaCheck={areaCheck}
+      castOff={castOff}
       onPick={onPick}
       onClose={onClose}
-    />,
+    />
+  )
+  render(
+    seat ? <TableApiContext value={seat}>{picker}</TableApiContext> : picker,
   )
   return { onPick, onClose }
 }
@@ -408,6 +425,169 @@ describe('components/character-sheet/use-picker', () => {
     expect(onPick).toHaveBeenCalledWith({
       targets: [fight.combatants[0]],
       slot: 'spell2',
+    })
+  })
+
+  /** Every slot of a spellbook spent. */
+  const spentOf = (book: SheetSpellSection[]) =>
+    book.map(section => ({
+      ...section,
+      slots: section.slots && { ...section.slots, value: 0 },
+    }))
+  const summoner = summoningSheet()
+  const enchanter = enchantingSheet()
+  /**
+   * Each kind of Go a spell is made with, its slots all spent: the picking, its spellbook and what
+   * it may enchant, who's ticked first where it's made at those ticked, and its Go's, by name.
+   */
+  const GOS: {
+    goes: string
+    picking: Picking
+    combat?: TableCombat
+    book: SheetSpellSection[]
+    belongings?: ReadonlyMap<string, Belonging>
+    tick?: RegExp
+    names: (string | RegExp)[]
+  }[] = [
+    {
+      goes: 'Cure Wounds’ taps and No target',
+      picking: using(cureWounds()),
+      combat: fight,
+      book: spentOf(spellbook),
+      names: [/^Vex/, 'No target'],
+    },
+    {
+      goes: 'Bless’s Cast at those ticked',
+      picking: using(
+        spell('bless', 'Bless', 1, {
+          activity: use('utility', { count: 3, perLevel: 1, affects: 'ally' }),
+        }),
+      ),
+      combat: fight,
+      book: spentOf(spellbook),
+      tick: /^Vex/,
+      names: ['Cast at 1 target'],
+    },
+    {
+      goes: 'Find Familiar’s Cast',
+      picking: using(spellAction(summoner.spells[0].spells[0])!),
+      combat: fight,
+      book: spentOf(summoner.spells),
+      names: ['Cast'],
+    },
+    {
+      goes: 'Magic Weapon’s items and Leave it on the card',
+      picking: using(spellAction(enchanter.spells[1].spells[0])!),
+      combat: fight,
+      book: spentOf(enchanter.spells),
+      belongings: belongingsOf(enchanter),
+      names: ['Longsword', /^Leave it on the card/],
+    },
+    {
+      goes: 'Chromatic Orb’s Attack, out of an encounter',
+      picking: attacking(
+        spell('orb', 'Chromatic Orb', 1, { attackId: 'orbCast', toHit: 5 }),
+      ),
+      book: spentOf(spellbook),
+      names: ['Attack'],
+    },
+  ]
+  it.each(
+    GOS.flatMap(go => [
+      { ...go, castOff: true, state: 'on', does: 'held' },
+      { ...go, castOff: false, state: 'off', does: 'sent' },
+    ]),
+  )(
+    'with no slot left and the switch $state, $goes: $does (item 139)',
+    async ({ picking, combat, book, belongings, tick, names, castOff }) => {
+      const user = userEvent.setup()
+      const onPick = jest.fn()
+      render(
+        <UsePicker
+          picking={picking}
+          combat={combat}
+          spellbook={book}
+          belongings={belongings}
+          castOff={castOff}
+          onPick={onPick}
+          onClose={jest.fn()}
+        />,
+      )
+
+      const dialog = screen.getByRole('dialog')
+      if (tick)
+        await user.click(within(dialog).getByRole('checkbox', { name: tick }))
+      const gos = names.map(name =>
+        within(dialog).getByRole('button', { name }),
+      )
+      for (const go of gos) {
+        expect((go as HTMLButtonElement).disabled).toBe(castOff)
+      }
+      await user.click(gos[0])
+      expect(onPick).toHaveBeenCalledTimes(castOff ? 0 : 1)
+    },
+  )
+
+  it('asks first before a slot above a spell’s own level, its own spent, while the switch is on (item 139)', async () => {
+    const user = userEvent.setup()
+    const onPick = jest.fn()
+    const onClose = jest.fn()
+    const aid = spell('aid', 'Aid', 2, {
+      activity: use('heal', { count: 3, affects: 'ally' }),
+    })
+    render(
+      <UsePicker
+        picking={using(aid)}
+        combat={fight}
+        spellbook={spellbook.map(section =>
+          section.id === 'spell2'
+            ? { ...section, spells: [sheetSpell({ id: 'aid', name: 'Aid' })] }
+            : section,
+        )}
+        castOff
+        onPick={onPick}
+        onClose={onClose}
+      />,
+    )
+    const title = 'Cast with a 3rd-level spell slot?'
+    const prompt = () => screen.getByRole('dialog', { name: title })
+    const go = () =>
+      user.click(screen.getByRole('button', { name: 'Cast at 1 target' }))
+
+    // Its own level spent, it opens on the 3rd.
+    await user.click(screen.getByRole('checkbox', { name: /^Vex/ }))
+    await go()
+    expect(
+      within(prompt()).getByText(
+        'No 2nd-level spell slots are left for Aid. 1 of 2 left, 0 once it’s spent.',
+      ),
+    ).toBeInTheDocument()
+    const back = within(prompt()).getByRole('button', { name: 'Back' })
+    expect(back).toHaveFocus()
+    expect(
+      within(prompt()).getByRole('button', { name: 'Cast' }),
+    ).toBeInTheDocument()
+
+    // Back, and Escape, leave the picker as it was, open, sending nothing.
+    await user.click(back)
+    expect(screen.queryByRole('dialog', { name: title })).toBeNull()
+    expect(onClose).not.toHaveBeenCalled()
+    await go()
+    fireEvent(prompt(), new Event('close'))
+    expect(screen.queryByRole('dialog', { name: title })).toBeNull()
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByRole('checkbox', { name: /^Vex/ })).toBeChecked()
+    expect(
+      screen.getByRole('radio', { name: '3rd Level, 1 slot left' }),
+    ).toHaveAttribute('aria-checked', 'true')
+    expect(onPick).not.toHaveBeenCalled()
+
+    await go()
+    await user.click(within(prompt()).getByRole('button', { name: 'Cast' }))
+    expect(onPick).toHaveBeenCalledTimes(1)
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [fight.combatants[2]],
+      slot: 'spell3',
     })
   })
 
@@ -834,6 +1014,37 @@ describe('components/character-sheet/use-picker', () => {
     expect(screen.queryByRole('radio')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Cast' }))
     expect(onPick).toHaveBeenCalledWith({ targets: [] })
+  })
+
+  it('says beneath an area’s lead, above its rows, that the Gamemaster can check who it catches, where the game draws Place area, in the seat’s words (module 0.62.0, item 175)', () => {
+    const fireball = spell('fireball', 'Fireball', 3, {
+      activity: use('save', { area: true }),
+    })
+    const words = 'Your Gamemaster can check in Foundry who the area catches.'
+    renderPicker(using(fireball))
+    expect(screen.queryByText(words)).not.toBeInTheDocument()
+
+    cleanup()
+    renderPicker(using(fireball), { areaCheck: true })
+    const lead = screen.getByText('Tick who is caught in the area. Up to 20.')
+    const line = screen.getByText(words)
+    const [first] = screen.getAllByRole('checkbox')
+    expect(
+      lead.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(
+      line.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+
+    // The picker reads its seat for the line: at the Gamemaster's, it's they who check.
+    cleanup()
+    renderPicker(using(fireball), {
+      areaCheck: true,
+      seat: { role: 'gm', api: '/api/c', key: 'gm' },
+    })
+    expect(
+      screen.getByText('You can check in Foundry who the area catches.'),
+    ).toBeInTheDocument()
   })
 
   describe('an area attack', () => {
@@ -2508,10 +2719,10 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
     cr: 0.5,
   }
 
-  const renderChoosing = (reads = true) => {
+  const renderChoosing = (reads = true, seat?: TableSeat) => {
     const onPick = jest.fn()
     const readCreatures = jest.fn(async () => LIST)
-    render(
+    const picker = (
       <UsePicker
         picking={using(animals)}
         combat={fight}
@@ -2519,7 +2730,10 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
         readCreatures={reads ? readCreatures : undefined}
         onPick={onPick}
         onClose={jest.fn()}
-      />,
+      />
+    )
+    render(
+      seat ? <TableApiContext value={seat}>{picker}</TableApiContext> : picker,
     )
     return { onPick, readCreatures }
   }
@@ -2610,6 +2824,38 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
         .map(card => card.getAttribute('aria-checked')),
     ).toEqual(['true', 'false', 'false'])
     expect(first).toHaveFocus()
+  })
+
+  // Item 135 (Q6): from module 0.62.0 the Gamemaster's seat lists the creatures too, in its own
+  // words: the creature may be left to Foundry, and the × that lets go of one is "Clear".
+  it('lets the Gamemaster’s seat choose the creature from its list, in its own words', async () => {
+    const user = userEvent.setup()
+    const { onPick, readCreatures } = renderChoosing(true, {
+      role: 'gm',
+      api: '/api/c',
+      key: 'gm',
+    })
+    expect(screen.getByText('Or leave it to Foundry.')).toBeInTheDocument()
+    expect(screen.queryByText('Your Gamemaster chooses in Foundry.')).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Choose a creature' }))
+    expect(readCreatures).toHaveBeenCalledTimes(1)
+    await user.click(await screen.findByRole('radio', { name: /^Wolf/ }))
+    await user.click(screen.getByRole('button', { name: 'Choose Wolf' }))
+    const clear = screen.getByRole('button', { name: 'Clear' })
+    expect(clear).not.toHaveAttribute('title')
+    expect(
+      screen.queryByRole('button', { name: 'Let your Gamemaster choose' }),
+    ).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Cast' }))
+    expect(onPick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        summon: {
+          profile: expect.any(String),
+          creature: LIST.creatures[2].uuid,
+        },
+        creature: 'Wolf',
+      }),
+    )
   })
 
   it('lets the Gamemaster choose after all, and turns Back to Choose…', async () => {
@@ -2703,13 +2949,14 @@ describe('components/character-sheet/use-picker, a feature’s spell slot, from 
     },
     spells: [],
   }))
-  const renderCompanion = (action: SheetAction) => {
+  const renderCompanion = (action: SheetAction, castOff = false) => {
     const onPick = jest.fn()
     render(
       <UsePicker
         picking={using(action)}
         combat={fight}
         spellbook={book}
+        castOff={castOff}
         onPick={onPick}
         onClose={jest.fn()}
       />,
@@ -2775,6 +3022,36 @@ describe('components/character-sheet/use-picker, a feature’s spell slot, from 
       targets: [],
       slot: 'spell3',
       summon: { profile: 'wcProfileFey0000' },
+    })
+  })
+
+  it('asks first before a slot above its own level, its own spent, while the switch is on, its button Use (item 139)', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderCompanion(
+      slotCompanion({ level: 1, amount: 1, levels: ANY }),
+      true,
+    )
+    const title = 'Use with a 2nd-level spell slot?'
+    const prompt = () => screen.getByRole('dialog', { name: title })
+
+    await user.click(screen.getByRole('button', { name: 'Use' }))
+    expect(
+      within(prompt()).getByText(
+        'No 1st-level spell slots are left for Wild Companion. 2 of 3 left, 1 once it’s spent.',
+      ),
+    ).toBeInTheDocument()
+    expect(within(prompt()).getByRole('button', { name: 'Back' })).toHaveFocus()
+    expect(
+      within(prompt()).queryByRole('button', { name: 'Cast' }),
+    ).not.toBeInTheDocument()
+    expect(onPick).not.toHaveBeenCalled()
+
+    await user.click(within(prompt()).getByRole('button', { name: 'Use' }))
+    expect(onPick).toHaveBeenCalledTimes(1)
+    expect(onPick).toHaveBeenCalledWith({
+      targets: [],
+      slot: 'spell2',
+      summon: { profile: 'wcProfile0000000' },
     })
   })
 
@@ -3040,6 +3317,29 @@ describe('components/character-sheet/use-picker, a transformation with a choice,
     ).toBeNull()
   })
 
+  // Item 135 (Q6): from module 0.62.0, the Gamemaster's seat that lists the creatures says so in
+  // its own words, and where none fits, that they choose in Foundry, as it's cast or not.
+  it.each([
+    [false, 'Or leave it to Foundry.'],
+    [true, 'Choose the creature: the game transforms them as it’s cast.'],
+  ])(
+    'lets the Gamemaster’s seat choose its creature, as it’s cast %p, and says where none fits',
+    async (atOnce, empty) => {
+      const user = userEvent.setup()
+      renderTransform(
+        transforming({ choosable: true, ...(atOnce && { atOnce }) }),
+        { seat: GM, list: { ...LIST, creatures: [] } },
+      )
+      expect(screen.getByText(empty)).toBeInTheDocument()
+      await user.click(
+        screen.getByRole('button', { name: 'Choose a creature' }),
+      )
+      expect(
+        await screen.findByText('Nothing fits: choose in Foundry.'),
+      ).toBeInTheDocument()
+    },
+  )
+
   it('holds one the game transforms as it’s cast until its creature is chosen, and makes it only at someone', async () => {
     const user = userEvent.setup()
     const { onPick } = renderTransform(
@@ -3106,5 +3406,155 @@ describe('components/character-sheet/use-picker, a transformation with a choice,
       transform: { profile: POLYMORPH },
       creature: cr('4'),
     })
+  })
+})
+
+/**
+ * `spellbook` with so many 1st- and 3rd-level slots left, its 2nd's spent, and these spells listed
+ * at the 1st besides its own.
+ */
+const slotsLeft = (
+  first: number,
+  third: number,
+  listed: SheetSpellSection['spells'] = [],
+): SheetSpellSection[] => {
+  const [one, two, three] = spellbook
+  return [
+    {
+      ...one,
+      slots: { ...one.slots!, value: first },
+      spells: [...one.spells, ...listed],
+    },
+    two,
+    { ...three, slots: { ...three.slots!, value: third } },
+  ]
+}
+
+// Module 0.62.0 (item 174): a spell the app can't use itself, of a kind it doesn't know, cast from
+// here: who finishes it said above Cast. Its targets where the game takes them are the pane's
+// wiring, in character-pane.integration.test.tsx.
+describe('components/character-sheet/use-picker for a use finished in Foundry, from module 0.62.0 (item 174)', () => {
+  const command = spell('command', 'Command', 1, {
+    activity: { ...use('order', { count: 1 }), inFoundry: true },
+  })
+
+  it('says who finishes it above Cast, and casts it at no one where the game takes no targets', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderPicker(using(command))
+    expect(
+      comesBefore(
+        screen.getByText(
+          'Your Gamemaster finishes it in Foundry from the card.',
+        ),
+        screen.getByRole('button', { name: 'Cast' }),
+      ),
+    ).toBe(true)
+    expect(screen.queryByText(/^Choose who/)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cast' }))
+    expect(onPick).toHaveBeenCalledWith({ targets: [] })
+  })
+
+  it("says at the Gamemaster's seat that they finish it, above Cast", () => {
+    renderPicker(using(command), {
+      seat: { role: 'gm', api: '/api/c', key: 'gm' },
+    })
+    expect(
+      comesBefore(
+        screen.getByText('You finish it in Foundry from the card.'),
+        screen.getByRole('button', { name: 'Cast' }),
+      ),
+    ).toBe(true)
+    expect(screen.queryByText(/^Your Gamemaster finishes/)).toBeNull()
+  })
+
+  /** Command listed at the 1st level, whose slots it's cast with. */
+  const listed = [sheetSpell({ id: 'command', name: 'Command' })]
+
+  // Item 139's switch on: it greys as any spell with no slot left, still saying who finishes it.
+  it('greys Cast with every slot spent and the switch on, still saying who finishes it (item 139)', () => {
+    renderPicker(using(command), {
+      book: slotsLeft(0, 0, listed),
+      castOff: true,
+    })
+    expect(
+      screen.getByText('Your Gamemaster finishes it in Foundry from the card.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cast' })).toBeDisabled()
+  })
+
+  it('asks first with only a higher slot left and the switch on, then casts with it (item 139, Q3)', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderPicker(using(command), {
+      book: slotsLeft(0, 1, listed),
+      castOff: true,
+    })
+    await user.click(screen.getByRole('button', { name: 'Cast' }))
+    const asked = screen.getByRole('dialog', {
+      name: 'Cast with a 3rd-level spell slot?',
+    })
+    await user.click(within(asked).getByRole('button', { name: 'Cast' }))
+    expect(onPick).toHaveBeenCalledWith({ targets: [], slot: 'spell3' })
+  })
+})
+
+/** Spirit Guardians' save each turn, the spell held at 3rd level, at one target or an area. */
+const heldAura = (targets: Partial<SheetUse['targets']>) =>
+  spell('shield', 'Shield (Emanation Save)', 1, {
+    activity: use('save', targets),
+    consumesSlot: false,
+    heldAt: 3,
+  })
+
+// Module 0.62.0 (Q2): a held spell's later part, used at the level it was cast at, spending none:
+// the level said in place of its slots.
+describe('components/character-sheet/use-picker for a held spell’s later part, from module 0.62.0 (Q2)', () => {
+  it('says the level it’s held at in place of the slots, and uses it at that level with none', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderPicker(using(heldAura({ count: 1 })))
+
+    expect(
+      screen.getByText('As cast at the 3rd level · no slot spent'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('radio')).toBeNull()
+    expect(
+      screen.getByText('Choose who to use it at. Up to 1 at 3rd level.'),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Goblin$/ }))
+    expect(onPick).toHaveBeenCalledWith({ targets: [fight.combatants[0]] })
+  })
+
+  // Item 139's switch on: a held part spends no slot, so it's never greyed, and never asks before a
+  // higher one, which only a slot left above its level could ask of.
+  it.each([
+    ['every slot spent', slotsLeft(0, 0)],
+    ['its 1st-level slots spent and a 3rd left', slotsLeft(0, 1)],
+  ])(
+    'is used at once with %s and the switch on (item 139)',
+    async (_name, book) => {
+      const user = userEvent.setup()
+      const { onPick } = renderPicker(using(heldAura({ count: 1 })), {
+        book,
+        castOff: true,
+      })
+      await user.click(screen.getByRole('button', { name: /^Goblin$/ }))
+      expect(onPick).toHaveBeenCalledWith({ targets: [fight.combatants[0]] })
+    },
+  )
+
+  // Module 0.62.0 (item 175): an area's held part says its level first, as any held part, and its
+  // list still says who can check the area, as any area's.
+  it('says the level it’s held at above an area’s list, which says who can check the area (item 175)', () => {
+    renderPicker(using(heldAura({ area: true })), { areaCheck: true })
+    expect(
+      comesBefore(
+        screen.getByText('As cast at the 3rd level · no slot spent'),
+        screen.getByText(/^Tick who is caught in the area\./),
+      ),
+    ).toBe(true)
+    expect(
+      screen.getByText(
+        'Your Gamemaster can check in Foundry who the area catches.',
+      ),
+    ).toBeInTheDocument()
   })
 })

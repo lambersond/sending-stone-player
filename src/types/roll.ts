@@ -683,8 +683,9 @@ export type GmRollView = Pick<
  * where their page didn't say; the dice it throws; whether it's damage or healing, and whether
  * its rolls add up; the kind of check it makes; whether it names what is rolled by a key, comes
  * only from a link in a description, or may answer what the game asks; whether the Gamemaster or
- * a companion may send it; the campaign's switch it has of its own, past the rolls'; and whether
- * it waits while the character is transformed.
+ * a companion may send it, and from which of the hello's flags the Gamemaster may after all; the
+ * campaign's switch it has of its own, past the rolls'; and whether it waits while the character
+ * is transformed.
  */
 export type RollKindInfo = {
   /** A Gamemaster's roll of it as a character, as its player's page calls it by its kind (#156). */
@@ -709,6 +710,11 @@ export type RollKindInfo = {
   answers?: true
   /** The Gamemaster never sends it: it would leave no mark of theirs. */
   gm?: false
+  /**
+   * For one the Gamemaster doesn't send (`gm: false`): the hello's flag from which the Gamemaster
+   * sends it after all, from module 0.62.0.
+   */
+  gmWith?: 'gmCreatures'
   /** A companion's roll is never of it. */
   companion?: false
   /** The campaign's switch it has of its own: it is never one of the rolls. */
@@ -820,7 +826,8 @@ export type SheetDamageRoll = {
    * Damage or healing on its own (module 0.36.0): its item and activity, the game's plan of its
    * dice, and whether this is a critical hit's; and from module 0.41.0, where the game sends its
    * choices, the slot, attack mode and ammunition it's rolled with, and whether it spends what its
-   * use would.
+   * use would. From item 139, `free`: a use's whose Cast "Turn off Cast with no slots left" greys,
+   * sent so with nothing spent whatever Damage on its own's switch says, and never sent itself.
    */
   alone?: {
     item: string
@@ -831,6 +838,7 @@ export type SheetDamageRoll = {
     attackMode?: string
     ammunition?: string
     consume?: true
+    free?: true
   }
 }
 
@@ -986,15 +994,17 @@ export type LocalUse = {
   placing?: 'one' | 'many'
   /**
    * For a summoning by Challenge Rating, from module 0.58.0: the creature its player chose, as many
-   * as it summons, such as "2 × Wolf", which the Gamemaster places in Foundry.
+   * as it summons, such as "2 × Wolf", which the Gamemaster places in Foundry; or from module
+   * 0.62.0, the one creature a transformation used as it is turns into, such as "Wolf".
    */
   creature?: string
   /**
-   * For a use made as it is, from module 0.58.0, its card finished in Foundry: a summoning whose
-   * creature isn't there, or a transformation; and from module 0.59.0 a transformation with a
-   * choice the Gamemaster finishes from its card.
+   * For a use made as it is, from module 0.58.0, its card finished in Foundry: from its card
+   * (`card`), a summoning whose creature isn't there, and from module 0.62.0 any spell the app
+   * can't use itself; or a transformation; and from module 0.59.0 a transformation with a choice
+   * the Gamemaster finishes from its card.
    */
-  finishing?: 'summon' | 'transform'
+  finishing?: 'card' | 'transform'
   /**
    * For a transformation with a choice, from module 0.59.0: the creature its player chose, such as
    * "Wolf", or the way chosen, such as "Riding Horse"; and those it's cast at, such as "Gorrak".

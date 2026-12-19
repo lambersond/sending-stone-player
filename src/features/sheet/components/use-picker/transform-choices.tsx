@@ -4,6 +4,7 @@ import { ProfileChoice } from './profile-choice'
 import { SummonCreatureRow } from './summon-creature-row'
 import { transformCreatureWords } from './utils'
 import { atOnceOf, transformChoosable } from '@/features/sheet/utils/transforms'
+import { useTableRole } from '@/hooks/use-table-api'
 import type { useTransformChoices } from './use-transform-choices'
 import type { RefObject } from 'react'
 
@@ -37,9 +38,10 @@ export function TransformChoices({
   /** Who transforms them, said beneath. */
   line?: string
 }>) {
+  const role = useTableRole()
   if (!transform) return null
   const atOnce = atOnceOf(transform)
-  const empty = transformCreatureWords(atOnce, !!chooser)
+  const empty = transformCreatureWords(atOnce, !!chooser, role)
   return (
     <>
       {(transform.profiles.length > 1 || options.length === 0) && (

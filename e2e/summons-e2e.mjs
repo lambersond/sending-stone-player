@@ -4,7 +4,8 @@
 // Ashlands: Find Familiar, a Bat, a Cat or an Owl, Celestial, Fey or Fiend; Summon Beast, a Land or
 // Sea spirit, an Air one from the 3rd level; Conjure Animals, by Challenge Rating; a Find Familiar
 // of dnd5e's fourteen creatures; and Pack of Wolves, a feature summoning two wolves once a day.
-// 1. The hello's rolls carry summons and the app answers summons: 1.
+// 1. The hello's rolls carry summons and the app answers summons: 2 and transforms: 2; since v0.62
+//    inFoundry: 2, featureSlots: 2 and heldAt: 1 too.
 // 2. Find Familiar has Cast, not "Used in Foundry"; its picker offers the creatures and types and
 //    says who places it; Owl, Fey, Cast: a 1st-level slot spent, the tray's line, the card's
 //    "Chosen on Sending Stone: Owl (Fey)".
@@ -22,27 +23,44 @@
 //    chips wrapping with nothing sideways; the fourteen listed one under another; Conjure Animals'
 //    chips at the 5th read whole; the tray's line after a cast at 390.
 // 8. Since v0.58 (item 129), the 2024 Conjure Animals, its creature found nowhere, its save after
-//    its summon: "No creature in Foundry", Cast at the 4th, its picker asking only the level, the
-//    card posted, nothing placed, the tray's "…places one by hand"; at the Gamemaster's seat "…you
-//    place one by hand". With module 0.53.0, "Used in Foundry" and no Cast.
+//    its summon: since v0.62 (item 174) "Gamemaster finishes", Cast at the 4th, its picker asking
+//    only the level, saying "Your Gamemaster finishes it in Foundry from the card.", the card posted,
+//    nothing placed, the tray's "…your Gamemaster finishes it from its card in Foundry"; at the
+//    Gamemaster's seat "You finish", "You finish it in Foundry from the card." and "…you finish it
+//    from its card in Foundry". With module 0.53.0, "Used in Foundry" and no Cast.
+// 8b. Since v0.62 (item 174, Q2), its save while Thorin concentrates on it at the 4th: held at the
+//    4th on his sheet; opened in a fight with Gorrak, the page read afresh, its picker saying "As
+//    cast at the 4th level · no slot spent" in place of the slot row, the fight's creatures listed;
+//    used at no one as a save, no slot spent, no concentration begun again; with every slot spent
+//    and "Turn off Cast with no slots left" on, its chip still bright. With module 0.58.0, its
+//    picker's slot row, and a slot spent. Since v0.62 (item 181), its damage on its own (the 2024
+//    spell's 3d8, a d8 more a level above the 3rd) while it's held: its chip asking nothing, no
+//    slot named, rolled at the 4th, 4d8 = 24 with sixes, no slot spent, Thorin's concentration
+//    kept. With module 0.58.0, its picker's slot chips, rolled at the one preset with nothing
+//    spent.
 // 9. Since v0.58 (item 130), the creature of a summoning by Challenge Rating chosen in the app, from the
 //    campaign's compendium (transform5e.mjs's pack stand-in): Conjure Animals at the 3rd as "2 ×
 //    Challenge Rating of 1 or lower", Choose…, its six Beasts strongest first, searched and checked
 //    by the arrows, Choose Wolf; Cast, "…places 2 × Wolf", the card's line; the card's Summon placing
 //    the Wolves without dnd5e's compendium browser, Shift-click opening it; the list at 390 and
-//    1280, nothing of it showing below Choose; the Gamemaster's seat choosing none.
+//    1280, nothing of it showing below Choose; the Gamemaster's seat choosing none, or from module
+//    0.62.0 (item 135) offering Choose… too, "Or leave it to Foundry.": the six listed, asked from
+//    their seat; Choose Wolf, its × "Clear"; Cast, "…you place 2 × Wolf", and the player's table
+//    view showing no listing among the Gamemaster's rolls.
 // 10. Since v0.59 (item 132), Polymorph cast from the app at the 4th: its Creature row and the line saying
 //    the Gamemaster transforms them from the card; Choose…, its seven Beasts of Challenge Rating 4 or
 //    lower; Choose Wolf, Gorrak tapped: the request's transform, the tray's "…transforms Gorrak into a
 //    Wolf from the card", no browser opened as it's cast, the card's flags and line; the card's
 //    Transform with Gorrak's token controlled making him the Wolf, Shift-click opening the browser;
-//    the picker at 390 and 1280, nothing sideways.
+//    the picker at 390 and 1280, nothing sideways. Since v0.62 (item 135), from the Gamemaster's seat:
+//    "Or leave it to Foundry." with Choose…, listing the seven; nothing cast.
 // 11. Since v0.59, Shapes of the Pack's Form: the Wolf alone at the 2nd, the Riding Horse too at the
 //    3rd, the arrows choosing along it; cast at no one as the Riding Horse, the card's line.
 // 12. Since v0.59, under MIDI=1 Polymorph is Midi-QOL's own: its Creature row says the game
 //    transforms them as it's cast, Gorrak not to be tapped and no "No target" until the Wolf is
 //    chosen; cast at Gorrak, Midi transforms him as it's cast, the tray's "Gorrak transformed into a
-//    Wolf". With modules 0.53.0, 0.57.0 and 0.58.0 (SKEW=058), Polymorph with no Cast and no request
+//    Wolf". Since v0.62 (item 135), from the Gamemaster's seat: Cast, the same Creature row, Choose…
+//    listing the seven; nothing cast. With modules 0.53.0, 0.57.0 and 0.58.0 (SKEW=058), Polymorph with no Cast and no request
 //    naming a transformation; with 0.58.0, Shapes of the Pack and Shape of the Wolf used as they are.
 // MIDI=1: the uses through Midi-QOL's stand-in. DND5E6=1: dnd5e 6.0.5's card and dice. SKEW=053 with
 // MODULE=module-0.53.0: nothing to cast, and no request naming a summon. SKEW=057 with
@@ -51,7 +69,7 @@
 // Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
 // Screenshots to SHOTS.
 import {
-  DND5E6, MIDI, SHOTS, W, activeScene, browse, character, check, companion, finish, focusInside, foundryWorld, launch,
+  DND5E6, MIDI, SHOTS, W, activeScene, browse, call, character, check, companion, finish, focusInside, foundryWorld, launch,
   newCampaign, part, place, postsOf, same, sameJson, sceneWorld, settled, shootBoth, sideways, sql, startModule, summoned, until,
 } from './world-030.mjs'
 import { combat, combatant } from './fvtt/stub.mjs'
@@ -81,7 +99,8 @@ const { id: A } = await newCampaign({ title: TITLE, address: 'ashlands-summons.f
 await foundryWorld({ dice6: DND5E6 })
 await sceneWorld()
 // Changed on purpose (item 132): the module it stands in for is 0.59.0, or the older one a SKEW run names.
-game.modules.get('sending-stone').version = { '053': '0.53.0', '057': '0.57.0', '058': '0.58.0' }[process.env.SKEW] ?? '0.59.0'
+// Changed on purpose (batch 20): 0.62.0 now.
+game.modules.get('sending-stone').version = { '053': '0.53.0', '057': '0.57.0', '058': '0.58.0' }[process.env.SKEW] ?? '0.62.0'
 const { clickSummon, screen } = await import('./fvtt/activity5e.mjs')
 const { renderCard } = await import('./fvtt/dish-core.mjs')
 
@@ -211,9 +230,17 @@ const thorin = character({ id: 'thorin', name: 'Thorin', owners: ['alice'], mods
     }),
     // Since v0.58 (ROADMAP item 129): the 2024 Conjure Animals as a table's may stand
     // (spells24/conjure-animals.yml), its Spectral Animals a creature not found anywhere, its
-    // Dexterity save after its summon.
+    // Dexterity save after its summon. Changed on purpose (item 174, Q2): the save takes its spell's
+    // duration, concentration with it, as a dnd5e activity that doesn't override it does (5.3.3
+    // base-activity.mjs:579, spell.mjs:414), so that 8b's held save asks for concentration and the
+    // module's not beginning it is read. Changed on purpose (item 181): its 3d8 grows a d8 for each
+    // level above the 3rd it's cast at, as the 2024 spell's does (dnd5e's whole scaling, the
+    // stand-in's `scaling: 1`), and is labelled as dnd5e labels it on the sheet (`labels.damage`, at
+    // the spell's own level), so that 8b's damage on its own has its chip and at the 4th held rolls
+    // the 4th's dice.
     (spell => ({ ...spell, activities: [...spell.activities, { id: 'caDexSave0000000', type: 'save', save: ['dex'], dc: 13, affects: 'creature',
-      activation: { type: 'action', value: 1 }, damage: [{ number: 3, denomination: 8, types: ['slashing'] }] }] }))(summonSpell('conjureLost', 'Conjure Animals (2024)', 3, {
+      activation: { type: 'action', value: 1 }, duration: { override: false }, damage: [{ number: 3, denomination: 8, types: ['slashing'], scaling: 1 }],
+      labels: { damage: [{ formula: '3d8', damageType: 'slashing', label: '3d8 Slashing' }] } }] }))(summonSpell('conjureLost', 'Conjure Animals (2024)', 3, {
       id: 'phbsplConjureAni', profiles: [profile('spectralProfile0', { uuid: 'Compendium.dnd5e.actors24.Actor.phbSpectralAnima' })],
     }, { properties: ['concentration'] })),
     // Pack of Wolves, a feature: two wolves, once a day.
@@ -231,8 +258,15 @@ const thorin = character({ id: 'thorin', name: 'Thorin', owners: ['alice'], mods
 thorin.system.details = { ...thorin.system.details, level: 9 }
 // actor.mjs's beginConcentrating, as casting a concentration spell begins it: the cards'
 // concentration on the item, then Foundry tells every client of the new effect.
-thorin.beginConcentrating = async activity => {
+// Changed on purpose (item 174, Q2): it takes what it's given, the levels it's cast at above the
+// spell's (`flags.dnd5e.scaling`, as dnd5e and the stand-in pass it), and writes them on the effect,
+// as dnd5e's does, once `dnd5e.preBeginConcentrating` hasn't refused it (5.3.3 actor.mjs:1039),
+// as the module refuses it for a held spell's later part under Midi-QOL.
+thorin.beginConcentrating = async (activity, data = {}) => {
+  if (Hooks.call('dnd5e.preBeginConcentrating', thorin, activity.item, data, activity) === false) return
   const effect = thorin.concentrateOn(activity.item.name, { id: activity.item.id })
+  const scaling = foundry.utils.getProperty(data, 'flags.dnd5e.scaling') ?? data['flags.dnd5e.scaling']
+  if (scaling !== undefined) effect.flags.dnd5e.scaling = scaling
   await Hooks.callAll('createActiveEffect', effect, {}, 'gm')
   return effect
 }
@@ -365,13 +399,24 @@ part('1. the hello')
     // Changed on purpose (item 121): from module 0.56.0, moreTargets follows summons, last.
     // Changed on purpose (item 132): from module 0.59.0, transforms, true, follows it, last; and the
     // app answers transforms: 1, whichever module.
+    // Changed on purpose (module 0.62.0, item 135): gmCreatures, true, follows transforms, last, in
+    // the current module; the older ones a SKEW run names have neither.
+    // Changed on purpose (module 0.62.0, item 174): asIsTargets, true, follows gmCreatures, last, in
+    // the current module too.
+    // Changed on purpose (module 0.62.0, item 175): areaCheck, true, follows asIsTargets, last, in
+    // the current module too.
+    // Changed on purpose (item 150): the app answers transforms: 2, whichever module.
+    // Changed on purpose (batch 20): and inFoundry: 2 (item 174), featureSlots: 2 (item 144) and
+    // heldAt: 1 (item 174, Q2), whichever module.
     const keys = Object.keys(data.features.rolls)
     const kinds = data.features.rolls.kinds ?? []
     const listed = NEW ? kinds.indexOf('summonCreatures') === kinds.indexOf('endEnchantment') + 1 : !kinds.includes('summonCreatures')
-    const last = TRANSFORMS ? ['summons', 'moreTargets', 'transforms'] : ['summons', 'moreTargets']
-    check(data.features?.rolls?.summons === true && same(keys.slice(-last.length), last) && (!TRANSFORMS || data.features.rolls.transforms === true)
-      && listed && answer.features?.summons === 2 && answer.features?.transforms === 1,
-      `the hello's rolls end with ${last.join(', ')}, ${NEW ? 'its kinds listing summonCreatures after endEnchantment' : 'module 0.57.0\'s kinds no summonCreatures'}, and the app answers summons: 2 and transforms: 1 (${JSON.stringify(keys.slice(-3))}, ${answer.features?.summons}, ${answer.features?.transforms})`)
+    const last = TRANSFORMS ? ['summons', 'moreTargets', 'transforms', 'gmCreatures', 'asIsTargets', 'areaCheck'] : ['summons', 'moreTargets']
+    check(data.features?.rolls?.summons === true && same(keys.slice(-last.length), last)
+      && (!TRANSFORMS || (data.features.rolls.transforms === true && data.features.rolls.gmCreatures === true && data.features.rolls.asIsTargets === true && data.features.rolls.areaCheck === true))
+      && listed && answer.features?.summons === 2 && answer.features?.transforms === 2
+      && answer.features?.inFoundry === 2 && answer.features?.featureSlots === 2 && answer.features?.heldAt === 1,
+      `the hello's rolls end with ${last.join(', ')}, ${NEW ? 'its kinds listing summonCreatures after endEnchantment' : 'module 0.57.0\'s kinds no summonCreatures'}, and the app answers summons: 2, transforms: 2, inFoundry: 2, featureSlots: 2 and heldAt: 1 (${JSON.stringify(keys.slice(-last.length))}; ${['summons', 'transforms', 'inFoundry', 'featureSlots', 'heldAt'].map(key => answer.features?.[key]).join(', ')})`)
   } else {
     check(!('summons' in (data.features?.rolls ?? {})) && answer.features?.summons === 2,
       `module 0.53.0's hello says nothing of summons, the app answering summons: 2 all the same (${answer.features?.summons})`)
@@ -659,10 +704,13 @@ if (CASTS) {
 // 8. A summoning whose creature isn't in Foundry (v0.58, ROADMAP item 129)
 // =================================================================================================
 // From module 0.58.0, to an app that reads them, the 2024 Conjure Animals, its Spectral Animals found
-// nowhere, has Cast, its row saying "No creature in Foundry": cast at the 4th, its picker asking only
-// the level, a 4th-level slot spent, its card posted, nothing placed, the tray saying the Gamemaster
-// places one by hand, and at the Gamemaster's seat that they do. With module 0.53.0 or 0.57.0 it's
-// Foundry's, its row saying so, with no Cast.
+// nowhere, has Cast, its row saying, since v0.62 (item 174, Q12), "Gamemaster finishes": cast at the
+// 4th, its picker asking only the level and saying the Gamemaster finishes it from the card, a
+// 4th-level slot spent, its card posted, nothing placed, the tray saying the Gamemaster finishes it
+// from its card in Foundry, and at the Gamemaster's seat that they do, in their own words. Since
+// v0.62 (Q2, 8b), its save as Thorin concentrates on it: used at the 4th, spending nothing, and
+// (item 181) its damage on its own rolled at the 4th, spending nothing. With module 0.53.0 or 0.57.0
+// it's Foundry's, its row saying so, with no Cast.
 part('8. a summoning whose creature is lost')
 {
   await alice.tab('Spells')
@@ -671,13 +719,19 @@ part('8. a summoning whose creature is lost')
   if (NEW) {
     await lostCast.waitFor({ timeout: 20_000 })
     const row = lostCast.locator('xpath=ancestor::li[1]')
-    check(/No creature in Foundry/.test(await row.textContent()) && !/Used in Foundry/.test(await row.textContent()),
-      `the 2024 Conjure Animals has Cast, its row saying "No creature in Foundry" (${(await row.textContent()).replace(/\s+/g, ' ')})`)
+    // Changed on purpose (item 174, Q12): who finishes it, where it said "No creature in Foundry".
+    check(/Gamemaster finishes/.test(await row.textContent()) && !/Used in Foundry/.test(await row.textContent()),
+      `the 2024 Conjure Animals has Cast, its row saying "Gamemaster finishes" (${(await row.textContent()).replace(/\s+/g, ' ')})`)
     await lostCast.click()
     const picker = pickerOf(alice, 'Conjure Animals (2024)')
     await picker.waitFor({ timeout: 10_000 })
     check(await picker.getByRole('radiogroup', { name: 'Creature', exact: true }).count() === 0 && await picker.getByRole('checkbox').count() === 0,
       'its picker asks only the level: no creature, no one to target')
+    // New (item 174, Q12): who finishes it, above its button, where it said who places it.
+    const finishes = await picker.getByText('Your Gamemaster finishes it in Foundry from the card.', { exact: true }).count()
+    const places = await picker.getByText(/places it in Foundry/).count()
+    check(finishes === 1 && places === 0,
+      `above its Cast: "Your Gamemaster finishes it in Foundry from the card.", nothing of placing it (${finishes}, ${places})`)
     await picker.getByRole('radio', { name: /^4th Level/ }).click()
     if (PLAIN) await shootBoth(alice, 'summons-lost-picker', picker)
     const before = slots()
@@ -687,19 +741,225 @@ part('8. a summoning whose creature is lost')
       && made.status === 'done' && made.result?.use?.type === 'summon' && slots().spell4 === before.spell4 - 1
       && !!useCard(request.id) && screen.placed.length === placedBefore,
       `cast at the 4th, nothing chosen: a 4th-level slot spent, its card posted, nothing placed (${JSON.stringify(request.payload)}, ${made.status})`)
-    const said = await trayShows(alice, 'by hand')
-    check(/Cast at the table · its creature isn’t in Foundry: your Gamemaster places one by hand/.test(said), `the tray: "${said}"`)
+    // Changed on purpose (item 174, Q12): the Gamemaster finishes it from its card.
+    const said = await trayShows(alice, 'finishes it from its card')
+    check(/Cast at the table · your Gamemaster finishes it from its card in Foundry/.test(said), `the tray: "${said}"`)
     if (PLAIN) await shootBoth(alice, 'summons-lost-tray', tray(alice))
-    // The Gamemaster's seat casts it for Thorin, at its own level: their tray says they place one.
+
+    // 8b. New (item 174, Q2): its save, as Thorin concentrates on the spell cast at the 4th, is used
+    // at the 4th with no slot spent and no concentration begun again, its picker saying "As cast at
+    // the 4th level · no slot spent" in place of the slot row. Out of an encounter, with no one to
+    // pick and no slot to offer, it would ask nothing (`asks`, use-picker/utils.ts), its chip using
+    // it at once: so it's opened in a fight with Gorrak, the page read afresh with it, used at no
+    // one, and the fight ended after. With module 0.58.0, its picker's slot row, and a slot spent,
+    // given back after.
+    part('8b. a held part free')
+    const concentrations = () => thorin.effects.filter(effect => effect.statuses?.has('concentrating')).map(effect => effect.id)
+    /** The levels Thorin's sheet as last sent holds the 2024 Conjure Animals' save at (`heldAt`). */
+    const heldAts = () => {
+      const sheet = postsOf('character.updated').filter(post => post.data?.character?.id === 'thorin' && post.data.character.sheet).at(-1)?.data.character.sheet
+      const found = []
+      JSON.stringify(sheet ?? {}, (key, value) => {
+        if (value?.activity?.id === 'caDexSave0000000') found.push(value.heldAt ?? null)
+        return value
+      })
+      return found
+    }
+    const setSlots = values => thorin.update(Object.fromEntries(Object.entries(values).map(([key, left]) => [`system.spells.${key}.value`, left])))
+    const saveChip = alice.page.getByRole('tabpanel').getByRole('button', { name: /^Conjure Animals \(2024\).*saving throw/ }).first()
+    /** Its save's chip, its row opened where the chip isn't shown. */
+    const showSave = async () => {
+      if (!(await saveChip.isVisible())) await alice.page.getByRole('tabpanel').getByRole('button', { name: /^Conjure Animals \(2024\)/, expanded: false }).first().click()
+      await saveChip.waitFor({ timeout: 10_000 })
+    }
+    await showSave()
+    const savePicker = alice.page.getByRole('dialog', { name: /^Conjure Animals \(2024\)/ })
+    const heldBefore = slots()
+    const concentratingBefore = concentrations()
+    let held
+    let endFight = async () => {}
+    if (SKEW058) {
+      await saveChip.click()
+      await savePicker.waitFor({ timeout: 10_000 })
+      const slotRow = await savePicker.getByRole('radiogroup', { name: 'Cast at', exact: true }).count()
+      check(heldAts().every(level => level === null) && slotRow === 1,
+        `with module 0.58.0 its save is held at no level and its picker has its slot row (${JSON.stringify(heldAts())}, ${slotRow})`)
+      held = await sent(() => savePicker.getByRole('button', { name: /^(Use|Cast)\b/ }).last().click(), 'its save')
+    } else {
+      await until(() => heldAts().includes(4), 'its save held at the 4th', 20_000).catch(() => {})
+      // Thorin and Gorrak's fight, begun and told to the app; the page read afresh, so that its first
+      // view holds the fight and the sheet with the save held, which its picker is opened from.
+      const heldFight = combat('heldFight')
+      const join = (id, actor, token, initiative) => combatant(heldFight, id, actor, { name: actor.name, initiative, token, tokenId: token.id })
+      join('cbHeldThorin', thorin, thorinToken, 16)
+      join('cbHeldGorrak', gorrak, gorrakToken, 12)
+      heldFight.getCombatantsByActor = actor => heldFight.combatants.filter(each => each.actor?.id === actor.id)
+      heldFight.started = true
+      heldFight.round = 1
+      heldFight.turn = 0
+      const combatHad = Object.getOwnPropertyDescriptor(game, 'combat')
+      Object.defineProperty(game, 'combat', { get: () => game.combats.get('heldFight'), configurable: true })
+      const fights = () => sql(`select count(*) from combat where "campaignId" = '${A}'`)
+      await Hooks.callAll('createCombat', heldFight)
+      await until(() => fights() === '1', 'the app to hear of the fight', 15_000)
+      endFight = async () => {
+        game.combats.delete('heldFight')
+        await Hooks.callAll('deleteCombat', heldFight)
+        if (combatHad) Object.defineProperty(game, 'combat', combatHad)
+        else delete game.combat
+        await until(() => fights() === '0', 'the fight to end in the app', 15_000)
+      }
+      await alice.page.reload()
+      await alice.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
+      await alice.tab('Spells')
+      await showSave()
+      await saveChip.click()
+      await savePicker.waitFor({ timeout: 10_000 })
+      const heldWords = 'As cast at the 4th level · no slot spent'
+      const heldSaid = await savePicker.getByText(heldWords, { exact: true }).waitFor({ timeout: 15_000 }).then(() => true, () => false)
+      const slotRow = await savePicker.getByRole('radiogroup').count()
+      const listed = await savePicker.getByRole('checkbox').allTextContents()
+      const pickerSaid = heldSaid ? undefined : await savePicker.innerText()
+      check(heldAts().includes(4) && heldSaid && slotRow === 0 && listed.length > 0,
+        `its save is held at the 4th, as Thorin's sheet says (${JSON.stringify(heldAts())}): in the fight its picker lists ${JSON.stringify(listed)} and says "${heldWords}" in place of the slot row (chip rows ${slotRow}${pickerSaid ? `; ${JSON.stringify(pickerSaid)}` : ''})`)
+      if (PLAIN) await shootBoth(alice, 'summons-held-picker', savePicker)
+      held = await sent(() => savePicker.getByRole('button', { name: /^(Use|Cast)\b/ }).last().click(), 'its save, held')
+    }
+    // Its damage, where it follows, made before the next request is read.
+    const followUps = () => JSON.parse(sql(`select coalesce(json_agg(status)::text, '[]') from roll_request where "useId" = '${held.request.id}'`))
+    await until(() => followUps().length > 0 && followUps().every(state => ['done', 'failed'].includes(state)), 'its damage to follow', 15_000).catch(() => {})
+    const spent = Object.values(heldBefore).reduce((sum, left) => sum + left, 0) - Object.values(slots()).reduce((sum, left) => sum + left, 0)
+    if (SKEW058) {
+      check(held.made.status === 'done' && held.made.result?.use?.type === 'save' && spent === 1,
+        `with module 0.58.0 its save is used with a slot spent (${JSON.stringify(heldBefore)} to ${JSON.stringify(slots())}, ${held.made.status})`)
+      // Given back, so that the parts after it find his slots as before.
+      await setSlots(heldBefore)
+    } else {
+      check(same(held.request.payload.targets, []) && held.made.status === 'done' && held.made.result?.use?.type === 'save'
+        && same(slots(), heldBefore) && same(concentrations(), concentratingBefore),
+        `used at no one as a save, no slot spent and no concentration begun again (${JSON.stringify(held.request.payload)}; ${held.made.status}; slots ${JSON.stringify(heldBefore)} to ${JSON.stringify(slots())}; concentrating ${concentratingBefore.join(', ')} to ${concentrations().join(', ')}; damage ${followUps().join(', ') || 'none'})`)
+    }
+    await endFight()
+    // New (item 181): its damage on its own, Thorin still concentrating on the spell cast at the
+    // 4th, its 3d8 and a d8 a level above the 3rd. From module 0.62.0 it's rolled at the level held:
+    // with "Damage on its own" on, its chip asks nothing (no slot to choose, nothing it spends), and
+    // the game rolls the 4th's 4d8, its card naming the 4th, no slot spent, Thorin's concentration
+    // the same one. With module 0.58.0, its picker's slot chips, rolled at the one preset with
+    // nothing spent. Alice's d8s fixed at sixes; the switch off again after.
+    {
+      const settings = alice.page.getByRole('dialog', { name: 'Settings' })
+      const aloneSwitch = settings.getByRole('switch', { name: 'Damage on its own', exact: true })
+      const setAlone = async on => {
+        await alice.page.getByRole('button', { name: 'Settings', exact: true }).first().click()
+        await aloneSwitch.waitFor({ timeout: 15_000 })
+        if ((await aloneSwitch.isChecked()) !== on) await aloneSwitch.locator('xpath=ancestor::label[1]').click()
+        await until(async () => (await aloneSwitch.isChecked()) === on, `"Damage on its own" ${on ? 'on' : 'off'}`, 5_000)
+        await alice.page.keyboard.press('Escape')
+        await settings.waitFor({ state: 'detached' })
+      }
+      await setAlone(true)
+      await showSave()
+      const damageChip = alice.page.getByRole('tabpanel').getByRole('button', { name: /^Conjure Animals \(2024\).* damage, .*, goes to the table on its own$/ }).first()
+      const chipShown = await damageChip.waitFor({ timeout: 15_000 }).then(() => true, () => false)
+      if (!chipShown) {
+        const rowButtons = await alice.page.getByRole('tabpanel').getByRole('button', { name: /^Conjure Animals \(2024\)/ })
+          .evaluateAll(all => all.map(el => el.getAttribute('aria-label') ?? el.textContent.trim()))
+        const plans = []
+        JSON.stringify(postsOf('character.updated').filter(post => post.data?.character?.id === 'thorin' && post.data.character.sheet).at(-1)?.data.character.sheet ?? {}, (key, value) => {
+          if (value?.activity?.id === 'caDexSave0000000') plans.push({ damage: value.damage, tableDamage: value.tableDamage ?? null, heldAt: value.heldAt ?? null })
+          return value
+        })
+        throw new Error(`no damage chip going on its own: its row's buttons ${JSON.stringify(rowButtons)}; its sheet's ${JSON.stringify(plans).slice(0, 1500)}`)
+      }
+      const chipName = await damageChip.getAttribute('aria-label')
+      const slotsBefore = slots()
+      const concentratingNow = concentrations()
+      /** What the picker asked, if it opened: its rows of chips and its switch's words. */
+      let asked = null
+      await alice.page.evaluate(() => { globalThis.__random ??= Math.random; Math.random = () => (6 - 0.5) / 8 })
+      const alone = await sent(async () => {
+        await damageChip.click()
+        if (!(await savePicker.waitFor({ timeout: 3_000 }).then(() => true, () => false))) return
+        const rows = await savePicker.getByRole('radiogroup').evaluateAll(all => all.map(group => [group.getAttribute('aria-label') ?? group.querySelector('legend')?.textContent.trim(),
+          [...group.querySelectorAll('[role=radio]')].map(chip => [chip.getAttribute('aria-label') ?? chip.textContent.trim(), chip.getAttribute('aria-checked')])]))
+        const spend = savePicker.getByRole('switch')
+        asked = { rows, spend: await spend.count() ? (await spend.locator('xpath=ancestor::label[1]').textContent()).trim() : null }
+        if (await spend.count() && await spend.isChecked()) await spend.locator('xpath=ancestor::label[1]').click()
+        await savePicker.getByRole('button', { name: 'Roll damage' }).click()
+      }, 'its damage on its own').finally(() => alice.page.evaluate(() => { if (globalThis.__random) Math.random = globalThis.__random }))
+      const card = W.messages.contents.find(message => message.flags?.['sending-stone']?.request === alone.request.id)
+      const roll = card?.rolls?.[0]
+      const chosen = card?.flags?.['sending-stone']?.chosen
+      const said = alone.made.status === 'done' ? await trayShows(alice, 'on its own').catch(() => '') : ''
+      const facts = `"${chipName}": ${JSON.stringify(alone.request.payload)}; ${alone.made.status}${alone.made.result?.reason ? ` ${alone.made.result.reason}` : ''}; ${roll?.formula} = ${roll?.total}, "${card?.flavor}", chosen ${JSON.stringify(chosen)}; asked ${JSON.stringify(asked)}; slots ${JSON.stringify(slotsBefore)} to ${JSON.stringify(slots())}; concentrating ${concentratingNow.join(', ')} to ${concentrations().join(', ')}; the tray "${said}"`
+      if (SKEW058) {
+        const levels = asked?.rows.find(([legend]) => legend === 'At level')?.[1] ?? []
+        const preset = Number(/^(\d+)/.exec(levels.find(([, checked]) => checked === 'true')?.[0] ?? '')?.[1] ?? 0)
+        check(alone.request.kind === 'itemDamage' && levels.length > 1 && preset >= 3 && alone.request.payload.slot === `spell${preset}` && !('consume' in alone.request.payload)
+          && alone.made.status === 'done' && roll?.formula === `${preset}d8` && roll.total === 6 * preset && chosen?.level === preset && / · nothing spent$/.test(card.flavor ?? '')
+          && same(slots(), slotsBefore) && said.includes(`At the table: ${6 * preset} · on its own`),
+          `with module 0.58.0 its damage on its own offers its slot chips, rolled at the one preset, level ${preset}, with nothing spent (${facts})`)
+      } else {
+        check(alone.request.kind === 'itemDamage' && asked === null && alone.request.payload.activity === 'caDexSave0000000'
+          && !('slot' in alone.request.payload) && !('consume' in alone.request.payload) && sameJson(alone.request.payload.dice, [{ faces: 8, results: [6, 6, 6, 6] }])
+          && alone.made.status === 'done' && roll?.formula === '4d8' && roll.total === 24 && chosen?.level === 4 && / · 4th Level · nothing spent$/.test(card.flavor ?? '')
+          && same(slots(), slotsBefore) && same(concentrations(), concentratingNow) && same(concentrations(), concentratingBefore)
+          && said.includes('At the table: 24 · on its own'),
+          `its damage on its own, asking nothing, no slot named: rolled at the 4th held, 4d8 = 24 with sixes, no slot spent, Thorin's concentration the same one (${facts})`)
+      }
+      await setAlone(false)
+    }
+    if (PLAIN && !SKEW058) {
+      // With every slot spent and "Turn off Cast with no slots left" on, the spell's Cast greys, its
+      // held save not: its chip, which is its Go here, stays bright. Then the switch off and the
+      // slots back.
+      const settings = alice.page.getByRole('dialog', { name: 'Settings' })
+      const castOff = settings.getByRole('switch', { name: 'Turn off Cast with no slots left', exact: true })
+      const flip = async on => {
+        await alice.page.getByRole('button', { name: 'Settings', exact: true }).first().click()
+        await castOff.waitFor({ timeout: 15_000 })
+        await castOff.locator('xpath=ancestor::label[1]').click()
+        await until(async () => (await castOff.isChecked()) === on, `the switch ${on ? 'on' : 'off'}`, 5_000)
+        await alice.page.keyboard.press('Escape')
+        await settings.waitFor({ state: 'detached' })
+      }
+      const kept = slots()
+      await setSlots(Object.fromEntries(Object.keys(kept).map(key => [key, 0])))
+      await flip(true)
+      await until(async () => (await lostCast.getAttribute('aria-disabled')) === 'true', "the spell's Cast to grey", 20_000).catch(() => {})
+      const castGreyed = await lostCast.getAttribute('aria-disabled')
+      const chipLook = await saveChip.getAttribute('aria-disabled')
+      const chipTitle = await saveChip.getAttribute('title')
+      const lostRow = lostCast.locator('xpath=ancestor::li[1]')
+      await shootBoth(alice, 'summons-held-row', lostRow)
+      await flip(false)
+      await setSlots(kept)
+      // Bright again by the switch alone; the slots back once its row no longer says none are left,
+      // so that the Gamemaster's seat below reads them.
+      const rowNow = async () => (await lostRow.textContent()).replace(/\s+/g, ' ')
+      await until(async () => !/No slots left/.test(await rowNow()) && (await lostCast.getAttribute('aria-disabled')) === null, 'the slots back on his sheet', 20_000).catch(() => {})
+      const after = await rowNow()
+      check(castGreyed === 'true' && chipLook === null && chipTitle !== 'No slots left'
+        && await lostCast.getAttribute('aria-disabled') === null && !/No slots left/.test(after),
+        `with every slot spent and "Turn off Cast with no slots left" on, the spell's Cast greys, its held save's chip stays bright; switched off and the slots back, its Cast bright again (${JSON.stringify({ castGreyed, chipLook, chipTitle })}; ${after})`)
+    }
+    // The Gamemaster's seat casts it for Thorin, at its own level: their tray says they finish it.
+    // New (item 174, Q12): its row and its picker say so too, in their words.
     const gm = await browse({ width: 1280, height: 900, path: `/campaigns/${A}/characters/thorin`, toasts: false })
     await gm.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
     await gm.tab('Spells')
-    await button(gm, 'Cast Conjure Animals (2024)').click()
+    const gmLostCast = button(gm, 'Cast Conjure Animals (2024)')
+    await gmLostCast.waitFor({ timeout: 20_000 })
+    const gmLostRow = (await gmLostCast.locator('xpath=ancestor::li[1]').textContent()).replace(/\s+/g, ' ')
+    await gmLostCast.click()
     const gmPicker = pickerOf(gm, 'Conjure Animals (2024)')
     await gmPicker.waitFor({ timeout: 10_000 })
+    const gmFinishes = await gmPicker.getByText('You finish it in Foundry from the card.', { exact: true }).count()
+    check(/You finish/.test(gmLostRow) && !/Gamemaster finishes/.test(gmLostRow) && gmFinishes === 1,
+      `at the Gamemaster's seat its row says "You finish" and its picker "You finish it in Foundry from the card." (${gmLostRow}; ${gmFinishes})`)
     const gmCast = await sent(() => gmPicker.getByRole('button', { name: /^Cast/ }).last().click(), "the 2024 Conjure Animals from the Gamemaster's seat")
-    const gmSaid = await trayShows(gm, 'by hand')
-    check(gmCast.made.status === 'done' && /Cast at the table · its creature isn’t in Foundry: you place one by hand/.test(gmSaid),
+    const gmSaid = await trayShows(gm, 'finish it from its card')
+    check(gmCast.made.status === 'done' && /Cast at the table · you finish it from its card in Foundry/.test(gmSaid),
       `at the Gamemaster's seat the tray: "${gmSaid}"`)
     await gm.view.close()
   } else {
@@ -720,7 +980,8 @@ part('8. a summoning whose creature is lost')
 // check; Choose Wolf; Cast, the tray's "…places 2 × Wolf", the card's line; the card's Summon placing
 // the Wolves without dnd5e's compendium browser, Shift-click opening it; the list at 390 and 1280,
 // one column, nothing sideways, nothing of it below Choose, Back and Choose keeping focus; the
-// Gamemaster's seat choosing none.
+// Gamemaster's seat choosing none, or from module 0.62.0 (item 135) offering Choose… too: the six
+// listed from their seat, the Wolf chosen and cast, the listing kept from the player's table view.
 // With module 0.57.0 none is chosen: no Choose…, nothing listed or sent, the browser opened.
 /** The creatures a summoning lists, each card's name, in order. */
 const cardNames = list => list.getByRole('radiogroup', { name: 'Creatures' }).getByRole('radio')
@@ -858,7 +1119,13 @@ if (NEW) {
   }
   await phone.view.close()
 
-  // The Gamemaster's seat: no Creature row to choose from; they choose in Foundry.
+  // The Gamemaster's seat: with module 0.58.0, no Creature row to choose from; they choose in
+  // Foundry. Changed on purpose (item 135): from module 0.62.0, whose hello says gmCreatures, its
+  // Creature row as the player's, in its own words, with Choose…; new (item 135, Q6), the six
+  // listed from their seat, the Wolf chosen, its × "Clear", and cast, the listing kept from the
+  // player's table view, which shows them the Gamemaster's rolls as Thorin.
+  // Parts 4, 8 and 9 spent his 3rd-level slots: his three back, as after a long rest.
+  if (!SKEW058) await thorin.update({ 'system.spells.spell3.value': 3 })
   const gm = await browse({ width: 1280, height: 900, path: `/campaigns/${A}/characters/thorin`, toasts: false })
   await gm.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
   await gm.tab('Spells')
@@ -866,8 +1133,49 @@ if (NEW) {
   const gmAnimals = pickerOf(gm, 'Conjure Animals')
   await gmAnimals.waitFor({ timeout: 10_000 })
   const gmLegends = await gmAnimals.locator('legend').allTextContents()
-  check(await gmAnimals.getByRole('button', { name: 'Choose a creature', exact: true }).count() === 0 && gmLegends.includes('Creature') && !gmLegends.includes('How many'),
-    `at the Gamemaster's seat Conjure Animals' bands are its Creature row, with no Choose… (${gmLegends.join(', ')})`)
+  const gmChoose = await gmAnimals.getByRole('button', { name: 'Choose a creature', exact: true }).count()
+  if (SKEW058) {
+    check(gmChoose === 0 && gmLegends.includes('Creature') && !gmLegends.includes('How many'),
+      `with module 0.58.0, at the Gamemaster's seat Conjure Animals' bands are its Creature row, with no Choose… (${gmLegends.join(', ')})`)
+  } else {
+    const creatureRow = gmAnimals.getByRole('group', { name: 'Creature', exact: true })
+    const gmRow = ((await creatureRow.count()) ? await creatureRow.textContent() : '').replace(/\s+/g, ' ').trim()
+    check(gmChoose === 1 && /Or leave it to Foundry\./.test(gmRow) && !/Your Gamemaster/.test(gmRow) && gmLegends.includes('How many') && gmLegends.includes('Creature'),
+      `at the Gamemaster's seat Conjure Animals' Creature row says "Or leave it to Foundry." with Choose…, its bands How many (${gmLegends.join(', ')}; "${gmRow}")`)
+    await gmAnimals.getByRole('radio', { name: '3rd Level, 3 slots left', exact: true }).click({ timeout: 20_000 })
+    await gmAnimals.getByRole('radio', { name: `${cr(1)}, 2 of them`, exact: true }).click()
+    if (PLAIN) await shootBoth(gm, 'summons-gm-creature', gmAnimals)
+    // Choose…: the game asked once, from their seat, as the player's is.
+    const gmAsked = requests()
+    await gmAnimals.getByRole('button', { name: 'Choose a creature', exact: true }).click()
+    const gmList = pickerOf(gm, 'Choose a creature')
+    await gmList.getByText('6 creatures of CR 1 or lower', { exact: true }).waitFor({ timeout: 30_000 }).catch(() => {})
+    const gmListing = rowsSince(gmAsked).filter(row => row.kind === 'summonCreatures')
+    const gmRole = gmListing.length ? sql(`select role from roll_request where id = '${gmListing[0].id}'`) : null
+    const gmNames = await cardNames(gmList)
+    check(gmListing.length === 1 && gmRole === 'gm'
+      && sameJson(gmListing[0].payload.summonCreatures, { item: 'conjureAnimals', activity: 'caSummon', profile: P1, level: 3 })
+      && same(gmNames, ['Brown Bear', 'Dire Wolf', 'Boar', 'Panther', 'Wolf', 'Owl']),
+      `at the Gamemaster's seat Choose… lists the six, strongest first, the game asked once from their seat (role ${gmRole}; ${gmNames.join(', ')}; ${JSON.stringify(gmListing[0]?.payload?.summonCreatures)})`)
+    await gmList.getByRole('radio', { name: /^Wolf,/ }).click()
+    await gmList.getByRole('button', { name: 'Choose Wolf', exact: true }).click()
+    await gmAnimals.waitFor({ timeout: 10_000 })
+    const clear = await gmAnimals.getByRole('button', { name: 'Clear', exact: true }).count()
+    const letChoose = await gmAnimals.getByRole('button', { name: 'Let your Gamemaster choose', exact: true }).count()
+    check(await focused(gm) === 'Change the creature, Wolf' && clear === 1 && letChoose === 0,
+      `Choose Wolf turns back, focus on Change…, its × named "Clear" and none "Let your Gamemaster choose" (Clear ${clear}, Let your Gamemaster choose ${letChoose})`)
+    if (PLAIN) await shootBoth(gm, 'summons-gm-chosen', gmAnimals)
+    const gmWolves = await sent(() => gmAnimals.getByRole('button', { name: /^Cast/ }).last().click(), "Conjure Animals as two Wolves from the Gamemaster's seat")
+    const gmTray = await trayShows(gm, 'place 2 × Wolf in Foundry')
+    check(sameJson(gmWolves.request.payload.summon, { profile: P1, creature: POOL_UUID('Wolf') }) && gmWolves.request.payload.slot === 'spell3' && gmWolves.made.status === 'done'
+      && /Cast at the table · you place 2 × Wolf in Foundry/.test(gmTray),
+      `cast at the 3rd with the Wolf chosen (${JSON.stringify(gmWolves.request.payload.summon)}, ${gmWolves.made.status}); the tray: "${gmTray}"`)
+    // The player's table view: the Gamemaster's cast among their rolls as Thorin, the listing not.
+    const view = await call(alice.page, '/api/characters/sheet-thorin/table')
+    const kinds = (view.json?.gmRolls ?? []).map(roll => roll.kind)
+    check(view.status === 200 && !!view.json.gmRolls?.some(roll => roll.id === gmWolves.request.id) && !kinds.includes('summonCreatures'),
+      `the player's table view holds the Gamemaster's cast among their rolls as Thorin and no listing of creatures (${kinds.join(', ')})`)
+  }
   await gm.view.close()
 } else if (SKEW057) {
   part('9. module 0.57.0')
@@ -889,7 +1197,8 @@ if (NEW) {
 // From module 0.59.0, to an app that answers transforms: 1, Polymorph's player chooses its creature
 // from the campaign's compendium, and the Gamemaster transforms them from the card; Shapes of the
 // Pack's form is chosen at the level cast at; under Midi-QOL the game transforms them as it's cast.
-// With an older module Polymorph has no Cast; 0.58.0 uses Shapes of the Pack as it is.
+// From module 0.62.0 (item 135) the Gamemaster's seat lists Polymorph's creatures too, and casts it
+// under Midi-QOL. With an older module Polymorph has no Cast; 0.58.0 uses Shapes of the Pack as it is.
 const POLY = { item: 'polymorph000000', activity: 'polymorphForm000', profile: 'polymorphCr00000' }
 const PACK = { item: 'packShapes00000', activity: 'packShapesForm00', wolf: 'wolfProfile00000', horse: 'horseProfile0000' }
 const transformRequests = () => Number(sql(`select count(*) from roll_request where "campaignId" = '${A}' and payload::jsonb ? 'transform'`))
@@ -1004,6 +1313,35 @@ if (TRANSFORMS && !MIDI) {
   }
   await phone.view.close()
 
+  // New (item 135, Q6): from the Gamemaster's seat, Polymorph's Creature row in their words, and
+  // Choose… listing the seven, asked from their seat; closed with nothing cast.
+  part('10b. polymorph at the gamemaster\'s seat')
+  const gm = await browse({ width: 1280, height: 900, path: `/campaigns/${A}/characters/thorin`, toasts: false })
+  await gm.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
+  await gm.tab('Spells')
+  await button(gm, 'Cast Polymorph').click()
+  const gmPoly = pickerOf(gm, 'Polymorph')
+  await gmPoly.waitFor({ timeout: 10_000 })
+  const gmCreature = gmPoly.getByRole('group', { name: 'Creature', exact: true })
+  const gmRow = ((await gmCreature.count()) ? await gmCreature.textContent() : '').replace(/\s+/g, ' ').trim()
+  check(/Or leave it to Foundry\./.test(gmRow) && !/Your Gamemaster/.test(gmRow) && await gmPoly.getByRole('button', { name: 'Choose a creature', exact: true }).count() === 1,
+    `at the Gamemaster's seat Polymorph's Creature row says "Or leave it to Foundry." with Choose… ("${gmRow}")`)
+  const gmAsked = requests()
+  const gmTransforms = transformRequests()
+  await gmPoly.getByRole('button', { name: 'Choose a creature', exact: true }).click()
+  const gmList = pickerOf(gm, 'Choose a creature')
+  await gmList.getByText('7 creatures of CR 4 or lower', { exact: true }).waitFor({ timeout: 30_000 }).catch(() => {})
+  const gmNames = await cardNames(gmList)
+  await gmList.getByRole('button', { name: 'Back', exact: true }).click()
+  await gm.page.keyboard.press('Escape')
+  await gmPoly.waitFor({ state: 'hidden', timeout: 10_000 })
+  const gmListing = rowsSince(gmAsked)
+  check(gmListing.length === 1 && gmListing[0].kind === 'summonCreatures'
+    && sameJson(gmListing[0].payload.summonCreatures, { item: POLY.item, activity: POLY.activity, profile: POLY.profile, level: 4 })
+    && same(gmNames, BEASTS_4) && transformRequests() === gmTransforms,
+    `Choose… lists Polymorph's seven Beasts at the 4th, strongest first, and closed nothing's cast: the listing alone asked (${gmNames.join(', ')}; ${JSON.stringify(gmListing.map(row => row.kind))})`)
+  await gm.view.close()
+
   part('11. shapes of the pack')
   // Parts 4 and 9 spent his 3rd-level slots: his three back, as after a long rest.
   await thorin.update({ 'system.spells.spell3.value': 3 })
@@ -1029,8 +1367,10 @@ if (TRANSFORMS && !MIDI) {
   check(sameJson(horse.request.payload.transform, { profile: PACK.horse }) && same(horse.request.payload.targets, []) && horse.request.payload.slot === 'spell3'
     && horse.made.status === 'done' && horseCard?.flags?.dnd5e?.transform?.uuid === SET_HORSE && same(horseLines, [['Chosen on Sending Stone: Riding Horse', null]]),
     `cast at no one at the 3rd as the Riding Horse: its card flagged with it, its line "${horseLines[0]?.[0]}" (${JSON.stringify(horse.request.payload.transform)})`)
-  const horseSaid = await trayShows(alice, 'transforms the targets')
-  check(/Cast at the table · your Gamemaster transforms the targets from the card/.test(horseSaid), `the tray: "${horseSaid}"`)
+  // Changed on purpose (item 150): from module 0.62.0 the sheet says it's into set creatures, so
+  // the tray names the one chosen.
+  const horseSaid = await trayShows(alice, 'into a Riding Horse')
+  check(/Cast at the table · your Gamemaster transforms the targets into a Riding Horse from the card/.test(horseSaid), `the tray: "${horseSaid}"`)
 } else if (TRANSFORMS && MIDI) {
   part('12. polymorph under midi-qol')
   await alice.page.reload()
@@ -1061,6 +1401,40 @@ if (TRANSFORMS && !MIDI) {
     `cast at Gorrak with the Wolf, Midi-QOL transforms him as it's cast, no browser opened (${JSON.stringify(request.payload.transform)}, ${made.status}, ${transformed.join(', ')})`)
   const said = await trayShows(alice, 'transformed into')
   check(/Cast at the table · Gorrak transformed into a Wolf/.test(said), `the tray: "${said}"`)
+
+  // New (item 135): from the Gamemaster's seat, Polymorph has Cast, where it was used in Foundry,
+  // its Creature row as the player's, and Choose… listing the seven; closed with nothing cast,
+  // Gorrak the Wolf already.
+  const gm = await browse({ width: 1280, height: 900, path: `/campaigns/${A}/characters/thorin`, toasts: false })
+  await gm.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
+  await gm.tab('Spells')
+  const gmCast = button(gm, 'Cast Polymorph')
+  await gmCast.waitFor({ timeout: 20_000 }).catch(() => {})
+  const gmHasCast = await gmCast.count() === 1
+  const gmPoly = pickerOf(gm, 'Polymorph')
+  if (gmHasCast) {
+    await gmCast.click()
+    await gmPoly.waitFor({ timeout: 10_000 })
+  }
+  const gmCreature = gmPoly.getByRole('group', { name: 'Creature', exact: true })
+  const gmRow = ((await gmCreature.count()) ? await gmCreature.textContent() : '').replace(/\s+/g, ' ').trim()
+  check(gmHasCast && /Choose the creature: the game transforms them as it’s cast\./.test(gmRow) && await gmPoly.getByRole('button', { name: 'Choose a creature', exact: true }).count() === 1,
+    `at the Gamemaster's seat Polymorph has Cast, its Creature row saying the game transforms them as it's cast, with Choose… ("${gmRow}")`)
+  const gmAsked = requests()
+  const gmTransforms = transformRequests()
+  await gmPoly.getByRole('button', { name: 'Choose a creature', exact: true }).click()
+  const gmList = pickerOf(gm, 'Choose a creature')
+  await gmList.getByText('7 creatures of CR 4 or lower', { exact: true }).waitFor({ timeout: 30_000 }).catch(() => {})
+  const gmNames = await cardNames(gmList)
+  await gmList.getByRole('button', { name: 'Back', exact: true }).click()
+  await gm.page.keyboard.press('Escape')
+  await gmPoly.waitFor({ state: 'hidden', timeout: 10_000 })
+  const gmListing = rowsSince(gmAsked)
+  check(gmListing.length === 1 && gmListing[0].kind === 'summonCreatures'
+    && sameJson(gmListing[0].payload.summonCreatures, { item: POLY.item, activity: POLY.activity, profile: POLY.profile, level: 4 })
+    && same(gmNames, BEASTS_4) && transformRequests() === gmTransforms,
+    `Choose… lists Polymorph's seven Beasts at the 4th, strongest first, and closed nothing's cast: the listing alone asked (${gmNames.join(', ')}; ${JSON.stringify(gmListing.map(row => row.kind))})`)
+  await gm.view.close()
 } else if (!TRANSFORMS) {
   // Modules 0.53.0, 0.57.0 and 0.58.0 cast no transformation with a choice from here: Polymorph has
   // no Cast, and no request names a transformation. Module 0.58.0 uses Shapes of the Pack as it is,

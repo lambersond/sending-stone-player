@@ -40,6 +40,7 @@ import { RollTray } from '@/features/rolling/components/roll-tray/roll-tray'
 import { useDiceAsks } from '@/features/rolling/hooks/use-dice-asks'
 import { useTableRolls } from '@/features/rolling/hooks/use-table-rolls'
 import { useToastSetting } from '@/features/rolling/hooks/use-toast-setting'
+import { useCastOff } from '@/features/sheet/hooks/use-cast-off'
 import { useSpentOffers } from '@/features/sheet/hooks/use-spent-offers'
 import { useWidth } from '@/features/sheet/hooks/use-width'
 import { belongingsOf } from '@/features/sheet/utils/enchantments'
@@ -47,6 +48,7 @@ import { useTableRole } from '@/hooks/use-table-api'
 import { useHandSheetPlace } from '@/hooks/use-toast-place'
 import { castIndex } from '@/utils/casts'
 import { favoriteEntries, favoriteKeys } from '@/utils/favorites'
+import { spendableCounters } from '@/utils/sheet-counters'
 import type { CharacterPaneProps } from './types'
 import type { TableRolls } from '@/features/rolling/types'
 
@@ -94,11 +96,15 @@ export function CharacterPane({
 }: Readonly<CharacterPaneProps>) {
   const table = useTableRolls(characterId, rollsToTable, rollFeatures)
   const role = useTableRole()
+  // "Turn off Cast with no slots left" (item 139), this device's at this seat (Q1).
+  const castOff = useCastOff(role === 'gm')
   // From module 0.58.0, a summoning's creatures are listed for its player to choose one, and from
   // module 0.59.0 a transformation's: at the character's own pane, at the player's seat, where the
-  // game lists them. A transformation by Challenge Rating the game transforms its targets into as
-  // it's cast is used in Foundry at any other.
-  const choosesCreatures = !creature && role === 'player'
+  // game lists them; and from module 0.62.0 at the Gamemaster's too, where its hello says
+  // `gmCreatures`, as the seat then takes the listing. A transformation by Challenge Rating the
+  // game transforms its targets into as it's cast is used in Foundry at any other.
+  const choosesCreatures =
+    !creature && (role === 'player' || table.takes('summonCreatures'))
   const sheet = useMemo(
     () => seatedSheet(given, choosesCreatures),
     [given, choosesCreatures],
@@ -199,6 +205,8 @@ export function CharacterPane({
   const width = useWidth(body)
   // What the character has that an enchantment may be put on.
   const belongings = useMemo(() => belongingsOf(sheet), [sheet])
+  // The counters spent from here, from module 0.62.0 what pays for a slot given back (item 144).
+  const counters = useMemo(() => spendableCounters(sheet), [sheet])
   const offers = paneOffers({
     favorites: favoritesOn,
     prepares: table.lists('prepare'),
@@ -298,6 +306,7 @@ export function CharacterPane({
     sheet,
     entries,
     combat: pickFrom,
+    castOff: castOff.greys,
   })
   // The features resources stand for are marked as favorites too, as their entries say.
   const marks = useMemo(
@@ -378,6 +387,7 @@ export function CharacterPane({
             cookbookOn: !!cookbookPlace,
             cookbookEntry,
             loan: creature ? undefined : loan,
+            castOff: { ...castOff, name },
           })}
           cookbookModal={cookbookEntry.modal}
         />
@@ -457,13 +467,17 @@ export function CharacterPane({
           spellbook={sheet.spells}
           casts={itemCasts}
           belongings={belongings}
+          counters={counters}
           areas={table.areas}
           selfTargets={table.selfTargets}
           targetless={targetless}
           moreTargets={table.moreTargets}
+          asIsTargets={table.asIsTargets}
+          areaCheck={table.areaCheck}
           last={picking.lastTarget}
           // Damage on its own's Spend switch, kept on this device for the seat and this pane.
           spendKey={`${ALONE_SPEND_KEY}:${role}:${characterId}`}
+          castOff={castOff.greys}
           readCreatures={readCreatures}
           onPick={picking.pick}
           onClose={picking.closePicker}

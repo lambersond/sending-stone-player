@@ -5,9 +5,11 @@ import {
   forwardNote,
   verbOf,
 } from '../action-entry/utils'
+import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
 import { defaultPool, ordinal, slotPools } from '@/utils/action-groups'
 import { castOf } from '@/utils/casts'
 import { formulaTerms } from '@/utils/formulas'
+import { REASONS } from '@/utils/roll-reasons'
 import type { ActionRows } from '../action-entry/types'
 import type { RollSource, SheetFormulaRoll } from '@/types/roll'
 import type {
@@ -63,6 +65,21 @@ export function tableUseHint(
       slot,
     ) ?? ''
   )
+}
+
+/**
+ * Why a check's menu can't ask the table for it, if it can't: from item 139, that no spell slot is
+ * left, where "Turn off Cast with no slots left" greys it; else, while the game can't use it, why,
+ * as the pane says (`useBlocked`), or that it doesn't take activities.
+ * @param usable - Whether the game may use it now.
+ */
+export function askBlocked(
+  usable: boolean,
+  turnedOff: boolean,
+  useBlocked: string | undefined,
+): string | undefined {
+  if (turnedOff) return NO_SLOTS_LEFT
+  return usable ? undefined : (useBlocked ?? REASONS.activity)
 }
 
 /**

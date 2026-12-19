@@ -1,6 +1,8 @@
 import type {
+  KnownUseKind,
   SheetAction,
   SheetUse,
+  SheetUseKind,
   SheetUseTargets,
 } from '@/types/sending-stone'
 
@@ -16,7 +18,10 @@ const FRIENDLY = new Set(['ally', 'willing'])
  * The kinds of activity used at no one, their user neither: one that enchants an item, and from
  * module 0.54.0 one that summons a creature, which the Gamemaster places.
  */
-const AT_NO_ONE = new Set<SheetUse['type']>(['enchant', 'summon'])
+const AT_NO_ONE: ReadonlySet<SheetUseKind> = new Set<KnownUseKind>([
+  'enchant',
+  'summon',
+])
 
 /**
  * The most targets a use, or an area attack, takes when cast at a level: none for one used on its
@@ -63,12 +68,29 @@ export function takesMore(
  * or everyone in an area? A use that affects no one, such as Action Surge, has none; nor has one
  * that enchants an item, or from module 0.54.0 one that summons a creature, whatever dnd5e says
  * it affects, as either is used at no one.
+ * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry
+ * (`inFoundry`), from module 0.62.0, as its hello says.
  */
-export function picksTargets(use: SheetUse): boolean {
+export function picksTargets(use: SheetUse, asIsTargets = false): boolean {
   const { self, area, affects } = use.targets
-  // From module 0.58.0, one used as it is is used at no one: its card is finished in Foundry.
-  if (self || AT_NO_ONE.has(use.type) || use.inFoundry) return false
+  // From module 0.58.0, one used as it is is used at no one: its card is finished in Foundry; from
+  // module 0.62.0, at the player's targets where the game takes them, as any use of its targets.
+  if (self || AT_NO_ONE.has(use.type) || (use.inFoundry && !asIsTargets)) {
+    return false
+  }
   return area || (affects !== null && !['object', 'space'].includes(affects))
+}
+
+/**
+ * Is a use finished from its card in Foundry, by the Gamemaster: one used from here as it is
+ * (`inFoundry`), from module 0.58.0 a summoning whose creature isn't in Foundry, and from module
+ * 0.62.0 any spell's activity the app can't use itself; but not a transformation, which the
+ * Gamemaster transforms.
+ */
+export function finishedFromCard(
+  use: Pick<SheetUse, 'type' | 'inFoundry'> | null | undefined,
+): boolean {
+  return !!use?.inFoundry && use.type !== 'transform'
 }
 
 /**
@@ -84,7 +106,10 @@ export function friendly(use: SheetUse): boolean {
 }
 
 /** The kinds of activity a range of Self makes at their user unless the player picks otherwise. */
-const AT_SELF = new Set<SheetUse['type']>(['heal', 'utility'])
+const AT_SELF: ReadonlySet<SheetUseKind> = new Set<KnownUseKind>([
+  'heal',
+  'utility',
+])
 
 /**
  * Is a use's range Self, as a potion's or Wild Shape's: as the sheet says, from module 0.22.0;
@@ -117,14 +142,17 @@ export function selfDefault(
  * May a use be made at its user, as Self among its targets: one made there by default, or one with
  * targets to pick that doesn't affect only enemies. An attack never is, as its range of Self is
  * where its area starts from.
+ * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry,
+ * from module 0.62.0.
  */
 export function offersSelf(
   action: Pick<SheetAction, 'range' | 'activity'>,
+  asIsTargets = false,
 ): boolean {
   const use = action.activity
   if (!use) return false
   return (
     selfDefault(action) ||
-    (picksTargets(use) && use.targets.affects !== 'enemy')
+    (picksTargets(use, asIsTargets) && use.targets.affects !== 'enemy')
   )
 }

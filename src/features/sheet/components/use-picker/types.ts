@@ -9,6 +9,7 @@ import type {
 import type {
   SheetAction,
   SheetEnchant,
+  SlotPool,
   SummonCreatures,
 } from '@/types/sending-stone'
 import type { TableCombatant } from '@/types/table'
@@ -30,6 +31,11 @@ export type Picking =
       healing: boolean
       /** What the player chose of it already, as from its chip's menu. */
       choice: AloneChoice
+      /**
+       * A use's whose Cast "Turn off Cast with no slots left" greys (item 139): it spends nothing,
+       * so its Spend switch isn't shown, and any level may be chosen.
+       */
+      free?: true
     }
 
 /** What the player chose. */
@@ -62,6 +68,12 @@ export type Picked = {
   /** For damage on its own, from module 0.41.0: spend what its use would, as its switch says. */
   consume?: true
 }
+
+/**
+ * A pick held while the picker asks first (item 139, Q3): what was picked, for which picking, and
+ * the slot above its use's own level it would spend (`raisedPick`).
+ */
+export type RaisedPick = { picking: Picking; picked: Picked; pool: SlotPool }
 
 /** Combatants to pick from under a heading: the player and their allies, or everyone else. */
 export type Section = {

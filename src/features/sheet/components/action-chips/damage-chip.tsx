@@ -2,6 +2,7 @@
 
 import clsx from 'clsx'
 import { RollButton } from '@/features/rolling/components/roll-button/roll-button'
+import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
 import type { DamageActions, DamageTarget } from '../action-entry/types'
 import type { DamageModifiers } from '@/types/roll'
 
@@ -11,7 +12,9 @@ import type { DamageModifiers } from '@/types/roll'
  * the app can't read is shown, but not rolled. While the Gamemaster's game takes the spell or
  * feature it's of, it uses it there, and its damage or healing follows; its menu then uses it
  * with its damage changed. Where it will go to the table on its own, from module 0.36.0, it looks
- * the same, but its name says so.
+ * the same, but its name says so. From item 139, a concentration spell's is greyed, doing nothing,
+ * where "Turn off Cast with no slots left" greys its Cast and the character no longer concentrates
+ * on it (`turnedOff`).
  */
 export function DamageChip({
   name,
@@ -21,6 +24,7 @@ export function DamageChip({
   damage,
   onUse,
   verb = 'Use',
+  turnedOff = false,
 }: Readonly<{
   name: string
   formula: string
@@ -30,6 +34,8 @@ export function DamageChip({
   onUse?: (modifiers?: DamageModifiers) => void
   /** What using it is called, such as "Cast" for a spell. */
   verb?: string
+  /** Whether the switch greys it, its spell no longer held (item 139). */
+  turnedOff?: boolean
 }>) {
   const chip = clsx(
     'max-w-36 shrink-0 truncate rounded-lg px-2 py-1 text-sm font-semibold tabular-nums',
@@ -41,6 +47,19 @@ export function DamageChip({
     'transition-colors',
     healing ? 'hover:bg-primary/20' : 'hover:bg-damage/25',
   )
+  if (turnedOff) {
+    return (
+      <button
+        type='button'
+        aria-label={label}
+        aria-disabled
+        title={NO_SLOTS_LEFT}
+        className={clsx(chip, 'cursor-not-allowed opacity-50')}
+      >
+        {formula}
+      </button>
+    )
+  }
   if (onUse && target) {
     return (
       <RollButton

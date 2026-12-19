@@ -60,8 +60,10 @@ export const MESSAGE_LIMIT = 100
 
 /**
  * The rolls the campaign's Gamemaster made as a player's character (#156) that its player is shown,
- * beside their own: those of the character's actor in its campaign, of those kept. None for the
- * Gamemaster's own seat, whose page has them already, nor for a character in no campaign.
+ * beside their own: those of the character's actor in its campaign, of those kept, but a listing of
+ * a summoning's creatures, which is no roll and is the Gamemaster's own to choose from (module
+ * 0.62.0). None for the Gamemaster's own seat, whose page has them already, nor for a character in
+ * no campaign.
  */
 export function gmRollsOf(
   seat: SheetSeat,
@@ -72,6 +74,7 @@ export function gmRollsOf(
     campaignId: seat.campaignId,
     actorId: seat.actorId,
     role: 'gm',
+    kind: { not: 'summonCreatures' },
     createdAt: { gt: new Date(now - ROLLS_KEPT_FOR) },
   }
 }
@@ -514,23 +517,32 @@ async function linksWithNews(
  * whether it polled lately: whether it asks a typing player for the dice an item rolls later, by
  * its versions, never its switches (the owner's round 3 decision 3); and from module 0.51.0 whether
  * it lists companions on every scene, each saying whether it's away; from module 0.54.0 whether it
- * lists the Gamemaster's constant companions; and from module 0.58.0 whether it restores a
- * counter's uses spent from here, by its version.
+ * lists the Gamemaster's constant companions; from module 0.58.0 whether it restores a counter's
+ * uses spent from here, by its version; and from module 0.62.0 whether it draws Place area on an
+ * area use's card, from its stored roll features, which its hello lists whatever its switches.
  */
 function helpModule(campaign: {
   laterDice: boolean
   companionsAway: boolean
   companionsConstant: boolean
   restoresUses: boolean
+  rollFeatures: string[]
 }): Pick<
   TableView,
-  'laterDice' | 'companionsAway' | 'companionsConstant' | 'restoresUses'
+  | 'laterDice'
+  | 'companionsAway'
+  | 'companionsConstant'
+  | 'restoresUses'
+  | 'areaCheck'
 > {
   return {
     ...(campaign.laterDice && { laterDice: true as const }),
     ...(campaign.companionsAway && { companionsAway: true as const }),
     ...(campaign.companionsConstant && { companionsConstant: true as const }),
     ...(campaign.restoresUses && { restoresUses: true as const }),
+    ...(campaign.rollFeatures.includes('areaCheck') && {
+      areaCheck: true as const,
+    }),
   }
 }
 
