@@ -476,7 +476,8 @@ function countedVerb(roll: LocalUse, verb: string): string {
  * it, where its kind needn't be chosen first; for an enchant activity, the enchantment it applied;
  * and for a summon activity, from module 0.54.0, who places the creature, or creatures, in Foundry,
  * from module 0.58.0 naming the one its player chose, as many as it summons: "2 × Wolf"; and from
- * module 0.59.0 a transformation with a choice, as `transformingWords` says it.
+ * module 0.59.0 a transformation with a choice, as `transformingWords` says it; and what a use
+ * made as it is leaves to the Gamemaster, as `finishingWords` says it.
  */
 function usedAt(
   roll: LocalUse,
@@ -498,7 +499,7 @@ function usedAt(
       : '',
     roll.transforming
       ? transformingWords(roll.transforming, role)
-      : finishingWords(roll.finishing, role),
+      : finishingWords(roll.finishing, role, roll.creature),
   ].join('')
 }
 
@@ -522,19 +523,25 @@ function transformingWords(
 
 /**
  * What a use made as it is leaves to the Gamemaster in Foundry, from module 0.58.0, as the tray
- * says it after "Cast at the table": a summoning's creature, which isn't there, placed by hand; a
- * transformation made from its card.
+ * says it after "Cast at the table": a use finished from its card, from module 0.58.0 a summoning
+ * whose creature isn't there, and from module 0.62.0 any spell the app can't use itself, "your
+ * Gamemaster finishes it from its card in Foundry"; a transformation made from its card, and from
+ * module 0.62.0 into the one creature it turns into, where the sheet named it: "your Gamemaster
+ * transforms the targets into a Wolf from its card in Foundry".
+ * @param creature - The one creature a transformation turns into, such as "Wolf", if named.
  */
 function finishingWords(
   finishing: LocalUse['finishing'],
   role: SeatRole,
+  creature?: string,
 ): string {
-  if (finishing === 'summon') {
-    return ` · its creature isn’t in Foundry: ${seatWords(role).placesByHand}`
+  if (finishing === 'card') {
+    return ` · ${seatWords(role).finishes} it from its card in Foundry`
   }
-  return finishing === 'transform'
-    ? ` · ${seatWords(role).transformsFromCard}`
-    : ''
+  if (finishing !== 'transform') return ''
+  if (!creature) return ` · ${seatWords(role).transformsFromCard}`
+  const into = `the targets into ${articled(creature)}`
+  return ` · ${seatWords(role).transforms} ${into} from its card in Foundry`
 }
 
 /**

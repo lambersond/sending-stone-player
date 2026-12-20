@@ -31,14 +31,17 @@ export function named(words: string, name: string): string {
  * (`TableView['companionsAway']`); and "Constant companions." only where it lists the
  * Gamemaster's constant companions, module 0.54.0 or later (`TableView['companionsConstant']`); and
  * restoring a use only where it restores a counter's uses spent from here, module 0.58.0 or later
- * (`TableView['restoresUses']`). At the Gamemaster's seat, a part says its `gm` words where it has
- * them, as who finishes a use in Foundry, and what not to do there for a lent character (item 107).
+ * (`TableView['restoresUses']`); and "Areas." only where it draws Place area on an area use's card,
+ * module 0.62.0 or later (`TableView['areaCheck']`). At the Gamemaster's seat, a part says its `gm`
+ * words where it has them, as who finishes a use in Foundry, who places an area there, and what not
+ * to do there for a lent character (item 107).
  */
 export function helpSections({
   laterDice,
   companionsAway,
   companionsConstant,
   restoresUses,
+  areaCheck,
   gm = false,
 }: HelpShown): HelpSection[] {
   return HELP_SECTIONS.map(section => ({
@@ -49,7 +52,8 @@ export function helpSections({
           (laterDice || !part.later) &&
           (companionsAway || !part.away) &&
           (companionsConstant || !part.constant) &&
-          (restoresUses || !part.restore),
+          (restoresUses || !part.restore) &&
+          (areaCheck || !part.area),
       )
       .map(part => (gm && part.gm ? { ...part, text: part.gm } : part)),
   }))

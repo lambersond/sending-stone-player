@@ -1,4 +1,9 @@
-import { featureSlotPools, slotPools, outOfSlots } from '@/utils/action-groups'
+import {
+  featureSlotPools,
+  slotBackOf,
+  slotPools,
+  outOfSlots,
+} from '@/utils/action-groups'
 import { alonePlan, alonePicks } from '@/utils/alone-choices'
 import { castIndex, castOf, castAtLevel } from '@/utils/casts'
 import { formulaDice } from '@/utils/formulas'
@@ -26,9 +31,11 @@ import type {
   FoundLink,
   SheetAction,
   SheetEnchantment,
+  SheetSlotBack,
   SheetSlotSpend,
   SheetUse,
   SheetUses,
+  SheetUseTargets,
   SlotPool,
   CastIndex,
 } from '@/types/sending-stone'
@@ -349,7 +356,8 @@ function checkAttack(
  * `checkSummon` says; a transformation with a choice, from module 0.59.0, as `checkTransform` says,
  * at whom it takes. One made at its user too, from module 0.22.0, is only where the game makes
  * it so, of one with targets beyond its user, whose own combatant isn't among them too, and counts
- * as one of them.
+ * as one of them. One used as it is, from module 0.58.0, as `checkAsIs` says, and from module
+ * 0.62.0 at whom it takes where the game takes the player's targets on it (`asIsTargets`).
  * Whatever else it spends, such as its uses, the game checks as it would spend it.
  * @param actorId - The character's actor, whose combatant is its user.
  * @param features - What else the campaign's game does with its players' rolls.
@@ -365,11 +373,26 @@ function checkUse(
     ({ id, activity }) => id === input.item && activity?.id === input.activity,
   )
   if (!action?.activity || !action.identified) return 'unknown'
+  const use = action.activity
   const casts = castIndex(sheet)
   const slot = checkSlot(input, action, sheet, casts)
   if (slot) return slot
-  // From module 0.58.0 one used as it is chooses nothing and is used at no one, its user neither.
-  if (action.activity.inFoundry) return checkAsIs(input)
+  // Whom it's made at, at the level it's cast at.
+  const whom = () =>
+    checkWhom(
+      input,
+      action,
+      use.targets,
+      levelsOf(input, action, sheet, casts),
+      combats,
+      actorId,
+      features,
+    )
+  // From module 0.58.0 one used as it is chooses nothing and is used at no one, its user neither;
+  // from module 0.62.0 at the player's targets, and its user, where the game takes them.
+  if (use.inFoundry) {
+    return checkAsIs(input, features.includes('asIsTargets')) ?? whom()
+  }
   if (namesOtherChoice(input, action.activity)) return 'unknown'
   if (action.activity.type === 'enchant') {
     // It's used at no one, its user neither, as the game refuses.
@@ -384,13 +407,31 @@ function checkUse(
     const transformed = checkTransform(input, action, sheet, casts)
     if (transformed) return transformed
   }
+  return whom()
+}
+
+/**
+ * Is a use made at whom it takes: at no more combatants than it takes at the level it's cast at, or
+ * from module 0.56.0 more where the game takes them, all of them combatants its player can see;
+ * and at its user too, from module 0.22.0, only where the game makes it so, of one with targets
+ * beyond its user, whose own combatant isn't among them too, counted as one of them.
+ * @param whom - Whom its use is made at, as the sheet says.
+ * @param levels - Its spell's own level, and the level it's cast at, as `levelsOf` says.
+ */
+function checkWhom(
+  input: RollRequestInput,
+  action: SheetAction,
+  whom: SheetUseTargets,
+  { base, level }: ReturnType<typeof levelsOf>,
+  combats: CombatSnapshot[],
+  actorId: string,
+  features: readonly string[],
+): RollRefusal | undefined {
   const targets = input.targets ?? []
-  const { base, level } = levelsOf(input, action, sheet, casts)
   const self = input.self === true
   if (self && checkSelf(targets, action, combats, actorId, features)) {
     return 'target'
   }
-  const whom = action.activity.targets
   const picked = targets.length + (self ? 1 : 0)
   const more = takesMore(whom, features.includes('moreTargets'))
   if (tooMany(picked, mostTargets(whom, base, level), more)) return 'target'
@@ -441,9 +482,14 @@ function checkSummonCreatures(
 /**
  * Can a use made as it is be, from module 0.58.0, its card finished in Foundry: with no creature,
  * enchantment or, from module 0.59.0, transformation chosen, as nothing it chooses (`unknown`), and
- * at no one, its user neither (`target`), as the game refuses.
+ * at no one, its user neither (`target`), as the game refuses; but from module 0.62.0, where the
+ * game takes the player's targets on it (`takesPicks`), at whom it takes, as `checkWhom` says.
+ * @param takesPicks - Whether the game takes the player's targets on it (`asIsTargets`).
  */
-function checkAsIs(input: RollRequestInput): RollRefusal | undefined {
+function checkAsIs(
+  input: RollRequestInput,
+  takesPicks: boolean,
+): RollRefusal | undefined {
   if (
     input.summon !== undefined ||
     input.enchant !== undefined ||
@@ -451,7 +497,8 @@ function checkAsIs(input: RollRequestInput): RollRefusal | undefined {
   ) {
     return 'unknown'
   }
-  return input.self || (input.targets ?? []).length > 0 ? 'target' : undefined
+  const picked = input.self || (input.targets ?? []).length > 0
+  return picked && !takesPicks ? 'target' : undefined
 }
 
 /**
@@ -493,10 +540,11 @@ function checkSelf(
  * makes one of it; and are its dice those the game said it throws, changed as the player chose,
  * each kind chosen one it offers? Not once only: it follows no attack or use. From module 0.41.0,
  * its choices only where the game sends them for the row and takes them (`slot`, `mode`, `ammo`,
- * `consume`): the slot always where the spell has a pool to cast it with, one of its pools, with
- * one left where it spends one (`slots`); the attack mode one of the weapon's; the ammunition one
- * of its, with some left where it's spent; spending only where its use spends anything; and its
- * dice those of the plan its choices pick.
+ * `consume`): the slot where the spell has a pool to cast it with and isn't held, one of its pools,
+ * with one left where it spends one (`slots`), as from module 0.62.0 a held spell's later part
+ * needs none, rolled at the level held; the attack mode one of the weapon's; the ammunition one of
+ * its, with some left where it's spent; spending only where its use spends anything; and its dice
+ * those of the plan its choices pick.
  * @param features - What else the campaign's game does with its players' rolls, as its hello said:
  *   its choices only with `aloneChoices`.
  */
@@ -611,7 +659,8 @@ function levelsOf(
  * an item casts, and each of its activities, is cast at one of the levels the item offers, from
  * module 0.20.0, and never with a slot otherwise; whether the item has the charges for it is the
  * game's to check, as it spends them. An activity of anything but a spell that spends one, from
- * module 0.59.0, as `checkFeatureSlot` says; one from an older module, which names none, as before.
+ * module 0.59.0, as `checkFeatureSlot` says, and one that gives one back, from module 0.62.0, as
+ * `checkSlotBack` says; one from an older module, which names none, as before.
  */
 function checkSlot(
   input: RollRequestInput,
@@ -635,6 +684,8 @@ function checkSlot(
       featureSlotPools(action, sheet.spells) ?? [],
     )
   }
+  const back = slotBackOf(action)
+  if (back) return checkSlotBack(input.slot, back)
   const pools = slotPools(action, sheet.spells)
   if (!input.slot) return outOfSlots(action, pools) ? 'slots' : undefined
   if (!pools) return undefined
@@ -662,6 +713,22 @@ function checkFeatureSlot(
       : 'slots'
   }
   return enough(pools.find(({ id }) => id === slot)) ? undefined : 'slot'
+}
+
+/**
+ * Can an activity of anything but a spell give a spell slot back at the level chosen, from module
+ * 0.62.0 (item 144): one of the levels it may give one back at, a full one too, as one may be
+ * chosen (`slot` else)? With none chosen, the game gives one back at its own level. Whether what it
+ * costs there is left is the game's to check, as it spends it.
+ */
+function checkSlotBack(
+  slot: string | null | undefined,
+  slotBack: SheetSlotBack,
+): RollRefusal | undefined {
+  if (!slot) return undefined
+  return slotBack.levels.some(level => `spell${level}` === slot)
+    ? undefined
+    : 'slot'
 }
 
 /**

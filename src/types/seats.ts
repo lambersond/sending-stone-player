@@ -23,10 +23,13 @@ export type SeatWords = {
   /** Who places what a summoning summons in Foundry, from module 0.54.0. */
   places: string
   /**
-   * Who places a creature a summoning summons by hand, from module 0.58.0, where it isn't in
-   * Foundry.
+   * Who finishes a use from its card in Foundry, in a sentence, from module 0.58.0 a summoning
+   * whose creature isn't in Foundry, and from module 0.62.0 any spell the app can't use itself:
+   * "your Gamemaster finishes", "you finish".
    */
-  placesByHand: string
+  finishes: string
+  /** The same, as an action's row notes it: "Gamemaster finishes", "You finish". */
+  finishNote: string
   /** Who transforms from a transformation's card in Foundry, from module 0.58.0. */
   transformsFromCard: string
   /**
@@ -34,6 +37,11 @@ export type SeatWords = {
    * card in Foundry: "your Gamemaster transforms", "you transform".
    */
   transforms: string
+  /**
+   * Who can check in Foundry who an area catches, from module 0.62.0: "your Gamemaster can check",
+   * "you can check".
+   */
+  canCheck: string
   /** Said of a roll the game made blind. */
   hidden: string
   /** The heading over the saves the game asks for. */

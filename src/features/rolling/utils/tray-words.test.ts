@@ -226,7 +226,7 @@ describe('features/rolling/utils/tray-words, a use finished in Foundry (module 0
     id: 'u-lost',
     label: 'Conjure Animals',
     spell: true,
-    finishing: 'summon',
+    finishing: 'card',
     at: 0,
   }
   const shape: LocalUse = {
@@ -237,18 +237,20 @@ describe('features/rolling/utils/tray-words, a use finished in Foundry (module 0
     finishing: 'transform',
   }
 
+  // Changed on purpose (item 174, Q12): from module 0.62.0 any use finished from its card, a
+  // summoning whose creature isn't in Foundry among them, says who finishes it there.
   it.each<[string, LocalUse, 'player' | 'gm', string]>([
     [
-      'a summoning, at the player’s seat',
+      'a use finished from its card, at the player’s seat',
       lost,
       'player',
-      'Cast at the table · its creature isn’t in Foundry: your Gamemaster places one by hand',
+      'Cast at the table · your Gamemaster finishes it from its card in Foundry',
     ],
     [
-      'a summoning, at the Gamemaster’s',
+      'a use finished from its card, at the Gamemaster’s',
       lost,
       'gm',
-      'Cast at the table · its creature isn’t in Foundry: you place one by hand',
+      'Cast at the table · you finish it from its card in Foundry',
     ],
     [
       'a transformation, at the player’s seat',
@@ -261,6 +263,25 @@ describe('features/rolling/utils/tray-words, a use finished in Foundry (module 0
       shape,
       'gm',
       'Used at the table · you transform from its card in Foundry',
+    ],
+    // Module 0.62.0 (item 150): one whose creature the sheet names says it, with its article.
+    [
+      'a transformation into a creature named, at the player’s seat',
+      { ...shape, creature: 'Wolf' },
+      'player',
+      'Used at the table · your Gamemaster transforms the targets into a Wolf from its card in Foundry',
+    ],
+    [
+      'a transformation into a creature named, at the Gamemaster’s',
+      { ...shape, creature: 'Wolf' },
+      'gm',
+      'Used at the table · you transform the targets into a Wolf from its card in Foundry',
+    ],
+    [
+      'a transformation into an Owl',
+      { ...shape, creature: 'Owl' },
+      'player',
+      'Used at the table · your Gamemaster transforms the targets into an Owl from its card in Foundry',
     ],
   ])('says what’s left of %s', (_name, roll, role, words) => {
     expect(usedWords(roll, { status: 'done' }, role)).toBe(words)

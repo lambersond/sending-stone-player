@@ -17,9 +17,12 @@ type HelpPart = {
   constant?: true
   /** Shown where the module restores a counter's uses spent from here, from module 0.58.0. */
   restore?: true
+  /** Shown where the module draws Place area on an area use's card, from module 0.62.0. */
+  area?: true
   /**
    * What it says in place of `text` at the Gamemaster's seat, where it differs: restoring a use,
-   * from module 0.58.0, and Lending a character's In Foundry (item 107), whatever the module.
+   * from module 0.58.0, "Areas.", from module 0.62.0, and Lending a character's In Foundry (item
+   * 107), whatever the module.
    */
   gm?: string
 }
@@ -30,6 +33,8 @@ export type HelpShown = {
   companionsAway: boolean
   companionsConstant: boolean
   restoresUses: boolean
+  /** Whether the module draws Place area on an area use's card, from module 0.62.0. */
+  areaCheck: boolean
   /** At the Gamemaster's seat, whose parts say `gm` where they have it. */
   gm?: boolean
 }

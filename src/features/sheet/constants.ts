@@ -57,3 +57,19 @@ export const ABILITY_SAVE =
  * way to the game.
  */
 export const ON_ITS_WAY = 'It’s on its way already'
+
+/**
+ * Where this browser keeps whether Cast is turned off on a spell, or a feature's way, with no spell
+ * slot left for it (item 139): off until the player turns it on, on this device; and the
+ * Gamemaster's, at a character's sheet, a switch of its own (Q1). Each is `on` or `off`, as Send to
+ * the table's is (`SEND_CHOICES`).
+ */
+export const CAST_OFF_KEY = 'sending-stone:cast-off'
+
+export const GM_CAST_OFF_KEY = `${CAST_OFF_KEY}:gm`
+
+/**
+ * Why a spell or a feature's way with no spell slot left for it isn't cast or used: its row's
+ * note, and from item 139 the title of a chip "Turn off Cast with no slots left" greys.
+ */
+export const NO_SLOTS_LEFT = 'No slots left'

@@ -13,6 +13,7 @@ import {
   GM_ROLL_MESSAGES,
   GROUPS,
   HEALTH,
+  HELD_AT,
   HIT_POINTS,
   MAX_ENVELOPE_BYTES,
   MIDI_PROMPTS,
@@ -87,11 +88,16 @@ export const BRIDGE_SWITCHES = [
  * area attack, made at more targets than its count, and which counts the game holds (`capped`)
  * (`moreTargets`), which the module takes, and marks its sheets with, only then; and from module
  * 0.58.0 spells and features used from here for the Gamemaster to finish in Foundry (`inFoundry`),
- * which the module marks only then; and from module 0.59.0 the spell slot a feature spends
- * (`featureSlots`), and a higher one where its activity scales, which the module names, and takes,
- * only then; and from module 0.59.0 transformations with a choice cast from here, the way chosen
- * and a creature by Challenge Rating listed for its player (`transforms`), which the module sends,
- * lists and takes only then.
+ * which the module marks only then, and from module 0.62.0, at 2, any spell's activity the app
+ * can't use itself, which the module marks, and takes, only then; and from module 0.59.0 the spell
+ * slot a feature spends (`featureSlots`), and a higher one where its activity scales, which the
+ * module names, and takes, only then, and from module 0.62.0, at 2, the slot one gives back, at the
+ * level chosen, which the module names, and takes, only then; and from module 0.59.0
+ * transformations with a choice cast from here, the way chosen and a creature by Challenge Rating
+ * listed for its player (`transforms`), which the module sends, lists and takes only then, and from
+ * module 0.62.0, at 2, a transformation into set creatures said and the creature of one used as it
+ * is named, which the module sends only then; and from module 0.62.0 the level a held spell's later
+ * parts are used at (`heldAt`), which the module sends only then.
  */
 export const FEATURES = {
   commands: true,
@@ -121,6 +127,7 @@ export const FEATURES = {
   inFoundry: IN_FOUNDRY,
   featureSlots: FEATURE_SLOTS,
   transforms: TRANSFORMS,
+  heldAt: HELD_AT,
 }
 
 /**

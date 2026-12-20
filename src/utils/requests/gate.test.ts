@@ -76,7 +76,9 @@ describe('utils/requests/gate', () => {
       ).toBeUndefined()
     })
 
-    it('takes a summoning’s creatures listed only at its player’s own seat, where the game lists them (module 0.58.0, item 130)', () => {
+    // Changed on purpose (item 135): and from module 0.62.0 at the Gamemaster's seat, where the
+    // hello the campaign keeps says `gmCreatures`.
+    it('takes a summoning’s creatures listed at its player’s own seat, where the game lists them (module 0.58.0, item 130), and the Gamemaster’s where its hello says gmCreatures (module 0.62.0, item 135)', () => {
       const listing = roll({
         kind: 'summonCreatures',
         key: undefined,
@@ -94,9 +96,14 @@ describe('utils/requests/gate', () => {
       })
       expect(rollGate(seat(), listing, listed)).toBeUndefined()
       const refused = { status: 409, reason: 'unavailable' }
+      const atGm = seat({ role: 'gm', characterId: null })
+      expect(rollGate(atGm, listing, listed)).toEqual(refused)
+      const gmListed = { ...listed, rollFeatures: ['gmRolls', 'gmCreatures'] }
+      expect(rollGate(atGm, listing, gmListed)).toBeUndefined()
       expect(
-        rollGate(seat({ role: 'gm', characterId: null }), listing, listed),
+        rollGate(atGm, listing, { ...listed, rollFeatures: ['gmCreatures'] }),
       ).toEqual(refused)
+      expect(rollGate(atWolf, listing, gmListed)).toEqual(refused)
       expect(rollGate(atWolf, listing, listed)).toEqual(refused)
       expect(
         rollGate(seat(), listing, campaign({ rollKinds: ['use'] })),

@@ -5,11 +5,12 @@ import { joinParts } from '../../utils/join-parts'
 import { castCost, chargesOf, spellKind } from '../action-info/utils'
 import { spellOrigin } from '../description-actions/utils'
 import { damageRollOf } from '@/features/rolling/utils/damage-due'
+import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
 import {
   featureSlotPools,
-  featureSlotsOut,
+  noSlotLeft,
   ordinal,
-  outOfSlots,
+  slotBackPools,
   slotPools,
 } from '@/utils/action-groups'
 import { alonePicks, alonePlan, aloneSelection } from '@/utils/alone-choices'
@@ -20,12 +21,15 @@ import {
   unmaximizable,
 } from '@/utils/damage-modifiers'
 import { formulaTerms } from '@/utils/formulas'
+import { seatWords } from '@/utils/seat-words'
 import { activityAction, spellAction } from '@/utils/sheet-actions'
+import { finishedFromCard } from '@/utils/uses'
 import type { DamageTarget, OtherActivity, UseActions } from './types'
 import type { AloneChoice } from '../../utils/types'
 import type { DescriptionOrigin } from '../description-actions/types'
 import type { DueDamage, MenuItem, RollChoice } from '@/features/rolling/types'
 import type { AloneRow, DamageModifiers, LocalUse } from '@/types/roll'
+import type { SeatRole } from '@/types/seats'
 import type {
   TableDamagePlan,
   SheetActivity,
@@ -77,9 +81,13 @@ const KINDS: Record<string, string> = {
 /**
  * An action as it's shown, worked out once for a row: its damage or healing and their kinds, for a
  * spell cast with slots, or from module 0.59.0 an activity of anything but a spell that spends one
- * (item 131), which it can be cast with, or spend, and whether enough are left; and, while the
- * Gamemaster's game takes spells and features, which of its chips use it there: its saving throw's
- * and damage's, for an activity that calls for one or deals it, or else one of its own.
+ * (item 131), which it can be cast with, or spend, and whether enough are left, or from module
+ * 0.62.0 one that gives one back (item 144), which it may give back; and, while the Gamemaster's
+ * game takes spells and features, which of its chips use it there: its saving throw's and
+ * damage's, for an activity that calls for one or deals it, or else one of its own. From item
+ * 139, while "Turn off Cast with no slots left" greys one with no slot left, none uses it: those
+ * that would are greyed (`off`), and its damage goes on its own with nothing spent (`alone.free`),
+ * but a concentration spell's, greyed once the character no longer concentrates on it.
  */
 export function viewOf(
   action: SheetAction,
@@ -88,41 +96,80 @@ export function viewOf(
 ) {
   const healing =
     action.damage.length > 0 && action.damage.every(part => part.healing)
+  // From module 0.62.0, the slots a way gives back, which are never spent, so never out.
   const pools =
-    slotPools(action, spellbook) ?? featureSlotPools(action, spellbook)
+    slotPools(action, spellbook) ??
+    featureSlotPools(action, spellbook) ??
+    slotBackPools(action, spellbook)
+  const spent = noSlotLeft(action, spellbook)
+  const off = !!using?.castOff && spent
   const formula = action.damage.map(part => part.formula).join(' + ')
-  const use =
-    using && action.activity && action.identified ? action.activity : undefined
-  const save = !!use && use.type === 'save' && !!action.save
-  // An enchant activity is used through a chip of its own, as a utility is, its damage rolled here.
-  // Damage this device sends on its own, from module 0.36.0, goes so rather than using it.
-  const damage =
-    !!use &&
-    use.type !== 'utility' &&
-    use.type !== 'enchant' &&
-    !!formula &&
-    !action.attackId &&
-    !(using?.sendsAlone && action.tableDamage)
+  const { save, damage, chip } = chipsOf(action, formula, using)
   const onUse =
-    using &&
-    ((modifiers?: DamageModifiers) =>
-      modifiers ? using.onUse(action, modifiers) : using.onUse(action))
+    using && !off
+      ? (modifiers?: DamageModifiers) =>
+          modifiers ? using.onUse(action, modifiers) : using.onUse(action)
+      : undefined
   return {
     healing,
     formula,
-    target: damageTarget(action, healing),
+    target: damageTarget(action, healing, off),
     types: [
       ...new Set(action.damage.flatMap(part => (part.type ? [part.type] : []))),
     ],
     pools,
-    spent: outOfSlots(action, pools) || featureSlotsOut(action, pools),
+    spent,
     /** What the chips do in the game, if anything. */
     uses: {
       save: save ? onUse : undefined,
       damage: damage ? onUse : undefined,
-      chip: use && !save && !damage ? onUse : undefined,
+      chip: chip ? onUse : undefined,
+    },
+    /** Which chips the switch greys, that would use it otherwise (item 139). */
+    off: {
+      save: off && save,
+      chip: off && chip,
+      damage: off && concentrationGone(action, using?.concentrating),
     },
   }
+}
+
+/**
+ * Which of an action's chips use it in the game, while it takes spells and features: its saving
+ * throw's or damage's, for an activity that calls for one or deals it, or else one of its own.
+ */
+function chipsOf(action: SheetAction, formula: string, using?: UseActions) {
+  const use =
+    using && action.activity && action.identified ? action.activity : undefined
+  const save = !!use && use.type === 'save' && !!action.save
+  // An enchant activity is used through a chip of its own, as a utility is, its damage rolled here;
+  // and so is one used as it is, from module 0.62.0 of any kind, as Cast. Damage this device sends
+  // on its own, from module 0.36.0, goes so rather than using it.
+  const damage =
+    !!use &&
+    use.type !== 'utility' &&
+    use.type !== 'enchant' &&
+    !use.inFoundry &&
+    !!formula &&
+    !action.attackId &&
+    !(using?.sendsAlone && action.tableDamage)
+  return { save, damage, chip: !!use && !save && !damage }
+}
+
+/**
+ * Is a concentration spell no longer held, for its damage to grey while its Cast is turned off
+ * (item 139): one the character concentrates on nothing of, as the sheet says from module 0.29.0?
+ * Never where the sheet says nothing of concentration, nor for a spell that takes none.
+ */
+function concentrationGone(
+  action: SheetAction,
+  concentrating: readonly string[] | undefined,
+): boolean {
+  return (
+    action.concentration &&
+    !!concentrating &&
+    !concentrating.includes(action.id)
+  )
 }
 
 /**
@@ -183,23 +230,27 @@ const FROM_APP = new Set(['attack', 'save', 'damage', 'heal', 'utility'])
 
 /**
  * What a row says of a use made as it is, from module 0.58.0 (ROADMAP item 129), its card finished
- * in Foundry by the Gamemaster: of a summoning, that its creature isn't in Foundry; of a
- * transformation, that the Gamemaster transforms. Nothing of any other.
+ * in Foundry by the Gamemaster: of a transformation, that the Gamemaster transforms, at either
+ * seat; of anything else, a summoning whose creature isn't in Foundry, and from module 0.62.0 any
+ * spell's activity the app can't use itself, who finishes it, "Gamemaster finishes", or at the
+ * Gamemaster's seat "You finish". Nothing of any other.
  */
 export function inFoundryNote(
   use: SheetUse | null | undefined,
+  role: SeatRole,
 ): string | undefined {
   if (!use?.inFoundry) return undefined
   return use.type === 'transform'
     ? 'Gamemaster transforms'
-    : 'No creature in Foundry'
+    : seatWords(role).finishNote
 }
 
 /**
  * What a use made as it is leaves the Gamemaster to finish in Foundry, from module 0.58.0, as the
- * tray says it: placing a summoning's creature, or transforming; and from module 0.59.0 a
- * transformation with a choice too, but where the game transforms them as it's cast (`atOnce`);
- * nothing for any other use.
+ * tray says it: finishing it from its card, a summoning whose creature isn't in Foundry, and from
+ * module 0.62.0 any spell's activity the app can't use itself; or transforming; and from module
+ * 0.59.0 a transformation with a choice too, but where the game transforms them as it's cast
+ * (`atOnce`); nothing for any other use.
  */
 export function finishingOf(
   use: SheetUse | null | undefined,
@@ -208,7 +259,16 @@ export function finishingOf(
     return use.transform.atOnce ? undefined : 'transform'
   }
   if (!use?.inFoundry) return undefined
-  return use.type === 'transform' ? 'transform' : 'summon'
+  return finishedFromCard(use) ? 'card' : 'transform'
+}
+
+/**
+ * The one creature a transformation used as it is turns into, from module 0.62.0, as the tray
+ * names it: the sheet's `form`, such as "Wolf", for a transformation marked `inFoundry`; nothing
+ * for any other use, or where the sheet names none.
+ */
+export function formOf(use: SheetUse | null | undefined): string | undefined {
+  return use?.type === 'transform' && use.inFoundry ? use.form : undefined
 }
 
 /**
@@ -242,6 +302,7 @@ function spendsCounted(way: SheetActivity): boolean {
 const LEAD_ONLY = [
   'tableDamage',
   'consumesSlot',
+  'heldAt',
   'cast',
   'rollFormula',
   'attackArea',
@@ -398,9 +459,11 @@ export function firstInFoundry(action: SheetAction): boolean {
 /**
  * The spell slot an activity of anything but a spell spends, from module 0.59.0 (item 131), as its
  * row says it: "1st-level slot", "2 1st-level slots", or where it may spend a higher one,
- * "1st-level slot or higher". Nothing for one that spends none.
+ * "1st-level slot or higher"; or from module 0.62.0 (item 144), "Regains a spell slot" for one that
+ * gives a slot back. Nothing for one that does neither.
  */
 export function slotNote(use: SheetUse | null | undefined): string | undefined {
+  if (use?.slotBack) return 'Regains a spell slot'
   const spend = use?.spellSlot
   if (!spend) return undefined
   const slots = `${ordinal(spend.level)}-level ${spend.amount === 1 ? 'slot' : 'slots'}`
@@ -411,9 +474,11 @@ export function slotNote(use: SheetUse | null | undefined): string | undefined {
 /**
  * What a row says of how it's used, alike in a list's row, a table's and an activity's beneath
  * either: what casting it from an item, or using another, costs; from module 0.59.0, the spell slot
- * an activity of anything but a spell spends; whether it's out of slots; from module 0.58.0, who
- * finishes a use made as it is in Foundry; and whether it's used only there.
+ * an activity of anything but a spell spends, or from module 0.62.0 that it gives one back; whether
+ * it's out of slots; from module 0.58.0, who finishes a use made as it is in Foundry; and whether
+ * it's used only there.
  * @param foundry - Whether it's used only in Foundry: an activity's own, or a row's first.
+ * @param role - Whose seat it's shown at, which says who finishes a use made as it is.
  */
 export function rowNotes(
   { forward, activity }: Pick<SheetActivity, 'forward' | 'activity'>,
@@ -421,14 +486,20 @@ export function rowNotes(
     cast,
     spent,
     foundry,
-  }: { cast?: SheetCast | null; spent: boolean; foundry: boolean },
+    role,
+  }: {
+    cast?: SheetCast | null
+    spent: boolean
+    foundry: boolean
+    role: SeatRole
+  },
 ): (string | false | undefined)[] {
   return [
     castNote(cast),
     forwardNote(forward),
     slotNote(activity),
-    spent && 'No slots left',
-    inFoundryNote(activity),
+    spent && NO_SLOTS_LEFT,
+    inFoundryNote(activity, role),
     foundry && 'Used in Foundry',
   ]
 }
@@ -446,6 +517,7 @@ export function activityDetail(
     section,
     range = true,
     cast,
+    role,
   }: {
     /** The section of the Actions tab it's listed in. */
     section?: string
@@ -453,7 +525,9 @@ export function activityDetail(
     range?: boolean
     /** For a spell cast from an item, how, as `castOf` says. */
     cast?: SheetCast | null
-  } = {},
+    /** Whose seat it's shown at, which says who finishes a use made as it is. */
+    role: SeatRole
+  },
 ): (string | false | null | undefined)[] {
   return [
     activity.activation !== parent.activation &&
@@ -464,7 +538,12 @@ export function activityDetail(
         activity.damage.flatMap(part => (part.type ? [part.type] : [])),
       ),
     ].join(', '),
-    ...rowNotes(activity, { cast, spent, foundry: !usedFromApp(activity) }),
+    ...rowNotes(activity, {
+      cast,
+      spent,
+      foundry: !usedFromApp(activity),
+      role,
+    }),
   ]
 }
 
@@ -560,11 +639,13 @@ function kindOf(action: SheetAction): string | undefined {
  * An action's damage or healing, read for rolling: each part's formula as dice and numbers, its
  * dice with what Foundry does with them, such as Great Weapon Fighting's 2d6r<=2. Unset when
  * there's none, or a formula is beyond reading, such as one with a function in it. From module
- * 0.36.0, where the game plans it on its own, its item and activity and that plan too.
+ * 0.36.0, where the game plans it on its own, its item and activity and that plan too; and from
+ * item 139 that it goes so with nothing spent where its use's Cast is turned off (`free`).
  */
 function damageTarget(
   action: SheetAction,
   healing: boolean,
+  free: boolean,
 ): DamageTarget | undefined {
   if (action.damage.length === 0) return undefined
   const parts: DamageTarget['parts'] = []
@@ -586,7 +667,12 @@ function damageTarget(
     }),
     ...(action.tableDamage &&
       activity && {
-        alone: { item: action.id, activity, plan: action.tableDamage },
+        alone: {
+          item: action.id,
+          activity,
+          plan: action.tableDamage,
+          ...(free && { free: true as const }),
+        },
         // Its row, for its choices, from module 0.41.0.
         action,
       }),
@@ -739,6 +825,7 @@ export function entryDetail(
     cast,
     more,
     uses,
+    role,
   }: {
     note?: string
     section?: string
@@ -746,6 +833,8 @@ export function entryDetail(
     cast: SheetCast | null | undefined
     more: number
     uses: SheetUses | null | undefined
+    /** Whose seat it's shown at, which says who finishes a use made as it is. */
+    role: SeatRole
   },
 ): string | undefined {
   return joinParts(
@@ -758,6 +847,7 @@ export function entryDetail(
       cast,
       spent: view.spent,
       foundry: firstInFoundry(action),
+      role,
     }),
     moreNote(more),
     // What recharges its uses, as dnd5e's stat block says it, in place of "Recharge [5+]".

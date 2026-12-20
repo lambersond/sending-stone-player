@@ -1,24 +1,40 @@
 import {
+  aloneChoicesOf,
+  alonePicksOf,
   ammunitionChips,
+  areaCheckLine,
   asks,
+  backChips,
+  backPoints,
   choicesOf,
   creatureListing,
+  creatureRowWords,
   creaturesFailedWords,
   defaultSlot,
+  finishLine,
+  heldLine,
   leadFor,
   levelChips,
   modeChips,
+  noCreatureWords,
   NO_CASTS,
   overLine,
   poolChips,
   poolRow,
   overOf,
+  raisedPick,
+  raisedSlot,
+  raisedWords,
   saidLevel,
+  SELF,
+  selfTarget,
+  spendLabel,
   summonChoiceOf,
   summonLine,
   summonPicks,
   tapLead,
   tapsOne,
+  targetsFor,
   tickedOf,
   transformCreatureWords,
   transformLine,
@@ -27,20 +43,31 @@ import {
   untargetedWords,
   whomOf,
 } from './utils'
+import { chromaticOrb } from '@/mocks/alone'
 import {
+  aloneSpells,
+  burningHandsAction,
+  castingSheet,
+  counted,
   sheetAction,
+  sheetSpell,
   summonProfile,
   summoningSheet,
   transformProfile,
   transformUse,
+  utilityUse,
   wildCompanionAction,
 } from '@/mocks/sending-stone'
 import { sheetActions } from '@/utils/sheet-actions'
-import type { ChipOption, ChosenCreature, Picking, Whom } from './types'
+import { counterKey } from '@/utils/sheet-counters'
+import type { ChipOption, ChosenCreature, Picked, Picking, Whom } from './types'
+import type { ShownCounter } from '@/types/counters'
 import type { SeatRole } from '@/types/seats'
 import type {
+  AloneSpend,
   SheetAction,
   SheetCastLevel,
+  SheetSlotBack,
   SheetSlotSpend,
   SheetSpellSection,
   SheetUse,
@@ -237,6 +264,37 @@ describe('use-picker utils for a transformation with a choice, from module 0.59.
     expect(transformPresets(wolves(), sheet.spells)).toEqual({})
   })
 
+  // Module 0.62.0 (item 150): one into set creatures names, for the tray, the first way offered at
+  // the level it's cast at, as dnd5e's dialog writes it there; one without `set` names none.
+  it('names, for the tray, the first way of one into set creatures at its level, and of no other', () => {
+    const rider = transformProfile('packHorse000000', 'Riding Horse', {
+      higher: [{ level: 3, name: 'Riding Horse, at the 3rd' }],
+    })
+    expect(transformPresets(shapes({ set: true }), sheet.spells)).toEqual({
+      transform: { profile: 'packWolf0000000' },
+      creature: 'Wolf',
+    })
+    // A spell of the 3rd into set creatures, the Riding Horse its first way: named as dnd5e's
+    // dialog writes it at the 3rd.
+    expect(
+      transformPresets(
+        shapes({ set: true, profiles: [rider] }, true),
+        sheet.spells,
+      ),
+    ).toEqual({
+      slot: 'spell3',
+      transform: { profile: 'packHorse000000' },
+      creature: 'Riding Horse, at the 3rd',
+    })
+    // No way at its level: none named either.
+    expect(
+      transformPresets(
+        shapes({ set: true, profiles: [PACK[1]] }, true),
+        sheet.spells,
+      ),
+    ).toEqual({ slot: 'spell3' })
+  })
+
   const WOLF: ChosenCreature = {
     uuid: 'Compendium.dnd5e.monsters.Actor.wolf000000000000',
     name: 'Wolf',
@@ -281,6 +339,25 @@ describe('use-picker utils for a transformation with a choice, from module 0.59.
     ).toEqual(picks)
   })
 
+  // Module 0.62.0 (item 150): Shapes of the Pack's Wolf, cast from the card with no creature
+  // chosen. Into set creatures, the way names its creature for the tray, as the game's own does;
+  // the same way with neither `set` nor `atOnce` names none.
+  it.each<[string, Pick<NonNullable<SheetUse['transform']>, 'set'>, object]>([
+    [
+      'into set creatures',
+      { set: true },
+      { transform: { profile: 'packWolf0000000' }, creature: 'Wolf' },
+    ],
+    ['not marked set', {}, { transform: { profile: 'packWolf0000000' } }],
+  ])(
+    'casts Shapes of the Pack’s Wolf from the card, %s',
+    (_name, set, picks) => {
+      expect(
+        transformPicks({ profiles: PACK, ...set }, PACK[0].id, PACK[0].name),
+      ).toEqual(picks)
+    },
+  )
+
   it.each<[SeatRole, boolean, string]>([
     [
       'player',
@@ -294,14 +371,30 @@ describe('use-picker utils for a transformation with a choice, from module 0.59.
     expect(transformLine(role, atOnce)).toBe(line)
   })
 
-  it.each<[boolean, boolean, string]>([
-    [false, true, 'Your Gamemaster chooses in Foundry.'],
-    [true, true, 'Choose the creature: the game transforms them as it’s cast.'],
-    [false, false, 'You choose in Foundry from the card.'],
+  // Changed on purpose (item 135): by the seat, the Gamemaster's listing the creatures from module
+  // 0.62.0.
+  it.each<[SeatRole, boolean, boolean, string]>([
+    ['player', false, true, 'Your Gamemaster chooses in Foundry.'],
+    ['gm', false, true, 'Or leave it to Foundry.'],
+    [
+      'player',
+      true,
+      true,
+      'Choose the creature: the game transforms them as it’s cast.',
+    ],
+    [
+      'gm',
+      true,
+      true,
+      'Choose the creature: the game transforms them as it’s cast.',
+    ],
+    ['player', false, false, 'You choose in Foundry from the card.'],
+    ['gm', false, false, 'You choose in Foundry from the card.'],
+    ['gm', true, false, 'You choose in Foundry from the card.'],
   ])(
-    'says of its creature, none chosen, as it’s cast %p, at a seat that lists them %p: %s',
-    (atOnce, choosing, words) => {
-      expect(transformCreatureWords(atOnce, choosing)).toBe(words)
+    'says of its creature at the %s’s seat, none chosen, as it’s cast %p, at a seat that lists them %p: %s',
+    (role, atOnce, choosing, words) => {
+      expect(transformCreatureWords(atOnce, choosing, role)).toBe(words)
     },
   )
 
@@ -752,6 +845,41 @@ describe('use-picker utils for a summoning’s creature chosen, from module 0.58
     'says at the %s’s seat why %s left the creatures unlisted',
     (role, key, words) => {
       expect(creaturesFailedWords(role, key)).toBe(words)
+    },
+  )
+
+  // Item 135 (Q6): the Gamemaster's seat lists the creatures from module 0.62.0, in its own words.
+  it.each<[SeatRole, string, string]>([
+    [
+      'player',
+      'Your Gamemaster chooses in Foundry.',
+      'Let your Gamemaster choose',
+    ],
+    ['gm', 'Or leave it to Foundry.', 'Clear'],
+  ])(
+    'says at the %s’s seat, none chosen, "%s", and names its × "%s"',
+    (role, empty, drop) => {
+      expect(creatureRowWords(role)).toEqual({ empty, drop })
+    },
+  )
+
+  it.each<[SeatRole, boolean, string]>([
+    [
+      'player',
+      false,
+      'No creature in your campaign’s compendiums fits. Your Gamemaster chooses in Foundry.',
+    ],
+    [
+      'player',
+      true,
+      'No creature in your campaign’s compendiums fits, so it’s used in Foundry.',
+    ],
+    ['gm', false, 'Nothing fits: choose in Foundry.'],
+    ['gm', true, 'Nothing fits: choose in Foundry.'],
+  ])(
+    'says at the %s’s seat where none fits, as it’s cast %p: %s',
+    (role, atOnce, words) => {
+      expect(noCreatureWords(atOnce, role)).toBe(words)
     },
   )
 })
@@ -1243,5 +1371,701 @@ describe('use-picker utils for a feature’s spell slot, from module 0.59.0', ()
       ['spell2', true],
       ['spell3', false],
     ])
+  })
+})
+
+// Module 0.62.0 (item 144): the slot an activity of anything but a spell gives back, such as Font
+// of Magic's, chosen in the picker with what each level costs.
+describe('use-picker utils for a slot given back, from module 0.62.0', () => {
+  /** A sorcerer's slots: her 1st full, a 2nd and a 3rd used, none of the 4th; pact magic's too. */
+  const book: SheetSpellSection[] = (
+    [
+      ['spell1', '1st Level', 1, 4, 4],
+      ['spell2', '2nd Level', 2, 2, 3],
+      ['spell3', '3rd Level', 3, 1, 2],
+      ['spell4', '4th Level', 4, 0, 0],
+      ['pact', 'Pact Magic — 2nd Level', 2, 2, 2],
+    ] as const
+  ).map(([id, label, level, value, max]) => ({
+    id,
+    label,
+    slots: { value, max, level },
+    spells: [],
+  }))
+  const SORCERY = { counter: { item: 'sorcery' }, amount: null }
+  /** Font of Magic's Regain Spell Slot, giving a slot back as said for Sorcery Points. */
+  const regain = (
+    slotBack?: SheetSlotBack,
+    spends: NonNullable<SheetUse['spends']> = [SORCERY],
+  ): SheetAction =>
+    sheetAction({
+      id: 'fontOfMagic',
+      name: 'Font of Magic',
+      activity: { ...utilityUse('fmRegain', spends), slotBack },
+    })
+  const FONT = { levels: [1, 2, 3], costs: [2, 3, 5] }
+  const pool = (level: number, value: number, max = 3): SlotPool => ({
+    id: `spell${level}`,
+    label: `${['1st', '2nd', '3rd'][level - 1]} Level`,
+    level,
+    value,
+    max,
+  })
+
+  it('offers each of its levels that the character has slots of, a full one too, never pact magic, and asks', () => {
+    const action = regain(FONT)
+    expect(
+      choicesOf(using(action), book, NO_CASTS).pools.map(({ id }) => id),
+    ).toEqual(['spell1', 'spell2', 'spell3'])
+    expect(asks(using(action), undefined, book)).toBe(true)
+  })
+
+  it('offers and asks where it gives a slot back at one level alone, for what it costs', () => {
+    const action = regain({ levels: [1], costs: [2] })
+    expect(
+      choicesOf(using(action), book, NO_CASTS).pools.map(({ id }) => id),
+    ).toEqual(['spell1'])
+    expect(asks(using(action), undefined, book)).toBe(true)
+  })
+
+  it('calls its row "Slot to regain", a full one chosen too, its creatures none', () => {
+    expect(poolRow(regain(FONT))).toEqual({
+      label: 'Slot to regain',
+      least: 0,
+      levelled: false,
+    })
+  })
+
+  it('names each level with whether it’s full and what it costs, one too dear greyed', () => {
+    expect(backChips([pool(1, 3), pool(2, 2), pool(3, 1)], FONT, 4)).toEqual([
+      {
+        id: 'spell1',
+        label: '1st Level, full, costs 2',
+        name: '1st',
+        note: 'full · costs 2',
+        disabled: false,
+      },
+      {
+        id: 'spell2',
+        label: '2nd Level, costs 3',
+        name: '2nd',
+        note: 'costs 3',
+        disabled: false,
+      },
+      {
+        id: 'spell3',
+        label: '3rd Level, costs 5',
+        name: '3rd',
+        note: 'costs 5',
+        disabled: true,
+      },
+    ])
+  })
+
+  it.each<
+    [string, SlotPool, SheetSlotBack, number | undefined, Partial<ChipOption>]
+  >([
+    [
+      'a full one, its cost thrown by dice',
+      pool(1, 3),
+      { levels: [1], costs: [null] },
+      0,
+      { label: '1st Level, full', note: 'full', disabled: false },
+    ],
+    [
+      'one its cost thrown by dice',
+      pool(2, 1),
+      { levels: [2], costs: [null] },
+      0,
+      { label: '2nd Level', disabled: false },
+    ],
+    [
+      'one of levels costing the same',
+      pool(2, 1),
+      { levels: [1, 2] },
+      0,
+      { label: '2nd Level', disabled: false },
+    ],
+    [
+      'one costing as much as is left',
+      pool(3, 1),
+      FONT,
+      5,
+      { label: '3rd Level, costs 5', note: 'costs 5', disabled: false },
+    ],
+    [
+      'one dear, what’s left not known',
+      pool(3, 1),
+      FONT,
+      undefined,
+      { label: '3rd Level, costs 5', note: 'costs 5', disabled: false },
+    ],
+  ])('names %s', (_name, slots, slotBack, left, chip) => {
+    const [named] = backChips([slots], slotBack, left)
+    expect(named).toMatchObject(chip)
+    if (!chip.note) expect(named).not.toHaveProperty('note')
+  })
+
+  it.each<[string, NonNullable<SheetUse['spends']>, number | undefined]>([
+    ['the count left of the one counter it spends', [SORCERY], 4],
+    ['nothing, where it spends none', [], undefined],
+    [
+      'nothing, where it spends two',
+      [SORCERY, { counter: { item: 'lucky' }, amount: 1 }],
+      undefined,
+    ],
+    [
+      'nothing, where the counter isn’t one spent from here',
+      [{ counter: { item: 'wand' }, amount: 1 }],
+      undefined,
+    ],
+  ])('pays with %s', (_name, spends, left) => {
+    const counters = new Map<string, ShownCounter>([
+      [
+        counterKey({ item: 'sorcery' }),
+        { name: 'Sorcery Points', uses: counted(4, 20, { item: 'sorcery' }) },
+      ],
+      [
+        counterKey({ item: 'lucky' }),
+        { name: 'Lucky', uses: counted(3, 3, { item: 'lucky' }) },
+      ],
+    ])
+    expect(backPoints(regain(FONT, spends), counters)).toBe(left)
+  })
+
+  it.each<[string, number | undefined, string | undefined]>([
+    ['its lowest with a slot used that what’s left pays for', 4, 'spell2'],
+    ['its lowest with a slot used, what’s left not known', undefined, 'spell2'],
+    ['none, where what’s left pays for none', 1, undefined],
+  ])('is preset to %s', (_name, left, slot) => {
+    expect(defaultSlot(regain(FONT), book, NO_CASTS, left)).toBe(slot)
+  })
+})
+
+/** Chromatic Orb, its damage on its own spending these with its Spend switch on. */
+const orb = (spends: AloneSpend[]) =>
+  chromaticOrb({ tableDamage: { ...chromaticOrb().tableDamage!, spends } })
+
+describe('use-picker utils for a slot above a use’s own level, its own spent (item 139)', () => {
+  /** A pool of slots of a level: a spell level's, or pact magic's. */
+  const pool = (
+    id: string,
+    level: number | null,
+    value: number,
+    max = 2,
+  ): SlotPool => ({ id, label: id, level, value, max })
+  const mirror = (fields: Partial<SheetAction> = {}) =>
+    sheetAction({
+      id: 'mirror',
+      name: 'Mirror Image',
+      type: 'spell',
+      level: 2,
+      ...fields,
+    })
+  /** Wild Companion, its slot way spending this. */
+  const companion = (spellSlot: SheetSlotSpend): SheetAction => {
+    const action = wildCompanionAction()
+    return { ...action, activity: { ...action.activity!, spellSlot } }
+  }
+  const ANY = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+  it.each<[string, SheetAction, SlotPool[] | null, string, string | undefined]>(
+    [
+      [
+        'its own level spent, a higher chosen, asks',
+        mirror(),
+        [pool('spell2', 2, 0), pool('spell3', 3, 1)],
+        'spell3',
+        'spell3',
+      ],
+      [
+        'one of its own level left asks nothing',
+        mirror(),
+        [pool('spell2', 2, 1), pool('spell3', 3, 1)],
+        'spell3',
+        undefined,
+      ],
+      [
+        'its own level chosen asks nothing',
+        mirror(),
+        [pool('spell2', 2, 0), pool('spell3', 3, 1)],
+        'spell2',
+        undefined,
+      ],
+      [
+        'no slots of its own level, only pact magic’s, asks nothing',
+        mirror({ level: 1 }),
+        [pool('pact', 3, 1)],
+        'pact',
+        undefined,
+      ],
+      [
+        'pact magic’s of its own level spent, a higher spell slot chosen, asks',
+        mirror(),
+        [pool('pact', 2, 0), pool('spell3', 3, 1)],
+        'spell3',
+        'spell3',
+      ],
+      [
+        'pact magic’s of its own level left asks nothing',
+        mirror(),
+        [pool('spell2', 2, 0), pool('pact', 2, 1), pool('spell3', 3, 1)],
+        'spell3',
+        undefined,
+      ],
+      [
+        'a level an older module didn’t send asks nothing',
+        mirror(),
+        [pool('spell2', 2, 0), pool('pact', null, 1)],
+        'pact',
+        undefined,
+      ],
+      [
+        'an activity that spends no slot asks nothing',
+        mirror({ consumesSlot: false }),
+        [pool('spell2', 2, 0), pool('spell3', 3, 1)],
+        'spell3',
+        undefined,
+      ],
+      [
+        'a way spending two with one of its own level left asks',
+        companion({ level: 1, amount: 2, levels: ANY }),
+        [pool('spell1', 1, 1, 4), pool('spell2', 2, 2, 3)],
+        'spell2',
+        'spell2',
+      ],
+      [
+        'a way spending two with two of its own level left asks nothing',
+        companion({ level: 1, amount: 2, levels: ANY }),
+        [pool('spell1', 1, 2, 4), pool('spell2', 2, 2, 3)],
+        'spell2',
+        undefined,
+      ],
+      [
+        'a slot given back asks nothing',
+        sheetAction({
+          id: 'fontOfMagic',
+          name: 'Font of Magic',
+          activity: {
+            ...utilityUse('fmRegain'),
+            slotBack: { levels: [1, 2], costs: [2, 3] },
+          },
+        }),
+        [pool('spell1', 1, 0, 4), pool('spell2', 2, 2, 3)],
+        'spell2',
+        undefined,
+      ],
+      [
+        'a spell cast without slots asks nothing',
+        mirror(),
+        null,
+        'spell3',
+        undefined,
+      ],
+    ],
+  )('raisedSlot: %s', (_, action, pools, slot, raised) => {
+    expect(raisedSlot(action, pools, slot)?.id).toBe(raised)
+  })
+
+  it.each<[string, SheetAction, SlotPool, string, string]>([
+    [
+      'a spell slot',
+      mirror(),
+      pool('spell3', 3, 1),
+      'Cast with a 3rd-level spell slot?',
+      'No 2nd-level spell slots are left for Mirror Image. 1 of 2 left, 0 once it’s spent.',
+    ],
+    [
+      'pact magic’s',
+      mirror(),
+      pool('pact', 3, 2),
+      'Cast with a pact slot (3rd level)?',
+      'No 2nd-level spell slots are left for Mirror Image. 2 of 2 left, 1 once it’s spent.',
+    ],
+    [
+      'a feature’s, spending two',
+      companion({ level: 1, amount: 2, levels: ANY }),
+      pool('spell2', 2, 3, 3),
+      'Use with a 2nd-level spell slot?',
+      'No 1st-level spell slots are left for Wild Companion. 3 of 3 left, 1 once it’s spent.',
+    ],
+  ])('raisedWords: %s', (_, action, raised, title, body) => {
+    expect(raisedWords(action, raised)).toEqual({ title, body })
+  })
+
+  /** Chromatic Orb's slots: none of the 1st left, one 2nd. */
+  const book: SheetSpellSection[] = [
+    {
+      id: 'spell1',
+      label: '1st Level',
+      slots: { value: 0, max: 2, level: 1 },
+      spells: [sheetSpell({ id: 'orb', name: 'Chromatic Orb' })],
+    },
+    {
+      id: 'spell2',
+      label: '2nd Level',
+      slots: { value: 1, max: 2, level: 2 },
+      spells: [],
+    },
+  ]
+  it.each<[string, Picking, Picked, string | undefined]>([
+    [
+      'an attack with a higher slot asks',
+      {
+        kind: 'attack',
+        action: orb([]),
+        request: { label: 'Orb', modifier: 5 },
+      },
+      { targets: [], slot: 'spell2' },
+      'spell2',
+    ],
+    [
+      'damage on its own spending its slot asks',
+      { kind: 'alone', action: orb(['slot']), healing: false, choice: {} },
+      { targets: [], slot: 'spell2', consume: true },
+      'spell2',
+    ],
+    [
+      'damage on its own spending nothing asks nothing',
+      { kind: 'alone', action: orb(['slot']), healing: false, choice: {} },
+      { targets: [], slot: 'spell2' },
+      undefined,
+    ],
+    [
+      'damage on its own spending no slot asks nothing',
+      { kind: 'alone', action: orb(['uses']), healing: false, choice: {} },
+      { targets: [], slot: 'spell2', consume: true },
+      undefined,
+    ],
+    [
+      'a feature’s slot way with a higher slot, its own level spent, asks',
+      { kind: 'use', action: companion({ level: 1, amount: 1, levels: ANY }) },
+      { targets: [], slot: 'spell2' },
+      'spell2',
+    ],
+  ])('raisedPick: %s', (_, picking, picked, raised) => {
+    expect(raisedPick(picking, book, picked)?.id).toBe(raised)
+  })
+})
+
+/** A homebrew use marked so, at one creature, and a combat with two to pick. */
+const command = sheetAction({
+  id: 'order',
+  name: 'Command',
+  type: 'spell',
+  level: 1,
+  activity: {
+    id: 'ord',
+    type: 'order',
+    inFoundry: true,
+    targets: {
+      self: false,
+      area: false,
+      count: 1,
+      perLevel: null,
+      affects: 'creature',
+    },
+  },
+})
+const commandFight: TableCombat = {
+  id: 'cmbt1',
+  name: null,
+  underWay: true,
+  active: true,
+  round: 1,
+  combatants: foes('a', 'b'),
+}
+/** The same combat, with the character in it too. */
+const commandFightWithMe: TableCombat = {
+  ...commandFight,
+  combatants: [
+    ...commandFight.combatants,
+    { id: 'me', name: 'Thorin', initiative: 12, defeated: false, side: 'me' },
+  ],
+}
+
+/** Whom `command` is made at, where the game takes targets, in `commandFight` or as `at` says. */
+const markedWhom = (asIsTargets?: boolean, at: { combat?: TableCombat } = {}) =>
+  whomOf({
+    picking: { kind: 'use', action: command },
+    combat: commandFight,
+    areas: true,
+    selfTargets: false,
+    targetless: false,
+    moreTargets: true,
+    asIsTargets,
+    helpful: false,
+    base: 1,
+    castAt: 1,
+    ...at,
+  })
+
+// Module 0.62.0 (item 174): a spell the app can't use itself, cast from here and finished from its
+// card in Foundry, by the seat (Q12); at the player's targets where the game takes them.
+describe('use-picker utils for a use finished in Foundry, from module 0.62.0', () => {
+  it.each<[SeatRole, string]>([
+    ['player', 'Your Gamemaster finishes it in Foundry from the card.'],
+    ['gm', 'You finish it in Foundry from the card.'],
+  ])('says at the %s’s seat: %s', (role, line) => {
+    expect(finishLine(role)).toBe(line)
+  })
+
+  it('lists the combat to tap one in where the game takes the targets, and no one where it doesn’t', () => {
+    expect(markedWhom(true)).toMatchObject({ kind: 'tap' })
+    const none = markedWhom()
+    expect(none).toMatchObject({ kind: 'use', verb: 'Cast' })
+    expect(none).not.toHaveProperty('untargeted')
+  })
+
+  it('says out of a combat why no one is listed where the game takes the targets, and nothing where it doesn’t', () => {
+    expect(markedWhom(true, { combat: undefined })).toEqual({
+      kind: 'use',
+      verb: 'Cast',
+      untargeted: 'No encounter, so there’s no one to target.',
+    })
+    expect(markedWhom(false, { combat: undefined })).toEqual({
+      kind: 'use',
+      verb: 'Cast',
+    })
+  })
+
+  // Its user too, as Self, as any use of its targets that doesn't harm enemies alone offers them:
+  // their combatant, after the rest, in a combat; else `SELF`, where the game makes a use at them.
+  it.each([
+    [true, ['a', 'b', 'me']],
+    [false, []],
+  ])(
+    'with the game taking the targets %s, lists its user in a combat after the rest: %j',
+    (asIsTargets, ids) => {
+      expect(
+        targetsFor(command, commandFightWithMe, false, asIsTargets).map(
+          ({ id }) => id,
+        ),
+      ).toEqual(ids)
+    },
+  )
+
+  it.each([
+    [true, 'Self', SELF],
+    [false, 'no one', undefined],
+  ])(
+    'with the game taking the targets %s, makes it at %s out of a combat, where the game makes a use at its user',
+    (asIsTargets, _name, self) => {
+      expect(selfTarget(command, undefined, true, asIsTargets)).toBe(self)
+    },
+  )
+
+  it.each([
+    [true, true],
+    [false, false],
+  ])(
+    'with the game taking the targets %s, asks whom at in a combat: %s',
+    (asIsTargets, said) => {
+      expect(
+        asks(
+          using(command),
+          commandFight,
+          sheet.spells,
+          NO_CASTS,
+          false,
+          false,
+          asIsTargets,
+        ),
+      ).toBe(said)
+    },
+  )
+})
+
+// Module 0.62.0 (Q2): a held spell's later parts, used at the level it was cast at, no slot spent.
+describe('use-picker utils for a held spell’s later parts, from module 0.62.0', () => {
+  it.each([
+    [3, 'As cast at the 3rd level · no slot spent'],
+    [4, 'As cast at the 4th level · no slot spent'],
+  ])('says of one held at the level %i: %s', (level, line) => {
+    expect(heldLine(level)).toBe(line)
+  })
+
+  it('offers no slot, or level of a spell an item casts, to one held, as it does to one spending none', () => {
+    const hex = sheetAction({
+      id: 'hex',
+      name: 'Hex',
+      type: 'spell',
+      level: 1,
+      consumesSlot: false,
+    })
+    const spellbook: SheetSpellSection[] = [
+      {
+        id: 'spell1',
+        label: '1st Level',
+        slots: { value: 1, max: 2, level: 1 },
+        spells: [sheetSpell({ id: 'hex', name: 'Hex' })],
+      },
+      {
+        id: 'spell3',
+        label: '3rd Level',
+        slots: { value: 1, max: 1, level: 3 },
+        spells: [],
+      },
+    ]
+    const poolsOf = (action: SheetAction) =>
+      choicesOf(using(action), spellbook, NO_CASTS).pools.map(({ id }) => id)
+    expect(poolsOf(hex)).toEqual(['spell1', 'spell3'])
+    expect(poolsOf({ ...hex, heldAt: 3 })).toEqual([])
+    const [wand] = castingSheet().actions[0].actions
+    const free = { ...wand, consumesSlot: false }
+    expect(choicesOf(using(free), [], NO_CASTS).levels).toHaveLength(3)
+    expect(
+      choicesOf(using({ ...free, heldAt: 2 }), [], NO_CASTS),
+    ).toMatchObject({
+      pools: [],
+      levels: [],
+    })
+  })
+
+  // Item 181: its damage on its own, rolled at the level held, offers no slot either.
+  it('offers no slot to damage on its own of one held, though its plan offers levels', () => {
+    // Burning Hands as a later part whose plan offers its levels, spending no slot.
+    const later = burningHandsAction({
+      consumesSlot: false,
+      tableDamage: { ...burningHandsAction().tableDamage!, spends: [] },
+    })
+    expect(
+      aloneChoicesOf(later, aloneSpells()).pools.map(({ id }) => id),
+    ).toEqual(['spell1', 'spell2'])
+    expect(
+      aloneChoicesOf({ ...later, heldAt: 2 }, aloneSpells()).pools,
+    ).toEqual([])
+  })
+
+  // Nor is one picked before the player picks, nor named by the Spend switch, even where its plan
+  // says its use spends a slot, which no module sends of one held.
+  it('picks no slot for damage on its own of one held, and its Spend switch names none', () => {
+    const hands = burningHandsAction({ consumesSlot: false })
+    const held = { ...hands, heldAt: 2 }
+    const spendOf = (action: SheetAction) =>
+      spendLabel(action, aloneSpells(), alonePicksOf(action, aloneSpells()))
+    expect(alonePicksOf(hands, aloneSpells())).toEqual({ slot: 'spell1' })
+    expect(spendOf(hands)).toBe('Spend a 1st-level spell slot')
+    expect(alonePicksOf(held, aloneSpells())).toEqual({})
+    expect(spendOf(held)).toBeUndefined()
+  })
+})
+
+describe('use-picker utils for the area check, from module 0.62.0 (item 175)', () => {
+  const fireball = sheetAction({
+    id: 'fireball',
+    name: 'Fireball',
+    type: 'spell',
+    level: 3,
+    activity: {
+      id: 'fireballSave',
+      type: 'save',
+      targets: {
+        self: false,
+        area: true,
+        count: null,
+        perLevel: null,
+        affects: 'creature',
+      },
+    },
+  })
+  const cast = using(fireball)
+  /** An area attack, its attack made at each it catches, as Acid Spray's. */
+  const spray = attack(
+    sheetAction({
+      id: 'spray',
+      name: 'Acid Spray',
+      attackId: 'spray',
+      toHit: 5,
+      attackArea: { count: null, perLevel: null, affects: 'creature' },
+    }),
+  )
+  /**
+   * An area spell of a kind the app can't use itself, cast from here as it is and finished from its
+   * card in Foundry (item 174), ticked at where the game takes its targets (`asIsTargets`).
+   */
+  const asIs = using({
+    ...fireball,
+    activity: { ...fireball.activity!, type: 'blast', inFoundry: true },
+  })
+  /** An area's tick list, or with `area` false one at a count. */
+  const ticks = (area: boolean): Whom => ({
+    kind: 'tick',
+    targets: foes('a', 'b'),
+    area,
+    most: 20,
+    level: 3,
+    soft: false,
+    spell: true,
+    verb: 'Cast at',
+    helps: false,
+  })
+  const tap: Whom = { kind: 'tap', lead: 'Tap who to target.', sections: [] }
+
+  it.each<[string, Whom, boolean, Picking, SeatRole, string | undefined]>([
+    [
+      'an area’s tick list, at the player’s seat',
+      ticks(true),
+      true,
+      cast,
+      'player',
+      'Your Gamemaster can check in Foundry who the area catches.',
+    ],
+    [
+      'an area’s tick list, at the Gamemaster’s seat',
+      ticks(true),
+      true,
+      cast,
+      'gm',
+      'You can check in Foundry who the area catches.',
+    ],
+    [
+      'an area attack’s tick list, at the player’s seat',
+      ticks(true),
+      true,
+      spray,
+      'player',
+      'Your Gamemaster can check in Foundry who the area catches.',
+    ],
+    [
+      'nothing where the game draws no Place area',
+      ticks(true),
+      false,
+      cast,
+      'player',
+      undefined,
+    ],
+    [
+      'nothing for a tick list with no area',
+      ticks(false),
+      true,
+      cast,
+      'player',
+      undefined,
+    ],
+    ['nothing for a tap list', tap, true, cast, 'gm', undefined],
+    [
+      'nothing for a use cast from here as it is, finished from its card',
+      ticks(true),
+      true,
+      asIs,
+      'player',
+      undefined,
+    ],
+    // Its card keeps Place Measured Template whatever its kind, though the Gamemaster transforms
+    // from it rather than finishing it there (`finishedFromCard`).
+    [
+      'nothing for a transformation cast from here as it is',
+      ticks(true),
+      true,
+      using({
+        ...fireball,
+        activity: { ...fireball.activity!, type: 'transform', inFoundry: true },
+      }),
+      'player',
+      undefined,
+    ],
+  ])('says %s', (_, whom, areaCheck, picking, role, line) => {
+    expect(areaCheckLine(whom, areaCheck, picking, role)).toBe(line)
   })
 })

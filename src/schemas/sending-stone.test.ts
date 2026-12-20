@@ -3739,8 +3739,30 @@ describe('uses finished in Foundry, from module 0.58.0', () => {
       { ...lostCall, inFoundry: undefined },
     ],
     ['one marked anything but true', { ...wolfShape, inFoundry: 1 }],
+    // Module 0.62.0 (item 174): a kind the app doesn't know is read only where it's marked.
+    [
+      'another kind, not marked',
+      { ...lostCall, type: 'order', inFoundry: undefined },
+    ],
+    ['a kind of 65 characters, marked', { ...lostCall, type: 'x'.repeat(65) }],
   ])('reads %s as none, used in Foundry', (_name, use) => {
     for (const read of readUse(use)) expect(read).toBeNull()
+  })
+
+  // Module 0.62.0 (item 174): any spell's activity the app can't use itself is marked, of any kind,
+  // dnd5e's or another module's, and an enchantment with nothing the app can choose.
+  it.each([
+    ['dnd5e’s order', { ...lostCall, id: 'ord', type: 'order' }],
+    ['a kind of 64 characters', { ...lostCall, type: 'x'.repeat(64) }],
+    ['an enchantment with no enchant block', { ...lostCall, type: 'enchant' }],
+  ])('reads a marked use of %s with its type', (_name, use) => {
+    for (const read of readUse(use)) expect(read).toEqual(use)
+  })
+
+  it('reads the type of a use’s result up to 64 characters', () => {
+    const long = 'x'.repeat(64)
+    expect(enchantResult({ use: { type: long } }).use).toEqual({ type: long })
+    expect(enchantResult({ use: { type: `${long}x` } }).use).toBeNull()
   })
 })
 
@@ -3779,6 +3801,66 @@ describe('a feature’s spell slot, from module 0.59.0', () => {
   ])('drops a slot with %s, the rest of the activity kept', (_name, spend) => {
     for (const use of readUse({ ...slotWay, spellSlot: spend })) {
       expect(use).toEqual({ ...slotWay, spellSlot: undefined })
+    }
+  })
+})
+
+// Module 0.62.0 (item 144): the spell slot an activity of anything but a spell gives back.
+describe('a feature’s slot given back, from module 0.62.0', () => {
+  const regain = {
+    id: 'fmRegain',
+    type: 'utility',
+    targets: {
+      self: false,
+      area: false,
+      count: null,
+      perLevel: null,
+      affects: null,
+    },
+    spends: [{ counter: { item: 'sorcery' }, amount: null }],
+    slotBack: { levels: [1, 2, 3], costs: [2, 3, 5] },
+  }
+
+  it('reads the levels it gives one back at and what each costs, dice and none too', () => {
+    for (const use of readUse(regain)) expect(use).toEqual(regain)
+    const dice = { ...regain, slotBack: { levels: [1, 2], costs: [null, 3] } }
+    for (const use of readUse(dice)) expect(use).toEqual(dice)
+    const same = { ...regain, slotBack: { levels: [2] } }
+    for (const use of readUse(same)) expect(use).toEqual(same)
+  })
+
+  it.each([
+    ['levels falling', { levels: [2, 1] }],
+    ['no levels', { levels: [] }],
+    ['a level of 10', { levels: [9, 10] }],
+  ])(
+    'leaves out a slot with %s, the rest of the activity kept',
+    (_name, back) => {
+      for (const use of readUse({ ...regain, slotBack: back })) {
+        expect(use).toEqual({ ...regain, slotBack: undefined })
+      }
+    },
+  )
+
+  it.each([
+    ['fewer costs than levels', [2, 3]],
+    ['more costs than levels', [2, 3, 5, 6]],
+    ['a cost below 0', [2, -1, 5]],
+  ])('drops %s, the levels kept', (_name, costs) => {
+    for (const use of readUse({
+      ...regain,
+      slotBack: { levels: [1, 2, 3], costs },
+    })) {
+      expect(use.slotBack).toEqual({ levels: [1, 2, 3] })
+    }
+  })
+
+  it('drops a slot given back beside one spent, that one kept', () => {
+    const spellSlot = { level: 1, amount: 1 }
+    for (const use of readUse({ ...regain, spellSlot })) {
+      expect(use.slotBack).toBeUndefined()
+      expect(use.spellSlot).toEqual(spellSlot)
+      expect(use.spends).toEqual(regain.spends)
     }
   })
 })
@@ -4075,6 +4157,55 @@ describe('transformations with a choice, from module 0.59.0', () => {
   })
 })
 
+// Module 0.62.0 (item 150): a transformation into set creatures says so, and one used as it is
+// names the one creature it turns into, for the tray.
+describe('a set creature said and named, from module 0.62.0 (item 150)', () => {
+  const pack = transformUse('shapesOfPack000', {
+    profiles: [transformProfile('packWolf0000000', 'Wolf')],
+    set: true,
+  })
+  const wolfShape = {
+    id: 'shapeOfTheWoForm',
+    type: 'transform',
+    targets: {
+      self: false,
+      area: false,
+      count: null,
+      perLevel: null,
+      affects: null,
+    },
+    inFoundry: true,
+    form: 'Wolf',
+  }
+
+  it('reads a transformation into set creatures, and anything but true as not', () => {
+    for (const use of readUse(pack)) expect(use).toEqual(pack)
+    for (const flag of [false, 'true', 1, null]) {
+      const [read] = readUse({
+        ...pack,
+        transform: { ...pack.transform, set: flag },
+      })
+      expect(read.transform).toEqual({ profiles: pack.transform!.profiles })
+    }
+  })
+
+  it('reads the creature a transformation used as it is turns into, trimmed', () => {
+    for (const use of readUse(wolfShape)) expect(use).toEqual(wolfShape)
+    const [trimmed] = readUse({ ...wolfShape, form: '  Wolf ' })
+    expect(trimmed.form).toBe('Wolf')
+  })
+
+  it.each([
+    ['empty', ' '],
+    ['over 200', 'W'.repeat(201)],
+    ['not a name', 3],
+  ])('leaves out a creature %s, the use read as before', (_name, form) => {
+    for (const read of readUse({ ...wolfShape, form })) {
+      expect(read).toEqual({ ...wolfShape, form: undefined })
+    }
+  })
+})
+
 describe('dice damage takes away, from module 0.21.0', () => {
   /** The rest of what a hello says of rolls, kept whatever it says of these. */
   const rolls = {
@@ -4190,6 +4321,85 @@ describe('More targets than a count, from module 0.56.0', () => {
         .moreTargets,
     ).toBe(false)
   })
+})
+
+describe('The creature chosen at the Gamemaster’s seat, from module 0.62.0 (item 135)', () => {
+  it('reads a hello saying the Gamemaster’s seat lists the creatures, and false for what it cannot', () => {
+    const rolls = { enabled: true, kinds: ['summonCreatures'], reason: null }
+    const said = (gmCreatures: unknown) =>
+      helloWith({ rolls: { ...rolls, gmCreatures } }).features.rolls.gmCreatures
+    expect(said(true)).toBe(true)
+    expect(said(false)).toBe(false)
+    expect(said('yes')).toBe(false)
+    expect(said(1)).toBe(false)
+  })
+})
+
+describe('A use finished in Foundry takes the player’s targets, from module 0.62.0 (item 174)', () => {
+  it('reads a hello saying so, and false for what it cannot', () => {
+    const rolls = { enabled: true, kinds: ['use'], reason: null }
+    const said = (asIsTargets: unknown) =>
+      helloWith({ rolls: { ...rolls, asIsTargets } }).features.rolls.asIsTargets
+    expect(said(true)).toBe(true)
+    expect(said(false)).toBe(false)
+    expect(said('yes')).toBe(false)
+    expect(said(1)).toBe(false)
+  })
+})
+
+describe('Place area on an area use’s card, from module 0.62.0 (item 175)', () => {
+  it('reads a hello saying an area use’s card gets Place area, and false for what it cannot', () => {
+    const rolls = { enabled: true, kinds: ['use'], reason: null }
+    const said = (areaCheck: unknown) =>
+      helloWith({ rolls: { ...rolls, areaCheck } }).features.rolls.areaCheck
+    expect(said(true)).toBe(true)
+    expect(said(false)).toBe(false)
+    expect(said('yes')).toBe(false)
+    expect(said(1)).toBe(false)
+    expect(said(null)).toBe(false)
+  })
+})
+
+/** A spell its character casts, as read from its spells' list, with these fields. */
+const spellRead = (fields: object) =>
+  readSheet(
+    characterSheet({
+      spells: [
+        {
+          id: 'spell3',
+          label: '3rd Level',
+          slots: null,
+          spells: [sheetSpell({ id: 'bolt', name: 'Bolt', ...fields })],
+        },
+      ],
+    }),
+  ).spells[0].spells[0]
+
+describe('A held spell’s later parts, from module 0.62.0 (Q2)', () => {
+  it.each([1, 4, 9])(
+    'keeps the level %i an action, an activity, a favorite and a spell are held at',
+    heldAt => {
+      for (const read of [
+        ...readRolls({ consumesSlot: false, heldAt }),
+        spellRead({ consumesSlot: false, heldAt }),
+      ]) {
+        expect(read).toMatchObject({ consumesSlot: false, heldAt })
+      }
+    },
+  )
+
+  it.each([0, 10, 1.5, '3', null, true])(
+    'drops a level held of %p, the rest kept',
+    heldAt => {
+      for (const read of [
+        ...readRolls({ consumesSlot: false, heldAt }),
+        spellRead({ consumesSlot: false, heldAt }),
+      ]) {
+        expect(read.consumesSlot).toBe(false)
+        expect(read.heldAt).toBeUndefined()
+      }
+    },
+  )
 })
 
 /** The Gamemaster's roll a chat message claims it was made for, as read. */

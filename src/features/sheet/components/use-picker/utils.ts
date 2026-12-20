@@ -3,6 +3,7 @@ import { chargesOf } from '../action-info/utils'
 import { PILLS } from './constants'
 import { MAX_USE_TARGETS } from '@/constants/sending-stone'
 import { enchantOf, offeredProfiles } from '@/features/sheet/utils/enchantments'
+import { slotWords as sheetSlotWords } from '@/features/sheet/utils/slot-words'
 import {
   choosableOf,
   offeredSummons,
@@ -13,15 +14,21 @@ import {
   offeredTransforms,
   transformChoiceOf,
   transformChoosable,
+  transformLabelAt,
   transformOf,
 } from '@/features/sheet/utils/transforms'
 import {
   slotPools,
   ordinal,
+  backCost,
+  backDefaultPool,
+  canPayBack,
   defaultPool,
   featureDefaultPool,
   featureSlotPools,
   poolName,
+  slotBackOf,
+  slotBackPools,
   slotRowLabel,
 } from '@/utils/action-groups'
 import { aloneSelection } from '@/utils/alone-choices'
@@ -30,6 +37,7 @@ import { capitalized } from '@/utils/capitals'
 import { castOf, castAtLevel } from '@/utils/casts'
 import { reasons } from '@/utils/roll-reasons'
 import { seatWords } from '@/utils/seat-words'
+import { counterKey } from '@/utils/sheet-counters'
 import {
   offersSelf,
   picksTargets,
@@ -50,6 +58,7 @@ import type {
   Whom,
 } from './types'
 import type { AloneChoice } from '@/features/sheet/utils/types'
+import type { ShownCounter } from '@/types/counters'
 import type { AloneSelection, SummonCreaturesInput } from '@/types/roll'
 import type { SeatRole } from '@/types/seats'
 import type {
@@ -57,6 +66,7 @@ import type {
   CastIndex,
   SheetAction,
   SheetEnchant,
+  SheetSlotBack,
   SheetSpellSection,
   SheetSummon,
   SheetTransform,
@@ -92,13 +102,18 @@ export function targetsOf(combat?: TableCombat): TableCombatant[] {
  * a use not offered so, or one used on its user alone, which has none to pick, or where neither
  * holds.
  * @param selfTargets - Whether the game makes a use at its user as asked.
+ * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry,
+ *   from module 0.62.0.
  */
 export function selfTarget(
   action: SheetAction,
   combat?: TableCombat,
   selfTargets = false,
+  asIsTargets = false,
 ): TableCombatant | undefined {
-  if (!offersSelf(action) || action.activity?.targets.self) return undefined
+  if (!offersSelf(action, asIsTargets) || action.activity?.targets.self) {
+    return undefined
+  }
   const me = combat?.combatants.find(({ side }) => side === 'me')
   if (me) return me
   return selfTargets ? SELF : undefined
@@ -110,16 +125,19 @@ export function selfTarget(
  * then its user, where it may be made at them; and first, where it's made at them by default, as a
  * potion. None for a use with no targets to pick, or out of a combat.
  * @param selfTargets - Whether the game makes a use at its user as asked.
+ * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry,
+ *   from module 0.62.0.
  */
 export function targetsFor(
   action: SheetAction,
   combat?: TableCombat,
   selfTargets = false,
+  asIsTargets = false,
 ): TableCombatant[] {
   const use = action.activity
-  if (!use || !picksTargets(use) || !combat) return []
+  if (!use || !picksTargets(use, asIsTargets) || !combat) return []
   const all = combat.combatants
-  const self = selfTarget(action, combat, selfTargets)
+  const self = selfTarget(action, combat, selfTargets, asIsTargets)
   const first = self && (friendly(use) || selfDefault(action))
   const others = friendly(use)
     ? [
@@ -168,7 +186,10 @@ export function selfPick(
 /**
  * The choices an attack or a use offers beyond its targets: slots, or the levels a spell an item
  * casts may be cast at, from module 0.20.0, which has no slots; from module 0.59.0 the slots an
- * activity of anything but a spell may spend (item 131); ammunition and modes.
+ * activity of anything but a spell may spend (item 131), and from module 0.62.0 those one may give
+ * back (item 144), even one level alone, to say whether it's full and what it costs; ammunition
+ * and modes, where there's more than one. From module 0.62.0 a held spell's later part (`heldAt`)
+ * offers no slot or level: it's used at the level held.
  */
 export function choicesOf(
   picking: Picking,
@@ -177,16 +198,19 @@ export function choicesOf(
 ) {
   const { action } = picking
   if (picking.kind === 'alone') return aloneChoicesOf(action, spellbook)
-  const levels = castOf(action, casts)?.levels ?? []
+  const held = !!action.heldAt
+  const levels = held ? [] : (castOf(action, casts)?.levels ?? [])
   const pools =
-    levels.length > 0
+    held || levels.length > 0
       ? []
       : (slotPools(action, spellbook) ??
         featureSlotPools(action, spellbook) ??
+        slotBackPools(action, spellbook) ??
         [])
   const attack = picking.kind === 'attack'
+  const least = slotBackOf(action) ? 1 : 2
   return {
-    pools: pools.length > 1 ? pools : [],
+    pools: pools.length >= least ? pools : [],
     levels,
     ammunition:
       attack && (action.ammunition?.length ?? 0) > 1 ? action.ammunition! : [],
@@ -201,7 +225,9 @@ export function choicesOf(
  * The choices damage on its own offers, from module 0.41.0, where the game sends them (round 0.41.0
  * §2.3.2, §2.11.2): the slots it may be rolled at, where there's more than one and the level or the
  * slot matters, some plan of the game's being at a level or its use spending a slot; and for its
- * weapon's attack, its ammunition and modes, where there's more than one. Never whom at.
+ * weapon's attack, its ammunition and modes, where there's more than one. Never whom at. From
+ * module 0.62.0 a held spell's later part (`heldAt`) offers no slot, as `choicesOf` offers it none:
+ * it's rolled at the level held.
  */
 export function aloneChoicesOf(
   action: SheetAction,
@@ -209,8 +235,9 @@ export function aloneChoicesOf(
 ) {
   const plan = action.tableDamage
   const levelled =
-    !!plan?.choices?.some(({ level }) => level !== undefined) ||
-    !!plan?.spends?.includes('slot')
+    !action.heldAt &&
+    (!!plan?.choices?.some(({ level }) => level !== undefined) ||
+      !!plan?.spends?.includes('slot'))
   const pools = levelled ? (slotPools(action, spellbook) ?? []) : []
   // A weapon's choices are its attack's, which its damage on its own is the damage of.
   const attack = !!action.attackId
@@ -228,9 +255,10 @@ export function aloneChoicesOf(
 
 /**
  * What damage on its own is rolled with before the player picks anything, as the game would have
- * it (module 0.41.0): what they chose already, else its slot, as dnd5e would pick it, and its
- * ammunition, the first with any left, as `aloneSelection` has them; and its weapon's first mode,
- * where the picker offers its modes, as the attack picker presets it.
+ * it (module 0.41.0): what they chose already, else its slot, as dnd5e would pick it, none for a
+ * held spell's later part from module 0.62.0, and its ammunition, the first with any left, as
+ * `aloneSelection` has them; and its weapon's first mode, where the picker offers its modes, as the
+ * attack picker presets it.
  */
 export function alonePicksOf(
   action: SheetAction,
@@ -303,14 +331,18 @@ function slotWords(pool: SlotPool): string {
 /**
  * Does an attack or a use ask anything before it's made: whom at, in a combat with anyone to pick,
  * or with which slot, ammunition or mode, where there's more than one, or at which level a spell an
- * item casts is cast, where it may be cast higher? One that enchants another item always asks
- * which, or to leave it on its card; one that enchants its own, how, where it may more ways than
- * one. One that summons, from module 0.54.0, asks where a level may be chosen, where it offers
- * other than one creature at the level it's cast at by default, or a choice of type or size; and
- * from module 0.58.0, where its player may choose its creature at a seat that can list them.
+ * item casts is cast, where it may be cast higher? From module 0.62.0 one that gives a slot back
+ * asks which, even at one level alone, as `choicesOf` offers it. One that enchants another item
+ * always asks which, or to leave it on its card; one that enchants its own, how, where it may more
+ * ways than one. One that summons, from module 0.54.0, asks where a level may be chosen, where it
+ * offers other than one creature at the level it's cast at by default, or a choice of type or
+ * size; and from module 0.58.0, where its player may choose its creature at a seat that can list
+ * them.
  * @param casts - How each spell an item casts is cast, by its copy's id.
  * @param selfTargets - Whether the game makes a use at its user as asked, from module 0.22.0.
  * @param choosing - Whether the seat can list a summoning's creatures, from module 0.58.0.
+ * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry,
+ *   from module 0.62.0.
  */
 export function asks(
   picking: Picking,
@@ -319,6 +351,7 @@ export function asks(
   casts: CastIndex = NO_CASTS,
   selfTargets = false,
   choosing = false,
+  asIsTargets = false,
 ): boolean {
   const { pools, levels, ammunition, modes } = choicesOf(
     picking,
@@ -326,17 +359,18 @@ export function asks(
     casts,
   )
   // Damage on its own asks where it has chips to choose from, or a switch to show for what it'd
-  // spend as the game would preset it; never whom at.
+  // spend as the game would preset it, which a free one shows none of (item 139); never whom at.
   if (picking.kind === 'alone') {
     return (
       pools.length > 0 ||
       ammunition.length > 0 ||
       modes.length > 0 ||
-      spendParts(
-        picking.action,
-        spellbook,
-        alonePicksOf(picking.action, spellbook, picking.choice),
-      ).length > 0
+      (!picking.free &&
+        spendParts(
+          picking.action,
+          spellbook,
+          alonePicksOf(picking.action, spellbook, picking.choice),
+        ).length > 0)
     )
   }
   const enchant =
@@ -377,7 +411,7 @@ export function asks(
   const targets =
     picking.kind === 'attack'
       ? targetsOf(combat)
-      : targetsFor(picking.action, combat, selfTargets)
+      : targetsFor(picking.action, combat, selfTargets, asIsTargets)
   return (
     targets.length > 0 ||
     pools.length > 0 ||
@@ -457,14 +491,16 @@ export function summonPicks(
 /**
  * How a transformation with a choice is cast where nothing is asked, from module 0.59.0, as dnd5e's
  * dialog would preset it: at the level a spell is cast at by default, with its slot, or for one an
- * item casts, the level; in the first way it offers there. Nothing for anything else; no way for
- * one that offers none there, which the game then refuses.
+ * item casts, the level; in the first way it offers there; and from module 0.62.0, for one into set
+ * creatures (`set`), that way's name for the tray, as dnd5e's dialog writes it there, which is then
+ * one set creature's. Nothing for anything else; no way for one that offers none there, which the
+ * game then refuses.
  */
 export function transformPresets(
   action: SheetAction,
   spellbook: SheetSpellSection[],
   casts: CastIndex = NO_CASTS,
-): Pick<Picked, 'slot' | 'transform'> {
+): Pick<Picked, 'slot' | 'transform' | 'creature'> {
   const transform = transformOf(action.activity)
   if (!transform) return {}
   const slot = defaultSlot(action, spellbook, casts)
@@ -473,14 +509,17 @@ export function transformPresets(
   return {
     ...(slot && { slot }),
     ...(profile && { transform: transformChoiceOf(profile.id) }),
+    ...(profile &&
+      transform.set && { creature: transformLabelAt(profile, level) }),
   }
 }
 
 /**
  * What a transformation with a choice is cast with, from module 0.59.0: the way chosen and the
  * creature its player chose, where they chose one, for the game; and for the tray, the creature's
- * name, or, where the game transforms its targets as it's cast, the way's, which is then one set
- * creature's, as one by Challenge Rating needs its creature.
+ * name, or, where it transforms into set creatures (`set`, from module 0.62.0) or the game
+ * transforms its targets as it's cast, the way's, which is then one set creature's, as one by
+ * Challenge Rating needs its creature.
  * @param label - The way's name, as dnd5e's dialog writes it at the level it's cast at.
  */
 export function transformPicks(
@@ -489,7 +528,8 @@ export function transformPicks(
   label: string,
   creature?: ChosenCreature,
 ): Pick<Options, 'transform' | 'creature'> {
-  const name = creature?.name ?? (atOnceOf(transform) ? label : undefined)
+  const named = transform.set === true || atOnceOf(transform)
+  const name = creature?.name ?? (named ? label : undefined)
   return {
     transform: transformChoiceOf(profile, creature?.uuid),
     ...(name && { creature: name }),
@@ -586,6 +626,64 @@ export function summonLine(role: SeatRole): string {
 }
 
 /**
+ * The line above an area's tick list, from module 0.62.0 (item 175), as the seat reads it: that
+ * the Gamemaster, or the Gamemaster's seat, can check in Foundry who the area catches, where the
+ * game draws Place area on its card (`areaCheck`). Nothing for anything but an area's tick list,
+ * a use's or an area attack's, nor for a use cast from here as it is (its activity's `inFoundry`),
+ * ticked at where the game takes its targets (`asIsTargets`, item 174), whose card keeps its Place
+ * Measured Template, dnd5e's or Midi's.
+ */
+export function areaCheckLine(
+  whom: Whom,
+  areaCheck: boolean,
+  picking: Picking,
+  role: SeatRole,
+): string | undefined {
+  const asIs = picking.kind === 'use' && !!picking.action.activity?.inFoundry
+  if (!areaCheck || whom.kind !== 'tick' || !whom.area || asIs) {
+    return undefined
+  }
+  return `${capitalized(seatWords(role).canCheck)} in Foundry who the area catches.`
+}
+
+/**
+ * What a creature row says while none is chosen, and what its × that lets go of one is named, from
+ * module 0.58.0, as the seat reads it: at the player's, that their Gamemaster chooses in Foundry,
+ * and "Let your Gamemaster choose"; from module 0.62.0 at the Gamemaster's, which chooses here,
+ * that it may be left to Foundry, and "Clear".
+ */
+export function creatureRowWords(role: SeatRole): {
+  empty: string
+  drop: string
+} {
+  return role === 'gm'
+    ? { empty: 'Or leave it to Foundry.', drop: 'Clear' }
+    : {
+        empty: 'Your Gamemaster chooses in Foundry.',
+        drop: 'Let your Gamemaster choose',
+      }
+}
+
+/**
+ * The line above the button of a use finished from its card in Foundry (`finishedFromCard`), as the
+ * seat reads it: from module 0.58.0 a summoning whose creature isn't in Foundry, and from module
+ * 0.62.0 any spell the app can't use itself, which the Gamemaster finishes there, or the
+ * Gamemaster's seat does.
+ */
+export function finishLine(role: SeatRole): string {
+  return `${capitalized(seatWords(role).finishes)} it in Foundry from the card.`
+}
+
+/**
+ * The line a held spell's later part shows in place of its slots, from module 0.62.0 (Q2): that
+ * it's used at the level the spell was cast at, spending none, such as "As cast at the 3rd level ·
+ * no slot spent".
+ */
+export function heldLine(level: number): string {
+  return `As cast at the ${ordinal(level)} level · no slot spent`
+}
+
+/**
  * The line above a transformation's button, from module 0.59.0, as the seat reads it: that the
  * Gamemaster transforms them in Foundry from the card, or the Gamemaster's seat does; or, where the
  * game transforms them as it's cast (`atOnce`), that it does.
@@ -596,29 +694,33 @@ export function transformLine(role: SeatRole, atOnce: boolean): string {
 }
 
 /**
- * What a transformation's Creature row says while none is chosen, from module 0.59.0: that the
- * Gamemaster chooses in Foundry; or, where the game transforms them as it's cast (`atOnce`), that
- * one must be chosen; or, at a seat that can't list them, that it's chosen from its card there, as
- * one the game transforms as it's cast is used in Foundry from such a seat (`seatedSheet`).
+ * What a transformation's Creature row says while none is chosen, from module 0.59.0, as the seat
+ * reads it: what a creature row says (`creatureRowWords`); or, where the game transforms them as
+ * it's cast (`atOnce`), that one must be chosen; or, at a seat that can't list them, that it's
+ * chosen from its card there, as one the game transforms as it's cast is used in Foundry from such
+ * a seat (`seatedSheet`).
  * @param choosing - Whether the seat can list the creatures.
  */
 export function transformCreatureWords(
   atOnce: boolean,
   choosing: boolean,
+  role: SeatRole,
 ): string {
   if (!choosing) return 'You choose in Foundry from the card.'
   return atOnce
     ? 'Choose the creature: the game transforms them as it’s cast.'
-    : 'Your Gamemaster chooses in Foundry.'
+    : creatureRowWords(role).empty
 }
 
 /**
  * What a creature list says where no creature in the campaign's compendiums fits, from module
- * 0.58.0: that the Gamemaster chooses in Foundry; or, from module 0.59.0, for a transformation the
- * game transforms them by as it's cast (`atOnce`), which can't be cast from here without one, that
- * it's used in Foundry.
+ * 0.58.0, as the seat reads it: that the Gamemaster chooses in Foundry; or, from module 0.59.0, for
+ * a transformation the game transforms them by as it's cast (`atOnce`), which can't be cast from
+ * here without one, that it's used in Foundry; and from module 0.62.0 at the Gamemaster's, as it's
+ * cast or not, that they choose in Foundry.
  */
-export function noCreatureWords(atOnce: boolean): string {
+export function noCreatureWords(atOnce: boolean, role: SeatRole): string {
+  if (role === 'gm') return 'Nothing fits: choose in Foundry.'
   const none = 'No creature in your campaign’s compendiums fits'
   return atOnce
     ? `${none}, so it’s used in Foundry.`
@@ -807,14 +909,18 @@ const ANY_LEVEL = () => true
  * pool for it to be chosen where it spends them (`least`); and whether what it's used with, an
  * enchantment's ways or a summoning's creatures, hangs on the level chosen (`levelled`). From
  * module 0.59.0 an activity of anything but a spell that spends a slot (item 131) is "Spell slot",
- * as many left as it spends, its creatures the same at any; a spell's is "Cast at", or "At level"
- * for one of its activities used without spending one, one left, and levelled.
+ * as many left as it spends, its creatures the same at any; from module 0.62.0 one that gives a
+ * slot back (item 144) is "Slot to regain", a full one chosen too; a spell's is "Cast at", or "At
+ * level" for one of its activities used without spending one, one left, and levelled.
  */
 export function poolRow(action: SheetAction): {
   label: string
   least: number
   levelled: boolean
 } {
+  if (slotBackOf(action)) {
+    return { label: 'Slot to regain', least: 0, levelled: false }
+  }
   const spend = action.type === 'spell' ? undefined : action.activity?.spellSlot
   if (spend) {
     return { label: slotRowLabel(action), least: spend.amount, levelled: false }
@@ -846,6 +952,49 @@ export function poolChips(
     ...(spends && { note: `${pool.value} left` }),
     disabled: (spends && pool.value < least) || !choosable(pool.level),
   }))
+}
+
+/**
+ * The chips of a row of slots an activity of anything but a spell may give back, from module
+ * 0.62.0 (item 144): each named for its level, with whether it's full, as one may be chosen all
+ * the same, and what it costs, such as "1st · full · costs 2", and told so, "1st Level, full,
+ * costs 2"; one that costs more than is `left` not to be chosen. Nothing is said of a cost that
+ * throws dice, or where every level costs the same.
+ */
+export function backChips(
+  pools: SlotPool[],
+  slotBack: SheetSlotBack,
+  left: number | undefined,
+): ChipOption[] {
+  return pools.map(pool => {
+    const cost = backCost(slotBack, pool.level)
+    const said = [
+      ...(pool.value >= pool.max ? ['full'] : []),
+      ...(cost === undefined ? [] : [`costs ${cost}`]),
+    ]
+    return {
+      id: pool.id,
+      label: [pool.label, ...said].join(', '),
+      name: poolName(pool),
+      ...(said.length > 0 && { note: said.join(' · ') }),
+      disabled: !canPayBack(slotBack, pool.level, left),
+    }
+  })
+}
+
+/**
+ * What's left to pay for a slot given back with, from module 0.62.0, such as Sorcery Points: the
+ * count left of the one counter its activity spends, as the sheet shows it spent from here;
+ * undefined where it spends none or more than one, or one the sheet doesn't show so.
+ */
+export function backPoints(
+  action: SheetAction,
+  counters: ReadonlyMap<string, ShownCounter>,
+): number | undefined {
+  const spends = action.activity?.spends ?? []
+  return spends.length === 1
+    ? counters.get(counterKey(spends[0].counter))?.uses.value
+    : undefined
 }
 
 /**
@@ -896,18 +1045,94 @@ export function modeChips(
  * The slot an attack or a use is preset to: for a spell an item casts at more than one level, the
  * level it's cast at by default, as "spell" and the level; else the pool dnd5e would choose; or
  * from module 0.59.0, for an activity of anything but a spell that spends one, its own level's
- * where enough are left, else the lowest with enough, else none (`featureDefaultPool`).
+ * where enough are left, else the lowest with enough, else none (`featureDefaultPool`); or from
+ * module 0.62.0, for one that gives one back, the lowest with a slot used that what's `left` pays
+ * for, else the lowest it pays for, else none (`backDefaultPool`).
+ * @param left - What's left to pay for a slot given back with, where it's known (`backPoints`).
  */
 export function defaultSlot(
   action: SheetAction,
   spellbook: SheetSpellSection[],
   casts: CastIndex = NO_CASTS,
+  left?: number,
 ): string | undefined {
   const cast = castOf(action, casts)
   return cast?.levels && cast.levels.length > 0
     ? `spell${cast.level}`
-    : (defaultPool(action, spellbook) ?? featureDefaultPool(action, spellbook))
-        ?.id
+    : (
+        defaultPool(action, spellbook) ??
+        featureDefaultPool(action, spellbook) ??
+        backDefaultPool(action, slotBackPools(action, spellbook), left)
+      )?.id
+}
+
+/**
+ * The level a use spends a spell slot of, and how many: a spell's own, one, 0 for a cantrip or
+ * anything else; or from module 0.59.0 an activity of anything but a spell's, as its `spellSlot`
+ * says, such as Wild Companion's 1st.
+ */
+function slotSpendOf(action: SheetAction): { level: number; amount: number } {
+  const spend = action.type === 'spell' ? undefined : action.activity?.spellSlot
+  return spend ?? { level: action.level ?? 0, amount: 1 }
+}
+
+/**
+ * The slot chosen, where casting or using with it asks first (item 139, Q3): a use that spends a
+ * slot, never one marked `consumesSlot: false` (one that gives a slot back spends none), with a
+ * pool above its own level, where its own level has slots, pact magic's included, and none of them
+ * has any left: for an activity that spends two, fewer than two, as `featureSlotsOut` counts them.
+ * Undefined otherwise: a warlock's lower spell with only pact slots has no pool of its own level,
+ * so never asks.
+ * @param pools - The slots it may be cast or used with (`slotPools`, `featureSlotPools`), which
+ *   leave out any level the character has no slots of.
+ */
+export function raisedSlot(
+  action: SheetAction,
+  pools: SlotPool[] | null,
+  slot: string | undefined,
+): SlotPool | undefined {
+  const { level, amount } = slotSpendOf(action)
+  if (!pools || !level || action.consumesSlot === false) return undefined
+  const own = pools.filter(pool => pool.level === level)
+  if (own.length === 0 || own.some(({ value }) => value >= amount)) {
+    return undefined
+  }
+  return pools.find(pool => pool.id === slot && (pool.level ?? 0) > level)
+}
+
+/**
+ * The slot a pick casts or uses it with that asks first (`raisedSlot`): an attack's or a use's,
+ * or damage on its own's where it spends the slot its use would, its Spend switch on.
+ */
+export function raisedPick(
+  picking: Picking,
+  spellbook: SheetSpellSection[],
+  picked: Picked,
+): SlotPool | undefined {
+  const { action } = picking
+  const spends =
+    picking.kind !== 'alone' ||
+    (picked.consume === true && !!action.tableDamage?.spends?.includes('slot'))
+  if (!spends) return undefined
+  const pools =
+    slotPools(action, spellbook) ?? featureSlotPools(action, spellbook)
+  return raisedSlot(action, pools, picked.slot)
+}
+
+/**
+ * What asks before a slot above a use's own level is spent (item 139, Q3): "Cast with a 3rd-level
+ * spell slot?", and "No 2nd-level spell slots are left for Mirror Image. 1 of 2 left, 0 once it’s
+ * spent.", the pool's count in the words its dots are spent in.
+ */
+export function raisedWords(
+  action: SheetAction,
+  pool: SlotPool,
+): { title: string; body: string } {
+  const { level, amount } = slotSpendOf(action)
+  return {
+    title: `${verbOf(action)} with ${sheetSlotWords(pool)}?`,
+    body: `No ${ordinal(level)}-level spell slots are left for ${action.name}. ${pool.value} of ${pool.max} left, ${pool.value - amount} once it’s spent.`,
+  }
 }
 
 /**
@@ -980,6 +1205,8 @@ export function optionsOf(
  *   0.54.0, which lists no one.
  * @param someone - Whether a use must be made at someone, from module 0.59.0: a transformation the
  *   game makes as it's cast.
+ * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry,
+ *   from module 0.62.0, which picks them then as any use of its targets does.
  */
 export function whomOf({
   picking,
@@ -997,6 +1224,7 @@ export function whomOf({
   selfTargets: boolean
   targetless: boolean
   moreTargets: boolean
+  asIsTargets?: boolean
   preset?: TableCombatant
   helpful: boolean
   base: number | null
@@ -1051,7 +1279,8 @@ export function whomOf({
  * game takes more, or at an area, at those ticked, as many as it takes at the level chosen, or
  * from module 0.56.0, where the game takes more (`soft`), more with a warning. From module 0.59.0,
  * one that must be made at someone says so (`someone`), as a transformation the game makes as it's
- * cast, and says why no one is listed where there's no one to pick.
+ * cast, and says why no one is listed where there's no one to pick. From module 0.62.0, one used
+ * as it is (`inFoundry`) picks its targets where the game takes them (`asIsTargets`).
  */
 function whomOfUse(
   action: SheetAction,
@@ -1060,6 +1289,7 @@ function whomOfUse(
     selfTargets,
     targetless,
     moreTargets,
+    asIsTargets = false,
     preset,
     helpful,
     base,
@@ -1070,6 +1300,7 @@ function whomOfUse(
     selfTargets: boolean
     targetless: boolean
     moreTargets: boolean
+    asIsTargets?: boolean
     preset?: TableCombatant
     helpful: boolean
     base: number | null
@@ -1078,7 +1309,7 @@ function whomOfUse(
   },
 ): Whom {
   const use = action.activity!
-  const targets = targetsFor(action, combat, selfTargets)
+  const targets = targetsFor(action, combat, selfTargets, asIsTargets)
   const most = mostTargets(use.targets, base, castAt)
   const verb = verbOf(action)
   const soft = takesMore(use.targets, moreTargets)
@@ -1091,7 +1322,7 @@ function whomOfUse(
       verb,
       at,
       ...(!at &&
-        (picksTargets(use) || someone) && {
+        (picksTargets(use, asIsTargets) || someone) && {
           untargeted: untargetedWords(combat, targetless),
         }),
       ...(!at && someone && { someone: true as const }),

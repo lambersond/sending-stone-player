@@ -13,6 +13,7 @@ import { sheetTools } from '../description-actions/utils'
 import { Favoriting } from '../favoriting/favoriting'
 import { useDamageRolls } from './use-damage-rolls'
 import { forwardNote } from './utils'
+import { CAST_OFF_KEY, NO_SLOTS_LEFT } from '@/features/sheet/constants'
 import { RollsLocked } from '@/hooks/use-rolls-locked'
 import {
   fireBreath,
@@ -29,6 +30,7 @@ import {
   sheetSpell,
   summonUse,
   summonProfile,
+  utilityUse,
   wildCompanionAction,
 } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
@@ -229,6 +231,8 @@ describe('action-entry: checks activities ask for, and activities that use other
   afterEach(() => {
     cleanup()
     jest.restoreAllMocks()
+    // A case turns on "Turn off Cast with no slots left": it's off again for the next.
+    globalThis.localStorage.removeItem(CAST_OFF_KEY)
   })
 
   it("shows a check's chip in place of the Use chip: one way's name and its DC, with a hammer for a tool's", () => {
@@ -592,6 +596,32 @@ describe('action-entry: checks activities ask for, and activities that use other
     expect(onUse.mock.calls[0][0]).toMatchObject({
       activity: { id: 'escape-plants' },
       consumesSlot: false,
+    })
+  })
+
+  it('greys a check another creature makes with no slot left while "Turn off Cast" is on, a tap using nothing, but not one that spends none (item 139)', async () => {
+    const user = userEvent.setup()
+    globalThis.localStorage.setItem(CAST_OFF_KEY, 'on')
+    const { onUse } = renderRook({ sheet: entangling(0) })
+
+    const maze = within(rowOf('Maze')).getByRole('button', {
+      name: 'Maze, DC 20 Intelligence (Investigation) check',
+    })
+    expect(maze).toHaveAttribute('aria-disabled', 'true')
+    expect(maze).toHaveAttribute('title', NO_SLOTS_LEFT)
+    await user.click(maze)
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(onUse).not.toHaveBeenCalled()
+
+    await user.click(toggle('Entangle'))
+    const escape = screen.getByRole('button', {
+      name: 'Entangle (Escape Plants Check), DC 18 Strength check',
+    })
+    expect(escape).not.toHaveAttribute('aria-disabled')
+    await user.click(escape)
+    expect(onUse).toHaveBeenCalledTimes(1)
+    expect(onUse.mock.calls[0][0]).toMatchObject({
+      activity: { id: 'escape-plants' },
     })
   })
 })
@@ -1144,6 +1174,45 @@ describe('action-entry: damage on its own and recharges, from module 0.36.0', ()
     ).toBe(true)
   })
 
+  it.each<[string, boolean]>([
+    ['goes on its own where the game takes it', true],
+    ['is rolled here where the game takes none, nothing sent', false],
+  ])(
+    'a free roll, its Cast turned off with no slot left (item 139), %s',
+    (_name, takesAlone) => {
+      const onRollDamage = jest.fn()
+      const { result } = renderHook(() =>
+        useDamageRolls(
+          onRollDamage,
+          tableOf({ sendsAlone: false, takesAlone }),
+          { open: jest.fn(), modify: jest.fn(), damage: jest.fn() },
+        ),
+      )
+      const target: DamageTarget = {
+        label: 'Longsword damage',
+        parts: [],
+        formula: '1d8 + 4',
+        alone: {
+          item: 'longsword',
+          activity: 'longswordAttack',
+          plan: longsword().tableDamage!,
+          free: true,
+        },
+      }
+
+      expect(result.current.actions.goesAlone(target)).toBe(takesAlone)
+      result.current.actions.onRoll(target, document.body)
+      expect(onRollDamage).toHaveBeenCalledTimes(1)
+      expect(onRollDamage).toHaveBeenCalledWith(
+        takesAlone
+          ? expect.objectContaining({
+              alone: expect.objectContaining({ free: true }),
+            })
+          : expect.not.objectContaining({ alone: expect.anything() }),
+      )
+    },
+  )
+
   it('says what recharges its uses last on the row, as dnd5e’s stat block says it', () => {
     renderSpirit()
 
@@ -1603,5 +1672,116 @@ describe('action-entry for a feature’s spell slot, from module 0.59.0', () => 
       '2nd 1/32nd Level, 1 of 3 slots left',
     ])
     expect(within(dialog).queryByText('Cast at')).toBeNull()
+  })
+})
+
+// Module 0.62.0 (item 144): a feature's way that gives a slot back says so, lists the slots it may
+// give back, and is never out of them, as it spends none.
+/** One of Font of Magic's ways, a Bonus Action used from here. */
+const fontWay = (
+  id: string,
+  name: string,
+  activity: SheetActivity['activity'],
+): SheetActivity => ({
+  id,
+  name,
+  type: 'utility',
+  activation: 'Bonus Action',
+  range: null,
+  target: null,
+  toHit: null,
+  save: null,
+  damage: [],
+  uses: null,
+  activity,
+})
+
+/** Font of Magic's Regain Spell Slot, giving a 1st or a 2nd back for Sorcery Points. */
+const regainWay = fontWay('fmRegain', 'Regain Spell Slot', {
+  ...utilityUse('fmRegain', [{ counter: { item: 'sorcery' }, amount: null }]),
+  slotBack: { levels: [1, 2], costs: [2, 3] },
+})
+
+/** Rook with Font of Magic of these ways alone on his Actions tab, every 1st and 2nd slot used. */
+const renderFont = (ways: SheetActivity[]) => {
+  const sheet = checkingSheet()
+  renderRook({
+    sheet: {
+      ...sheet,
+      spells: (
+        [
+          ['spell1', '1st Level', 1],
+          ['spell2', '2nd Level', 2],
+        ] as const
+      ).map(([id, label, level]) => ({
+        id,
+        label,
+        slots: { value: 0, max: 3, level },
+        spells: [],
+      })),
+      actions: [
+        {
+          id: 'bonus',
+          label: 'Bonus Actions',
+          actions: [
+            sheetAction({
+              id: 'fontOfMagic',
+              name: 'Font of Magic',
+              activation: 'Bonus Action',
+              activity: ways[0].activity,
+              ...(ways.length > 1 && { activities: ways }),
+            }),
+          ],
+        },
+      ],
+    },
+  })
+}
+
+/** The slots listed in a "Spell slot" row, as read, within this. */
+const slotRow = (scope: HTMLElement) =>
+  within(
+    within(scope).getByText('Spell slot').nextElementSibling as HTMLElement,
+  ).getAllByRole('listitem')
+
+describe('action-entry for a slot given back, from module 0.62.0', () => {
+  afterEach(cleanup)
+
+  it('says it regains a slot, every one used, and lists them unmarked in its "Spell slot" row', async () => {
+    const user = userEvent.setup()
+    renderFont([regainWay])
+    const row = rowOf('Font of Magic')
+    expect(row).toHaveTextContent('Regains a spell slot')
+    expect(row).not.toHaveTextContent('No slots left')
+    expect(toggle('Font of Magic')).not.toHaveClass('opacity-60')
+
+    await user.click(toggle('Font of Magic'))
+    const pools = slotRow(row)
+    expect(pools.map(pool => pool.textContent)).toEqual([
+      '1st 0/31st Level, 0 of 3 slots left',
+      '2nd 0/32nd Level, 0 of 3 slots left',
+    ])
+    for (const pool of pools) expect(pool).not.toHaveClass('text-ruby')
+  })
+
+  it('lists them in the Info of the way beneath its row that gives one back', async () => {
+    const user = userEvent.setup()
+    const spendWay = fontWay(
+      'fmSpend',
+      'Spend a Point',
+      utilityUse('fmSpend', [{ counter: { item: 'sorcery' }, amount: 1 }]),
+    )
+    renderFont([spendWay, regainWay])
+    await user.click(toggle('Font of Magic'))
+    await user.click(
+      screen.getByRole('button', {
+        name: 'About Font of Magic (Regain Spell Slot)',
+      }),
+    )
+    const dialog = screen.getByRole('dialog', { name: 'Regain Spell Slot' })
+    expect(slotRow(dialog).map(pool => pool.textContent)).toEqual([
+      '1st 0/31st Level, 0 of 3 slots left',
+      '2nd 0/32nd Level, 0 of 3 slots left',
+    ])
   })
 })

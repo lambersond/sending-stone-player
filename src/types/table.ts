@@ -522,6 +522,12 @@ export type TableView = {
    * its switches. Unset where it doesn't.
    */
   restoresUses?: true
+  /**
+   * At either seat, for Help: whether the campaign's module draws Place area on an area use's
+   * card, from module 0.62.0, as its hello said last (`areaCheck` among the campaign's stored
+   * `rollFeatures`), whatever its switches. Unset where it doesn't.
+   */
+  areaCheck?: true
 }
 
 /** Where the Gamemaster's rolls as a character go, as their view of it says. */

@@ -678,6 +678,12 @@ export type SheetAction = {
    */
   consumesSlot?: boolean
   /**
+   * The level a spell its character concentrates on is held at, for one of its activities after
+   * the first, used at it with no slot spent. Module 0.62.0, to an app that reads it; absent
+   * otherwise.
+   */
+  heldAt?: number
+  /**
    * Each of its activities, for an item with more than one: its first, which the rest of the action
    * is, such as Hex's curse, then the others, such as its Bonus Hex Damage. Module 0.14.0; absent
    * otherwise.
@@ -812,28 +818,39 @@ type SheetAttackArea = Pick<
 type SheetFormula = { formula: string; name: string | null }
 
 /**
+ * The kinds of activity the app uses itself: from module 0.21.0, "check" too, for one that asks for
+ * a check, such as Maze; and "enchant", for one that enchants an item, such as Magic Weapon; and
+ * from module 0.54.0, "summon", for one that summons a creature, such as Find Familiar; and from
+ * module 0.58.0, "transform", for one that transforms into one set creature, used from here as it
+ * is (`inFoundry`), and from module 0.59.0, to an app that reads them, one with a choice, whose
+ * profiles are in `transform`.
+ */
+export type KnownUseKind =
+  | 'save'
+  | 'damage'
+  | 'heal'
+  | 'utility'
+  | 'check'
+  | 'enchant'
+  | 'summon'
+  | 'transform'
+
+/**
+ * The kind of an activity a sheet lists: one the app knows; or from module 0.62.0, to an app that
+ * reads them (`inFoundry` 2), any other dnd5e or another module names, such as one a homebrew spell
+ * is built with, used from here as it is (`inFoundry`).
+ */
+export type SheetUseKind = KnownUseKind | (string & {})
+
+/**
  * An activity a player can have used in the Gamemaster's game other than an attack: one calling for
  * a saving throw, dealing damage, healing, or anything else, such as Bless.
  */
 export type SheetUse = {
   /** The activity's id. */
   id: string
-  /**
-   * From module 0.21.0, "check" too, for one that asks for a check, such as Maze; and "enchant",
-   * for one that enchants an item, such as Magic Weapon; and from module 0.54.0, "summon", for one
-   * that summons a creature, such as Find Familiar; and from module 0.58.0, "transform", for one
-   * that transforms into one set creature, used from here as it is (`inFoundry`), and from module
-   * 0.59.0, to an app that reads them, one with a choice, whose profiles are in `transform`.
-   */
-  type:
-    | 'save'
-    | 'damage'
-    | 'heal'
-    | 'utility'
-    | 'check'
-    | 'enchant'
-    | 'summon'
-    | 'transform'
+  /** Its kind: one the app knows, or from module 0.62.0 any other, used from here as it is. */
+  type: SheetUseKind
   /**
    * Whom it's used at; for an enchant activity, never anyone: what it enchants is in `enchant`; nor
    * for a summon activity, whose creatures are in `summon`.
@@ -852,9 +869,17 @@ export type SheetUse = {
   /**
    * From module 0.58.0, to an app that reads them: used from here as it is, nothing chosen, its
    * card finished in Foundry by the Gamemaster: a summoning whose creature isn't in Foundry, with
-   * no `summon`, or a transformation into one set creature. Absent otherwise.
+   * no `summon`, or a transformation into one set creature; and from module 0.62.0, to an app that
+   * reads format 2, any spell's activity the app can't use itself, of any kind, an enchantment
+   * with no `enchant` among them. Absent otherwise.
    */
   inFoundry?: true
+  /**
+   * From module 0.62.0, to an app that reads it (`transforms` 2): for a transformation used as it
+   * is (`inFoundry`), the name of the one creature it turns into, such as "Wolf", where every
+   * profile it has names that one. Absent otherwise.
+   */
+  form?: string
   /**
    * What using it spends, from module 0.29.0: each counter, and how many of it, null for a cost
    * worked out by a formula. Absent before, and where it spends none of the character's counters.
@@ -867,6 +892,13 @@ export type SheetUse = {
    * keep it apart from a use's `slot`; never among `spends`. Absent otherwise.
    */
   spellSlot?: SheetSlotSpend
+  /**
+   * From module 0.62.0, to an app that reads it (`featureSlots` 2): the spell slot an activity of
+   * anything but a spell gives back, such as Font of Magic's "Regain Spell Slot", at the level
+   * chosen among those it may, and what else it costs at each. Never with `spellSlot`. Absent
+   * otherwise.
+   */
+  slotBack?: SheetSlotBack
 }
 
 /** A counter an activity spends as it's used, and how many of it; null where it's a formula's. */
@@ -881,6 +913,17 @@ export type SheetSlotSpend = {
   level: number
   amount: number
   levels?: number[]
+}
+
+/**
+ * The spell slot an activity of anything but a spell gives back, from module 0.62.0: the levels it
+ * may give one back at, of those the character has slots of, one or more, rising; and where it
+ * spends one other thing, such as Sorcery Points, what that costs at each of them, one for each
+ * level, null for one that throws dice, left out where every level costs the same.
+ */
+export type SheetSlotBack = {
+  levels: number[]
+  costs?: (number | null)[]
 }
 
 /**
@@ -995,13 +1038,15 @@ export type SheetSummonOption = { key: string; label: string }
 /**
  * What a transformation with a choice offers, from module 0.59.0, such as Polymorph or Shapes of
  * the Pack: its profiles, at most twenty, at least one; whether its player chooses the creature of
- * one by Challenge Rating (`choosable`, on the character's own sheet alone); and whether the game
- * transforms its targets as it's cast (`atOnce`, Midi-QOL's), rather than the Gamemaster from its
- * card.
+ * one by Challenge Rating (`choosable`, on the character's own sheet alone); whether, from module
+ * 0.62.0 to an app that reads it (`transforms` 2), it transforms into set creatures (`set`), each
+ * way one creature, rather than by Challenge Rating; and whether the game transforms its targets
+ * as it's cast (`atOnce`, Midi-QOL's), rather than the Gamemaster from its card.
  */
 export type SheetTransform = {
   profiles: SheetTransformProfile[]
   choosable?: true
+  set?: true
   atOnce?: true
 }
 
@@ -1097,6 +1142,7 @@ export type SheetActivity = Pick<
   | 'damage'
   | 'tableDamage'
   | 'consumesSlot'
+  | 'heldAt'
   | 'cast'
   | 'rollFormula'
   | 'attackArea'
@@ -1175,6 +1221,7 @@ export type SheetRolls = Pick<
   | 'damage'
   | 'tableDamage'
   | 'consumesSlot'
+  | 'heldAt'
   | 'cast'
   | 'spellId'
   | 'rollFormula'
@@ -1222,6 +1269,7 @@ export type SheetActivityFavorite = Pick<
   | 'damage'
   | 'tableDamage'
   | 'consumesSlot'
+  | 'heldAt'
   | 'cast'
   | 'spellId'
   | 'rollFormula'
@@ -1732,6 +1780,21 @@ export type BridgeFeatures = {
      * `moreTargets: 1`. Module 0.56.0.
      */
     moreTargets?: boolean
+    /**
+     * Whether the Gamemaster's seat lists a summoning's or transformation's creatures by Challenge
+     * Rating, and the creature chosen there is taken, as a player's is. Module 0.62.0.
+     */
+    gmCreatures?: boolean
+    /**
+     * Whether a use finished in Foundry (`inFoundry`) takes the player's targets, and its user as
+     * Self, as any use of its targets does. Module 0.62.0.
+     */
+    asIsTargets?: boolean
+    /**
+     * Whether an area use's card in Foundry gets Place area for the Gamemaster, which places the
+     * area and says on the card who it catches; nothing more is sent or taken. Module 0.62.0.
+     */
+    areaCheck?: boolean
   } | null
   /**
    * Whether its players may move items and coins from here, apart from the rolls: on, with

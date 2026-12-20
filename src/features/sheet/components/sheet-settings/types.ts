@@ -17,6 +17,17 @@ export type SheetSettingsProps = {
     choices?: boolean
   }
   /**
+   * "Turn off Cast with no slots left" (item 139), offered with Send to the table: this device's,
+   * the Gamemaster's apart (Q1), disabled while Send is off; and the character's name, which the
+   * Gamemaster's hint says.
+   */
+  castOff?: {
+    on: boolean
+    onChange: (on: boolean) => void
+    disabled: boolean
+    name: string
+  }
+  /**
    * Whether the player types in what their own dice show, where the campaign's game lets them,
    * from module 0.32.0: the setting is shown only then.
    */

@@ -83,6 +83,7 @@ import type {
   JournalTidy,
   JournalUpdated,
   KnownForm,
+  KnownUseKind,
   MessageAsk,
   RollSummary,
   SerializedMessage,
@@ -109,6 +110,7 @@ import type {
   SheetInventory,
   SheetItem,
   SheetSpell,
+  SheetSlotBack,
   SheetSlotSpend,
   SheetSpend,
   SheetSummon,
@@ -117,6 +119,7 @@ import type {
   SheetTransformProfile,
   SummonCreature,
   SheetUse,
+  SheetUseKind,
   SheetUses,
   SheetWildShape,
   SheetWithheld,
@@ -347,9 +350,10 @@ const transformProfileSchema: z.ZodType<SheetTransformProfile> = z
 /**
  * What a transformation with a choice offers, from module 0.59.0, such as Polymorph or Shapes of
  * the Pack: its profiles, each once, at least one; whether its player chooses the creature of one
- * by Challenge Rating, `choosable`; and whether the game transforms its targets as it's cast,
- * `atOnce`, under Midi-QOL; anything but `true` read as no. A malformed profile is dropped, and so
- * is the whole where none is left, so that the activity reads as used in Foundry.
+ * by Challenge Rating, `choosable`; from module 0.62.0, whether it transforms into set creatures,
+ * `set`; and whether the game transforms its targets as it's cast, `atOnce`, under Midi-QOL;
+ * anything but `true` read as no. A malformed profile is dropped, and so is the whole where none is
+ * left, so that the activity reads as used in Foundry.
  */
 const transformSchema: z.ZodType<SheetTransform | undefined> = leftOut(
   z.looseObject({
@@ -364,6 +368,7 @@ const transformSchema: z.ZodType<SheetTransform | undefined> = leftOut(
       )
       .refine(profiles => profiles.length > 0),
     choosable: z.literal(true).optional().catch(undefined),
+    set: z.literal(true).optional().catch(undefined),
     atOnce: z.literal(true).optional().catch(undefined),
   }),
 )
@@ -480,6 +485,10 @@ const spendsSchema: z.ZodType<SheetSpend[] | undefined> = listOf(
 /** A spell level, 1 to 9, as a slot is spent at. */
 const slotLevelSchema = z.int().min(1).max(9)
 
+/** Whether levels rise, each above the one before. */
+const rising = (levels: number[]) =>
+  levels.every((level, i) => i === 0 || level > levels[i - 1])
+
 /**
  * The spell slot an activity of anything but a spell spends, from module 0.59.0: its level and how
  * many, and where it may spend a higher one, the levels it may: two or more, rising, its own among
@@ -489,37 +498,54 @@ const slotSpendSchema: z.ZodType<SheetSlotSpend> = z
   .looseObject({
     level: slotLevelSchema,
     amount: z.int().min(1),
-    levels: z
-      .array(slotLevelSchema)
-      .min(2)
-      .refine(levels =>
-        levels.every((level, i) => i === 0 || level > levels[i - 1]),
-      )
-      .optional(),
+    levels: z.array(slotLevelSchema).min(2).refine(rising).optional(),
   })
   .refine(({ level, levels }) => !levels || levels.includes(level))
+
+/**
+ * The spell slot an activity of anything but a spell gives back, from module 0.62.0: the levels it
+ * may, one or more, rising; and what else it costs at each, a whole number or null for dice, kept
+ * only where there's one for each level. Anything else is no slot given back (`leftOut`), the rest
+ * of the activity kept; costs that can't be read are left out, the levels kept.
+ */
+const slotBackSchema: z.ZodType<SheetSlotBack> = z
+  .looseObject({
+    levels: z.array(slotLevelSchema).min(1).refine(rising),
+    costs: leftOut(z.array(z.int().min(0).nullable())),
+  })
+  .transform(({ costs, ...slotBack }) =>
+    costs?.length === slotBack.levels.length
+      ? { ...slotBack, costs }
+      : slotBack,
+  )
+
+/**
+ * The kinds of activity the app uses itself, as a use not marked `inFoundry` must be: from module
+ * 0.58.0, a transformation used as it is (`inFoundry`), and from module 0.59.0, with a choice too.
+ */
+const USE_KINDS: ReadonlySet<SheetUseKind> = new Set<KnownUseKind>([
+  'save',
+  'damage',
+  'heal',
+  'utility',
+  'check',
+  'enchant',
+  'summon',
+  'transform',
+])
 
 /**
  * What else an action is used through in the game, and whom at, from module 0.12.0: one of the
  * kinds of activity the game uses, or none. From module 0.21.0, an activity that asks for a check;
  * and one that enchants, with what it enchants, without which it's none; and from module 0.54.0 one
  * that summons, with what it summons, without which it's none too; and from module 0.59.0 a
- * transformation with a choice, with what it offers.
+ * transformation with a choice, with what it offers; and from module 0.62.0, marked `inFoundry`,
+ * one of any kind, dnd5e's or another module's.
  */
 const useSchema: z.ZodType<SheetUse | null | undefined> = z
   .looseObject({
     id: z.string().min(1),
-    type: z.enum([
-      'save',
-      'damage',
-      'heal',
-      'utility',
-      'check',
-      'enchant',
-      'summon',
-      // From module 0.58.0, used as it is (`inFoundry`); from module 0.59.0, with a choice too.
-      'transform',
-    ]),
+    type: z.string().min(1).max(64),
     targets: z.looseObject({
       self: z.boolean().catch(false),
       area: z.boolean().catch(false),
@@ -547,22 +573,38 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
     spends: spendsSchema,
     // From module 0.58.0: used from here as it is, its card finished in Foundry.
     inFoundry: leftOut(z.literal(true)),
+    // From module 0.62.0: the one creature a transformation used as it is turns into, by name; a
+    // malformed one left out, the use read as before.
+    form: leftOut(z.string().trim().min(1).max(200)),
     // From module 0.59.0: the spell slot an activity of anything but a spell spends.
     spellSlot: leftOut(slotSpendSchema),
+    // From module 0.62.0: the spell slot an activity of anything but a spell gives back.
+    slotBack: leftOut(slotBackSchema),
   })
   .nullable()
   .optional()
   .catch(null)
-  // An enchant activity that can't say what it enchants is used in Foundry, and so is a summon
-  // activity that can't say what it summons, but from module 0.58.0 one used as it is; and a
-  // transformation is, but one used as it is, or from module 0.59.0 one that says what it offers.
+  // A use not marked `inFoundry` is used in Foundry where its kind isn't one the app uses itself,
+  // and so is an enchant activity that can't say what it enchants, a summon activity that can't say
+  // what it summons, and a transformation, but from module 0.59.0 one that says what it offers. One
+  // marked is used from here as it is: from module 0.58.0 a summoning or a transformation, and from
+  // module 0.62.0 an activity of any kind, an enchantment with no `enchant` among them.
   .transform(use =>
-    (use?.type === 'enchant' && !use.enchant) ||
-    (use?.type === 'summon' && !use.summon && !use.inFoundry) ||
-    (use?.type === 'transform' && !use.transform && !use.inFoundry)
+    use &&
+    !use.inFoundry &&
+    (!USE_KINDS.has(use.type) ||
+      (use.type === 'enchant' && !use.enchant) ||
+      (use.type === 'summon' && !use.summon) ||
+      (use.type === 'transform' && !use.transform))
       ? null
       : use,
   )
+  // A slot given back is never said beside one spent: such a use is read as spending it alone.
+  .transform(use => {
+    if (!use) return use
+    const { slotBack, ...spending } = use
+    return slotBack && use.spellSlot ? spending : use
+  })
 
 const usesSchema: z.ZodType<SheetUses | null> = orNull(
   z.looseObject({
@@ -706,6 +748,8 @@ const rollFields = {
   ),
   // From module 0.14.0: false for a spell's activity that spends no slot; anything else spends one.
   consumesSlot: z.boolean().optional().catch(true),
+  // From module 0.62.0, to an app that reads it: the level a held spell's later part is used at.
+  heldAt: leftOut(slotLevelSchema),
   // From module 0.15.0: how a spell an item casts is cast, for a Cast activity.
   cast: z
     .looseObject({
@@ -808,6 +852,8 @@ const itemRollFields = {
   // From module 0.36.0, for one whose damage may go on its own.
   tableDamage: rollFields.tableDamage,
   consumesSlot: rollFields.consumesSlot,
+  // From module 0.62.0, for a held spell's later part.
+  heldAt: rollFields.heldAt,
   attackArea: rollFields.attackArea,
   rollFormula: rollFields.rollFormula,
   // From module 0.15.0, for a Cast, how its spell is cast; and from 0.17.0, its description.
@@ -1812,6 +1858,14 @@ const featuresSchema: z.ZodType<BridgeFeatures | null | undefined> = z
         // From module 0.56.0: whether a use or an area attack is made at more targets than its
         // count, for an app that says `moreTargets: 1`.
         moreTargets: z.boolean().optional().catch(false),
+        // From module 0.62.0: whether the Gamemaster's seat lists a summoning's or
+        // transformation's creatures and the creature chosen there is taken.
+        gmCreatures: z.boolean().optional().catch(false),
+        // From module 0.62.0: whether a use finished in Foundry takes the player's targets.
+        asIsTargets: z.boolean().optional().catch(false),
+        // From module 0.62.0: whether an area use's card in Foundry gets Place area for the
+        // Gamemaster.
+        areaCheck: z.boolean().optional().catch(false),
       })
       .nullable()
       .optional()
@@ -2279,9 +2333,9 @@ const commandResultSchema: z.ZodType<CommandResult> = z.object({
     .nullable()
     .optional()
     .catch(null),
-  // From module 0.12.0, for a use.
+  // From module 0.12.0, for a use; from module 0.62.0, of any kind a sheet's use is.
   use: z
-    .object({ type: z.string().max(32) })
+    .object({ type: z.string().max(64) })
     .nullable()
     .optional()
     .catch(null),

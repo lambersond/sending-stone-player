@@ -53,6 +53,29 @@
 // Use posting its card, its own use counted, greyed at none and restored from its menu, held; at
 // 1280 in the Table layout, its row saying so too and Wild Companion led by Wild Shape, as in a
 // list. Under Midi-QOL and with module 0.42.0, the transformation Foundry's, in a table too.
+// Since v0.62 (batch 20), SKEW=059 with MODULE=module-0.59.0, from before the batch: all of it, the
+// app's answers turning nothing of that module's off, Shape of the Wolf's tray naming no creature,
+// as it sends no `form`, and the app keeping none of the features module 0.62.0 says.
+// Since v0.62 (item 144), Font of Magic: its row saying "Regains a spell slot", its Use opening the
+// picker with "Slot to regain", Thorin's 1st to 4th each saying what it costs, those past the
+// points left greyed and the 2nd chosen; Use giving the 2nd back for 3 points; opened again with 1
+// point left, every level greyed and nothing sent. With module 0.59.0, no such row, its Use giving
+// the 1st back as dnd5e's activity does; with module 0.42.0, none of the batch's parts.
+// And (item 139) Turn off Cast with no slots left, the phone's switch under Send to the table,
+// hinted, and disabled with Send off: off, Bless cast at the 2nd with no 1st left, nothing asked;
+// on, Cast asking first, focus on Back, Escape keeping the picker; with no slot left, Bless's Cast
+// and Fireball's save chip greyed, "No slots left", its damage going on its own with nothing spent,
+// Chromatic Orb's attack rolled on the phone and Spirit Guardians' save each turn sent; and the
+// Gamemaster's page of Thorin, at 1280, hinting it in his words. The switch is the app's alone: the
+// same with module 0.59.0.
+// And (item 174) Vine Lash, a spell of another module's kind, in a second fight: its row's Cast and
+// "Gamemaster finishes", its picker saying so, cast at the goblin with a 1st spent and its card
+// posted at it, the tray saying the Gamemaster finishes it from its card; at the Gamemaster's seat,
+// "You finish". With module 0.59.0, which offers no use of a kind it doesn't know, no Cast and
+// nothing sent.
+// And (item 175) Fireball's picker saying above its tick list that the Gamemaster can check in
+// Foundry who the area catches, and at the Gamemaster's seat that you can; with an older module,
+// nothing.
 // Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { readFileSync } from 'node:fs'
@@ -67,6 +90,14 @@ const SHOTS = process.env.SHOTS
 const MIDI = !!process.env.MIDI
 /** Module 0.42.0, from before 0.42.1: no spell slots spent from the app, no spells prepared from it. */
 const SKEW042 = process.env.SKEW === '042'
+/**
+ * Module 0.59.0, from before batch 20 (0.62.0): it sends no transformation's creature (`form`), no
+ * slot given back (`slotBack`) and no spell of another module's kind marked, says no `gmCreatures`,
+ * `asIsTargets` or `areaCheck`, and draws no Place area.
+ */
+const SKEW059 = process.env.SKEW === '059'
+/** A module from before batch 20, which what the batch adds has an older branch for. */
+const OLDER = SKEW042 || SKEW059
 const cookie = await cookieFor('e2e-token')
 const check = (cond, msg) => { if (!cond) throw new Error('FAIL: ' + msg); console.log('ok -', msg) }
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -81,7 +112,7 @@ async function until(test, what, ms = 30_000) {
 const shoot = async (page, name) => {
   if (!SHOTS) return
   await page.waitForTimeout(350)
-  await page.screenshot({ path: `${SHOTS}/${name}${MIDI ? '-midi' : ''}${SKEW042 ? '-skew042' : ''}.png` })
+  await page.screenshot({ path: `${SHOTS}/${name}${MIDI ? '-midi' : ''}${SKEW042 ? '-skew042' : ''}${SKEW059 ? '-skew059' : ''}.png` })
 }
 
 // Foundry's hooks: callAll and call run their handlers at once, as Foundry's do.
@@ -207,7 +238,7 @@ settings.set('criticalDamageMaxDice', false)
 settings.set('attackRollVisibility', 'hideAC')
 
 const { Actor5e } = await import('./fvtt/actor5e.mjs')
-const { AttackActivity, SaveActivity, DamageActivity, HealActivity, Collection, Item5e, equip, screen } = await import('./fvtt/activity5e.mjs')
+const { AttackActivity, SaveActivity, DamageActivity, HealActivity, Collection, Item5e, equip, screen, activityTypes, Activity } = await import('./fvtt/activity5e.mjs')
 const { midi, placeables, installMidi } = await import('./fvtt/midi-fake.mjs')
 // dnd5e's ActivityCollection finds activities by type, as the sheet's actions do.
 Collection.prototype.getByType ??= function (type) { return this.contents.filter(activity => activity.type === type) }
@@ -504,8 +535,16 @@ const features = sql(`select array_to_string("rollFeatures", ',') from campaign 
 // From module 0.22.0, wherever uses are made, it makes one at its user too, as asked.
 // Changed on purpose (round 0.41.0 §8.4): from module 0.41.0, damage on its own's choices wherever it's offered.
 // Changed on purpose (item 121): from module 0.56.0, `moreTargets`, last; module 0.42.0 says nothing of it.
-const keptFeatures = `modifiers,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,aloneChoices${SKEW042 ? '' : ',moreTargets'}`
-check(features === keptFeatures, `and that it takes damage a player changed, makes area attacks, makes a use at its user, and, from module 0.23.0, the Gamemaster's rolls as a character, from 0.25.0 each one's result listing its messages${SKEW042 ? '' : ', and from 0.56.0 a use at more targets than its count'} (${features})`)
+// Changed on purpose (item 135): from module 0.62.0, `gmCreatures`, last, kept with the rolls on or off.
+// Changed on purpose (item 174): from module 0.62.0, `asIsTargets`, last, kept with the rolls on or off.
+// Changed on purpose (item 175): from module 0.62.0, `areaCheck`, last, kept with the rolls on or off.
+// Module 0.59.0 says `moreTargets` and none of 0.62.0's three.
+let keptFeatures = 'modifiers,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,aloneChoices'
+if (!SKEW042) keptFeatures += ',moreTargets'
+if (!OLDER) keptFeatures += ',gmCreatures,asIsTargets,areaCheck'
+const since056 = SKEW042 ? '' : ', from 0.56.0 a use at more targets than its count'
+const since062 = OLDER ? '' : ', and from 0.62.0 the creature chosen at the Gamemaster\'s seat, the player\'s targets on a use finished in Foundry, and Place area on an area use\'s card'
+check(features === keptFeatures, `and that it takes damage a player changed, makes area attacks, makes a use at its user, and, from module 0.23.0, the Gamemaster's rolls as a character, from 0.25.0 each one's result listing its messages${since056}${since062} (${features})`)
 
 // The Gamemaster's card says so.
 await gm.reload()
@@ -615,6 +654,19 @@ const ticks = await fireballPicker.getByRole('checkbox').allTextContents()
 check(JSON.stringify(ticks) === JSON.stringify(['Goblin', 'Hobgoblin', 'Ogre', 'Vex, Ally', 'Self, You'])
   && (await fireballPicker.getByRole('checkbox').evaluateAll(boxes => boxes.map(box => box.getAttribute('aria-checked')))).every(on => on === 'false'),
   `whoever is caught in the area is ticked, Thorin himself, as Self, last, none to start with: ${JSON.stringify(ticks)}`)
+// From module 0.62.0 (item 175), which draws Place area on the card, the picker says above its tick
+// list that the Gamemaster can check in Foundry who the area catches; an older module, nothing.
+const areaLine = await fireballPicker.evaluate(d => {
+  const line = [...d.querySelectorAll('p')].find(p => /who the area catches/.test(p.textContent))
+  const first = d.querySelector('[role=checkbox], input[type=checkbox]')
+  return { line: line?.textContent.trim() ?? null, before: !!line && !!first && !!(line.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING) }
+})
+if (!OLDER) {
+  check(areaLine.line === 'Your Gamemaster can check in Foundry who the area catches.' && areaLine.before,
+    `above its tick list the picker says "${areaLine.line}", before the first checkbox`)
+} else {
+  check(areaLine.line === null, `with module ${SKEW042 ? '0.42.0' : '0.59.0'}, nothing is said of who the area catches (${JSON.stringify(areaLine)})`)
+}
 await castAt.getByRole('radio', { name: '4th Level, 1 slot left' }).click()
 await fireballPicker.getByRole('checkbox', { name: 'Goblin', exact: true }).click()
 await fireballPicker.getByRole('checkbox', { name: 'Hobgoblin' }).click()
@@ -2099,6 +2151,10 @@ const companionSlots = () => [1, 2, 3, 4].map(level => thorin.system.spells[`spe
 /** His slots of the 1st to the 4th level set in the game, once the Actions tab's Spell slots shows them. */
 async function setCompanionSlots(values) {
   await thorin.update(Object.fromEntries(values.map((value, i) => [`system.spells.spell${i + 1}.value`, value])))
+  await slotsShown(values)
+}
+/** Waits for the sheet to show Thorin's slots left, the 1st to the 4th, as the game set or spent them. */
+async function slotsShown(values) {
   const shown = values.map((value, i) => `${value} of ${[4, 3, 3, 1][i]} spell slots left`)
   const block = panel.getByRole('region', { name: 'Spell slots', exact: true })
   await until(async () => same(await block.locator('.sr-only').filter({ hasText: 'spell slots left' }).allTextContents(), shown),
@@ -2311,8 +2367,12 @@ if (!SKEW042) {
       && card?.flags?.dnd5e?.transform?.uuid === 'Compendium.dnd5e.actors24.Actor.mmWolf0000000000'
       && thorin.items.get('shapeOfTheWolf0').system.uses.spent === spentBefore + 1 && thorin.name === 'Thorin',
       `its Use posts its card, flagged with the Wolf, spends its use, and transforms no one (${JSON.stringify(used.made.result?.use)})`)
-    await status.getByText('Used at the table · your Gamemaster transforms from its card in Foundry').waitFor({ timeout: 15_000 })
-    check(true, `the tray says the Gamemaster transforms: "${await status.textContent()}"`)
+    // Changed on purpose (module 0.62.0, item 150): the sheet names the creature it turns into
+    // (`form`), so the tray says it. Module 0.59.0 sends no `form`: the tray says it as before.
+    const wolfTray = SKEW059 ? 'Used at the table · your Gamemaster transforms from its card in Foundry'
+      : 'Used at the table · your Gamemaster transforms the targets into a Wolf from its card in Foundry'
+    await status.getByText(wolfTray).waitFor({ timeout: 15_000 })
+    check(true, `the tray says the Gamemaster transforms ${SKEW059 ? 'from its card, naming no creature, with module 0.59.0' : 'the targets into a Wolf'}: "${await status.textContent()}"`)
     // Its own use counted on its row, as dnd5e prepares its "1", and restored from its menu, held.
     await until(async () => /0\/1/.test(await wolfRow.evaluate(el => el.closest('li')?.textContent ?? '')), 'the sheet to show its use spent', 20_000)
     const beforeNone = requests()
@@ -2398,6 +2458,425 @@ if (!SKEW042) {
     await page.keyboard.press('Escape')
     await widePicker.waitFor({ state: 'hidden' })
   }
+}
+
+
+// ---- Batch 20's sections (v0.62): the phone back at 390, its Actions tab a list again ----
+// Last, so that their items and slots touch no earlier check. Module 0.42.0 spends no slot from the
+// app: they're skipped with it.
+if (!SKEW042) {
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  const settings = page.getByRole('dialog', { name: 'Settings' })
+  await settings.waitFor()
+  await settings.getByRole('radiogroup', { name: 'Actions layout' }).getByRole('radio', { name: 'List', exact: true }).click()
+  await page.keyboard.press('Escape')
+  await settings.waitFor({ state: 'detached' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await panel.getByRole('table', { name: 'Actions', exact: true }).waitFor({ state: 'detached', timeout: 20_000 })
+}
+
+// ---- Font of Magic gives a slot back, by its level and what it costs (v0.62, item 144) ----
+// Sorcery Points its own uses, 4 of 5 left; Regain Spell Slot gives a slot back for points, its most
+// the 5th: dnd5e's `1 + @scaling + floor(@scaling / 3)`, written as the module's harness writes it
+// for the stand-in's bare `@scaling` and its rolls, which take no floor() (feature-slots.mjs), to the
+// same 2, 3, 5 and 6 at the 1st to the 4th, where Thorin's slots end. From module 0.62.0 its row says
+// "Regains a spell slot" and its Use opens the picker with "Slot to regain", the levels it may give
+// back and what each costs, the 2nd chosen, the lowest with a slot used; module 0.59.0 sends no
+// `slotBack`, and its Use gives the 1st back as dnd5e's activity does, full or not, for 2 points.
+if (!SKEW042) {
+  const FONT_POINTS = '2 + @scaling + min(@scaling, 2) - min(@scaling, 1)'
+  thorin.items.set('fontOfMagic', new Item5e(thorin, {
+    id: 'fontOfMagic', name: 'Font of Magic', type: 'feat', system: { properties: [], uses: { max: 5, spent: 1, recovery: [{ period: 'lr' }] } },
+    activities: [{
+      id: 'fmRegainSlot0000', name: 'Regain Spell Slot', type: 'utility', affects: '', activation: { type: 'bonus', value: 1 },
+      scaling: { allowed: true, max: '5' },
+      consumption: [{ type: 'itemUses', value: FONT_POINTS }, { type: 'spellSlots', target: '1', value: '-1', scaling: { mode: 'level' } }],
+    }],
+  }))
+  await Hooks.callAll('createItem', thorin.items.get('fontOfMagic'), {}, 'gm')
+  const slotsHad = companionSlots()
+  await setCompanionSlots([4, 2, 1, 0])
+  const fontRow = panel.getByRole('button', { name: /^Font of Magic\b/ }).first()
+  const fontUse = panel.getByRole('button', { name: /^Use Font of Magic\b/ }).first()
+  await fontUse.waitFor({ timeout: 20_000 })
+  await fontRow.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  const fontSays = await fontRow.textContent()
+  const fontPicker = page.getByRole('dialog', { name: /^Font of Magic\b/ })
+  const regain = fontPicker.getByRole('radiogroup', { name: 'Slot to regain' })
+  const pointsLeft = () => 5 - thorin.items.get('fontOfMagic').system.uses.spent
+  if (!SKEW059) {
+    check(/Regains a spell slot/.test(fontSays), `Font of Magic's row says "Regains a spell slot" (${fontSays})`)
+    await fontUse.click()
+    await fontPicker.waitFor({ timeout: 10_000 })
+    const backed = await chipsOf(regain)
+    check(same(backed, [
+      ['1st · full · costs 2', '1st Level, full, costs 2', 'false', true],
+      ['2nd · costs 3', '2nd Level, costs 3', 'true', true],
+      ['3rd · costs 5', '3rd Level, costs 5', 'false', false],
+      ['4th · costs 6', '4th Level, costs 6', 'false', false],
+    ]), `its Use opens the picker with "Slot to regain": the 1st, full, for 2, the 2nd chosen, for 3, the 3rd and 4th greyed, at 5 and 6, more than the 4 points left (${JSON.stringify(backed)})`)
+    await shoot(page, 'phone-font-of-magic')
+    const given = await sent(() => fontPicker.getByRole('button', { name: 'Use', exact: true }).click(), 'a 2nd given back')
+    await until(() => thorin.system.spells.spell2.value === 3, 'the 2nd to be given back', 10_000).catch(() => {})
+    check(given.request.payload.item === 'fontOfMagic' && given.request.payload.activity === 'fmRegainSlot0000' && given.request.payload.slot === 'spell2'
+      && given.made.status === 'done' && same(companionSlots(), [4, 3, 1, 0]) && pointsLeft() === 1,
+      `Use sends it with "spell2", and the game gives the 2nd back, 3 of 3, for 3 points, 1 left (${JSON.stringify({ payload: given.request.payload, slots: companionSlots(), points: pointsLeft() })})`)
+    // With 1 point left: nothing it can pay for. Opened until the sheet says so, every chip greyed,
+    // then once more, so that what it chose while the sheet still said 4 isn't what's read.
+    const before = requests()
+    const reopen = async () => {
+      await fontUse.click()
+      await fontPicker.waitFor({ timeout: 10_000 })
+      return chipsOf(regain)
+    }
+    await until(async () => {
+      const greyed = (await reopen()).every(([, , , enabled]) => !enabled)
+      await page.keyboard.press('Escape')
+      await fontPicker.waitFor({ state: 'hidden' })
+      return greyed
+    }, 'the picker to read 1 point left', 20_000)
+    const again = await reopen()
+    const go = await fontPicker.getByRole('button', { name: 'Use', exact: true }).isDisabled()
+    await page.keyboard.press('Escape')
+    await fontPicker.waitFor({ state: 'hidden' })
+    await wait(1000)
+    check(again.every(([, , checked, enabled]) => checked === 'false' && !enabled) && go && requests() === before,
+      `opened again with 1 point left, every chip is greyed and none chosen, Use held; closed, nothing sent (${JSON.stringify(again)})`)
+  } else {
+    const before = requests()
+    let regainRows = 0
+    const given = await sent(async () => {
+      await fontUse.click()
+      // Module 0.59.0 asks the app nothing of it: a picker, if any, offers no slot to regain.
+      // Either the picker opens or the use is sent at once.
+      await until(async () => (await fontPicker.isVisible()) || requests() > before, 'a picker or the use sent', 10_000)
+      if (await fontPicker.isVisible()) {
+        regainRows = await regain.count()
+        await fontPicker.getByRole('button', { name: 'Use', exact: true }).click()
+      }
+    }, 'Font of Magic with module 0.59.0')
+    await until(() => thorin.system.spells.spell1.value === 5, 'the 1st to be given back', 10_000).catch(() => {})
+    check(!/Regains a spell slot/.test(fontSays) && regainRows === 0 && given.made.status === 'done' && requests() === before + 1
+      && same(companionSlots(), [5, 2, 1, 0]) && pointsLeft() === 2,
+      `with module 0.59.0, its row says nothing of a slot regained, no "Slot to regain", and its Use gives the 1st back, 5 of 4, for 2 points (${JSON.stringify({ said: fontSays, payload: given.request.payload, slots: companionSlots(), points: pointsLeft() })})`)
+    await shoot(page, 'phone-font-of-magic')
+  }
+  // His slots set back as they were before it, as Wild Companion's section sets back his.
+  await setCompanionSlots(slotsHad)
+}
+
+
+// ---- Turn off Cast with no slots left (v0.62, item 139) ----
+// The phone's switch, under Send to the table: off out of the box, disabled with Send off. Off, a
+// spell with none of its own level left is cast higher, asking nothing; on, the picker asks first
+// (Q3), Back leaving it as it was; and with no slot left at all, Cast and a save that would spend
+// one grey, damage goes on its own with nothing spent, an attack is rolled on the phone, and a
+// concentration spell's later part, which spends none, is used as ever. The switch is the app's
+// alone: module 0.59.0 sees the same.
+if (!SKEW042) {
+  const CAST_OFF = 'Cast greys on a spell or feature with no spell slot left for it. Damage still goes to Foundry, and while you concentrate on a spell its later parts are free.'
+  const settings = page.getByRole('dialog', { name: 'Settings' })
+  const cog = async () => {
+    if (!(await settings.isVisible())) {
+      await page.getByRole('button', { name: 'Settings', exact: true }).click()
+      await settings.waitFor()
+    }
+  }
+  const closeCog = async () => {
+    await page.keyboard.press('Escape')
+    await settings.waitFor({ state: 'detached' })
+  }
+  const send = settings.getByRole('switch', { name: 'Send to the table', exact: true })
+  const castOff = settings.getByRole('switch', { name: 'Turn off Cast with no slots left', exact: true })
+  /** A switch flipped as a finger does it: on its label, the input itself being drawn by the track. */
+  const flip = input => input.locator('xpath=ancestor::label[1]').click()
+  /** What a switch shows: checked, disabled and its hint. */
+  const switchLook = input => input.evaluate(el => ({
+    checked: el.checked, disabled: el.disabled, hint: document.getElementById(el.getAttribute('aria-describedby'))?.textContent ?? null,
+  }))
+  await cog()
+  await castOff.waitFor({ timeout: 15_000 })
+  const order = await settings.evaluate(el => [...el.querySelectorAll('input[role=switch]')].map(input => input.closest('label').textContent.trim()))
+  const at = order.findIndex(label => label.startsWith('Turn off Cast with no slots left'))
+  const look = await switchLook(castOff)
+  const aloneOff = !(await settings.getByRole('switch', { name: 'Damage on its own', exact: true }).isChecked())
+  check(order[at - 1]?.startsWith('Damage on its own') && order[at - 2]?.startsWith('Send to the table') && !look.checked && !look.disabled && look.hint === CAST_OFF,
+    `the phone's settings have "Turn off Cast with no slots left" under Send to the table, after Damage on its own, off, hinted "${look.hint}" (${JSON.stringify(order)})`)
+  await shoot(page, 'phone-cast-off-switch')
+  await flip(send)
+  await until(async () => (await switchLook(castOff)).disabled, 'the switch disabled with Send off', 5_000).catch(() => {})
+  const sendOff = await switchLook(castOff)
+  await flip(send)
+  await until(async () => !(await switchLook(castOff)).disabled, 'the switch enabled again', 5_000).catch(() => {})
+  const sendOn = await switchLook(castOff)
+  check(sendOff.disabled && !sendOff.checked && sendOff.hint === 'Turn on Send to the table first.' && !sendOn.disabled && !sendOn.checked && sendOn.hint === CAST_OFF,
+    `with Send to the table off it's disabled, hinted "${sendOff.hint}"; Send back on, as it was`)
+  await closeCog()
+
+  // Off, with no 1st left: Bless is cast at the 2nd, asking nothing.
+  const slotPrompt = page.getByRole('dialog', { name: 'Cast with a 2nd-level spell slot?' })
+  const blessCast = panel.getByRole('button', { name: 'Cast Bless' })
+  await setCompanionSlots([0, 3, 3, 1])
+  await blessCast.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await blessCast.click()
+  await blessPicker.waitFor()
+  const quietly = await sent(() => blessPicker.getByRole('button', { name: 'Cast', exact: true }).click(), 'Bless at the 2nd, the switch off')
+  check(quietly.request.payload.item === 'bless' && quietly.request.payload.slot === 'spell2' && quietly.made.status === 'done' && await slotPrompt.count() === 0,
+    `with the switch off and no 1st-level slot left, Bless's Cast sends it at the 2nd with no prompt (${JSON.stringify(quietly.request.payload)})`)
+  await blessPicker.waitFor({ state: 'hidden' })
+  // The 2nd it spent on the sheet before it's given back, so that the sheet ends at 3 of 3.
+  await slotsShown([0, 2, 3, 1])
+
+  // On: the picker asks before the 2nd is spent; Back leaves it as it was.
+  await cog()
+  await flip(castOff)
+  await until(async () => (await switchLook(castOff)).checked, 'the switch on', 5_000)
+  await closeCog()
+  await setCompanionSlots([0, 3, 3, 1])
+  await blessCast.click()
+  await blessPicker.waitFor()
+  const castAtRow = blessPicker.getByRole('radiogroup', { name: 'Cast at' })
+  const before = requests()
+  await blessPicker.getByRole('button', { name: 'Cast', exact: true }).click()
+  await slotPrompt.waitFor({ timeout: 10_000 })
+  const asked = await slotPrompt.evaluate(d => ({
+    body: [...d.querySelectorAll('p')].map(p => p.textContent.trim()),
+    buttons: [...d.querySelectorAll('button')].map(b => b.textContent.trim()).filter(Boolean),
+    focused: document.activeElement?.textContent.trim(),
+  }))
+  check(asked.body.includes('No 1st-level spell slots are left for Bless. 3 of 3 left, 2 once it’s spent.') && same(asked.buttons.slice(-2), ['Back', 'Cast']) && asked.focused === 'Back',
+    `switched on, Cast asks "Cast with a 2nd-level spell slot?": "No 1st-level spell slots are left for Bless. 3 of 3 left, 2 once it’s spent.", Cast and Back, focus on Back (${JSON.stringify(asked)})`)
+  await shoot(page, 'phone-slot-confirm')
+  await page.keyboard.press('Escape')
+  await slotPrompt.waitFor({ state: 'hidden' })
+  await wait(1000)
+  const kept = await castAtRow.getByRole('radio', { name: /^2nd Level/ }).getAttribute('aria-checked')
+  check(await blessPicker.isVisible() && kept === 'true' && requests() === before,
+    `Escape keeps the picker and its choice, the 2nd, and sends nothing (${kept})`)
+  await blessPicker.getByRole('button', { name: 'Cast', exact: true }).click()
+  await slotPrompt.waitFor({ timeout: 10_000 })
+  const confirmed = await sent(() => slotPrompt.getByRole('button', { name: 'Cast', exact: true }).click(), 'Bless at the 2nd, confirmed')
+  check(confirmed.request.payload.item === 'bless' && confirmed.request.payload.slot === 'spell2' && confirmed.made.status === 'done',
+    `its Cast sends Bless at the 2nd (${JSON.stringify(confirmed.request.payload)})`)
+  await blessPicker.waitFor({ state: 'hidden' })
+  await slotsShown([0, 2, 3, 1])
+
+  // On, with no slot left: Cast and a save that would spend one grey; the rest go.
+  await setCompanionSlots([0, 0, 0, 0])
+  const fireDamage = panel.getByRole('button', { name: 'Fireball damage, 8d6' })
+  await until(async () => (await blessCast.getAttribute('aria-disabled')) === 'true', "Bless's Cast to grey", 20_000)
+  const greyed = async button => ({ disabled: await button.getAttribute('aria-disabled'), title: await button.getAttribute('title') })
+  const blessLook = await greyed(blessCast)
+  const saveLook = await greyed(fireballChip)
+  const tapped = requests()
+  await blessCast.click({ force: true })
+  await fireballChip.click({ force: true })
+  await wait(1500)
+  check(same(blessLook, { disabled: 'true', title: 'No slots left' }) && same(saveLook, { disabled: 'true', title: 'No slots left' })
+    && requests() === tapped && await page.getByRole('dialog').count() === 0,
+    `with every slot spent, Bless's Cast and Fireball's save chip are greyed, titled "No slots left", and a tap sends nothing (${JSON.stringify({ blessLook, saveLook })})`)
+  await fireballChip.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await shoot(page, 'phone-no-slots-left')
+  // Its damage chip says it goes on its own; its picker offers every level, empty as they are, and
+  // no switch for a slot spent.
+  const freeName = await fireDamage.getAttribute('aria-label')
+  let freeLook = null
+  const freeDamage = await sent(async () => {
+    await fireDamage.click()
+    await fireballPicker.waitFor({ timeout: 10_000 })
+    freeLook = await fireballPicker.evaluate(d => ({
+      switches: d.querySelectorAll('[role=switch]').length,
+      levels: [...d.querySelectorAll('[role=radio]')].map(r => r.disabled || r.getAttribute('aria-disabled') === 'true' ? 'greyed' : 'open'),
+    }))
+    await fireballPicker.getByRole('button', { name: 'Roll damage' }).click()
+  }, "Fireball's damage on its own")
+  check(aloneOff && /goes to the table on its own$/.test(freeName ?? '') && freeLook.switches === 0 && freeLook.levels.length > 0 && freeLook.levels.every(level => level === 'open')
+    && freeDamage.request.kind === 'itemDamage' && freeDamage.request.payload.item === 'fireball' && freeDamage.request.payload.consume === undefined
+    && freeDamage.made.status === 'done' && same(companionSlots(), [0, 0, 0, 0]),
+    `Fireball's damage goes on its own, Damage on its own off, its picker every level and no switch, with nothing spent (${JSON.stringify({ freeName, freeLook, payload: freeDamage.request.payload })})`)
+  const orbBefore = requests()
+  await panel.getByRole('button', { name: 'Chromatic Orb attack, +6' }).click()
+  await status.getByText('Chromatic Orb attack').waitFor({ timeout: 20_000 })
+  await wait(1500)
+  check(requests() === orbBefore && await page.getByRole('dialog').count() === 0,
+    "Chromatic Orb's attack is rolled on the phone, nothing sent")
+  const auraChip = panel.getByRole('button', { name: 'Spirit Guardians (Emanation Save), WIS saving throw DC 14' })
+  if (!(await auraChip.isVisible())) await panel.getByRole('button', { name: /^Spirit Guardians/, expanded: false }).click()
+  await auraChip.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  const auraLook = await auraChip.getAttribute('aria-disabled')
+  const auraPicker = page.getByRole('dialog', { name: 'Spirit Guardians (Emanation Save)' })
+  const aura = await sent(async () => {
+    await auraChip.click()
+    await auraPicker.waitFor()
+    await auraPicker.getByRole('button', { name: /^Use\b/ }).click()
+  }, "Spirit Guardians' save with no slot left")
+  check(auraLook === null && aura.request.payload.item === 'guardians' && aura.made.status === 'done' && same(companionSlots(), [0, 0, 0, 0]),
+    `Spirit Guardians' save each turn, which spends no slot, stays bright and is sent (${JSON.stringify(aura.request.payload)})`)
+  await followed(aura.request.id, "the save's damage").catch(() => {})
+
+  // Off again: Bless's Cast is bright.
+  await cog()
+  await flip(castOff)
+  await until(async () => !(await switchLook(castOff)).checked, 'the switch off', 5_000)
+  await closeCog()
+  await until(async () => (await blessCast.getAttribute('aria-disabled')) === null, "Bless's Cast to brighten", 10_000).catch(() => {})
+  check(await blessCast.getAttribute('aria-disabled') === null && await blessCast.getAttribute('title') === null,
+    "the switch off again, Bless's Cast is bright, though no slot is left")
+  await setCompanionSlots([4, 3, 3, 1])
+}
+
+
+// ---- A spell of another module's kind, cast at the table and finished in Foundry (v0.62, item 174) ----
+// Vine Lash, a 1st-level spell whose one activity is of a kind no dnd5e release has, `homebrew`, as
+// the module's harness registers it (test/fvtt/in-foundry.mjs), at one creature. From module 0.62.0
+// it's cast from the app as it is, at the creature chosen, its slot spent, for the Gamemaster to
+// finish from its card; under Midi-QOL too, through dnd5e's use, as any activity not Midi's own.
+// Module 0.59.0 offers no use of it at all. It holds for a round, so that Tidy 5e's rules list it
+// among his actions, as they do a spell that lasts a round or a minute. In a second fight, the
+// goblin and Thorin, which the Gamemaster's page below is opened in too. His slots are set first,
+// whatever the sections before it left, a 1st among them: it's cast with the switch on or off.
+let vines
+if (!SKEW042) {
+  await setCompanionSlots([4, 3, 3, 1])
+  activityTypes.homebrew ??= class HomebrewActivity extends Activity { static type = 'homebrew'; static title = 'Homebrew' }
+  thorin.items.set('vineLash', new Item5e(thorin, spell('vineLash', 'Vine Lash', 1, {
+    id: 'lash', type: 'homebrew', affects: 'creature', count: 1, activation: { type: 'action', value: 1 },
+    labels: { activation: 'Action', range: '30 ft' },
+  }, { duration: { units: 'round', value: 1 } })))
+  await Hooks.callAll('createItem', thorin.items.get('vineLash'), {}, 'gm')
+  vines = combat('vines')
+  combatant(vines, 'cbVineGob', goblin.actor, { name: 'Goblin', initiative: 17, token: goblin.token })
+  combatant(vines, 'cbVineThorin', thorin, { initiative: 15, token: tokens.thorin })
+  vines.getCombatantsByActor = actor => vines.combatants.filter(cb => cb.actor?.id === actor.id)
+  vines.started = true
+  vines.round = 1
+  Object.defineProperty(game, 'combat', { get: () => game.combats.get('vines'), configurable: true })
+  await Hooks.callAll('createCombat', vines)
+  await until(() => sql('select count(*) from combat') === '1', 'the app to hear of the second fight', 15_000)
+  const lashRow = panel.getByRole('button', { name: /^Vine Lash\b/ }).first()
+  await lashRow.waitFor({ timeout: 20_000 })
+  await lashRow.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  const lashCast = panel.getByRole('button', { name: 'Cast Vine Lash', exact: true })
+  if (!SKEW059) {
+    await lashCast.waitFor({ timeout: 20_000 })
+    const lashSays = await lashRow.textContent()
+    check(/Gamemaster finishes/.test(lashSays) && !/Used in Foundry/.test(lashSays),
+      `Vine Lash, of another module's kind, has Cast, its row saying "Gamemaster finishes", not "Used in Foundry" (${lashSays})`)
+    await lashCast.click()
+    const lashPicker = page.getByRole('dialog', { name: 'Vine Lash' })
+    await lashPicker.waitFor()
+    // One target at its own level, the goblin is tapped, as Hex's is, once the page has heard of
+    // the fight, as it next asks: waited for here, and the check below fails if it never does.
+    const lashGoblin = lashPicker.getByRole('button', { name: /^Goblin\b/ })
+    await lashGoblin.waitFor({ timeout: 15_000 }).catch(() => {})
+    const lashChips = await chipsOf(lashPicker.getByRole('radiogroup', { name: 'Cast at' }))
+    const choose = await lashPicker.getByText('Choose who to cast it at. Up to 1 at 1st level.', { exact: true }).count()
+    const finishing = await lashPicker.getByText('Your Gamemaster finishes it in Foundry from the card.', { exact: true }).count()
+    const lashShown = lashChips[0]?.[2] === 'true' && /^1st/.test(lashChips[0]?.[0]) && choose === 1 && await lashGoblin.count() === 1 && finishing === 1
+    const lashSaid = lashShown ? undefined : await lashPicker.innerText()
+    check(lashShown,
+      `its picker has the slot row, the 1st chosen, "Choose who to cast it at. Up to 1 at 1st level." with the goblin to tap, and "Your Gamemaster finishes it in Foundry from the card." (${JSON.stringify({ lashChips, lashSaid })})`)
+    await shoot(page, 'phone-vine-lash-picker')
+    const slotsBefore = companionSlots()
+    const lashed = await sent(() => lashGoblin.click(), 'Vine Lash')
+    const lashCard = useCard(lashed.request.id)
+    check(lashed.request.payload.item === 'vineLash' && lashed.request.payload.activity === 'lash' && lashed.request.payload.slot === 'spell1'
+      && same(lashed.request.payload.targets, [{ combatId: 'vines', combatantId: 'cbVineGob' }])
+      && lashed.made.status === 'done' && lashed.made.result?.use?.type === 'homebrew' && companionSlots()[0] === slotsBefore[0] - 1,
+      `the goblin tapped, it is sent with "spell1", and the game casts it as it is, a 1st spent (${JSON.stringify({ payload: lashed.request.payload, use: lashed.made.result?.use, slots: companionSlots() })})`)
+    check(same(lashCard?.flags?.dnd5e?.targets?.map(t => t.name), ['Goblin']),
+      `its card is posted with the goblin its target, for the Gamemaster to finish (${JSON.stringify(lashCard?.flags?.dnd5e?.targets ?? null)})`)
+    await status.getByText('Cast at the table · your Gamemaster finishes it from its card in Foundry').waitFor({ timeout: 20_000 })
+    check(true, `the tray says the Gamemaster finishes it: "${await status.textContent()}"`)
+    await shoot(page, 'phone-vine-lash-tray')
+  } else {
+    // Module 0.59.0 offers no use of a kind outside its own (its `USES`): the row has nothing to
+    // cast, and says nothing of who finishes it.
+    const lashSays = await lashRow.textContent()
+    const before = requests()
+    await lashRow.click()
+    await wait(1500)
+    check(!/Gamemaster finishes|You finish|Used in Foundry/.test(lashSays) && await lashCast.count() === 0 && requests() === before,
+      `with module 0.59.0, which offers no use of a kind it doesn't know, Vine Lash has no Cast and says nothing of who finishes it; tapped, nothing sent (${lashSays})`)
+    await shoot(page, 'phone-vine-lash-picker')
+    await lashRow.click()
+  }
+}
+
+
+// ---- The Gamemaster's page of Thorin (v0.62, item 139) ----
+// Opened in the Gamemaster's own browser at 1280, as summons opens it: the settings' switch hinted
+// in the Gamemaster's words, naming Thorin.
+if (!SKEW042) {
+  const ashlands = sql("select id from campaign where title = 'Ashlands'")
+  const gmSheet = await context.newPage()
+  gmSheet.on('pageerror', e => problems.push(`pageerror (the Gamemaster's page): ${e.message}`))
+  await gmSheet.setViewportSize({ width: 1280, height: 900 })
+  await gmSheet.goto(`${BASE}/campaigns/${ashlands}/characters/thorin`)
+  await gmSheet.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
+  await gmSheet.getByRole('tab', { name: 'Actions' }).click()
+  await gmSheet.getByRole('button', { name: 'Settings', exact: true }).click()
+  const gmSettings = gmSheet.getByRole('dialog', { name: 'Settings' })
+  await gmSettings.waitFor()
+  const gmCastOff = gmSettings.getByRole('switch', { name: 'Turn off Cast with no slots left', exact: true })
+  await gmCastOff.waitFor({ timeout: 15_000 })
+  const gmHint = await gmCastOff.evaluate(el => document.getElementById(el.getAttribute('aria-describedby'))?.textContent ?? null)
+  check(gmHint === 'Cast greys on Thorin’s spells and features with no spell slot left for them. Damage still goes to Foundry, and while Thorin concentrates on a spell its later parts are free.',
+    `at the Gamemaster's seat the switch's hint names Thorin: "${gmHint}"`)
+  await shoot(gmSheet, 'gm-cast-off-hint')
+  await gmSheet.keyboard.press('Escape')
+  await gmSettings.waitFor({ state: 'detached' })
+  // Item 174: Vine Lash, at the Gamemaster's seat, is the seat's to finish.
+  const gmPanel = gmSheet.getByRole('tabpanel')
+  const gmLash = gmPanel.getByRole('button', { name: /^Vine Lash\b/ }).first()
+  await gmLash.waitFor({ timeout: 20_000 })
+  const gmLashSays = await gmLash.textContent()
+  const gmBefore = requests()
+  if (!SKEW059) {
+    await gmPanel.getByRole('button', { name: 'Cast Vine Lash', exact: true }).click()
+    const gmLashPicker = gmSheet.getByRole('dialog', { name: 'Vine Lash' })
+    await gmLashPicker.waitFor()
+    const gmFinishing = await gmLashPicker.getByText('You finish it in Foundry from the card.', { exact: true }).count()
+    await gmSheet.keyboard.press('Escape')
+    await gmLashPicker.waitFor({ state: 'hidden' })
+    await wait(1000)
+    check(/You finish/.test(gmLashSays) && !/Gamemaster finishes|Used in Foundry/.test(gmLashSays) && gmFinishing === 1 && requests() === gmBefore,
+      `at the Gamemaster's seat Vine Lash's row says "You finish", its picker "You finish it in Foundry from the card."; closed, nothing sent (${gmLashSays})`)
+  } else {
+    check(!/You finish|Gamemaster finishes|Used in Foundry/.test(gmLashSays) && await gmPanel.getByRole('button', { name: 'Cast Vine Lash', exact: true }).count() === 0,
+      `with module 0.59.0, at the Gamemaster's seat Vine Lash has no Cast and says nothing of who finishes it, as before (${gmLashSays})`)
+  }
+  // Item 175: Fireball's picker, in the fight, says above its tick list that the seat can check in
+  // Foundry who the area catches; module 0.59.0 draws no Place area, so says nothing.
+  await gmPanel.getByRole('button', { name: 'Fireball, DEX saving throw DC 15' }).click()
+  const gmFireball = gmSheet.getByRole('dialog', { name: 'Fireball' })
+  await gmFireball.waitFor()
+  await gmFireball.getByRole('checkbox').first().waitFor({ timeout: 10_000 })
+  const gmAreaLine = await gmFireball.evaluate(d => {
+    const line = [...d.querySelectorAll('p')].find(p => /who the area catches/.test(p.textContent))
+    const first = d.querySelector('[role=checkbox], input[type=checkbox]')
+    return { line: line?.textContent.trim() ?? null, before: !!line && !!first && !!(line.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING) }
+  })
+  await shoot(gmSheet, 'gm-area-line')
+  await gmSheet.keyboard.press('Escape')
+  await gmFireball.waitFor({ state: 'hidden' })
+  await wait(1000)
+  if (!SKEW059) {
+    check(gmAreaLine.line === 'You can check in Foundry who the area catches.' && gmAreaLine.before && requests() === gmBefore,
+      `at the Gamemaster's seat Fireball's picker says "${gmAreaLine.line}" above its tick list; closed, nothing sent`)
+  } else {
+    check(gmAreaLine.line === null && requests() === gmBefore,
+      `with module 0.59.0, at the Gamemaster's seat Fireball's picker says nothing of who the area catches (${JSON.stringify(gmAreaLine)})`)
+  }
+  await gmSheet.close()
+}
+
+
+// The second fight over.
+if (vines) {
+  game.combats.delete('vines')
+  await Hooks.callAll('deleteCombat', vines)
+  await until(() => sql('select count(*) from combat') === '0', 'the second fight to end in the app', 15_000)
 }
 
 await finish()

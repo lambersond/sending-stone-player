@@ -13,6 +13,7 @@ import {
 } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
 import type { TableSeat } from '@/types/character'
+import type { RollKind } from '@/types/roll'
 
 /*
  * Transformations with a choice, from module 0.59.0 (item 132), at each seat: under Midi-QOL, the
@@ -69,19 +70,22 @@ describe('a transformation with a choice at each seat, from module 0.59.0', () =
     globalThis.localStorage.setItem(TOASTS_KEY, 'off')
   })
 
-  it.each<[string, TableSeat | undefined, number]>([
-    ['the player’s', undefined, 1],
-    ['the Gamemaster’s', GM, 0],
+  it.each<[string, TableSeat | undefined, RollKind[], number]>([
+    ['the player’s', undefined, ['use', 'summonCreatures'], 1],
+    // Changed on purpose (item 135): from module 0.62.0 the Gamemaster's seat lists the creatures
+    // where it takes the listing (`gmCreatures`), and casts it; with an older module, not.
+    ['the Gamemaster’s', GM, ['use', 'summonCreatures'], 1],
+    ['the Gamemaster’s', GM, ['use'], 0],
   ])(
-    'casts Polymorph by Challenge Rating as it’s cast from %s seat: %p Cast',
-    async (_seat, seat, polymorphs) => {
+    'casts Polymorph by Challenge Rating as it’s cast from %s seat, taking %j: %p Cast',
+    async (_seat, seat, kinds, polymorphs) => {
       const user = userEvent.setup()
       const pane = (
         <CharacterPane
           characterId='char-thorin'
           name='Thorin'
           sheet={transformingSheet()}
-          rollsToTable={['use', 'summonCreatures']}
+          rollsToTable={kinds}
         />
       )
       render(
@@ -159,18 +163,34 @@ const LISTED = {
   },
 }
 
-/** Thorin with Shape of the Wolf, a feature into the Wolf alone, as dnd5e uses it. */
-const wolfShapeSheet = () => {
+/**
+ * Thorin with Shape of the Wolf, a feature into the Wolf alone: a transformation the app uses
+ * itself, with one way, which from module 0.62.0 the sheet says is into set creatures (`set`),
+ * standing for the preset path rather than dnd5e's own; or, `marked`, one used as it is, its card
+ * finished in Foundry, the creature it turns into named (`form`), as the module sends dnd5e's own.
+ */
+const wolfShapeSheet = (marked = false) => {
   const sheet = summoningSheet()
   const [packOfWolves] = sheet.features[0].features
+  const transform = transformUse('swTransform', {
+    profiles: [transformProfile('wolfProfile00000', 'Wolf')],
+    // Changed on purpose (item 150): from module 0.62.0, into a set creature, said so.
+    set: true,
+  })
   sheet.features[0].features.push({
     ...packOfWolves,
     id: 'shapeOfTheWolf0',
     name: 'Shape of the Wolf',
     uses: counted(1, 1, { item: 'shapeOfTheWolf0' }),
-    activity: transformUse('swTransform', {
-      profiles: [transformProfile('wolfProfile00000', 'Wolf')],
-    }),
+    activity: marked
+      ? {
+          id: 'swTransform',
+          type: 'transform',
+          targets: transform.targets,
+          inFoundry: true,
+          form: 'Wolf',
+        }
+      : transform,
   })
   return toTableSheet(sheet, GAME)
 }
@@ -260,7 +280,9 @@ describe('a transformation’s request and tray words, from module 0.59.0 (item 
     },
   )
 
-  it('uses Shape of the Wolf at once, with nothing to pick, in its one way, and says the Gamemaster transforms the targets', async () => {
+  // Changed on purpose (item 150): from module 0.62.0, the tray names the set creature it
+  // transforms into.
+  it('uses Shape of the Wolf at once, with nothing to pick, in its one way, and says the Gamemaster transforms the targets into a Wolf', async () => {
     const user = userEvent.setup()
     const posted = answering({ 'req-1': CAST })
     render(
@@ -293,7 +315,47 @@ describe('a transformation’s request and tray words, from module 0.59.0 (item 
     await waitFor(
       () =>
         expect(screen.getByRole('status')).toHaveTextContent(
-          'Used at the table · your Gamemaster transforms the targets from the card',
+          'Used at the table · your Gamemaster transforms the targets into a Wolf from the card',
+        ),
+      { timeout: 5000 },
+    )
+  })
+
+  // Module 0.62.0 (item 150): one used as it is, its card finished in Foundry, names the creature
+  // the sheet says it turns into.
+  it('uses a marked Shape of the Wolf as it is, and says the Gamemaster transforms the targets into a Wolf from its card in Foundry', async () => {
+    const user = userEvent.setup()
+    const posted = answering({ 'req-1': CAST })
+    render(
+      <CharacterPane
+        characterId='char-thorin'
+        name='Thorin'
+        sheet={wolfShapeSheet(true)}
+        rollsToTable={['use', 'summonCreatures']}
+      />,
+    )
+    await show(user, 'Features')
+
+    await user.click(
+      screen.getByRole('button', { name: 'Use Shape of the Wolf' }),
+    )
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(posted[0]).toEqual({
+      kind: 'use',
+      item: 'shapeOfTheWolf0',
+      activity: 'swTransform',
+      targets: [],
+      slot: null,
+      mode: 0,
+      explicit: false,
+      extras: [],
+      dice: [],
+    })
+    await waitFor(
+      () =>
+        expect(screen.getByRole('status')).toHaveTextContent(
+          'Used at the table · your Gamemaster transforms the targets into a Wolf from its card in Foundry',
         ),
       { timeout: 5000 },
     )

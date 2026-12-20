@@ -1,5 +1,5 @@
 import { kindsWhere, ROLL_KIND_INFO } from '@/constants/roll-kinds'
-import type { RollRequestInput } from '@/types/roll'
+import type { RollKind, RollKindInfo, RollRequestInput } from '@/types/roll'
 import type {
   DiceAnswerCommand,
   HeldRollRequest,
@@ -21,6 +21,20 @@ import type {
 export const GM_UNSENT: ReadonlySet<string> = new Set(
   kindsWhere(kind => 'gm' in ROLL_KIND_INFO[kind]),
 )
+
+/**
+ * Whether the campaign's Gamemaster sends this kind as a character: any not in `GM_UNSENT`; and
+ * from module 0.62.0, one in it whose flag of the hello's (`gmWith`) the campaign's stored roll
+ * features hold, as a summoning's creatures listed where its hello says `gmCreatures`.
+ */
+export function gmSends(
+  kind: RollKind,
+  rollFeatures: readonly string[],
+): boolean {
+  if (!GM_UNSENT.has(kind)) return true
+  const info: RollKindInfo = ROLL_KIND_INFO[kind]
+  return info.gmWith !== undefined && rollFeatures.includes(info.gmWith)
+}
 
 /** A held roll as the module is sent it. */
 export function toCommand(request: HeldRollRequest): RollCommand {

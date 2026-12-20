@@ -2,6 +2,7 @@ import { characterSheet, sheetAction } from '@/mocks/sending-stone'
 import type {
   CharacterSheet,
   DamagePreview,
+  KnownUseKind,
   SheetAction,
   SheetUse,
   TableDamagePlan,
@@ -28,7 +29,7 @@ function planned(
 }
 
 /** An activity the game uses, as the module describes it. */
-export function usedBy(id: string, type: SheetUse['type']): SheetUse {
+export function usedBy(id: string, type: KnownUseKind): SheetUse {
   return {
     id,
     type,

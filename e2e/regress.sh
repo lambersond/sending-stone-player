@@ -69,12 +69,27 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # scaled 2; with no 1st left, the 1st not to be chosen and the 2nd preset; at 1280 in a table too
 # (item 131).
 # v0.60: Show's All and Prepared a radio group, one Tab stop, the arrows choosing (item 153).
-run uses 196 SHOTS=$O/shots-uses
-run uses 194 MIDI=1 SHOTS=$O/shots-uses
-# Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned down;
-# and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text; the
-# transformation Foundry's, in a table too.
-run uses 141 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
+# v0.62 (batch 20): Font of Magic's slot given back, its picker's "Slot to regain" saying what each
+# level costs, those past the points left greyed, the 2nd chosen (item 144); Turn off Cast with no
+# slots left, its switch and hint, Bless asked before a higher slot is spent, Cast and a save that
+# would spend one greyed with none left, damage, an attack and a concentration's later part going
+# still, and the Gamemaster's page hinting it of Thorin (item 139); Vine Lash, of another module's
+# kind, cast at the goblin and finished from its card, "You finish" at the Gamemaster's seat
+# (item 174); above Fireball's tick list, at both seats, that who the area catches can be checked in
+# Foundry (item 175). And a fourth run, with module 0.59.0 (below).
+run uses 220 SHOTS=$O/shots-uses
+run uses 218 MIDI=1 SHOTS=$O/shots-uses
+# Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned
+# down; and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text; the
+# transformation Foundry's, in a table too; and of batch 20 only Fireball's picker, saying nothing
+# of the area, as 0.42.0 spends no slot from the app.
+run uses 142 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
+# Module 0.59.0, from before batch 20: all of it, the app's answers of format 2 turning nothing of
+# 0.59.0's off (Wild Companion's slot way, Shape of the Wolf used as it is), its tray naming no
+# Wolf, as 0.59.0 sends no `form`, and the app keeping no feature 0.62.0 says: Font of Magic's 1st
+# given back as 0.59.0 gives it, Vine Lash with nothing to cast, as 0.59.0 offers no use of a kind
+# it doesn't know, no area line. And the switch, the app's alone, as in the plain run.
+run uses 213 SKEW=059 MODULE=$O/module-0.59.0 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts
 run prompts 25 MIDI=1 SHOTS=$O/shots-prompts
 run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027
@@ -380,30 +395,46 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # line and dnd5e's dialog with Large chosen; Pack of Wolves used at once; the Gamemaster's seat; the
 # keyboard and the layout at 390, dnd5e's fourteen creatures listed, Conjure Animals' chips whole
 # and the tray's line; and module 0.53.0, which casts none. v0.58 (item 129): the 2024 Conjure
-# Animals, its creature found nowhere, "No creature in Foundry", cast at the 4th with only its level
-# asked, nothing placed, "…places one by hand", and at the Gamemaster's seat "…you place one by
-# hand"; with module 0.53.0 "Used in Foundry" and no Cast. v0.58 (item 130): the app answers summons:
-# 2; Conjure Animals' How many and Creature rows; Choose…, its six Beasts from the campaign's
+# Animals, its creature found nowhere, cast at the 4th with only its level asked, nothing placed;
+# since v0.62 (item 174) its row "Gamemaster finishes" and the tray's "…your Gamemaster finishes it
+# from its card in Foundry", and at the Gamemaster's seat "…you finish it from its card in Foundry";
+# with module 0.53.0 "Used in Foundry" and no Cast. v0.58 (item 130): the app answers summons: 2;
+# Conjure Animals' How many and Creature rows; Choose…, its six Beasts from the campaign's
 # compendium listed strongest first, searched, the arrows' check, Choose Wolf, focus on Back then on
 # Change…; cast with the Wolf, the tray's "…places 2 × Wolf", the card's line and the Gamemaster's
 # Shift-click words; the card's Summon placing the Wolves without dnd5e's compendium browser and
 # Shift-click opening it; the list at 390 and 1280, nothing of it below Choose; the Gamemaster's
-# seat choosing none; and module 0.57.0, its picker's Creature row with no Choose…, nothing listed
-# or sent, the browser opened. v0.59 (item 123): at 390, Tab reaching only the chosen Creature and
-# Type, then Cast, one stop a row; Right on Bat choosing Cat, focus with it, Left back and Left
-# again wrapping to Owl. v0.59 (item 132): the hello's transforms and the app's transforms: 1;
-# Polymorph cast from the player, Choose… listing its seven Beasts at the 4th, the Wolf chosen, cast
-# at Gorrak, the tray's "…transforms Gorrak into a Wolf from the card", the card's flag and line;
-# its Transform making Gorrak the Wolf with no browser, Shift-click opening it; the picker at 390
-# and 1280; Shapes of the Pack's Form by level, the arrows, cast as the Riding Horse; under MIDI=1
-# Polymorph Midi-QOL's own, Gorrak transformed as it's cast; and with modules 0.53.0, 0.57.0 and
-# 0.58.0 no Cast for Polymorph, 0.58.0 using Shapes of the Pack and Shape of the Wolf as they are.
-run summons 68 SHOTS=$O/shots-summons
-run summons 59 MIDI=1
-run summons 68 DND5E6=1
+# seat choosing none, or from module 0.62.0 (item 135) offering Choose… too; and module 0.57.0, its
+# picker's Creature row with no Choose…, nothing listed or sent, the browser opened. v0.59
+# (item 123): at 390, Tab reaching only the chosen Creature and Type, then Cast, one stop a row;
+# Right on Bat choosing Cat, focus with it, Left back and Left again wrapping to Owl. v0.59
+# (item 132): the hello's transforms and the app's transforms: 1; Polymorph cast from the player,
+# Choose… listing its seven Beasts at the 4th, the Wolf chosen, cast at Gorrak, the tray's
+# "…transforms Gorrak into a Wolf from the card", the card's flag and line; its Transform making
+# Gorrak the Wolf with no browser, Shift-click opening it; the picker at 390 and 1280; Shapes of the
+# Pack's Form by level, the arrows, cast as the Riding Horse; under MIDI=1 Polymorph Midi-QOL's own,
+# Gorrak transformed as it's cast; and with modules 0.53.0, 0.57.0 and 0.58.0 no Cast for
+# Polymorph, 0.58.0 using Shapes of the Pack and Shape of the Wolf as they are.
+# Batch 20 (module 0.62.0, the stand-in's version now): the app's answer's inFoundry: 2,
+# featureSlots: 2 and heldAt: 1; item 135 at the Gamemaster's seat, Conjure Animals' six Beasts
+# listed from it, the Wolf chosen, its × "Clear", cast, "…you place 2 × Wolf", the listing kept from
+# the player's table view; Polymorph's seven listed there, nothing cast, and under MIDI=1 its Cast,
+# the game transforming them as it's cast. Item 174's finishing line above the 2024 Conjure Animals'
+# Cast, "Your Gamemaster finishes it in Foundry from the card.", and at the Gamemaster's seat "You
+# finish" in its row and picker; Q2, its save while Thorin concentrates on it held at the 4th on his
+# sheet, opened in a fight with Gorrak, its picker saying "As cast at the 4th level · no slot spent"
+# in place of the slot row, used at no one, no slot spent and no concentration begun again, and in
+# the plain run, Alice's "Turn off Cast with no slots left" on with every slot spent, the spell's
+# Cast greyed and the save's chip bright, then off; with module 0.58.0 its slot row and a slot
+# spent, given back. Item 181: the held save's damage on its own, its chip asking nothing, no slot
+# named, rolled at the 4th held, 4d8 = 24 with sixes, no slot spent, Thorin's concentration kept;
+# with module 0.58.0 its slot chips, rolled at the preset with nothing spent.
+run summons 80 SHOTS=$O/shots-summons
+run summons 70 MIDI=1
+run summons 79 DND5E6=1
 run summons 6 SKEW=053 MODULE=$O/module-0.53.0
 run summons 38 SKEW=057 MODULE=$O/module-0.57.0
-run summons 57 SKEW=058 MODULE=$O/module-0.58.0
+run summons 62 SKEW=058 MODULE=$O/module-0.58.0
 # Guest access (v0.61, item 107): the Gamemaster lends Bob's Thorin to Carol, who plays Vex; the
 # form's words, the toast, "Played by Carol" and focus; Carol's list, her strip, the Lent pill,
 # Thorin's own sheet and her cog's Give back, at 390 and 360; her Perception check made in Foundry

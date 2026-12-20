@@ -42,6 +42,7 @@ import { Chevron } from '@/components/chevron/chevron'
 import { EntryIcon } from '@/components/entry-icon/entry-icon'
 import { useSheetId } from '@/features/sheet/hooks/use-sheet-ids'
 import { useStoredSet } from '@/hooks/use-stored'
+import { useTableRole } from '@/hooks/use-table-api'
 import { groupActions } from '@/utils/action-groups'
 import { castOf } from '@/utils/casts'
 import type { GroupedSection, Groups } from './types'
@@ -462,6 +463,7 @@ function ActionTableRow({
   const cast = castOf(action, rows.casts)
   const { uses } = action
   const others = otherActivities(action, rows.spellbook)
+  const role = useTableRole()
   // Its range has a column of its own; how it's used is said as a list's row says it.
   const detail = joinParts(
     action.activityName,
@@ -469,6 +471,7 @@ function ActionTableRow({
       cast,
       spent: view.spent,
       foundry: firstInFoundry(action),
+      role,
     }),
     !open && moreNote(others.length),
   )
@@ -543,6 +546,7 @@ function ActionTableRow({
                 damage={rows.damage}
                 onUse={view.uses.damage}
                 verb={verbOf(action)}
+                turnedOff={view.off.damage}
               />
             </span>
           )}
@@ -617,12 +621,14 @@ function ActivityTableRow({
   const cast = castOf(action, rows.casts)
   const { name } = action
   const uses = ownUses(activity, parent)
+  const role = useTableRole()
   // Its range has a column of its own.
   const detail = joinParts(
     ...activityDetail(activity, parent, view.spent, {
       section,
       range: false,
       cast,
+      role,
     }),
   )
   const { onMenu, menu } = useActivityMenu(other, rows.counter)
@@ -688,6 +694,7 @@ function ActivityTableRow({
               damage={rows.damage}
               onUse={view.uses.damage}
               verb={verbOf(action)}
+              turnedOff={view.off.damage}
             />
           </span>
         )}

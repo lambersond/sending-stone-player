@@ -509,8 +509,11 @@ await chip(alice, 'Longsword attack, +6').waitFor({ timeout: 15_000 })
   await manual.waitFor({ timeout: 15_000 })
   const order = await cogOrder(dialog)
   const at = order.findIndex(label => label.startsWith('Damage on its own'))
-  check(order[at - 1]?.startsWith('Send to the table') && order[at + 1]?.startsWith('Enter dice results manually'),
-    `"Damage on its own" right after "Send to the table" and before "Enter dice results manually" (${JSON.stringify(order)})`)
+  // Changed on purpose (item 139): "Turn off Cast with no slots left" follows it, Send to the
+  // table's child too, before "Enter dice results manually".
+  check(order[at - 1]?.startsWith('Send to the table') && order[at + 1]?.startsWith('Turn off Cast with no slots left')
+    && order[at + 2]?.startsWith('Enter dice results manually'),
+    `"Damage on its own" right after "Send to the table", then "Turn off Cast with no slots left", before "Enter dice results manually" (${JSON.stringify(order)})`)
   const look = await switchLook(alone)
   check(/\bml-1\b/.test(look.block) && /\bborder-l\b/.test(look.block) && !/\bborder-t\b/.test(look.block),
     `as its child: set in with a rule at its left, none at its top (${look.block})`)

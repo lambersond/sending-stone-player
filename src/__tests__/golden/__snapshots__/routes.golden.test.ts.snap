@@ -1490,6 +1490,9 @@ exports[`the pages name their sheets, and say which are not open here, for the p
     "campaignId": "c1",
     "actorId": "thorin",
     "role": "gm",
+    "kind": {
+     "not": "summonCreatures"
+    },
     "createdAt": {
      "gt": "2026-10-03T19:30:00.000Z"
     }
@@ -5929,6 +5932,9 @@ exports[`the routes of a companion companion table GET, player, unchanged: compa
     "campaignId": "c1",
     "actorId": "wolfBrakka",
     "role": "gm",
+    "kind": {
+     "not": "summonCreatures"
+    },
     "createdAt": {
      "gt": "2026-10-03T19:30:00.000Z"
     }
@@ -6011,6 +6017,9 @@ exports[`the routes of a companion companion table GET, player, unchanged: compa
     "campaignId": "c1",
     "actorId": "wolfBrakka",
     "role": "gm",
+    "kind": {
+     "not": "summonCreatures"
+    },
     "createdAt": {
      "gt": "2026-10-03T19:30:00.000Z"
     }
@@ -6151,6 +6160,9 @@ exports[`the routes of a companion companion table GET, player: companion table 
     "campaignId": "c1",
     "actorId": "wolfBrakka",
     "role": "gm",
+    "kind": {
+     "not": "summonCreatures"
+    },
     "createdAt": {
      "gt": "2026-10-03T19:30:00.000Z"
     }
@@ -8599,6 +8611,9 @@ exports[`the routes of a sheet table GET, player, its sheet known: table GET, pl
     "campaignId": "c1",
     "actorId": "thorin",
     "role": "gm",
+    "kind": {
+     "not": "summonCreatures"
+    },
     "createdAt": {
      "gt": "2026-10-03T19:30:00.000Z"
     }
@@ -8764,6 +8779,9 @@ exports[`the routes of a sheet table GET, player, its sheet known: table GET, pl
     "campaignId": "c1",
     "actorId": "thorin",
     "role": "gm",
+    "kind": {
+     "not": "summonCreatures"
+    },
     "createdAt": {
      "gt": "2026-10-03T19:30:00.000Z"
     }
@@ -8892,6 +8910,9 @@ exports[`the routes of a sheet table GET, player, unchanged: table GET, player, 
     "campaignId": "c1",
     "actorId": "thorin",
     "role": "gm",
+    "kind": {
+     "not": "summonCreatures"
+    },
     "createdAt": {
      "gt": "2026-10-03T19:30:00.000Z"
     }
@@ -9095,6 +9116,9 @@ exports[`the routes of a sheet table GET, player: table GET, player 1`] = `
     "campaignId": "c1",
     "actorId": "thorin",
     "role": "gm",
+    "kind": {
+     "not": "summonCreatures"
+    },
     "createdAt": {
      "gt": "2026-10-03T19:30:00.000Z"
     }
@@ -15987,7 +16011,7 @@ exports[`the routes of the module events POST, declared too large: events POST, 
 
 exports[`the routes of the module events POST, heartbeat of another session: events POST, heartbeat of another session 1`] = `
 {
-  "body": "{"resend":"hello","features":{"commands":true,"slimSheets":1,"maxBytes":4000000,"midiPrompts":1,"groups":1,"settings":1,"transfers":1,"removals":1,"notes":3,"companions":4,"favorites":1,"dishes":1,"effects":1,"wildShape":2,"aloneChoices":1,"hitPoints":1,"diceAsks":1,"coins":1,"health":1,"quiet":1,"anyAbility":1,"gmRollMessages":1,"summons":2,"moreTargets":1,"inFoundry":1,"featureSlots":1,"transforms":1}}",
+  "body": "{"resend":"hello","features":{"commands":true,"slimSheets":1,"maxBytes":4000000,"midiPrompts":1,"groups":1,"settings":1,"transfers":1,"removals":1,"notes":3,"companions":4,"favorites":1,"dishes":1,"effects":1,"wildShape":2,"aloneChoices":1,"hitPoints":1,"diceAsks":1,"coins":1,"health":1,"quiet":1,"anyAbility":1,"gmRollMessages":1,"summons":2,"moreTargets":1,"inFoundry":2,"featureSlots":2,"transforms":2,"heldAt":1}}",
   "calls": "[
  {
   "model": "campaign",
@@ -16033,7 +16057,7 @@ exports[`the routes of the module events POST, heartbeat of another session: eve
 
 exports[`the routes of the module events POST, heartbeat: events POST, heartbeat 1`] = `
 {
-  "body": "{"features":{"commands":true,"slimSheets":1,"maxBytes":4000000,"midiPrompts":1,"groups":1,"settings":1,"transfers":1,"removals":1,"notes":3,"companions":4,"favorites":1,"dishes":1,"effects":1,"wildShape":2,"aloneChoices":1,"hitPoints":1,"diceAsks":1,"coins":1,"health":1,"quiet":1,"anyAbility":1,"gmRollMessages":1,"summons":2,"moreTargets":1,"inFoundry":1,"featureSlots":1,"transforms":1}}",
+  "body": "{"features":{"commands":true,"slimSheets":1,"maxBytes":4000000,"midiPrompts":1,"groups":1,"settings":1,"transfers":1,"removals":1,"notes":3,"companions":4,"favorites":1,"dishes":1,"effects":1,"wildShape":2,"aloneChoices":1,"hitPoints":1,"diceAsks":1,"coins":1,"health":1,"quiet":1,"anyAbility":1,"gmRollMessages":1,"summons":2,"moreTargets":1,"inFoundry":2,"featureSlots":2,"transforms":2,"heldAt":1}}",
   "calls": "[
  {
   "model": "campaign",

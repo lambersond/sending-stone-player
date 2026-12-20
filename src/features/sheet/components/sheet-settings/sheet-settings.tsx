@@ -20,7 +20,7 @@ import {
 } from 'lucide-react'
 import { LayoutPicker } from '../actions-layout/layout-picker'
 import { COG_ACTION } from './constants'
-import { aloneHint } from './utils'
+import { aloneHint, castOffHint } from './utils'
 import { HelpLinks } from '@/components/help-links/help-links'
 import { SwitchTrack } from '@/components/switch-track/switch-track'
 import { ThemeToggle } from '@/components/theme-toggle/theme-toggle'
@@ -37,22 +37,23 @@ import type { SheetSettingsProps } from './types'
 /**
  * The sheet's settings, behind a cog beside its tabs, so that they're at hand from every tab
  * without taking room from them: whether this device sends the player's rolls to the table, and
- * beneath it, where the game takes it, whether their damage goes there on its own; where the game
- * lets them, typing in what their own dice show; whether rolls show as
- * toasts or in a banner, the theme, from v0.44 whether the Character tab shows the favorites too,
- * and how the Actions tab is laid out; and since round 0.39.0,
- * at the player's own seat, Configure Magical Cookbook, which opens their Magical Recipe Book in a
- * modal, and above it, from item 107, what's said of a character's loan, with its button, as the
- * guest's Give back, or its player's Take back, which asks first; and last, in every cog, Help: How
- * to use Sending Stone, which opens the page's Help, where it has one (ROADMAP item 12), then
- * Report a bug and Request a feature. It
- * opens as `ExactAmount`'s popover does, by a click or tap, or Enter or Space, its first setting
- * taking focus; Escape, a click or tap elsewhere, or the cog again closes it. It stays open as
- * settings change, for several to be changed at once.
+ * beneath it, where the game takes it, whether their damage goes there on its own, and from item
+ * 139 whether Cast is turned off on a spell or feature with no spell slot left for it; where the
+ * game lets them, typing in what their own dice show; whether rolls show as toasts or in a banner,
+ * the theme, from v0.44 whether the Character tab shows the favorites too, and how the Actions tab
+ * is laid out; and since round 0.39.0, at the player's own seat, Configure Magical Cookbook, which
+ * opens their Magical Recipe Book in a modal, and above it, from item 107, what's said of a
+ * character's loan, with its button, as the guest's Give back, or its player's Take back, which
+ * asks first; and last, in every cog, Help: How to use Sending Stone, which opens the page's Help,
+ * where it has one (ROADMAP item 12), then Report a bug and Request a feature. It opens as
+ * `ExactAmount`'s popover does, by a click or tap, or Enter or Space, its first setting taking
+ * focus; Escape, a click or tap elsewhere, or the cog again closes it. It stays open as settings
+ * change, for several to be changed at once.
  */
 export function SheetSettings({
   send,
   alone,
+  castOff,
   manualDice,
   toasts,
   characterFavorites,
@@ -150,6 +151,21 @@ export function SheetSettings({
                   on={alone.on}
                   onChange={alone.onChange}
                   disabled={alone.disabled}
+                  child
+                />
+              )}
+              {/* After Damage on its own, Send to the table's child too (item 139). */}
+              {castOff && (
+                <SwitchSetting
+                  label='Turn off Cast with no slots left'
+                  hint={castOffHint(
+                    role === 'gm',
+                    castOff.name,
+                    castOff.disabled,
+                  )}
+                  on={castOff.on}
+                  onChange={castOff.onChange}
+                  disabled={castOff.disabled}
                   child
                 />
               )}

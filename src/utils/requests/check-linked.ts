@@ -29,12 +29,13 @@ import type {
 import type { RollRefusal } from '@/utils/requests/types'
 
 /**
- * Damage on its own's choices, from module 0.41.0, as the row's: the slot named wherever the spell
- * has a pool to cast it with, so that the game rolls and spends at its level, one of its pools,
- * with one left where it spends one; none for anything else, nor for a spell with no pool at or
- * above its level, which the game rolls at its own; the attack mode one of the weapon's, which the
- * sheet lists only where it has more than one; the ammunition one of its, with some left where it
- * fires it spent; and spending only where its use would spend anything.
+ * Damage on its own's choices, from module 0.41.0, as the row's: the slot named where the spell has
+ * a pool to cast it with and isn't held, so that the game rolls and spends at its level, one of its
+ * pools, with one left where it spends one, as from module 0.62.0 a held spell's later part needs
+ * none, which the game rolls at the level held; none for anything else, nor for a spell with no
+ * pool at or above its level, which the game rolls at its own; the attack mode one of the weapon's,
+ * which the sheet lists only where it has more than one; the ammunition one of its, with some left
+ * where it fires it spent; and spending only where its use would spend anything.
  * @param spends - What the row says its use would spend.
  */
 export function checkAloneChoices(
@@ -71,7 +72,9 @@ export function checkAloneChoices(
 
 /**
  * Damage on its own's slot, from module 0.41.0: one of the spell's pools, wherever it has one to
- * cast it with, with one left where it's spent; none where it has none.
+ * cast it with, with one left where it's spent; none where it has none. From module 0.62.0 a held
+ * spell's later part (`heldAt`) may name none, as its use may: the game rolls it at the level held,
+ * spending none.
  * @param spent - Whether it's asked to spend one, where its use would.
  */
 function checkAloneSlot(
@@ -85,6 +88,7 @@ function checkAloneSlot(
   // Initiate spell, has no pool to name: none named, the game rolls it at its own level, and finds
   // none left where it's asked to spend one.
   if (pools && pools.length > 0) {
+    if (action.heldAt && input.slot === undefined) return undefined
     const pool = pools.find(({ id }) => id === input.slot)
     if (!pool) return 'slot'
     if (spent && pool.value <= 0) return 'slots'

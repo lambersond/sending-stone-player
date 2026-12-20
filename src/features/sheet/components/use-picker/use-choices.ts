@@ -2,11 +2,14 @@ import { useState } from 'react'
 import { useSummonChoices } from './use-summon-choices'
 import { useTransformChoices } from './use-transform-choices'
 import {
+  backChips,
+  backPoints,
   choicesOf,
   defaultSlot,
   optionsOf,
   overOf,
   picked,
+  poolChips,
   poolRow,
   selfTarget,
   whomOf,
@@ -18,46 +21,58 @@ import {
   offeredTransforms,
   transformOf,
 } from '@/features/sheet/utils/transforms'
+import { slotBackOf } from '@/utils/action-groups'
 import { castAtLevel, castOf } from '@/utils/casts'
 import { friendly, selfDefault } from '@/utils/uses'
 import type { Options, Picked, Picking, Targeting } from './types'
+import type { ShownCounter } from '@/types/counters'
 import type { CastIndex, SheetSpellSection } from '@/types/sending-stone'
 import type { TableCombat, TableCombatant } from '@/types/table'
 
 /**
  * An attack's or a use's choices as they're made: the slot, or the level, the ammunition and the
- * attack mode, each preset as the game would have it, and the slots' row as `poolRow` has it; for
- * one that enchants, the way it enchants,
- * of those offered at the level chosen; for one that summons, from module 0.54.0, the creature,
- * type and size, as `useSummonChoices` has them; for a transformation with a choice, from module
- * 0.59.0, the way and creature, as `useTransformChoices` has them, made with what's chosen, and
- * where the game makes it as it's cast at someone; and whom at, as `whomOf` has it, picked by its
- * `targeting`: those ticked, a use made at its user by default with them ticked already, as Self,
- * and what the targets are searched by; and from module 0.56.0 the warning where more are ticked
- * than it takes (`overOf`). Where it lists no one though it would pick, `whom` says why (item 119),
- * a constant companion with no token (`targetless`) being on no scene.
+ * attack mode, each preset as the game would have it, and the slots' row as `poolRow` has it, its
+ * chips as `poolChips` has them, or from module 0.62.0 for a slot given back as `backChips` has
+ * them, held while none is chosen, as where every level costs more than is left; for one that
+ * enchants, the way it enchants, of those offered at the level chosen; for one that summons, from
+ * module 0.54.0, the creature, type and size, as `useSummonChoices` has them; for a transformation
+ * with a choice, from module 0.59.0, the way and creature, as `useTransformChoices` has them, made
+ * with what's chosen, and where the game makes it as it's cast at someone; and whom at, as
+ * `whomOf` has it, picked by its `targeting`: those ticked, a use made at its user by default with
+ * them ticked already, as Self, and what the targets are searched by; and from module 0.56.0 the
+ * warning where more are ticked than it takes (`overOf`). Where it lists no one though it would
+ * pick, `whom` says why (item 119), a constant companion with no token (`targetless`) being on no
+ * scene.
  */
 export function useChoices({
   picking,
   combat,
   spellbook,
   casts,
+  counters,
   last,
   areas,
   selfTargets,
   targetless,
   moreTargets,
+  asIsTargets,
   onPick,
 }: {
   picking: Exclude<Picking, { kind: 'alone' }>
   combat?: TableCombat
   spellbook: SheetSpellSection[]
   casts: CastIndex
+  /** The counters the sheet shows spent from here, by key, which pay for a slot given back. */
+  counters: ReadonlyMap<string, ShownCounter>
   last?: string
   areas: boolean
   selfTargets: boolean
   targetless: boolean
   moreTargets: boolean
+  /**
+   * Whether the game takes the player's targets on a use finished in Foundry, from module 0.62.0.
+   */
+  asIsTargets: boolean
   onPick: (picked: Picked) => void
 }) {
   const { action } = picking
@@ -68,12 +83,17 @@ export function useChoices({
   )
   // A spell an item casts is cast at the level it's cast at by default, unless chosen otherwise.
   const cast = castOf(action, casts)
-  const [slot, setSlot] = useState(defaultSlot(action, spellbook, casts))
+  // From module 0.62.0, what's left to pay for a slot given back with, such as Sorcery Points.
+  const slotBack = slotBackOf(action)
+  const left = slotBack && backPoints(action, counters)
+  const [slot, setSlot] = useState(defaultSlot(action, spellbook, casts, left))
   const [ammo, setAmmo] = useState(
     ammunition.find(({ quantity }) => quantity > 0)?.id,
   )
   const [mode, setMode] = useState(modes[0]?.value)
-  // A use made at its user by default has them ticked already, as Self.
+  // A use made at its user by default has them ticked already, as Self. Such a use offers Self
+  // whether or not the game takes the player's targets on a use finished in Foundry (`offersSelf`),
+  // so `asIsTargets` has no say in it.
   const usable = picking.kind === 'use'
   const self = usable ? selfTarget(action, combat, selfTargets) : undefined
   const preset = self && selfDefault(action) ? self : undefined
@@ -130,6 +150,11 @@ export function useChoices({
     ((!enchant || offeredProfiles(enchant, level).length > 0) &&
       (!summon || offeredSummons(summon, level).length > 0) &&
       (!transform || offeredTransforms(transform, level).length > 0))
+  const chips = slotBack
+    ? backChips(pools, slotBack, left)
+    : poolChips(pools, spends, choosableAt, row.least)
+  // A slot given back waits for its level, where there's a choice and none could be chosen.
+  const slotHeld = !!slotBack && pools.length > 0 && !slot
   // Whom at.
   const whom = whomOf({
     picking,
@@ -140,6 +165,7 @@ export function useChoices({
     selfTargets,
     targetless,
     moreTargets,
+    asIsTargets,
     preset,
     helpful,
     base,
@@ -171,6 +197,8 @@ export function useChoices({
     transforming,
     row,
     choosableAt,
+    chips,
+    slotHeld,
     whom,
     targeting,
     over,

@@ -1088,6 +1088,16 @@ describe('utils/roll-requests', () => {
       ).toBeUndefined()
     })
 
+    // Module 0.62.0 (Q2): a held spell's later part is counted at the level it's held at, whatever
+    // slots are left, with none chosen.
+    it('takes as many targets as a held part takes at the level it’s held at, from module 0.62.0 (Q2)', () => {
+      const held = cleric(0, 0)
+      const bless = held.actions[0].actions[2]
+      held.actions[0].actions[2] = { ...bless, consumesSlot: false, heldAt: 3 }
+      const four = ['c-goblin', 'c-hob', 'c-ogre', 'c-vex']
+      expect(check(useRequest('bless', 'blessing', four), held)).toBeUndefined()
+    })
+
     it('takes more targets than a count where the game takes them, from module 0.56.0, but where it holds the count', () => {
       const four = ['c-goblin', 'c-hob', 'c-ogre', 'c-vex']
       const more = (input: RollRequestInput, sheet = cleric()) =>
@@ -1101,6 +1111,37 @@ describe('utils/roll-requests', () => {
       expect(more(useRequest('bless', 'blessing', four), held)).toBe('target')
       // One used on its user alone takes no one, whatever the game takes.
       expect(more(useRequest('wind', 'breather', ['c-vex']))).toBe('target')
+    })
+
+    // Module 0.62.0 (item 174): a use finished in Foundry takes the player's targets, and its user
+    // where the game makes a use at them, where the game takes them, as many as it takes; and
+    // none where it doesn't.
+    it('takes targets, and its user, for a use finished in Foundry only where the game takes them, from module 0.62.0, as many as it takes', () => {
+      const marked = cleric()
+      const bless = marked.actions[0].actions[2]
+      bless.activity = { ...bless.activity!, inFoundry: true }
+      const two = useRequest('bless', 'blessing', ['c-goblin', 'c-hob'])
+      const four = useRequest('bless', 'blessing', [
+        'c-goblin',
+        'c-hob',
+        'c-ogre',
+        'c-vex',
+      ])
+      const asIs = (input: RollRequestInput) =>
+        checkRoll(input, marked, [fight], 'actor-thorin', undefined, [
+          'asIsTargets',
+        ])
+      expect(check(two, marked)).toBe('target')
+      expect(asIs(two)).toBeUndefined()
+      expect(asIs(four)).toBe('target')
+      const atSelf = useRequest('bless', 'blessing', [], { self: true })
+      const selfAsIs = (features: string[]) =>
+        checkRoll(atSelf, marked, [fight], 'actor-thorin', undefined, [
+          'selfTargets',
+          ...features,
+        ])
+      expect(selfAsIs([])).toBe('target')
+      expect(selfAsIs(['asIsTargets'])).toBeUndefined()
     })
 
     it.each([
@@ -4629,6 +4670,31 @@ describe('utils/roll-requests for concentration, charges and Heroic Inspiration,
   })
 })
 
+/** Ember's Font of Magic giving a slot back at this one (module 0.62.0), as her sheet stands. */
+const regain = (slot?: string) =>
+  charge({
+    kind: 'use',
+    item: 'fontOfMagic',
+    activity: 'fmRegain',
+    targets: [],
+    ...(slot && { slot }),
+  })
+
+// Module 0.62.0 (item 144): the slot an activity of anything but a spell gives back, at a level it
+// names; how full it is and what it costs are the game's to say.
+describe('utils/roll-requests for a slot given back, from module 0.62.0', () => {
+  it.each<[string, string | undefined, string | undefined]>([
+    ['none named, its own', undefined, undefined],
+    ['one of its levels', 'spell2', undefined],
+    ['one of its levels that is full', 'spell1', undefined],
+    ['a level it gives none back at', 'spell4', 'slot'],
+    ['pact magic', 'pact', 'slot'],
+    ['a cantrip’s', 'spell0', 'slot'],
+  ])('checks %s', (_name, slot, refusal) => {
+    expect(regain(slot)).toBe(refusal)
+  })
+})
+
 /** Thorin's sheet, with his rapier, which dnd5e gives Elven Accuracy, and his greataxe. */
 const elven = (rapier = rapierAction()) =>
   characterSheet({
@@ -5232,6 +5298,40 @@ describe("utils/roll-requests, damage on its own's choices, from module 0.41.0",
         ),
       ).toBe('mode')
     }
+  })
+})
+
+// Module 0.62.0 (item 181): a held spell's later part's damage on its own, at the level held.
+describe("utils/roll-requests, damage on its own of a held spell's later part, from module 0.62.0", () => {
+  /**
+   * Burning Hands as a later part held at 2nd level, as module 0.62.0 sends it: the level held's
+   * 4d6, no level offered, no slot spent; Thorin with none left.
+   */
+  const later = burningHandsAction({
+    consumesSlot: false,
+    tableDamage: {
+      normal: handsPlan().choices![0].normal,
+      critical: null,
+      choices: [],
+      spends: [],
+    },
+  })
+  const held = handsSheet({ ...later, heldAt: 2 }, aloneSpells(0, 0))
+
+  it('takes it with no slot named, as its use, at the dice of the level held', () => {
+    expect(checkAlone(handsAlone(4), held)).toBeUndefined()
+    expect(checkAlone(handsAlone(3), held)).toBe('dice')
+    // A slot named is still one of its pools, none left or some, as its use's.
+    expect(checkAlone(handsAlone(4, { slot: 'spell2' }), held)).toBeUndefined()
+    expect(checkAlone(handsAlone(4, { slot: 'pact' }), held)).toBe('slot')
+  })
+
+  it('refuses none named where it isn’t held, as before', () => {
+    const unheld = handsSheet(later, aloneSpells(0, 0))
+    expect(checkAlone(handsAlone(4), unheld)).toBe('slot')
+    expect(
+      checkAlone(handsAlone(4, { slot: 'spell1' }), unheld),
+    ).toBeUndefined()
   })
 })
 
