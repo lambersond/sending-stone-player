@@ -208,6 +208,8 @@ at once and, Undo blurred, no toast area holds focus.
 
 ## Questions for the owner
 
+**Answered on 2026-12-21, the owner's word: "Take all nine":** each below as recommended.
+
 - **Q6, item 179's covering (open):** follow a lower start under a resting pointer, never during a
   press, and keep the whole place while focus is in the card (Recommended); keep the place as built;
   follow under focus too, which your 2026-12-14 ruling rules out; or let its time run again while

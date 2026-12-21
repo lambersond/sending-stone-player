@@ -51,6 +51,11 @@ within lines, none added or taken away, so this plan's cites hold on it. Each la
 from the rename lane's head in its repository once it has merged, or from it unmerged if the owner
 hasn't merged it yet, restacked onto the merge after.
 
+Changed on 2026-12-21 to match the landing: the rename lane landed on
+`claude/dazzling-dirac-m8cq54` as the module's dffd17a (from d4e2e0b and 38be772) and the app's
+936d0bc and b2d5b20 (from b771345, 8e37ccf and 4c57026), trees unchanged, pushed and not yet
+merged; each lane starts from those heads.
+
 ## The plans
 
 - [`toast-holds.md`](toast-holds.md): items 178, 179 and 180, the app's toasts: what holds them
@@ -280,6 +285,10 @@ from each run's own count; these are the plan's:
 Nine, each **open**, with what's recommended. With no answer by the commit a question gates, the
 recommended answer is built, but for Q1, which gates `midi-someone`'s module commit 2 and its app
 commit: those wait for it. Words a player sees are yours; those here are proposals.
+
+**Answered on 2026-12-21, your word: "Take all nine".** Each is answered as recommended, the
+first option in its row, so no commit waits: Q1 is the mark, and Q5 today's words, so no new words
+a player sees.
 
 | Q   | Item | The question                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Options (the recommended first)                                                                                                                                                                                                                                                                              | Gates                                      |
 | --- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |

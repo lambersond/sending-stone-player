@@ -182,6 +182,8 @@ Commits 1 and 2 land in lane 1 after `roll-kinds` and `held-damage`; commit 3 in
 
 ## Questions for the owner
 
+**Answered on 2026-12-21, the owner's word: "Take all nine":** each below as recommended.
+
 - **Q1, how the app learns it (open):** Foundry tells the app beforehand that the spell needs
   someone, so the picker asks for a target before anything is sent, and an app not yet updated keeps
   today's behaviour, the spell refused after sending (Recommended; the design's mark, above); stop
