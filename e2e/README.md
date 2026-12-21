@@ -289,7 +289,7 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
     the chat read the page saves from an effect, by a Server Action, and reads the one the click on
     Chat saves, not the epoch its first visit saved.
   - The turn's card's region is read where the page has set it, in a task after the page's own
-    measure (v0.62.0, item 147). The page measures in a frame callback its own listener asks for,
+    measure (v0.61.0, item 147). The page measures in a frame callback its own listener asks for,
     and React sets what it measured in a task after that frame, which a busy machine may run after
     the next frame begins: read within two frames of the key, endturn's part 9 failed so three
     times, the card stepped to the right place but in the third frame: once in the builder's pass on

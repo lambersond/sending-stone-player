@@ -16,7 +16,7 @@ const ROW_BUTTON =
  * chosen, its size, type and Challenge Rating under it, with Change… and a way to let their
  * Gamemaster choose after all. From module 0.59.0 a transformation's too, saying otherwise what
  * happens with none chosen (`empty`), and with no way to let them choose where the game needs one
- * (no `onDrop`). From module 0.62.0 at the Gamemaster's seat too, in its own words
+ * (no `onDrop`). From module 0.61.0 at the Gamemaster's seat too, in its own words
  * (`creatureRowWords`).
  */
 export function SummonCreatureRow({

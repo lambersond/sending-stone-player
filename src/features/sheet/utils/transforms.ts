@@ -93,7 +93,7 @@ export function needsCreature(transform: SheetTransform | undefined): boolean {
 /**
  * Whether a transformation is cast from a seat, from module 0.59.0: any at a seat its player
  * chooses creatures at (`choosing`); elsewhere, as at a companion's pane, or the Gamemaster's
- * with a module before 0.62.0, all but one by Challenge Rating the game transforms its targets into
+ * with a module before 0.61.0, all but one by Challenge Rating the game transforms its targets into
  * as it's cast, which is used in Foundry at a seat that lists no creatures.
  */
 export function transformUsableAt(

@@ -97,7 +97,7 @@ export function isItemCast(action: SheetAction): boolean {
 }
 
 /**
- * The level a spell is cast at: from module 0.62.0, for one of its activities after the first while
+ * The level a spell is cast at: from module 0.61.0, for one of its activities after the first while
  * its character concentrates on it, the level it's held at (`heldAt`), whatever's chosen; for one
  * an item casts, the level chosen, or else the one it's cast at by default; for any other, as its
  * slots make it.

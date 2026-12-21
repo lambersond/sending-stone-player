@@ -69,7 +69,7 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # scaled 2; with no 1st left, the 1st not to be chosen and the 2nd preset; at 1280 in a table too
 # (item 131).
 # v0.60: Show's All and Prepared a radio group, one Tab stop, the arrows choosing (item 153).
-# v0.62 (batch 20): Font of Magic's slot given back, its picker's "Slot to regain" saying what each
+# v0.61 (batch 20): Font of Magic's slot given back, its picker's "Slot to regain" saying what each
 # level costs, those past the points left greyed, the 2nd chosen (item 144); Turn off Cast with no
 # slots left, its switch and hint, Bless asked before a higher slot is spent, Cast and a save that
 # would spend one greyed with none left, damage, an attack and a concentration's later part going
@@ -86,7 +86,7 @@ run uses 218 MIDI=1 SHOTS=$O/shots-uses
 run uses 142 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 # Module 0.59.0, from before batch 20: all of it, the app's answers of format 2 turning nothing of
 # 0.59.0's off (Wild Companion's slot way, Shape of the Wolf used as it is), its tray naming no
-# Wolf, as 0.59.0 sends no `form`, and the app keeping no feature 0.62.0 says: Font of Magic's 1st
+# Wolf, as 0.59.0 sends no `form`, and the app keeping no feature 0.61.0 says: Font of Magic's 1st
 # given back as 0.59.0 gives it, Vine Lash with nothing to cast, as 0.59.0 offers no use of a kind
 # it doesn't know, no area line. And the switch, the app's alone, as in the plain run.
 run uses 213 SKEW=059 MODULE=$O/module-0.59.0 SHOTS=$O/shots-uses
@@ -396,7 +396,7 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # keyboard and the layout at 390, dnd5e's fourteen creatures listed, Conjure Animals' chips whole
 # and the tray's line; and module 0.53.0, which casts none. v0.58 (item 129): the 2024 Conjure
 # Animals, its creature found nowhere, cast at the 4th with only its level asked, nothing placed;
-# since v0.62 (item 174) its row "Gamemaster finishes" and the tray's "…your Gamemaster finishes it
+# since v0.61 (item 174) its row "Gamemaster finishes" and the tray's "…your Gamemaster finishes it
 # from its card in Foundry", and at the Gamemaster's seat "…you finish it from its card in Foundry";
 # with module 0.53.0 "Used in Foundry" and no Cast. v0.58 (item 130): the app answers summons: 2;
 # Conjure Animals' How many and Creature rows; Choose…, its six Beasts from the campaign's
@@ -404,7 +404,7 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # Change…; cast with the Wolf, the tray's "…places 2 × Wolf", the card's line and the Gamemaster's
 # Shift-click words; the card's Summon placing the Wolves without dnd5e's compendium browser and
 # Shift-click opening it; the list at 390 and 1280, nothing of it below Choose; the Gamemaster's
-# seat choosing none, or from module 0.62.0 (item 135) offering Choose… too; and module 0.57.0, its
+# seat choosing none, or from module 0.61.0 (item 135) offering Choose… too; and module 0.57.0, its
 # picker's Creature row with no Choose…, nothing listed or sent, the browser opened. v0.59
 # (item 123): at 390, Tab reaching only the chosen Creature and Type, then Cast, one stop a row;
 # Right on Bat choosing Cat, focus with it, Left back and Left again wrapping to Owl. v0.59
@@ -415,7 +415,7 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # Pack's Form by level, the arrows, cast as the Riding Horse; under MIDI=1 Polymorph Midi-QOL's own,
 # Gorrak transformed as it's cast; and with modules 0.53.0, 0.57.0 and 0.58.0 no Cast for
 # Polymorph, 0.58.0 using Shapes of the Pack and Shape of the Wolf as they are.
-# Batch 20 (module 0.62.0, the stand-in's version now): the app's answer's inFoundry: 2,
+# Batch 20 (module 0.61.0, the stand-in's version now): the app's answer's inFoundry: 2,
 # featureSlots: 2 and heldAt: 1; item 135 at the Gamemaster's seat, Conjure Animals' six Beasts
 # listed from it, the Wolf chosen, its × "Clear", cast, "…you place 2 × Wolf", the listing kept from
 # the player's table view; Polymorph's seven listed there, nothing cast, and under MIDI=1 its Cast,

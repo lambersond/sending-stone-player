@@ -679,7 +679,7 @@ export type SheetAction = {
   consumesSlot?: boolean
   /**
    * The level a spell its character concentrates on is held at, for one of its activities after
-   * the first, used at it with no slot spent. Module 0.62.0, to an app that reads it; absent
+   * the first, used at it with no slot spent. Module 0.61.0, to an app that reads it; absent
    * otherwise.
    */
   heldAt?: number
@@ -836,7 +836,7 @@ export type KnownUseKind =
   | 'transform'
 
 /**
- * The kind of an activity a sheet lists: one the app knows; or from module 0.62.0, to an app that
+ * The kind of an activity a sheet lists: one the app knows; or from module 0.61.0, to an app that
  * reads them (`inFoundry` 2), any other dnd5e or another module names, such as one a homebrew spell
  * is built with, used from here as it is (`inFoundry`).
  */
@@ -849,7 +849,7 @@ export type SheetUseKind = KnownUseKind | (string & {})
 export type SheetUse = {
   /** The activity's id. */
   id: string
-  /** Its kind: one the app knows, or from module 0.62.0 any other, used from here as it is. */
+  /** Its kind: one the app knows, or from module 0.61.0 any other, used from here as it is. */
   type: SheetUseKind
   /**
    * Whom it's used at; for an enchant activity, never anyone: what it enchants is in `enchant`; nor
@@ -869,13 +869,13 @@ export type SheetUse = {
   /**
    * From module 0.58.0, to an app that reads them: used from here as it is, nothing chosen, its
    * card finished in Foundry by the Gamemaster: a summoning whose creature isn't in Foundry, with
-   * no `summon`, or a transformation into one set creature; and from module 0.62.0, to an app that
+   * no `summon`, or a transformation into one set creature; and from module 0.61.0, to an app that
    * reads format 2, any spell's activity the app can't use itself, of any kind, an enchantment
    * with no `enchant` among them. Absent otherwise.
    */
   inFoundry?: true
   /**
-   * From module 0.62.0, to an app that reads it (`transforms` 2): for a transformation used as it
+   * From module 0.61.0, to an app that reads it (`transforms` 2): for a transformation used as it
    * is (`inFoundry`), the name of the one creature it turns into, such as "Wolf", where every
    * profile it has names that one. Absent otherwise.
    */
@@ -893,7 +893,7 @@ export type SheetUse = {
    */
   spellSlot?: SheetSlotSpend
   /**
-   * From module 0.62.0, to an app that reads it (`featureSlots` 2): the spell slot an activity of
+   * From module 0.61.0, to an app that reads it (`featureSlots` 2): the spell slot an activity of
    * anything but a spell gives back, such as Font of Magic's "Regain Spell Slot", at the level
    * chosen among those it may, and what else it costs at each. Never with `spellSlot`. Absent
    * otherwise.
@@ -916,7 +916,7 @@ export type SheetSlotSpend = {
 }
 
 /**
- * The spell slot an activity of anything but a spell gives back, from module 0.62.0: the levels it
+ * The spell slot an activity of anything but a spell gives back, from module 0.61.0: the levels it
  * may give one back at, of those the character has slots of, one or more, rising; and where it
  * spends one other thing, such as Sorcery Points, what that costs at each of them, one for each
  * level, null for one that throws dice, left out where every level costs the same.
@@ -1039,7 +1039,7 @@ export type SheetSummonOption = { key: string; label: string }
  * What a transformation with a choice offers, from module 0.59.0, such as Polymorph or Shapes of
  * the Pack: its profiles, at most twenty, at least one; whether its player chooses the creature of
  * one by Challenge Rating (`choosable`, on the character's own sheet alone); whether, from module
- * 0.62.0 to an app that reads it (`transforms` 2), it transforms into set creatures (`set`), each
+ * 0.61.0 to an app that reads it (`transforms` 2), it transforms into set creatures (`set`), each
  * way one creature, rather than by Challenge Rating; and whether the game transforms its targets
  * as it's cast (`atOnce`, Midi-QOL's), rather than the Gamemaster from its card.
  */
@@ -1782,17 +1782,17 @@ export type BridgeFeatures = {
     moreTargets?: boolean
     /**
      * Whether the Gamemaster's seat lists a summoning's or transformation's creatures by Challenge
-     * Rating, and the creature chosen there is taken, as a player's is. Module 0.62.0.
+     * Rating, and the creature chosen there is taken, as a player's is. Module 0.61.0.
      */
     gmCreatures?: boolean
     /**
      * Whether a use finished in Foundry (`inFoundry`) takes the player's targets, and its user as
-     * Self, as any use of its targets does. Module 0.62.0.
+     * Self, as any use of its targets does. Module 0.61.0.
      */
     asIsTargets?: boolean
     /**
      * Whether an area use's card in Foundry gets Place area for the Gamemaster, which places the
-     * area and says on the card who it catches; nothing more is sent or taken. Module 0.62.0.
+     * area and says on the card who it catches; nothing more is sent or taken. Module 0.61.0.
      */
     areaCheck?: boolean
   } | null

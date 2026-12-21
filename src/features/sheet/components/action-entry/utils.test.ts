@@ -143,7 +143,7 @@ describe('ledAction', () => {
     const led = ledAction(row)
     expect(led.rollFormula).toBeUndefined()
     expect(led.consumesSlot).toBeUndefined()
-    // From module 0.62.0 (Q2): a held spell's later part's level, as its first way's alone.
+    // From module 0.61.0 (Q2): a held spell's later part's level, as its first way's alone.
     expect(led.heldAt).toBeUndefined()
     expect([led.text, led.uses]).toEqual(['companion-text', row.uses])
   })
@@ -215,7 +215,7 @@ describe('slotNote and viewOf for a feature’s spell slot', () => {
   })
 })
 
-// Module 0.62.0 (item 144): a feature's way that gives a slot back says so, and is never out of
+// Module 0.61.0 (item 144): a feature's way that gives a slot back says so, and is never out of
 // slots, as it spends none.
 describe('slotNote and viewOf for a slot given back', () => {
   const fontOfMagic = sheetAction({
@@ -374,7 +374,7 @@ describe('inFoundryNote and finishingOf', () => {
   })
 
   // Changed on purpose (item 174, Q12): a use finished from its card says who finishes it, by the
-  // seat, where a summoning said "No creature in Foundry"; from module 0.62.0 one of any kind is.
+  // seat, where a summoning said "No creature in Foundry"; from module 0.61.0 one of any kind is.
   it.each([
     [
       'a summoning marked',
@@ -449,7 +449,7 @@ describe('inFoundryNote and finishingOf', () => {
     expect([!!uses.damage, !!uses.chip]).toEqual([damage, !damage])
   })
 
-  // Module 0.62.0 (item 150): the one creature a transformation used as it is turns into, for the
+  // Module 0.61.0 (item 150): the one creature a transformation used as it is turns into, for the
   // tray, where the sheet names it.
   it.each([
     [

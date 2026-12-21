@@ -264,7 +264,7 @@ describe('use-picker utils for a transformation with a choice, from module 0.59.
     expect(transformPresets(wolves(), sheet.spells)).toEqual({})
   })
 
-  // Module 0.62.0 (item 150): one into set creatures names, for the tray, the first way offered at
+  // Module 0.61.0 (item 150): one into set creatures names, for the tray, the first way offered at
   // the level it's cast at, as dnd5e's dialog writes it there; one without `set` names none.
   it('names, for the tray, the first way of one into set creatures at its level, and of no other', () => {
     const rider = transformProfile('packHorse000000', 'Riding Horse', {
@@ -339,7 +339,7 @@ describe('use-picker utils for a transformation with a choice, from module 0.59.
     ).toEqual(picks)
   })
 
-  // Module 0.62.0 (item 150): Shapes of the Pack's Wolf, cast from the card with no creature
+  // Module 0.61.0 (item 150): Shapes of the Pack's Wolf, cast from the card with no creature
   // chosen. Into set creatures, the way names its creature for the tray, as the game's own does;
   // the same way with neither `set` nor `atOnce` names none.
   it.each<[string, Pick<NonNullable<SheetUse['transform']>, 'set'>, object]>([
@@ -372,7 +372,7 @@ describe('use-picker utils for a transformation with a choice, from module 0.59.
   })
 
   // Changed on purpose (item 135): by the seat, the Gamemaster's listing the creatures from module
-  // 0.62.0.
+  // 0.61.0.
   it.each<[SeatRole, boolean, boolean, string]>([
     ['player', false, true, 'Your Gamemaster chooses in Foundry.'],
     ['gm', false, true, 'Or leave it to Foundry.'],
@@ -848,7 +848,7 @@ describe('use-picker utils for a summoning’s creature chosen, from module 0.58
     },
   )
 
-  // Item 135 (Q6): the Gamemaster's seat lists the creatures from module 0.62.0, in its own words.
+  // Item 135 (Q6): the Gamemaster's seat lists the creatures from module 0.61.0, in its own words.
   it.each<[SeatRole, string, string]>([
     [
       'player',
@@ -1374,9 +1374,9 @@ describe('use-picker utils for a feature’s spell slot, from module 0.59.0', ()
   })
 })
 
-// Module 0.62.0 (item 144): the slot an activity of anything but a spell gives back, such as Font
+// Module 0.61.0 (item 144): the slot an activity of anything but a spell gives back, such as Font
 // of Magic's, chosen in the picker with what each level costs.
-describe('use-picker utils for a slot given back, from module 0.62.0', () => {
+describe('use-picker utils for a slot given back, from module 0.61.0', () => {
   /** A sorcerer's slots: her 1st full, a 2nd and a 3rd used, none of the 4th; pact magic's too. */
   const book: SheetSpellSection[] = (
     [
@@ -1800,9 +1800,9 @@ const markedWhom = (asIsTargets?: boolean, at: { combat?: TableCombat } = {}) =>
     ...at,
   })
 
-// Module 0.62.0 (item 174): a spell the app can't use itself, cast from here and finished from its
+// Module 0.61.0 (item 174): a spell the app can't use itself, cast from here and finished from its
 // card in Foundry, by the seat (Q12); at the player's targets where the game takes them.
-describe('use-picker utils for a use finished in Foundry, from module 0.62.0', () => {
+describe('use-picker utils for a use finished in Foundry, from module 0.61.0', () => {
   it.each<[SeatRole, string]>([
     ['player', 'Your Gamemaster finishes it in Foundry from the card.'],
     ['gm', 'You finish it in Foundry from the card.'],
@@ -1876,8 +1876,8 @@ describe('use-picker utils for a use finished in Foundry, from module 0.62.0', (
   )
 })
 
-// Module 0.62.0 (Q2): a held spell's later parts, used at the level it was cast at, no slot spent.
-describe('use-picker utils for a held spell’s later parts, from module 0.62.0', () => {
+// Module 0.61.0 (Q2): a held spell's later parts, used at the level it was cast at, no slot spent.
+describe('use-picker utils for a held spell’s later parts, from module 0.61.0', () => {
   it.each([
     [3, 'As cast at the 3rd level · no slot spent'],
     [4, 'As cast at the 4th level · no slot spent'],
@@ -1951,7 +1951,7 @@ describe('use-picker utils for a held spell’s later parts, from module 0.62.0'
   })
 })
 
-describe('use-picker utils for the area check, from module 0.62.0 (item 175)', () => {
+describe('use-picker utils for the area check, from module 0.61.0 (item 175)', () => {
   const fireball = sheetAction({
     id: 'fireball',
     name: 'Fireball',

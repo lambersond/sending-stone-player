@@ -1016,7 +1016,7 @@ describe('components/character-sheet/use-picker', () => {
     expect(onPick).toHaveBeenCalledWith({ targets: [] })
   })
 
-  it('says beneath an area’s lead, above its rows, that the Gamemaster can check who it catches, where the game draws Place area, in the seat’s words (module 0.62.0, item 175)', () => {
+  it('says beneath an area’s lead, above its rows, that the Gamemaster can check who it catches, where the game draws Place area, in the seat’s words (module 0.61.0, item 175)', () => {
     const fireball = spell('fireball', 'Fireball', 3, {
       activity: use('save', { area: true }),
     })
@@ -2826,7 +2826,7 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
     expect(first).toHaveFocus()
   })
 
-  // Item 135 (Q6): from module 0.62.0 the Gamemaster's seat lists the creatures too, in its own
+  // Item 135 (Q6): from module 0.61.0 the Gamemaster's seat lists the creatures too, in its own
   // words: the creature may be left to Foundry, and the × that lets go of one is "Clear".
   it('lets the Gamemaster’s seat choose the creature from its list, in its own words', async () => {
     const user = userEvent.setup()
@@ -3317,7 +3317,7 @@ describe('components/character-sheet/use-picker, a transformation with a choice,
     ).toBeNull()
   })
 
-  // Item 135 (Q6): from module 0.62.0, the Gamemaster's seat that lists the creatures says so in
+  // Item 135 (Q6): from module 0.61.0, the Gamemaster's seat that lists the creatures says so in
   // its own words, and where none fits, that they choose in Foundry, as it's cast or not.
   it.each([
     [false, 'Or leave it to Foundry.'],
@@ -3430,10 +3430,10 @@ const slotsLeft = (
   ]
 }
 
-// Module 0.62.0 (item 174): a spell the app can't use itself, of a kind it doesn't know, cast from
+// Module 0.61.0 (item 174): a spell the app can't use itself, of a kind it doesn't know, cast from
 // here: who finishes it said above Cast. Its targets where the game takes them are the pane's
 // wiring, in character-pane.integration.test.tsx.
-describe('components/character-sheet/use-picker for a use finished in Foundry, from module 0.62.0 (item 174)', () => {
+describe('components/character-sheet/use-picker for a use finished in Foundry, from module 0.61.0 (item 174)', () => {
   const command = spell('command', 'Command', 1, {
     activity: { ...use('order', { count: 1 }), inFoundry: true },
   })
@@ -3505,9 +3505,9 @@ const heldAura = (targets: Partial<SheetUse['targets']>) =>
     heldAt: 3,
   })
 
-// Module 0.62.0 (Q2): a held spell's later part, used at the level it was cast at, spending none:
+// Module 0.61.0 (Q2): a held spell's later part, used at the level it was cast at, spending none:
 // the level said in place of its slots.
-describe('components/character-sheet/use-picker for a held spell’s later part, from module 0.62.0 (Q2)', () => {
+describe('components/character-sheet/use-picker for a held spell’s later part, from module 0.61.0 (Q2)', () => {
   it('says the level it’s held at in place of the slots, and uses it at that level with none', async () => {
     const user = userEvent.setup()
     const { onPick } = renderPicker(using(heldAura({ count: 1 })))
@@ -3541,7 +3541,7 @@ describe('components/character-sheet/use-picker for a held spell’s later part,
     },
   )
 
-  // Module 0.62.0 (item 175): an area's held part says its level first, as any held part, and its
+  // Module 0.61.0 (item 175): an area's held part says its level first, as any held part, and its
   // list still says who can check the area, as any area's.
   it('says the level it’s held at above an area’s list, which says who can check the area (item 175)', () => {
     renderPicker(using(heldAura({ area: true })), { areaCheck: true })

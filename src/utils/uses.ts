@@ -69,12 +69,12 @@ export function takesMore(
  * that enchants an item, or from module 0.54.0 one that summons a creature, whatever dnd5e says
  * it affects, as either is used at no one.
  * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry
- * (`inFoundry`), from module 0.62.0, as its hello says.
+ * (`inFoundry`), from module 0.61.0, as its hello says.
  */
 export function picksTargets(use: SheetUse, asIsTargets = false): boolean {
   const { self, area, affects } = use.targets
   // From module 0.58.0, one used as it is is used at no one: its card is finished in Foundry; from
-  // module 0.62.0, at the player's targets where the game takes them, as any use of its targets.
+  // module 0.61.0, at the player's targets where the game takes them, as any use of its targets.
   if (self || AT_NO_ONE.has(use.type) || (use.inFoundry && !asIsTargets)) {
     return false
   }
@@ -84,7 +84,7 @@ export function picksTargets(use: SheetUse, asIsTargets = false): boolean {
 /**
  * Is a use finished from its card in Foundry, by the Gamemaster: one used from here as it is
  * (`inFoundry`), from module 0.58.0 a summoning whose creature isn't in Foundry, and from module
- * 0.62.0 any spell's activity the app can't use itself; but not a transformation, which the
+ * 0.61.0 any spell's activity the app can't use itself; but not a transformation, which the
  * Gamemaster transforms.
  */
 export function finishedFromCard(
@@ -143,7 +143,7 @@ export function selfDefault(
  * targets to pick that doesn't affect only enemies. An attack never is, as its range of Self is
  * where its area starts from.
  * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry,
- * from module 0.62.0.
+ * from module 0.61.0.
  */
 export function offersSelf(
   action: Pick<SheetAction, 'range' | 'activity'>,

@@ -32,7 +32,7 @@ import type { GmRolls, HealthShown, Viewer } from '@/types/table'
  * reads, so their views, and what tells them apart, are as before it. The Gamemaster's (#156) are
  * none while the game doesn't make their rolls as the character's, marked as theirs, and never an
  * end of an enchantment, a concentration or from module 0.36.0 a turn, which is no roll and posts
- * nothing (`GM_UNSENT`), though from module 0.62.0 a summoning's creatures listed, where the hello
+ * nothing (`GM_UNSENT`), though from module 0.61.0 a summoning's creatures listed, where the hello
  * the campaign keeps says `gmCreatures` (`gmSends`); with where their rolls go: made in the game,
  * kept here until its module is updated, or kept here while it takes no rolls.
  */

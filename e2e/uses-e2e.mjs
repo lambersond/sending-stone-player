@@ -53,10 +53,10 @@
 // Use posting its card, its own use counted, greyed at none and restored from its menu, held; at
 // 1280 in the Table layout, its row saying so too and Wild Companion led by Wild Shape, as in a
 // list. Under Midi-QOL and with module 0.42.0, the transformation Foundry's, in a table too.
-// Since v0.62 (batch 20), SKEW=059 with MODULE=module-0.59.0, from before the batch: all of it, the
+// Since v0.61 (batch 20), SKEW=059 with MODULE=module-0.59.0, from before the batch: all of it, the
 // app's answers turning nothing of that module's off, Shape of the Wolf's tray naming no creature,
-// as it sends no `form`, and the app keeping none of the features module 0.62.0 says.
-// Since v0.62 (item 144), Font of Magic: its row saying "Regains a spell slot", its Use opening the
+// as it sends no `form`, and the app keeping none of the features module 0.61.0 says.
+// Since v0.61 (item 144), Font of Magic: its row saying "Regains a spell slot", its Use opening the
 // picker with "Slot to regain", Thorin's 1st to 4th each saying what it costs, those past the
 // points left greyed and the 2nd chosen; Use giving the 2nd back for 3 points; opened again with 1
 // point left, every level greyed and nothing sent. With module 0.59.0, no such row, its Use giving
@@ -91,7 +91,7 @@ const MIDI = !!process.env.MIDI
 /** Module 0.42.0, from before 0.42.1: no spell slots spent from the app, no spells prepared from it. */
 const SKEW042 = process.env.SKEW === '042'
 /**
- * Module 0.59.0, from before batch 20 (0.62.0): it sends no transformation's creature (`form`), no
+ * Module 0.59.0, from before batch 20 (0.61.0): it sends no transformation's creature (`form`), no
  * slot given back (`slotBack`) and no spell of another module's kind marked, says no `gmCreatures`,
  * `asIsTargets` or `areaCheck`, and draws no Place area.
  */
@@ -535,16 +535,16 @@ const features = sql(`select array_to_string("rollFeatures", ',') from campaign 
 // From module 0.22.0, wherever uses are made, it makes one at its user too, as asked.
 // Changed on purpose (round 0.41.0 §8.4): from module 0.41.0, damage on its own's choices wherever it's offered.
 // Changed on purpose (item 121): from module 0.56.0, `moreTargets`, last; module 0.42.0 says nothing of it.
-// Changed on purpose (item 135): from module 0.62.0, `gmCreatures`, last, kept with the rolls on or off.
-// Changed on purpose (item 174): from module 0.62.0, `asIsTargets`, last, kept with the rolls on or off.
-// Changed on purpose (item 175): from module 0.62.0, `areaCheck`, last, kept with the rolls on or off.
-// Module 0.59.0 says `moreTargets` and none of 0.62.0's three.
+// Changed on purpose (item 135): from module 0.61.0, `gmCreatures`, last, kept with the rolls on or off.
+// Changed on purpose (item 174): from module 0.61.0, `asIsTargets`, last, kept with the rolls on or off.
+// Changed on purpose (item 175): from module 0.61.0, `areaCheck`, last, kept with the rolls on or off.
+// Module 0.59.0 says `moreTargets` and none of 0.61.0's three.
 let keptFeatures = 'modifiers,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,aloneChoices'
 if (!SKEW042) keptFeatures += ',moreTargets'
 if (!OLDER) keptFeatures += ',gmCreatures,asIsTargets,areaCheck'
 const since056 = SKEW042 ? '' : ', from 0.56.0 a use at more targets than its count'
-const since062 = OLDER ? '' : ', and from 0.62.0 the creature chosen at the Gamemaster\'s seat, the player\'s targets on a use finished in Foundry, and Place area on an area use\'s card'
-check(features === keptFeatures, `and that it takes damage a player changed, makes area attacks, makes a use at its user, and, from module 0.23.0, the Gamemaster's rolls as a character, from 0.25.0 each one's result listing its messages${since056}${since062} (${features})`)
+const since061 = OLDER ? '' : ', and from 0.61.0 the creature chosen at the Gamemaster\'s seat, the player\'s targets on a use finished in Foundry, and Place area on an area use\'s card'
+check(features === keptFeatures, `and that it takes damage a player changed, makes area attacks, makes a use at its user, and, from module 0.23.0, the Gamemaster's rolls as a character, from 0.25.0 each one's result listing its messages${since056}${since061} (${features})`)
 
 // The Gamemaster's card says so.
 await gm.reload()
@@ -654,7 +654,7 @@ const ticks = await fireballPicker.getByRole('checkbox').allTextContents()
 check(JSON.stringify(ticks) === JSON.stringify(['Goblin', 'Hobgoblin', 'Ogre', 'Vex, Ally', 'Self, You'])
   && (await fireballPicker.getByRole('checkbox').evaluateAll(boxes => boxes.map(box => box.getAttribute('aria-checked')))).every(on => on === 'false'),
   `whoever is caught in the area is ticked, Thorin himself, as Self, last, none to start with: ${JSON.stringify(ticks)}`)
-// From module 0.62.0 (item 175), which draws Place area on the card, the picker says above its tick
+// From module 0.61.0 (item 175), which draws Place area on the card, the picker says above its tick
 // list that the Gamemaster can check in Foundry who the area catches; an older module, nothing.
 const areaLine = await fireballPicker.evaluate(d => {
   const line = [...d.querySelectorAll('p')].find(p => /who the area catches/.test(p.textContent))
@@ -2367,7 +2367,7 @@ if (!SKEW042) {
       && card?.flags?.dnd5e?.transform?.uuid === 'Compendium.dnd5e.actors24.Actor.mmWolf0000000000'
       && thorin.items.get('shapeOfTheWolf0').system.uses.spent === spentBefore + 1 && thorin.name === 'Thorin',
       `its Use posts its card, flagged with the Wolf, spends its use, and transforms no one (${JSON.stringify(used.made.result?.use)})`)
-    // Changed on purpose (module 0.62.0, item 150): the sheet names the creature it turns into
+    // Changed on purpose (module 0.61.0, item 150): the sheet names the creature it turns into
     // (`form`), so the tray says it. Module 0.59.0 sends no `form`: the tray says it as before.
     const wolfTray = SKEW059 ? 'Used at the table · your Gamemaster transforms from its card in Foundry'
       : 'Used at the table · your Gamemaster transforms the targets into a Wolf from its card in Foundry'
@@ -2461,7 +2461,7 @@ if (!SKEW042) {
 }
 
 
-// ---- Batch 20's sections (v0.62): the phone back at 390, its Actions tab a list again ----
+// ---- Batch 20's sections (v0.61): the phone back at 390, its Actions tab a list again ----
 // Last, so that their items and slots touch no earlier check. Module 0.42.0 spends no slot from the
 // app: they're skipped with it.
 if (!SKEW042) {
@@ -2475,11 +2475,11 @@ if (!SKEW042) {
   await panel.getByRole('table', { name: 'Actions', exact: true }).waitFor({ state: 'detached', timeout: 20_000 })
 }
 
-// ---- Font of Magic gives a slot back, by its level and what it costs (v0.62, item 144) ----
+// ---- Font of Magic gives a slot back, by its level and what it costs (v0.61, item 144) ----
 // Sorcery Points its own uses, 4 of 5 left; Regain Spell Slot gives a slot back for points, its most
 // the 5th: dnd5e's `1 + @scaling + floor(@scaling / 3)`, written as the module's harness writes it
 // for the stand-in's bare `@scaling` and its rolls, which take no floor() (feature-slots.mjs), to the
-// same 2, 3, 5 and 6 at the 1st to the 4th, where Thorin's slots end. From module 0.62.0 its row says
+// same 2, 3, 5 and 6 at the 1st to the 4th, where Thorin's slots end. From module 0.61.0 its row says
 // "Regains a spell slot" and its Use opens the picker with "Slot to regain", the levels it may give
 // back and what each costs, the 2nd chosen, the lowest with a slot used; module 0.59.0 sends no
 // `slotBack`, and its Use gives the 1st back as dnd5e's activity does, full or not, for 2 points.
@@ -2566,7 +2566,7 @@ if (!SKEW042) {
 }
 
 
-// ---- Turn off Cast with no slots left (v0.62, item 139) ----
+// ---- Turn off Cast with no slots left (v0.61, item 139) ----
 // The phone's switch, under Send to the table: off out of the box, disabled with Send off. Off, a
 // spell with none of its own level left is cast higher, asking nothing; on, the picker asks first
 // (Q3), Back leaving it as it was; and with no slot left at all, Cast and a save that would spend
@@ -2726,9 +2726,9 @@ if (!SKEW042) {
 }
 
 
-// ---- A spell of another module's kind, cast at the table and finished in Foundry (v0.62, item 174) ----
+// ---- A spell of another module's kind, cast at the table and finished in Foundry (v0.61, item 174) ----
 // Vine Lash, a 1st-level spell whose one activity is of a kind no dnd5e release has, `homebrew`, as
-// the module's harness registers it (test/fvtt/in-foundry.mjs), at one creature. From module 0.62.0
+// the module's harness registers it (test/fvtt/in-foundry.mjs), at one creature. From module 0.61.0
 // it's cast from the app as it is, at the creature chosen, its slot spent, for the Gamemaster to
 // finish from its card; under Midi-QOL too, through dnd5e's use, as any activity not Midi's own.
 // Module 0.59.0 offers no use of it at all. It holds for a round, so that Tidy 5e's rules list it
@@ -2804,7 +2804,7 @@ if (!SKEW042) {
 }
 
 
-// ---- The Gamemaster's page of Thorin (v0.62, item 139) ----
+// ---- The Gamemaster's page of Thorin (v0.61, item 139) ----
 // Opened in the Gamemaster's own browser at 1280, as summons opens it: the settings' switch hinted
 // in the Gamemaster's words, naming Thorin.
 if (!SKEW042) {

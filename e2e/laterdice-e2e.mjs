@@ -331,9 +331,9 @@ part('1. the hello')
     // Changed on purpose (module 0.54.0, item 59): summons follows, last.
     // Changed on purpose (module 0.56.0, item 121): moreTargets follows, last.
     // Changed on purpose (module 0.59.0, item 132): transforms follows, last.
-    // Changed on purpose (module 0.62.0, item 135): gmCreatures follows, last.
-    // Changed on purpose (module 0.62.0, item 174): asIsTargets follows, last.
-    // Changed on purpose (module 0.62.0, item 175): areaCheck follows, last.
+    // Changed on purpose (module 0.61.0, item 135): gmCreatures follows, last.
+    // Changed on purpose (module 0.61.0, item 174): asIsTargets follows, last.
+    // Changed on purpose (module 0.61.0, item 175): areaCheck follows, last.
     check(rolls.diceAsks === true && rolls.diceAsksReason === null && same(keys.slice(keys.indexOf('keptRerolls')), ['keptRerolls', 'diceAsks', 'diceAsksReason', 'anyAbility', 'summons', 'moreTargets', 'transforms', 'gmCreatures', 'asIsTargets', 'areaCheck'])
       && rolls.kinds.at(-1) === 'dice' && hello().data.features.companions.kinds.at(-1) === 'dice' && same(hello().data.diceAsks, []),
       `the hello says diceAsks true, diceAsksReason null, after keptRerolls, then anyAbility, then summons, then moreTargets, then transforms, then gmCreatures, then asIsTargets, then areaCheck; "dice" last of the rolls' and companions' kinds; and no asks open (${JSON.stringify(keys.slice(-10))}, ${rolls.kinds.at(-1)})`)

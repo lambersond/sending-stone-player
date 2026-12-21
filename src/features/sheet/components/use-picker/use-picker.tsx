@@ -21,7 +21,7 @@ import type { TableCombat } from '@/types/table'
 /*
  * What an attack or the use of a spell or feature is made with, chosen as it's made: whom at, and
  * with which spell slot, ammunition or attack mode, or at which level a spell an item casts is
- * cast, where there's a choice, or from module 0.62.0 the level a slot is given back at; and for
+ * cast, where there's a choice, or from module 0.61.0 the level a slot is given back at; and for
  * one that enchants, how, and which item. And since module 0.41.0 damage on its own, at the level
  * chosen, in the attack mode and with the ammunition chosen, and whether it spends what its use
  * would.
@@ -79,7 +79,7 @@ export function UsePicker({
   /** What the character has that an enchantment may be put on, by id. */
   belongings?: ReadonlyMap<string, Belonging>
   /**
-   * The counters the sheet shows spent from here, by key (`spendableCounters`): from module 0.62.0
+   * The counters the sheet shows spent from here, by key (`spendableCounters`): from module 0.61.0
    * what pays for a slot given back, such as Sorcery Points.
    */
   counters?: ReadonlyMap<string, ShownCounter>
@@ -100,12 +100,12 @@ export function UsePicker({
    */
   moreTargets?: boolean
   /**
-   * Whether the game takes the player's targets on a use finished in Foundry, from module 0.62.0.
+   * Whether the game takes the player's targets on a use finished in Foundry, from module 0.61.0.
    */
   asIsTargets?: boolean
   /**
    * Whether an area use's or area attack's card gets Place area for the Gamemaster, from module
-   * 0.62.0, which its tick list says above its rows (item 175).
+   * 0.61.0, which its tick list says above its rows (item 175).
    */
   areaCheck?: boolean
   /**

@@ -524,7 +524,7 @@ export type TableView = {
   restoresUses?: true
   /**
    * At either seat, for Help: whether the campaign's module draws Place area on an area use's
-   * card, from module 0.62.0, as its hello said last (`areaCheck` among the campaign's stored
+   * card, from module 0.61.0, as its hello said last (`areaCheck` among the campaign's stored
    * `rollFeatures`), whatever its switches. Unset where it doesn't.
    */
   areaCheck?: true

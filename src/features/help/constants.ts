@@ -25,7 +25,7 @@ export const GM_NOTE =
 /**
  * The ten sections (H4 B), each part a bold lead and what follows it, which carries its own
  * punctuation. "Dice an item rolls later" is the campaign's module's alone (`later`, H6 B), and
- * restoring a use too, from module 0.58.0 (`restore`), and "Areas.", from module 0.62.0 (`area`).
+ * restoring a use too, from module 0.58.0 (`restore`), and "Areas.", from module 0.61.0 (`area`).
  */
 export const HELP_SECTIONS: HelpSection[] = [
   {
@@ -49,8 +49,8 @@ export const HELP_SECTIONS: HelpSection[] = [
         text: ' Tap a spell’s saving throw, such as DEX 14, to cast it: the game asks its targets for their saves. A spell or feature that rolls nothing, such as Bless, has a button that uses it. Where a feature can be used more than one way, such as Wild Companion, its button uses the way that spends a use; the others are listed beneath it. A way that spends a spell slot says which, and where Foundry lets it spend a higher one, Use asks which. On the Spells tab, and in Spell slots at the top of the Actions tab, tap a filled spell slot dot to spend it, or a hollow one to get it back; it asks first.',
       },
       {
-        text: 'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, a transformation into one creature, or any spell Sending Stone can’t use itself, such as one another module adds (Sending Stone 0.62.0 or later), has a button too: your Gamemaster finishes it in Foundry from its card. A transformation such as Polymorph, where it has Cast, is cast from here too: choose its form and, by Challenge Rating, its creature, and your Gamemaster transforms them from the card, or under Midi-QOL the game as it’s cast.',
-        gm: 'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, a transformation into one creature, or any spell Sending Stone can’t use itself, such as one another module adds (Sending Stone 0.62.0 or later), has a button too: you finish it in Foundry from its card. A transformation such as Polymorph, where it has Cast, is cast from here too: choose its form and, by Challenge Rating, its creature (Sending Stone 0.62.0 or later; before it, in Foundry), and you transform them from the card, or under Midi-QOL the game as it’s cast.',
+        text: 'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, a transformation into one creature, or any spell Sending Stone can’t use itself, such as one another module adds (Sending Stone 0.61.0 or later), has a button too: your Gamemaster finishes it in Foundry from its card. A transformation such as Polymorph, where it has Cast, is cast from here too: choose its form and, by Challenge Rating, its creature, and your Gamemaster transforms them from the card, or under Midi-QOL the game as it’s cast.',
+        gm: 'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, a transformation into one creature, or any spell Sending Stone can’t use itself, such as one another module adds (Sending Stone 0.61.0 or later), has a button too: you finish it in Foundry from its card. A transformation such as Polymorph, where it has Cast, is cast from here too: choose its form and, by Challenge Rating, its creature (Sending Stone 0.61.0 or later; before it, in Foundry), and you transform them from the card, or under Midi-QOL the game as it’s cast.',
         restore: true,
       },
       {
@@ -311,7 +311,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         lead: 'No switch, but a recent module',
-        text: ': End turn (0.36.0), Remove… (0.33.0), favorites (0.37.0) and putting them in order (0.47.0), Prepare and spell slot dots (0.42.1), the dice tray made in their game (0.43.0), dice an item rolls later (0.44.0), restoring a use (0.58.0), a feature’s spell slot (0.59.0), and a spell slot given back at the level you choose (0.62.0).',
+        text: ': End turn (0.36.0), Remove… (0.33.0), favorites (0.37.0) and putting them in order (0.47.0), Prepare and spell slot dots (0.42.1), the dice tray made in their game (0.43.0), dice an item rolls later (0.44.0), restoring a use (0.58.0), a feature’s spell slot (0.59.0), and a spell slot given back at the level you choose (0.61.0).',
       },
     ],
   },

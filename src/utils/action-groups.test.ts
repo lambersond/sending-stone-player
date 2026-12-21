@@ -476,7 +476,7 @@ describe('utils/action-groups', () => {
     })
   })
 
-  // Module 0.62.0 (item 144): the slots a feature's way gives back, such as Font of Magic's, and
+  // Module 0.61.0 (item 144): the slots a feature's way gives back, such as Font of Magic's, and
   // the one it's preset to, by what's left to pay for it with.
   describe("a feature's slot given back", () => {
     /** Font of Magic's Regain Spell Slot, giving a slot back as said. */

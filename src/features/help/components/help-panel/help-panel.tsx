@@ -31,7 +31,7 @@ export function HelpPanel({
     companionsConstant: facts.view.companionsConstant === true,
     // Restoring a use, from module 0.58.0, and who finishes one in Foundry.
     restoresUses: facts.view.restoresUses === true,
-    // Place area on an area use's card, and who it catches, from module 0.62.0.
+    // Place area on an area use's card, and who it catches, from module 0.61.0.
     areaCheck: facts.view.areaCheck === true,
     gm: facts.gm,
   })

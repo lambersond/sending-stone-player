@@ -86,7 +86,7 @@ export function activityAction(
     // Its damage on its own, as the game would roll it, from module 0.36.0.
     ...(activity.tableDamage && { tableDamage: activity.tableDamage }),
     ...(activity.consumesSlot === false && { consumesSlot: false }),
-    // The level a held spell's later part is used at, from module 0.62.0.
+    // The level a held spell's later part is used at, from module 0.61.0.
     ...(activity.heldAt && { heldAt: activity.heldAt }),
     ...(activity.cast && { cast: activity.cast }),
     ...(activity.rollFormula && { rollFormula: activity.rollFormula }),
@@ -259,7 +259,7 @@ function rollsOf(
     // Its damage on its own, from module 0.36.0, only while the game may make it, as its use.
     ...(inGame && entry.tableDamage && { tableDamage: entry.tableDamage }),
     ...(entry.consumesSlot === false && { consumesSlot: false }),
-    // The level a held spell's later part is used at, from module 0.62.0. A row is never sent one,
+    // The level a held spell's later part is used at, from module 0.61.0. A row is never sent one,
     // its spell's first activity never held; kept beside `consumesSlot` all the same, as the
     // sheet's types and schema let a row have either, and the module's slim sheet lists both.
     ...(entry.heldAt && { heldAt: entry.heldAt }),

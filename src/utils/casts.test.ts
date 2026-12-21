@@ -334,7 +334,7 @@ describe('utils/casts', () => {
       expect(castAtLevel(bless, spellbook, 'spell1', casts)).toBe(1)
     })
 
-    // Module 0.62.0 (Q2): a held spell's later part is used at the level held, whatever's chosen.
+    // Module 0.61.0 (Q2): a held spell's later part is used at the level held, whatever's chosen.
     it('is the level a held spell is held at first, for a spell an item casts and any other', () => {
       const held = { ...wandRow, heldAt: 4 }
       expect(castAtLevel(held, sheet.spells, 'spell2', casts)).toBe(4)

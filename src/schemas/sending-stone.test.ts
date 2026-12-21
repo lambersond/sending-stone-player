@@ -3739,7 +3739,7 @@ describe('uses finished in Foundry, from module 0.58.0', () => {
       { ...lostCall, inFoundry: undefined },
     ],
     ['one marked anything but true', { ...wolfShape, inFoundry: 1 }],
-    // Module 0.62.0 (item 174): a kind the app doesn't know is read only where it's marked.
+    // Module 0.61.0 (item 174): a kind the app doesn't know is read only where it's marked.
     [
       'another kind, not marked',
       { ...lostCall, type: 'order', inFoundry: undefined },
@@ -3749,7 +3749,7 @@ describe('uses finished in Foundry, from module 0.58.0', () => {
     for (const read of readUse(use)) expect(read).toBeNull()
   })
 
-  // Module 0.62.0 (item 174): any spell's activity the app can't use itself is marked, of any kind,
+  // Module 0.61.0 (item 174): any spell's activity the app can't use itself is marked, of any kind,
   // dnd5e's or another module's, and an enchantment with nothing the app can choose.
   it.each([
     ['dnd5e’s order', { ...lostCall, id: 'ord', type: 'order' }],
@@ -3805,8 +3805,8 @@ describe('a feature’s spell slot, from module 0.59.0', () => {
   })
 })
 
-// Module 0.62.0 (item 144): the spell slot an activity of anything but a spell gives back.
-describe('a feature’s slot given back, from module 0.62.0', () => {
+// Module 0.61.0 (item 144): the spell slot an activity of anything but a spell gives back.
+describe('a feature’s slot given back, from module 0.61.0', () => {
   const regain = {
     id: 'fmRegain',
     type: 'utility',
@@ -4157,9 +4157,9 @@ describe('transformations with a choice, from module 0.59.0', () => {
   })
 })
 
-// Module 0.62.0 (item 150): a transformation into set creatures says so, and one used as it is
+// Module 0.61.0 (item 150): a transformation into set creatures says so, and one used as it is
 // names the one creature it turns into, for the tray.
-describe('a set creature said and named, from module 0.62.0 (item 150)', () => {
+describe('a set creature said and named, from module 0.61.0 (item 150)', () => {
   const pack = transformUse('shapesOfPack000', {
     profiles: [transformProfile('packWolf0000000', 'Wolf')],
     set: true,
@@ -4323,7 +4323,7 @@ describe('More targets than a count, from module 0.56.0', () => {
   })
 })
 
-describe('The creature chosen at the Gamemaster’s seat, from module 0.62.0 (item 135)', () => {
+describe('The creature chosen at the Gamemaster’s seat, from module 0.61.0 (item 135)', () => {
   it('reads a hello saying the Gamemaster’s seat lists the creatures, and false for what it cannot', () => {
     const rolls = { enabled: true, kinds: ['summonCreatures'], reason: null }
     const said = (gmCreatures: unknown) =>
@@ -4335,7 +4335,7 @@ describe('The creature chosen at the Gamemaster’s seat, from module 0.62.0 (it
   })
 })
 
-describe('A use finished in Foundry takes the player’s targets, from module 0.62.0 (item 174)', () => {
+describe('A use finished in Foundry takes the player’s targets, from module 0.61.0 (item 174)', () => {
   it('reads a hello saying so, and false for what it cannot', () => {
     const rolls = { enabled: true, kinds: ['use'], reason: null }
     const said = (asIsTargets: unknown) =>
@@ -4347,7 +4347,7 @@ describe('A use finished in Foundry takes the player’s targets, from module 0.
   })
 })
 
-describe('Place area on an area use’s card, from module 0.62.0 (item 175)', () => {
+describe('Place area on an area use’s card, from module 0.61.0 (item 175)', () => {
   it('reads a hello saying an area use’s card gets Place area, and false for what it cannot', () => {
     const rolls = { enabled: true, kinds: ['use'], reason: null }
     const said = (areaCheck: unknown) =>
@@ -4375,7 +4375,7 @@ const spellRead = (fields: object) =>
     }),
   ).spells[0].spells[0]
 
-describe('A held spell’s later parts, from module 0.62.0 (Q2)', () => {
+describe('A held spell’s later parts, from module 0.61.0 (Q2)', () => {
   it.each([1, 4, 9])(
     'keeps the level %i an action, an activity, a favorite and a spell are held at',
     heldAt => {

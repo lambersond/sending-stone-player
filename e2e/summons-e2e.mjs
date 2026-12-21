@@ -4,7 +4,7 @@
 // Ashlands: Find Familiar, a Bat, a Cat or an Owl, Celestial, Fey or Fiend; Summon Beast, a Land or
 // Sea spirit, an Air one from the 3rd level; Conjure Animals, by Challenge Rating; a Find Familiar
 // of dnd5e's fourteen creatures; and Pack of Wolves, a feature summoning two wolves once a day.
-// 1. The hello's rolls carry summons and the app answers summons: 2 and transforms: 2; since v0.62
+// 1. The hello's rolls carry summons and the app answers summons: 2 and transforms: 2; since v0.61
 //    inFoundry: 2, featureSlots: 2 and heldAt: 1 too.
 // 2. Find Familiar has Cast, not "Used in Foundry"; its picker offers the creatures and types and
 //    says who places it; Owl, Fey, Cast: a 1st-level slot spent, the tray's line, the card's
@@ -23,17 +23,17 @@
 //    chips wrapping with nothing sideways; the fourteen listed one under another; Conjure Animals'
 //    chips at the 5th read whole; the tray's line after a cast at 390.
 // 8. Since v0.58 (item 129), the 2024 Conjure Animals, its creature found nowhere, its save after
-//    its summon: since v0.62 (item 174) "Gamemaster finishes", Cast at the 4th, its picker asking
+//    its summon: since v0.61 (item 174) "Gamemaster finishes", Cast at the 4th, its picker asking
 //    only the level, saying "Your Gamemaster finishes it in Foundry from the card.", the card posted,
 //    nothing placed, the tray's "…your Gamemaster finishes it from its card in Foundry"; at the
 //    Gamemaster's seat "You finish", "You finish it in Foundry from the card." and "…you finish it
 //    from its card in Foundry". With module 0.53.0, "Used in Foundry" and no Cast.
-// 8b. Since v0.62 (item 174, Q2), its save while Thorin concentrates on it at the 4th: held at the
+// 8b. Since v0.61 (item 174, Q2), its save while Thorin concentrates on it at the 4th: held at the
 //    4th on his sheet; opened in a fight with Gorrak, the page read afresh, its picker saying "As
 //    cast at the 4th level · no slot spent" in place of the slot row, the fight's creatures listed;
 //    used at no one as a save, no slot spent, no concentration begun again; with every slot spent
 //    and "Turn off Cast with no slots left" on, its chip still bright. With module 0.58.0, its
-//    picker's slot row, and a slot spent. Since v0.62 (item 181), its damage on its own (the 2024
+//    picker's slot row, and a slot spent. Since v0.61 (item 181), its damage on its own (the 2024
 //    spell's 3d8, a d8 more a level above the 3rd) while it's held: its chip asking nothing, no
 //    slot named, rolled at the 4th, 4d8 = 24 with sixes, no slot spent, Thorin's concentration
 //    kept. With module 0.58.0, its picker's slot chips, rolled at the one preset with nothing
@@ -44,7 +44,7 @@
 //    by the arrows, Choose Wolf; Cast, "…places 2 × Wolf", the card's line; the card's Summon placing
 //    the Wolves without dnd5e's compendium browser, Shift-click opening it; the list at 390 and
 //    1280, nothing of it showing below Choose; the Gamemaster's seat choosing none, or from module
-//    0.62.0 (item 135) offering Choose… too, "Or leave it to Foundry.": the six listed, asked from
+//    0.61.0 (item 135) offering Choose… too, "Or leave it to Foundry.": the six listed, asked from
 //    their seat; Choose Wolf, its × "Clear"; Cast, "…you place 2 × Wolf", and the player's table
 //    view showing no listing among the Gamemaster's rolls.
 // 10. Since v0.59 (item 132), Polymorph cast from the app at the 4th: its Creature row and the line saying
@@ -52,14 +52,14 @@
 //    lower; Choose Wolf, Gorrak tapped: the request's transform, the tray's "…transforms Gorrak into a
 //    Wolf from the card", no browser opened as it's cast, the card's flags and line; the card's
 //    Transform with Gorrak's token controlled making him the Wolf, Shift-click opening the browser;
-//    the picker at 390 and 1280, nothing sideways. Since v0.62 (item 135), from the Gamemaster's seat:
+//    the picker at 390 and 1280, nothing sideways. Since v0.61 (item 135), from the Gamemaster's seat:
 //    "Or leave it to Foundry." with Choose…, listing the seven; nothing cast.
 // 11. Since v0.59, Shapes of the Pack's Form: the Wolf alone at the 2nd, the Riding Horse too at the
 //    3rd, the arrows choosing along it; cast at no one as the Riding Horse, the card's line.
 // 12. Since v0.59, under MIDI=1 Polymorph is Midi-QOL's own: its Creature row says the game
 //    transforms them as it's cast, Gorrak not to be tapped and no "No target" until the Wolf is
 //    chosen; cast at Gorrak, Midi transforms him as it's cast, the tray's "Gorrak transformed into a
-//    Wolf". Since v0.62 (item 135), from the Gamemaster's seat: Cast, the same Creature row, Choose…
+//    Wolf". Since v0.61 (item 135), from the Gamemaster's seat: Cast, the same Creature row, Choose…
 //    listing the seven; nothing cast. With modules 0.53.0, 0.57.0 and 0.58.0 (SKEW=058), Polymorph with no Cast and no request
 //    naming a transformation; with 0.58.0, Shapes of the Pack and Shape of the Wolf used as they are.
 // MIDI=1: the uses through Midi-QOL's stand-in. DND5E6=1: dnd5e 6.0.5's card and dice. SKEW=053 with
@@ -99,8 +99,8 @@ const { id: A } = await newCampaign({ title: TITLE, address: 'ashlands-summons.f
 await foundryWorld({ dice6: DND5E6 })
 await sceneWorld()
 // Changed on purpose (item 132): the module it stands in for is 0.59.0, or the older one a SKEW run names.
-// Changed on purpose (batch 20): 0.62.0 now.
-game.modules.get('sending-stone').version = { '053': '0.53.0', '057': '0.57.0', '058': '0.58.0' }[process.env.SKEW] ?? '0.62.0'
+// Changed on purpose (batch 20): 0.61.0 now.
+game.modules.get('sending-stone').version = { '053': '0.53.0', '057': '0.57.0', '058': '0.58.0' }[process.env.SKEW] ?? '0.61.0'
 const { clickSummon, screen } = await import('./fvtt/activity5e.mjs')
 const { renderCard } = await import('./fvtt/dish-core.mjs')
 
@@ -399,11 +399,11 @@ part('1. the hello')
     // Changed on purpose (item 121): from module 0.56.0, moreTargets follows summons, last.
     // Changed on purpose (item 132): from module 0.59.0, transforms, true, follows it, last; and the
     // app answers transforms: 1, whichever module.
-    // Changed on purpose (module 0.62.0, item 135): gmCreatures, true, follows transforms, last, in
+    // Changed on purpose (module 0.61.0, item 135): gmCreatures, true, follows transforms, last, in
     // the current module; the older ones a SKEW run names have neither.
-    // Changed on purpose (module 0.62.0, item 174): asIsTargets, true, follows gmCreatures, last, in
+    // Changed on purpose (module 0.61.0, item 174): asIsTargets, true, follows gmCreatures, last, in
     // the current module too.
-    // Changed on purpose (module 0.62.0, item 175): areaCheck, true, follows asIsTargets, last, in
+    // Changed on purpose (module 0.61.0, item 175): areaCheck, true, follows asIsTargets, last, in
     // the current module too.
     // Changed on purpose (item 150): the app answers transforms: 2, whichever module.
     // Changed on purpose (batch 20): and inFoundry: 2 (item 174), featureSlots: 2 (item 144) and
@@ -704,11 +704,11 @@ if (CASTS) {
 // 8. A summoning whose creature isn't in Foundry (v0.58, ROADMAP item 129)
 // =================================================================================================
 // From module 0.58.0, to an app that reads them, the 2024 Conjure Animals, its Spectral Animals found
-// nowhere, has Cast, its row saying, since v0.62 (item 174, Q12), "Gamemaster finishes": cast at the
+// nowhere, has Cast, its row saying, since v0.61 (item 174, Q12), "Gamemaster finishes": cast at the
 // 4th, its picker asking only the level and saying the Gamemaster finishes it from the card, a
 // 4th-level slot spent, its card posted, nothing placed, the tray saying the Gamemaster finishes it
 // from its card in Foundry, and at the Gamemaster's seat that they do, in their own words. Since
-// v0.62 (Q2, 8b), its save as Thorin concentrates on it: used at the 4th, spending nothing, and
+// v0.61 (Q2, 8b), its save as Thorin concentrates on it: used at the 4th, spending nothing, and
 // (item 181) its damage on its own rolled at the 4th, spending nothing. With module 0.53.0 or 0.57.0
 // it's Foundry's, its row saying so, with no Cast.
 part('8. a summoning whose creature is lost')
@@ -841,7 +841,7 @@ part('8. a summoning whose creature is lost')
     }
     await endFight()
     // New (item 181): its damage on its own, Thorin still concentrating on the spell cast at the
-    // 4th, its 3d8 and a d8 a level above the 3rd. From module 0.62.0 it's rolled at the level held:
+    // 4th, its 3d8 and a d8 a level above the 3rd. From module 0.61.0 it's rolled at the level held:
     // with "Damage on its own" on, its chip asks nothing (no slot to choose, nothing it spends), and
     // the game rolls the 4th's 4d8, its card naming the 4th, no slot spent, Thorin's concentration
     // the same one. With module 0.58.0, its picker's slot chips, rolled at the one preset with
@@ -980,7 +980,7 @@ part('8. a summoning whose creature is lost')
 // check; Choose Wolf; Cast, the tray's "…places 2 × Wolf", the card's line; the card's Summon placing
 // the Wolves without dnd5e's compendium browser, Shift-click opening it; the list at 390 and 1280,
 // one column, nothing sideways, nothing of it below Choose, Back and Choose keeping focus; the
-// Gamemaster's seat choosing none, or from module 0.62.0 (item 135) offering Choose… too: the six
+// Gamemaster's seat choosing none, or from module 0.61.0 (item 135) offering Choose… too: the six
 // listed from their seat, the Wolf chosen and cast, the listing kept from the player's table view.
 // With module 0.57.0 none is chosen: no Choose…, nothing listed or sent, the browser opened.
 /** The creatures a summoning lists, each card's name, in order. */
@@ -1120,7 +1120,7 @@ if (NEW) {
   await phone.view.close()
 
   // The Gamemaster's seat: with module 0.58.0, no Creature row to choose from; they choose in
-  // Foundry. Changed on purpose (item 135): from module 0.62.0, whose hello says gmCreatures, its
+  // Foundry. Changed on purpose (item 135): from module 0.61.0, whose hello says gmCreatures, its
   // Creature row as the player's, in its own words, with Choose…; new (item 135, Q6), the six
   // listed from their seat, the Wolf chosen, its × "Clear", and cast, the listing kept from the
   // player's table view, which shows them the Gamemaster's rolls as Thorin.
@@ -1197,7 +1197,7 @@ if (NEW) {
 // From module 0.59.0, to an app that answers transforms: 1, Polymorph's player chooses its creature
 // from the campaign's compendium, and the Gamemaster transforms them from the card; Shapes of the
 // Pack's form is chosen at the level cast at; under Midi-QOL the game transforms them as it's cast.
-// From module 0.62.0 (item 135) the Gamemaster's seat lists Polymorph's creatures too, and casts it
+// From module 0.61.0 (item 135) the Gamemaster's seat lists Polymorph's creatures too, and casts it
 // under Midi-QOL. With an older module Polymorph has no Cast; 0.58.0 uses Shapes of the Pack as it is.
 const POLY = { item: 'polymorph000000', activity: 'polymorphForm000', profile: 'polymorphCr00000' }
 const PACK = { item: 'packShapes00000', activity: 'packShapesForm00', wolf: 'wolfProfile00000', horse: 'horseProfile0000' }
@@ -1367,7 +1367,7 @@ if (TRANSFORMS && !MIDI) {
   check(sameJson(horse.request.payload.transform, { profile: PACK.horse }) && same(horse.request.payload.targets, []) && horse.request.payload.slot === 'spell3'
     && horse.made.status === 'done' && horseCard?.flags?.dnd5e?.transform?.uuid === SET_HORSE && same(horseLines, [['Chosen on Sending Stone: Riding Horse', null]]),
     `cast at no one at the 3rd as the Riding Horse: its card flagged with it, its line "${horseLines[0]?.[0]}" (${JSON.stringify(horse.request.payload.transform)})`)
-  // Changed on purpose (item 150): from module 0.62.0 the sheet says it's into set creatures, so
+  // Changed on purpose (item 150): from module 0.61.0 the sheet says it's into set creatures, so
   // the tray names the one chosen.
   const horseSaid = await trayShows(alice, 'into a Riding Horse')
   check(/Cast at the table · your Gamemaster transforms the targets into a Riding Horse from the card/.test(horseSaid), `the tray: "${horseSaid}"`)

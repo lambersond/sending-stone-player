@@ -357,7 +357,7 @@ function checkAttack(
  * at whom it takes. One made at its user too, from module 0.22.0, is only where the game makes
  * it so, of one with targets beyond its user, whose own combatant isn't among them too, and counts
  * as one of them. One used as it is, from module 0.58.0, as `checkAsIs` says, and from module
- * 0.62.0 at whom it takes where the game takes the player's targets on it (`asIsTargets`).
+ * 0.61.0 at whom it takes where the game takes the player's targets on it (`asIsTargets`).
  * Whatever else it spends, such as its uses, the game checks as it would spend it.
  * @param actorId - The character's actor, whose combatant is its user.
  * @param features - What else the campaign's game does with its players' rolls.
@@ -389,7 +389,7 @@ function checkUse(
       features,
     )
   // From module 0.58.0 one used as it is chooses nothing and is used at no one, its user neither;
-  // from module 0.62.0 at the player's targets, and its user, where the game takes them.
+  // from module 0.61.0 at the player's targets, and its user, where the game takes them.
   if (use.inFoundry) {
     return checkAsIs(input, features.includes('asIsTargets')) ?? whom()
   }
@@ -482,7 +482,7 @@ function checkSummonCreatures(
 /**
  * Can a use made as it is be, from module 0.58.0, its card finished in Foundry: with no creature,
  * enchantment or, from module 0.59.0, transformation chosen, as nothing it chooses (`unknown`), and
- * at no one, its user neither (`target`), as the game refuses; but from module 0.62.0, where the
+ * at no one, its user neither (`target`), as the game refuses; but from module 0.61.0, where the
  * game takes the player's targets on it (`takesPicks`), at whom it takes, as `checkWhom` says.
  * @param takesPicks - Whether the game takes the player's targets on it (`asIsTargets`).
  */
@@ -541,7 +541,7 @@ function checkSelf(
  * each kind chosen one it offers? Not once only: it follows no attack or use. From module 0.41.0,
  * its choices only where the game sends them for the row and takes them (`slot`, `mode`, `ammo`,
  * `consume`): the slot where the spell has a pool to cast it with and isn't held, one of its pools,
- * with one left where it spends one (`slots`), as from module 0.62.0 a held spell's later part
+ * with one left where it spends one (`slots`), as from module 0.61.0 a held spell's later part
  * needs none, rolled at the level held; the attack mode one of the weapon's; the ammunition one of
  * its, with some left where it's spent; spending only where its use spends anything; and its dice
  * those of the plan its choices pick.
@@ -659,7 +659,7 @@ function levelsOf(
  * an item casts, and each of its activities, is cast at one of the levels the item offers, from
  * module 0.20.0, and never with a slot otherwise; whether the item has the charges for it is the
  * game's to check, as it spends them. An activity of anything but a spell that spends one, from
- * module 0.59.0, as `checkFeatureSlot` says, and one that gives one back, from module 0.62.0, as
+ * module 0.59.0, as `checkFeatureSlot` says, and one that gives one back, from module 0.61.0, as
  * `checkSlotBack` says; one from an older module, which names none, as before.
  */
 function checkSlot(
@@ -717,7 +717,7 @@ function checkFeatureSlot(
 
 /**
  * Can an activity of anything but a spell give a spell slot back at the level chosen, from module
- * 0.62.0 (item 144): one of the levels it may give one back at, a full one too, as one may be
+ * 0.61.0 (item 144): one of the levels it may give one back at, a full one too, as one may be
  * chosen (`slot` else)? With none chosen, the game gives one back at its own level. Whether what it
  * costs there is left is the game's to check, as it spends it.
  */

@@ -18,7 +18,7 @@ import type { Ref } from 'react'
  * the weapon's modes; then a switch to spend what its use would, named for what it spends as
  * picked, kept on this device for the character, on the first time; and Roll damage, or Roll
  * healing, which goes on with what was picked, the slot where the spell is cast with one, none
- * from module 0.62.0 for a held spell's later part. A screen reader hears what the switch spends
+ * from module 0.61.0 for a held spell's later part. A screen reader hears what the switch spends
  * once a pick changes it, as its name changes out of focus.
  * @param first - What takes focus as it opens: its first row of chips' stop, the choice made or
  *   the first chip that can be chosen; or the switch where it shows none.

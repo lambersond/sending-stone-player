@@ -1732,7 +1732,7 @@ describe('hooks/use-table-rolls', () => {
     })
   })
 
-  describe('the area check, from module 0.62.0 (item 175)', () => {
+  describe('the area check, from module 0.61.0 (item 175)', () => {
     it('says the Gamemaster can check who an area catches only from a device sending rolls', () => {
       const { result } = render(['use', 'attack'], ['areaCheck'])
       expect(result.current.areaCheck).toBe(true)

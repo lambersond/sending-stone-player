@@ -662,7 +662,7 @@ describe('utils/slim-sheet', () => {
         ).toEqual(['feature'])
       })
 
-      // Module 0.62.0 (Q2): a held spell's later part, on a tab of its own, has the level it's used
+      // Module 0.61.0 (Q2): a held spell's later part, on a tab of its own, has the level it's used
       // at (`heldAt`) beside its `consumesSlot`, which its row never has, so it goes as its own.
       // It's sent here as the module's `slimSheet` slims this sheet.
       it("puts back a held spell's later part as the module built it, key for key, heldAt beside consumesSlot", () => {

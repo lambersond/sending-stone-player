@@ -3657,7 +3657,7 @@ describe('a row in a table, as in a list', () => {
     type: 'transform',
     activity: marked('shiftForm', 'transform'),
   } as SheetActivity
-  /** From module 0.62.0 (item 174), one of a kind the app doesn't know, finished from its card. */
+  /** From module 0.61.0 (item 174), one of a kind the app doesn't know, finished from its card. */
   const order = {
     ...effect,
     id: 'shiftOrder',
@@ -3728,7 +3728,7 @@ describe('a row in a table, as in a list', () => {
         .closest(layout === 'table' ? 'tr' : 'li')
       expect(form).toHaveTextContent('Gamemaster transforms')
       expect(form).not.toHaveTextContent('Used in Foundry')
-      // From module 0.62.0 (item 174, Q12), who finishes one of another kind, at the player's seat.
+      // From module 0.61.0 (item 174, Q12), who finishes one of another kind, at the player's seat.
       expect(
         scope
           .getByText('Command the Form')
@@ -3737,7 +3737,7 @@ describe('a row in a table, as in a list', () => {
     },
   )
 
-  // Module 0.62.0 (item 174, Q12): at the Gamemaster's seat (#156) the same rows say they finish
+  // Module 0.61.0 (item 174, Q12): at the Gamemaster's seat (#156) the same rows say they finish
   // it, its own row and one beneath another alike; a transformation still says who transforms.
   it.each<Layout>(['list', 'table'])(
     "says at the Gamemaster's seat that they finish a use made as it is, in a %s",

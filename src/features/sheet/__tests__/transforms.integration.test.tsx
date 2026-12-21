@@ -72,7 +72,7 @@ describe('a transformation with a choice at each seat, from module 0.59.0', () =
 
   it.each<[string, TableSeat | undefined, RollKind[], number]>([
     ['the player’s', undefined, ['use', 'summonCreatures'], 1],
-    // Changed on purpose (item 135): from module 0.62.0 the Gamemaster's seat lists the creatures
+    // Changed on purpose (item 135): from module 0.61.0 the Gamemaster's seat lists the creatures
     // where it takes the listing (`gmCreatures`), and casts it; with an older module, not.
     ['the Gamemaster’s', GM, ['use', 'summonCreatures'], 1],
     ['the Gamemaster’s', GM, ['use'], 0],
@@ -165,7 +165,7 @@ const LISTED = {
 
 /**
  * Thorin with Shape of the Wolf, a feature into the Wolf alone: a transformation the app uses
- * itself, with one way, which from module 0.62.0 the sheet says is into set creatures (`set`),
+ * itself, with one way, which from module 0.61.0 the sheet says is into set creatures (`set`),
  * standing for the preset path rather than dnd5e's own; or, `marked`, one used as it is, its card
  * finished in Foundry, the creature it turns into named (`form`), as the module sends dnd5e's own.
  */
@@ -174,7 +174,7 @@ const wolfShapeSheet = (marked = false) => {
   const [packOfWolves] = sheet.features[0].features
   const transform = transformUse('swTransform', {
     profiles: [transformProfile('wolfProfile00000', 'Wolf')],
-    // Changed on purpose (item 150): from module 0.62.0, into a set creature, said so.
+    // Changed on purpose (item 150): from module 0.61.0, into a set creature, said so.
     set: true,
   })
   sheet.features[0].features.push({
@@ -280,7 +280,7 @@ describe('a transformation’s request and tray words, from module 0.59.0 (item 
     },
   )
 
-  // Changed on purpose (item 150): from module 0.62.0, the tray names the set creature it
+  // Changed on purpose (item 150): from module 0.61.0, the tray names the set creature it
   // transforms into.
   it('uses Shape of the Wolf at once, with nothing to pick, in its one way, and says the Gamemaster transforms the targets into a Wolf', async () => {
     const user = userEvent.setup()
@@ -321,7 +321,7 @@ describe('a transformation’s request and tray words, from module 0.59.0 (item 
     )
   })
 
-  // Module 0.62.0 (item 150): one used as it is, its card finished in Foundry, names the creature
+  // Module 0.61.0 (item 150): one used as it is, its card finished in Foundry, names the creature
   // the sheet says it turns into.
   it('uses a marked Shape of the Wolf as it is, and says the Gamemaster transforms the targets into a Wolf from its card in Foundry', async () => {
     const user = userEvent.setup()

@@ -300,7 +300,7 @@ export function featureDefaultPool(
 }
 
 /**
- * The spell slot an activity of anything but a spell gives back, from module 0.62.0 (`slotBack`),
+ * The spell slot an activity of anything but a spell gives back, from module 0.61.0 (`slotBack`),
  * such as Font of Magic's "Regain Spell Slot"; none for a spell, or an activity that gives none.
  */
 export function slotBackOf(action: SheetAction): SheetSlotBack | undefined {
@@ -308,7 +308,7 @@ export function slotBackOf(action: SheetAction): SheetSlotBack | undefined {
 }
 
 /**
- * The slots an activity of anything but a spell may give back, from module 0.62.0 (item 144): the
+ * The slots an activity of anything but a spell may give back, from module 0.61.0 (item 144): the
  * spellbook's spell level sections of each level it may give one back at, of which the character
  * has any, lowest first, full ones too. Never pact magic's. Null for a spell, or anything that
  * gives none back.
@@ -322,7 +322,7 @@ export function slotBackPools(
 }
 
 /**
- * What else a slot given back at a level costs, from module 0.62.0: the level's own cost, such as 5
+ * What else a slot given back at a level costs, from module 0.61.0: the level's own cost, such as 5
  * Sorcery Points for the 3rd; undefined where the module says none, every level costing the same,
  * or a cost that throws dice (null).
  */
@@ -348,7 +348,7 @@ export function canPayBack(
 }
 
 /**
- * The slot an activity of anything but a spell is preset to give back, from module 0.62.0: the
+ * The slot an activity of anything but a spell is preset to give back, from module 0.61.0: the
  * lowest level with a slot used whose cost can be paid with what's left, else the lowest that can
  * be paid, a full one, else none. Null for anything that gives none back.
  */

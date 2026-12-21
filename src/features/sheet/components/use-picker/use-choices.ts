@@ -32,7 +32,7 @@ import type { TableCombat, TableCombatant } from '@/types/table'
 /**
  * An attack's or a use's choices as they're made: the slot, or the level, the ammunition and the
  * attack mode, each preset as the game would have it, and the slots' row as `poolRow` has it, its
- * chips as `poolChips` has them, or from module 0.62.0 for a slot given back as `backChips` has
+ * chips as `poolChips` has them, or from module 0.61.0 for a slot given back as `backChips` has
  * them, held while none is chosen, as where every level costs more than is left; for one that
  * enchants, the way it enchants, of those offered at the level chosen; for one that summons, from
  * module 0.54.0, the creature, type and size, as `useSummonChoices` has them; for a transformation
@@ -70,7 +70,7 @@ export function useChoices({
   targetless: boolean
   moreTargets: boolean
   /**
-   * Whether the game takes the player's targets on a use finished in Foundry, from module 0.62.0.
+   * Whether the game takes the player's targets on a use finished in Foundry, from module 0.61.0.
    */
   asIsTargets: boolean
   onPick: (picked: Picked) => void
@@ -83,7 +83,7 @@ export function useChoices({
   )
   // A spell an item casts is cast at the level it's cast at by default, unless chosen otherwise.
   const cast = castOf(action, casts)
-  // From module 0.62.0, what's left to pay for a slot given back with, such as Sorcery Points.
+  // From module 0.61.0, what's left to pay for a slot given back with, such as Sorcery Points.
   const slotBack = slotBackOf(action)
   const left = slotBack && backPoints(action, counters)
   const [slot, setSlot] = useState(defaultSlot(action, spellbook, casts, left))

@@ -163,7 +163,7 @@ describe('features/help/components/help-panel', () => {
     },
   )
 
-  // Module 0.62.0 (item 175): and its word on areas; which parts it shows is helpSections'.
+  // Module 0.61.0 (item 175): and its word on areas; which parts it shows is helpSections'.
   it.each([
     [true, true],
     [undefined, false],

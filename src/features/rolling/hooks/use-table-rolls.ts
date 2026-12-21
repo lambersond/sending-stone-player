@@ -885,13 +885,13 @@ export function useTableRolls(
       on && kinds.includes('use') && features.includes('moreTargets'),
     /**
      * Whether the game takes the player's targets, and its user as Self, on a use finished in
-     * Foundry (`inFoundry`), from module 0.62.0, from this device now.
+     * Foundry (`inFoundry`), from module 0.61.0, from this device now.
      */
     asIsTargets:
       on && kinds.includes('use') && features.includes('asIsTargets'),
     /**
      * Whether an area use's or area attack's card gets Place area for the Gamemaster, from module
-     * 0.62.0, from this device now.
+     * 0.61.0, from this device now.
      */
     areaCheck: on && features.includes('areaCheck'),
     /**

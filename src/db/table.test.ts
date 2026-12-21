@@ -1084,7 +1084,7 @@ describe("db/table, the Gamemaster's rolls as the player's character (#156)", ()
           campaignId: 'c1',
           actorId: 'actor-thorin',
           role: 'gm',
-          // Changed on purpose (item 135): no listing of a summoning's creatures, from 0.62.0.
+          // Changed on purpose (item 135): no listing of a summoning's creatures, from 0.61.0.
           kind: { not: 'summonCreatures' },
           createdAt: { gt: expect.any(Date) },
         },
@@ -1109,7 +1109,7 @@ describe("db/table, the Gamemaster's rolls as the player's character (#156)", ()
     expect(view.gmRollsKey).toEqual(expect.any(String))
   })
 
-  // Item 135: from module 0.62.0 the Gamemaster lists a summoning's creatures at their seat, which
+  // Item 135: from module 0.61.0 the Gamemaster lists a summoning's creatures at their seat, which
   // is no roll, and theirs to choose from.
   it('shows the player none of the Gamemaster’s listings of a summoning’s creatures', async () => {
     rolls.push(
@@ -1853,7 +1853,7 @@ describe('db/table, companions on every scene, from module 0.51.0', () => {
   )
 })
 
-describe('db/table, Help’s areas, from module 0.62.0', () => {
+describe('db/table, Help’s areas, from module 0.61.0', () => {
   const thorin = { ...character, actorId: roster[0].id }
 
   // Item 175: for Help's "Areas.", at either seat, from the hello it stored, whatever its switches.

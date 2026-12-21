@@ -74,7 +74,7 @@ export function alonePlan(plan: TableDamagePlan, picks: AlonePicks): AlonePlan {
  * the one dnd5e would pick, else, none being left, its own level's, so that its dice and what it
  * spends are at that slot's level, never the spell's own by mistake; none for a spell with no pool
  * at or above its level, such as a Magic Initiate spell of a character with no slots, which the
- * game rolls at its own level; and from module 0.62.0 none for a held spell's later part
+ * game rolls at its own level; and from module 0.61.0 none for a held spell's later part
  * (`heldAt`), which the game rolls at the level held, spending none, whatever slot is named; the
  * attack mode chosen, if any, none otherwise, which the game rolls in the weapon's first; the
  * ammunition chosen, else the first with any left, else the first, as the game fires none unnamed.
@@ -87,7 +87,7 @@ export function aloneSelection(
 ): AloneSelection {
   if (!plan.choices) return {}
   const { action, spells } = row
-  // A held spell's later part names no slot: its level is the one held (module 0.62.0).
+  // A held spell's later part names no slot: its level is the one held (module 0.61.0).
   const pools = action.heldAt ? null : slotPools(action, spells)
   const slot = pools
     ? (selection.slot ??

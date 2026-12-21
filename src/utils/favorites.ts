@@ -332,7 +332,7 @@ function actionNote(
 
 /**
  * What a favorite activity says of the slot it's used with: that it spends none, where it does;
- * and from module 0.62.0, for a held spell's later part, the level it's used at.
+ * and from module 0.61.0, for a held spell's later part, the level it's used at.
  */
 function slotFieldsOf({
   consumesSlot,

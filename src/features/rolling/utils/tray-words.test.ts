@@ -237,7 +237,7 @@ describe('features/rolling/utils/tray-words, a use finished in Foundry (module 0
     finishing: 'transform',
   }
 
-  // Changed on purpose (item 174, Q12): from module 0.62.0 any use finished from its card, a
+  // Changed on purpose (item 174, Q12): from module 0.61.0 any use finished from its card, a
   // summoning whose creature isn't in Foundry among them, says who finishes it there.
   it.each<[string, LocalUse, 'player' | 'gm', string]>([
     [
@@ -264,7 +264,7 @@ describe('features/rolling/utils/tray-words, a use finished in Foundry (module 0
       'gm',
       'Used at the table · you transform from its card in Foundry',
     ],
-    // Module 0.62.0 (item 150): one whose creature the sheet names says it, with its article.
+    // Module 0.61.0 (item 150): one whose creature the sheet names says it, with its article.
     [
       'a transformation into a creature named, at the player’s seat',
       { ...shape, creature: 'Wolf' },

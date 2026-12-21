@@ -100,7 +100,7 @@ export function CharacterPane({
   const castOff = useCastOff(role === 'gm')
   // From module 0.58.0, a summoning's creatures are listed for its player to choose one, and from
   // module 0.59.0 a transformation's: at the character's own pane, at the player's seat, where the
-  // game lists them; and from module 0.62.0 at the Gamemaster's too, where its hello says
+  // game lists them; and from module 0.61.0 at the Gamemaster's too, where its hello says
   // `gmCreatures`, as the seat then takes the listing. A transformation by Challenge Rating the
   // game transforms its targets into as it's cast is used in Foundry at any other.
   const choosesCreatures =
@@ -205,7 +205,7 @@ export function CharacterPane({
   const width = useWidth(body)
   // What the character has that an enchantment may be put on.
   const belongings = useMemo(() => belongingsOf(sheet), [sheet])
-  // The counters spent from here, from module 0.62.0 what pays for a slot given back (item 144).
+  // The counters spent from here, from module 0.61.0 what pays for a slot given back (item 144).
   const counters = useMemo(() => spendableCounters(sheet), [sheet])
   const offers = paneOffers({
     favorites: favoritesOn,
