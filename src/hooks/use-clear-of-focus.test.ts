@@ -258,6 +258,75 @@ describe('hooks/use-clear-of-focus', () => {
     expect(result.current).toBe(100)
   })
 
+  it('follows a change of their own that starts them lower under the pointer alone, never one that starts them higher, nor later as focus moves', () => {
+    const { result, rerender } = draw(100, true)
+
+    rerender({ own: 140, held: true })
+    expect(result.current).toBe(140)
+    rerender({ own: 120, held: true })
+    expect(result.current).toBe(140)
+    // Keyboard focus on the control their own lies over now: the higher start is passed over for
+    // good, not stepped below the control and followed.
+    then(() => control.focus())
+    expect(result.current).toBe(140)
+  })
+
+  it('moves them on no render under the pointer alone that changes something but their own', () => {
+    const view = renderHook(
+      (props: { after: number }) =>
+        useClearOfFocus(log, 100, true, { held: true, after: props.after }),
+      { initialProps: { after: 0 } },
+    )
+    log.getBoundingClientRect = () => {
+      const from = view.result.current ?? 100
+      return box(from, from + 80)
+    }
+    // Keyboard focus on the control under them: held where they're drawn, over it.
+    then(() => control.focus())
+    expect(view.result.current).toBe(100)
+
+    view.rerender({ after: 1 })
+    expect(view.result.current).toBe(100)
+  })
+
+  it.each<[string, () => void]>([
+    ['a press in a toast area', () => fireEvent.pointerDown(undo)],
+    ['focus in the log', () => dismiss.focus()],
+  ])(
+    'follows no change of their own under the pointer with %s, though it starts them lower',
+    (_, hold) => {
+      const { result, rerender } = draw(100, true)
+      act(hold)
+
+      rerender({ own: 140, held: true })
+      expect(result.current).toBe(100)
+    },
+  )
+
+  it('follows, as focus leaves the log under the pointer alone, a change of their own that came while it was there and starts them lower, never a higher one, nor later as focus moves', () => {
+    const { result, rerender } = draw(100, true)
+    act(() => dismiss.focus())
+    rerender({ own: 140, held: true })
+    expect(result.current).toBe(100)
+    // Focus leaves the log, the pointer still on them: the lower start it kept them from, followed,
+    // and noted, so that keyboard focus then on the control their own lies over moves nothing.
+    then(() => dismiss.blur())
+    expect(result.current).toBe(140)
+    then(() => control.focus())
+    expect(result.current).toBe(140)
+
+    // A higher start kept from them the same way: never followed up from under the pointer.
+    act(() => dismiss.focus())
+    rerender({ own: 120, held: true })
+    then(() => dismiss.blur())
+    expect(result.current).toBe(140)
+    // Keyboard focus on the control their own lies over now: each change that came while focus was
+    // in the log is noted as it leaves, followed or passed over, so nothing has come under the
+    // pointer since, and nothing moves.
+    then(() => control.focus())
+    expect(result.current).toBe(140)
+  })
+
   // The own drawn after each resize or turn below starts them higher than they lie, or lower while
   // focus in the log holds them: no hold but the resize's places them by either (ROADMAP item 179
   // follows only a lower start, under the pointer alone).

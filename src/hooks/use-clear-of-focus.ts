@@ -42,6 +42,21 @@ function startOf(
   })
 }
 
+/**
+ * Where they start at `own` held by the pointer alone (ROADMAP item 179): there if it's lower than
+ * `drawn`, where they lie, so that what came above them doesn't cover them; else where they lie, so
+ * that they never come up from under it (`startOf`).
+ */
+function lowerStartOf(
+  log: HTMLElement,
+  own: number | undefined,
+  drawn: number | undefined,
+  options: { bar: Element | null | undefined; after: number },
+): number | undefined {
+  const start = startOf(log, own, drawn, options)
+  return (start ?? TOAST_GAP) > (drawn ?? TOAST_GAP) ? start : drawn
+}
+
 /** What may move a control or show its ring or not, heard in the capture phase on the page. */
 const MOVES = ['focusin', 'focusout', 'keydown', 'pointerdown', 'scroll']
 
@@ -63,14 +78,17 @@ const CAPTURE = { capture: true, passive: true }
  * focus, a key or a pointer pressed), as the page scrolls or the window is resized or turned, and
  * as the log changes size, as toasts come and go. While `on` is false it listens to nothing and
  * gives `own`. While `held`, it sets no new start, so that they stay where they're drawn, stepped
- * or not, and measures again at once as it's let go (ROADMAP item 147). A press begun in either
- * toast area (`inToastArea`) holds them so too, from that same task until it's let go, cancelled or
- * its capture lost, a context menu opens or the window loses focus, then they're measured within a
- * frame (ROADMAP items 178 and 180); and while focus is in either, the frame's measure sets no new
- * start, though a change of `own` is still followed, so that the roll results follow the turn's
- * card and the game's prompts. Each resize or turn of the window measures them through every hold
- * until the second frame after the last, by when the page has drawn their new `own`; the log
- * changing size never does.
+ * or not, and measures again at once as it's let go (ROADMAP item 147); but held by the pointer
+ * alone, with no press and focus not in the log, a change of `own` that starts them lower than
+ * they're drawn is followed, within a frame of its end where it came during a press or with focus
+ * in the log, and a higher one isn't (ROADMAP item 179). A press begun in either toast area
+ * (`inToastArea`) holds them too, following no change of `own`, from that same task until it's let
+ * go, cancelled or its capture lost, a context menu opens or the window loses focus, then they're
+ * measured within a frame (ROADMAP items 178 and 180); and while focus is in either, the frame's
+ * measure sets no new start, though a change of `own` is still followed, so that the roll results
+ * follow the turn's card and the game's prompts. Each resize or turn of the window measures them
+ * through every hold until the second frame after the last, by when the page has drawn their new
+ * `own`; the log changing size never does.
  * @param log - The toasts' log, or the turn's card's wrapper, inside their region.
  * @param own - Where they start of themselves (`toastTop`, `belowTurn`, `cardStart`); none at the
  *   top.
@@ -97,8 +115,9 @@ export function useClearOfFocus(
   const drawn = useRef(given)
   const wanted = useRef(own)
   const holding = useRef(held)
-  // Their own as last measured by; the presses begun in either toast area and not yet ended, by
-  // pointer; and whether the window was resized or turned within the last two frames.
+  // Their own as last measured by, or passed over under the pointer; the presses begun in either
+  // toast area and not yet ended, by pointer; and whether the window was resized or turned within
+  // the last two frames.
   const followed = useRef(own)
   const presses = useRef(new Set<number>())
   const resized = useRef(false)
@@ -109,10 +128,19 @@ export function useClearOfFocus(
   })
   useLayoutEffect(() => {
     if (!on || !log) return
-    if (resized.current || (!held && presses.current.size === 0)) {
+    const pressed = presses.current.size > 0
+    if (resized.current || (!held && !pressed)) {
       followed.current = own
       setTop(startOf(log, own, drawn.current, { bar, after }))
+      return
     }
+    // Held by the pointer alone, no press and focus not in them: a change of their own that starts
+    // them lower is followed, and a higher one passed over for good. One that comes during a press
+    // or with focus in them waits for the frame's measure as that ends.
+    if (pressed || own === followed.current) return
+    if (log.contains(document.activeElement)) return
+    followed.current = own
+    setTop(lowerStartOf(log, own, drawn.current, { bar, after }))
   }, [log, own, on, held, bar, after])
   useLayoutEffect(() => {
     if (!on || !log) return
@@ -121,19 +149,24 @@ export function useClearOfFocus(
     let settle = 0
     const measure = () => {
       frame = 0
-      // Focus in a toast area holds them against this measure, but never against a change of their
-      // own, which a press may have kept them from following.
-      const focused =
-        inToastArea(document.activeElement) &&
-        wanted.current === followed.current
-      if (
-        !resized.current &&
-        (holding.current || pressed.size > 0 || focused)
-      ) {
-        return
+      const now = wanted.current
+      const unfollowed = now !== followed.current
+      if (!resized.current) {
+        if (pressed.size > 0) return
+        // Held by the pointer alone once a press or focus in them has ended: a change of their own
+        // it kept them from is followed if it starts them lower, as the layout effect follows one.
+        if (holding.current) {
+          if (!unfollowed || log.contains(document.activeElement)) return
+          followed.current = now
+          setTop(lowerStartOf(log, now, drawn.current, { bar, after }))
+          return
+        }
+        // Focus in a toast area holds them against this measure, but never against a change of
+        // their own, which a press may have kept them from following.
+        if (!unfollowed && inToastArea(document.activeElement)) return
       }
-      followed.current = wanted.current
-      setTop(startOf(log, wanted.current, drawn.current, { bar, after }))
+      followed.current = now
+      setTop(startOf(log, now, drawn.current, { bar, after }))
     }
     const soon = () => {
       if (frame === 0) frame = requestAnimationFrame(measure)

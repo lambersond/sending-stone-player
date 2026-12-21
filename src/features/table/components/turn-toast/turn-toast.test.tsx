@@ -408,6 +408,75 @@ describe('components/game-table/turn-toast', () => {
     }
   })
 
+  it('follows a lower start under a resting pointer, as the game’s prompts come under the tabs, but not with focus on Undo (ROADMAP item 179)', () => {
+    const { innerHeight } = globalThis
+    globalThis.innerHeight = 844
+    const tabs = laid(117, 161)
+    const bar = laid(784, 844)
+    try {
+      const { update } = endedByButton()
+      update({ place: { tabs, bar } })
+      laidCard()
+      expect(region()).toHaveStyle({ top: '169px' })
+
+      // The pointer on the card, and a prompt come under the tabs: down below it, Roll in reach.
+      fireEvent.pointerEnter(card() as HTMLElement)
+      update({ place: { tabs, prompts: laid(161, 201), bar } })
+      expect(region()).toHaveStyle({ top: '209px' })
+      fireEvent.pointerLeave(card() as HTMLElement)
+      update({ place: { tabs, bar } })
+      expect(region()).toHaveStyle({ top: '169px' })
+
+      // Focus on Undo, and the prompt again: it keeps its whole place.
+      act(() => screen.getByRole('button', { name: 'Undo' }).focus())
+      update({ place: { tabs, prompts: laid(161, 201), bar } })
+      expect(region()).toHaveStyle({ top: '169px' })
+    } finally {
+      globalThis.innerHeight = innerHeight
+    }
+  })
+
+  it.each<[string, () => void, () => void]>([
+    [
+      'a press on its words',
+      () => fireEvent.pointerDown(card()?.querySelector('p') as HTMLElement),
+      () => fireEvent.pointerUp(card()?.querySelector('p') as HTMLElement),
+    ],
+    [
+      'focus on Undo',
+      () => screen.getByRole('button', { name: 'Undo' }).focus(),
+      () => screen.getByRole('button', { name: 'Undo' }).blur(),
+    ],
+  ])(
+    'follows a lower start come under the tabs during %s, kept from it while that lasts, once the pointer alone holds it (ROADMAP item 179)',
+    (_, hold, letGo) => {
+      const { innerHeight } = globalThis
+      globalThis.innerHeight = 844
+      const tabs = laid(117, 161)
+      const bar = laid(784, 844)
+      try {
+        const { update } = endedByButton()
+        update({ place: { tabs, bar } })
+        laidCard()
+        fireEvent.pointerEnter(card() as HTMLElement)
+        act(hold)
+        update({ place: { tabs, prompts: laid(161, 201), bar } })
+        expect(region()).toHaveStyle({ top: '169px' })
+        // The page scrolled while it lasts: the frame's measure moves nothing.
+        act(() => fireEvent.scroll(document))
+        wait(16)
+        expect(region()).toHaveStyle({ top: '169px' })
+
+        // Let go, the pointer still on the card: below the prompt within a frame, Roll in reach.
+        act(letGo)
+        wait(16)
+        expect(region()).toHaveStyle({ top: '209px' })
+      } finally {
+        globalThis.innerHeight = innerHeight
+      }
+    },
+  )
+
   it('portals nothing before the page has hydrated', () => {
     const html = renderToString(
       <TurnToast
