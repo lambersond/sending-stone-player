@@ -49,15 +49,29 @@ if (systemTyped(message)) {
 }
 ```
 
-- **The flags' `targets`, where they're an array.** On the module's messages that name picks, they
-  agree with `system`, which `sixthData` has written so since module 0.61.0
-  (`scripts/command-uses.mjs:810-818`, on the card, the attack and, through the card, the damage).
-  On those where the module names none, `[]` (an enchantment's card, `:966`; Midi-QOL's use card,
-  `:1629`; a utility's formula roll, `scripts/command-rolls.mjs:1746`), dnd5e 6 fills
-  `system.targets` with the Gamemaster's targets of the moment (6.0.5
-  `module/documents/activity/mixin.mjs:239-243`, `utility.mjs:91-95`), which the module's `[]` is
-  there to override. So the flags win where they're an array, and `system`'s are read only where
-  they aren't.
+- **The flags' `targets`, where they're an array.** On the module's own card, attack and, through
+  the card, damage, they name the picks, and `sixthData` has written the same in `system` since
+  module 0.61.0 (`scripts/command-uses.mjs:810-818`). Flags and `system` can differ, and then the
+  flags win: on Midi-QOL's use card the module writes `flags.dnd5e` only through `ownCard`, the
+  picks (`:1433-1440`, hooked where a pick is off the canvas or the area is around its user,
+  `:1451`; the card is made with the module's own flags alone otherwise, `:1458-1462`, and is read
+  from `system` already), while `system` names only the targets the canvas draws (so the stand-in
+  writes it, `test/fvtt/midi-fake.mjs:1352`; what real Midi writes is a table check): in `A4`
+  under `MIDI=1 DND5E6=1`, the four picks in the flags, the three drawn in `system`, so the
+  off-canvas Bandit is kept by the flags alone. Where the module names none, `[]` (an
+  enchantment's card, `:966`; Midi-QOL's enchantment card, `midiEnchantNow`, `:1629`; a utility's
+  formula roll, `scripts/command-rolls.mjs:1746`), dnd5e 6 fills `system.targets` with the
+  Gamemaster's targets of the moment (6.0.5 `module/documents/activity/mixin.mjs:239-243`,
+  `utility.mjs:91-95`), which the module's `[]` is there to override. So the flags win where
+  they're an array, and `system`'s are read only where they aren't.
+- **A hit die from the app** carries the module's `flags.dnd5e.roll` alone, `{ type: "hitDie" }`
+  (`scripts/command-rolls.mjs:1644`), so it's read from its flags today: `messageType` none, its
+  roll `"hitDie"`, no targets. dnd5e 6 types its message `"hitDie"` (6.0.5
+  `module/documents/actor/actor.mjs:2047`), one of `SYSTEM_TYPES` (`scripts/chat-data.mjs:46-49`),
+  with no targets of its own (`rollHitDie` names none in `system`), so with the change it's read
+  from `system`: `messageType` `"hitDie"`, the same roll (`systemRollType`, `:877-879`), no
+  targets. The app reads `messageType` only to tell a use's card (`src/utils/table-view.ts:395`),
+  so it shows nothing new.
 - **Total cover:** `coveredOutcome` (`:1025-1029`) already returns `"miss"` for a source `from`
   `"system"`; with the change, the module's own attack at a target under total cover is such a
   source, so it reads Miss, as dnd5e 6's card draws it and as the app judges an attack it makes
@@ -84,12 +98,13 @@ if (systemTyped(message)) {
 - **`messageType` and `roll`** (`PROTOCOL.md:1274-1275`): "Since module 0.62.0, under dnd5e 6, read
   from the message's own type and data even where the module's own dnd5e flags are on it, as on its
   attacks, damage and cards from the app; so a card or roll on which it names no targets (an
-  enchantment's card, Midi-QOL's use card, a utility's formula roll) has `messageType` `"usage"` or
-  `"generic"`, where it had none."
+  enchantment's card, Midi-QOL's enchantment card, a utility's formula roll) has `messageType`
+  `"usage"` or `"generic"`, and a hit die from the app `"hitDie"`, where each had none."
 - **Additions within protocol 2:** "Module 0.62.0, under dnd5e 6, tells a chat message by its own
   type and data even where the module's own `flags.dnd5e` are on it, so an attack from the app has
-  its hit or miss again, total cover a miss, and a card or formula roll that names no targets has
-  its `messageType`; its `targets` stay the module's: the player's picks, or none."
+  its hit or miss again, total cover a miss, a card or formula roll that names no targets has its
+  `messageType`, and a hit die from the app its `"hitDie"`; its `targets` stay the module's where
+  it names them: the player's picks, or none."
 
 Nothing a listener must adapt to: an older app reads the fields it always has. The app tells a use's
 card by `message.type` `'usage'` as well as by `messageType` (`src/utils/table-view.ts:394-396`), so
@@ -121,15 +136,23 @@ None.
   `"damage"`, its targets the picks, as both `system` and the flags name them; its card
   `messageType` `"usage"`, `roll` null, its targets the picks. And a card typed `"usage"` with
   `flags.dnd5e.targets` `[]` and `system.targets` naming the Gamemaster's own target, as an
-  enchantment's card or Midi's is: `messageType` `"usage"`, `roll` null, its targets `[]`.
-- **Harness, `area-check.mjs`, A4** (`:596-630`): under both `DND5E6=1` runs, the Fireball's card
-  as the app was told it before the area is placed (`before`, `:598`) has `messageType` `"usage"`
-  and `roll` null; under `MIDI=1 DND5E6=1` its targets `[]`, as the module's flags on Midi's card
-  give them (`scripts/command-uses.mjs:1629`), and under `X=1 DND5E6=1` the picks.
-- **Proofs:** with the `said` line put back, the `chat6.mjs` block fails at its first assertion and
-  A4's case in both `DND5E6=1` runs; with `targets` taken from `src` instead of the flags, the `[]`
-  card's targets assertion fails; with `coveredOutcome`'s `"system"` line taken out, the total cover
-  assertion fails, so the call is held by a case.
+  enchantment's card or Midi's enchantment card is: `messageType` `"usage"`, `roll` null, its
+  targets `[]`. And a hit die typed `"hitDie"` with the module's `flags.dnd5e.roll`
+  `{ type: "hitDie" }` alone, as `rollHitDie` writes it: `messageType` `"hitDie"`, `roll`
+  `{ type: "hitDie" }`, no targets.
+- **Harness, `area-check.mjs`, A4** (`:596-630`): under both `DND5E6=1` runs, the Fireball's card as
+  the app was told it before the area is placed (`before`, `:598`) has `messageType` `"usage"` and
+  `roll` null (both null at cdc24f2, as the second critique's run of A4 there printed them), and its
+  targets the four picks, Goblin, Orc, Wolf and Bandit. Under `MIDI=1 DND5E6=1` those are the flags'
+  that `ownCard` writes on Midi's use card (`scripts/command-uses.mjs:1436`), while its `system`
+  names only the three drawn (the Bandit is on another scene, `test/fvtt/area-check.mjs:452`, and
+  `offCanvasTargets` is on under Midi, `:538`): so the case shows the flags winning, the Bandit
+  kept. Under `X=1 DND5E6=1` flags and `system` both name the four.
+- **Proofs:** with the `said` line put back, the `chat6.mjs` block fails at its first assertion,
+  the hit die's `messageType` with it, and A4's case in both `DND5E6=1` runs (`messageType` null);
+  with `targets` taken from `src` instead of the flags, the `[]` card's targets assertion fails, and
+  A4's case under `MIDI=1 DND5E6=1` loses the Bandit; with `coveredOutcome`'s `"system"` line taken
+  out, the total cover assertion fails, so the call is held by a case.
 - **e2e:** the paired check fails with module commit 1 reverted in the checkout (the run's own
   pairing proof).
 

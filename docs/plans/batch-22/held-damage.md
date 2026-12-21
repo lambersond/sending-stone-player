@@ -40,16 +40,26 @@ the game, or the game doesn't take uses, the chip has no use to make (`onUse`,
   waits on `tablingHeldAt`.
 - **`forwardRolls`** (`:1555-1580`): a forward is never held, so it keeps its target's own `damage`:
   `damage: damageOf(target)` beside the `consumesSlot` and `heldAt` it already drops.
-- **`test/fvtt/activity5e.mjs`, the stand-in:** an activity of a clone scaled above 0, with damage
-  parts, labels its damage from the parts' `scaledFormula` (`:229`) at that scaling, as dnd5e does;
-  at scaling 0 the given `labels` stand (`:567`), so no other harness's damage moves.
+- **`test/fvtt/activity5e.mjs`, the stand-in:** it copies the `labels` it's given and derives none
+  (`this.labels = deepClone(data.labels ?? {})`, `:567`). An activity of a clone scaled above 0,
+  with damage parts, labels each part as dnd5e's `prepareDamageLabel` would at that scaling, in the
+  fields `damageOf` reads (`scripts/sheet-rolls.mjs:1866-1877`): `formula`,
+  `part.scaledFormula(increase)` (`:229`); `damageType`, the part's first type; and `label`,
+  `"<formula> <Type>"`. At scaling 0 the given `labels` stand, never derived, so no other
+  harness's damage moves.
 - **The app:** nothing. It shows and rolls the row's `damage` as sent ("Calls made").
 
 ## The commits, in order
 
 1. **Module, `fix(sheet): a held part's damage at the level held (184)`:** the change above, the
-   stand-in's labels, `alone.mjs` case 15's rows, the "Since module 0.62.0" sentence on
-   `test/harness-all.sh`'s `alone` line (`:93`), PROTOCOL.md's rows and an entry.
+   stand-in's labels, `alone.mjs` case 15's labels and rows, the "Since module 0.62.0" sentence on
+   `test/harness-all.sh`'s `alone` line (`:93`), PROTOCOL.md's rows and an entry. Case 15's Flame
+   Pillar parts (`pillarParts`, `test/fvtt/alone.mjs:1203-1208`) have no `labels` today, so each
+   row's `damage` is `[]`: each part is given
+   `labels: { damage: [{ formula: '2d6', damageType: 'fire', label: '2d6 Fire' }] }`, as
+   `e2e/summons-e2e.mjs:241-243`'s Conjure Animals save is for the same reason. Case 15's existing
+   assertions read `tableDamage`, which `alonePlanOf` works out from the parts, not the labels
+   (`tableDamageOf`, `scripts/sheet-rolls.mjs:491-510`), and don't move.
 2. **App, paired, `test(e2e): summons 8b, the held save's chip at the level held (184)`:**
    `e2e/summons-e2e.mjs` part 8b, which already reads the held save's damage chip (`damageChip`,
    `:862`; its name, `:874`), checks that name holds 4d8 while the 2024 Conjure Animals (the
@@ -91,9 +101,10 @@ None.
 ## Tests and proofs for the reviewer
 
 - **Harness, `alone.mjs` case 15** (Flame Pillar, a 1st-level spell, its later part 2d6 and a d6 a
-  level, `:1194`), in all three of its runs (`X=1`, `MIDI=1`, `X=1 DND5E6=1`): the later part's row
-  `damage` is 2d6 not held; 4d6 held at the 3rd; 3d6 held at the 2nd; 2d6 held at its own level, a
-  clone at scaling 0 changing nothing.
+  level, `:1194`, its parts given their 2d6 labels as above), in all three of its runs (`X=1`,
+  `MIDI=1`, `X=1 DND5E6=1`): the later part's row `damage` is 2d6 not held; 4d6 held at the 3rd;
+  3d6 held at the 2nd; 2d6 held at its own level, a clone at scaling 0 changing nothing; each part
+  of type fire, as `damageOf` reads the label's `damageType`.
 - **Harness, a forward:** neither `alone.mjs` nor `in-foundry.mjs` has a forward to a held part
   (case 15's parts are `pillar-save`, `pillar-burn` and `pillar-flare`), so case 15 gains one on
   Flame Pillar, `pillar-fwd`, `{ type: 'forward', activity: { id: 'pillar-burn' } }`: held at the
@@ -101,7 +112,8 @@ None.
   runs.
 - **Proofs:** with `activityRolls`' `damage` back to the activity's own, the held rows fail; with
   `forwardRolls` not restoring its target's, the forward row fails; with the stand-in's scaled
-  labels taken out, the held rows fail, so the stand-in carries the case and not the module alone.
+  labels taken out, the held rows fail (the clone's label is then the given 2d6), so the stand-in
+  carries the case and not the module alone.
 - **e2e:** the paired check fails with module commit 1 reverted in the checkout.
 
 ## Documents

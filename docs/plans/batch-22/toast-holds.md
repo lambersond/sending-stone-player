@@ -45,34 +45,61 @@ The app alone: nothing here needs the module, and it holds with any.
   press on the card's words in the instant the pointer comes, inside the turn's region, holds before
   any render (180), with no change to how the pointer's rest is heard.
 - **Focus:** while the focused element is inside any toast area (read at measure time from
-  `document.activeElement`), every toast holds. So a result's Roll damage, focused by Chrome's
-  press, keeps the results and the card where they stepped after the press too, until focus leaves.
+  `document.activeElement`), the frame's measure (`use-clear-of-focus.ts:96-99`, heard on focus,
+  keys, a press, a scroll and the log's size) sets no new start for any toast. So a result's Roll
+  damage, focused by Chrome's press, keeps the results and the card where they stepped after the
+  press too, until focus leaves. It holds that measure alone, not a change of `own`: the layout
+  effect (`:88-92`) asks `held` and the press, not focus, so the results still follow the turn's
+  card (`belowTurn`) and the game's prompts while focus is in a toast area (Q8). The card's own
+  focus is in `held` already (`onFocus`, `turn-toast.tsx:129-136`), so focus inside it holds it
+  whole, as you ruled.
 - **The pointer on the card,** kept as built: `held`, the card's `resting` (`turn-toast.tsx:94-98`),
   set by its own `onPointerEnter`, `onPointerLeave`, `onFocus` and `onBlur` (`:129-136`) and copied
   in the hook's layout effect (`use-clear-of-focus.ts:83-87`). The press covers the one instant that
   copy comes too late for (180). The roll results pass no `held` (Q8).
-- **A resize** (the window's `resize`, the log's `ResizeObserver`) is always measured, held or not
-  (Q7): a card past the new floor or off a turned phone is worse than one that moves.
+- **A window resized or a phone turned** is measured through every hold (Q7): a card past the new
+  floor or off a turned phone is worse than one that moves. The window's `resize` and
+  `orientationchange` (which the hook comes to hear, as `useToastTop` does,
+  `use-toast-top.ts:83-84`) mark the toasts resized until the frame after; while marked, both the
+  frame's measure and the layout effect for a change of `own` measure held or not. `useToastTop`
+  sets the new `own` from the same events (`:83-84`) in a render that may come after the hook's
+  frame, so the layout effect then places the card by the new `own`, not the frame by the old one
+  (`wanted.current`, `:81`). **The log's `ResizeObserver` isn't among them** (`:109-110`): it's
+  heard as a toast comes, goes or changes size, and as the card's own words or Undo change, and it
+  keeps asking every hold as today, so that neither a result arriving under a focused Roll damage
+  nor Undo appearing under a resting pointer moves anything held.
 - **Its return:** as `held` is let go, the layout effect measures at once, as today, unless a press
-  or focus in a toast area still holds; as the last press ends or focus leaves a toast area, the
-  next frame measures, so the card goes back within a frame of them.
+  still holds; as the last press ends or focus leaves a toast area, the next frame measures, so the
+  card goes back within a frame of them.
 
 ### Commit 2: what a pointer-held card follows (179)
 
-In the hook's measure: while the pointer alone holds (`held`, with no press and no focus in a toast
-area), a start lower than where the card is drawn is taken, a higher one isn't. So a prompt coming
+In the hook's layout effect for a change of `own` (`use-clear-of-focus.ts:88-92`), skipped today
+while held: while the pointer alone holds (`held`, with no press and focus not inside the card's
+wrapper, the hook's `log`), the start measured from the new `own` is taken if it's lower than where
+the card is drawn, and a higher one isn't. A prompt coming under the tabs changes `own` through
+`useToastTop` (`src/hooks/use-toast-top.ts:29-34`, `:57-63`) and fires no event the frame's measure
+hears, nor a change of the log's size, so the layout effect is where it's seen. So a prompt coming
 under the tabs, the Wild Shape ribbon, or a companion's switch moving the tabs down takes the card
 down with it, its buttons in reach; it never comes up from under a resting pointer; and never during
-a press, which the hold is for. Focus in it keeps its whole place, as you ruled (Q6).
+a press, which the hold is for. Following down moves Undo from under the resting pointer, and what
+came in (the prompt's Roll, say) takes its place: a press already begun holds the card, but one
+aimed at Undo that lands as it moves can hit the prompt (Q6). Focus in it keeps its whole place, as
+you ruled.
 
 ### Commit 3: a pane with no sheet yet hands up the companions' row (179)
 
 **`src/features/table/components/creature-sheets/creature-sheets.tsx`** keeps the companions' row's
 element (`CreatureSwitcher`,
-`src/features/companions/components/creature-switcher/creature-switcher.tsx`, given a ref) and
-passes it to the character's pane with no sheet (`NoSheet`,
+`src/features/companions/components/creature-switcher/creature-switcher.tsx`, which gains a ref
+prop for its outer element, `box` at `:72`, merged with the ref `useSwitcherLayout` gives it, as
+React 19 takes a ref as a prop) and passes it to the character's pane with no sheet (`NoSheet`,
 `src/features/table/components/no-sheet/no-sheet.tsx`) and to each companion's pane
-(`src/features/companions/components/companion-pane/companion-pane.tsx`). Each, while shown with no
+(`src/features/companions/components/companion-pane/companion-pane.tsx`). `NoSheet` gains
+`shown={selfShown}` (`creature-sheets.tsx:101`): it has no `shown` today (`no-sheet.tsx:35-46`) and
+stays mounted while a companion's pane is shown (that pane is hidden by a class, `:120-127`;
+`NoSheet` is rendered at `:149-160`), so without it the row would be handed up behind a shown
+companion's pane, and which hand-up won would hang on the effects' order. Each, while shown with no
 sheet (the character's with none, a companion's whose sheet hasn't come), hands it up as its tabs
 through `useHandSheetPlace` (`src/hooks/use-toast-place.ts:29-41`, today called by
 `character-pane.tsx:204` alone), so the card starts below the companions' row, not over it. Once a
@@ -83,12 +110,17 @@ down to them under a resting pointer. Without companions there's no row, and not
 
 - **`e2e/toasts-e2e.mjs`, T10a** (`:905`), at 390 and 768: with the results stepped below a focused
   control, the mouse pressed on a waiting result's × and held: the results stay where they stepped
-  until it's let go, and the result goes; the same for Roll damage, the roll asked.
+  until it's let go, and the result goes; the same for Roll damage, the roll asked. Chromium puts
+  focus on the button as it's pressed, so T10a proves the focus hold; the press hold is proved by
+  part 9's press on the card's words, which take no focus, and by Jest.
   `e2e/regress.sh:114`'s want, 157, becomes about 159, set as built.
 - **`e2e/endturn-e2e.mjs`, part 9:** the press on the card's words in the same instant the pointer
   comes (the 300 ms rest, `:1027`, taken out, as the check now holds without it); the window resized
   while the pointer rests on the card, measured at once; and the game's save asked while the pointer
-  rests on the card, the card moving below the prompt. About two more in each run where part 9 runs
+  rests on the card, the card moving below the prompt. The save is asked as the prompts suites ask
+  it, by `W.cards.saveCard` (`e2e/companionsaves-e2e.mjs:75`, `:144`; `e2e/prompts-e2e.mjs:256`),
+  which needs `prompts: true` on endturn's campaign (off today, `e2e/endturn-e2e.mjs:84`); what that
+  does to other parts' counts is set as built. About two more in each run where part 9 runs
   (`e2e/regress.sh:242-244`), set as built; the comment above them says so.
 
 ## The commits, in order
@@ -114,6 +146,11 @@ at once and, Undo blurred, no toast area holds focus.
   needless.)
 - **The return:** at once as `held` is let go, as today; within a frame as a press ends or focus
   leaves a toast area.
+- **Focus holds the frame's measure, not `own`:** the results have no `held`, so a focus hold that
+  stopped `own` too would leave a turn's card over the top result, or the results over the game's
+  prompts, for as long as Chrome leaves focus on a clicked Undo or Roll damage (Q8).
+- **Only the window's resize and a turn bypass the holds,** not the log's `ResizeObserver`, which
+  hears every toast that comes or goes and would undo every hold (Q7).
 - **Follow down, not up,** under a resting pointer: up would move the card from under the pointer
   resting on it.
 
@@ -122,45 +159,71 @@ at once and, Undo blurred, no toast area holds focus.
 - **Q6, item 179's covering (open):** follow a lower start under a resting pointer, never during a
   press, and keep the whole place while focus is in the card (Recommended); keep the place as built;
   follow under focus too, which your 2026-12-14 ruling rules out; or let its time run again while
-  what's under it waits.
-- **Q7, a resize while held (open):** always measured (Recommended); or kept as built, measured as
-  the hold ends.
-- **Q8, what holds the results (open):** a press in either toast area until it's let go, and focus
-  in either holding both (Recommended): enough for 178, with no pause where none is wanted; also the
-  pointer resting on them, as on the card; or a press alone, so that focus on Roll damage no longer
-  holds them after the click.
+  what's under it waits. Following down moves Undo from under the resting pointer, and the prompt's
+  button (a save's Roll, say) comes into its place: only a press already begun holds the card, and
+  one aimed at Undo that lands as it moves can hit the prompt. That's why item 179 was accepted as
+  built (`ROADMAP.md:1386-1388`). It's recommended all the same, as a card over the prompt's buttons
+  can't be answered at all until the pointer leaves, and the card moves only as something new comes
+  under it.
+- **Q7, a window resized or a phone turned while held (open):** measured at once through every hold,
+  by the new start (Recommended), while a toast coming or going, or the card's own content changing,
+  still moves nothing held; or kept as built, measured as the hold ends.
+- **Q8, what holds the results (open):** a press in either toast area holds both until it's let go;
+  focus in either keeps them where they're drawn against focus moving, keys and scrolls, while they
+  still follow the turn's card and the game's prompts (Recommended): enough for 178, with no pause
+  where none is wanted. Focus holding `own` too would leave a turn's card over the top result, or
+  the results over the prompts, for as long as Chrome leaves focus on a clicked Undo or Roll damage.
+  Also the pointer resting on them, as on the card; or a press alone, so that focus on Roll damage
+  no longer holds them after the click.
 - **Q9, a pane with no sheet yet (open):** hands up the companions' row, for the card to start
   below it (Recommended), as item 179 notes batch 19's "No sheet" open point would; or no, as batch
   19 left it, the card over the row (`docs/plans/batch-19/README.md:352-353`).
 
 ## Tests and proofs for the reviewer
 
-### Jest, about ten cases
+### Jest, about a dozen cases
 
 - **`src/hooks/use-clear-of-focus.test.ts`** (new, beside the hook): a press inside a toast area
   holds until `pointerup`, then one measure; `pointercancel`, `lostpointercapture` and the window's
   `blur` each end it (a table); a press outside holds nothing; focus inside either toast area holds
-  both; `held` let go while a press holds moves nothing until the press ends; a resize is measured
-  while held; under the pointer alone a lower start is taken and a higher one isn't, and under a
-  press or focus neither.
-- **`src/features/rolling/components/roll-toasts/roll-toasts.test.tsx`:** a press on a stepped
-  result's × keeps the results where they stepped until it's let go, and the result goes (178).
+  both against the frame's measure; with focus in a toast area, a change of `own` is followed and a
+  press holds through it; `held` let go while a press holds moves nothing until the press ends; a
+  window `resize` (and `orientationchange`) with `own` changing in the same `act` places the toast
+  by the new `own` while held; the log resized while held (the pointer, a press, focus) moves
+  nothing, with `ResizeObserver` mocked callable as `roll-toasts.test.tsx`'s C25 mocks it
+  (`resized()`; the shared mock, `jest.setup.ts:19-23`, never calls back); under the pointer alone a
+  lower start is taken and a higher one isn't, and under a press or focus in the card neither.
+- **`src/features/rolling/components/roll-toasts/roll-toasts.test.tsx`,** two 178 cases. jsdom's
+  `pointerDown` moves no focus, and with focus still on the ringed control the results stay stepped
+  today, so each takes away what would hold them without its hold: a press on a stepped result's ×
+  with the control's ring taken away during it (C25's `rings`) or focus moved to the body (Safari's
+  way) keeps the results where they stepped until it's let go, and the result goes; and with focus
+  put on × or Roll damage by the press, as Chrome puts it, they stay stepped after the release until
+  focus leaves.
 - **`src/features/table/components/turn-toast/turn-toast.test.tsx`:** the pointer's arrival on a
   stepped card, a press on its words and the control's blur, with a frame advanced, all inside one
   `act`, keep the card stepped (180); a lower sheet place under a resting pointer moves the card
   down, with focus on Undo it doesn't (179). The return case (`:344-380`) is unchanged.
 - **`src/hooks/use-toast-place.test.tsx`** (or the panes' own): a shown pane with no sheet hands up
   the companions' row; a companion's waiting pane too, then its own tabs once its sheet comes; a
-  hidden one hands up nothing.
-- **Proofs:** with the press guard taken out, the 178 cases and the 180 case fail; with the layout
-  effect's measure no longer asking the press, the `held`-let-go row fails; with the resize path
-  holding, the resize case fails; with "down only" made "any", the higher-start row fails; with the
-  panes' hand-up taken out, its case fails.
+  hidden one, `NoSheet` behind a companion's shown pane, hands up nothing.
+- **Proofs:** with the press guard taken out, the first 178 case and the 180 case fail; with the
+  focus hold taken out, the second 178 case fails after the release; with the layout effect asking
+  the focus hold, the case of `own` followed under focus fails; with the layout effect's measure no
+  longer asking the press, the `held`-let-go row fails; with the layout effect skipping under the
+  holds after a resize, the resize case places by the old `own` and fails; with the log's observer
+  on the always-measured path, the log-resized case fails; with "down only" made "any", the
+  higher-start row fails; with the panes' hand-up taken out, its case fails; with `NoSheet` given no
+  `shown`, the hidden one's case fails.
 
 ### The e2e
 
-The T10a press checks fail with commit 1 reverted on a scratch build; part 9's same-instant press
-fails with commit 1 reverted and the rest taken out (item 180 as found).
+The T10a press checks fail with commit 1 reverted on a scratch build: they prove the focus hold, as
+Chromium focuses the pressed button. Part 9's same-instant press on the card's words, which take no
+focus, proves the press hold: it fails with commit 1 reverted and the rest taken out (item 180 as
+found). That failure is a race, seen once (`ROADMAP.md:1397-1398`), so the proof is run five times
+and the failures recorded; a proof that fails in none is said so, not counted. Part 9's resize check
+fails with commit 1's resize path reverted; its save check fails with commit 2 reverted.
 
 ## Documents
 
@@ -173,9 +236,11 @@ On a laptop with Chrome: Tab onto a control under a waiting roll result so the r
 it, then click its Roll damage, and another's ×: each click lands, and the results stay where they
 stepped until the button is let go. With the turn's card stepped below a focused control, move the
 mouse onto its words and click at once: it stays. With the pointer resting on the card, have the
-game ask a save that comes under the tabs: the card moves below it; with focus on Undo instead, it
-stays. Turn a phone with the card held: it's measured at once. Choose a companion's tab for the
-first time while the card shows: it comes below the companions' row.
+game ask a save that comes under the tabs: the card moves below it, and Undo's place under the
+pointer is the prompt's; with focus on Undo instead, it stays. A quick tap on the stepped card's
+words on a tablet with a keyboard: the tap lands on the card, and the card doesn't move until the
+finger lifts. Turn a phone with the card held: it's measured at once. Choose a companion's tab for
+the first time while the card shows: it comes below the companions' row.
 
 ## Risks
 
@@ -183,7 +248,9 @@ first time while the card shows: it comes below the companions' row.
   `lostpointercapture` and the window's `blur` end the hold, each tested; at worst the toasts stay
   put until the next press or focus change.
 - **Focus held in the results after a click** keeps them stepped until focus moves; the next Tab or
-  click measures. Q8's third answer drops it, if you'd rather.
+  click measures. They still follow the turn's card and the prompts meanwhile, so one may move from
+  under the pointer as the card comes or goes. Q8's third answer drops the focus hold, if you'd
+  rather.
 - **The hook takes more on:** a few listeners more, removed with the others as it unmounts.
 
 ## Overlaps
@@ -193,4 +260,5 @@ this area, touching none of its files.
 
 ## Size
 
-M: about one and a half to two days, four commits, reviews breaking them, landings and the e2e runs.
+M: about two to two and a half days, four commits, reviews breaking them, landings and the e2e runs,
+with part 9's save asked by `saveCard` and its same-instant proof run five times.
