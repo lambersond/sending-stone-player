@@ -10,8 +10,9 @@
 // each case sets it: Midi's cards' hits (H1, H2, H3) and saves, by Midi's own rules (§1a M1-M16),
 // dnd5e's own attacks in a Midi world (A7), and the Gamemaster's rolls on Midi's cards trimmed as
 // GM Attack Roll Display and GM Damage Roll Display show them (M8). With Gamemaster-only information
-// on, everything. DND5E6=1, dnd5e 6.0.5's typed messages: an attack, a save by its `system.origin`,
-// and no armor class or DC from `system`. SKEW=029 with MODULE=module 0.29.0: what 0.29.0 withheld
+// on, everything. DND5E6=1, dnd5e 6.0.5's typed messages: an attack, and since module 0.62.0 the
+// same with the module's own flags on it, as from the app; a save by its `system.origin`; and no
+// armor class or DC from `system`. SKEW=029 with MODULE=module 0.29.0: what 0.29.0 withheld
 // is still withheld, and nothing is refused. Screenshots of the chat under dnd5e's defaults and
 // Midi-QOL's. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
 // ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
@@ -418,6 +419,25 @@ if (DND5E6) {
     }, { author: 'alice', speaker: speakerOf(thorin), rolls: [await roll20(12, 5, { rollType: 'attack' })] })
     const view = await expect('a dnd5e 6 attack at the goblin and the orc, 17, under "Show only results"', message, { alice: ['Goblin, Hit', 'Orc, Miss'], bob: ['Goblin, Hit', 'Orc, Miss'] })
     check(view.targets.every(t => !('ac' in t)) && !('ac' in (toldOf(message.id).system.targets[0] ?? {})), 'no armor class, in the app\'s view or in the `system` the module sent')
+  }
+  {
+    // Since module 0.62.0 (item 183): the same attack with the module's own flags on it, as an attack
+    // from the app is, rolled from its card: the card's id, and the picks as `targets`. Before, it was
+    // told from those flags alone, with no roll and so no hit or miss; now by its type and `system`.
+    const sources = {
+      activity: { id: 'chop', name: 'Attack', type: 'attack', uuid: 'Actor.thorin.Item.axe.Activity.chop' },
+      item: { id: 'axe', name: 'Battleaxe', type: 'weapon', uuid: 'Actor.thorin.Item.axe' },
+    }
+    const picks = [target(goblin, 13), target(orc, 18)]
+    const flagged = [descriptor(goblin, 13), descriptor(orc, 18)]
+    const card = await typed('usage', { ...sources, targets: picks },
+      { author: 'alice', speaker: speakerOf(thorin), content: '<p>Battleaxe</p>', flags: { dnd5e: { targets: flagged } } })
+    const message = await typed('attack', { ...sources, targets: picks }, {
+      author: 'alice', speaker: speakerOf(thorin), rolls: [await roll20(12, 5, { rollType: 'attack' })],
+      flags: { dnd5e: { originatingMessage: card.id, targets: flagged } },
+    })
+    await expect('the same attack with the module\'s own flags on it, its card\'s id and the picks, under "Show only results"', message,
+      { alice: ['Goblin, Hit', 'Orc, Miss'], bob: ['Goblin, Hit', 'Orc, Miss'] })
   }
   {
     const card = await ChatMessage.create({ author: 'alice', speaker: speakerOf(thorin), content: '<p>Thunderclap</p>', flavor: 'Thunderclap' })

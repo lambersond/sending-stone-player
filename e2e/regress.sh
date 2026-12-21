@@ -171,7 +171,7 @@ run settings 24 MIDI=1 SHOTS=$O/shots-030
 run settings 11 SKEW=029 MODULE=$O/module-0.29.0 SHOTS=$O/shots-030
 run results 29 SHOTS=$O/shots-030
 run results 44 MIDI=1 SHOTS=$O/shots-030
-run results 12 DND5E6=1 SHOTS=$O/shots-030
+run results 13 DND5E6=1 SHOTS=$O/shots-030
 run results 17 SKEW=029 MODULE=$O/module-0.29.0 SHOTS=$O/shots-030
 # Module 0.31.0: moving items and coins (party ↔ character, character → character), dnd5e 6.0.5's
 # fractional coins, and module 0.30.0 (no moves); and Hit/miss and save results in the app.
