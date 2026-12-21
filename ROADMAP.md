@@ -761,7 +761,9 @@ needed may change it as it goes. Batches 1 to 6, 8 to 17, 19 and 20 are done (14
 owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, and on
 2026-12-10 one more, item 153, each on the owner's word. On 2026-12-14, on the owner's word, 19 to
 21 were moved ahead of 18, and then 21's items and item 174 joined 20, as did items 175 and 176 on
-2026-12-15, so the batches left were to come 19, 20 and then 18, as usage allows.
+2026-12-15, so the batches left were to come 19, 20 and then 18, as usage allows. On 2026-12-21, on
+the owner's word, 22 was set, the fix-ups found building 19 and 20, to be built next; 18 waits on
+the owner's calls.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -842,6 +844,11 @@ owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its ite
     the level held, found in review of item 174's later parts and set in 20 on 2026-12-17, on the
     owner's word: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 21. Joined to 20 on 2026-12-14, on the owner's word: its items, 144 and 139, are in 20.
+22. Items 178, 179 and 180 (the toasts' holds), 182 (a transformation finished in Foundry under
+    Midi-QOL refused at no one), 183 (a roll's kind under dnd5e 6 where the module's own flags are
+    on its message) and 184 (a held part's damage chip at the spell's own level): the fix-ups found
+    in batches 19 and 20, set on 2026-12-21, on the owner's word, planned in
+    [docs/plans/batch-22/](docs/plans/batch-22/README.md).
 
 **Found while untangling the module's imports**
 
@@ -996,13 +1003,15 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its it
      weekly group needs Starter, and after stage C several groups fit Free. It comes after item 105,
      whose changes also make its polling fallback cheap; the roll and result writes as single
      statements come after it, and keep stage C near its figures if statements are billed. The
-     owner's calls: the vendor and plan (not a hard-capped free plan for both the database and
-     Ably); the module's rules; the chat-read sign-in change, like item 105's; and whether it comes
-     before or after v1.0. Weighed and not taken: Vercel's Runtime Cache as a shared cache the pages
-     read instead of the database, where two changes at once can overwrite each other, entries are
-     dropped, and on Vercel's free Hobby plan it pauses at its limit, landing near Ably's figures
-     without the push; and Cloudflare Durable Objects (one live copy of each campaign's table, held
-     by Cloudflare), which would go lower (0.3k to 2k) but is the largest rewrite. In batch 18.
+     vendor and plan, settled on 2026-12-21 on the owner's word: Ably and Prisma Postgres, each on
+     its Pro plan the owner already has (Prisma Pro's 10M operations a month), the owner weighing
+     use beyond their own table. The owner's calls still open: the module's rules; the chat-read
+     sign-in change, like item 105's; and whether it comes before or after v1.0. Weighed and not
+     taken: Vercel's Runtime Cache as a shared cache the pages read instead of the database, where
+     two changes at once can overwrite each other, entries are dropped, and on Vercel's free Hobby
+     plan it pauses at its limit, landing near Ably's figures without the push; and Cloudflare
+     Durable Objects (one live copy of each campaign's table, held by Cloudflare), which would go
+     lower (0.3k to 2k) but is the largest rewrite. In batch 18.
 
 Item 107, guest access to another player's character, is done, in [CHANGELOG.md](CHANGELOG.md)'s
 v0.61.0.
@@ -1354,7 +1363,8 @@ batch:
      nothing (`systemSource`, `:841-860`, and `systemRollType`, `:877`), so such a message's roll
      and type read as none; an attack's hit or miss is told only where its roll's type is "attack"
      (`attackResults`, `:1008`). So an attack from the app under dnd5e 6 may reach the app's chat
-     without its hit or miss. Not traced end to end, and no harness case reads it. In no batch yet.
+     without its hit or miss. Traced in planning batch 22, and shown by a harness block that fails
+     without the fix. In batch 22.
 
 **Found while building Batch 19**
 
@@ -1368,7 +1378,7 @@ batch:
      card has since batch 19. Where the card has stepped too, the same press sends the card back to
      its own start, unheld, as the pointer is on the results and not on it, and the results with it
      (`belowTurn`). Older than batch 19, but for the card's part, which batch 19 adds. Found
-     planning item 147 (`docs/plans/batch-19/toasts.md`, Risks). In no batch yet.
+     planning item 147 (`docs/plans/batch-19/toasts.md`, Risks). In batch 22.
 179. **What comes under the turn's card while it holds stays under it:** while the pointer rests on
      the card or focus is on Undo, the card keeps its whole place, not its step alone (its pause
      given as the hook's hold, `src/features/table/components/turn-toast/turn-toast.tsx:94-98`;
@@ -1384,7 +1394,7 @@ batch:
      the new floor or off the screen, until both leave. Accepted as built: drawn elsewhere under a
      resting pointer, Undo would move from under a press, which the hold is for, and from under
      focus, which the owner ruled out on 2026-12-14 (Eastern): focus inside the card never moves it.
-     Found building item 147, in its review. In no batch yet.
+     Found building item 147, in its review. In batch 22.
 180. **A press the moment the pointer reaches a stepped card can send it back:** the card holds once
      it has drawn with the pointer on it: the pointer's arrival sets its pause (`onPointerEnter`,
      `turn-toast.tsx:129`), and the hook copies that hold into what its next measure reads in a
@@ -1395,7 +1405,7 @@ batch:
      back to its own start under the pointer. A press on Undo takes focus, whose hold keeps the
      card. In Chromium a mouse moved and pressed in one instant failed `endturn` part 9's press
      check on a correct page, so the check rests the pointer 300 ms first. Found in batch 19's e2e.
-     In no batch yet.
+     In batch 22.
 
 **Found while building Batch 20**
 
@@ -1414,18 +1424,41 @@ found in review of item 174's later parts (`docs/plans/batch-20/cast.md`'s risks
      why only from the refusal, "a target can’t be picked, or there are too many", once it's sent;
      with a target picked it's posted. It wants the module to say of such a transformation that the
      game needs someone for it under Midi-QOL, and the app to read that as it reads `atOnce`. Found
-     in review of item 174 (`docs/plans/batch-20/cast.md`'s risks). In no batch yet.
+     in review of item 174 (`docs/plans/batch-20/cast.md`'s risks). In batch 22.
 
 Item 183, seen while planning batch 20, is under "Found while planning Batch 20".
 
 184. **A held part's row shows its damage chip at the spell's own level:** while a character
      concentrates on a spell held at a higher level, its later part's row shows its plain damage
      chip at the spell's own level, such as "3d10" for the 2024 Conjure Animals' Save held at the
-     4th, where its damage on its own rolls 4d10 (item 181). Display only: what is rolled is right.
-     The row's `damage` is the module's `damageOf` (`scripts/sheet-rolls.mjs:1866`), sent at the
-     spell's own level. It wants the app to show `tableDamage.normal`'s formulas on a row with
-     `heldAt`, or the module to send the row's `damage` at the level held, with nothing new for an
-     older app. Found in review of item 181. In no batch yet.
+     4th, where its damage on its own rolls 4d10 (item 181). What the game rolls is right; where the
+     app rolls the chip itself (this device not sending rolls to the game), it throws the spell's
+     own level's dice. The row's `damage` is the module's `damageOf`
+     (`scripts/sheet-rolls.mjs:1866`), sent at the spell's own level. It wants the app to show
+     `tableDamage.normal`'s formulas on a row with `heldAt`, or the module to send the row's
+     `damage` at the level held, with nothing new for an older app. Found in review of item 181. In
+     batch 22.
+
+**Found while planning Batch 22**
+
+185. **Requires Targets in the mark:** a use that Midi-QOL's Requires Targets would refuse at no one
+     isn't marked as needing someone, as batch 22 marks a transformation that Midi-QOL makes only at
+     its targets (`targets.someone`, item 182), so the picker offers No target and the refusal comes
+     once it's sent. The owner chose on 2026-12-21 to leave it to an item of its own (Q2 of batch
+     22's questions, `docs/plans/batch-22/midi-someone.md`). In no batch yet.
+186. **The `activity5e.mjs` stand-in and dnd5e 6's typed messages:** the module harness's
+     stand-in posts a typed message's flags as given, and under `DND5E6=1` its `use` writes dnd5e
+     5's `flags.dnd5e` (`activity`, `item`, and `targets`, `[]` unless a harness turns on
+     `port.targets`) on 6's use cards too (`test/fvtt/activity5e.mjs:676`, `:638-644`), where 6.0.5
+     writes only `system` (`module/documents/activity/mixin.mjs:239-243`). So a card the module
+     names no targets on (Midi-QOL's use card without the module's own picks, dnd5e's own) is read
+     from those flags in the harness, not from `system` as under real dnd5e 6, and no case can show
+     item 183's `system` path for it. Under `DND5E6=1` its `use` should write only `system`, as
+     6.0.5 does. Found planning item 183 (`docs/plans/batch-22/roll-kinds.md`). In no batch yet.
+187. **A held utility part's own roll at the spell's own level:** while a spell is held at a higher
+     level, a later utility part's own roll (`rollFormula`) is sent at the spell's own level, as
+     item 184's damage chip was. Found planning item 184 (`docs/plans/batch-22/held-damage.md`). In
+     no batch yet.
 
 ## v1.0
 
