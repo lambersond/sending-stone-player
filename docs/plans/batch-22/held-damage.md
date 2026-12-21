@@ -1,0 +1,122 @@
+# Batch 22: held-damage, a held part's damage at the level held (item 184)
+
+Part of [batch 22](README.md), which wins where the two differ. Module scripts are cited at cdc24f2,
+where the rename lane moves no line; dnd5e's at its pinned 5.3.3 and 6.0.5 in the module's
+`.cache/dnd5e/`.
+
+## The item
+
+184 (`ROADMAP.md:1428`): while a character concentrates on a spell held at a higher level, its later
+part's row shows its plain damage chip at the spell's own level, "3d10" for the 2024 Conjure
+Animals' Save held at the 4th, where its damage on its own rolls 4d10 (item 181). The row's `damage`
+is `damageOf(activity)` (`scripts/sheet-rolls.mjs:1866`), dnd5e's `labels.damage` of the activity as
+prepared, at the spell's own level; its `tableDamage` is already planned at the level held, for
+every app (`tableDamageOf`, `:498-503`, by `heldLevelOf`, `:1380`).
+
+ROADMAP's "Display only: what is rolled is right" holds for what the game rolls. It doesn't for the
+chip rolled in the app: with Damage on its own off, `damageTarget` builds the dice from the row's
+`damage` (`src/features/sheet/components/action-entry/utils.ts:645-672`) and the chip rolls them
+here (`use-damage-rolls.ts:75-77`), the spell's own level's.
+
+## The design, by file
+
+- **`scripts/sheet-rolls.mjs`, `activityRolls`** (`:441-472`): where `heldLevelOf(item, activity)`
+  gives a level above the spell's own, for every app, `damage` is `damageOf` of the same activity on
+  a clone of the item scaled to it,
+  `item.clone({ "flags.dnd5e.scaling": held - level }, { keepId: true })`, as `stepCost` (`:1169`)
+  and `forwardCount` (`:1670`) clone it, found by the activity's id; in a `try`, falling back to the
+  activity's own where the clone or its activity can't be had. dnd5e prepares a clone's labels with
+  its scaling: `scalingIncrease` reads `flags.dnd5e.scaling` (5.3.3
+  `module/documents/item.mjs:405-406`, 6.0.5 `:418-419`), an item's roll data takes its `scaling`
+  from it, and `prepareDamageLabel` (5.3.3 `module/data/activity/base-activity.mjs:648`, 6.0.5
+  `:668`) builds each part through `getDamageConfig`, scaled by `rollData.scaling` (5.3.3 `:769`,
+  6.0.5 `:904`). `heldLevelOf` is asked once, as `held` already is there; the `heldAt` field still
+  waits on `tablingHeldAt`.
+- **`forwardRolls`** (`:1555-1580`): a forward is never held, so it keeps its target's own `damage`:
+  `damage: damageOf(target)` beside the `consumesSlot` and `heldAt` it already drops.
+- **`test/fvtt/activity5e.mjs`, the stand-in:** an activity of a clone scaled above 0, with damage
+  parts, labels its damage from the parts' `scaledFormula` (`:229`) at that scaling, as dnd5e does;
+  at scaling 0 the given `labels` stand (`:567`), so no other harness's damage moves.
+- **The app:** nothing. It shows and rolls the row's `damage` as sent (Q7).
+
+## The commits, in order
+
+1. **Module, `fix(sheet): a held part's damage at the level held (184)`:** the change above, the
+   stand-in's labels, `alone.mjs` case 15's rows, the "Since module 0.62.0" sentence on
+   `test/harness-all.sh`'s `alone` line (`:93`), PROTOCOL.md's rows and an entry.
+2. **App, paired, `test(e2e): summons 8b, the held save's chip at the level held (184)`:**
+   `e2e/summons-e2e.mjs` part 8b, which already reads the held save's damage chip (`damageChip`,
+   `:862`; its name, `:874`), checks that name holds 4d8 while the 2024 Conjure Animals (the
+   suite's, 3d8 a level above the 3rd, `:241-243`) is held at the 4th; with module 0.58.0
+   (`SKEW=058`), 3d8. About one more in each run where part 8b reads the chip,
+   `e2e/regress.sh:432-434` and `:437`, set as built; the comment above them (`:425-430`) says so.
+   Run with the module checkout at commit 1.
+
+## Protocol
+
+- **The actions cell, `damage`** (`PROTOCOL.md:477`): "its damage or healing as dnd5e labels it"
+  gains "; since module 0.62.0, for a held spell's later part, to every listener, at the level held,
+  as its `tableDamage` is".
+- **`heldAt`'s row** (`:527`): its row's `damage` is at the level it gives; the activity row
+  (`:529`) is unchanged.
+- **Additions within protocol 2:** "Module 0.62.0 sends a held spell's later part's `damage` at the
+  level held, to every listener, as its `tableDamage` already was; a forward to one keeps its own."
+
+## Calls made
+
+- **For every app,** as `tableDamage` is: an older app shows and rolls the right dice too, and
+  nothing new is sent, only a truer value.
+- **`damage` alone.** A held utility part's `rollFormula` (`formulaRoll`) is at the spell's own
+  level the same way; it's recorded as a found item, not fixed here (README.md, "Found items to
+  record").
+- **One clone per held row** as a sheet is built: only rows of a spell its character concentrates
+  on, a handful.
+
+## Questions for the owner
+
+- **Q7, where (open):** in the module, the row's `damage` itself (Recommended): one place, every app
+  right, nothing for an app to learn; in the app, from `tableDamage.normal` on a row with `heldAt`,
+  which an app that doesn't answer `heldAt` 1 never gets right; or both.
+
+## Tests and proofs for the reviewer
+
+- **Harness, `alone.mjs` case 15** (Flame Pillar, a 1st-level spell, its later part 2d6 and a d6 a
+  level, `:1194`), in all three of its runs (`X=1`, `MIDI=1`, `X=1 DND5E6=1`): the later part's row
+  `damage` is 2d6 not held; 4d6 held at the 3rd; 3d6 held at the 2nd; 2d6 held at its own level, a
+  clone at scaling 0 changing nothing.
+- **Harness, a forward:** where `alone.mjs` or `in-foundry.mjs` has a forward to a held part, its
+  row's `damage` is its target's own; where neither has one, the builder adds the row to case 15.
+- **Proofs:** with `activityRolls`' `damage` back to the activity's own, the held rows fail; with
+  `forwardRolls` not restoring its target's, the forward row fails; with the stand-in's scaled
+  labels taken out, the held rows fail, so the stand-in carries the case and not the module alone.
+- **e2e:** the paired check fails with module commit 1 reverted in the checkout.
+
+## Documents
+
+The module's `test/README.md` row for `activity5e.mjs`, its scaled labels; PROTOCOL.md as above. The
+app's CHANGELOG under `## v0.62.0-rc`, Fixes; ROADMAP's done record for item 184, its stale "Display
+only" corrected.
+
+## To check at the table
+
+Cast the 2024 Conjure Animals at the 4th and, while it's held, look at its Save's row: its damage
+chip says 4d10, not 3d10. With Damage on its own off, roll the chip in the app: it throws 4d10. Drop
+concentration: the chip says 3d10 again.
+
+## Risks
+
+- **A world whose dnd5e labels a clone's damage otherwise,** a module that overrides
+  `prepareDamageLabel`: the clone's label is whatever dnd5e prepares, as the use would roll it, and
+  a failure falls back to today's.
+- **Midi-QOL notes no scaling on the concentration effect;** `heldLevelOf` reads it from the
+  casting's card there (`castScalingOf`), as item 174's later parts already do.
+
+## Overlaps
+
+`scripts/sheet-rolls.mjs` with `midi-someone` (`describeUse`, another function). PROTOCOL.md's
+actions cell (`:477`) with `midi-someone`'s `someone`, another sentence. `e2e/summons-e2e.mjs` with
+`midi-someone`'s `inFoundry` 3 (`:409-419`).
+
+## Size
+
+S: about a day with its paired check, reviews and landing.

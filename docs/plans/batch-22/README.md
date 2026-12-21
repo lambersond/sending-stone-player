@@ -1,0 +1,414 @@
+# Batch 22: the fix-ups found in batches 19 and 20 (items 178 to 180, 182 to 184)
+
+Planned on 2026-12-21 (Eastern) from the app at e601969 (batch 20's merge, pull request #88) and the
+module at cdc24f2 (its merge, pull request #66, tagged `v0.61.0` and released on 2026-12-19), read
+against dnd5e 5.3.3 and 6.0.5 (the module harness's pinned checkouts in the module's
+`.cache/dnd5e/`, untouched), and against the rename lane, `b22-rename` in both repositories (the
+app's b771345, 8e37ccf and 4c57026; the module's d4e2e0b and 38be772), which names batch 20's work
+for module 0.61.0, as it was tagged. Read, and run only where a run settled a question: item 183's
+fault was shown by one harness block in a scratch copy of the module, failing at cdc24f2 and passing
+with the fix, and every `DND5E6=1` run of `test/harness-all.sh` passed with the fix in that copy;
+nothing else was built or run, nothing was committed but this plan, no `.env` was opened, and no
+session or user row was read from any database. Midi-QOL's source isn't in the tree: everything said
+here of Midi comes from the module's own handling of it and its stand-in, `test/fvtt/midi-fake.mjs`.
+Where an area plan and this file differ on a key, a field, a word, a count or an order, this file
+wins. Code is cited as path:line in the repository its root names: `scripts/`, `test/`,
+`PROTOCOL.md` and `module.json` are the module's (fvtt-sending-stone); `src/`, `e2e/`, `docs/`,
+`ROADMAP.md` and `CHANGELOG.md` the app's (sending-stone-player); dnd5e's say so; a README.md or
+CLAUDE.md says whose. The module's scripts and PROTOCOL.md are cited at cdc24f2, where the rename
+lane moves no line; ROADMAP.md is cited as the rename lane leaves it (8e37ccf, unchanged at
+4c57026), the app's other files at e601969.
+
+**The items, as you set them:**
+
+- On 2026-12-21, your word: "Start the fix-up batch", with "until we get to a major version (1+) we
+  will not have empty module tag releases", and "Rename the 0.62 instances to 0.61". The six items
+  are the ones found building batches 19 and 20, and seen planning 20, that ROADMAP.md holds "In no
+  batch yet": 178, 179 and 180 (`ROADMAP.md:1371`, `:1387`, `:1398`), found building batch 19's
+  toasts; 182 and 184 (`:1417`, `:1428`), found building batch 20; and 183 (`:1357`), seen planning
+  it.
+- The rename is its own lane, `b22-rename`, and lands first ("Builds on the rename lane"). Batch 22
+  brings the module's next release, 0.62.0, which holds three of the six items: no tag is empty.
+
+**What ships:**
+
+- **Module 0.62.0:** item 183 (a roll's kind under dnd5e 6 where the module's own flags are on its
+  message), item 184 (a held part's damage at the level held) and item 182's module part (a
+  transformation that needs someone under Midi-QOL said so, and two kinds no longer refused for want
+  of one).
+- **The app,** under the same new `## v0.62.0-rc` heading of the CHANGELOG, which is both projects'
+  (`CHANGELOG.md:3-6`): items 178, 179 and 180 (the toasts' holds, the app alone) and item 182's app
+  part (the picker asking for someone).
+
+## Builds on the rename lane
+
+The rename lane lands in both repositories before any of this batch's commits: the app's b771345,
+8e37ccf and 4c57026, and the module's d4e2e0b and 38be772, which rename batch 20's "0.62.0" to
+"0.61.0" in the module's comments, harness labels and PROTOCOL.md, and the app's comments, e2e
+checks and messages, CHANGELOG.md, README.md, ROADMAP.md and batch 20's plan. So every "Since module
+0.62.0" this batch writes is its own, and none is batch 20's. Each of its commits changes words
+within lines, none added or taken away, so this plan's cites hold on it. Each lane's worktree starts
+from the rename lane's head in its repository once it has merged, or from it unmerged if the owner
+hasn't merged it yet, restacked onto the merge after.
+
+## The plans
+
+- [`toast-holds.md`](toast-holds.md): items 178, 179 and 180, the app's toasts: what holds them
+  where they are, and what they follow while held.
+- [`midi-someone.md`](midi-someone.md): item 182, the module's and the app's parts: a transformation
+  finished in Foundry that Midi-QOL makes only at its targets, marked so that the picker asks for
+  one.
+- [`roll-kinds.md`](roll-kinds.md): item 183, the module's chat events under dnd5e 6, with one
+  paired e2e check.
+- [`held-damage.md`](held-damage.md): item 184, the module's row damage while a spell is held, with
+  one paired e2e check.
+
+There's no area for the e2e or the release: each area's e2e changes land with it, and the documents
+pass and the release are this file's ("How the batch is built and checked", "The release").
+
+## The design as decided
+
+Each area plan holds its design whole; in short:
+
+- **Items 178 and 180, the press:** a press anywhere in either toast area (`data-toast-area`,
+  `roll-toasts.tsx:108`, `turn-toast.tsx:114`) holds both the roll results and the turn's card where
+  they're drawn from the moment it begins, heard in the capture phase, until the button is let go,
+  the press is cancelled, its pointer capture is lost or the window loses focus, then measures once.
+  So the press that Chrome turns into focus on a result's Roll damage or × no longer sends either
+  back before the click lands (178), and a press in the very instant the pointer reaches a stepped
+  card holds it before any render (180). Focus inside either toast area holds both. The turn's card
+  keeps its pointer hold, now heard by the hook itself over the card's wrapper; the results get none
+  (Q10).
+- **Item 179, what comes under a held card:** while the pointer alone rests on the card, its start
+  follows a lower one, down only, never during a press, so the game's prompts or the tabs moving
+  down aren't left under it; focus inside it keeps its whole place, as you ruled on 2026-12-14 (Q8).
+  A window resized or a phone turned is always measured, held or not (Q9). A pane with no sheet yet,
+  the character's with none or a companion's whose sheet hasn't come, hands up the companions' row
+  for the card to start below, as a pane with a sheet hands up its tabs (Q11).
+- **Item 182:** in the module, a predicate of its own, `midiTransformsTargets`, says which
+  transformations Midi-QOL makes only at their targets: Midi's own (`isMidiActivity`) whose mode
+  isn't dnd5e 6's `"form"`, which puts effects on its user. The refusal "target" asks it in place of
+  every transformation, so that one Midi doesn't make (dnd5e 6's mode `"form"`, or dnd5e's own where
+  Midi's activities don't replace dnd5e's) falls to the general rule (Q3), and a marked one of
+  Midi's on its user alone is cast at their token as an unmarked one is (Q4). To an app that answers
+  `inFoundry` 3, a marked use the predicate holds for, not on its user alone, carries
+  `targets.someone: true`, which the app reads as it reads `atOnce` (Q1): no "No target" in its
+  picker and, with no one listed, no Cast.
+- **Item 183:** where dnd5e 6 types a message, its source is built from its own data whatever the
+  module's flags on it say, keeping only the player's picks and, where the data has none, the item
+  and activity from the flags. An attack from the app reaches the app's chat with its hit or miss
+  again; one at total cover reads Miss, as dnd5e 6's card draws it (Q6).
+- **Item 184:** in the module (Q7), a held spell's later part's row damage is dnd5e's label of a
+  clone scaled to the level held, for every app, as what it rolls already is; a forward keeps its
+  target's own.
+
+## The areas
+
+| Area         | Items         | Repositories                     | Size | Owner questions it answers |
+| ------------ | ------------- | -------------------------------- | ---- | -------------------------- |
+| roll-kinds   | 183           | module, one paired app e2e check | S    | Q6                         |
+| held-damage  | 184           | module, one paired app e2e check | S    | Q7                         |
+| midi-someone | 182           | module and app                   | M    | Q1, Q2, Q3, Q4, Q5         |
+| toast-holds  | 178, 179, 180 | app                              | M    | Q8, Q9, Q10, Q11           |
+
+## Lanes and order of work
+
+Step 0 is the rename lane, landed in both repositories. Then two lanes side by side, each heavy
+where it runs the harness or the e2e suites: two heavy runs at once is the most.
+
+1. **Lane 1, the module:** `roll-kinds`, then `held-damage`, then `midi-someone`'s two module
+   commits. `midi-someone` goes last, so that Q1 to Q5 have the longest to be answered; `roll-kinds`
+   and `held-damage` wait on nothing but the rename lane. Each module commit with a paired app e2e
+   commit lands with it: `e2e/env.sh` runs the suites against the module checkout "at the commit
+   that matches this one".
+2. **Lane 2, the app:** `toast-holds`, which waits on nothing but the rename lane, then
+   `midi-someone`'s app commit, once its module commit 2 has landed.
+3. **Then the documents pass, the final checks, the pull requests and the release** ("How the batch
+   is built and checked").
+
+**The commits, in order** (each area plan says what each holds and brings):
+
+| Lane | Area         | Commit                                                                                        | Repository                 |
+| ---- | ------------ | --------------------------------------------------------------------------------------------- | -------------------------- |
+| 1    | roll-kinds   | `fix(chat): under dnd5e 6, the module's own attacks and damage told by their kind (183)`      | module                     |
+| 1    | roll-kinds   | `test(e2e): results under dnd5e 6, an attack with the module's own flags hit or missed (183)` | app, paired                |
+| 1    | held-damage  | `fix(sheet): a held part's damage at the level held (184)`                                    | module                     |
+| 1    | held-damage  | `test(e2e): summons 8b, the held save's chip at the level held (184)`                         | app, paired                |
+| 1    | midi-someone | `fix(uses): which transformations Midi-QOL makes only at their targets (182)`                 | module                     |
+| 1    | midi-someone | `feat(sheet): a marked use that needs someone says so, at inFoundry 3 (182)`                  | module                     |
+| 2    | toast-holds  | `fix(toasts): a press or focus in either toast area holds both until it ends (178, 180)`      | app                        |
+| 2    | toast-holds  | `fix(toasts): the turn's card follows a lower start under a resting pointer (179)`            | app                        |
+| 2    | toast-holds  | `fix(toasts): a pane with no sheet yet hands up the companions' row (179)`                    | app                        |
+| 2    | toast-holds  | `test(e2e): toasts and endturn, a press held and a card that follows (178 to 180)`            | app                        |
+| 2    | midi-someone | `feat(picker): a marked transformation that needs someone asks for one (182)`                 | app, after module commit 2 |
+
+The PROTOCOL.md entries under "Additions within protocol 2" go in landing order, after 0.61.0's
+(`PROTOCOL.md:3007-3079`): 183's, 184's, then 182's two.
+
+### Files areas share
+
+| File                                     | Areas                                 | How it's shared                                                                                                                                                                                |
+| ---------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PROTOCOL.md` (module)                   | roll-kinds, held-damage, midi-someone | Each area's entries in its module commits; the Additions in landing order. `held-damage` and `midi-someone` both touch the actions cell (`:477`): `damage` and `targets`, different sentences. |
+| `scripts/sheet-rolls.mjs` (module)       | held-damage, midi-someone             | `activityRolls` and `forwardRolls` (184); `describeUse` (182). Different functions, in lane order.                                                                                             |
+| `test/harness-all.sh` (module)           | roll-kinds, held-damage, midi-someone | A "Since module 0.62.0" sentence on the comment of each run whose harness gains cases: `chat6` (`:63`), `alone` (`:93`), `in-foundry` (`:164`). No run is added or taken away.                 |
+| `e2e/summons-e2e.mjs` (app)              | held-damage, midi-someone             | Part 8b's chip (184); the answer's `inFoundry` 3 (`:409-419`, 182), with its header line (`:8`).                                                                                               |
+| `e2e/regress.sh` (app)                   | all four                              | Wants and comments: `results` `DND5E6=1` (`:174`), `summons` (`:432-437` and the comment above), `toasts` (`:114`), `endturn` (`:242-245`).                                                    |
+| `src/app/api/events/route.test.ts` (app) | midi-someone                          | The answer's `inFoundry` (`:110`) becomes 3.                                                                                                                                                   |
+
+## Protocol and older versions
+
+Each module commit writes its PROTOCOL.md entries with its code (module CLAUDE.md §9): "Since module
+0.62.0" where the thing is described, and an entry under "Additions within protocol 2"
+(`PROTOCOL.md:1971`), after 0.61.0's. In all, four places and four entries:
+
+- **183:** the dnd5e fields `messageType` and `roll` (`:1274-1275`): under dnd5e 6, read from the
+  message's own data even where the module's own flags are on it. An entry.
+- **184:** the actions cell's `damage` (`:477`), "its damage or healing as dnd5e labels it", gains
+  "at the level held, for a held spell's later part, to every app"; `heldAt`'s row (`:527`) says the
+  row's `damage` agrees with it. An entry.
+- **182, module commit 1:** "Uses finished in Foundry" (`:3989` on), whose paragraph says a
+  transformation of Midi's own transforms only its targets: under dnd5e 6 one of mode `"form"` is
+  posted at no one or at Self as any use is, and one of Midi's on its user alone is cast at their
+  token. An entry.
+- **182, module commit 2:** the answer's features cell (`:24`), `inFoundry` 3; the actions cell's
+  targets (`:477`) gain `someone`, sent at 3; the same paragraph of "Uses finished in Foundry". An
+  entry.
+
+`PROTOCOL_VERSION` doesn't change: nothing a listener must adapt to.
+
+**An older app** (one that answers `inFoundry` 2 or less) is sent nothing new: no `someone`, so its
+picker offers No target as today, and the refusal comes once it's sent. It has 183's chat, 184's
+damage and 182's module commit 1 all the same, which change what the module does and tells, not what
+it sends.
+
+**An older module** (0.61.0 or before) with this app: the app answers `inFoundry` 3, which modules
+0.58.0 to 0.60.0 read as "1 or more" (`scripts/in-foundry.mjs:28` in each), and 0.61.0 as at least
+`ANY_KIND`, 2; none sends `someone`, so the picker is today's. Items 178 to 180 are the app's alone
+and hold with any module.
+
+## Tests the batch adds and changes
+
+### The module harness
+
+No harness and no run is added: "59 harnesses, 148 runs" stays, in `test/README.md:4` and the
+module's CLAUDE.md §8. Cases are added to three harnesses, under both dnd5e releases where they
+differ:
+
+- `chat6.mjs` (183, its one run `X=1 DND5E6=1`): the module's own attack, damage and use card, typed
+  as dnd5e 6 types them, with `flags.dnd5e` as the module writes it: each told by its kind, the
+  attack hit or missed on each pick, total cover a miss, the targets the picks.
+- `alone.mjs` (184, case 15, Flame Pillar): the row's `damage` with the spell not held, held at the
+  3rd and at the 2nd. The stand-in `activity5e.mjs` gains labels that follow a scaled clone's parts.
+- `in-foundry.mjs` (182): under `MIDI=1` and `MIDI=1 DND5E6=1`, the predicate's rows (mode `"form"`
+  at no one and at a creature, a Midi transformation on its user alone at their token, F20 kept) and
+  the mark's (at 3 under Midi and not at 2, never without Midi, never on its user alone, and
+  agreeing with the refusal).
+
+### Jest
+
+Colocated and nonredundant (the app's CLAUDE.md §8). `toast-holds`: about ten cases in
+`roll-toasts.test.tsx`, `turn-toast.test.tsx` and the panes' tests, and one changed assertion: the
+card's return as both pointer and focus leave becomes "within a frame"
+(`turn-toast.test.tsx:344-380`). `midi-someone`: `someoneOf`'s table, `whomOf`'s rows with `someone`
+from the mark, the activity schema, and the route test's answer.
+
+### The e2e
+
+Each change lands with its area, paired where it reads new module behaviour. Wants are set as built,
+from each run's own count; these are the plan's:
+
+| Suite, run                                         | Want now                           | Change                                                                                                            | Area         |
+| -------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------ |
+| `results DND5E6=1` (`e2e/regress.sh:174`)          | 12                                 | One `expect`: an attack with the module's own flags, hit and miss. About 13.                                      | roll-kinds   |
+| `summons`, the runs where part 8b reads the chip   | 80, 70 (`MIDI=1`), 79 (`DND5E6=1`) | Part 8b: the held save's chip names 4d8 at the 4th (3d8 with module 0.58.0). One more in each run that reads it.  | held-damage  |
+| `summons`, every run (`:409-419`)                  | unchanged                          | The answer's `inFoundry` 3: a value, no count.                                                                    | midi-someone |
+| `toasts` (`:114`)                                  | 157                                | T10a: a press on a stepped result's × and Roll damage held until let go. About 159.                               | toast-holds  |
+| `endturn`, the runs where part 9 runs (`:242-244`) | 85, 89, 85                         | Part 9: the press in the same instant, the resize while held, a prompt under a held card. About two more in each. | toast-holds  |
+
+"64 suites, 152 runs" (`e2e/README.md:5`) stays.
+
+## Owner questions
+
+Eleven, each **open**, with what's recommended. With no answer by the commit a question gates, the
+recommended answer is built, but for Q1, which gates `midi-someone`'s module commit 2 and its app
+commit: those wait for it. Words a player sees are yours; those here are proposals.
+
+| Q   | Item | The question                                                                                                                                                                                                                                          | Options (the recommended first)                                                                                                                                                              | Gates                                      |
+| --- | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Q1  | 182  | How should the app learn that a transformation finished in Foundry needs someone under Midi-QOL?                                                                                                                                                      | A new mark, `targets.someone`, sent to an app that answers `inFoundry` 3 (Recommended); stop offering such spells under Midi; leave it to the refusal after sending, as today                | `midi-someone` module commit 2, app commit |
+| Q2  | 182  | Should the mark also say so of a use Midi's Requires Targets refuses at no one?                                                                                                                                                                       | Transformations only now, Requires Targets a new item (Recommended); also under "always"; also under "combat" and "tokens"                                                                   | `midi-someone` module commit 2             |
+| Q3  | 182  | With Midi-QOL on, should a transformation Midi doesn't make only at its targets be posted at no one, as other uses are: under dnd5e 6 one that puts effects on its user (mode "form"), and dnd5e's own where Midi's activities don't replace dnd5e's? | Yes (Recommended); keep refusing it at no one; stop offering it under Midi                                                                                                                   | `midi-someone` module commit 1             |
+| Q4  | 182  | Should a marked transformation of Midi's own on its user alone be cast at their token, as an unmarked one is since module 0.59.0?                                                                                                                     | Fold it in here (Recommended); a new item                                                                                                                                                    | `midi-someone` module commit 1             |
+| Q5  | 182  | What should the picker say when a transformation needs someone and no one is listed?                                                                                                                                                                  | Today's words for a use that needs someone (Recommended); proposed: "The game needs someone to transform."; proposed: "Midi-QOL transforms only those you target."                           | `midi-someone` app commit                  |
+| Q6  | 183  | Under dnd5e 6, an attack from the app at a target under total cover: what should the app's chat say?                                                                                                                                                  | Miss, as dnd5e 6's card draws it and the app judges its own (Recommended); nothing, as today                                                                                                 | `roll-kinds` module commit                 |
+| Q7  | 184  | Where should a held part's damage at the level held be worked out?                                                                                                                                                                                    | In the module, the row's `damage` itself (Recommended); in the app, from `tableDamage` on a row with `heldAt`; both                                                                          | `held-damage` module commit                |
+| Q8  | 179  | While the turn's card holds, what should it do when what it starts below moves down?                                                                                                                                                                  | Follow it down under a resting pointer, never during a press, and keep its place while focus is in it (Recommended); keep its place as built; follow under focus too; let its time run again | `toast-holds` commit 2                     |
+| Q9  | 179  | A window resized or a phone turned while the card holds?                                                                                                                                                                                              | Always measured (Recommended); kept as built, measured as the hold ends                                                                                                                      | `toast-holds` commit 1                     |
+| Q10 | 178  | What should hold the roll results where they are?                                                                                                                                                                                                     | A press in either toast area until it's let go, and focus in either holding both (Recommended); also the pointer resting on them; a press alone                                              | `toast-holds` commit 1                     |
+| Q11 | 179  | Should a pane with no sheet yet hand up the companions' row, for the card to start below it?                                                                                                                                                          | Yes (Recommended); no, as batch 19's "No sheet" point left it (`docs/plans/batch-19/README.md:352-353`)                                                                                      | `toast-holds` commit 3                     |
+
+Why each is recommended, and what each changes, is in its area plan's "Questions for the owner".
+
+## To check at the table (draft)
+
+For v0.62's "To check at the table", which the documents pass writes: built and tested against
+stand-ins only, with dnd5e 5.3.3 and 6.0.5, and Midi-QOL's stand-in, so each of these is a first
+real reading.
+
+1. **Item 178,** on a laptop with Chrome: Tab onto a control under a waiting roll result, so the
+   results step below it; then click its Roll damage, and another's ×: each click lands, and the
+   results stay where they stepped until the button is let go.
+2. **Item 180:** with the turn's card stepped below a control with keyboard focus, move the mouse
+   onto its words and click at once: the card stays where it stepped. A quick tap on a tablet with a
+   keyboard, the same.
+3. **Item 179:** with the pointer resting on the turn's card, have the game ask a save that comes
+   under the tabs: the card moves down below it, and its buttons are in reach. With focus on Undo
+   instead, the card stays put. Turn a phone with the card held: it's measured at once. Choose a
+   companion's tab for the first time while the card shows: it comes below the companions' row.
+4. **Item 182, with Midi-QOL (your table):** a transformation that Midi transforms only at its
+   targets, marked Used in Foundry, out of a fight: its picker offers no No target and says why; in
+   a fight, at a target, it's posted. Under dnd5e 6, a Wild Shape style transformation of mode
+   "form" goes at no one. A marked Midi transformation on its caster alone is cast at the caster.
+5. **Item 183, at a dnd5e 6 world:** an attack from the app at two targets shows Hit or Miss on each
+   in the app's chat; one under total cover shows Miss. With Midi-QOL there too, the same.
+6. **Item 184:** cast the 2024 Conjure Animals at the 4th and, while it's held, look at its Save's
+   row: its damage chip says 4d10, not 3d10; with Damage on its own off, rolling it in the app
+   throws 4d10.
+
+## Risks
+
+- **Midi-QOL under dnd5e 6 is the stand-in's alone** for 183 and 182. The fix builds a typed
+  message's source from its own data: if Midi writes a `flags.dnd5e.roll` of its own under dnd5e 6
+  that disagrees, it's no longer read. The stand-in's `MIDI=1 DND5E6=1` runs passed with the fix;
+  the table's check 5 is the real reading.
+- **Mode "form" under Midi-QOL** isn't in the stand-in: whether Midi transforms only its targets for
+  one isn't known from the module's code. Q3's answer posts it as any use; if Midi refuses it at no
+  one, Midi's own refusal shows in Foundry, nothing is spent, and check 4 finds it.
+- **The toasts' hook takes more on.** The press guard and the pointer hold move into
+  `useClearOfFocus` (`src/hooks/use-clear-of-focus.ts`), with its listeners; a release that's never
+  heard (a press dragged out of the window) is caught by `pointercancel`, `lostpointercapture` and
+  the window's `blur`, each tested.
+- **A held part's label from a scaled clone** costs a clone per held row as a sheet is built, as
+  `stepCost` and `forwardCount` already do (`scripts/sheet-rolls.mjs:1169`, `:1670`); only rows of a
+  spell its character concentrates on, a handful.
+
+## How the batch is built and checked
+
+- **Before work:** the rename lane merged in both repositories (or each lane on its head, restacked
+  after); the module's harness set up (`npm ci`, `npm run test:setup`).
+- **Per area:** a builder per lane part; an independent reviewer who breaks the code on purpose to
+  prove each test catches what it claims (each area plan names its proofs); up to three fix rounds,
+  then a round for minor points.
+- **Landing:** a lander puts the part on the branch and runs its checks. Module: the guard
+  (`node test/import-layers.mjs`) per commit, the touched harnesses' runs per commit, then
+  `npm test` at the head against the baseline. App: the whole Jest, typegen, `tsc`, ESLint and
+  Prettier, each commit passing Jest, `tsc` and ESLint alone, and the e2e runs its plan names at
+  their wants; a paired app commit's runs with the module checkout at its module commit. An
+  independent verifier checks each landing.
+- **The documents pass:** a writer, then checks, until a check finds nothing blocking. The module's
+  PROTOCOL.md read whole against the scripts as landed; its README.md's Layout rows for the changed
+  scripts (`chat-data.mjs`, `sheet-rolls.mjs`, `target-counts.mjs`, `in-foundry.mjs`,
+  `command-uses.mjs`) where their words go untrue; `test/README.md`'s rows for `activity5e.mjs`;
+  CLAUDE.md §8's count, unchanged. The app's CHANGELOG `## v0.62.0-rc`; README.md's v0.62.0 row;
+  ROADMAP.md's done record for the six items, the found items (below), and v0.62's "To check at the
+  table". Prettier on every document changed.
+- **Final checks:** `npm test` in the module (59 harnesses, 148 runs); the whole e2e on a fresh
+  build (64 suites, 152 runs, each at its want); the app's checks (Jest, typegen, `tsc`, ESLint,
+  Prettier on the documents, `next build`).
+- **Pull requests:** the module's first, then the app's, each opened on your word.
+
+## The release
+
+- **The app deploys first,** so that the app reading `someone` is live before a module sends it; a
+  module that sends it to an app that doesn't read it can't, as it's sent only at `inFoundry` 3.
+- **Module 0.62.0:** once its pull request is merged, on your word, the tag `v0.62.0` is pushed; the
+  release workflow stamps `module.json`'s `version`, `manifest` and `download` from it (the
+  committed copy stays stale on purpose) and creates the release, which Foundry reads from
+  `releases/latest/download/module.json`.
+- **The app's v0.62.0:** its CHANGELOG heading `## v0.62.0-rc` becomes `## v0.62.0 - <date>` as the
+  module's tag is pushed, as batch 20's became v0.61.0's in the rename lane.
+- **Release note, proposed (your words):** "Under dnd5e 6, your attacks from the app show Hit or
+  Miss on each target in chat again."
+
+## Open points
+
+The planner's calls, each the plan's until you say otherwise:
+
+- **The field's name, `someone`,** after the picker's own word for a use that must be made at
+  someone (`src/features/sheet/components/use-picker/types.ts:92-93`), and its gate, a new
+  `inFoundry` format, 3, rather than a new feature key: it's a mark on uses finished in Foundry,
+  which `inFoundry` already governs (`midi-someone.md`).
+- **The predicate lives in `target-counts.mjs`,** Ground, beside `midiRequiresTargets` and
+  `midiHoldsCount`, reading `activity.transform?.mode` itself: `transformMode` is in
+  `sheet-transform.mjs`, layer 4, which Ground may not import.
+- **The card's return "within a frame".** With the hold heard in the hook, the card goes back on the
+  next frame's measure as pointer and focus leave, not in the same render; one assertion changes
+  (`toast-holds.md`).
+- **No new words a player sees,** if Q5 is answered as recommended; the release note above is a
+  proposal.
+
+## The stale claims of the six items
+
+Read against e601969, cdc24f2 and the rename lane:
+
+- **Item 178** (`ROADMAP.md:1371`): holds (`MOVES`, `src/hooks/use-clear-of-focus.ts:45`; the
+  measure, `:96-99`).
+- **Item 179** (`:1387`): holds (`turn-toast.tsx:94-98`; `use-clear-of-focus.ts:88-99`).
+- **Item 180** (`:1398`): holds (`turn-toast.tsx:129`; `use-clear-of-focus.ts:83-87`; the 300 ms
+  rest, `e2e/endturn-e2e.mjs:1027`).
+- **Item 182** (`:1417`): holds (`scripts/command-uses.mjs:1328-1336`, `:1178`;
+  `scripts/sheet-rolls.mjs:1708`; `src/features/sheet/utils/transforms.ts:80`).
+- **Item 183** (`:1357`): "Not traced end to end, and no harness case reads it." is stale: traced,
+  and a harness block reads it, failing without the fix (`roll-kinds.md`). The rest holds.
+- **Item 184** (`:1428`): "Display only: what is rolled is right." is stale in part: what the game
+  rolls is right, but with Damage on its own off the chip is rolled in the app from the row's
+  `damage` (`damageTarget`, `src/features/sheet/components/action-entry/utils.ts:645-672`;
+  `use-damage-rolls.ts:75-77`), the spell's own level's dice. The rest holds.
+
+## Found items to record
+
+To be numbered from 185 under "Found while planning Batch 22" when this plan lands, each "In no
+batch yet":
+
+- **Requires Targets in the mark:** a use that Midi-QOL's Requires Targets would refuse at no one,
+  marked as `someone` is, if Q2 is answered as recommended.
+- **The `activity5e.mjs` stand-in and dnd5e 6's typed messages:** the stand-in's world posts a typed
+  message's flags as given; making its own attacks write what the module writes under dnd5e 6 would
+  let other harnesses read 183's path.
+- **A held utility part's own roll** (`rollFormula`) is sent at the spell's own level, as 184's
+  damage was; found planning 184, the same fix's kin.
+
+## The size
+
+About 3 to 4.5 working days in this project's way of working: lanes, reviews breaking the code on
+purpose, fix rounds, landings, the documents pass and the final checks. By area: `roll-kinds` S
+(about half a day to a day, with its paired check), `held-damage` S (about a day), `midi-someone` M
+(about one and a half days, the module's two commits and the app's), `toast-holds` M (about one and
+a half to two days). Lane 1 is about 2.5 to 3 days and lane 2 about 2 to 2.5, side by side; the
+documents pass and the final whole e2e about 0.75 to a day after. Batch 20, planned on 2026-12-15 at
+11 to 16 days for seven items, was tagged on 2026-12-19; this batch's items are smaller and its
+lanes fewer.
+
+## ROADMAP edits when this plan lands
+
+Cited as ROADMAP.md stands after the rename lane (8e37ccf, unchanged at 4c57026):
+
+1. **The batch list,** after entry 21 (`ROADMAP.md:844`), a new entry: "22. Items 178, 179 and 180
+   (the toasts' holds), 182 (a transformation finished in Foundry under Midi-QOL refused at no one),
+   183 (a roll's kind under dnd5e 6 where the module's own flags are on its message) and 184 (a held
+   part's damage chip at the spell's own level): the fix-ups found in batches 19 and 20, set on
+   2026-12-21, on the owner's word, planned in
+   [docs/plans/batch-22/](docs/plans/batch-22/README.md)."
+2. **The intro's sentence on batches done and set,** after its last (`:756-764`, ending "so the
+   batches left were to come 19, 20 and then 18, as usage allows."): "On 2026-12-21, on the owner's
+   word, 22 was set, the fix-ups found building 19 and 20, to be built next; 18 waits on the owner's
+   calls."
+3. **Each item's "In no batch yet."** made "In batch 22.": 183 (`:1357`), 178 (`:1371`), 179
+   (`:1387`), 180 (`:1398`), 182 (`:1417`), 184 (`:1428`).
+4. **The stale claims,** corrected in the same commit: item 183's "Not traced end to end, and no
+   harness case reads it." made "Traced in planning batch 22, and shown by a harness block that
+   fails without the fix."; item 184's "Display only: what is rolled is right." made "What the game
+   rolls is right; with Damage on its own off, the chip rolled in the app throws the spell's own
+   level's dice."
+5. **The found items** above, numbered from 185, under a new "Found while planning Batch 22".
