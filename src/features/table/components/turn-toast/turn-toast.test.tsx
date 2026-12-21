@@ -380,6 +380,34 @@ describe('components/game-table/turn-toast', () => {
     }
   })
 
+  it('stays where it stepped as the pointer comes onto it and presses on its words while the control loses focus, all before the page draws the pointer’s arrival (ROADMAP item 180)', () => {
+    const { innerHeight } = globalThis
+    globalThis.innerHeight = 844
+    const control = ringed(150, 200)
+    try {
+      const { update } = endedByButton()
+      update({ place: { tabs: laid(117, 161), bar: laid(784, 844) } })
+      laidCard()
+      act(() => control.focus())
+      wait(16)
+      expect(region()).toHaveStyle({ top: '208px' })
+
+      // The pointer's arrival, its press on the words, which take no focus, and the frame after
+      // them, in one go: the card's rest isn't drawn yet when that frame measures it.
+      const words = (card() as HTMLElement).querySelector('p') as HTMLElement
+      act(() => {
+        fireEvent.pointerEnter(card() as HTMLElement)
+        fireEvent.pointerDown(words)
+        control.blur()
+        jest.advanceTimersByTime(16)
+      })
+      expect(region()).toHaveStyle({ top: '208px' })
+    } finally {
+      globalThis.innerHeight = innerHeight
+      control.remove()
+    }
+  })
+
   it('portals nothing before the page has hydrated', () => {
     const html = renderToString(
       <TurnToast
