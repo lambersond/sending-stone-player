@@ -41,21 +41,29 @@ the game, or the game doesn't take uses, the chip has no use to make (`onUse`,
 - **`forwardRolls`** (`:1555-1580`): a forward is never held, so it keeps its target's own `damage`:
   `damage: damageOf(target)` beside the `consumesSlot` and `heldAt` it already drops.
 - **`test/fvtt/activity5e.mjs`, the stand-in:** it copies the `labels` it's given and derives none
-  (`this.labels = deepClone(data.labels ?? {})`, `:567`). An activity of a clone scaled above 0,
-  with damage parts, labels each part as dnd5e's `prepareDamageLabel` would at that scaling, in the
-  fields `damageOf` reads (`scripts/sheet-rolls.mjs:1866-1877`): `formula`,
+  (`this.labels = deepClone(data.labels ?? {})`, `:567`). An activity whose item's
+  `flags.dnd5e.scaling` is above 0, with damage parts, labels each part in place of any given
+  labels, as dnd5e's `prepareDamageLabel` does for any item at its `scalingIncrease`, in the fields
+  `damageOf` reads (`scripts/sheet-rolls.mjs:1866-1877`): `formula`,
   `part.scaledFormula(increase)` (`:229`); `damageType`, the part's first type; and `label`,
-  `"<formula> <Type>"`. At scaling 0 the given `labels` stand, never derived, so no other
-  harness's damage moves.
+  `"<formula> <Type>"`. The rule is the item's scaling, not whether it's a clone: the stand-in's
+  `Item5e.clone` builds a new item from merged source (`:378-381`), as Foundry's does, and the use
+  path's clone takes its scaling by `updateSource` later (`:904-921`). At scaling 0 the given
+  `labels` stand, never derived. The one other sheet value that moves is `alone.mjs`'s Spell Scroll
+  of Burning Hands (`test/fvtt/alone.mjs:196-198`: `flags.dnd5e.scaling` 2, a 3d6 part scaling 1,
+  no `labels`), whose row's `damage` goes from `[]` to 5d6, of type fire, as dnd5e labels it; no
+  assertion reads it today (`:615` and `:1042` read its `tableDamage` and roll), and the other
+  fixtures with an item's scaling, `test/fvtt/uses.mjs:264` and `test/fvtt/feature-slots.mjs:183`,
+  have no damage.
 - **The app:** nothing. It shows and rolls the row's `damage` as sent ("Calls made").
 
 ## The commits, in order
 
 1. **Module, `fix(sheet): a held part's damage at the level held (184)`:** the change above, the
-   stand-in's labels, `alone.mjs` case 15's labels and rows, the "Since module 0.62.0" sentence on
-   `test/harness-all.sh`'s `alone` line (`:93`), PROTOCOL.md's rows and an entry. Case 15's Flame
-   Pillar parts (`pillarParts`, `test/fvtt/alone.mjs:1203-1208`) have no `labels` today, so each
-   row's `damage` is `[]`: each part is given
+   stand-in's labels, `alone.mjs` case 15's labels and rows and case 2's scroll row, the "Since
+   module 0.62.0" sentence on `test/harness-all.sh`'s `alone` line (`:93`), PROTOCOL.md's rows and
+   an entry. Case 15's Flame Pillar parts (`pillarParts`, `test/fvtt/alone.mjs:1203-1208`) have no
+   `labels` today, so each row's `damage` is `[]`: each part is given
    `labels: { damage: [{ formula: '2d6', damageType: 'fire', label: '2d6 Fire' }] }`, as
    `e2e/summons-e2e.mjs:241-243`'s Conjure Animals save is for the same reason. Case 15's existing
    assertions read `tableDamage`, which `alonePlanOf` works out from the parts, not the labels
@@ -105,6 +113,9 @@ None.
   `MIDI=1`, `X=1 DND5E6=1`): the later part's row `damage` is 2d6 not held; 4d6 held at the 3rd;
   3d6 held at the 2nd; 2d6 held at its own level, no clone made, the part as it is; each part
   of type fire, as `damageOf` reads the label's `damageType`.
+- **Harness, `alone.mjs` case 2, the scroll:** beside its plan's assertion (`:615`), the scroll's
+  row `damage` is 5d6, of type fire, in all three runs: the stand-in labels it by its item's
+  scaling, 2, as dnd5e does a scroll written at the 3rd, not by its being a clone.
 - **Harness, a forward:** neither `alone.mjs` nor `in-foundry.mjs` has a forward to a held part
   (case 15's parts are `pillar-save`, `pillar-burn` and `pillar-flare`), so case 15 gains one on
   Flame Pillar, `pillar-fwd`, `{ type: 'forward', activity: { id: 'pillar-burn' } }`: held at the
@@ -113,7 +124,8 @@ None.
 - **Proofs:** with `activityRolls`' `damage` back to the activity's own, the held rows fail; with
   `forwardRolls` not restoring its target's, the forward row fails; with the stand-in's scaled
   labels taken out, the held rows fail (the clone's label is then the given 2d6), so the stand-in
-  carries the case and not the module alone.
+  carries the case and not the module alone; the scroll's row fails with them, its `damage` then
+  `[]`.
 - **e2e:** the paired check fails with module commit 1 reverted in the checkout.
 
 ## Documents

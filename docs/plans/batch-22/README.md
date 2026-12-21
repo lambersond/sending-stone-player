@@ -231,16 +231,18 @@ differ:
   win.
 - `alone.mjs` (184, case 15, Flame Pillar): the row's `damage` with the spell not held, held at the
   3rd and at the 2nd, and a new forward to its held part keeping its target's own, case 15's parts
-  given their 2d6 labels. The stand-in `activity5e.mjs` gains labels that follow a scaled clone's
-  parts.
+  given their 2d6 labels. The stand-in `activity5e.mjs` gains labels that follow an item's
+  `flags.dnd5e.scaling` above 0, as dnd5e's do for any item, a scaled clone or a scroll written at
+  a level; the one other sheet value that moves, case 2's Spell Scroll of Burning Hands
+  (`alone.mjs:196`), its `damage` 5d6 where it was `[]`, gains an assertion beside `:615`.
 - `in-foundry.mjs` (182): under `MIDI=1` and `MIDI=1 DND5E6=1`, the predicate's rows (Midi's mode
   `"form"` at no one under dnd5e 6, and at no one under dnd5e 5.3.3 still refused, a marked Midi
   transformation on its user alone at their token, one of mode `"form"` too, each fixture offering
   one form where it's cast, a mode `"form"` one an effect and a profile, so that a marked use
-  reaches the refusal; F20 kept; and two regression rows, Midi's mode `"form"` at a creature and
-  dnd5e's own at no one) and the mark's (at 3 under Midi and not at 2, never without Midi, never on
-  its user alone, agreeing with the refusal while Requires Targets is at none, and absent from F22's
-  use, which Requires Targets "always" refuses).
+  reaches the refusal; F20 kept; a regression row, Midi's mode `"form"` at a creature; and F13
+  kept, dnd5e's own at no one, `in-foundry.mjs:1371-1395`) and the mark's (at 3 under Midi and not
+  at 2, never without Midi, never on its user alone, agreeing with the refusal while Requires
+  Targets is at none, and absent from F22's use, which Requires Targets "always" refuses).
 
 ### Jest
 
@@ -251,25 +253,25 @@ for the press hold (the ring taken away or focus on the body) and one for the fo
 or Roll damage after the release); the log resized while held moving nothing, with `ResizeObserver`
 mocked callable; in the browser's order, a window resize while held, a frame, then `own` changing in
 a later `act`, placed by the new `own`, and a turn followed a frame later by a resize, placed by the
-last; `own` followed under focus in a toast area; and a hidden `NoSheet` handing up nothing; no
-assertion changes, the card's return as pointer and focus leave (`turn-toast.test.tsx:344-380`)
-staying "at once". `midi-someone`: `someoneOf`'s table, `whomOf`'s rows with `someone` from the
-mark, `asks` with the mark and no combat, an integration case in `transforms.integration.test.tsx`
-(the picker opened, no No target and no Cast), the activity schema, and the route test's answer with
-the golden routes snapshot.
+turned `own`, then by the last; `own` followed under focus in a toast area; and a hidden `NoSheet`
+handing up nothing; no assertion changes, the card's return as pointer and focus leave
+(`turn-toast.test.tsx:344-380`) staying "at once". `midi-someone`: `someoneOf`'s table, `whomOf`'s
+rows with `someone` from the mark, `asks` with the mark and no combat, an integration case in
+`transforms.integration.test.tsx` (the picker opened, no No target and no Cast), the activity
+schema, and the route test's answer with the golden routes snapshot.
 
 ### The e2e
 
 Each change lands with its area, paired where it reads new module behaviour. Wants are set as built,
 from each run's own count; these are the plan's:
 
-| Suite, run                                         | Want now                                            | Change                                                                                                                                                                                                                                                                                                                         | Area         |
-| -------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
-| `results DND5E6=1` (`e2e/regress.sh:174`)          | 12                                                  | One `expect`: an attack with the module's own flags, hit and miss. About 13.                                                                                                                                                                                                                                                   | roll-kinds   |
-| `summons`, the runs where part 8b reads the chip   | 80, 70 (`MIDI=1`), 79 (`DND5E6=1`), 62 (`SKEW=058`) | Part 8b: the held save's chip names 4d8 at the 4th (3d8 with module 0.58.0). One more in each run that reads it.                                                                                                                                                                                                               | held-damage  |
-| `summons`, every run (`:409-419`)                  | unchanged                                           | The answer's `inFoundry` 3: a value, no count.                                                                                                                                                                                                                                                                                 | midi-someone |
-| `toasts` (`:114`)                                  | 157                                                 | T10a: a press on a stepped result's × and Roll damage held until let go. About 159.                                                                                                                                                                                                                                            | toast-holds  |
-| `endturn`, the runs where part 9 runs (`:242-244`) | 85, 89, 85                                          | Part 9: the press in the same instant; after its press check, a phone turned (390 × 844 to 844 × 390) under a card held by focus on Undo, its top at the turned phone's start, below the header; a save asked by `W.cards.saveCard` under a held card (`prompts: true` on its campaign). About two more in each, set as built. | toast-holds  |
+| Suite, run                                         | Want now                                            | Change                                                                                                                                                                                                                                                                                                                                                                                                 | Area         |
+| -------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| `results DND5E6=1` (`e2e/regress.sh:174`)          | 12                                                  | One `expect`: an attack with the module's own flags, hit and miss. About 13.                                                                                                                                                                                                                                                                                                                           | roll-kinds   |
+| `summons`, the runs where part 8b reads the chip   | 80, 70 (`MIDI=1`), 79 (`DND5E6=1`), 62 (`SKEW=058`) | Part 8b: the held save's chip names 4d8 at the 4th (3d8 with module 0.58.0). One more in each run that reads it.                                                                                                                                                                                                                                                                                       | held-damage  |
+| `summons`, every run (`:409-419`)                  | unchanged                                           | The answer's `inFoundry` 3: a value, no count.                                                                                                                                                                                                                                                                                                                                                         | midi-someone |
+| `toasts` (`:114`)                                  | 157                                                 | T10a: a press on a stepped result's × and Roll damage held until let go. About 159.                                                                                                                                                                                                                                                                                                                    | toast-holds  |
+| `endturn`, the runs where part 9 runs (`:242-244`) | 85, 89, 85                                          | Part 9: the press in the same instant; after its press check, a phone turned (390 × 844 to 844 × 390) under a card held by focus on Undo, the pointer on the header's blank space and no tooltip or popover open, its top at the turned phone's start, below the header; a save asked by `W.cards.saveCard` under a held card (`prompts: true` on its campaign). About two more in each, set as built. | toast-holds  |
 
 "64 suites, 152 runs" (`e2e/README.md:5`) stays.
 

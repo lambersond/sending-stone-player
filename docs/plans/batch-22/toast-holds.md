@@ -77,8 +77,13 @@ The app alone: nothing here needs the module, and it holds with any.
   `src/features/table/hooks/use-table-tabs.ts:6`, `:24`), fires in the same rendering steps before
   the frame's callbacks; React renders a store's change in a microtask (`forceStoreRerender`'s sync
   lane, `:8642-8644`, flushed at `:20519`), and `useToastTop`'s continuous update with it (sync
-  lanes taken together, `:1151`). There a first frame's mark would do; the second is for every
-  resize or turn that crosses no such query. A change the resize sets off later still (a companions'
+  lanes taken together, `:1151`). So does an open popover or tooltip: floating-ui's `autoUpdate`
+  (`src/hooks/use-popover.ts:52`) hears the resize and sets its new place in a `flushSync`
+  (`@floating-ui/react-dom` 2.1.9, `dist/floating-ui.react-dom.mjs:160-162`), in a microtask before
+  the frame's callbacks, which renders `useToastTop`'s continuous update with it wherever the
+  popover's listener came after `useToastTop`'s, as one opened since the page loaded does. There a
+  first frame's mark would do; the second is for every resize or turn that crosses no such query
+  with nothing floating open. A change the resize sets off later still (a companions'
   row wrapping anew at the new width, measured in a later render) isn't measured through the hold:
   under the pointer alone commit 2 follows it down, and otherwise it's set right as the hold ends
   (Q7). **The log's `ResizeObserver` isn't among them** (`:109-110`): it's heard as a toast comes,
@@ -127,31 +132,45 @@ down to them under a resting pointer. Without companions there's no row, and not
 
 - **`e2e/toasts-e2e.mjs`, T10a** (`:905`), at 390 and 768: with the results stepped below a focused
   control, the mouse pressed on a waiting result's × and held: the results stay where they stepped
-  until it's let go, and the result goes; the same for Roll damage, the roll asked. Chromium puts
-  focus on the button as it's pressed, so T10a proves the focus hold; the press hold is proved by
-  part 9's press on the card's words, which take no focus, and by Jest.
+  until it's let go, and the result goes; the same for Roll damage, the roll asked. Its checks come
+  while the button is held, when both of commit 1's holds are on (the press inside the results'
+  area, and Chromium's focus on the pressed button there), so T10a proves that a held press holds
+  the results in Chromium, by either hold, and fails only with both gone: with commit 1 reverted
+  whole. The focus hold alone is proved by Jest's second 178 case; the press hold alone by part 9's
+  press on the card's words, which take no focus, and by Jest's first.
   `e2e/regress.sh:114`'s want, 157, becomes about 159, set as built.
 - **`e2e/endturn-e2e.mjs`, part 9:** the press on the card's words in the same instant the pointer
   comes (the 300 ms rest, `:1027`, taken out, as the check now holds without it); then a phone
   turned under a card held by focus on Undo, after that press check (`:1030-1031`) and before
   `undoFromToast` (`:1032`), so that the sheet's scroll and its marked control (`:907-939`), which
   `again` leans on, are done with: the window made a phone, 390 × 844, and let settle; the pointer
-  moved off the card and focus put on Undo, so that focus holds the card, not the pointer, which a
-  card that moves can leave, and the hold with it; then the phone turned, 844 × 390: once the window
-  settles, the card's top is where a phone turned sideways starts it, below the table's header
-  (`cardStart`'s sideways rule, `src/utils/toast-place.ts:76-79`, `:101`), not below the tabs where
-  it stood. Then Undo by its button at that size (`undoFromToast`), and the marker, the scroll and
-  the viewport put back as `:1033-1037` put them. A turn, not part 9's 1280 narrowed to 390: that
-  crosses 64rem, which renders the new start before the hook's first frame (above), so a mark
-  cleared at that frame would pass it; the turn crosses no media query the table reads through React
-  while part 9 runs (the dice entry's `(max-height: 30rem)`,
+  moved off the card to a spot that opens nothing, the blank space of the table's header (the
+  header `turnPlace` reads, checked by `elementFromPoint` to be no link, button or condition, as a
+  condition's tip opens on a hover of 250 ms,
+  `src/features/sheet/components/description-link/condition-tip.tsx:29-34`), and focus put on Undo,
+  so that focus holds the card, not the pointer, which a card that moves can leave, and the hold
+  with it; before the turn, a check that no `[role="tooltip"]` and no popover or menu is open (each
+  a floating-ui `autoUpdate` that would render the new start before the hook's first frame, above);
+  then the phone turned, 844 × 390: once the window settles, the card's top is where a phone turned
+  sideways starts it, below the table's header (`cardStart`'s sideways rule,
+  `src/utils/toast-place.ts:76-79`, `:101`), not below the tabs where it stood. Then Undo by its
+  button at that size (`undoFromToast`), and the marker, the scroll and the viewport put back as
+  `:1033-1037` put them. A turn, not part 9's 1280 narrowed to 390: that crosses 64rem, which
+  renders the new start before the hook's first frame (above), so a mark cleared at that frame would
+  pass it; the turn crosses no media query the table reads through React while part 9 runs (the dice
+  entry's `(max-height: 30rem)`,
   `src/features/rolling/components/dice-entry/dice-entry-dialog.tsx:36`, `:139`, is read only while
-  a roll's dice are typed in). And the game's save asked while the pointer rests on the card, the
-  card moving below the prompt. The save is asked as the prompts suites ask it, by
-  `W.cards.saveCard` (`e2e/companionsaves-e2e.mjs:75`, `:144`; `e2e/prompts-e2e.mjs:256`), which
-  needs `prompts: true` on endturn's campaign (off today, `e2e/endturn-e2e.mjs:84`); what that does
-  to other parts' counts is set as built. About two more in each run where part 9 runs
-  (`e2e/regress.sh:242-244`), set as built; the comment above them says so.
+  a roll's dice are typed in). The turn reaches the hook by its `resize` alone: endturn's laptop
+  page isn't a mobile one (`seat(1280, 800)`; `browse`, `e2e/world-030.mjs:929`, makes a page mobile
+  only where it's opened under 1024 wide), and Playwright emulates such a page's screen as landscape
+  whatever its size (`playwright-core/lib/server/chromium/crPage.js:813`), so no `orientationchange`
+  fires; the `orientationchange` listener rests on Jest's turn-then-resize row. And the game's save
+  asked while the pointer rests on the card, the card moving below the prompt. The save is asked as
+  the prompts suites ask it, by `W.cards.saveCard` (`e2e/companionsaves-e2e.mjs:75`, `:144`;
+  `e2e/prompts-e2e.mjs:256`), which needs `prompts: true` on endturn's campaign (off today,
+  `e2e/endturn-e2e.mjs:84`); what that does to other parts' counts is set as built. About two more
+  in each run where part 9 runs (`e2e/regress.sh:242-244`), set as built; the comment above them
+  says so.
 
 ## The commits, in order
 
@@ -229,11 +248,11 @@ at once and, Undo blurred, no toast area holds focus.
   the browser's order, a window `resize` while held, a frame advanced (16 ms) with `own` unchanged,
   then `own` changed in a later `act`, places the toast by the new `own`, before a further frame and
   after one; a turn (`orientationchange`), a frame and `own` changed, then a `resize`, a frame and
-  `own` changed again, places it by the last; the log resized while held (the pointer, a press,
-  focus) moves nothing, with `ResizeObserver` mocked callable as `roll-toasts.test.tsx`'s C25 mocks
-  it (`resized()`; the shared mock, `jest.setup.ts:19-23`, never calls back); under the pointer
-  alone a lower start is taken and a higher one isn't, and under a press or focus in the card
-  neither.
+  `own` changed again, places it by the turned `own` and then by the last; the log resized while
+  held (the pointer, a press, focus) moves nothing, with `ResizeObserver` mocked callable as
+  `roll-toasts.test.tsx`'s C25 mocks it (`resized()`; the shared mock, `jest.setup.ts:19-23`, never
+  calls back); under the pointer alone a lower start is taken and a higher one isn't, and under a
+  press or focus in the card neither.
 - **`src/features/rolling/components/roll-toasts/roll-toasts.test.tsx`,** two 178 cases. jsdom's
   `pointerDown` moves no focus, and with focus still on the ringed control the results stay stepped
   today, so each takes away what would hold them without its hold: a press on a stepped result's ×
@@ -254,23 +273,29 @@ at once and, Undo blurred, no toast area holds focus.
   longer asking the press, the `held`-let-go row fails; with the layout effect skipping under the
   holds after a resize, the resize case places by the old `own` and fails, before any further frame;
   with the mark cleared at the hook's first frame, the same; with a mark not extended by a second
-  event, the turn-then-resize row fails; with the log's observer on the always-measured path, the
+  event, the turn-then-resize row fails; with `orientationchange` not heard, the same row fails at
+  its first place; with the log's observer on the always-measured path, the
   log-resized case fails; with "down only" made "any", the higher-start row fails; with the panes'
   hand-up taken out, its case fails; with `NoSheet` given no `shown`, the hidden one's case fails.
 
 ### The e2e
 
-The T10a press checks fail with commit 1 reverted on a scratch build: they prove the focus hold, as
-Chromium focuses the pressed button. Part 9's same-instant press on the card's words, which take no
+The T10a press checks fail with commit 1 reverted on a scratch build: they prove that a held press
+holds the results in Chromium, by either of commit 1's holds, as Chromium focuses the pressed button
+inside the results' area, so a build without the focus hold alone passes them; the focus hold alone
+is Jest's second 178 case. Part 9's same-instant press on the card's words, which take no
 focus, proves the press hold: it fails with commit 1 reverted and the rest taken out (item 180 as
 found). That failure is a race, seen once (`ROADMAP.md:1397-1398`), so the proof is run five times
 and the failures recorded; a proof that fails in none is said so, not counted. Part 9's turn check
 fails with commit 1's resize path reverted; on a scratch build whose mark is cleared at the hook's
-first frame it fails too, and not as a race: the turn crosses no media query the table reads through
-React, so the new start renders in a task after that frame in every run (a narrowing from 1280
-crosses 64rem, renders it before that frame, and couldn't fail so). So that proof is run three
-times, each result recorded, and one that passes is said so. Its save check fails with commit 2
-reverted.
+first frame it fails too, and not as a race, while no popover or tooltip is open, which part 9
+checks before the turn: the turn crosses no media query the table reads through React, so the new
+start renders in a task after that frame in every run (a narrowing from 1280 crosses 64rem, renders
+it before that frame, and couldn't fail so; nor could a turn with a popover or tooltip open, as
+floating-ui's `autoUpdate` sets its new place in a `flushSync` on the resize, and React renders the
+continuous update with it). So that proof is run three times, each result recorded, and one that
+passes is said so. The turn exercises the `resize` listener alone; `orientationchange` is Jest's.
+Its save check fails with commit 2 reverted.
 
 ## Documents
 

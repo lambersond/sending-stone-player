@@ -234,10 +234,13 @@ Commits 1 and 2 land in lane 1 after `roll-kinds` and `held-damage`; commit 3 in
   one profile at its level, its forms under 5.3.3 for the `MIDI=1` run; the others one profile at
   their level. The harness's mode `"form"` fixtures (`test/fvtt/transforms.mjs:196-204`) carry no
   effect, and a marked use of one built like them is refused "activity" before the rule under test.
-  Two regression rows, which pass before and after: the mode `"form"` one of Midi's at a creature,
+  One regression row, which passes before and after: the mode `"form"` one of Midi's at a creature,
   posted at the creature (a target is drawn, so `midiRefusal` never asks `midiNeedsTargets`,
-  `:1178`); and a transformation without Midi's `setupTargets`, as dnd5e's own is where Midi's
-  activities don't replace dnd5e's, posted at no one by dnd5e's own path.
+  `:1178`). F13 (`test/fvtt/in-foundry.mjs:1371-1395`) kept, as the regression row for dnd5e's own
+  transformation at no one under Midi: in both Midi runs, with Replace dnd5e activities off, Shape
+  of the Wolf built as dnd5e's own (no `setupTargets`) and used from the app with `targets` `[]`
+  (the `use` helper, `:443`) is done, its card flagged with the Wolf and a use spent; no new row
+  repeats it.
 - **Commit 2:** under `MIDI=1`, a marked Midi transformation not on its user alone carries `someone`
   to an app that answers 3, not to one that answers 2; never in the `X=1` runs; never on one on its
   user alone; never on mode `"form"` under `MIDI=1 DND5E6=1`, and on it under `MIDI=1`, as on a
@@ -253,8 +256,8 @@ Commits 1 and 2 land in lane 1 after `roll-kinds` and `held-damage`; commit 3 in
   of `isMidiActivity`, the mode `"form"` Self row fails; with the mark sent at 2, the format row
   fails; with the mark's `self` check taken out, the Self row fails; with the predicate in
   `describeUse` replaced by `type === "transform"`, the agreement row fails; with the mark given
-  wherever the refusal at no one is "target", Requires Targets' too, F22's row fails. The two
-  regression rows aren't proofs.
+  wherever the refusal at no one is "target", Requires Targets' too, F22's row fails. The
+  regression row and F13 aren't proofs.
 
 ### Jest, in the app
 
