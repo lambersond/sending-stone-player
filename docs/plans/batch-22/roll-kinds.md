@@ -33,9 +33,8 @@ ROADMAP's "Not traced end to end, and no harness case reads it" is stale.
 
 - **`scripts/chat-data.mjs`, `dnd5eSource`:** where `systemTyped(message)`, the source is built from
   `systemSource(message)` whatever the flags say; from the flags, only `targets` where they're an
-  array (the player's picks, which `system` holds only as the Gamemaster's of the moment), and
-  `item` and `activity` where `system` has none. The `said` line goes. An untyped message, every
-  message under dnd5e 5.3.3 among them, is read from its flags as today:
+  array, and `item` and `activity` where `system` has none. The `said` line goes. An untyped
+  message, every message under dnd5e 5.3.3 among them, is read from its flags as today:
 
 ```js
 if (systemTyped(message)) {
@@ -50,18 +49,29 @@ if (systemTyped(message)) {
 }
 ```
 
-- **Total cover (Q6):** `coveredOutcome` (`:1025-1029`) already returns `"miss"` for a source `from`
+- **The flags' `targets`, where they're an array.** On the module's messages that name picks, they
+  agree with `system`, which `sixthData` has written so since module 0.61.0
+  (`scripts/command-uses.mjs:810-818`, on the card, the attack and, through the card, the damage).
+  On those where the module names none, `[]` (an enchantment's card, `:966`; Midi-QOL's use card,
+  `:1629`; a utility's formula roll, `scripts/command-rolls.mjs:1746`), dnd5e 6 fills
+  `system.targets` with the Gamemaster's targets of the moment (6.0.5
+  `module/documents/activity/mixin.mjs:239-243`, `utility.mjs:91-95`), which the module's `[]` is
+  there to override. So the flags win where they're an array, and `system`'s are read only where
+  they aren't.
+- **Total cover:** `coveredOutcome` (`:1025-1029`) already returns `"miss"` for a source `from`
   `"system"`; with the change, the module's own attack at a target under total cover is such a
-  source, so it reads Miss, as dnd5e 6's card draws it. No change to `coveredOutcome`.
+  source, so it reads Miss, as dnd5e 6's card draws it and as the app judges an attack it makes
+  itself. No change to `coveredOutcome` (a call, "Calls made").
 - **No other script moves.** `chat-data.mjs` stays in its layer; no import is added.
 
 ## The commits, in order
 
 1. **Module,
    `fix(chat): under dnd5e 6, the module's own attacks and damage told by their kind (183)`:** the
-   change above; the harness block below; the "Since module 0.62.0" sentence on
-   `test/harness-all.sh`'s `chat6` line (`:63`); PROTOCOL.md's `messageType` and `roll` rows
-   (`:1274-1275`) and an entry under "Additions within protocol 2", after 0.61.0's.
+   change above; the harness cases below, in `chat6.mjs` and `area-check.mjs`; the "Since module
+   0.62.0" sentence on `test/harness-all.sh`'s `chat6` line (`:63`) and `area-check` line (`:184`);
+   PROTOCOL.md's `messageType` and `roll` rows (`:1274-1275`) and an entry under "Additions within
+   protocol 2", after 0.61.0's.
 2. **App, paired,
    `test(e2e): results under dnd5e 6, an attack with the module's own flags hit or missed (183)`:**
    `e2e/results-e2e.mjs`'s `DND5E6` part (`:398`), which posts a typed attack and expects
@@ -73,39 +83,53 @@ if (systemTyped(message)) {
 
 - **`messageType` and `roll`** (`PROTOCOL.md:1274-1275`): "Since module 0.62.0, under dnd5e 6, read
   from the message's own type and data even where the module's own dnd5e flags are on it, as on its
-  attacks, damage and cards from the app."
+  attacks, damage and cards from the app; so a card or roll on which it names no targets (an
+  enchantment's card, Midi-QOL's use card, a utility's formula roll) has `messageType` `"usage"` or
+  `"generic"`, where it had none."
 - **Additions within protocol 2:** "Module 0.62.0, under dnd5e 6, tells a chat message by its own
   type and data even where the module's own `flags.dnd5e` are on it, so an attack from the app has
-  its hit or miss again, total cover a miss; its `targets` stay the player's picks."
+  its hit or miss again, total cover a miss, and a card or formula roll that names no targets has
+  its `messageType`; its `targets` stay the module's: the player's picks, or none."
 
-Nothing a listener must adapt to: an older app reads the fields it always has.
+Nothing a listener must adapt to: an older app reads the fields it always has. The app tells a use's
+card by `message.type` `'usage'` as well as by `messageType` (`src/utils/table-view.ts:394-396`), so
+a card's new `messageType` changes nothing it shows.
 
 ## Calls made
 
 - **Only `targets`, `item` and `activity` from the flags.** `originatingMessage` comes from
   `systemSource` as dnd5e 6 stores it; the flags' `messageType` and `roll` are never read on a typed
   message.
-- **No harness run added:** the block goes in `chat6.mjs`, whose one run is the dnd5e 6 one.
+- **Total cover reads Miss,** settled by `coveredOutcome` as it stands, not asked: dnd5e 6's card
+  draws a miss, and the app judges its own attack so. Showing nothing, as the chat does today, would
+  need `coveredOutcome` to tell the module's own attack from a system one, a branch for one case.
+  (The plan's first draft asked it as a question; it's a call, and a harness case holds it.)
+- **No harness run added:** the block goes in `chat6.mjs`, whose one run is the dnd5e 6 one, and the
+  card's case in `area-check.mjs`'s A4, whose two `DND5E6=1` runs read it.
 
 ## Questions for the owner
 
-- **Q6, total cover (open):** under dnd5e 6, an attack from the app at a target under total cover:
-  Miss (Recommended), as dnd5e 6's card draws it and as the app judges an attack it makes itself; or
-  nothing, as the chat shows today. Nothing would need `coveredOutcome` to tell the module's own
-  from a system attack, a branch for one case.
+None.
 
 ## Tests and proofs for the reviewer
 
 - **Harness, `chat6.mjs`** (one new block, "The module's own attack, damage and use card (item
-  183)"): the module's attack typed `"attack"` with `flags.dnd5e.targets` and `originatingMessage`:
-  `messageType` `"attack"`, `roll` `{ type: "attack" }`, its `originatingMessage` the card; its
-  targets hit, missed and, at total cover, missed, as `system` holds the roll; its damage
-  `messageType` `"damage"`, its targets the picks, not `system`'s; its card `messageType` `"usage"`,
-  `roll` null, its targets the picks.
-- **Proofs:** with the `said` line put back, the block fails at its first assertion; with `targets`
-  taken from `src` instead of the flags, the damage's targets assertion fails; with
-  `coveredOutcome`'s `"system"` line taken out, the total cover assertion fails, so Q6's answer is
-  held by a case.
+  183)"), each message's `system.targets` written as `sixthData` writes it, the picks: the module's
+  attack typed `"attack"` with `flags.dnd5e.targets` and `originatingMessage`: `messageType`
+  `"attack"`, `roll` `{ type: "attack" }`, its `originatingMessage` the card; its targets hit,
+  missed and, at total cover, missed, as `system` holds the roll; its damage `messageType`
+  `"damage"`, its targets the picks, as both `system` and the flags name them; its card
+  `messageType` `"usage"`, `roll` null, its targets the picks. And a card typed `"usage"` with
+  `flags.dnd5e.targets` `[]` and `system.targets` naming the Gamemaster's own target, as an
+  enchantment's card or Midi's is: `messageType` `"usage"`, `roll` null, its targets `[]`.
+- **Harness, `area-check.mjs`, A4** (`:596-630`): under both `DND5E6=1` runs, the Fireball's card
+  as the app was told it before the area is placed (`before`, `:598`) has `messageType` `"usage"`
+  and `roll` null; under `MIDI=1 DND5E6=1` its targets `[]`, as the module's flags on Midi's card
+  give them (`scripts/command-uses.mjs:1629`), and under `X=1 DND5E6=1` the picks.
+- **Proofs:** with the `said` line put back, the `chat6.mjs` block fails at its first assertion and
+  A4's case in both `DND5E6=1` runs; with `targets` taken from `src` instead of the flags, the `[]`
+  card's targets assertion fails; with `coveredOutcome`'s `"system"` line taken out, the total cover
+  assertion fails, so the call is held by a case.
 - **e2e:** the paired check fails with module commit 1 reverted in the checkout (the run's own
   pairing proof).
 
@@ -124,7 +148,9 @@ the same.
 
 - **Midi-QOL under dnd5e 6** is known from its stand-in alone. If Midi writes `flags.dnd5e.roll` of
   its own on a typed message that disagrees with its type, the module now reads the type. The
-  `MIDI=1 DND5E6=1` runs of `in-foundry` and the other harnesses passed with the change.
+  stand-in puts its rolls on its card as they are (`test/fvtt/midi-fake.mjs:759`), read as the card
+  is; A4's new case reads Midi's use card under `MIDI=1 DND5E6=1`. What real Midi writes under
+  dnd5e 6 is known only from the table's check.
 - **A world module** that writes `flags.dnd5e.messageType` on a typed message is no longer believed;
   dnd5e 6's own type is.
 

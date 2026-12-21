@@ -14,9 +14,15 @@ prepared, at the spell's own level; its `tableDamage` is already planned at the 
 every app (`tableDamageOf`, `:498-503`, by `heldLevelOf`, `:1380`).
 
 ROADMAP's "Display only: what is rolled is right" holds for what the game rolls. It doesn't for the
-chip rolled in the app: with Damage on its own off, `damageTarget` builds the dice from the row's
-`damage` (`src/features/sheet/components/action-entry/utils.ts:645-672`) and the chip rolls them
-here (`use-damage-rolls.ts:75-77`), the spell's own level's.
+chip where the app rolls it itself. Where this device sends rolls to the game, the chip uses the
+Save in the game with Damage on its own off (`chipsOf`,
+`src/features/sheet/components/action-entry/utils.ts:141-157`), and with it on the game rolls the
+row's `tableDamage`, already at the level held: both right. Where this device doesn't send rolls to
+the game, or the game doesn't take uses, the chip has no use to make (`onUse`,
+`src/features/sheet/components/character-pane/roll-actions.ts:122`, by `table.takes`,
+`src/features/rolling/hooks/use-table-rolls.ts:836`): `damageTarget` builds the dice from the row's
+`damage` (`action-entry/utils.ts:645-672`) and the chip rolls them here
+(`use-damage-rolls.ts:75-77`), the spell's own level's.
 
 ## The design, by file
 
@@ -37,7 +43,7 @@ here (`use-damage-rolls.ts:75-77`), the spell's own level's.
 - **`test/fvtt/activity5e.mjs`, the stand-in:** an activity of a clone scaled above 0, with damage
   parts, labels its damage from the parts' `scaledFormula` (`:229`) at that scaling, as dnd5e does;
   at scaling 0 the given `labels` stand (`:567`), so no other harness's damage moves.
-- **The app:** nothing. It shows and rolls the row's `damage` as sent (Q7).
+- **The app:** nothing. It shows and rolls the row's `damage` as sent ("Calls made").
 
 ## The commits, in order
 
@@ -64,6 +70,12 @@ here (`use-damage-rolls.ts:75-77`), the spell's own level's.
 
 ## Calls made
 
+- **In the module, the row's `damage` itself,** not worked out in the app: since module 0.61.0 the
+  module plans a held part's `tableDamage` at the level held, to every app (`tableDamageOf`,
+  `:491-493`), and the row's `damage` follows it there. One place, every app right, nothing for an
+  app to learn; worked out in the app from `tableDamage.normal` on a row with `heldAt`, an app that
+  doesn't answer `heldAt` 1 would never be right. (The plan's first draft asked it as a question;
+  0.61.0's `tableDamage` settles it.)
 - **For every app,** as `tableDamage` is: an older app shows and rolls the right dice too, and
   nothing new is sent, only a truer value.
 - **`damage` alone.** A held utility part's `rollFormula` (`formulaRoll`) is at the spell's own
@@ -74,9 +86,7 @@ here (`use-damage-rolls.ts:75-77`), the spell's own level's.
 
 ## Questions for the owner
 
-- **Q7, where (open):** in the module, the row's `damage` itself (Recommended): one place, every app
-  right, nothing for an app to learn; in the app, from `tableDamage.normal` on a row with `heldAt`,
-  which an app that doesn't answer `heldAt` 1 never gets right; or both.
+None.
 
 ## Tests and proofs for the reviewer
 
@@ -84,8 +94,11 @@ here (`use-damage-rolls.ts:75-77`), the spell's own level's.
   level, `:1194`), in all three of its runs (`X=1`, `MIDI=1`, `X=1 DND5E6=1`): the later part's row
   `damage` is 2d6 not held; 4d6 held at the 3rd; 3d6 held at the 2nd; 2d6 held at its own level, a
   clone at scaling 0 changing nothing.
-- **Harness, a forward:** where `alone.mjs` or `in-foundry.mjs` has a forward to a held part, its
-  row's `damage` is its target's own; where neither has one, the builder adds the row to case 15.
+- **Harness, a forward:** neither `alone.mjs` nor `in-foundry.mjs` has a forward to a held part
+  (case 15's parts are `pillar-save`, `pillar-burn` and `pillar-flare`), so case 15 gains one on
+  Flame Pillar, `pillar-fwd`, `{ type: 'forward', activity: { id: 'pillar-burn' } }`: held at the
+  3rd, its row's `damage` is 2d6, its target's own, while `pillar-burn`'s is 4d6, in all three
+  runs.
 - **Proofs:** with `activityRolls`' `damage` back to the activity's own, the held rows fail; with
   `forwardRolls` not restoring its target's, the forward row fails; with the stand-in's scaled
   labels taken out, the held rows fail, so the stand-in carries the case and not the module alone.
@@ -100,8 +113,8 @@ only" corrected.
 ## To check at the table
 
 Cast the 2024 Conjure Animals at the 4th and, while it's held, look at its Save's row: its damage
-chip says 4d10, not 3d10. With Damage on its own off, roll the chip in the app: it throws 4d10. Drop
-concentration: the chip says 3d10 again.
+chip says 4d10, not 3d10. With this device not sending rolls to the game, tap the chip: it throws
+4d10. Drop concentration: the chip says 3d10 again.
 
 ## Risks
 
