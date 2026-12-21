@@ -8,6 +8,7 @@ import { CONFIGURE_COOKBOOK } from '@/features/cookbook/constants'
 import { JournalCard } from '@/features/notes/components/journal-card/journal-card'
 import { PartySheetList } from '@/features/sheet/components/party-sheets/party-sheet-list'
 import { tooLargeLine } from '@/features/table/utils/header'
+import { useHandSheetPlace } from '@/hooks/use-toast-place'
 import type { NotesPlace } from '@/features/notes/types'
 import type { SheetSettingsProps } from '@/features/sheet/components/sheet-settings/types'
 import type { CookbookEntry } from '@/features/table/types'
@@ -23,7 +24,10 @@ const NO_SHEET_ACTION =
 /**
  * The character's pane while it has no sheet: why, and what needs none, the party sheets it may
  * open, its journal, and in one block what the cog offers at the end of its settings: from item
- * 107 the character's loan, and the Magical Recipe Book.
+ * 107 the character's loan, and the Magical Recipe Book. While it's shown, it hands up the
+ * companions' row above it as its tabs, for the turn's card to start below (ROADMAP item 179).
+ * @param shown - Whether it's the pane shown, of the character's and its companions'.
+ * @param switcher - The companions' row of tabs above it, where the character has companions.
  * @param parties - The party sheets it may open, where there are any.
  * @param playing - Whether the character plays one of its campaign's characters, with a journal.
  * @param cookbook - Where the Magical Recipe Book is offered: the player's own seat alone.
@@ -33,6 +37,8 @@ const NO_SHEET_ACTION =
  *   back, which the line under the header offers, sheet or none.
  */
 export function NoSheet({
+  shown,
+  switcher,
   name,
   withheld,
   words,
@@ -44,6 +50,8 @@ export function NoSheet({
   entry,
   loan,
 }: Readonly<{
+  shown: boolean
+  switcher: HTMLElement | null
   name: string
   withheld?: TableView['sheetWithheld']
   words: SeatWords
@@ -56,6 +64,7 @@ export function NoSheet({
   loan?: SheetSettingsProps['loan']
 }>) {
   const loanId = useId()
+  useHandSheetPlace(shown, switcher, null)
   const cookbookShown = cookbook !== undefined && entry.shown
   return (
     <Scroller>

@@ -1,5 +1,6 @@
 'use client'
 
+import { useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import { NoSheet } from '../no-sheet/no-sheet'
 import { CompanionAskNotice } from '@/features/companions/components/companion-ask-notice/companion-ask-notice'
@@ -19,7 +20,6 @@ import type { CookbookPlace } from '@/types/cookbook'
 import type { TableGroup } from '@/types/party'
 import type { SeatWords } from '@/types/seats'
 import type { TableView } from '@/types/table'
-import type { ReactNode } from 'react'
 
 /**
  * The character's own pane, and the companions' mounted, in the row's order, with the row of tabs
@@ -99,6 +99,8 @@ export function CreatureSheets({
     paneMarks,
   })
   const selfShown = chosen === 'self'
+  // The row's element, which a pane shown with no sheet hands up as its tabs (ROADMAP item 179).
+  const [switcher, setSwitcher] = useState<HTMLElement | null>(null)
   return (
     <>
       {switching && (
@@ -109,6 +111,7 @@ export function CreatureSheets({
           mounted={new Set(panes)}
           character={character.name}
           role={seat.role}
+          ref={setSwitcher}
         />
       )}
       <div
@@ -147,6 +150,8 @@ export function CreatureSheets({
           />
         ) : (
           <NoSheet
+            shown={selfShown}
+            switcher={switcher}
             name={character.name}
             withheld={view.sheetWithheld}
             words={words}
@@ -171,6 +176,7 @@ export function CreatureSheets({
             name={names.get(companion.key) ?? companion.name}
             character={character.name}
             shown={chosen === companion.key}
+            switcher={switcher}
             gone={companion.gone === true}
             {...reportersOf(companion.key)}
             header={header}
