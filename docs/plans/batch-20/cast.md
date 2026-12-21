@@ -20,6 +20,9 @@ and 247861a) wrote the Targets section re-cited, `HELD_AT`'s place, a row's `hel
 cases as built, and two risks found in review: a marked transformation refused at no one under
 Midi-QOL, and damage on its own of a held part not rolled at the level held. The other lines that
 begin "Changed on 2026-12-17" are the documents pass's.
+Changed on 2026-12-21 to match the release: batch 20 was tagged module v0.61.0 on 2026-12-19, with
+batches 17 and 19 released under it, as until v1.0 there are no empty module releases (the owner's
+word, 2026-12-21). This plan's text is kept: its 0.62.0 and v0.62 read as 0.61.0 and v0.61.
 
 ## The items
 

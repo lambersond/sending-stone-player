@@ -11,6 +11,10 @@ match the build: the lanes wrote four passages into this plan as they built: `la
 case replaced, under "Files two areas change", and its bullet under "Jest"; `toasts`, the card's
 hold over what comes under it among the items the documents pass adds, and the "No sheet" point's
 last two sentences. The other lines that begin "Changed on 2026-12-16" are the documents pass's.
+Changed on 2026-12-21 to match the release: batch 20 was tagged module v0.61.0 on 2026-12-19, with
+this batch and batch 17 released under it, as until v1.0 there are no empty module releases (the
+owner's word, 2026-12-21). This plan's text is kept: its v0.62 and `## v0.62.0-rc` read as v0.61 and
+v0.61.0, and its v0.61.0-rc, batch 17's, is in that one release too.
 
 **The items, as you set them:**
 

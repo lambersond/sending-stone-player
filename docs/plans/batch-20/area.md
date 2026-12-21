@@ -18,6 +18,9 @@ Auto Target read as Place area is pressed, Place again keeping the old area unti
 placed, each of an area's documents checked on its own, and v14's Regions as its API documentation
 names them; the harness's rows A1 to A13 as built; and their proofs. The other lines that begin
 "Changed on 2026-12-17" are the documents pass's.
+Changed on 2026-12-21 to match the release: batch 20 was tagged module v0.61.0 on 2026-12-19, with
+batches 17 and 19 released under it, as until v1.0 there are no empty module releases (the owner's
+word, 2026-12-21). This plan's text is kept: its 0.62.0 reads as 0.61.0.
 
 ## The items
 

@@ -25,6 +25,10 @@ released on 2026-12-10, at about 6:10 PM, five days before this plan: the module
 v0.60.0, not v0.59.0, and the tags left are v0.61.0, if wanted, then v0.62.0. The lanes wrote
 nothing into this file; what they wrote into the area plans as they built, each says at its top.
 This line and the others that begin "Changed on 2026-12-17" are the documents pass's.
+Changed on 2026-12-21 to match the release: batch 20 was tagged module v0.61.0 on 2026-12-19, with
+batches 17 and 19 released under it, as until v1.0 there are no empty module releases (the owner's
+word, 2026-12-21). This plan's text is kept: its 0.62.0 and v0.62 read as 0.61.0 and v0.61, and the
+empty v0.61.0 it plans was not made.
 
 **The items, as you set them:**
 

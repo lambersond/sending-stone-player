@@ -19,7 +19,7 @@ one. ROADMAP.md began with v0.34, so the versions before it have none, and an it
 version's list names that version, such as v0.44 item 4. v1.x's list is renumbered as it changes,
 so an item from it is named with its number when it was built, which may since be another's.
 
-## v0.62.0-rc
+## v0.61.0 — 2026-12-19
 
 ### Features
 
@@ -37,7 +37,7 @@ so an item from it is named with its number when it was built, which may since b
   cast from the app since module 0.58.0, reads the same words, where its row said "No creature in
   Foundry" and the tray "its creature isn’t in Foundry: your Gamemaster places one by hand". A
   transformation still says "Gamemaster transforms", and a feature's parts are as they were. Help's
-  Rolling says so. Needs Sending Stone 0.62.0 in Foundry; with an older one, such a spell keeps
+  Rolling says so. Needs Sending Stone 0.61.0 in Foundry; with an older one, such a spell keeps
   "Used in Foundry". (app and module, item 174)
 - **A concentration spell's later parts, free.** While a character concentrates on a leveled spell,
   each of its parts after the first, such as the 2024 Conjure Animals' save while its creatures
@@ -46,7 +46,7 @@ so an item from it is named with its number when it was built, which may since b
   slot spent" and offers no slot or level; out of an encounter, a part that asks for no one is used
   at once. A cantrip, a spell's first part, and a spell an item casts are never held. Before, a
   later part that spends a slot asked for one and spent it, and began the spell's concentration
-  again. Needs Sending Stone 0.62.0 in Foundry; with an older one, such a part spends a slot, as
+  again. Needs Sending Stone 0.61.0 in Foundry; with an older one, such a part spends a slot, as
   before. (app and module, items 139 and 174)
 - **Place area, and who it catches.** The card of a use or an attack from the app with an area, such
   as Fireball, has Place area for the Gamemaster in Foundry, in place of dnd5e's Place Measured
@@ -64,7 +64,7 @@ so an item from it is named with its number when it was built, which may since b
   Gamemaster's seat "You can check in Foundry who the area catches.", and Help's Rolling gains
   Areas., which says what the Gamemaster can do. The line and Help say so too under Midi-QOL for an
   emanation with no template and for a Self area Midi places around the caster, such as Spirit
-  Guardians', whose cards have no Place area (ROADMAP's known limits). Needs Sending Stone 0.62.0 in
+  Guardians', whose cards have no Place area (ROADMAP's known limits). Needs Sending Stone 0.61.0 in
   Foundry; with an older one, the card keeps dnd5e's or Midi-QOL's button alone, and the picker and
   Help say nothing of it. (app and module, item 175)
 - **A slot given back at the level chosen.** Font of Magic's Regain Spell Slot, and any feature's
@@ -76,7 +76,7 @@ so an item from it is named with its number when it was built, which may since b
   none, Use held. No cost is said where every level costs the same or the cost is dice. Its Info
   lists the levels. The points spent are the level's, as dnd5e scales the use, under Midi-QOL too.
   Before, the slot came back at the way's own level, the 1st for Font of Magic, whatever was chosen.
-  Needs Sending Stone 0.62.0 in Foundry; with an older one, the slot comes back at its own level, as
+  Needs Sending Stone 0.61.0 in Foundry; with an older one, the slot comes back at its own level, as
   before. (app and module, item 144)
 - **Turn off Cast with no slots left.** A new switch in the cog, under Send to the table, after
   Damage on its own, off until turned on, kept on the device as Send to the table is, the
@@ -102,8 +102,75 @@ so an item from it is named with its number when it was built, which may since b
   A companion's creature is still chosen in Foundry (item 177). Before, the Gamemaster's seat listed
   none, and the creature was chosen in Foundry, a transformation's row saying "You choose in Foundry
   from the card.", as it still does with an older module. Help says so of a transformation's
-  creature. Needs Sending Stone 0.62.0 in Foundry; with an older one, the creature is chosen in
+  creature. Needs Sending Stone 0.61.0 in Foundry; with an older one, the creature is chosen in
   Foundry. (app and module, item 135)
+- **The Gamemaster lends a character.** For a player who can't come, the Gamemaster lends their
+  character to another of the campaign's players, who plays it for them until it's taken back. On
+  the Gamemaster's campaign page, a character's row has a hand, "Lend Thorin" on hover and to a
+  screen reader, wherever another of the campaign's players can play it, and never on a row the
+  Gamemaster plays. It opens "Lend Thorin", a sheet from the bottom of a phone and a dialog on a
+  wider screen: "Choose who plays Thorin for Alice Adventurer. They see everything Alice Adventurer
+  sees at Thorin’s sheet, and can do everything there but delete Thorin or set up its cookbook,
+  until one of you takes Thorin back. Their rolls are made in your game as Alice Adventurer’s."
+  Under "Who plays Thorin?", a choice for each other player's character, by their account and the
+  character, "Bob as Vex", with what they play for others already beside it, or under it where both
+  don't fit, as on a phone: "Also playing Bram for Carol"; the only one is chosen already, and a
+  player whose own character is lent out may still be chosen. Lend Thorin says "Lending…" while it
+  goes; then a toast says "Thorin lent to Bob", the row says "Played by Bob" after its player, and
+  the hand has become an undo arrow, "Take back Thorin from Bob", with focus. It asks first, Cancel
+  focused: "Take back Thorin from Bob?", "Bob stops playing Thorin for Alice Adventurer. Rolls Bob
+  has sent that haven’t reached your game yet are dropped."; then "Thorin taken back from Bob", and
+  the hand is back, with focus. Where the player chosen has left the campaign meanwhile, the form
+  stays open and says so: "Bob has left Erebor. Choose someone else." Remove player's confirm says
+  the loans it ends: "Bob stops playing Thorin too." where the row is lent, and "Bob stops playing
+  Bram for Carol too." for each character its player plays for others. In the all-campaigns list, a
+  screen reader hears who plays each character lent, after how many are chosen: ", Thorin played by
+  Bob"; nothing drawn changes. A player never lends. Help gains a tenth section, Lending a
+  character, after What your Gamemaster turns on; at the Gamemaster's seat its "In Foundry." says
+  not to make the guest an Owner of the character in Foundry: every whisper to the guest would then
+  show on its own player's page too, the guest's companions would be listed as its, and it would
+  have the guest's party access. (app, item 107)
+- **Playing a character lent to you.** The player a character is lent to, its guest, plays it at its
+  own page, one tap from their own. On their own character's page a strip under the header, "Also
+  playing", links to each character lent to them, and on a lent one's page to their own first. A
+  link says its character's news in the ask notices' own words, "Asked for a Dexterity saving throw
+  · Thorin’s turn", tinted while it has some; on a phone, where both come at once, the line is cut
+  short, the turn lost, the whole line in its title, as chosen; a screen reader hears each piece
+  once as it comes, "Thorin is asked for a Dexterity saving throw.", and "Thorin was taken back." as
+  a link goes, the line cleared 6 seconds after it speaks; after a switch, focus is on the link
+  back. The lent page names it with a Lent pill, "Lent to you" to a screen reader, and has
+  everything its player has there, with no gates: its sheet, every roll and change, the whispers to
+  it and the Gamemaster's rolls shown to its player, its journal, its companions and its party
+  sheet. Only Delete and Configure Magical Cookbook stay its player's. The guest's place in its chat
+  and their switch for typing in its dice are their own, and it counts as at the table while either
+  of their pages is open. Its rolls are made in Foundry as its own player's, under their name:
+  nothing changes there. In the guest's characters list it follows the character they hold it
+  through, with the pill, "Lent to you by your Gamemaster." and Give back; in the lent page's cog,
+  "Thorin is lent to you." and Give back Thorin, and under why there's no sheet while its sheet
+  hasn't arrived. Either asks first, Cancel focused: "Give back Thorin?", "You stop playing Thorin.
+  Your Gamemaster can lend Thorin to you again."; from the page, the guest is then taken to their
+  own character's. Once it's taken back, its page says "Thorin was taken back", its heading focused:
+  "Your Gamemaster took Thorin back, so you no longer play Thorin. Rolls you sent that hadn’t
+  reached the game yet were dropped.", or "Thorin’s player took Thorin back, …", with "Back to Vex".
+  A loan also ends as either player leaves the campaign or is removed, or as either character or the
+  campaign is deleted. Rolls the guest sent that Foundry hasn't fetched yet are dropped as it ends;
+  those it has stay the character's history. Help's Lending a character says what a guest has, under
+  "Lent to you." (app, item 107)
+- **Taking your character back.** While the Gamemaster has lent a player's character, its player is
+  told so in three places, each with Take back: first among its page's notices, under the header
+  (under the Also playing strip where they hold a loan too), "Vex’s player is playing Thorin for
+  you, lent by your Gamemaster.", a status, meant to say a loan made while the page is open, which
+  check 4 of v0.61's batch 17 list tries with a screen reader; in its cog, the same line and "Take
+  back Thorin"; and under its row in their characters list. Players are named there by their
+  characters, as they see each other. Take back asks first, Cancel focused: "Take back Thorin?",
+  "Vex’s player stops playing Thorin. Rolls they’ve sent that haven’t reached your Gamemaster’s game
+  yet are dropped."; once done, the line goes at once, and focus goes to the panel under the
+  notices, or in the list to the row's link. While its sheet hasn't arrived, Take back is in the
+  line alone, not again under why there's no sheet. A player whose own character is lent out may
+  still play another lent to them. Deleting a character says the loans it ends, after its own words:
+  "Vex’s player stops playing Thorin too." where it's lent, and "You stop playing Bram too." for
+  each character lent to its player through it. Help's Lending a character says how, under "If you
+  can’t come.", and under "In Foundry." that nothing changes there. (app, item 107)
 
 ### Fixes
 
@@ -129,7 +196,7 @@ so an item from it is named with its number when it was built, which may since b
   targets of the moment, so that Foundry listed whoever the Gamemaster had targeted; they now name
   the player's picks, in order, one with no token, such as the user of a use on its user alone, by
   its actor alone. The app's chat read the picks already. Under dnd5e 5, and with Midi-QOL, nothing
-  changes. Needs Sending Stone 0.62.0 in Foundry. (module, item 176)
+  changes. Needs Sending Stone 0.61.0 in Foundry. (module, item 176)
 - **A held spell's later part's damage on its own, at the level held.** Damage on its own of a held
   spell's later part, such as the 2024 Conjure Animals' save's while its caster concentrates on it,
   is rolled at the level the spell was cast at, spending nothing: cast at the 4th, its card reads
@@ -137,14 +204,14 @@ so an item from it is named with its number when it was built, which may since b
   goes and the concentration stays. Its picker offers no slot. Before, it was rolled at the slot
   picked, else the spell's own level, so that the 2024 Conjure Animals' save held at the 4th rolled
   3d10, not 4d10, and with Spend on it spent a slot and began the concentration again. Its row's
-  damage chip still shows the spell's own level's dice (item 184). Needs Sending Stone 0.62.0 in
+  damage chip still shows the spell's own level's dice (item 184). Needs Sending Stone 0.61.0 in
   Foundry, as a held part does. (app and module, item 181)
 - **A feature's way that spends a spell slot, cast higher, checks its costs at that slot.** What
   else a feature's way that spends a spell slot spends, where it's cast with a slot above its own
   level, is checked as dnd5e spends it at that slot, and where too little is left it's refused
   before anything is spent: "there’s nothing left to use it with". Before, it was checked at the
   way's own level, so that a shortfall at the higher slot was found only as the use was made, in
-  Foundry. Needs Sending Stone 0.62.0 in Foundry. (module, item 144)
+  Foundry. Needs Sending Stone 0.61.0 in Foundry. (module, item 144)
 
 ### Enhancements
 
@@ -196,8 +263,21 @@ so an item from it is named with its number when it was built, which may since b
   from the card", its first way's creature at the level cast, or the way chosen in its picker; and
   one used as it is, into one creature, such as Shape of the Wolf, " · your Gamemaster transforms
   the targets into a Wolf from its card in Foundry". Before, the tray named no creature. Needs
-  Sending Stone 0.62.0 in Foundry; with an older one, the tray names none, as before. (app and
+  Sending Stone 0.61.0 in Foundry; with an older one, the tray names none, as before. (app and
   module, item 150)
+- **Twelve buttons that ask first say they open a dialog.** Take back and the eleven other buttons
+  that ask before they act through the same confirm (`ConfirmDialog`) now tell a screen reader that
+  they open a dialog, as Lend does, and as the transfers' Give and Take, Hit Points' tile and a
+  sheet's cog already did: Revoke, Remove, Reset link, Clear chat and Delete campaign on the
+  campaign page; End on a sheet's concentration and on an enchantment; Delete in the characters list
+  and in the table's header; and the cookbook card's Make a new code and Revoke. Each looks and acts
+  as before. Three buttons that ask first in a confirm of their own still don't say so: Heroic
+  Inspiration's, the spell slots' dots and a journal note's Delete (item 171). (app, item 107)
+- **The campaign page on a phone.** Its toasts, such as "Erebor’s chat cleared" or "Secret changed.
+  Enter it in Foundry too.", are as wide as their words, up to the screen's edges, where from the
+  screen's middle they wrapped at half its width. A character's row keeps its player's name whole
+  where it fits, its chips and buttons going onto a line of their own where they don't fit beside
+  it, where the name wrapped first; a name too long for the row still wraps. (app, item 107)
 
 ### Maintenance
 
@@ -264,11 +344,11 @@ so an item from it is named with its number when it was built, which may since b
   been on Undo, whose focus held the card. A frame forced late by a 150 ms busy task left both
   suites passing, as their reading is built for. Two of the reviewer's own, the hit points popover
   back at `z-50` and the results not placed below the card, failed at T10b and at part 25's card and
-  result. Batch 20's checks follow its items, with module 0.62.0's stand-in and, where the module's
+  result. Batch 20's checks follow its items, with module 0.61.0's stand-in and, where the module's
   part changes what the app shows, against an older one. The hello's rolls, as `companionsaves`,
   `laterdice` and `summons` read their order, end with `transforms`, `gmCreatures`, `asIsTargets`
   and `areaCheck`, and the campaign's stored `rollFeatures`, as `uses`, `midi` and `prompts`' two
-  read them, with `gmCreatures`, `asIsTargets` and `areaCheck`; the stand-in module is 0.62.0, and
+  read them, with `gmCreatures`, `asIsTargets` and `areaCheck`; the stand-in module is 0.61.0, and
   `summons` part 1 reads the app's answer's `transforms` 2, `inFoundry` 2, `featureSlots` 2 and
   `heldAt` 1. Item 150: `summons` part 11 names the Riding Horse, and `uses`' Shape of the Wolf its
   Wolf. Item 135: `summons` part 9, at the Gamemaster's seat, lists Conjure Animals' six Beasts at
@@ -333,8 +413,49 @@ so an item from it is named with its number when it was built, which may since b
   Item 181's, the module rolling a held part's damage at the spell's own level, failed at 8b's new
   check (41 of 80). At the landing's head its verifier made four more, each caught: item 139's and
   item 174's in the app by `uses` (206 and 212 of 220), and item 181's in the module and in the app
-  by `summons` (41 of 80 each). `e2e/README.md` counts 64 suites and 152 runs, where it counted 64
-  suites and 151 runs. (app, items 135, 139, 144, 147, 148, 150, 174, 175 and 181)
+  by `summons` (41 of 80 each). Batch 17's: the seed gains a third player, Carol (`e2e-carol`), with
+  a session of their own, and `world-030.mjs` signs Carol's cookie, `CAROL`, beside `ALICE` and
+  `BOB`; `wildshape`, which inserted a Carol of its own, takes the seed's. `guests`, new, plays a
+  loan end to end through the module as it stands, in the stand-in Foundry, with two players'
+  browsers and the Gamemaster's: Alice, the Gamemaster, sets up Erebor, Bob plays Thorin and, from
+  G9, Balin, and Carol plays Vex, with dice fixed at sixes and dishes on, so that Thorin's cog
+  offers Bob the cookbook. In G1 the Gamemaster lends Thorin to Carol: the form, shot at 390 and
+  1280, offers one choice, "Carol as Vex", checked, and the toast, "Played by Carol" and focus on
+  Take back follow, one loan kept. In G2 Carol finds Thorin after Vex in their list, with the pill
+  and Give back and no Delete. In G3 Carol switches by the strip to Thorin's own sheet, focus on the
+  link back, and finds Give back in Thorin's cog and no cookbook, which is never read; the strip and
+  pill are shot at 390 and at 360 with a longer name, "Thorin Oakenshield", for the fit. In G4 a
+  Perception check Carol makes there is made in Foundry as Bob's, its row under the loan; a whisper
+  to Bob shows on Carol's Thorin page, Carol's chat read is the loan's own, at 390 the roll's toast
+  starts below the strip, not over it, and Vex counts as at the table with only Thorin's page open.
+  In G5 a save asked of Thorin shows on Vex's strip, tinted, said once and nothing as the page is
+  drawn anew, then Thorin's turn, said alone, and Thorin counts as at the table with only Vex's page
+  open. In G6 Bob sees the line on Thorin's page, shot, in its cog and in Bob's list, and Delete's
+  sentence on the loan, cancelled; Alice, neither Thorin's player nor its guest, finds its page and
+  table not found. In G7 Bob takes Thorin back from that list with Carol's roll held on its way,
+  which is dropped and never made; the roll made before is kept, its `loanId` cleared, the loan's
+  end is written as Bob's, Carol's Thorin page says who took it back, shot, and Vex's page is told.
+  In G8 the Gamemaster lends Thorin again and takes it back on a phone, the confirm and the toast at
+  390, and Carol's page says the Gamemaster took it. In G9 Bob's Balin is lent to Carol too, so that
+  Carol holds two loans; Carol gives Thorin back from its cog, which ends Thorin's loan alone and
+  writes no end, then Balin from their list. In G10 the all-campaigns list says who plays Thorin to
+  a screen reader; in G11 Carol, removed, finds the Thorin page and its table not found; and G12
+  finds no page errors anywhere. One run, its want 57: `regress.sh` lists it, and `lanes.conf` gives
+  it 100 s, `times.tsv`'s figure for its run on a fresh build, off the `solo` line. Each of four
+  proofs, made once in a scratch build and put back when the suite had 48 checks, failed at the
+  check it names: `holdCommand` writing no `loanId` at G4's row, the take back's `loanEndSteps`
+  removed at G7's made roll, `noteTableOpen` noting only the seat's own character at G5's
+  `tableSeenAt`, and the strip's live line speaking on its first draw at G5's said-once; the suite's
+  first fix round added four more, failing at G4's Vex, G5's turn, G6's Alice and G9's Balin.
+  Screenshots and their manifest go to `SHOTS`: what the batch tints, in both themes, and the roll's
+  toast and the Gamemaster's at 390. `help` lists Lending a character and says ten sections where it
+  said nine, its wants unchanged (30, 4 and 4), and shoots the section at 390, at a player's seat
+  and at the Gamemaster's, for the owner's read of its words; `cookbook`'s comment on a long
+  player's name says the row's chip and buttons go onto a line of their own. `e2e/README.md` counts
+  64 suites and 152 runs, where in v0.60.0 it counted 63 and 150, as `guests` adds a suite and a run
+  and `uses SKEW=059` a run; thirty-three suites that load `world-030.mjs`'s world and eleven its
+  scenes, where it counted thirty-two and ten; and three users in the seed. (app, items 107, 135,
+  139, 144, 147, 148, 150, 174, 175 and 181)
 - **Jest tests.** `src/utils/toast-place.test.ts`, new, takes the placement rules' cases from the
   rolling feature's `roll-toasts.test.ts`, where the toasts start (U24, U26) and what has keyboard
   focus under them (U27), and adds U28, the floor: the table's bar's top where it lies along a
@@ -398,9 +519,75 @@ so an item from it is named with its number when it was built, which may since b
   with only a higher slot left asking first; a held part used at once with the switch on, every slot
   spent or a higher one left; a held part counted at the level held, every slot spent and none
   chosen; a held area part saying its level above its list, the list still saying who can check the
-  area; and no area line for a transformation cast as it is. In all, {FINAL_JEST_SUITES} suites and
-  {FINAL_JEST_TESTS} tests, where batch 19 left 458 and 12,332, and v0.61.0-rc had 456 and 12,293.
-  (app, items 135, 139, 144, 147, 148, 150, 174, 175 and 181)
+  area; and no area line for a transformation cast as it is. Batch 17's: `src/db/loans.test.ts`,
+  `src/db/taken.test.ts` and `src/utils/loans.test.ts`, new, pin the loans: a lend made in one
+  transaction, checked against the Gamemaster's own campaign, each of its writes as it ran; each
+  take back and the give back ending only the loan its page showed; every end detaching the rows
+  Foundry has fetched and dropping the rest; a guest's seat through their own character in the
+  campaign, and no further; a guest's row sent under its loan, refused once the loan has gone, by
+  the foreign key Postgres names (`goneKey`); whom Lend offers, never the Gamemaster; and the
+  strip's links, in order, with their news. Cases in the `seats`, `characters`, `campaigns`,
+  `commands`, `roll-requests` and `table` tests of `src/db/` and in the characters' actions pin each
+  seat's view of its loans and the ends that deleting a character, its player choosing another and
+  removing a player write; the table route's guest case answers the lent character's view, then 404
+  once the loan has gone. `lend-form.test.tsx`, `lend-character.test.tsx`,
+  `take-back-character.test.tsx` and `campaign-card/utils.test.ts`, new, pin the Gamemaster's form,
+  a sheet on a phone, its words, its one choice chosen already, Lend described by the player chosen,
+  the refusal it keeps open on and focus after it; Lend and Take back, each under the id the other
+  takes after it, Take back sending the loan it was drawn for, their toasts and where focus goes;
+  and which of the two a row draws. Cases in the campaign card's, `campaign-order`'s,
+  `seat-avatars`', `page-toast`'s and `confirm-dialog`'s tests and in the campaigns' actions and
+  `src/db/campaigns.test.ts` pin the rows' loans, read in one query, a row lent anew drawing a new
+  Take back keyed by its loan, a player whose own character is lent out still offered, Remove's
+  words, the screen-reader words of the all-campaigns list, the toast's width and `ConfirmDialog`'s
+  `aria-haspopup`; and the campaigns page's case lends a character and takes one back from the
+  campaign's card, each action sent the ids it acts on. `also-playing.test.tsx`,
+  `loan-confirm.test.tsx`, `taken-back.test.tsx`, `src/features/loans/utils.test.ts` and
+  `character-list/utils.test.ts`, new, pin the strip, its links' words and news, their fades, focus
+  on the link back after a switch, and its live line, which says each piece once, nothing as the
+  page first draws it, and clears 6 s after it speaks, its timer starting again for a new sentence;
+  Give back's confirm, Cancel focused; the taken-back page, its words by who took it back, its
+  heading focused and the way back; and the guest's list in its order.
+  `game-table.loans.integration.test.tsx`, new, draws the table at a guest's seat: the pill and no
+  Delete, the strip with the toasts below it, the cog's Give back, and focus back to its opener once
+  the confirm closes, or to the cog where the no-sheet view went with it, each case starting with no
+  server as `fetch`. Cases in the character page's, the party page's and the characters page's
+  tests, `sheet-settings.test.tsx`, `character-list.test.tsx`, `game-table-skeleton.test.tsx`, the
+  characters' actions and `page-loading.integration.test.tsx` pin the pages on the guest's seat, the
+  cog's loan slot, the lent rows with Give back, the skeleton's pill and the strip's room, and
+  `giveBackAndLeave`; and `character-pane.creature.integration.test.tsx` has Give back in the cog of
+  the character's own pane alone, not a creature's. `lent-out-note.test.tsx`, new, pins the absent
+  player's line, a status, and Take back described by it; cases in
+  `src/features/loans/utils.test.ts`, `loan-confirm.test.tsx`, `character-list.test.tsx`,
+  `character-list/utils.test.ts`, the characters' actions, the character page's and the characters
+  page's tests, `game-table/utils.test.ts`, `focus-beside.test.ts` and
+  `page-loading.integration.test.tsx` pin Take back's and Delete's words, the list's strip and focus
+  after it, `takeBackAction` refusing what isn't an id after the signed-in user and before any loan
+  is read, and `firstPanel`; and the loans integration file draws the table at the absent player's
+  own seat: the line first among the notices, before Not connected (after the Also playing strip
+  where its player holds a loan too), the cog's Take back, one confirm for both holding the loan it
+  was opened with, the view read again once it's done, focus to the panel under the notices, and one
+  Take back where the sheet hasn't arrived. The list's Take back and Give back cases each resolve
+  the action themselves, so that the list drawn again while it's under way is read as such. Help's
+  `constants`, `utils` and `help-panel` tests pin Lending a character's words and its place, before
+  Signing in and out, the Gamemaster's words on In Foundry at that seat alone, never Owner at a
+  player's, the panel reaching them by its seat, and its ten sections. The routes golden's world
+  gains the loans' two tables, empty, and its snapshot changes on purpose, entry by entry, each
+  gaining the loans' reads its commit added, and nothing else in it moves: a player's whole table
+  read, made once the 204 check finds a change, reads its seat's loans (`seatLoans`, one
+  `characterLoan.findMany`) whether or not it has one, as "table GET, player" shows, and up to two
+  more reads, of its links' open saves and dice asks, where it has links; and a guest's seat, read
+  before that check on every poll, reads its loan (`heldLoan`) once its own lookup finds no
+  character. Five route suites mock `@/db/loans` beside `@/db/characters`: the rolls, roll, texts
+  and table routes' tests and `notes-routes-access`. Four other test files change only their
+  fixtures for the loans: the `campaigns.foundry` and `party` tests of `src/db/`, no character lent
+  to or by its player; `campaign-row.test.tsx`, none of its seats lent; and
+  `character-list-skeleton.test.tsx`, none held, with the list's Give back and Take back.
+  `askedWords`' case moves with it from the companions' `utils.test.ts` to
+  `src/utils/ask-words.test.ts`, and the node test kit, `src/utils/test-utils-node.ts`, gains
+  `queriesMade`, every query a case made, which the rows' one-query case reads. In all, 462 suites
+  and 12,602 tests, where v0.60.0 had 442 and 11,963, batch 17 left 456 and 12,293, and batch 19 458
+  and 12,332. (app, items 107, 135, 139, 144, 147, 148, 150, 174, 175 and 181)
 - **The module harness.** `area-check.mjs`, a new harness, runs in four runs, `X=1 SLIM_CHECK=1`,
   `MIDI=1 SLIM_CHECK=1`, `X=1 DND5E6=1 SLIM_CHECK=1` and `MIDI=1 DND5E6=1`, at 15, 21, 15 and 20
   checks (item 175): Place area on the card of an area use or area attack from the app, in place of
@@ -443,9 +630,16 @@ so an item from it is named with its number when it was built, which may since b
   `asIsTargets`, `areaCheck`. `test/README.md` and `CLAUDE.md` count 59 harnesses and 148 runs,
   where they counted 58 and 144. The import guard puts the new `held-at.mjs` in the Ground layer and
   `area-check.mjs` in the Commands layer (`test/import-layers.mjs`): the module's 94 scripts, 92 in
-  v0.61.0, still stand in seven layers with no loop among their imports. `npm test` passed 3,908
+  v0.60.0, still stand in seven layers with no loop among their imports. `npm test` passed 3,908
   checks at 147571f, where main passed 3,727, every run exit 0. (module, items 135, 144, 150, 174,
   175, 176 and 181)
+- **A migration.** `20261211090000_character_loans` adds the loans: `character_loan`, a character
+  its Gamemaster lent, one at a time, held through the guest's own character in the campaign, with
+  the guest's own place in its chat and typed-dice switch; `character_loan_end`, who took a
+  character back from whom, for the guest's page to say so; and `roll_request.loanId`, the loan a
+  guest's roll was sent under, so that its end drops the rows still waiting. A loan goes with its
+  campaign or either character, and its rows waiting with it. It is `prisma migrate diff`'s, and the
+  same diff run after it is empty. (app, item 107)
 - **Refactors.** The toasts' placement rules, `TOAST_GAP`, `toastTop`, `belowTurn`, `FOCUS_RING`,
   `keyboardFocusUnder`, `clearOfFocus` and the helpers they read, move from the rolling feature's
   `roll-toasts.ts` to `src/utils/toast-place.ts`, and `useToastTop` and `useClearOfFocus` from its
@@ -457,13 +651,25 @@ so an item from it is named with its number when it was built, which may since b
   card had it as a class of its own; `ToastPlaceContext`, `useToastPlace` and `useHandSheetPlace` in
   `src/hooks/use-toast-place.ts`, by which the shown pane hands up its row of tabs and prompts and
   the roll results read the strip and the bar; and the table's `useToastShare`, which holds them all
-  and gives the turn's card its place. (app, item 147)
-- **Docs for v0.62.** README.md's supported-versions table gains v0.62.0, above v0.61.0: what the
-  app uses module 0.62.0 for, a transformation's creature named in the tray, the Gamemaster's choice
-  of a creature, a slot given back at the level chosen, any spell the app can't use cast from here
-  and finished from its card, a concentration spell's later parts and their damage on its own free
-  at the level held, Place area, and dnd5e 6's cards naming the player's targets; and what an older
-  module does instead; and its Tested line gains module 0.59.0, which `uses SKEW=059` runs against.
+  and gives the turn's card its place. Batch 17's, which change nothing at the table: the character
+  chooser's boxes, `CHOOSER_CHOICES` and `CHOOSER_OPTION`, move unchanged to
+  `src/constants/choosers.ts`, as the lend form draws them too; `GM_PILL` to
+  `src/constants/pills.ts`, as the characters list draws the Lent pill in its look too; `askedWords`
+  to `src/utils/ask-words.ts`, beside `askTitle`, as a lent character's link says what it's asked
+  for in the companion ask notice's words; the creature switcher's fades, how they're measured and
+  drawn, to `useRowFades` (`src/hooks/use-row-fades.ts`) and `EdgeFades`
+  (`src/components/edge-fades/`), shared with the Also playing strip; the characters list's card
+  classes, `CHARACTER_CARD` and `CHARACTER_CARD_ROW`, shared with a lent row; `firstPanel`
+  (`src/utils/focus-beside.ts`), the panel under the notices, where a dismissed Wild Shape banner
+  and a Take back send focus; the all-campaigns list's seats are one named type, `Seats`; and
+  ESLint's naming rule allows the loans' compound key, `characterId_guestCharacterId`, as it does a
+  journal note's. (app, items 107 and 147)
+- **Docs for v0.61.** README.md's supported-versions table gains v0.61.0: what the app uses module
+  0.61.0 for, a transformation's creature named in the tray, the Gamemaster's choice of a creature,
+  a slot given back at the level chosen, any spell the app can't use cast from here and finished
+  from its card, a concentration spell's later parts and their damage on its own free at the level
+  held, Place area, and dnd5e 6's cards naming the player's targets; and what an older module does
+  instead; and its Tested line gains module 0.59.0, which `uses SKEW=059` runs against.
   Batch 19's plans in `docs/plans/batch-19/` are made true where the build differs from them, each
   change with a line saying it was changed to match the build: the shapes the rules and the table
   share written as `type` aliases, where `toasts.md` showed `interface`s; both start rules asking
@@ -503,19 +709,19 @@ so an item from it is named with its number when it was built, which may since b
   answer, and in `cast.md`, whose risk that damage on its own of a held part isn't rolled at the
   level held it fixes; each lane's departures from its plan; the restack's nine notes, among them
   that the plan's cites are as at c0b774e, that batch 19 merged as c2ce192 before the plan landed,
-  and that 0.62.0 is the version; the README's eight drafted checks as ROADMAP.md now holds them,
-  and a ninth for item 181; and the found items, numbered from 182, with the dnd5e 6 roll-type item
-  at 183. The lanes had written into their plans as they built: `cast`, 162 lines of `cast.md` in
-  c369a6a, the module's reviews' fixes, and its app part's in cbe0194 and 247861a; `slots`,
-  `slots.md` and a line of `e2e.md` in cdb2c37; `area`, `area.md` in f18546d; and `seats`,
+  and the module version the batch was to ship as; the README's eight drafted checks as ROADMAP.md
+  now holds them, and a ninth for item 181; and the found items, numbered from 182, with the dnd5e 6
+  roll-type item at 183. The lanes had written into their plans as they built: `cast`, 162 lines of
+  `cast.md` in c369a6a, the module's reviews' fixes, and its app part's in cbe0194 and 247861a;
+  `slots`, `slots.md` and a line of `e2e.md` in cdb2c37; `area`, `area.md` in f18546d; and `seats`,
   `seats.md` in 9d6f5d9. A line in each names what the lanes wrote. Three comments the batch had
-  left untrue now say what module 0.62.0 adds: `FEATURES`' JSDoc, `inFoundry` at 2 for any spell's
+  left untrue now say what module 0.61.0 adds: `FEATURES`' JSDoc, `inFoundry` at 2 for any spell's
   activity the app can't use itself; `rowNotes`', a slot given back; and `regress.sh`'s on the
-  `summons` runs, the Gamemaster's seat offering Choose… from module 0.62.0, as the suite's own
+  `summons` runs, the Gamemaster's seat offering Choose… from module 0.61.0, as the suite's own
   header says. The together lane's `areaCheckLine` JSDoc names Midi-QOL's Place Measured Template
   beside dnd5e's, which a card used as it is keeps. The module's documents follow the build:
-  PROTOCOL.md gains ten entries under "Additions within protocol 2", each "Module 0.62.0", and 38
-  places marked "Since module 0.62.0", among them `heldAt`, `slotBack`, `set` and `form`, the
+  PROTOCOL.md gains ten entries under "Additions within protocol 2", each "Module 0.61.0", and 38
+  places marked "Since module 0.61.0", among them `heldAt`, `slotBack`, `set` and `form`, the
   Gamemaster's listing, Place area, and dnd5e 6's `system.targets`, its protocol staying 2;
   README.md's bullets for set creatures, the Gamemaster's listing, Place area, dnd5e 6's targets,
   `slotBack`, items with several activities and Finished in Foundry, and its Layout's rows for
@@ -523,31 +729,88 @@ so an item from it is named with its number when it was built, which may since b
   `in-foundry.mjs`, `feature-slots.mjs`, `command-uses.mjs`, `command-summon.mjs` and
   `command-alone.mjs`; CLAUDE.md's words for layers 1 and 6; and its and `test/README.md`'s count,
   59 harnesses and 148 runs, with `test/README.md`'s rows for `activity5e.mjs` and `midi-fake.mjs`.
-  (app and module, items 135, 139, 144, 147, 148, 150, 174, 175, 176 and 181)
-- **ROADMAP kept current.** ROADMAP.md gains a v0.62 section, the release candidate, built and not
-  yet tagged, listing fifteen checks to make at the table before module v0.62.0 is tagged, with
-  dnd5e 5.3.3, and 6.0.5 or Midi-QOL where a check says so. Batch 19's six, each of items 147 and
-  148 and made with the module Foundry has: on a phone's Combat tab, the card below the turn panel,
-  a waiting result below it in reach, and the card following the panel up as the pane scrolls; on a
-  tablet, "Next:" and End turn clear of the card; on a wide screen, the card below the tabs on the
-  sheet's side, and a roll under it in one column; on a phone turned sideways, the card below the
-  header, on Combat and on the character's tab, as chosen; the keyboard's step and Undo's hold at
-  1280 px; and a row's menu, the hit points popover and a condition's tip over a result. Batch 20's
-  nine, each made with module 0.62.0 in Foundry: the 2024 Conjure Animals cast from the app and
-  finished from its card, and its save while it's held, free; a homebrew spell of a kind the app
-  can't use, cast at a target under Midi-QOL with Requires Targets on; Place area under Midi-QOL
-  with Auto Target on; Place area with Auto Target off or without Midi-QOL, the area moved, a corner
-  caught and a hex grid; the switch that turns off Cast with no slots left, and the ask before a
-  higher slot; Font of Magic's slot given back at the level chosen; Polymorph's creature chosen at
-  the Gamemaster's page; a card from the app under dnd5e 6 naming the player's targets; and the 2024
-  Conjure Animals' save's damage on its own, held, at the level held. The earlier sections' checks
-  stay as they were, v0.61's still its release candidate's. Under "Before v1.0", batches 19 and 20
-  read as done, as batch 17 does: items 147 and 148 give way to one done line, and items 135, 139,
-  144, 150, 174, 175 and 176 to one each, where each came from, item 174's keeping the three facts
-  still owed by the owner and the plan's open question on a feature's activities; the plan's opening
-  says that batches 1 to 6, 8 to 17, 19 and 20 are done, and, in its last clause, as batch 19 left
-  it, that the batches left were to come 19, 20 and then 18, in the past tense; batch 20's entry in
-  the list gains item 181, on the owner's word of 2026-12-17; and the list changes in nothing else.
+  Batch 17's plans in `docs/plans/batch-17/` are made true where the build differs from them, each
+  change with a line saying it was changed to match the build: the lend form's lead, `lend.md`'s,
+  where the README's design quoted the prototype's, and, with the form's refusal, among the words
+  the owner hasn't seen, read on the pull request on their word; the guest's journal, where the
+  README's design gave them its recipe book too; "Also playing" on an offer's right where both fit,
+  else under it; a campaign row's chips and buttons on a line of their own; `lentTo` naming the
+  guest by account alone; every `ConfirmDialog` button saying it opens a dialog, where `lend.md`
+  said every confirm's; the strip's live line cleared 6 s after it speaks, and the creature
+  switcher's fades shared with it; the taken-back page's heading focused; focus after Give back from
+  the lent page left to the navigation (item 173); Give back under why there's no sheet too, and
+  Take back not repeated there at the absent player's own seat; the notices reading `lentTo` from
+  their view, and the loans integration file checking the line first among the notices, before Not
+  connected, as the Gamemaster's note never shows beside it; Help's three sentences as built, and
+  `help-e2e.mjs` shooting the section at 390 at a player's seat and at the Gamemaster's; Jest's
+  counts as built, and the five route suites that mock `@/db/loans`' `heldLoan`, where `loans.md`
+  expected them to hold as they were; the strip's queries as built, `seatLoans`' one at every
+  player's whole table read, where a risk in `loans.md` said they ran only where there are loans;
+  the README's checks 2 and 6 as built, and in its e2e lines only Bob's take back holding a roll on
+  its way; `guests`' two players' browsers and the Gamemaster's, where `e2e.md` said three players';
+  and `wildshape` taking the seed's Carol, which neither `e2e.md` nor `lend.md`'s risk for the
+  existing suites' rows planned. `e2e.md` was made true with the suite as it landed: in its commit,
+  its world with Balin, the parts' rows, the proofs, the shots, and the runs its load risk asked
+  for, which a line after the table now names where they had no line of their own; then G6's row
+  with Delete's sentence and Bob's cookbook; G1's, G3's and G8's rows with checks they left out; the
+  fifteen pages its load risk says the suite opens, where it said four browsers'; the four of a
+  loan's ends the suite drives, where it said every way; the 22 shots it takes, many mid-part, where
+  it said at each part's end; its proofs in the past tense; and the want of 57, `lanes.conf`'s 100 s
+  and the eleven suites `e2e/README.md` says load scenes, each with its line. The plans name Alice,
+  Bob and Carol where they said he or she, and call Thorin it. `e2e/README.md`'s counts and seed are
+  in End-to-end checks above, and Help's new section in Features. Batch 20 was tagged v0.61.0 on
+  2026-12-19, with batches 17 and 19 released under it, as until v1.0 there are no empty module
+  releases, on the owner's word of 2026-12-21: what named its release otherwise in the app's code,
+  tests and documents names v0.61.0, and the plans that named it otherwise or planned an empty
+  v0.61.0, batch 17's and 19's READMEs and seven of batch 20's, keep their text, each with a line
+  that begins "Changed on 2026-12-21 to match the release". (app and module, items 107, 135, 139,
+  144, 147, 148, 150, 174, 175, 176 and 181)
+- **ROADMAP kept current.** ROADMAP.md's opening gains the owner's rule of 2026-12-21: until v1.0
+  the module is tagged only for a release that changes it, and app-only work is listed under the
+  next module version. Its Released line names module v0.61.0 first, then v0.60.0, whose section
+  reads as released on 2026-12-10, still to check at the table. It gains a v0.61 section, released
+  on 2026-12-19 and to check at the table, with two lists of checks, each numbered on its own. Batch
+  17's six, each of item 107 and written for module 0.60.0, as batch 17 changed none of the module's
+  files: Foundry's card for a guest's roll carrying its own player's name; a save asked of a lent
+  character under Midi-QOL waiting for its guest with only their own character's page open, answered
+  on the lent character's page, reached by the strip on their own; the Gamemaster's Lend and Take
+  back, the form a sheet on a phone, its toasts and rows fitting one, and Take back, as each button
+  that asks through the same confirm, said to open a dialog; the absent player's line and Take back,
+  the guest's page then saying who took it back, Help's section at a player's seat and at the
+  Gamemaster's, and whether a screen reader says the line as a loan made while the page is open
+  brings it; a roll on its way dropped as a loan ends, no card made for it; and on a phone, the
+  guest's strip with its news, a switch and back, and the taken-back page. Batches 19 and 20's
+  fifteen, with dnd5e 5.3.3, and 6.0.5 or Midi-QOL where a check says so. Batch 19's six, each of
+  items 147 and 148 and made with the module Foundry has: on a phone's Combat tab, the card below
+  the turn panel, a waiting result below it in reach, and the card following the panel up as the
+  pane scrolls; on a tablet, "Next:" and End turn clear of the card; on a wide screen, the card
+  below the tabs on the sheet's side, and a roll under it in one column; on a phone turned sideways,
+  the card below the header, on Combat and on the character's tab, as chosen; the keyboard's step
+  and Undo's hold at 1280 px; and a row's menu, the hit points popover and a condition's tip over a
+  result. Batch 20's nine, each made with module 0.61.0 in Foundry: the 2024 Conjure Animals cast
+  from the app and finished from its card, and its save while it's held, free; a homebrew spell of a
+  kind the app can't use, cast at a target under Midi-QOL with Requires Targets on; Place area under
+  Midi-QOL with Auto Target on; Place area with Auto Target off or without Midi-QOL, the area moved,
+  a corner caught and a hex grid; the switch that turns off Cast with no slots left, and the ask
+  before a higher slot; Font of Magic's slot given back at the level chosen; Polymorph's creature
+  chosen at the Gamemaster's page; a card from the app under dnd5e 6 naming the player's targets;
+  and the 2024 Conjure Animals' save's damage on its own, held, at the level held. The earlier
+  sections' checks stay as they were. Under "Before v1.0", batches 17, 19 and 20 read as done, as
+  batch 16 does: batch 17's link to the plan goes, and item 107's full text gives way to one done
+  line; items 147 and 148 give way to one done line, and items 135, 139, 144, 150, 174, 175 and 176
+  to one each, where each came from, item 174's keeping the three facts still owed by the owner and
+  the plan's open question on a feature's activities; the plan's opening says that batches 1 to 6, 8
+  to 17, 19 and 20 are done, and, in its last clause, as batch 19 left it, that the batches left
+  were to come 19, 20 and then 18, in the past tense; batch 20's entry in the list gains item 181,
+  on the owner's word of 2026-12-17; and the list changes in nothing else. Under "Found while
+  building Batch 17", new: the Gamemaster's note and Not connected, which don't break a long name,
+  as the absent player's line now does (168); straight apostrophes in the titles under why there's
+  no sheet and in Not connected (169); Jest's companions integration file, which batch 17 didn't
+  change, running past its 5 s timeout in a stress run of four Jest processes at once (170); Heroic
+  Inspiration's button, the spell slots' dots and a journal note's Delete, which ask first without
+  saying they open a dialog (171); the Magical Recipe Book, opened while a sheet hasn't arrived,
+  dropping focus as the sheet comes (172); and focus after Give back from a lent character's page,
+  left wherever the navigation leaves it, where the prototype put it on the guest's own page (173).
   Under "Found while planning Batch 20", item 183, the roll's kind under dnd5e 6 lost where a
   message carries the module's dnd5e flags, as batch 20's plan held it for. Under "Found while
   building Batch 19", new, numbered from 178, as batch 20's plan holds 177: a mouse's press on a
@@ -558,307 +821,28 @@ so an item from it is named with its number when it was built, which may since b
   part not rolled at the level held, found in review and answered on 2026-12-17, "Fix it in batch
   20", done; a transformation finished from its card under Midi-QOL, used at no one, refused
   "target" (182); and a held part's row showing its damage chip at the spell's own level, where its
-  damage on its own rolls at the level held (184). Items 178 to 180 and 182 to 184 are in no batch
-  yet. The known limits' line that the turn's toast doesn't move for focus gives way to two: the
-  card's hold, through a resize and over what comes under it, and the card below the header over the
-  sheet's tabs on a phone turned sideways, unless the keyboard's focus is on a tab under it. Its
-  line that a click's toast lies over the second list's first favorite at about 1296 to 1435 px
-  names each list's now, as the toasts keep to the sheet's side. Its line that under Midi-QOL with
-  Auto Target on an area's card has no Place Template button is said of a module before 0.62.0; and
-  a new one says that under Midi-QOL the picker's area line and Help's Areas. show for an emanation
-  with no template and for a Self area Midi places around its caster, such as Spirit Guardians',
-  whose cards get no Place area. Another new one says that Place area reads neither a token's
-  elevation nor the scene's levels, so that an area on one level catches a token below it. Item 167,
-  in no batch, gains that batch 19's final checks met it again, under `MIDI=1`, and that it passed
-  run again alone. (app)
+  damage on its own rolls at the level held (184). Items 168 to 173, 178 to 180 and 182 to 184 are
+  in no batch yet. Item 106, Ably, batch 18's, says that lending's reads and a guest's own chat-read
+  writes aren't in its figures, that a guest's token for a lent character would be revoked as its
+  loan ends, and that its chat-read change would cover a guest's own mark. Under v1.x, the quick
+  wins (item 5) say that the reads lending added aren't in their figures: a player's seat's loans,
+  on each whole table read, and a guest's loan, at every poll; that the seat remembered 60 s would
+  keep a guest whose loan has ended at its table that long; and that the chat-read mark's change
+  would cover a guest's own, `markLentChatReadUpTo`, whose writes aren't in the figures either. The
+  known limits' line that the turn's toast doesn't move for focus gives way to two: the card's hold,
+  through a resize and over what comes under it, and the card below the header over the sheet's tabs
+  on a phone turned sideways, unless the keyboard's focus is on a tab under it. Its line that a
+  click's toast lies over the second list's first favorite at about 1296 to 1435 px names each
+  list's now, as the toasts keep to the sheet's side. Its line that under Midi-QOL with Auto Target
+  on an area's card has no Place Template button is said of a module before 0.61.0; and a new one
+  says that under Midi-QOL the picker's area line and Help's Areas. show for an emanation with no
+  template and for a Self area Midi places around its caster, such as Spirit Guardians', whose cards
+  get no Place area. Another new one says that Place area reads neither a token's elevation nor the
+  scene's levels, so that an area on one level catches a token below it. Item 167, in no batch,
+  gains that batch 19's final checks met it again, under `MIDI=1`, and that it passed run again
+  alone. (app)
 
-## v0.61.0-rc
-
-### Features
-
-- **The Gamemaster lends a character.** For a player who can't come, the Gamemaster lends their
-  character to another of the campaign's players, who plays it for them until it's taken back. On
-  the Gamemaster's campaign page, a character's row has a hand, "Lend Thorin" on hover and to a
-  screen reader, wherever another of the campaign's players can play it, and never on a row the
-  Gamemaster plays. It opens "Lend Thorin", a sheet from the bottom of a phone and a dialog on a
-  wider screen: "Choose who plays Thorin for Alice Adventurer. They see everything Alice Adventurer
-  sees at Thorin’s sheet, and can do everything there but delete Thorin or set up its cookbook,
-  until one of you takes Thorin back. Their rolls are made in your game as Alice Adventurer’s."
-  Under "Who plays Thorin?", a choice for each other player's character, by their account and the
-  character, "Bob as Vex", with what they play for others already beside it, or under it where both
-  don't fit, as on a phone: "Also playing Bram for Carol"; the only one is chosen already, and a
-  player whose own character is lent out may still be chosen. Lend Thorin says "Lending…" while it
-  goes; then a toast says "Thorin lent to Bob", the row says "Played by Bob" after its player, and
-  the hand has become an undo arrow, "Take back Thorin from Bob", with focus. It asks first, Cancel
-  focused: "Take back Thorin from Bob?", "Bob stops playing Thorin for Alice Adventurer. Rolls Bob
-  has sent that haven’t reached your game yet are dropped."; then "Thorin taken back from Bob", and
-  the hand is back, with focus. Where the player chosen has left the campaign meanwhile, the form
-  stays open and says so: "Bob has left Erebor. Choose someone else." Remove player's confirm says
-  the loans it ends: "Bob stops playing Thorin too." where the row is lent, and "Bob stops playing
-  Bram for Carol too." for each character its player plays for others. In the all-campaigns list, a
-  screen reader hears who plays each character lent, after how many are chosen: ", Thorin played by
-  Bob"; nothing drawn changes. A player never lends. Help gains a tenth section, Lending a
-  character, after What your Gamemaster turns on; at the Gamemaster's seat its "In Foundry." says
-  not to make the guest an Owner of the character in Foundry: every whisper to the guest would then
-  show on its own player's page too, the guest's companions would be listed as its, and it would
-  have the guest's party access. (app, item 107)
-- **Playing a character lent to you.** The player a character is lent to, its guest, plays it at its
-  own page, one tap from their own. On their own character's page a strip under the header, "Also
-  playing", links to each character lent to them, and on a lent one's page to their own first. A
-  link says its character's news in the ask notices' own words, "Asked for a Dexterity saving throw
-  · Thorin’s turn", tinted while it has some; on a phone, where both come at once, the line is cut
-  short, the turn lost, the whole line in its title, as chosen; a screen reader hears each piece
-  once as it comes, "Thorin is asked for a Dexterity saving throw.", and "Thorin was taken back." as
-  a link goes, the line cleared 6 seconds after it speaks; after a switch, focus is on the link
-  back. The lent page names it with a Lent pill, "Lent to you" to a screen reader, and has
-  everything its player has there, with no gates: its sheet, every roll and change, the whispers to
-  it and the Gamemaster's rolls shown to its player, its journal, its companions and its party
-  sheet. Only Delete and Configure Magical Cookbook stay its player's. The guest's place in its chat
-  and their switch for typing in its dice are their own, and it counts as at the table while either
-  of their pages is open. Its rolls are made in Foundry as its own player's, under their name:
-  nothing changes there. In the guest's characters list it follows the character they hold it
-  through, with the pill, "Lent to you by your Gamemaster." and Give back; in the lent page's cog,
-  "Thorin is lent to you." and Give back Thorin, and under why there's no sheet while its sheet
-  hasn't arrived. Either asks first, Cancel focused: "Give back Thorin?", "You stop playing Thorin.
-  Your Gamemaster can lend Thorin to you again."; from the page, the guest is then taken to their
-  own character's. Once it's taken back, its page says "Thorin was taken back", its heading focused:
-  "Your Gamemaster took Thorin back, so you no longer play Thorin. Rolls you sent that hadn’t
-  reached the game yet were dropped.", or "Thorin’s player took Thorin back, …", with "Back to Vex".
-  A loan also ends as either player leaves the campaign or is removed, or as either character or the
-  campaign is deleted. Rolls the guest sent that Foundry hasn't fetched yet are dropped as it ends;
-  those it has stay the character's history. Help's Lending a character says what a guest has, under
-  "Lent to you." (app, item 107)
-- **Taking your character back.** While the Gamemaster has lent a player's character, its player is
-  told so in three places, each with Take back: first among its page's notices, under the header
-  (under the Also playing strip where they hold a loan too), "Vex’s player is playing Thorin for
-  you, lent by your Gamemaster.", a status, meant to say a loan made while the page is open, which
-  v0.61's check 4 tries with a screen reader; in its cog, the same line and "Take back Thorin"; and
-  under its row in their characters list. Players are named there by their characters, as they see
-  each other. Take back asks first, Cancel focused: "Take back Thorin?", "Vex’s player stops playing
-  Thorin. Rolls they’ve sent that haven’t reached your Gamemaster’s game yet are dropped."; once
-  done, the line goes at once, and focus goes to the panel under the notices, or in the list to the
-  row's link. While its sheet hasn't arrived, Take back is in the line alone, not again under why
-  there's no sheet. A player whose own character is lent out may still play another lent to them.
-  Deleting a character says the loans it ends, after its own words: "Vex’s player stops playing
-  Thorin too." where it's lent, and "You stop playing Bram too." for each character lent to its
-  player through it. Help's Lending a character says how, under "If you can’t come.", and under "In
-  Foundry." that nothing changes there. (app, item 107)
-
-### Enhancements
-
-- **Twelve buttons that ask first say they open a dialog.** Take back and the eleven other buttons
-  that ask before they act through the same confirm (`ConfirmDialog`) now tell a screen reader that
-  they open a dialog, as Lend does, and as the transfers' Give and Take, Hit Points' tile and a
-  sheet's cog already did: Revoke, Remove, Reset link, Clear chat and Delete campaign on the
-  campaign page; End on a sheet's concentration and on an enchantment; Delete in the characters list
-  and in the table's header; and the cookbook card's Make a new code and Revoke. Each looks and acts
-  as before. Three buttons that ask first in a confirm of their own still don't say so: Heroic
-  Inspiration's, the spell slots' dots and a journal note's Delete (item 171). (app, item 107)
-- **The campaign page on a phone.** Its toasts, such as "Erebor’s chat cleared" or "Secret changed.
-  Enter it in Foundry too.", are as wide as their words, up to the screen's edges, where from the
-  screen's middle they wrapped at half its width. A character's row keeps its player's name whole
-  where it fits, its chips and buttons going onto a line of their own where they don't fit beside
-  it, where the name wrapped first; a name too long for the row still wraps. (app, item 107)
-
-### Maintenance
-
-- **A migration.** `20261211090000_character_loans` adds the loans: `character_loan`, a character
-  its Gamemaster lent, one at a time, held through the guest's own character in the campaign, with
-  the guest's own place in its chat and typed-dice switch; `character_loan_end`, who took a
-  character back from whom, for the guest's page to say so; and `roll_request.loanId`, the loan a
-  guest's roll was sent under, so that its end drops the rows still waiting. A loan goes with its
-  campaign or either character, and its rows waiting with it. It is `prisma migrate diff`'s, and the
-  same diff run after it is empty. (app, item 107)
-- **End-to-end checks.** The seed gains a third player, Carol (`e2e-carol`), with a session of their
-  own, and `world-030.mjs` signs Carol's cookie, `CAROL`, beside `ALICE` and `BOB`; `wildshape`,
-  which inserted a Carol of its own, takes the seed's. `guests`, new, plays a loan end to end
-  through the module as it stands, in the stand-in Foundry, with two players' browsers and the
-  Gamemaster's: Alice, the Gamemaster, sets up Erebor, Bob plays Thorin and, from G9, Balin, and
-  Carol plays Vex, with dice fixed at sixes and dishes on, so that Thorin's cog offers Bob the
-  cookbook. In G1 the Gamemaster lends Thorin to Carol: the form, shot at 390 and 1280, offers one
-  choice, "Carol as Vex", checked, and the toast, "Played by Carol" and focus on Take back follow,
-  one loan kept. In G2 Carol finds Thorin after Vex in their list, with the pill and Give back and
-  no Delete. In G3 Carol switches by the strip to Thorin's own sheet, focus on the link back, and
-  finds Give back in Thorin's cog and no cookbook, which is never read; the strip and pill are shot
-  at 390 and at 360 with a longer name, "Thorin Oakenshield", for the fit. In G4 a Perception check
-  Carol makes there is made in Foundry as Bob's, its row under the loan; a whisper to Bob shows on
-  Carol's Thorin page, Carol's chat read is the loan's own, at 390 the roll's toast starts below the
-  strip, not over it, and Vex counts as at the table with only Thorin's page open. In G5 a save
-  asked of Thorin shows on Vex's strip, tinted, said once and nothing as the page is drawn anew,
-  then Thorin's turn, said alone, and Thorin counts as at the table with only Vex's page open. In G6
-  Bob sees the line on Thorin's page, shot, in its cog and in Bob's list, and Delete's sentence on
-  the loan, cancelled; Alice, neither Thorin's player nor its guest, finds its page and table not
-  found. In G7 Bob takes Thorin back from that list with Carol's roll held on its way, which is
-  dropped and never made; the roll made before is kept, its `loanId` cleared, the loan's end is
-  written as Bob's, Carol's Thorin page says who took it back, shot, and Vex's page is told. In G8
-  the Gamemaster lends Thorin again and takes it back on a phone, the confirm and the toast at 390,
-  and Carol's page says the Gamemaster took it. In G9 Bob's Balin is lent to Carol too, so that
-  Carol holds two loans; Carol gives Thorin back from its cog, which ends Thorin's loan alone and
-  writes no end, then Balin from their list. In G10 the all-campaigns list says who plays Thorin to
-  a screen reader; in G11 Carol, removed, finds the Thorin page and its table not found; and G12
-  finds no page errors anywhere. One run, its want 57: `regress.sh` lists it, and `lanes.conf` gives
-  it 100 s, `times.tsv`'s figure for its run on a fresh build, off the `solo` line. Each of four
-  proofs, made once in a scratch build and put back when the suite had 48 checks, failed at the
-  check it names: `holdCommand` writing no `loanId` at G4's row, the take back's `loanEndSteps`
-  removed at G7's made roll, `noteTableOpen` noting only the seat's own character at G5's
-  `tableSeenAt`, and the strip's live line speaking on its first draw at G5's said-once; the suite's
-  first fix round added four more, failing at G4's Vex, G5's turn, G6's Alice and G9's Balin.
-  Screenshots and their manifest go to `SHOTS`: what the batch tints, in both themes, and the roll's
-  toast and the Gamemaster's at 390. `e2e/README.md` counts 64 suites and 151 runs, where it counted
-  63 and 150, thirty-three suites that load `world-030.mjs`'s world and eleven its scenes, where it
-  counted thirty-two and ten, and three users in the seed. `help` lists Lending a character and says
-  ten sections where it said nine, its wants unchanged (30, 4 and 4), and shoots the section at 390,
-  at a player's seat and at the Gamemaster's, for the owner's read of its words; `cookbook`'s
-  comment on a long player's name says the row's chip and buttons go onto a line of their own. (app,
-  item 107)
-- **Jest tests.** `src/db/loans.test.ts`, `src/db/taken.test.ts` and `src/utils/loans.test.ts`, new,
-  pin the loans: a lend made in one transaction, checked against the Gamemaster's own campaign, each
-  of its writes as it ran; each take back and the give back ending only the loan its page showed;
-  every end detaching the rows Foundry has fetched and dropping the rest; a guest's seat through
-  their own character in the campaign, and no further; a guest's row sent under its loan, refused
-  once the loan has gone, by the foreign key Postgres names (`goneKey`); whom Lend offers, never the
-  Gamemaster; and the strip's links, in order, with their news. Cases in the `seats`, `characters`,
-  `campaigns`, `commands`, `roll-requests` and `table` tests of `src/db/` and in the characters'
-  actions pin each seat's view of its loans and the ends that deleting a character, its player
-  choosing another and removing a player write; the table route's guest case answers the lent
-  character's view, then 404 once the loan has gone. `lend-form.test.tsx`,
-  `lend-character.test.tsx`, `take-back-character.test.tsx` and `campaign-card/utils.test.ts`, new,
-  pin the Gamemaster's form, a sheet on a phone, its words, its one choice chosen already, Lend
-  described by the player chosen, the refusal it keeps open on and focus after it; Lend and Take
-  back, each under the id the other takes after it, Take back sending the loan it was drawn for,
-  their toasts and where focus goes; and which of the two a row draws. Cases in the campaign card's,
-  `campaign-order`'s, `seat-avatars`', `page-toast`'s and `confirm-dialog`'s tests and in the
-  campaigns' actions and `src/db/campaigns.test.ts` pin the rows' loans, read in one query, a row
-  lent anew drawing a new Take back keyed by its loan, a player whose own character is lent out
-  still offered, Remove's words, the screen-reader words of the all-campaigns list, the toast's
-  width and `ConfirmDialog`'s `aria-haspopup`; and the campaigns page's case lends a character and
-  takes one back from the campaign's card, each action sent the ids it acts on.
-  `also-playing.test.tsx`, `loan-confirm.test.tsx`, `taken-back.test.tsx`,
-  `src/features/loans/utils.test.ts` and `character-list/utils.test.ts`, new, pin the strip, its
-  links' words and news, their fades, focus on the link back after a switch, and its live line,
-  which says each piece once, nothing as the page first draws it, and clears 6 s after it speaks,
-  its timer starting again for a new sentence; Give back's confirm, Cancel focused; the taken-back
-  page, its words by who took it back, its heading focused and the way back; and the guest's list in
-  its order. `game-table.loans.integration.test.tsx`, new, draws the table at a guest's seat: the
-  pill and no Delete, the strip with the toasts below it, the cog's Give back, and focus back to its
-  opener once the confirm closes, or to the cog where the no-sheet view went with it, each case
-  starting with no server as `fetch`. Cases in the character page's, the party page's and the
-  characters page's tests, `sheet-settings.test.tsx`, `character-list.test.tsx`,
-  `game-table-skeleton.test.tsx`, the characters' actions and `page-loading.integration.test.tsx`
-  pin the pages on the guest's seat, the cog's loan slot, the lent rows with Give back, the
-  skeleton's pill and the strip's room, and `giveBackAndLeave`; and
-  `character-pane.creature.integration.test.tsx` has Give back in the cog of the character's own
-  pane alone, not a creature's. `lent-out-note.test.tsx`, new, pins the absent player's line, a
-  status, and Take back described by it; cases in `src/features/loans/utils.test.ts`,
-  `loan-confirm.test.tsx`, `character-list.test.tsx`, `character-list/utils.test.ts`, the
-  characters' actions, the character page's and the characters page's tests,
-  `game-table/utils.test.ts`, `focus-beside.test.ts` and `page-loading.integration.test.tsx` pin
-  Take back's and Delete's words, the list's strip and focus after it, `takeBackAction` refusing
-  what isn't an id after the signed-in user and before any loan is read, and `firstPanel`; and the
-  loans integration file draws the table at the absent player's own seat: the line first among the
-  notices, before Not connected (after the Also playing strip where its player holds a loan too),
-  the cog's Take back, one confirm for both holding the loan it was opened with, the view read again
-  once it's done, focus to the panel under the notices, and one Take back where the sheet hasn't
-  arrived. The list's Take back and Give back cases each resolve the action themselves, so that the
-  list drawn again while it's under way is read as such. Help's `constants`, `utils` and
-  `help-panel` tests pin Lending a character's words and its place, before Signing in and out, the
-  Gamemaster's words on In Foundry at that seat alone, never Owner at a player's, the panel reaching
-  them by its seat, and its ten sections. The routes golden's world gains the loans' two tables,
-  empty, and its snapshot changes on purpose, entry by entry, each gaining the loans' reads its
-  commit added, and nothing else in it moves: a player's whole table read, made once the 204 check
-  finds a change, reads its seat's loans (`seatLoans`, one `characterLoan.findMany`) whether or not
-  it has one, as "table GET, player" shows, and up to two more reads, of its links' open saves and
-  dice asks, where it has links; and a guest's seat, read before that check on every poll, reads its
-  loan (`heldLoan`) once its own lookup finds no character. Five route suites mock `@/db/loans`
-  beside `@/db/characters`: the rolls, roll, texts and table routes' tests and
-  `notes-routes-access`. Four other test files change only their fixtures for the loans: the
-  `campaigns.foundry` and `party` tests of `src/db/`, no character lent to or by its player;
-  `campaign-row.test.tsx`, none of its seats lent; and `character-list-skeleton.test.tsx`, none
-  held, with the list's Give back and Take back. `askedWords`' case moves with it from the
-  companions' `utils.test.ts` to `src/utils/ask-words.test.ts`, and the node test kit,
-  `src/utils/test-utils-node.ts`, gains `queriesMade`, every query a case made, which the rows'
-  one-query case reads. In all, 456 suites and 12,293 tests, where v0.60.0-rc had 442 and 11,963.
-  (app, item 107)
-- **Refactors.** The character chooser's boxes, `CHOOSER_CHOICES` and `CHOOSER_OPTION`, move
-  unchanged to `src/constants/choosers.ts`, as the lend form draws them too; `GM_PILL` to
-  `src/constants/pills.ts`, as the characters list draws the Lent pill in its look too; `askedWords`
-  to `src/utils/ask-words.ts`, beside `askTitle`, as a lent character's link says what it's asked
-  for in the companion ask notice's words; the creature switcher's fades, how they're measured and
-  drawn, to `useRowFades` (`src/hooks/use-row-fades.ts`) and `EdgeFades`
-  (`src/components/edge-fades/`), shared with the Also playing strip; the characters list's card
-  classes, `CHARACTER_CARD` and `CHARACTER_CARD_ROW`, shared with a lent row; `firstPanel`
-  (`src/utils/focus-beside.ts`), the panel under the notices, where a dismissed Wild Shape banner
-  and a Take back send focus; the all-campaigns list's seats are one named type, `Seats`; and
-  ESLint's naming rule allows the loans' compound key, `characterId_guestCharacterId`, as it does a
-  journal note's. Nothing changes at the table. (app, item 107)
-- **Docs for v0.61.** README.md's supported-versions table gains v0.61.0: "Nothing new for the app:
-  released beside lending a character to another player, which is the app’s alone.", as v0.48.0's
-  row says the like; its Tested line is as it was, as `e2e/skew.conf` is. The batch's plans in
-  `docs/plans/batch-17/` are made true where the build differs from them, each change with a line
-  saying it was changed to match the build: the lend form's lead, `lend.md`'s, where the README's
-  design quoted the prototype's, and, with the form's refusal, among the words the owner hasn't
-  seen, read on the pull request on their word; the guest's journal, where the README's design gave
-  them its recipe book too; "Also playing" on an offer's right where both fit, else under it; a
-  campaign row's chips and buttons on a line of their own; `lentTo` naming the guest by account
-  alone; every `ConfirmDialog` button saying it opens a dialog, where `lend.md` said every
-  confirm's; the strip's live line cleared 6 s after it speaks, and the creature switcher's fades
-  shared with it; the taken-back page's heading focused; focus after Give back from the lent page
-  left to the navigation (item 173); Give back under why there's no sheet too, and Take back not
-  repeated there at the absent player's own seat; the notices reading `lentTo` from their view, and
-  the loans integration file checking the line first among the notices, before Not connected, as the
-  Gamemaster's note never shows beside it; Help's three sentences as built, and `help-e2e.mjs`
-  shooting the section at 390 at a player's seat and at the Gamemaster's; Jest's counts as built,
-  and the five route suites that mock `@/db/loans`' `heldLoan`, where `loans.md` expected them to
-  hold as they were; the strip's queries as built, `seatLoans`' one at every player's whole table
-  read, where a risk in `loans.md` said they ran only where there are loans; the README's checks 2
-  and 6 as built, and in its e2e lines only Bob's take back holding a roll on its way; `guests`' two
-  players' browsers and the Gamemaster's, where `e2e.md` said three players'; and `wildshape` taking
-  the seed's Carol, which neither `e2e.md` nor `lend.md`'s risk for the existing suites' rows
-  planned. `e2e.md` was made true with the suite as it landed: in its commit, its world with Balin,
-  the parts' rows, the proofs, the shots, and the runs its load risk asked for, which a line after
-  the table now names where they had no line of their own; then G6's row with Delete's sentence and
-  Bob's cookbook; G1's, G3's and G8's rows with checks they left out; the fifteen pages its load
-  risk says the suite opens, where it said four browsers'; the four of a loan's ends the suite
-  drives, where it said every way; the 22 shots it takes, many mid-part, where it said at each
-  part's end; its proofs in the past tense; and the want of 57, `lanes.conf`'s 100 s and the eleven
-  suites `e2e/README.md` says load scenes, each with its line. The plans name Alice, Bob and Carol
-  where they said he or she, and call Thorin it. `e2e/README.md`'s counts and seed are in End-to-end
-  checks above, and Help's new section in Features. The module's documents are as they were, as
-  nothing it sends or takes changes: its protocol stays 2. (app, item 107)
-- **ROADMAP kept current.** ROADMAP.md gains a v0.61 section, the release candidate, listing six
-  checks to make at the table before module v0.61.0 is tagged, each of item 107 and made with
-  module 0.60.0: Foundry's card for a guest's roll carrying its own player's name; a save asked of a
-  lent character under Midi-QOL waiting for its guest with only their own character's page open,
-  answered on the lent character's page, reached by the strip on their own; the Gamemaster's Lend
-  and Take back, the form a sheet on a phone, its toasts and rows fitting one, and Take back, as
-  each button that asks through the same confirm, said to open a dialog; the absent player's line
-  and Take back, the guest's page then saying who took it back, Help's section at a player's seat
-  and at the Gamemaster's, and whether a screen reader says the line as a loan made while the page
-  is open brings it; a roll on its way dropped as a loan ends, no card made for it; and on a phone,
-  the guest's strip with its news, a switch and back, and the taken-back page. The earlier sections'
-  checks stay as they were, v0.60's still its release candidate's. Under "Before v1.0", batch 17
-  reads as done, as batch 16 does, its link to the plan gone, and item 107's full text gives way to
-  one done line; the plan's opening says batches 1 to 6 and 8 to 17 are done, and the batch list
-  changes in nothing else. Under "Found while building Batch 17", new: the Gamemaster's note and Not
-  connected, which don't break a long name, as the absent player's line now does (168); straight
-  apostrophes in the titles under why there's no sheet and in Not connected (169); Jest's companions
-  integration file, which batch 17 didn't change, running past its 5 s timeout in a stress run of
-  four Jest processes at once (170); Heroic Inspiration's button, the spell slots' dots and a
-  journal note's Delete, which ask first without saying they open a dialog (171); the Magical Recipe
-  Book, opened while a sheet hasn't arrived, dropping focus as the sheet comes (172); and focus
-  after Give back from a lent character's page, left wherever the navigation leaves it, where the
-  prototype put it on the guest's own page (173). The six are in no batch yet. Item 147, the turn's
-  toast over the sheet's row of tabs, says it starts below the Also playing strip on a page that has
-  one. Item 106, Ably, batch 18's, says that lending's reads and a guest's own chat-read writes
-  aren't in its figures, that a guest's token for a lent character would be revoked as its loan
-  ends, and that its chat-read change would cover a guest's own mark. Under v1.x, the quick wins
-  (item 5) say that the reads lending added aren't in their figures: a player's seat's loans, on
-  each whole table read, and a guest's loan, at every poll; that the seat remembered 60 s would keep
-  a guest whose loan has ended at its table that long; and that the chat-read mark's change would
-  cover a guest's own, `markLentChatReadUpTo`, whose writes aren't in the figures either. The known
-  limits are as they were. (app)
-
-## v0.60.0-rc
+## v0.60.0 — 2026-12-10
 
 ### Fixes
 
@@ -1103,8 +1087,8 @@ so an item from it is named with its number when it was built, which may since b
   widens `paths.mjs`'s, says that a pin moved in `pins.env` needs nothing else edited, and says in
   its `dice-core.mjs` and guard rows what batch 16 gave them. (app and module, items 69, 99, 100,
   102, 108, 118, 120, 156, 157, 158 and 161)
-- **ROADMAP kept current.** ROADMAP.md gains a v0.60 section, the release candidate, listing five
-  checks to make at the table before module v0.60.0 is tagged: every description sent again once
+- **ROADMAP kept current.** ROADMAP.md gains a v0.60 section, the release candidate until module
+  v0.60.0 was tagged, listing five checks to make at the table: every description sent again once
   under a new hash, a save in a feature's description rolling the save it says, under dnd5e 5.3.3
   and again under 6.0.5 (item 100); Wild Shape's chat lines with "a" or "an", a Wolf and an Ape, and
   a Unicorn where the world has one, again under 6.0.5 (item 102); a week's play in which nothing

@@ -3,15 +3,18 @@
 Sending Stone is two projects released together: this app and the Foundry module
 [fvtt-sending-stone](https://github.com/lambersond/fvtt-sending-stone). Each module version below
 ships with the app deployed for it, the app first. The app has no version numbers of its own:
-app-only work ships with its next deploy.
+app-only work ships with its next deploy. Until v1.0 the module is tagged only for a release that
+changes it, on the owner's word of 2026-12-21: there are no empty module releases, and app-only work
+is listed under the next module version, as batches 17 and 19 are under v0.61.0.
 
 The further out a version is, the less settled it is, and that's expected: each one is planned in
 full when work on it starts. Open questions stay with their version until then. Any version may
 gain items from feedback or bugs. Done work moves to [CHANGELOG.md](CHANGELOG.md), under its
 version.
 
-Released: module v0.59.0 and its app, with v0.58.0, v0.57.0, v0.56.0, v0.55.0, v0.54.0, v0.53.0,
-v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0 before it.
+Released: module v0.61.0 and its app, with v0.60.0, v0.59.0, v0.58.0, v0.57.0, v0.56.0, v0.55.0,
+v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0
+before it.
 
 ## v0.46 (released, to check at the table)
 
@@ -577,17 +580,17 @@ Outside the table, as the end-to-end checks run in Chromium alone (optional):
   Cast at lands on the chosen level, Right moves it and Tab goes on to the targets; with NVDA or
   VoiceOver on a Mac, the arrows move the choice, and the theme's and Roll results' alike.
 
-## v0.60 (release candidate)
+## v0.60 (released, to check at the table)
 
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc entry. These
-checks are made at a real table before module v0.60.0 is tagged. Only the descriptions' new hashes,
-Wild Shape's "a" or "an", an arrow key with Alt, Ctrl or Cmd held, and Show's and the Actions
-layout's arrow keys change anything at the table, and the commands refused for another kind's field
-must change nothing there (check 3); the harness, the e2e, the tidy-ups, the packages and
-default.env's note add no check.
+Released on 2026-12-10: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0 entry. v0.60 is
+the release candidate for v1.0 after v0.59: it runs at the table for a while before v1.0 is tagged.
+Only the descriptions' new hashes, Wild Shape's "a" or "an", an arrow key with Alt, Ctrl or Cmd
+held, and Show's and the Actions layout's arrow keys change anything at the table, and the commands
+refused for another kind's field must change nothing there (check 3); the harness, the e2e, the
+tidy-ups, the packages and default.env's note add no check.
 
-**To check at the table before module v0.60.0 is tagged** (built and tested against stand-ins only),
-with dnd5e 5.3.3 (and 6.0.5 where a check says so):
+**To check at the table** (built and tested against stand-ins only), with dnd5e 5.3.3 (and 6.0.5
+where a check says so):
 
 1. **Descriptions under new hashes** (what rests on dnd5e localizing its labels once, as the game
    loads, read in both pinned releases; item 100): after updating to module 0.60.0, every
@@ -622,20 +625,26 @@ Outside the table, as the end-to-end checks run in Chromium alone (optional):
   turned sideways, the Actions layout in the cog reads as a radio group too, the layout chosen
   checked: held upright, the phone offers no layouts.
 
-## v0.61 (release candidate)
+## v0.61 (released, to check at the table)
 
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0-rc entry. These
-checks are made at a real table before module v0.61.0 is tagged. The module is released beside the
-app with none of its files changed: it brings nothing new for the app, as 0.48.0 did, which
-untangled the module's own scripts. So every check is the app's, made with module 0.60.0 in Foundry,
-and 0.61.0 changes none of them. Only lending a character, with its Help, the twelve buttons that
-ask through `ConfirmDialog` saying they open a dialog, and the campaign page's toasts and rows on a
-phone change anything at the table; the migration, the tests, the e2e and the refactors add no
-check. Each check needs a campaign with two players besides the Gamemaster: Alice plays Thorin, and
-Bob Vex.
+Released on 2026-12-19: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0 entry, batch 20's
+work, the module's and the app's together, released beside batches 17 and 19, the app's alone. v0.61
+is the release candidate for v1.0 after v0.60: it runs at the table for a while before v1.0 is
+tagged. Batches 17 and 19 changed none of the module's files, so their checks are the app's, made
+with the module Foundry has: batch 17's were written with module 0.60.0 in Foundry, and module
+0.61.0 changes none of them or batch 19's. Batch 20's nine, the last of the second list, are made
+with module 0.61.0 in Foundry, which every one of its items needs but the switch that turns off Cast
+with no slots left, the app's alone. Of batch 17, only lending a character, with its Help, the
+twelve buttons that ask through `ConfirmDialog` saying they open a dialog, and the campaign page's
+toasts and rows on a phone change anything at the table; of batch 19, only the turn's card's place,
+its step and hold, the roll results' place, and the seven menus, popovers and tips over the toasts;
+of batch 20, what its items cast, post, ask and say. The migration, the tests, the e2e, the module's
+harness and the refactors add no check. Each list is numbered on its own: a check that names
+another, as check 15 of the second names check 7, means one of its own list.
 
-**To check at the table before module v0.61.0 is tagged** (built and tested against stand-ins only),
-with dnd5e 5.3.3 and Midi-QOL v14.0.x where a check says so:
+**Batch 17's checks** (built and tested against stand-ins only), with dnd5e 5.3.3 and Midi-QOL
+v14.0.x where a check says so; each needs a campaign with two players besides the Gamemaster: Alice
+plays Thorin, and Bob Vex:
 
 1. **Foundry's card for a guest's roll** (what rests on reading the module's `authorFor`, not on
    trying it; item 107): the Gamemaster lends Thorin to Bob; Bob rolls a check from Thorin's page.
@@ -667,20 +676,9 @@ with dnd5e 5.3.3 and Midi-QOL v14.0.x where a check says so:
    on the link back; when the Gamemaster takes Thorin back, Bob's Thorin page says "Your Gamemaster
    took Thorin back" and links back to Vex.
 
-## v0.62 (release candidate)
-
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc entry. These
-checks are made at a real table before module v0.62.0 is tagged. Batch 19 changed none of the
-module's files: its six checks, the first below, are the app's, made with the module Foundry has,
-and module 0.62.0 changes none of them. Batch 20 is the module's and the app's together: its nine,
-the rest, are made with module 0.62.0 in Foundry, which every one of its items needs but the switch
-that turns off Cast with no slots left, the app's alone. Of batch 19, only the turn's card's place,
-its step and hold, the roll results' place, and the seven menus, popovers and tips over the toasts
-change anything at the table; of batch 20, what its items cast, post, ask and say. The tests, the
-e2e, the module's harness and the refactors add no check.
-
-**To check at the table before module v0.62.0 is tagged** (built and tested in Chromium against
-stand-ins only), with dnd5e 5.3.3, and 6.0.5 or Midi-QOL v14.0.x where a check says so:
+**Batches 19 and 20's checks** (built and tested in Chromium against stand-ins only), with dnd5e
+5.3.3, and 6.0.5 or Midi-QOL v14.0.x where a check says so; the first six are batch 19's, the other
+nine batch 20's:
 
 1. **The card on a phone's Combat tab** (item 147): on a phone, an attack made and its result
    waiting for its damage, End turn on the Combat tab: the card comes up below the turn panel, its
@@ -821,14 +819,14 @@ owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its ite
     typed by hand, the module's small rules kept in several copies, the app's unused exports and
     copies, its config and packages, module.zip's CLAUDE.md, and default.env's session lifetime;
     and item 153, added on 2026-12-10, on the owner's word: Show and the Actions layout as radio
-    groups: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+    groups: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 17. Item 107, guest access to another player's character: done, in [CHANGELOG.md](CHANGELOG.md)'s
-    v0.61.0-rc.
+    v0.61.0.
 18. Item 106, Ably, changes pushed to the pages and the module instead of polled: set on 2026-11-30,
     on the owner's word, before v1.0, and on 2026-12-14 moved after 19 to 21, on the owner's word,
     while the owner weighs its calls.
 19. Items 147 and 148, the toasts and the layers: the turn's toast over the rows of tabs, and menus
-    and popovers under the toasts: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+    and popovers under the toasts: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 20. Items 150 and 135, a transformation's or a summoning's creature at each seat: the tray's words
     for a set creature chosen as a transformation's Form, and a creature chosen at the Gamemaster's
     seat: set on 2026-12-08, on the owner's word; and items 144 and 139, spell slots: a slot given
@@ -842,13 +840,13 @@ owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its ite
     Gamemaster's targets: found while looking into item 175 and joined to 20 on 2026-12-15, on the
     owner's word, in item 175's lane; and item 181, a held spell's later part's damage on its own at
     the level held, found in review of item 174's later parts and set in 20 on 2026-12-17, on the
-    owner's word: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+    owner's word: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 21. Joined to 20 on 2026-12-14, on the owner's word: its items, 144 and 139, are in 20.
 
 **Found while untangling the module's imports**
 
 Item 69, what the module's import cycle left over, is done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.60.0-rc.
+v0.60.0.
 
 **Moved from the next slice**
 
@@ -882,7 +880,7 @@ Item 86, e2e's toasts tap check under load, is done, in [CHANGELOG.md](CHANGELOG
 
 Items 87 and 88, default.env's session lifetime and a session in daily use likely to end 30 days
 after its cookie was last set, moved to v1.x on 2026-11-27, as its items 4 and 5; item 87 is done,
-in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc, and item 88 is now v1.x's item 4.
+in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0, and item 88 is now v1.x's item 4.
 
 **Moved from v1.x on 2026-11-13**
 
@@ -921,7 +919,7 @@ Items 92 and 93, Midi-QOL's checks in an encounter the Gamemaster doesn't have u
 message past the twentieth, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.53.0.
 
 Item 94, the module harness's wait for a druid's copy made late under load, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 **Found in Batch 3's last checks**
 
@@ -941,12 +939,12 @@ Item 98, constant companions, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.54.0
 
 Items 99 and 100, the checks of commands that aren't rolls letting other kinds' fields by and a
 description's hash missing labels changed in place, are done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.60.0-rc.
+v0.60.0.
 
 Item 101, Midi-QOL's Requires targets "in combat" with two encounters on one scene, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
 
-Item 102, the module's "a" or "an", is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+Item 102, the module's "a" or "an", is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 Items 103 and 104, Move up and Move down only on a favorite's own row, and a favorite's move shown
 in the list rather than in a toast, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
@@ -1007,12 +1005,12 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its it
      by Cloudflare), which would go lower (0.3k to 2k) but is the largest rewrite. In batch 18.
 
 Item 107, guest access to another player's character, is done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.61.0-rc.
+v0.61.0.
 
 **Found while building Batch 10**
 
 Item 108, e2e's first focus in alone part 17's picker under load, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 Items 109 and 110, a toast over the control that has focus and focus lost when a favorite's move
 isn't made, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
@@ -1028,13 +1026,13 @@ Items 116 and 117, Midi-QOL's Place Template on an area cast from the app and it
 the Gamemaster changes scenes, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
 
 Item 118, the module's stand-ins finding no item for a chat card, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 Item 119, the picker saying nothing of who can't be ticked, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
 Item 120, uses MIDI=1's Fireball check counting below 0 HP, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 **Asked for on 2026-11-29, after testing Bless in Foundry**
 
@@ -1052,7 +1050,7 @@ Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi rea
 **Found while building Batch 13**
 
 Item 125, the module harness's later-dice rows that cross a minute under load, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 126. **Midi-QOL's damage at targets on a scene the Gamemaster has left, where Midi keeps the
      cast's:** a single target, an area attack, and an area under Midi's Auto Target on keep the
@@ -1088,10 +1086,10 @@ the app, and a spell's card from Wild Shape after the return, are done, in
      would show it. Found building item 76. In no batch yet.
 
 Item 135, a summoning's or a transformation's creature chosen at the Gamemaster's seat, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
 Item 136, the tidy-ups found building item 130, is done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.60.0-rc.
+v0.60.0.
 
 Item 137, Wild Shape's return clashing with dnd5e's own Prone where the beast was put to Sleep or
 knocked Unconscious, which could lose the rest of the return, found building item 78, is done, in
@@ -1100,7 +1098,7 @@ knocked Unconscious, which could lose the rest of the return, found building ite
 **Asked for on 2026-12-05**
 
 Item 139, a setting that turns a spell's Cast off when no slot is left for it, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
 **Asked for on 2026-12-07**
 
@@ -1115,25 +1113,25 @@ minute, and companionsaves' part 8 straight after part 7's card, under load, are
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
 Item 144, a slot given back at a higher level, is done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.62.0-rc.
+v0.61.0.
 
 Items 145 and 146, a fixed spell level on anything but a spell naming the wrong slot, and
 character-pane's Bardic Inspiration test under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s
 v0.59.0.
 
 Items 147 and 148, the turn's toast over the sheet's row of tabs, and menus and popovers under the
-toasts, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+toasts, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
-Item 149, one switch drawn five times, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+Item 149, one switch drawn five times, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 Item 150, the tray's words for a set creature chosen as a transformation's Form, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
 Item 151, a transformation's request and tray words, pinned by the e2e alone, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
 Items 152 and 153, a radio group's arrow keys with a modifier held, and Show and the Actions layout
-as radio groups, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+as radio groups, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 **Found while building Batch 16**
 
@@ -1149,7 +1147,7 @@ Items 155 to 161, the module harness's fixed waits and clock races left after it
 e2e's races and fixed waits, the dnd5e release tags typed by hand outside `test/pins.env`, the
 module's small rules kept in several copies, the app's unused exports and copies, the app's config
 and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 162. **The sheet's roll and damage, past the cognitive complexity allowed:** `roll` and `rollDamage`
      in `src/features/rolling/hooks/use-sheet-roller.ts` (`:164`, `:389`) are each over the 15
@@ -1305,7 +1303,7 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
 **Asked for on 2026-12-14**
 
 Item 174, a spell used in Foundry cast from the app, its card posted there, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc. Three facts asked of the owner are still owed: the
+[CHANGELOG.md](CHANGELOG.md)'s v0.61.0. Three facts asked of the owner are still owed: the
 versions of the module, dnd5e and Midi-QOL at the table, Conjure Animals' first activity type and
 summon profile there, and Midi-QOL's Requires Targets setting. Whether a feature's activities the
 app can't use itself should follow the same rule is the owner's to say; until then they keep "Used
@@ -1315,12 +1313,12 @@ questions".
 **Asked for on 2026-12-15**
 
 Item 175, an area cast from the app placed and checked by the Gamemaster, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
 **Found while looking into item 175**
 
 Item 176, a use's card under dnd5e 6 without Midi-QOL naming the Gamemaster's targets, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
 **Found while planning Batch 20**
 
@@ -1335,7 +1333,7 @@ Item 176, a use's card under dnd5e 6 without Midi-QOL naming the Gamemaster's ta
      a listing of a summoning's creatures for one with `of` (`summonCreatures` in
      `COMPANION_UNTAKEN`, `scripts/constants.mjs:534-537`, refused at
      `scripts/command-rolls.mjs:318`). The app lists creatures at a character's own pane, at the
-     player's seat and, from module 0.62.0 where the hello says `gmCreatures`, at the Gamemaster's
+     player's seat and, from module 0.61.0 where the hello says `gmCreatures`, at the Gamemaster's
      (item 135; `choosesCreatures`,
      `src/features/sheet/components/character-pane/character-pane.tsx:106-107`): at a companion's
      pane, at either seat, a summoning asks how many only and a transformation its profile, the
@@ -1404,7 +1402,7 @@ batch:
 Item 181, damage on its own of a held spell's later part not rolled at the level held (its picker
 offering slots above the spell's own, and Spend spending one and beginning the concentration again),
 found in review of item 174's later parts (`docs/plans/batch-20/cast.md`'s risks) and answered on
-2026-12-17 (Eastern), "Fix it in batch 20", is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+2026-12-17 (Eastern), "Fix it in batch 20", is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
 182. **A transformation finished from its card, under Midi-QOL, refused at no one:** Midi-QOL
      transforms only its targets, so the module refuses a transformation with none drawn, "target"
@@ -1601,10 +1599,10 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   Midi places, at no one when upcast under dnd5e 5.
 - Under Midi-QOL, a spell whose area spreads from its caster is cast from the app at the creatures
   ticked; its aura, such as Spirit Guardians', acts on later turns as Midi has it set.
-- With a module before 0.62.0, under Midi-QOL, the card of an area cast from the app while Midi's
+- With a module before 0.61.0, under Midi-QOL, the card of an area cast from the app while Midi's
   Auto Target is on has no Place Template button: the Gamemaster draws the area by hand to see it.
   Auto Target is read as the area is cast: turned on after, the card keeps its button, and pressing
-  it before the damage has Midi target whoever is in the template. From 0.62.0 the card has Place
+  it before the damage has Midi target whoever is in the template. From 0.61.0 the card has Place
   area at once where the app rolls none of the damage, as with no damage at all, and otherwise Place
   area once the damage is rolled (item 175).
 - Under Midi-QOL, the picker's line above the list where the player ticks those in an area, "Your
@@ -1615,7 +1613,7 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   be rolled from the app while the Gamemaster views another scene, or another level than one of its
   targets', unless Allow targets off your screen is on; then Midi applies it only to those their
   screen shows, and the rest are applied from the card.
-- Place area, from module 0.62.0, reads neither a token's elevation nor the scene's levels: an area
+- Place area, from module 0.61.0, reads neither a token's elevation nor the scene's levels: an area
   placed on one level catches a token below it, which its card's line names as in it.
 - The picker lists only the combatants of the encounter shown, and says so: a party member who isn't
   in it can't be targeted from the app, and with no encounter an attack or a spell goes without a
