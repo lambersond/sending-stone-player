@@ -71,13 +71,20 @@ The app alone: nothing here needs the module, and it holds with any.
   that frame, and the layout effect of that render, still marked, places the card by the new `own`.
   A mark cleared at the hook's first frame would leave that render skipped under the hold, the card
   where the old `own` put it; a mark not extended would end a turn's hold before the resize that
-  follows it. A change the resize sets off later still (a companions' row wrapping anew at the new
-  width, measured in a later render) isn't measured through the hold: under the pointer alone commit
-  2 follows it down, and otherwise it's set right as the hold ends (Q7). **The log's
-  `ResizeObserver` isn't among them** (`:109-110`): it's heard as a toast comes, goes or changes
-  size, and as the card's own words or Undo change, and it keeps asking every hold as today, so that
-  neither a result arriving under a focused Roll damage nor Undo appearing under a resting pointer
-  moves anything held.
+  follows it. A resize that crosses 64rem, where the sheet and its column come apart or together,
+  renders the new `own` before that frame instead: the media query's change, heard by
+  `useMediaQuery`'s store (`src/hooks/use-media-query.ts:17`; `SIDE_BY_SIDE`,
+  `src/features/table/hooks/use-table-tabs.ts:6`, `:24`), fires in the same rendering steps before
+  the frame's callbacks; React renders a store's change in a microtask (`forceStoreRerender`'s sync
+  lane, `:8642-8644`, flushed at `:20519`), and `useToastTop`'s continuous update with it (sync
+  lanes taken together, `:1151`). There a first frame's mark would do; the second is for every
+  resize or turn that crosses no such query. A change the resize sets off later still (a companions'
+  row wrapping anew at the new width, measured in a later render) isn't measured through the hold:
+  under the pointer alone commit 2 follows it down, and otherwise it's set right as the hold ends
+  (Q7). **The log's `ResizeObserver` isn't among them** (`:109-110`): it's heard as a toast comes,
+  goes or changes size, and as the card's own words or Undo change, and it keeps asking every hold
+  as today, so that neither a result arriving under a focused Roll damage nor Undo appearing under a
+  resting pointer moves anything held.
 - **Its return:** as `held` is let go, the layout effect measures at once, as today, unless a press
   still holds; as the last press ends or focus leaves a toast area, the next frame measures, so the
   card goes back within a frame of them.
@@ -125,17 +132,26 @@ down to them under a resting pointer. Without companions there's no row, and not
   part 9's press on the card's words, which take no focus, and by Jest.
   `e2e/regress.sh:114`'s want, 157, becomes about 159, set as built.
 - **`e2e/endturn-e2e.mjs`, part 9:** the press on the card's words in the same instant the pointer
-  comes (the 300 ms rest, `:1027`, taken out, as the check now holds without it); the window
-  narrowed from part 9's 1280 (`:901`) to a width that moves the foot the card starts below (390,
-  say, set as built) while focus on Undo holds the card, not the pointer, which a card that moves
-  can leave, and the hold with it: once the window settles, the card's top is the new start below
-  that foot, and the viewport is put back as part 9 puts it (`:1037`); and the game's save asked
-  while the pointer rests on the card, the card moving below the prompt. The save is asked as the
-  prompts suites ask it, by `W.cards.saveCard` (`e2e/companionsaves-e2e.mjs:75`, `:144`;
-  `e2e/prompts-e2e.mjs:256`), which needs `prompts: true` on endturn's campaign (off today,
-  `e2e/endturn-e2e.mjs:84`); what that does to other parts' counts is set as built. About two more
-  in each run where part 9 runs (`e2e/regress.sh:242-244`), set as built; the comment above them
-  says so.
+  comes (the 300 ms rest, `:1027`, taken out, as the check now holds without it); then a phone
+  turned under a card held by focus on Undo, after that press check (`:1030-1031`) and before
+  `undoFromToast` (`:1032`), so that the sheet's scroll and its marked control (`:907-939`), which
+  `again` leans on, are done with: the window made a phone, 390 × 844, and let settle; the pointer
+  moved off the card and focus put on Undo, so that focus holds the card, not the pointer, which a
+  card that moves can leave, and the hold with it; then the phone turned, 844 × 390: once the window
+  settles, the card's top is where a phone turned sideways starts it, below the table's header
+  (`cardStart`'s sideways rule, `src/utils/toast-place.ts:76-79`, `:101`), not below the tabs where
+  it stood. Then Undo by its button at that size (`undoFromToast`), and the marker, the scroll and
+  the viewport put back as `:1033-1037` put them. A turn, not part 9's 1280 narrowed to 390: that
+  crosses 64rem, which renders the new start before the hook's first frame (above), so a mark
+  cleared at that frame would pass it; the turn crosses no media query the table reads through React
+  while part 9 runs (the dice entry's `(max-height: 30rem)`,
+  `src/features/rolling/components/dice-entry/dice-entry-dialog.tsx:36`, `:139`, is read only while
+  a roll's dice are typed in). And the game's save asked while the pointer rests on the card, the
+  card moving below the prompt. The save is asked as the prompts suites ask it, by
+  `W.cards.saveCard` (`e2e/companionsaves-e2e.mjs:75`, `:144`; `e2e/prompts-e2e.mjs:256`), which
+  needs `prompts: true` on endturn's campaign (off today, `e2e/endturn-e2e.mjs:84`); what that does
+  to other parts' counts is set as built. About two more in each run where part 9 runs
+  (`e2e/regress.sh:242-244`), set as built; the comment above them says so.
 
 ## The commits, in order
 
@@ -165,9 +181,9 @@ at once and, Undo blurred, no toast area holds focus.
   prompts, for as long as Chrome leaves focus on a clicked Undo or Roll damage (Q8).
 - **Only the window's resize and a turn bypass the holds,** and only until the second frame after
   the last of them, long enough for React's render of the new start, which comes in a task after the
-  frame the event came in; each marks afresh, so a turn and the resize after it are both measured
-  through. Not the log's `ResizeObserver`, which hears every toast that comes or goes and would undo
-  every hold (Q7).
+  frame the event came in (before it, where the resize crosses 64rem); each marks afresh, so a turn
+  and the resize after it are both measured through. Not the log's `ResizeObserver`, which hears
+  every toast that comes or goes and would undo every hold (Q7).
 - **Follow down, not up,** under a resting pointer: up would move the card from under the pointer
   resting on it.
 
@@ -182,13 +198,14 @@ at once and, Undo blurred, no toast area holds focus.
   built (`ROADMAP.md:1386-1388`). It's recommended all the same, as a card over the prompt's buttons
   can't be answered at all until the pointer leaves, and the card moves only as something new comes
   under it.
-- **Q7, a window resized or a phone turned while held (open):** measured at once through every hold,
-  and by the new start once it's rendered, until the second frame after the last resize or turn
-  (Recommended), while a toast coming or going, or the card's own content changing, still moves
-  nothing held; or kept as built, measured as the hold ends. The first's cost: a change the resize
-  sets off later than that (a companions' row wrapping anew at the new width) isn't measured through
-  the hold; under the pointer alone it's followed down (Q6), and otherwise it's set right as the
-  hold ends.
+- **Q7, a window resized or a phone turned while held (open):** when the window is resized or a
+  phone is turned, the card moves to its new place straight away, even while your pointer or focus
+  is on it (Recommended), while a roll result coming or going, or the card's own words changing,
+  still moves nothing held; or kept as built: the card moves only once you move off it. The first's
+  cost: anything that shifts a moment after the resize (the companions' row re-wrapping at the new
+  width) waits until you move off the card, or, if only the pointer rests on it, the card follows it
+  down (Q6). (In the design, "straight away" lasts until the second frame after the last resize or
+  turn, above.)
 - **Q8, what holds the results (open):** a press in either toast area holds both until it's let go;
   focus in either keeps them where they're drawn against focus moving, keys and scrolls, while they
   still follow the turn's card and the game's prompts (Recommended): enough for 178, with no pause
@@ -247,10 +264,13 @@ The T10a press checks fail with commit 1 reverted on a scratch build: they prove
 Chromium focuses the pressed button. Part 9's same-instant press on the card's words, which take no
 focus, proves the press hold: it fails with commit 1 reverted and the rest taken out (item 180 as
 found). That failure is a race, seen once (`ROADMAP.md:1397-1398`), so the proof is run five times
-and the failures recorded; a proof that fails in none is said so, not counted. Part 9's resize check
+and the failures recorded; a proof that fails in none is said so, not counted. Part 9's turn check
 fails with commit 1's resize path reverted; on a scratch build whose mark is cleared at the hook's
-first frame, it should fail as the render comes after that frame, a race too, so it's run five times
-and the failures recorded, as above. Its save check fails with commit 2 reverted.
+first frame it fails too, and not as a race: the turn crosses no media query the table reads through
+React, so the new start renders in a task after that frame in every run (a narrowing from 1280
+crosses 64rem, renders it before that frame, and couldn't fail so). So that proof is run three
+times, each result recorded, and one that passes is said so. Its save check fails with commit 2
+reverted.
 
 ## Documents
 

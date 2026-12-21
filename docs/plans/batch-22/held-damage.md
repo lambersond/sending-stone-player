@@ -103,7 +103,7 @@ None.
 - **Harness, `alone.mjs` case 15** (Flame Pillar, a 1st-level spell, its later part 2d6 and a d6 a
   level, `:1194`, its parts given their 2d6 labels as above), in all three of its runs (`X=1`,
   `MIDI=1`, `X=1 DND5E6=1`): the later part's row `damage` is 2d6 not held; 4d6 held at the 3rd;
-  3d6 held at the 2nd; 2d6 held at its own level, a clone at scaling 0 changing nothing; each part
+  3d6 held at the 2nd; 2d6 held at its own level, no clone made, the part as it is; each part
   of type fire, as `damageOf` reads the label's `damageType`.
 - **Harness, a forward:** neither `alone.mjs` nor `in-foundry.mjs` has a forward to a held part
   (case 15's parts are `pillar-save`, `pillar-burn` and `pillar-flare`), so case 15 gains one on

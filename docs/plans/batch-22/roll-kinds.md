@@ -109,15 +109,22 @@ if (systemTyped(message)) {
   `"damage"` or `"healing"`), a card or roll on which it names no targets (an enchantment's card,
   Midi-QOL's enchantment card, a utility's formula roll) has `messageType` `"usage"` or `"generic"`,
   and a hit die from the app `"hitDie"`, where each had none."
-- **`targets`** (`:1277`), whose "under dnd5e 6 from `system.targets`" isn't true where the module's
-  flags name them: "Since module 0.62.0, under dnd5e 6, the module's own `flags.dnd5e.targets` where
-  they're an array (on its cards, attacks and damage from the app: the player's picks, or `[]` where
-  it names none), else `system.targets`, `uuid` their `actor`."
+- **`targets`** (`:1277`), whose "under dnd5e 6 from `system.targets`" hasn't been true where the
+  module's flags name them since dnd5e 6 was first read (module 0.30.0, whose `said` rule read such
+  a message from its flags, and whose cards and attacks carried `flags.dnd5e.targets`): corrected
+  with no stamp, as what has always held, "under dnd5e 6, the module's own `flags.dnd5e.targets`
+  where they're an array (on its cards, attacks and damage from the app: the player's picks, or `[]`
+  where it names none), else `system.targets`, `uuid` their `actor`". The one case 0.62.0 changes,
+  flags of the module's with no `targets` array, now `system.targets` where they were none, is the
+  entry's: no message the module sends has targets in `system` there (a hit die from the app names a
+  roll alone, and its `system` no targets).
 - **Additions within protocol 2:** "Module 0.62.0, under dnd5e 6, tells a chat message by its own
-  type and data even where the module's own `flags.dnd5e` are on it, so an attack from the app has
-  its `roll` and its hit or miss again, total cover a miss, its damage its `roll`, a card or formula
+  type and data even where the module's own `flags.dnd5e` are on it, so an attack from the app now
+  has its `roll` and its hit or miss, total cover a miss, its damage its `roll`, a card or formula
   roll that names no targets has its `messageType`, and a hit die from the app its `"hitDie"`; its
-  `targets` stay the module's where it names them: the player's picks, or none."
+  `targets` stay the module's where its flags hold a `targets` array, the player's picks or none,
+  and are `system.targets` where they hold none, as on a hit die from the app, whose `system` names
+  none either."
 
 Nothing a listener must adapt to: an older app reads the fields it always has. The app tells a use's
 card by `message.type` `'usage'` as well as by `messageType` (`src/utils/table-view.ts:394-396`), so
@@ -161,7 +168,7 @@ None.
   the app was told it before the area is placed (`before`, `:598`) has `messageType` `"usage"` and
   `roll` null (both null at cdc24f2, as the second critique's run of A4 there printed them), and its
   targets the four picks, Goblin, Orc, Wolf and Bandit. Under `MIDI=1 DND5E6=1` those are the flags'
-  that `ownCard` writes on Midi's use card (`scripts/command-uses.mjs:1436`), while its `system`
+  that `ownCard` writes on Midi's use card (`scripts/command-uses.mjs:1435`), while its `system`
   names only the three drawn (the Bandit is on another scene, `test/fvtt/area-check.mjs:452`, and
   `offCanvasTargets` is on under Midi, `:538`): so the case shows the flags winning, the Bandit
   kept. Under `X=1 DND5E6=1` flags and `system` both name the four.
@@ -176,9 +183,10 @@ None.
 ## Documents
 
 The module's README.md, `chat-data.mjs`'s Layout row, if its words go untrue; PROTOCOL.md as above.
-The app's CHANGELOG under `## v0.62.0-rc`, Fixes, its line naming both what the chat shows again
-(Hit and Miss on the module's own attacks under dnd5e 6) and what the table view gains (those
-attacks' and their damage's action and item, as under dnd5e 5); ROADMAP's done record for item 183.
+The app's CHANGELOG under `## v0.62.0-rc`, Fixes, its line naming both what the chat now shows (Hit
+and Miss on the module's own attacks under dnd5e 6, which it never showed there) and what the table
+view gains (those attacks' and their damage's action and item, as under dnd5e 5); ROADMAP's done
+record for item 183.
 
 ## To check at the table
 
