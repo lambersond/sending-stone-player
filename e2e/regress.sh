@@ -429,12 +429,15 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # spent, given back. Item 181: the held save's damage on its own, its chip asking nothing, no slot
 # named, rolled at the 4th held, 4d8 = 24 with sixes, no slot spent, Thorin's concentration kept;
 # with module 0.58.0 its slot chips, rolled at the preset with nothing spent.
-run summons 80 SHOTS=$O/shots-summons
-run summons 70 MIDI=1
-run summons 79 DND5E6=1
+# Batch 22 (module 0.62.0), item 184: that chip's name holds 4d8 at the 4th, the save's row's damage
+# at the level held, one more in each run that reads it (all but SKEW=053 and SKEW=057); with
+# module 0.58.0, 3d8.
+run summons 81 SHOTS=$O/shots-summons
+run summons 71 MIDI=1
+run summons 80 DND5E6=1
 run summons 6 SKEW=053 MODULE=$O/module-0.53.0
 run summons 38 SKEW=057 MODULE=$O/module-0.57.0
-run summons 62 SKEW=058 MODULE=$O/module-0.58.0
+run summons 63 SKEW=058 MODULE=$O/module-0.58.0
 # Guest access (v0.61, item 107): the Gamemaster lends Bob's Thorin to Carol, who plays Vex; the
 # form's words, the toast, "Played by Carol" and focus; Carol's list, her strip, the Lent pill,
 # Thorin's own sheet and her cog's Give back, at 390 and 360; her Perception check made in Foundry

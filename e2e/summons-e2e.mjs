@@ -37,7 +37,8 @@
 //    spell's 3d8, a d8 more a level above the 3rd) while it's held: its chip asking nothing, no
 //    slot named, rolled at the 4th, 4d8 = 24 with sixes, no slot spent, Thorin's concentration
 //    kept. With module 0.58.0, its picker's slot chips, rolled at the one preset with nothing
-//    spent.
+//    spent. Since module 0.62.0 (item 184), its chip's name holds 4d8 at the 4th, as its row's
+//    damage is at the level held; with module 0.58.0, 3d8.
 // 9. Since v0.58 (item 130), the creature of a summoning by Challenge Rating chosen in the app, from the
 //    campaign's compendium (transform5e.mjs's pack stand-in): Conjure Animals at the 3rd as "2 ×
 //    Challenge Rating of 1 or lower", Choose…, its six Beasts strongest first, searched and checked
@@ -872,6 +873,11 @@ part('8. a summoning whose creature is lost')
         throw new Error(`no damage chip going on its own: its row's buttons ${JSON.stringify(rowButtons)}; its sheet's ${JSON.stringify(plans).slice(0, 1500)}`)
       }
       const chipName = await damageChip.getAttribute('aria-label')
+      // New (item 184): its chip's name holds its damage at the level held, the 4th's 4d8, as the
+      // row's damage is from module 0.62.0; with module 0.58.0, the spell's own 3d8.
+      const chipDice = SKEW058 ? '3d8' : '4d8'
+      check(chipName?.endsWith(` damage, ${chipDice}, goes to the table on its own`),
+        SKEW058 ? `with module 0.58.0 its chip's name holds the spell's own 3d8 ("${chipName}")` : `its chip's name holds the 4th's 4d8, its damage at the level held ("${chipName}")`)
       const slotsBefore = slots()
       const concentratingNow = concentrations()
       /** What the picker asked, if it opened: its rows of chips and its switch's words. */
