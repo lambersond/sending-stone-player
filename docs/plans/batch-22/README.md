@@ -85,28 +85,31 @@ Each area plan holds its design whole; in short:
   follows a lower one, down only, never during a press, so the game's prompts or the tabs moving
   down aren't left under it, though Undo then moves from under the resting pointer, the prompt's
   button coming into its place; focus inside it keeps its whole place, as you ruled on 2026-12-14
-  (Q6). A window resized or a phone turned is measured at once through every hold, by the new start;
-  a toast coming or going, or the card's own words changing, still moves nothing held (Q7). A pane
-  with no sheet yet,
-  the character's with none or a companion's whose sheet hasn't come, hands up the companions' row
-  for the card to start below, as a pane with a sheet hands up its tabs (Q9).
+  (Q6). A window resized or a phone turned is measured at once through every hold, and by the new
+  start once React renders it, each resize or turn setting the holds aside until the second frame
+  after the last of them; a toast coming or going, or the card's own words changing, still moves
+  nothing held (Q7). A pane with no sheet yet, the character's with none or a companion's whose
+  sheet hasn't come, hands up the companions' row for the card to start below, as a pane with a
+  sheet hands up its tabs (Q9).
 - **Item 182:** in the module, a predicate of its own, `midiTransformsTargets`, says which
-  transformations Midi-QOL makes only at their targets: Midi's own (`isMidiActivity`) whose mode
-  isn't dnd5e 6's `"form"`, which dnd5e puts on its user whoever is targeted (6.0.5
-  `transform.mjs:216-225`). The refusal "target", which only Midi's
-  own reach (dnd5e's own transformation goes by dnd5e's path, posted at no one already,
+  transformations Midi-QOL makes only at their targets: Midi's own (`isMidiActivity`) but, under
+  dnd5e 6 alone, those of mode `"form"`, which dnd5e puts on its user whoever is targeted (6.0.5
+  `transform.mjs:216-225`, reached from the card's Transform). The refusal "target", which only
+  Midi's own reach (dnd5e's own transformation goes by dnd5e's path, posted at no one already,
   `scripts/command-uses.mjs:185-190`), asks it in place of every transformation, so that Midi's own
-  of mode `"form"` falls to the general rule (Q3), and a marked one of Midi's on its user alone is
-  cast at their token as an unmarked one is (Q4). To an app that answers `inFoundry` 3, a marked use
-  the predicate holds for, not on its user alone, carries `targets.someone: true`, which the app
-  reads as it reads `atOnce` (Q1): no "No target" in its picker and, with no one listed, no Cast;
-  and its picker opens for it, as it opens for a use cast at once (`asks`).
+  of mode `"form"` under dnd5e 6 falls to the general rule (Q3), and a marked one of Midi's on its
+  user alone is cast at their token as an unmarked one is (Q4). To an app that answers `inFoundry`
+  3, a marked use the predicate holds for, not on its user alone, carries `targets.someone: true`,
+  which the app reads as it reads `atOnce` (Q1): no "No target" in its picker and, with no one
+  listed, no Cast; and its picker opens for it, as it opens for a use cast at once (`asks`).
 - **Item 183:** where dnd5e 6 types a message, its source is built from its own data whatever the
   module's flags on it say, keeping only the player's picks and, where the data has none, the item
   and activity from the flags. An attack from the app reaches the app's chat with its hit or miss
   again; one at total cover reads Miss, as dnd5e 6's card draws it (a call: `coveredOutcome` already
   says so of a typed message). A card or formula roll on which the module names no targets has its
-  `messageType` again, and a hit die from the app has `"hitDie"`, where it had none.
+  `messageType` again, and a hit die from the app has `"hitDie"`, where it had none. The app's table
+  view, which names a row by its `roll`, names the module's own attacks, damage and healing from the
+  app by their action and the item, as under dnd5e 5, where today their `roll` is none.
 - **Item 184:** in the module (a call: its `tableDamage` is already worked out there, since 0.61.0),
   a held spell's later part's row damage is dnd5e's label of a clone scaled to the level held, for
   every app, as what it rolls already is; a forward keeps its target's own.
@@ -172,12 +175,14 @@ Each module commit writes its PROTOCOL.md entries with its code (module CLAUDE.m
 (`PROTOCOL.md:1971`), after 0.61.0's. In all, four places and four entries:
 
 - **183:** the dnd5e fields `messageType` and `roll` (`:1274-1275`): under dnd5e 6, read from the
-  message's own data even where the module's own flags are on it; so a card or formula roll on which
-  the module names no targets (an enchantment's card, Midi-QOL's enchantment card, a utility's
-  formula roll) has `messageType` `"usage"` or `"generic"`, and a hit die from the app `"hitDie"`,
-  where each had none, which the app, reading a card by its `type` too
-  (`src/utils/table-view.ts:394-396`), shows as before. Its `targets` stay the module's where it
-  names them. An entry.
+  message's own data even where the module's own flags are on it; so the module's own attacks and
+  damage have their `roll`, which the app's table view names them by, as under dnd5e 5; and a card
+  or formula roll on which the module names no targets (an enchantment's card, Midi-QOL's
+  enchantment card, a utility's formula roll) has `messageType` `"usage"` or `"generic"`, and a hit
+  die from the app `"hitDie"`, where each had none, which the app, reading a card by its `type` too
+  (`src/utils/table-view.ts:394-396`), shows as before. The `targets` row (`:1277`), "under dnd5e 6
+  from `system.targets`", is made true: the module's own `flags.dnd5e.targets` where they're an
+  array, else `system.targets`. An entry.
 - **184:** the actions cell's `damage` (`:477`), "its damage or healing as dnd5e labels it", gains
   "at the level held, for a held spell's later part, to every app"; `heldAt`'s row (`:527`) says the
   row's `damage` agrees with it. An entry.
@@ -224,38 +229,40 @@ differ:
   given their 2d6 labels. The stand-in `activity5e.mjs` gains labels that follow a scaled clone's
   parts.
 - `in-foundry.mjs` (182): under `MIDI=1` and `MIDI=1 DND5E6=1`, the predicate's rows (Midi's mode
-  `"form"` at no one and at a creature, a marked Midi transformation on its user alone at their
-  token, one of mode `"form"` too, F20 kept, and dnd5e's own at no one as a regression row) and the
-  mark's (at 3 under Midi and not at 2, never without Midi, never on its user alone, and agreeing
-  with the refusal).
+  `"form"` at no one and at a creature under dnd5e 6, and at no one under dnd5e 5.3.3 still refused,
+  a marked Midi transformation on its user alone at their token, one of mode `"form"` too, F20 kept,
+  and dnd5e's own at no one as a regression row) and the mark's (at 3 under Midi and not at 2, never
+  without Midi, never on its user alone, agreeing with the refusal while Requires Targets is at
+  none, and absent from F22's use, which Requires Targets "always" refuses).
 
 ### Jest
 
 Colocated and nonredundant (the app's CLAUDE.md §8). `toast-holds`: about a dozen cases in
 `use-clear-of-focus.test.ts` (new), `roll-toasts.test.tsx`, `turn-toast.test.tsx` and the panes'
 tests, among them the pointer's arrival, a press and a blur in one `act` (180); two 178 cases, one
-for the press hold (the ring taken away or focus on the body) and one for the focus hold (focus on
-× or Roll damage after the release); the log resized while held moving nothing, with
-`ResizeObserver` mocked callable; a window resize with `own` changing placed by the new `own`; `own`
-followed under focus in a toast area; and a hidden `NoSheet` handing up nothing; no assertion
-changes, the card's return as pointer and focus leave (`turn-toast.test.tsx:344-380`) staying "at
-once". `midi-someone`: `someoneOf`'s table, `whomOf`'s rows with `someone` from the mark, `asks`
-with the mark and no combat, an integration case in `transforms.integration.test.tsx` (the picker
-opened, no No target and no Cast), the activity schema, and the route test's answer with the golden
-routes snapshot.
+for the press hold (the ring taken away or focus on the body) and one for the focus hold (focus on ×
+or Roll damage after the release); the log resized while held moving nothing, with `ResizeObserver`
+mocked callable; in the browser's order, a window resize while held, a frame, then `own` changing in
+a later `act`, placed by the new `own`, and a turn followed a frame later by a resize, placed by the
+last; `own` followed under focus in a toast area; and a hidden `NoSheet` handing up nothing; no
+assertion changes, the card's return as pointer and focus leave (`turn-toast.test.tsx:344-380`)
+staying "at once". `midi-someone`: `someoneOf`'s table, `whomOf`'s rows with `someone` from the
+mark, `asks` with the mark and no combat, an integration case in `transforms.integration.test.tsx`
+(the picker opened, no No target and no Cast), the activity schema, and the route test's answer with
+the golden routes snapshot.
 
 ### The e2e
 
 Each change lands with its area, paired where it reads new module behaviour. Wants are set as built,
 from each run's own count; these are the plan's:
 
-| Suite, run                                         | Want now                                            | Change                                                                                                                                                                                      | Area         |
-| -------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| `results DND5E6=1` (`e2e/regress.sh:174`)          | 12                                                  | One `expect`: an attack with the module's own flags, hit and miss. About 13.                                                                                                                | roll-kinds   |
-| `summons`, the runs where part 8b reads the chip   | 80, 70 (`MIDI=1`), 79 (`DND5E6=1`), 62 (`SKEW=058`) | Part 8b: the held save's chip names 4d8 at the 4th (3d8 with module 0.58.0). One more in each run that reads it.                                                                            | held-damage  |
-| `summons`, every run (`:409-419`)                  | unchanged                                           | The answer's `inFoundry` 3: a value, no count.                                                                                                                                              | midi-someone |
-| `toasts` (`:114`)                                  | 157                                                 | T10a: a press on a stepped result's × and Roll damage held until let go. About 159.                                                                                                         | toast-holds  |
-| `endturn`, the runs where part 9 runs (`:242-244`) | 85, 89, 85                                          | Part 9: the press in the same instant, the resize while held, a save asked by `W.cards.saveCard` under a held card (`prompts: true` on its campaign). About two more in each, set as built. | toast-holds  |
+| Suite, run                                         | Want now                                            | Change                                                                                                                                                                                                                                                     | Area         |
+| -------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `results DND5E6=1` (`e2e/regress.sh:174`)          | 12                                                  | One `expect`: an attack with the module's own flags, hit and miss. About 13.                                                                                                                                                                               | roll-kinds   |
+| `summons`, the runs where part 8b reads the chip   | 80, 70 (`MIDI=1`), 79 (`DND5E6=1`), 62 (`SKEW=058`) | Part 8b: the held save's chip names 4d8 at the 4th (3d8 with module 0.58.0). One more in each run that reads it.                                                                                                                                           | held-damage  |
+| `summons`, every run (`:409-419`)                  | unchanged                                           | The answer's `inFoundry` 3: a value, no count.                                                                                                                                                                                                             | midi-someone |
+| `toasts` (`:114`)                                  | 157                                                 | T10a: a press on a stepped result's × and Roll damage held until let go. About 159.                                                                                                                                                                        | toast-holds  |
+| `endturn`, the runs where part 9 runs (`:242-244`) | 85, 89, 85                                          | Part 9: the press in the same instant, the window narrowed under a card held by focus on Undo, its top against the new foot, a save asked by `W.cards.saveCard` under a held card (`prompts: true` on its campaign). About two more in each, set as built. | toast-holds  |
 
 "64 suites, 152 runs" (`e2e/README.md:5`) stays.
 
@@ -265,17 +272,17 @@ Nine, each **open**, with what's recommended. With no answer by the commit a que
 recommended answer is built, but for Q1, which gates `midi-someone`'s module commit 2 and its app
 commit: those wait for it. Words a player sees are yours; those here are proposals.
 
-| Q   | Item | The question                                                                                                                                                                                                                                                                                                           | Options (the recommended first)                                                                                                                                                                                                                                          | Gates                                      |
-| --- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
-| Q1  | 182  | How should the app learn that a transformation finished in Foundry needs someone under Midi-QOL?                                                                                                                                                                                                                       | A new mark, `targets.someone`, sent to an app that answers `inFoundry` 3 (Recommended); stop offering such spells under Midi; leave it to the refusal after sending, as today                                                                                            | `midi-someone` module commit 2, app commit |
-| Q2  | 182  | Should the mark also say so of a use Midi's Requires Targets refuses at no one?                                                                                                                                                                                                                                        | Transformations only now, Requires Targets a new item (Recommended); also under "always"; also under "combat" and "tokens"                                                                                                                                               | `midi-someone` module commit 2             |
-| Q3  | 182  | A Midi-QOL transformation that turns its caster into a form (dnd5e 6's "form" mode, which dnd5e puts on the caster whoever is picked) but can be aimed at others: with no one picked, should it go ahead, where today it's refused for want of a target? One aimed only at the caster is cast at the caster, as in Q4. | It goes ahead (Recommended), as dnd5e itself would turn the caster; keep refusing it; stop offering it under Midi                                                                                                                                                        | `midi-someone` module commit 1             |
-| Q4  | 182  | Should a marked transformation of Midi's own on its user alone be cast at their token, as an unmarked one is since module 0.59.0?                                                                                                                                                                                      | Fold it in here (Recommended); a new item                                                                                                                                                                                                                                | `midi-someone` module commit 1             |
-| Q5  | 182  | What should the picker say when a transformation needs someone and no one is listed?                                                                                                                                                                                                                                   | Today's words for a use that needs someone (Recommended); proposed: "The game needs someone to transform."; proposed: "Midi-QOL transforms only those you target."                                                                                                       | `midi-someone` app commit                  |
-| Q6  | 179  | While the turn's card holds, what should it do when what it starts below moves down? Following moves Undo from under a resting pointer, the prompt's button coming into its place; only a press already begun holds the card.                                                                                          | Follow it down under a resting pointer, never during a press, and keep its place while focus is in it (Recommended); keep its place as built; follow under focus too; let its time run again                                                                             | `toast-holds` commit 2                     |
-| Q7  | 179  | A window resized or a phone turned while the card holds?                                                                                                                                                                                                                                                               | Measured at once through every hold, by the new start, while a toast coming or going still moves nothing held (Recommended); kept as built, measured as the hold ends                                                                                                    | `toast-holds` commit 1                     |
-| Q8  | 178  | What should hold the roll results where they are?                                                                                                                                                                                                                                                                      | A press in either toast area holds both until it's let go; focus in either keeps them where they're drawn against focus, keys and scrolls, while they still follow the turn's card and the game's prompts (Recommended); also the pointer resting on them; a press alone | `toast-holds` commit 1                     |
-| Q9  | 179  | Should a pane with no sheet yet hand up the companions' row, for the card to start below it?                                                                                                                                                                                                                           | Yes (Recommended); no, as batch 19's "No sheet" point left it (`docs/plans/batch-19/README.md:352-353`)                                                                                                                                                                  | `toast-holds` commit 3                     |
+| Q   | Item | The question                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Options (the recommended first)                                                                                                                                                                                                                                                                              | Gates                                      |
+| --- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| Q1  | 182  | How should the app learn that a transformation finished in Foundry needs someone under Midi-QOL?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Foundry tells the app beforehand that the spell needs someone, so the picker asks for a target before anything is sent; an app not yet updated keeps today's behaviour, the spell refused after sending (Recommended); stop offering such spells under Midi; leave it to the refusal after sending, as today | `midi-someone` module commit 2, app commit |
+| Q2  | 182  | Should the mark also say so of a use Midi's Requires Targets refuses at no one?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Transformations only now, Requires Targets a new item (Recommended); also under "always"; also under "combat" and "tokens"                                                                                                                                                                                   | `midi-someone` module commit 2             |
+| Q3  | 182  | A Midi-QOL transformation that turns its caster into a form (dnd5e 6's "form" mode, which dnd5e puts on the caster whoever is picked) but can be aimed at others: with no one picked, should it go ahead, where today it's refused for want of a target? One aimed only at the caster is cast at the caster, as in Q4. The module's stand-in, read from Midi's source but not tried, has Midi leave this mode to dnd5e, which turns the caster when the card's Transform is clicked; whether real Midi does is a table check. Under dnd5e 5 such a "form" is a creature's, refused at no one as today. | It goes ahead (Recommended), as dnd5e itself would turn the caster; keep refusing it; stop offering it under Midi                                                                                                                                                                                            | `midi-someone` module commit 1             |
+| Q4  | 182  | Should a marked transformation of Midi's own on its user alone be cast at their token, as an unmarked one is since module 0.59.0?                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Fold it in here (Recommended); a new item                                                                                                                                                                                                                                                                    | `midi-someone` module commit 1             |
+| Q5  | 182  | What should the picker say when a transformation needs someone and no one is listed?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Today's words for a use that needs someone (Recommended); proposed: "The game needs someone to transform."; proposed: "Midi-QOL transforms only those you target."                                                                                                                                           | `midi-someone` app commit                  |
+| Q6  | 179  | While the turn's card holds, what should it do when what it starts below moves down? Following moves Undo from under a resting pointer, the prompt's button coming into its place; only a press already begun holds the card.                                                                                                                                                                                                                                                                                                                                                                          | Follow it down under a resting pointer, never during a press, and keep its place while focus is in it (Recommended); keep its place as built; follow under focus too; let its time run again                                                                                                                 | `toast-holds` commit 2                     |
+| Q7  | 179  | A window resized or a phone turned while the card holds? A change it sets off more than two frames later (a companions' row wrapping anew) waits for the hold to end, or, under the pointer alone, is followed down (Q6).                                                                                                                                                                                                                                                                                                                                                                              | Measured at once through every hold, and by the new start once it's rendered, until the second frame after the last resize or turn, while a toast coming or going still moves nothing held (Recommended); kept as built, measured as the hold ends                                                           | `toast-holds` commit 1                     |
+| Q8  | 178  | What should hold the roll results where they are?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | A press in either toast area holds both until it's let go; focus in either keeps them where they're drawn against focus, keys and scrolls, while they still follow the turn's card and the game's prompts (Recommended); also the pointer resting on them; a press alone                                     | `toast-holds` commit 1                     |
+| Q9  | 179  | Should a pane with no sheet yet hand up the companions' row, for the card to start below it?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Yes (Recommended); no, as batch 19's "No sheet" point left it (`docs/plans/batch-19/README.md:352-353`)                                                                                                                                                                                                      | `toast-holds` commit 3                     |
 
 Why each is recommended, and what each changes, is in its area plan's "Questions for the owner".
 
@@ -300,11 +307,13 @@ real reading.
 4. **Item 182, with Midi-QOL (your table):** a transformation that Midi transforms only at its
    targets, marked Used in Foundry, out of a fight: its picker offers no No target and says why; in
    a fight, at a target, it's posted. Under dnd5e 6, a transformation of Midi's of mode "form" that
-   can be aimed at others goes with no one picked, and the caster takes the form, as dnd5e 6 would
-   turn them. A marked Midi transformation on its caster alone, as Wild Shape is, is cast at the
-   caster.
+   can be aimed at others goes with no one picked, and the card's Transform, clicked in Foundry,
+   turns the caster, as dnd5e 6 would. A marked Midi transformation on its caster alone, as Wild
+   Shape is, is cast at the caster.
 5. **Item 183, at a dnd5e 6 world:** an attack from the app at two targets shows Hit or Miss on each
-   in the app's chat; one under total cover shows Miss. With Midi-QOL there too, the same.
+   in the app's chat; one under total cover shows Miss. The app's table view names the attack's row
+   and its damage's by their action and the item, as at a dnd5e 5 world. With Midi-QOL there too,
+   the same.
 6. **Item 184:** cast the 2024 Conjure Animals at the 4th and, while it's held, look at its Save's
    row: its damage chip says 4d10, not 3d10; with this device not sending rolls to the game, tapping
    the chip throws 4d10.
@@ -317,14 +326,18 @@ real reading.
   (`test/fvtt/midi-fake.mjs:759`), read as the card is, and `area-check.mjs`'s new case reads Midi's
   use card under `MIDI=1 DND5E6=1`; what real Midi writes under dnd5e 6 is known only from the
   table's check 5.
-- **Mode "form" under Midi-QOL** isn't in the stand-in: whether Midi transforms only its targets for
-  one isn't known from the module's code. Q3's answer posts it as any use; if Midi refuses it at no
-  one, Midi's own refusal shows in Foundry, nothing is spent, and check 4 finds it.
+- **Mode "form" under Midi-QOL** rests on the stand-in's reading of Midi's source, not tried
+  (`test/fvtt/transform5e.mjs:560-576`: under dnd5e 6 Midi leaves it to dnd5e, and the card's
+  Transform turns the caster). Q3's answer posts it as any use; if real Midi refuses it at no one,
+  Midi's own refusal shows in Foundry, nothing is spent, and check 4 finds it.
 - **The toasts' hook takes more on.** The press guard, the focus hold and the window's resize and
   turn go into `useClearOfFocus` (`src/hooks/use-clear-of-focus.ts`), with their listeners, the
   card's pointer hold staying its own; a release that's never heard (a press dragged out of the
   window) is caught by `pointercancel`, `lostpointercapture` and the window's `blur`, each tested.
-  The log's `ResizeObserver` keeps asking every hold, as it hears every toast that comes or goes.
+  The log's `ResizeObserver` keeps asking every hold, as it hears every toast that comes or goes. A
+  resize or turn marks the toasts until the second frame after the last, which covers React's render
+  of the new start; a change it sets off later (a companions' row wrapping anew) isn't measured
+  through a hold.
 - **A held part's label from a scaled clone** costs a clone per held row as a sheet is built, as
   `stepCost` and `forwardCount` already do (`scripts/sheet-rolls.mjs:1169`, `:1670`); only rows of a
   spell its character concentrates on, a handful.
@@ -376,10 +389,12 @@ The planner's calls, each the plan's until you say otherwise:
   `inFoundry` format, 3, rather than a new feature key: it's a mark on uses finished in Foundry,
   which `inFoundry` already governs (`midi-someone.md`).
 - **The predicate lives in `target-counts.mjs`,** Ground, beside `midiRequiresTargets` and
-  `midiHoldsCount`, reading `activity.transform?.mode` itself: `transformMode` is in
-  `sheet-transform.mjs`, layer 4, which Ground may not import. Its header comment and its line in
-  `test/import-layers.mjs`'s `LAYERS` (`:94`), which say it holds more targets than a count, are
-  rewritten in commit 1 to name the predicate too.
+  `midiHoldsCount`, reading `activity.transform?.mode` itself (`transformMode` is in
+  `sheet-transform.mjs`, layer 4, which Ground may not import) and dnd5e's generation from
+  `dnd5e-generation.mjs`, Ground too, an import it gains: mode `"form"` is the user's own under
+  dnd5e 6 alone. Its header comment and its line in `test/import-layers.mjs`'s `LAYERS` (`:94`),
+  which say it imports only `midi-economy.mjs` and holds more targets than a count, are rewritten in
+  commit 1 to name the import and the predicate too.
 - **The card's return:** at once as `held` is let go, as today; within a frame as a press ends or
   focus leaves a toast area. No assertion changes (`toast-holds.md`).
 - **Two of the first draft's questions are calls:** total cover reads Miss, as `coveredOutcome`
@@ -419,8 +434,14 @@ batch yet":
 - **Requires Targets in the mark:** a use that Midi-QOL's Requires Targets would refuse at no one,
   marked as `someone` is, if Q2 is answered as recommended.
 - **The `activity5e.mjs` stand-in and dnd5e 6's typed messages:** the stand-in's world posts a typed
-  message's flags as given; making its own attacks write what the module writes under dnd5e 6 would
-  let other harnesses read 183's path.
+  message's flags as given, and under `DND5E6=1` its `use` writes dnd5e 5's `flags.dnd5e`
+  (`activity`, `item`, and `targets`, `[]` unless a harness turns on `port.targets`) on 6's use
+  cards too (`test/fvtt/activity5e.mjs:676`, `:638-644`), where 6.0.5 writes only `system`
+  (`module/documents/activity/mixin.mjs:239-243`). So a card the module names no targets on
+  (Midi-QOL's use card without `ownCard`, dnd5e's own) is read from those flags in the harness, not
+  from `system` as under real dnd5e 6, and no case can show 183's `system` path for it. Under
+  `DND5E6=1` its `use` should write only `system`, as 6.0.5 does, and its own attacks what the
+  module writes, so that the harnesses read 183's paths.
 - **A held utility part's own roll** (`rollFormula`) is sent at the spell's own level, as 184's
   damage was; found planning 184, the same fix's kin.
 

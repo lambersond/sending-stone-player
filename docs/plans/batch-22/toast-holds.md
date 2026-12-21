@@ -58,16 +58,26 @@ The app alone: nothing here needs the module, and it holds with any.
   in the hook's layout effect (`use-clear-of-focus.ts:83-87`). The press covers the one instant that
   copy comes too late for (180). The roll results pass no `held` (Q8).
 - **A window resized or a phone turned** is measured through every hold (Q7): a card past the new
-  floor or off a turned phone is worse than one that moves. The window's `resize` and
-  `orientationchange` (which the hook comes to hear, as `useToastTop` does,
-  `use-toast-top.ts:83-84`) mark the toasts resized until the frame after; while marked, both the
-  frame's measure and the layout effect for a change of `own` measure held or not. `useToastTop`
-  sets the new `own` from the same events (`:83-84`) in a render that may come after the hook's
-  frame, so the layout effect then places the card by the new `own`, not the frame by the old one
-  (`wanted.current`, `:81`). **The log's `ResizeObserver` isn't among them** (`:109-110`): it's
-  heard as a toast comes, goes or changes size, and as the card's own words or Undo change, and it
-  keeps asking every hold as today, so that neither a result arriving under a focused Roll damage
-  nor Undo appearing under a resting pointer moves anything held.
+  floor or off a turned phone is worse than one that moves. Each `resize` or `orientationchange` of
+  the window (which the hook comes to hear, as `useToastTop` does, `use-toast-top.ts:83-84`) marks
+  the toasts resized afresh, a mark already set extended, until the second frame after the last of
+  them; while marked, both the frame's measure and the layout effect for a change of `own` measure
+  held or not. Two frames, not one, for the order the browser and React keep: the window's `resize`
+  fires in a frame's rendering steps, before that frame's animation callbacks, so the hook's measure
+  (`:96-99`, asked from `:108`) runs in that same frame by the old `own` (`wanted.current`, `:81`);
+  `useToastTop` sets the new `own` from the same event (`:83-84`), an update React doesn't render in
+  the event's task (react-dom 19.3.0 gives `resize` its continuous priority and `orientationchange`
+  its default, `cjs/react-dom-client.development.js:26319-26327`), so it renders in a task after
+  that frame, and the layout effect of that render, still marked, places the card by the new `own`.
+  A mark cleared at the hook's first frame would leave that render skipped under the hold, the card
+  where the old `own` put it; a mark not extended would end a turn's hold before the resize that
+  follows it. A change the resize sets off later still (a companions' row wrapping anew at the new
+  width, measured in a later render) isn't measured through the hold: under the pointer alone commit
+  2 follows it down, and otherwise it's set right as the hold ends (Q7). **The log's
+  `ResizeObserver` isn't among them** (`:109-110`): it's heard as a toast comes, goes or changes
+  size, and as the card's own words or Undo change, and it keeps asking every hold as today, so that
+  neither a result arriving under a focused Roll damage nor Undo appearing under a resting pointer
+  moves anything held.
 - **Its return:** as `held` is let go, the layout effect measures at once, as today, unless a press
   still holds; as the last press ends or focus leaves a toast area, the next frame measures, so the
   card goes back within a frame of them.
@@ -115,13 +125,17 @@ down to them under a resting pointer. Without companions there's no row, and not
   part 9's press on the card's words, which take no focus, and by Jest.
   `e2e/regress.sh:114`'s want, 157, becomes about 159, set as built.
 - **`e2e/endturn-e2e.mjs`, part 9:** the press on the card's words in the same instant the pointer
-  comes (the 300 ms rest, `:1027`, taken out, as the check now holds without it); the window resized
-  while the pointer rests on the card, measured at once; and the game's save asked while the pointer
-  rests on the card, the card moving below the prompt. The save is asked as the prompts suites ask
-  it, by `W.cards.saveCard` (`e2e/companionsaves-e2e.mjs:75`, `:144`; `e2e/prompts-e2e.mjs:256`),
-  which needs `prompts: true` on endturn's campaign (off today, `e2e/endturn-e2e.mjs:84`); what that
-  does to other parts' counts is set as built. About two more in each run where part 9 runs
-  (`e2e/regress.sh:242-244`), set as built; the comment above them says so.
+  comes (the 300 ms rest, `:1027`, taken out, as the check now holds without it); the window
+  narrowed from part 9's 1280 (`:901`) to a width that moves the foot the card starts below (390,
+  say, set as built) while focus on Undo holds the card, not the pointer, which a card that moves
+  can leave, and the hold with it: once the window settles, the card's top is the new start below
+  that foot, and the viewport is put back as part 9 puts it (`:1037`); and the game's save asked
+  while the pointer rests on the card, the card moving below the prompt. The save is asked as the
+  prompts suites ask it, by `W.cards.saveCard` (`e2e/companionsaves-e2e.mjs:75`, `:144`;
+  `e2e/prompts-e2e.mjs:256`), which needs `prompts: true` on endturn's campaign (off today,
+  `e2e/endturn-e2e.mjs:84`); what that does to other parts' counts is set as built. About two more
+  in each run where part 9 runs (`e2e/regress.sh:242-244`), set as built; the comment above them
+  says so.
 
 ## The commits, in order
 
@@ -149,8 +163,11 @@ at once and, Undo blurred, no toast area holds focus.
 - **Focus holds the frame's measure, not `own`:** the results have no `held`, so a focus hold that
   stopped `own` too would leave a turn's card over the top result, or the results over the game's
   prompts, for as long as Chrome leaves focus on a clicked Undo or Roll damage (Q8).
-- **Only the window's resize and a turn bypass the holds,** not the log's `ResizeObserver`, which
-  hears every toast that comes or goes and would undo every hold (Q7).
+- **Only the window's resize and a turn bypass the holds,** and only until the second frame after
+  the last of them, long enough for React's render of the new start, which comes in a task after the
+  frame the event came in; each marks afresh, so a turn and the resize after it are both measured
+  through. Not the log's `ResizeObserver`, which hears every toast that comes or goes and would undo
+  every hold (Q7).
 - **Follow down, not up,** under a resting pointer: up would move the card from under the pointer
   resting on it.
 
@@ -166,8 +183,12 @@ at once and, Undo blurred, no toast area holds focus.
   can't be answered at all until the pointer leaves, and the card moves only as something new comes
   under it.
 - **Q7, a window resized or a phone turned while held (open):** measured at once through every hold,
-  by the new start (Recommended), while a toast coming or going, or the card's own content changing,
-  still moves nothing held; or kept as built, measured as the hold ends.
+  and by the new start once it's rendered, until the second frame after the last resize or turn
+  (Recommended), while a toast coming or going, or the card's own content changing, still moves
+  nothing held; or kept as built, measured as the hold ends. The first's cost: a change the resize
+  sets off later than that (a companions' row wrapping anew at the new width) isn't measured through
+  the hold; under the pointer alone it's followed down (Q6), and otherwise it's set right as the
+  hold ends.
 - **Q8, what holds the results (open):** a press in either toast area holds both until it's let go;
   focus in either keeps them where they're drawn against focus moving, keys and scrolls, while they
   still follow the turn's card and the game's prompts (Recommended): enough for 178, with no pause
@@ -187,12 +208,15 @@ at once and, Undo blurred, no toast area holds focus.
   holds until `pointerup`, then one measure; `pointercancel`, `lostpointercapture` and the window's
   `blur` each end it (a table); a press outside holds nothing; focus inside either toast area holds
   both against the frame's measure; with focus in a toast area, a change of `own` is followed and a
-  press holds through it; `held` let go while a press holds moves nothing until the press ends; a
-  window `resize` (and `orientationchange`) with `own` changing in the same `act` places the toast
-  by the new `own` while held; the log resized while held (the pointer, a press, focus) moves
-  nothing, with `ResizeObserver` mocked callable as `roll-toasts.test.tsx`'s C25 mocks it
-  (`resized()`; the shared mock, `jest.setup.ts:19-23`, never calls back); under the pointer alone a
-  lower start is taken and a higher one isn't, and under a press or focus in the card neither.
+  press holds through it; `held` let go while a press holds moves nothing until the press ends; in
+  the browser's order, a window `resize` while held, a frame advanced (16 ms) with `own` unchanged,
+  then `own` changed in a later `act`, places the toast by the new `own`, before a further frame and
+  after one; a turn (`orientationchange`), a frame and `own` changed, then a `resize`, a frame and
+  `own` changed again, places it by the last; the log resized while held (the pointer, a press,
+  focus) moves nothing, with `ResizeObserver` mocked callable as `roll-toasts.test.tsx`'s C25 mocks
+  it (`resized()`; the shared mock, `jest.setup.ts:19-23`, never calls back); under the pointer
+  alone a lower start is taken and a higher one isn't, and under a press or focus in the card
+  neither.
 - **`src/features/rolling/components/roll-toasts/roll-toasts.test.tsx`,** two 178 cases. jsdom's
   `pointerDown` moves no focus, and with focus still on the ringed control the results stay stepped
   today, so each takes away what would hold them without its hold: a press on a stepped result's ×
@@ -211,10 +235,11 @@ at once and, Undo blurred, no toast area holds focus.
   focus hold taken out, the second 178 case fails after the release; with the layout effect asking
   the focus hold, the case of `own` followed under focus fails; with the layout effect's measure no
   longer asking the press, the `held`-let-go row fails; with the layout effect skipping under the
-  holds after a resize, the resize case places by the old `own` and fails; with the log's observer
-  on the always-measured path, the log-resized case fails; with "down only" made "any", the
-  higher-start row fails; with the panes' hand-up taken out, its case fails; with `NoSheet` given no
-  `shown`, the hidden one's case fails.
+  holds after a resize, the resize case places by the old `own` and fails, before any further frame;
+  with the mark cleared at the hook's first frame, the same; with a mark not extended by a second
+  event, the turn-then-resize row fails; with the log's observer on the always-measured path, the
+  log-resized case fails; with "down only" made "any", the higher-start row fails; with the panes'
+  hand-up taken out, its case fails; with `NoSheet` given no `shown`, the hidden one's case fails.
 
 ### The e2e
 
@@ -223,7 +248,9 @@ Chromium focuses the pressed button. Part 9's same-instant press on the card's w
 focus, proves the press hold: it fails with commit 1 reverted and the rest taken out (item 180 as
 found). That failure is a race, seen once (`ROADMAP.md:1397-1398`), so the proof is run five times
 and the failures recorded; a proof that fails in none is said so, not counted. Part 9's resize check
-fails with commit 1's resize path reverted; its save check fails with commit 2 reverted.
+fails with commit 1's resize path reverted; on a scratch build whose mark is cleared at the hook's
+first frame, it should fail as the render comes after that frame, a race too, so it's run five times
+and the failures recorded, as above. Its save check fails with commit 2 reverted.
 
 ## Documents
 
@@ -252,6 +279,10 @@ the first time while the card shows: it comes below the companions' row.
   under the pointer as the card comes or goes. Q8's third answer drops the focus hold, if you'd
   rather.
 - **The hook takes more on:** a few listeners more, removed with the others as it unmounts.
+- **A start that settles late after a resize:** the mark covers React's render of the new start, two
+  frames after the last resize or turn; a change that follows later (a companions' row wrapping anew
+  at the new width) isn't measured through a hold, so under focus the card can sit off the new start
+  until focus leaves, and under the pointer alone commit 2 follows it down, not up.
 
 ## Overlaps
 

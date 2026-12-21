@@ -31,17 +31,27 @@ dnd5e's, is posted at no one already, with Midi or without.
 
 - **Midi's own of dnd5e 6's mode `"form"` is refused at no one,** as `midiNeedsTargets` asks the
   type alone, though dnd5e 6 puts that form on its user, whoever is targeted. Its form path
-  (`_triggerSubsequentActions`, 6.0.5 `module/documents/activity/transform.mjs:151-161`, then
-  `#transformToForm`, `:216-225`) takes the user's own tokens, not the targets: `getSceneTargets`
-  given the actor reads the controlled tokens that are its own, else its own active tokens
-  (`module/utils.mjs:801-807`). It adds the actor itself where it has none (`:221-222`), and
-  applies the form to each that holds its own copy of the item (`:225`). (`:186-187`, which falls
-  back to the user's character, is the card's Transform button for a creature, mode not `"form"`.)
-  That's dnd5e's code; how Midi treats mode `"form"` isn't in the stand-in, and is a table check.
-  Every mode `"form"` use from the app is a marked one: it's never transformable
-  (`transformInPlay`, `scripts/sheet-transform.mjs:174`), and `"transform"` isn't among the kinds
-  used directly (`USES`, `scripts/sheet-rolls.mjs:39`). One on its user alone is cast at their
-  token by commit 1 (Q4), so Q3 asks only of those whose targets name others.
+  (`#transformToForm`, 6.0.5 `module/documents/activity/transform.mjs:216-225`) takes the user's own
+  tokens, not the targets: `getSceneTargets` given the actor reads the controlled tokens that are
+  its own, else its own active tokens (`module/utils.mjs:801-807`). It adds the actor itself where
+  it has none (`:221-222`), and applies the form to each that holds its own copy of the item
+  (`:225`). dnd5e reaches it as the activity is used (`_triggerSubsequentActions`, `:151-161`), but
+  the module turns those follow-ups off for every use from the app (`subsequentActions: false`,
+  `scripts/command-uses.mjs:381`), so here it's reached from the card's Transform, which for mode
+  `"form"` goes to it too (`#transformActor`, `:176-183`). (`:186-187`, which falls back to the
+  user's character, is that button for a creature, mode not `"form"`.) That's dnd5e's code. The
+  stand-in, read from Midi's source but not tried, has Midi leave mode `"form"` to dnd5e under dnd5e
+  6 (`MidiTransformActivity`, `test/fvtt/transform5e.mjs:560-576`: its `_finalizeUsage` returns
+  before `transformActor`), with `_triggerSubsequentActions` a no-op for Midi's activities
+  (`test/fvtt/midi-fake.mjs:1359`); whether real Midi does is a table check. Under dnd5e 5.3.3 a
+  mode `"form"` is nothing of its own: the mode is a free string (5.3.3
+  `module/data/activity/transform-data.mjs:40`), any but `""` asks `queryActor` for a creature
+  (`module/documents/activity/transform.mjs:111`), and Midi transforms its targets into it, as the
+  stand-in has it too (`transform5e.mjs:575`, under `sixth()` alone). Every mode `"form"` use from
+  the app is a marked one: it's never transformable (`transformInPlay`,
+  `scripts/sheet-transform.mjs:174`), and `"transform"` isn't among the kinds used directly (`USES`,
+  `scripts/sheet-rolls.mjs:39`). One on its user alone is cast at their token by commit 1 (Q4), so
+  Q3 asks only of those whose targets name others.
 - **A marked one of Midi's on its user alone is refused at no one too:** prepareUse casts Midi's own
   on its user alone at their token only when it's chosen as it's cast (`atUser`,
   `command-uses.mjs:363`, `Boolean(transforming)`), and a marked one never is.
@@ -52,17 +62,21 @@ dnd5e's, is posted at no one already, with Midi or without.
 
 - **`scripts/target-counts.mjs`** (Ground), beside `midiRequiresTargets` (`:98`) and
   `midiHoldsCount`: a new exported predicate, `midiTransformsTargets(activity)`, true for one of
-  Midi's own (`isMidiActivity`), of type `"transform"`, whose mode isn't dnd5e 6's `"form"` (which
-  dnd5e 6 puts on its user, whoever is targeted), read as `activity.transform?.mode` itself:
-  `transformMode` is in `sheet-transform.mjs`, layer 4, which Ground may not import.
-  `target-counts.mjs` already imports `midi-economy.mjs`; no import is added, and the guard's
-  `LAYERS` don't change. Its header comment (what it holds: more targets than a count and Midi's
-  counts) gains the transformations Midi makes only at their targets, as module CLAUDE.md §6 asks,
-  and so does its comment in `LAYERS` (`test/import-layers.mjs:94`, "more targets than a count").
+  Midi's own (`isMidiActivity`), of type `"transform"`, unless dnd5e 6 runs and its mode is `"form"`
+  (which dnd5e 6 puts on its user, whoever is targeted; under dnd5e 5.3.3 a `"form"` is a
+  creature's, as above). The mode is read as `activity.transform?.mode` itself: `transformMode` is
+  in `sheet-transform.mjs`, layer 4, which Ground may not import. dnd5e's generation is asked of
+  `dnd5eGeneration` (`scripts/dnd5e-generation.mjs`, Ground too, `test/import-layers.mjs:90`), an
+  import `target-counts.mjs` gains beside `midi-economy.mjs`'s; the guard's `LAYERS` place no script
+  anew. Its header comment (what it holds: more targets than a count and Midi's counts) gains the
+  transformations Midi makes only at their targets, as module CLAUDE.md §6 asks; its comment in
+  `LAYERS` (`:94`, "imports only midi-economy.mjs: more targets than a count") names both imports
+  and the predicate; and `dnd5e-generation.mjs`'s header, which has it asked "from the game's layer
+  up", gains Ground.
 - **`scripts/command-uses.mjs`, `midiNeedsTargets`:** its first line asks
   `midiTransformsTargets(activity)` in place of `activity.type === "transform"`. It's reached only
-  for Midi's own activities, so in effect only Midi's mode `"form"` is let through, to the general
-  rule below it, which with `affects` `"self"` or no `affects` refuses nothing (Q3). The
+  for Midi's own activities, so in effect only Midi's mode `"form"` under dnd5e 6 is let through, to
+  the general rule below it, which with `affects` `"self"` or no `affects` refuses nothing (Q3). The
   predicate's `isMidiActivity` arm asks nothing new here; it's there for `describeUse`'s mark, so
   that the refusal and the mark ask one predicate.
 - **`prepareUse`'s `atUser`** (`:363`): also true for a marked use (`asIs`) of Midi's own
@@ -81,7 +95,7 @@ dnd5e's, is posted at no one already, with Midi or without.
   whose app answers `inFoundry` 3 or more, `targets.someone: true`; left out otherwise, never
   `false`, and always without Midi-QOL, as `capped` is. A heartbeat's answer that changes
   `inFoundry` already sends the sheets again; Midi's settings change no mark here (the predicate
-  reads the activity alone).
+  reads the activity and dnd5e's generation, which no setting changes).
 - **The refusal and the mark agree:** both ask `midiTransformsTargets`; a harness row holds them
   together.
 
@@ -111,8 +125,9 @@ dnd5e's, is posted at no one already, with Midi or without.
 ## The commits, in order
 
 1. **Module, `fix(uses): which transformations Midi-QOL makes only at their targets (182)`:** the
-   predicate, the refusal, `atUser`; `target-counts.mjs`'s header comment and its `LAYERS` comment
-   (`test/import-layers.mjs:94`); harness rows; the "Since module 0.62.0" sentence on
+   predicate, with its import of `dnd5e-generation.mjs`, the refusal, `atUser`;
+   `target-counts.mjs`'s header comment and its `LAYERS` comment (`test/import-layers.mjs:94`), and
+   `dnd5e-generation.mjs`'s header; harness rows; the "Since module 0.62.0" sentence on
    `test/harness-all.sh`'s `in-foundry` line (`:164`); PROTOCOL.md's "Uses finished in Foundry" and
    an entry.
 2. **Module, `feat(sheet): a marked use that needs someone says so, at inFoundry 3 (182)`:** the
@@ -154,32 +169,38 @@ Commits 1 and 2 land in lane 1 after `roll-kinds` and `held-damage`; commit 3 in
 - **A format, not a feature key:** the mark is on uses finished in Foundry, which `inFoundry`
   governs; `inFoundry` 3 says an app reads it, and every older module reads 3 as at least what it
   knows (0.58.0 to 0.60.0 `>= 1`, `scripts/in-foundry.mjs:28`; 0.61.0 `>= ANY_KIND`).
-- **The predicate in Ground, in `target-counts.mjs`,** reading the mode itself, as said: beside
-  `midiRequiresTargets`, Midi's other rule of a use that needs targets, which `midiRefusal` asks
-  beside it. Not `midi-economy.mjs`, also Ground and the home of `isMidiActivity`, whose header is
-  Midi's economy and which activities are Midi's, not whom Midi needs. Either way a header comment
-  grows; this one keeps Midi's targets rules together.
+- **The predicate in Ground, in `target-counts.mjs`,** reading the mode itself and dnd5e's
+  generation from `dnd5e-generation.mjs`, as said: beside `midiRequiresTargets`, Midi's other rule
+  of a use that needs targets, which `midiRefusal` asks beside it. Not `midi-economy.mjs`, also
+  Ground and the home of `isMidiActivity`, whose header is Midi's economy and which activities are
+  Midi's, not whom Midi needs. Either way a header comment grows; this one keeps Midi's targets
+  rules together.
 - **Transformations only.** Requires Targets' refusal of other uses at no one isn't marked (Q2);
   recorded as a found item.
 
 ## Questions for the owner
 
-- **Q1, how the app learns it (open):** a new mark, `targets.someone`, sent to an app that answers
-  `inFoundry` 3 (Recommended): the picker asks for someone before anything is sent, and an older app
-  is sent nothing new; stop offering such spells under Midi, which takes a spell away that works in
-  a fight; or leave it to the refusal after sending, as today. Gates commit 2 and the app commit,
-  which wait for an answer.
+- **Q1, how the app learns it (open):** Foundry tells the app beforehand that the spell needs
+  someone, so the picker asks for a target before anything is sent, and an app not yet updated keeps
+  today's behaviour, the spell refused after sending (Recommended; the design's mark, above); stop
+  offering such spells under Midi, which takes a spell away that works in a fight; or leave it to
+  the refusal after sending, as today. Gates commit 2 and the app commit, which wait for an answer.
 - **Q2, the mark's scope (open):** transformations only now, with Requires Targets a new item
   (Recommended), as its "combat" and "tokens" hang on the fight and the scene as the use is made and
-  the sheet can't say them beforehand; also under "always"; also under "combat" and "tokens".
+  the sheet can't say them beforehand; also under "always"; also under "combat" and "tokens". A
+  harness row holds the recommended scope (a use Requires Targets "always" refuses at no one carries
+  no mark), and turns with another answer.
 - **Q3, Midi's own transformation of mode `"form"` (open):** a Midi-QOL transformation that turns
   its caster into a form (dnd5e 6's `"form"` mode) but can be aimed at others: with no one picked it
   goes ahead (Recommended), as dnd5e itself would turn the caster (6.0.5 `transform.mjs:221-222`;
-  dnd5e puts the form on the caster whoever is picked) and as any use goes where Requires Targets
-  doesn't refuse it; or keep refusing it; or stop offering it. One aimed only at the caster is cast
-  at the caster, as in Q4. How Midi treats mode `"form"` isn't known from the module's code: a table
-  check. (dnd5e's own transformation, where Midi's activities don't replace dnd5e's, is posted at no
-  one already, as it never reaches Midi's refusal.)
+  dnd5e puts the form on the caster whoever is picked, here as the card's Transform is clicked) and
+  as any use goes where Requires Targets doesn't refuse it; or keep refusing it; or stop offering
+  it. One aimed only at the caster is cast at the caster, as in Q4. The module's stand-in, read from
+  Midi's source but not tried, has Midi leave this mode to dnd5e, which turns the caster when the
+  card's Transform is clicked (`test/fvtt/transform5e.mjs:560-576`); whether real Midi does is a
+  table check. Under dnd5e 5 such a "form" means nothing of its own: Midi transforms its targets,
+  and it's refused at no one as today. (dnd5e's own transformation, where Midi's activities don't
+  replace dnd5e's, is posted at no one already, as it never reaches Midi's refusal.)
 - **Q4, a marked one on its user alone (open):** cast at their token, as an unmarked one is since
   module 0.59.0, folded in here (Recommended); or a new item.
 - **Q5, the picker's words (open):** today's words for a use that needs someone (Recommended), so
@@ -192,22 +213,32 @@ Commits 1 and 2 land in lane 1 after `roll-kinds` and `held-damage`; commit 3 in
 
 - **Commit 1, under `MIDI=1` and `MIDI=1 DND5E6=1`:** F20 (`:964-1005`) kept: Shapes of the Pack,
   Midi's own, refused "target" at no one and posted at the Kobold. New rows: a mode `"form"`
-  transformation of Midi's (`MIDI=1 DND5E6=1`) posted at no one, its card in chat; the same at a
-  creature, at the creature; a marked Midi transformation on its user alone cast at their token,
-  its card naming them, not counted toward its count; and a marked one of mode `"form"` on its user
+  transformation of Midi's (`MIDI=1 DND5E6=1`) posted at no one, its card in chat and no one
+  transformed as it's used (the stand-in's Midi leaves the mode to dnd5e, whose follow-ups the
+  module turns off: the card's Transform, not ported, would finish it); the same at a creature, at
+  the creature; the same at no one under `MIDI=1` (dnd5e 5.3.3, where a `"form"` is a creature's),
+  still refused "target"; a marked Midi transformation on its user alone cast at their token, its
+  card naming them, not counted toward its count; and a marked one of mode `"form"` on its user
   alone (`MIDI=1 DND5E6=1`), cast at their token too. One regression row, which passes before and
   after: a transformation without Midi's `setupTargets`, as dnd5e's own is where Midi's activities
   don't replace dnd5e's, posted at no one by dnd5e's own path.
 - **Commit 2:** under `MIDI=1`, a marked Midi transformation not on its user alone carries `someone`
   to an app that answers 3, not to one that answers 2; never in the `X=1` runs; never on one on its
-  user alone; never on mode `"form"`; and over every marked transformation in the harness's sheets,
-  `someone` is present exactly where the refusal at no one is "target".
+  user alone; never on mode `"form"` under `MIDI=1 DND5E6=1`, and on it under `MIDI=1`, as on a
+  creature's; with Midi's Requires Targets at none (the stand-in's default,
+  `test/fvtt/midi-fake.mjs:61`), over every marked transformation in the harness's sheets, `someone`
+  present exactly where the refusal at no one is "target"; and F22's Riddle of Stone (`:1050-1068`),
+  under Requires Targets "always", refused "target" at no one, carries no `someone` at 3: a use
+  Requires Targets refuses, unmarked, as Q2's recommended scope has it.
 - **Proofs:** with `midiNeedsTargets` back to `type === "transform"`, the mode `"form"` row at no
-  one fails; with the predicate's mode check taken out, the same; with `atUser`'s `asIs` arm taken
-  out, both Self rows fail; with that arm asking `midiTransformsTargets` in place of
-  `isMidiActivity`, the mode `"form"` Self row fails; with the mark sent at 2, the format row fails;
-  with the mark's `self` check taken out, the Self row fails; with the predicate in `describeUse`
-  replaced by `type === "transform"`, the agreement row fails. The regression row isn't a proof.
+  one fails; with the predicate's mode check taken out, the same; with its generation check taken
+  out, the `MIDI=1` mode `"form"` row at no one fails, posted where it's refused; with `atUser`'s
+  `asIs` arm taken out, both Self rows fail; with that arm asking `midiTransformsTargets` in place
+  of `isMidiActivity`, the mode `"form"` Self row fails; with the mark sent at 2, the format row
+  fails; with the mark's `self` check taken out, the Self row fails; with the predicate in
+  `describeUse` replaced by `type === "transform"`, the agreement row fails; with the mark given
+  wherever the refusal at no one is "target", Requires Targets' too, F22's row fails. The regression
+  row isn't a proof.
 
 ### Jest, in the app
 
@@ -230,24 +261,25 @@ Commits 1 and 2 land in lane 1 after `roll-kinds` and `held-damage`; commit 3 in
 
 The module's README.md, the Layout rows of `target-counts.mjs`, `in-foundry.mjs`, `command-uses.mjs`
 and `sheet-rolls.mjs` where their words go untrue; `target-counts.mjs`'s header comment and its
-comment in `test/import-layers.mjs`'s `LAYERS` (`:94`), in commit 1; PROTOCOL.md as above. The app's
-CHANGELOG under `## v0.62.0-rc`; ROADMAP's done record for item 182 and the found item for Requires
-Targets.
+comment in `test/import-layers.mjs`'s `LAYERS` (`:94`), and `dnd5e-generation.mjs`'s header, in
+commit 1; PROTOCOL.md as above. The app's CHANGELOG under `## v0.62.0-rc`; ROADMAP's done record for
+item 182 and the found item for Requires Targets.
 
 ## To check at the table
 
 With Midi-QOL: a transformation Midi transforms only at its targets, marked Used in Foundry, out of
 a fight: its picker offers no No target and says why, and nothing is sent; in a fight, at a target,
 it's posted and Midi transforms the target. Under dnd5e 6, a mode `"form"` transformation of Midi's
-that can be aimed at others goes with no one picked, and the caster takes the form, as dnd5e 6
-would turn them. A marked Midi transformation on its caster alone, as Wild Shape is, is cast at the
-caster.
+that can be aimed at others goes with no one picked, and the card's Transform, clicked in Foundry,
+turns the caster, as dnd5e 6 would. A marked Midi transformation on its caster alone, as Wild Shape
+is, is cast at the caster.
 
 ## Risks
 
-- **Mode `"form"` under Midi-QOL** isn't in the stand-in: if Midi refuses it at no one after all,
-  Midi's own refusal shows in Foundry and nothing is spent; the table check finds it, and Q3's other
-  answers are one line each.
+- **Mode `"form"` under Midi-QOL** rests on the stand-in's reading of Midi's source, not tried
+  (`test/fvtt/transform5e.mjs:560-576`: under dnd5e 6 Midi leaves it to dnd5e): if real Midi refuses
+  it at no one after all, Midi's own refusal shows in Foundry and nothing is spent; the table check
+  finds it, and Q3's other answers are one line each.
 - **An app that answers `inFoundry` 3 with an older module** gets no `someone`; its picker is
   today's, as with any module before 0.62.0.
 

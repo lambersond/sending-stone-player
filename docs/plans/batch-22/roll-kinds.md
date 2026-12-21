@@ -6,9 +6,9 @@ where the rename lane moves no line; dnd5e's at its pinned 6.0.5 in the module's
 ## The item
 
 183 (`ROADMAP.md:1357`): under dnd5e 6, the module writes `flags.dnd5e` on a use's card and on its
-attack and damage rolls (`scripts/command-uses.mjs:854`, `:875`, `:931`), with the player's picks in
-`targets` and the card in `originatingMessage`. Its chat events read what a message is from its
-dnd5e flags wherever they name `roll`, `messageType` or `targets` (`dnd5eSource`,
+attack and damage rolls (`scripts/command-uses.mjs:854`, `:875`, `:931`, `:1856`), with the player's
+picks in `targets` and the card in `originatingMessage`. Its chat events read what a message is from
+its dnd5e flags wherever they name `roll`, `messageType` or `targets` (`dnd5eSource`,
 `scripts/chat-data.mjs:788-805`):
 
 ```js
@@ -49,21 +49,29 @@ if (systemTyped(message)) {
 }
 ```
 
-- **The flags' `targets`, where they're an array.** On the module's own card, attack and, through
-  the card, damage, they name the picks, and `sixthData` has written the same in `system` since
-  module 0.61.0 (`scripts/command-uses.mjs:810-818`). Flags and `system` can differ, and then the
-  flags win: on Midi-QOL's use card the module writes `flags.dnd5e` only through `ownCard`, the
-  picks (`:1433-1440`, hooked where a pick is off the canvas or the area is around its user,
-  `:1451`; the card is made with the module's own flags alone otherwise, `:1458-1462`, and is read
-  from `system` already), while `system` names only the targets the canvas draws (so the stand-in
-  writes it, `test/fvtt/midi-fake.mjs:1352`; what real Midi writes is a table check): in `A4`
-  under `MIDI=1 DND5E6=1`, the four picks in the flags, the three drawn in `system`, so the
-  off-canvas Bandit is kept by the flags alone. Where the module names none, `[]` (an
-  enchantment's card, `:966`; Midi-QOL's enchantment card, `midiEnchantNow`, `:1629`; a utility's
-  formula roll, `scripts/command-rolls.mjs:1746`), dnd5e 6 fills `system.targets` with the
-  Gamemaster's targets of the moment (6.0.5 `module/documents/activity/mixin.mjs:239-243`,
-  `utility.mjs:91-95`), which the module's `[]` is there to override. So the flags win where
-  they're an array, and `system`'s are read only where they aren't.
+- **The flags' `targets`, where they're an array.** On the module's own card, attack and damage
+  (`:854`, `:931`, `:875`, and `:1856`, the damage's from its card's stored picks), they name the
+  picks, and `sixthData` has written the same in `system` since module 0.61.0
+  (`scripts/command-uses.mjs:810-818`). Flags and `system` can differ, and then the flags win: on
+  Midi-QOL's use card the module writes `flags.dnd5e` only through `ownCard`, the picks
+  (`:1433-1440`, hooked where a pick is off the canvas or the area is around its user, `:1451`),
+  while `system` names only the targets the canvas draws, as dnd5e's own use writes the user's
+  targets there, which the module has set to the drawn picks (`:1380`; in the stand-in,
+  `test/fvtt/activity5e.mjs:674-677`, which Midi's mixin reaches through `super`;
+  `test/fvtt/midi-fake.mjs:1352` writes them itself only for an emanation with no template; what
+  real Midi writes is a table check): in `A4` under `MIDI=1 DND5E6=1`, the four picks in the flags,
+  the three drawn in `system`, so the off-canvas Bandit is kept by the flags alone. Otherwise Midi's
+  card is made with the module's own flags alone (`:1458-1462`), and real dnd5e 6, which writes no
+  `flags.dnd5e` on a use's card (6.0.5 `module/documents/activity/mixin.mjs:239-243`), has it read
+  from `system`, before the change and after. The harness can't show that path: under `DND5E6=1` the
+  stand-in's use writes dnd5e 5's `flags.dnd5e` on 6's cards too (`test/fvtt/activity5e.mjs:676`),
+  its `targets` `[]` where a harness doesn't turn on `port.targets` (`messageFlags`, `:638-644`), so
+  there such a card is read from those flags, before the change and after (a found item, README.md).
+  Where the module names none, `[]` (an enchantment's card, `:966`; Midi-QOL's enchantment card,
+  `midiEnchantNow`, `:1629`; a utility's formula roll, `scripts/command-rolls.mjs:1746`), dnd5e 6
+  fills `system.targets` with the Gamemaster's targets of the moment (6.0.5 `mixin.mjs:239-243`,
+  `utility.mjs:91-95`), which the module's `[]` is there to override. So the flags win where they're
+  an array, and `system`'s are read only where they aren't.
 - **A hit die from the app** carries the module's `flags.dnd5e.roll` alone, `{ type: "hitDie" }`
   (`scripts/command-rolls.mjs:1644`), so it's read from its flags today: `messageType` none, its
   roll `"hitDie"`, no targets. dnd5e 6 types its message `"hitDie"` (6.0.5
@@ -84,8 +92,8 @@ if (systemTyped(message)) {
    `fix(chat): under dnd5e 6, the module's own attacks and damage told by their kind (183)`:** the
    change above; the harness cases below, in `chat6.mjs` and `area-check.mjs`; the "Since module
    0.62.0" sentence on `test/harness-all.sh`'s `chat6` line (`:63`) and `area-check` line (`:184`);
-   PROTOCOL.md's `messageType` and `roll` rows (`:1274-1275`) and an entry under "Additions within
-   protocol 2", after 0.61.0's.
+   PROTOCOL.md's `messageType`, `roll` and `targets` rows (`:1274-1275`, `:1277`) and an entry
+   under "Additions within protocol 2", after 0.61.0's.
 2. **App, paired,
    `test(e2e): results under dnd5e 6, an attack with the module's own flags hit or missed (183)`:**
    `e2e/results-e2e.mjs`'s `DND5E6` part (`:398`), which posts a typed attack and expects
@@ -97,18 +105,27 @@ if (systemTyped(message)) {
 
 - **`messageType` and `roll`** (`PROTOCOL.md:1274-1275`): "Since module 0.62.0, under dnd5e 6, read
   from the message's own type and data even where the module's own dnd5e flags are on it, as on its
-  attacks, damage and cards from the app; so a card or roll on which it names no targets (an
-  enchantment's card, Midi-QOL's enchantment card, a utility's formula roll) has `messageType`
-  `"usage"` or `"generic"`, and a hit die from the app `"hitDie"`, where each had none."
+  attacks, damage and cards from the app; so its attacks and damage have their `roll` (`"attack"`,
+  `"damage"` or `"healing"`), a card or roll on which it names no targets (an enchantment's card,
+  Midi-QOL's enchantment card, a utility's formula roll) has `messageType` `"usage"` or `"generic"`,
+  and a hit die from the app `"hitDie"`, where each had none."
+- **`targets`** (`:1277`), whose "under dnd5e 6 from `system.targets`" isn't true where the module's
+  flags name them: "Since module 0.62.0, under dnd5e 6, the module's own `flags.dnd5e.targets` where
+  they're an array (on its cards, attacks and damage from the app: the player's picks, or `[]` where
+  it names none), else `system.targets`, `uuid` their `actor`."
 - **Additions within protocol 2:** "Module 0.62.0, under dnd5e 6, tells a chat message by its own
   type and data even where the module's own `flags.dnd5e` are on it, so an attack from the app has
-  its hit or miss again, total cover a miss, a card or formula roll that names no targets has its
-  `messageType`, and a hit die from the app its `"hitDie"`; its `targets` stay the module's where
-  it names them: the player's picks, or none."
+  its `roll` and its hit or miss again, total cover a miss, its damage its `roll`, a card or formula
+  roll that names no targets has its `messageType`, and a hit die from the app its `"hitDie"`; its
+  `targets` stay the module's where it names them: the player's picks, or none."
 
 Nothing a listener must adapt to: an older app reads the fields it always has. The app tells a use's
 card by `message.type` `'usage'` as well as by `messageType` (`src/utils/table-view.ts:394-396`), so
-a card's new `messageType` changes nothing it shows.
+a card's new `messageType` changes nothing it shows. What it does show anew: its table view names a
+row by `roll.type` (`combatAction`, `:370-388`; `attackOf`, `:462-484`; `rollLabel`, `:854-895`), so
+under dnd5e 6 the module's own attacks, damage and healing from the app gain the action the view
+gives them (attack, spell attack, damage or healing) and the item's name as their label, as under
+dnd5e 5, where today their `roll` is none.
 
 ## Calls made
 
@@ -159,13 +176,16 @@ None.
 ## Documents
 
 The module's README.md, `chat-data.mjs`'s Layout row, if its words go untrue; PROTOCOL.md as above.
-The app's CHANGELOG under `## v0.62.0-rc`, Fixes; ROADMAP's done record for item 183.
+The app's CHANGELOG under `## v0.62.0-rc`, Fixes, its line naming both what the chat shows again
+(Hit and Miss on the module's own attacks under dnd5e 6) and what the table view gains (those
+attacks' and their damage's action and item, as under dnd5e 5); ROADMAP's done record for item 183.
 
 ## To check at the table
 
 At a dnd5e 6 world: an attack from the app at two targets, one hit and one missed, shows Hit and
-Miss on each in the app's chat; one at a target under total cover shows Miss; with Midi-QOL on too,
-the same.
+Miss on each in the app's chat; one at a target under total cover shows Miss; the app's table view
+shows the attack's row and its damage's with their action and the item's name, as at a dnd5e 5
+world; with Midi-QOL on too, the same.
 
 ## Risks
 
