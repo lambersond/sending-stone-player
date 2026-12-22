@@ -163,6 +163,7 @@ const renderPicker = (
     casts,
     selfTargets,
     moreTargets,
+    asIsTargets,
     areaCheck,
     seat,
     book = spellbook,
@@ -174,6 +175,8 @@ const renderPicker = (
     casts?: CastIndex
     selfTargets?: boolean
     moreTargets?: boolean
+    /** Whether the game takes the player's targets on a use finished in Foundry (item 174). */
+    asIsTargets?: boolean
     areaCheck?: boolean
     /** The Gamemaster's seat (#156), where it's opened there; a player's page has none. */
     seat?: TableSeat
@@ -195,6 +198,7 @@ const renderPicker = (
       areas={areas}
       selfTargets={selfTargets}
       moreTargets={moreTargets}
+      asIsTargets={asIsTargets}
       areaCheck={areaCheck}
       castOff={castOff}
       onPick={onPick}
@@ -3494,6 +3498,72 @@ describe('components/character-sheet/use-picker for a use finished in Foundry, f
     })
     await user.click(within(asked).getByRole('button', { name: 'Cast' }))
     expect(onPick).toHaveBeenCalledWith({ targets: [], slot: 'spell3' })
+  })
+})
+
+/**
+ * A transformation used as it is, at `count` creatures of the kind it affects, said to be made only
+ * at someone where `someone`: a feature's here, so that nothing but the mark asks. The module marks
+ * only a spell's so, Midi-QOL's own, as the integration case's Shape of the Bear is.
+ */
+const markedShape = (
+  someone: boolean,
+  count = 1,
+  affects: SheetUse['targets']['affects'] = 'creature',
+) =>
+  sheetAction({
+    id: 'shape',
+    name: 'Shape of the Wolf',
+    activity: {
+      ...use('transform', {
+        count,
+        affects,
+        ...(someone && { someone: true as const }),
+      }),
+      inFoundry: true,
+    },
+  })
+
+// Module 0.62.0 (item 182): a transformation Midi-QOL makes only at its targets, used as it is, its
+// sheet saying so (`someone`): made only at someone, as one the game transforms as it's cast is.
+describe('components/character-sheet/use-picker for a use finished in Foundry that needs someone, from module 0.62.0 (item 182)', () => {
+  it.each([
+    [true, false],
+    [false, true],
+  ])(
+    'marked %s, in a combat where the game takes the targets, offers No target: %s',
+    (someone, offered) => {
+      renderPicker(using(markedShape(someone)), { asIsTargets: true })
+      expect(screen.getByRole('button', { name: 'Goblin' })).toBeEnabled()
+      expect(screen.queryByRole('button', { name: 'No target' }) !== null).toBe(
+        offered,
+      )
+    },
+  )
+
+  it('holds one marked at none ticked', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderPicker(using(markedShape(true, 2)), {
+      asIsTargets: true,
+    })
+    expect(screen.getByRole('button', { name: 'Use' })).toBeDisabled()
+    await user.click(screen.getByRole('checkbox', { name: 'Goblin' }))
+    await user.click(screen.getByRole('button', { name: 'Use at 1 target' }))
+    expect(onPick).toHaveBeenCalledWith({ targets: [fight.combatants[0]] })
+  })
+
+  // One marked that names no kind it affects, as the module may mark Midi-QOL's own, still lists
+  // those in the fight and goes at the one tapped, as the game makes it only at someone.
+  it('lists the fight for one marked that names no kind it affects, and goes at the one tapped', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderPicker(using(markedShape(true, 1, null)), {
+      asIsTargets: true,
+    })
+    expect(
+      screen.queryByText('No one else in the encounter can be targeted.'),
+    ).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Goblin' }))
+    expect(onPick).toHaveBeenCalledWith({ targets: [fight.combatants[0]] })
   })
 })
 

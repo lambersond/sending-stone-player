@@ -12,6 +12,7 @@ import {
 import {
   atOnceOf,
   offeredTransforms,
+  someoneOf,
   transformChoiceOf,
   transformChoosable,
   transformLabelAt,
@@ -337,7 +338,8 @@ function slotWords(pool: SlotPool): string {
  * ways than one. One that summons, from module 0.54.0, asks where a level may be chosen, where it
  * offers other than one creature at the level it's cast at by default, or a choice of type or
  * size; and from module 0.58.0, where its player may choose its creature at a seat that can list
- * them.
+ * them. From module 0.62.0 a use finished in Foundry that the game makes only at someone
+ * (`someoneOf`) always asks, as it's never made at no one.
  * @param casts - How each spell an item casts is cast, by its copy's id.
  * @param selfTargets - Whether the game makes a use at its user as asked, from module 0.22.0.
  * @param choosing - Whether the seat can list a summoning's creatures, from module 0.58.0.
@@ -405,6 +407,14 @@ export function asks(
   if (
     transform &&
     transformAsks(picking.action, transform, spellbook, casts, choosing)
+  ) {
+    return true
+  }
+  // From module 0.62.0 a use finished in Foundry that the game makes only at someone asks whom at,
+  // even with no one to pick: it has no `transform` to ask by, and isn't sent at no one.
+  if (
+    picking.kind === 'use' &&
+    someoneOf(transform, picking.action.activity?.targets)
   ) {
     return true
   }
@@ -1204,7 +1214,8 @@ export function optionsOf(
  * @param targetless - Whether it's a constant companion's with no token on any scene, from module
  *   0.54.0, which lists no one.
  * @param someone - Whether a use must be made at someone, from module 0.59.0: a transformation the
- *   game makes as it's cast.
+ *   game makes as it's cast; and from module 0.62.0 a use finished in Foundry it makes only at
+ *   someone, as `someoneOf` has it.
  * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry,
  *   from module 0.61.0, which picks them then as any use of its targets does.
  */
@@ -1279,8 +1290,9 @@ export function whomOf({
  * game takes more, or at an area, at those ticked, as many as it takes at the level chosen, or
  * from module 0.56.0, where the game takes more (`soft`), more with a warning. From module 0.59.0,
  * one that must be made at someone says so (`someone`), as a transformation the game makes as it's
- * cast, and says why no one is listed where there's no one to pick. From module 0.61.0, one used
- * as it is (`inFoundry`) picks its targets where the game takes them (`asIsTargets`).
+ * cast, or from module 0.62.0 a use finished in Foundry it makes only at someone, and says why no
+ * one is listed where there's no one to pick. From module 0.61.0, one used as it is (`inFoundry`)
+ * picks its targets where the game takes them (`asIsTargets`).
  */
 function whomOfUse(
   action: SheetAction,

@@ -195,6 +195,33 @@ const wolfShapeSheet = (marked = false) => {
   return toTableSheet(sheet, GAME)
 }
 
+/**
+ * Thorin with Shape of the Bear, as the module sends Midi-QOL's own transformation from 0.62.0 to
+ * an app that reads `inFoundry` 3: a spell's, used as it is, its card finished in Foundry, made
+ * only at someone (`someone`). It's a 5th-level spell, the one level of his slots it's cast at, so
+ * that nothing else asks.
+ */
+const bearShapeSheet = () => {
+  const sheet = summoningSheet()
+  const { targets } = transformUse('sbTransform')
+  sheet.spells[4].spells = [
+    sheetSpell({
+      id: 'shapeOfTheBear',
+      name: 'Shape of the Bear',
+      level: 5,
+      prepared: 1,
+      damage: [],
+      activity: {
+        id: 'sbTransform',
+        type: 'transform',
+        targets: { ...targets, someone: true },
+        inFoundry: true,
+      },
+    }),
+  ]
+  return toTableSheet(sheet, GAME)
+}
+
 /** A tab of the sheet, shown. */
 const show = (user: ReturnType<typeof userEvent.setup>, name: string) =>
   user.click(screen.getByRole('tab', { name: new RegExp(`^${name}`) }))
@@ -359,5 +386,36 @@ describe('a transformation’s request and tray words, from module 0.59.0 (item 
         ),
       { timeout: 5000 },
     )
+  })
+
+  // Module 0.62.0 (item 182): Midi-QOL's own transformation, a spell's used as it is and said to be
+  // made only at someone, opens the picker out of a combat, with nothing else to ask, and can't be
+  // cast there: no No target, its Cast held, saying why, and nothing sent.
+  it('opens the picker for a marked Shape of the Bear that needs someone, out of a combat, and sends nothing', async () => {
+    const user = userEvent.setup()
+    const posted = answering({ 'req-1': CAST })
+    render(
+      <CharacterPane
+        characterId='char-thorin'
+        name='Thorin'
+        sheet={bearShapeSheet()}
+        rollsToTable={['use', 'summonCreatures']}
+      />,
+    )
+    await show(user, 'Spells')
+
+    await user.click(
+      screen.getByRole('button', { name: 'Cast Shape of the Bear' }),
+    )
+
+    const dialog = screen.getByRole('dialog', { name: 'Shape of the Bear' })
+    expect(
+      within(dialog).queryByRole('button', { name: 'No target' }),
+    ).toBeNull()
+    expect(within(dialog).getByRole('button', { name: 'Cast' })).toBeDisabled()
+    expect(
+      within(dialog).getByText('No encounter, so there’s no one to target.'),
+    ).toBeInTheDocument()
+    expect(posted).toEqual([])
   })
 })

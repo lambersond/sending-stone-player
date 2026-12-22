@@ -563,6 +563,9 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
       // From module 0.56.0, to an app that sends more: the game takes no more than its count here,
       // as Midi-QOL holds it.
       capped: leftOut(z.literal(true)),
+      // From module 0.62.0, to an app that reads inFoundry 3, on a use finished in Foundry: the
+      // game makes it only at someone, as Midi-QOL's own transformations.
+      someone: leftOut(z.literal(true)),
     }),
     // From module 0.21.0, for an enchant activity.
     enchant: enchantSchema,

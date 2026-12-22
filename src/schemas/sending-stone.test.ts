@@ -4323,6 +4323,15 @@ describe('More targets than a count, from module 0.56.0', () => {
   })
 })
 
+describe('A use finished in Foundry that needs someone, from module 0.62.0 (item 182)', () => {
+  it('reads where the game makes a use only at someone, and nothing where it says nothing, or what it cannot', () => {
+    expect(useTargetsRead({ someone: true }).someone).toBe(true)
+    expect(useTargetsRead({})).not.toHaveProperty('someone')
+    expect(useTargetsRead({ someone: false }).someone).toBeUndefined()
+    expect(useTargetsRead({ someone: 'yes' }).someone).toBeUndefined()
+  })
+})
+
 describe('The creature chosen at the Gamemaster’s seat, from module 0.61.0 (item 135)', () => {
   it('reads a hello saying the Gamemaster’s seat lists the creatures, and false for what it cannot', () => {
     const rolls = { enabled: true, kinds: ['summonCreatures'], reason: null }

@@ -437,7 +437,8 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # with module 0.58.0 its slot chips, rolled at the preset with nothing spent.
 # Batch 22 (module 0.62.0), item 184: that chip's name holds 4d8 at the 4th, the save's row's damage
 # at the level held, one more in each run that reads it (all but SKEW=053 and SKEW=057); with
-# module 0.58.0, 3d8.
+# module 0.58.0, 3d8. Item 182: the app's answer's inFoundry: 3, a value in a check already counted,
+# so no count changes.
 run summons 81 SHOTS=$O/shots-summons
 run summons 71 MIDI=1
 run summons 80 DND5E6=1

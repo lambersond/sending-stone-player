@@ -43,6 +43,7 @@ import {
   untargetedWords,
   whomOf,
 } from './utils'
+import { someoneOf, transformOf } from '@/features/sheet/utils/transforms'
 import { chromaticOrb } from '@/mocks/alone'
 import {
   aloneSpells,
@@ -1870,6 +1871,100 @@ describe('use-picker utils for a use finished in Foundry, from module 0.61.0', (
           false,
           false,
           asIsTargets,
+        ),
+      ).toBe(said)
+    },
+  )
+})
+
+/**
+ * A transformation used as it is, at `count` creatures, said to be made only at someone where
+ * `someone`: a feature's here, so that nothing but the mark asks. The module marks only a spell's
+ * so, Midi-QOL's own, as the integration case's Shape of the Bear is.
+ */
+const markedShape = (someone: boolean, count = 1) =>
+  sheetAction({
+    id: 'shape',
+    name: 'Shape of the Wolf',
+    activity: {
+      id: 'shp',
+      type: 'transform',
+      inFoundry: true,
+      targets: {
+        self: false,
+        area: false,
+        count,
+        perLevel: null,
+        affects: 'creature',
+        ...(someone && { someone: true as const }),
+      },
+    },
+  })
+
+// Module 0.62.0 (item 182): a transformation Midi-QOL makes only at its targets, used as it is and
+// finished in Foundry, whose sheet says so (`someone`), as it has no `transform` to say it by.
+describe('use-picker utils for a use finished in Foundry that needs someone, from module 0.62.0', () => {
+  /** Whom it's made at where the game takes the targets, `someone` read as the picker reads it. */
+  const whom = (action: SheetAction, combat?: TableCombat) =>
+    whomOf({
+      picking: { kind: 'use', action },
+      combat,
+      areas: true,
+      selfTargets: false,
+      targetless: false,
+      moreTargets: true,
+      asIsTargets: true,
+      helpful: false,
+      base: null,
+      castAt: null,
+      someone: someoneOf(
+        transformOf(action.activity),
+        action.activity?.targets,
+      ),
+    })
+
+  // Marked, it offers no "No target" to tap, holds a tick list while none is ticked, and with no
+  // one listed holds its button, saying why; unmarked, it's made at no one as any use may be.
+  it.each<[string, number, TableCombat | undefined, Partial<Whom>]>([
+    ['in a combat, one to tap', 1, commandFight, { kind: 'tap' }],
+    ['in a combat, more to tick', 2, commandFight, { kind: 'tick' }],
+    [
+      'out of a combat, no one listed',
+      1,
+      undefined,
+      {
+        kind: 'use',
+        untargeted: 'No encounter, so there’s no one to target.',
+      },
+    ],
+  ])(
+    'must be made at someone, %s, only where marked',
+    (_name, count, combat, said) => {
+      expect(whom(markedShape(true, count), combat)).toMatchObject({
+        ...said,
+        someone: true,
+      })
+      const unmarked = whom(markedShape(false, count), combat)
+      expect(unmarked).toMatchObject(said)
+      expect(unmarked).not.toHaveProperty('someone')
+    },
+  )
+
+  it.each([
+    [true, true],
+    [false, false],
+  ])(
+    'marked %s, with no levels or slots, asks out of a combat: %s',
+    (someone, said) => {
+      expect(
+        asks(
+          using(markedShape(someone)),
+          undefined,
+          sheet.spells,
+          NO_CASTS,
+          false,
+          false,
+          true,
         ),
       ).toBe(said)
     },

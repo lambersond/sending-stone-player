@@ -17,8 +17,8 @@ import {
 import { enchantOf, offeredProfiles } from '@/features/sheet/utils/enchantments'
 import { offeredSummons, summonOf } from '@/features/sheet/utils/summons'
 import {
-  atOnceOf,
   offeredTransforms,
+  someoneOf,
   transformOf,
 } from '@/features/sheet/utils/transforms'
 import { slotBackOf } from '@/utils/action-groups'
@@ -37,12 +37,13 @@ import type { TableCombat, TableCombatant } from '@/types/table'
  * enchants, the way it enchants, of those offered at the level chosen; for one that summons, from
  * module 0.54.0, the creature, type and size, as `useSummonChoices` has them; for a transformation
  * with a choice, from module 0.59.0, the way and creature, as `useTransformChoices` has them, made
- * with what's chosen, and where the game makes it as it's cast at someone; and whom at, as
- * `whomOf` has it, picked by its `targeting`: those ticked, a use made at its user by default with
- * them ticked already, as Self, and what the targets are searched by; and from module 0.56.0 the
- * warning where more are ticked than it takes (`overOf`). Where it lists no one though it would
- * pick, `whom` says why (item 119), a constant companion with no token (`targetless`) being on no
- * scene.
+ * with what's chosen, and where the game makes it as it's cast at someone, as from module 0.62.0
+ * where a use finished in Foundry says the game makes it only at someone (`someoneOf`); and whom
+ * at, as `whomOf` has it, picked by its `targeting`: those ticked, a use made at its user by
+ * default with them ticked already, as Self, and what the targets are searched by; and from module
+ * 0.56.0 the warning where more are ticked than it takes (`overOf`). Where it lists no one though
+ * it would pick, `whom` says why (item 119), a constant companion with no token (`targetless`)
+ * being on no scene.
  */
 export function useChoices({
   picking,
@@ -170,7 +171,7 @@ export function useChoices({
     helpful,
     base,
     castAt,
-    someone: atOnceOf(transform),
+    someone: someoneOf(transform, action.activity?.targets),
   })
   const targeting: Targeting = { search, ticked, setTicked, pick }
   // The warning, from module 0.56.0, worked out here, above the switch between a list to tap and

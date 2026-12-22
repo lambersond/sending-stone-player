@@ -113,6 +113,12 @@ describe('utils/uses', () => {
     ['a save at an area', use('save', { area: true, affects: null }), true],
     ['a summoning', use('summon'), false],
     ['one on oneself', use('order', { self: true, affects: 'self' }), false],
+    // From module 0.62.0, one the game makes only at someone, whatever it affects (item 182).
+    [
+      'one made only at someone, naming no kind',
+      use('transform', { affects: null, someone: true }),
+      true,
+    ],
   ])(
     'picks targets for a use finished in Foundry, %s, only where it takes them: %s',
     (_name, made, picks) => {

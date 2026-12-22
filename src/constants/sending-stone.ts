@@ -440,10 +440,11 @@ export const MORE_TARGETS = 1
  * The format of uses finished in Foundry this app reads, as it tells the module (`inFoundry`): from
  * module 0.58.0, a summoning whose creature isn't in Foundry and a transformation into one set
  * creature, marked so, used from here as they are for the Gamemaster to finish there, which the
- * module marks, and takes, only then; and from module 0.61.0, at 2, any spell's activity it can't
- * use itself.
+ * module marks, and takes, only then; from module 0.61.0, at 2, any spell's activity it can't use
+ * itself; and from module 0.62.0, at 3, one of those the game makes only at someone (`someone`),
+ * as Midi-QOL's own transformations, which the module marks only then.
  */
-export const IN_FOUNDRY = 2
+export const IN_FOUNDRY = 3
 
 /**
  * The format of the spell slot a feature spends this app reads, as it tells the module

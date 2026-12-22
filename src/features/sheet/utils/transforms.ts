@@ -4,6 +4,7 @@ import type {
   SheetTransform,
   SheetTransformProfile,
   SheetUse,
+  SheetUseTargets,
 } from '@/types/sending-stone'
 
 /*
@@ -79,6 +80,19 @@ export function transformChoosable(
  */
 export function atOnceOf(transform: SheetTransform | undefined): boolean {
   return transform?.atOnce === true
+}
+
+/**
+ * Whether a use must be made at someone: from module 0.59.0 a transformation the game makes as it's
+ * cast (`atOnceOf`); and from module 0.62.0 one used as it is, finished in Foundry, whose targets
+ * say the game makes it only at someone (`someone`), as Midi-QOL's own transformations, which have
+ * no `transform` to say so.
+ */
+export function someoneOf(
+  transform: SheetTransform | undefined,
+  targets: Pick<SheetUseTargets, 'someone'> | undefined,
+): boolean {
+  return atOnceOf(transform) || targets?.someone === true
 }
 
 /**

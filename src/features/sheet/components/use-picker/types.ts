@@ -90,8 +90,9 @@ export type Section = {
  * attack with no one to make it at; or a use with no one to pick, at its user where it's made there
  * by default. Where an attack, or a use that picks its targets, has no one to make it at, why no
  * one is listed (`untargeted`, item 119). From module 0.59.0, a use that must be made at someone,
- * as a transformation the game makes as it's cast (`someone`): no "No target" to tap, none ticked
- * not made, and with no one listed, not made at all.
+ * as a transformation the game makes as it's cast, or from module 0.62.0 a use finished in Foundry
+ * it makes only at someone (`someone`): no "No target" to tap, none ticked not made, and with no
+ * one listed, not made at all.
  */
 export type Whom =
   | {

@@ -67,18 +67,25 @@ export function takesMore(
  * Does a use have targets to pick: not one used on its user alone, and one that affects someone,
  * or everyone in an area? A use that affects no one, such as Action Surge, has none; nor has one
  * that enchants an item, or from module 0.54.0 one that summons a creature, whatever dnd5e says
- * it affects, as either is used at no one.
+ * it affects, as either is used at no one. From module 0.62.0 one the game makes only at someone
+ * (`someone`) has, whatever it affects.
  * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry
  * (`inFoundry`), from module 0.61.0, as its hello says.
  */
 export function picksTargets(use: SheetUse, asIsTargets = false): boolean {
-  const { self, area, affects } = use.targets
+  const { self, area, affects, someone } = use.targets
   // From module 0.58.0, one used as it is is used at no one: its card is finished in Foundry; from
   // module 0.61.0, at the player's targets where the game takes them, as any use of its targets.
   if (self || AT_NO_ONE.has(use.type) || (use.inFoundry && !asIsTargets)) {
     return false
   }
-  return area || (affects !== null && !['object', 'space'].includes(affects))
+  // From module 0.62.0, one the game makes only at someone, as Midi-QOL's own transformation that
+  // names no kind it affects, is made at those picked: it's refused at no one.
+  return (
+    area ||
+    someone === true ||
+    (affects !== null && !['object', 'space'].includes(affects))
+  )
 }
 
 /**

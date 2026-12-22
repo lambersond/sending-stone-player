@@ -1198,6 +1198,12 @@ export type SheetUseTargets = {
    * Targets is "always"); absent otherwise.
    */
   capped?: true
+  /**
+   * From module 0.62.0, to an app that reads `inFoundry` 3, on a use finished in Foundry: the game
+   * makes it only at someone, as Midi-QOL's own transformations, so it isn't made at no one;
+   * absent otherwise.
+   */
+  someone?: true
 }
 
 /** A way a weapon attacks, such as "twoHanded", as dnd5e labels it, such as "Two-Handed". */
