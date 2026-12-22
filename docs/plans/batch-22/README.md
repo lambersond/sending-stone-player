@@ -1,4 +1,4 @@
-# Batch 22: the fix-ups found in batches 19 and 20 (items 178 to 180, 182 to 184)
+# Batch 22: the fix-ups found in batches 19 and 20 (items 178 to 180, 182 to 184, 188)
 
 Planned on 2026-12-21 (Eastern) from the app at e601969 (batch 20's merge, pull request #88) and the
 module at cdc24f2 (its merge, pull request #66, tagged `v0.61.0` and released on 2026-12-19), read
@@ -29,6 +29,12 @@ lane moves no line; ROADMAP.md is cited as the rename lane leaves it (8e37ccf, u
   it.
 - The rename is its own lane, `b22-rename`, and lands first ("Builds on the rename lane"). Batch 22
   brings the module's next release, 0.62.0, which holds three of the six items: no tag is empty.
+- Added on 2026-12-21, on the owner's word: "Add 188 to batch 22". Item 188, asked for that day
+  after the last session, a constant companion given a second tab when another token of it is
+  placed, by Use in the app or a drag from the Actors sidebar, while one is already on a scene: "One
+  tab always". So the batch holds seven items, the title names 188, and module 0.62.0 holds four of
+  them; where this file says "the six items" it means the six first set, and each section names 188
+  where it adds to it, in [`constant-tab.md`](constant-tab.md).
 
 **What ships:**
 
@@ -36,6 +42,9 @@ lane moves no line; ROADMAP.md is cited as the rename lane leaves it (8e37ccf, u
   message), item 184 (a held part's damage at the level held) and item 182's module part (a
   transformation that needs someone under Midi-QOL said so; Midi's own of dnd5e 6's mode `"form"`
   no longer refused for want of one; and a marked one on its user alone cast at their token).
+- **Added on 2026-12-21, on the owner's word, module 0.62.0 holds item 188 too:** a constant
+  companion's other tokens folded into its one tab, which acts on the newest placed; with one
+  paired app e2e check, and the app's CHANGELOG naming it under `## v0.62.0-rc`.
 - **The app,** under the same new `## v0.62.0-rc` heading of the CHANGELOG, which is both projects'
   (`CHANGELOG.md:3-6`): items 178, 179 and 180 (the toasts' holds, the app alone) and item 182's app
   part (the picker asking for someone).
@@ -67,6 +76,8 @@ merged; each lane starts from those heads.
   paired e2e check.
 - [`held-damage.md`](held-damage.md): item 184, the module's row damage while a spell is held, with
   one paired e2e check.
+- Added on 2026-12-21, on the owner's word: [`constant-tab.md`](constant-tab.md): item 188, the
+  module's companions list, a constant companion's one tab, with one paired e2e check.
 
 There's no area for the e2e or the release: each area's e2e changes land with it, and the documents
 pass and the release are this file's ("How the batch is built and checked", "The release").
@@ -120,6 +131,14 @@ Each area plan holds its design whole; in short:
 - **Item 184:** in the module (a call: its `tableDamage` is already worked out there, since 0.61.0),
   a held spell's later part's row damage is dnd5e's label of a clone scaled to the level held, for
   every app, as what it rolls already is; a forward keeps its target's own.
+- **Added on 2026-12-21, on the owner's word, item 188:** in the module, to an app that reads
+  constant companions (companions 4), every token of a constant companion's lineage (the marked
+  actor and dnd5e's copies of it) folds into its one tab for the characters it's listed for, on any
+  scene: none is listed again as summoned or owned for them, and one also listed for another
+  character stays on that character's row alone. Its one tab acts on one token: a summon of several
+  at once last, then the active scene's, then Foundry's order of scenes; within a scene one in view
+  before a hidden one, then the newest placed. A summon of several keeps its own tabs. An app at 3
+  or less is listed as today. The app changes nothing but one e2e check.
 
 ## The areas
 
@@ -129,6 +148,9 @@ Each area plan holds its design whole; in short:
 | held-damage  | 184           | module, one paired app e2e check | S    | none                       |
 | midi-someone | 182           | module and app                   | M    | Q1, Q2, Q3, Q4, Q5         |
 | toast-holds  | 178, 179, 180 | app                              | M    | Q6, Q7, Q8, Q9             |
+| constant-tab | 188           | module, one paired app e2e check | M    | its own four, answered     |
+
+Added on 2026-12-21, on the owner's word: the row `constant-tab`.
 
 ## Lanes and order of work
 
@@ -139,7 +161,9 @@ where it runs the harness or the e2e suites: two heavy runs at once is the most.
    commits. `midi-someone` goes last, so that Q1 to Q5 have the longest to be answered; `roll-kinds`
    and `held-damage` wait on nothing but the rename lane. Each module commit with a paired app e2e
    commit lands with it: `e2e/env.sh` runs the suites against the module checkout "at the commit
-   that matches this one".
+   that matches this one". Added on 2026-12-21, on the owner's word: then `constant-tab`'s two
+   module commits, after `midi-someone`'s module commit 2, its paired app e2e commit landing with
+   its module commit 1.
 2. **Lane 2, the app:** `toast-holds`, which waits on nothing but the rename lane, then
    `midi-someone`'s app commit, once its module commit 2 has landed.
 3. **Then the documents pass, the final checks, the pull requests and the release** ("How the batch
@@ -155,6 +179,9 @@ where it runs the harness or the e2e suites: two heavy runs at once is the most.
 | 1    | held-damage  | `test(e2e): summons 8b, the held save's chip at the level held (184)`                         | app, paired                |
 | 1    | midi-someone | `fix(uses): which transformations Midi-QOL makes only at their targets (182)`                 | module                     |
 | 1    | midi-someone | `feat(sheet): a marked use that needs someone says so, at inFoundry 3 (182)`                  | module                     |
+| 1    | constant-tab | `fix(companions): a constant companion's other tokens fold into its one tab (188)`            | module                     |
+| 1    | constant-tab | `test(e2e): constant part 6, a second token of the copy on the den, no tab of its own (188)`  | app, paired                |
+| 1    | constant-tab | `fix(companions): which token a constant companion's one tab acts on (188)`                   | module                     |
 | 2    | toast-holds  | `fix(toasts): a press or focus in either toast area holds both until it ends (178, 180)`      | app                        |
 | 2    | toast-holds  | `fix(toasts): the turn's card follows a lower start under a resting pointer (179)`            | app                        |
 | 2    | toast-holds  | `fix(toasts): a pane with no sheet yet hands up the companions' row (179)`                    | app                        |
@@ -164,16 +191,23 @@ where it runs the harness or the e2e suites: two heavy runs at once is the most.
 The PROTOCOL.md entries under "Additions within protocol 2" go in landing order, after 0.61.0's
 (`PROTOCOL.md:3007-3079`): 183's, 184's, then 182's two.
 
+Added on 2026-12-21, on the owner's word: `constant-tab`'s three rows in the table above, and 188's
+two entries after 182's two.
+
 ### Files areas share
 
-| File                                     | Areas                                 | How it's shared                                                                                                                                                                                       |
-| ---------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PROTOCOL.md` (module)                   | roll-kinds, held-damage, midi-someone | Each area's entries in its module commits; the Additions in landing order. `held-damage` and `midi-someone` both touch the actions cell (`:477`): `damage` and `targets`, different sentences.        |
-| `scripts/sheet-rolls.mjs` (module)       | held-damage, midi-someone             | `activityRolls` and `forwardRolls` (184); `describeUse` (182). Different functions, in lane order.                                                                                                    |
-| `test/harness-all.sh` (module)           | roll-kinds, held-damage, midi-someone | A "Since module 0.62.0" sentence on the comment of each run whose harness gains cases: `chat6` (`:63`), `area-check` (`:184`), `alone` (`:93`), `in-foundry` (`:164`). No run is added or taken away. |
-| `e2e/summons-e2e.mjs` (app)              | held-damage, midi-someone             | Part 8b's chip (184); the answer's `inFoundry` 3 (`:409-419`, 182), with its header line (`:8`).                                                                                                      |
-| `e2e/regress.sh` (app)                   | all four                              | Wants and comments: `results` `DND5E6=1` (`:174`), `summons` (`:432-437` and the comment above), `toasts` (`:114`), `endturn` (`:242-245`).                                                           |
-| `src/app/api/events/route.test.ts` (app) | midi-someone                          | The answer's `inFoundry` (`:110`) becomes 3, and so does the golden routes snapshot's (`routes.golden.test.ts.snap:16014`, `:16060`).                                                                 |
+| File                                     | Areas                                               | How it's shared                                                                                                                                                                                                                                                                              |
+| ---------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PROTOCOL.md` (module)                   | roll-kinds, held-damage, midi-someone, constant-tab | Each area's entries in its module commits; the Additions in landing order. `held-damage` and `midi-someone` both touch the actions cell (`:477`): `damage` and `targets`, different sentences. `constant-tab` touches Companions' rules 4, 8 and 9 (`:1035-1084`), which no other area does. |
+| `scripts/sheet-rolls.mjs` (module)       | held-damage, midi-someone                           | `activityRolls` and `forwardRolls` (184); `describeUse` (182). Different functions, in lane order.                                                                                                                                                                                           |
+| `test/harness-all.sh` (module)           | roll-kinds, held-damage, midi-someone, constant-tab | A "Since module 0.62.0" sentence on the comment of each run whose harness gains cases: `chat6` (`:63`), `area-check` (`:184`), `alone` (`:93`), `in-foundry` (`:164`), `companions` (`:92`). No run is added or taken away.                                                                  |
+| `e2e/summons-e2e.mjs` (app)              | held-damage, midi-someone                           | Part 8b's chip (184); the answer's `inFoundry` 3 (`:409-419`, 182), with its header line (`:8`).                                                                                                                                                                                             |
+| `e2e/regress.sh` (app)                   | all five                                            | Wants and comments: `results` `DND5E6=1` (`:174`), `summons` (`:432-437` and the comment above), `toasts` (`:114`), `endturn` (`:242-245`), `constant` (`:384-386` and the comment above).                                                                                                   |
+| `src/app/api/events/route.test.ts` (app) | midi-someone                                        | The answer's `inFoundry` (`:110`) becomes 3, and so does the golden routes snapshot's (`routes.golden.test.ts.snap:16014`, `:16060`).                                                                                                                                                        |
+
+Changed on 2026-12-21, on the owner's word: `constant-tab` in the rows for `PROTOCOL.md`,
+`test/harness-all.sh` and `e2e/regress.sh` ("all four" was the four areas before it).
+`scripts/creatures.mjs`, `test/fvtt/companions.mjs` and `e2e/constant-e2e.mjs` are its alone.
 
 ## Protocol and older versions
 
@@ -203,6 +237,10 @@ Each module commit writes its PROTOCOL.md entries with its code (module CLAUDE.m
 - **182, module commit 2:** the answer's features cell (`:24`), `inFoundry` 3; the actions cell's
   targets (`:477`) gain `someone`, sent at 3; the same paragraph of "Uses finished in Foundry". An
   entry.
+- **Added on 2026-12-21, on the owner's word, 188, module commits 1 and 2:** Companions' rule 9
+  bullet on the token its copy is (`:1083-1084`), its rules 4 (`:1035-1036`) and 8 (`:1052-1053`),
+  a token of a constant companion's lineage listed once, as it, to a listener that answers 4; and
+  rule 9's order (`:1062-1063`). Two entries. With them, eight places and six entries.
 
 `PROTOCOL_VERSION` doesn't change: nothing a listener must adapt to.
 
@@ -215,6 +253,10 @@ it sends.
 0.58.0 to 0.60.0 read as "1 or more" (`scripts/in-foundry.mjs:28` in each), and 0.61.0 as at least
 `ANY_KIND`, 2; none sends `someone`, so the picker is today's. Items 178 to 180 are the app's alone
 and hold with any module.
+
+Added on 2026-12-21, on the owner's word, of 188: an app that answers companions 3 or less is listed
+byte for byte as today, nothing folded; one at 4 sees each extra tab go once, shown gone as any
+companion that leaves. With an older module, this app changes nothing: its part is an e2e check.
 
 ## Tests the batch adds and changes
 
@@ -248,6 +290,11 @@ differ:
   kept, dnd5e's own at no one, `in-foundry.mjs:1371-1395`) and the mark's (at 3 under Midi and not
   at 2, never without Midi, never on its user alone, agreeing with the refusal while Requires
   Targets is at none, and absent from F22's use, which Requires Targets "always" refuses).
+- **Added on 2026-12-21, on the owner's word, a fifth harness, `companions.mjs`** (188, in its three
+  runs, `X=1 SLIM_CHECK=1`, `MIDI=1` and `X=1 DND5E6=1`): K5's and K30's absence checks and K35,
+  K37 and K41 with module commit 1, no assertion changed; K36, K38 and K39 with commit 2, and three
+  assertions changed with the order, K29's, K32's and K34's, each still one token a mark, its own
+  actor's first. Still no harness or run added. 188 adds no Jest case.
 
 ### Jest
 
@@ -270,13 +317,16 @@ schema, and the route test's answer with the golden routes snapshot.
 Each change lands with its area, paired where it reads new module behaviour. Wants are set as built,
 from each run's own count; these are the plan's:
 
-| Suite, run                                         | Want now                                            | Change                                                                                                                                                                                                                                                                                                                                                                                                 | Area         |
-| -------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
-| `results DND5E6=1` (`e2e/regress.sh:174`)          | 12                                                  | One `expect`: an attack with the module's own flags, hit and miss. About 13.                                                                                                                                                                                                                                                                                                                           | roll-kinds   |
-| `summons`, the runs where part 8b reads the chip   | 80, 70 (`MIDI=1`), 79 (`DND5E6=1`), 62 (`SKEW=058`) | Part 8b: the held save's chip names 4d8 at the 4th (3d8 with module 0.58.0). One more in each run that reads it.                                                                                                                                                                                                                                                                                       | held-damage  |
-| `summons`, every run (`:409-419`)                  | unchanged                                           | The answer's `inFoundry` 3: a value, no count.                                                                                                                                                                                                                                                                                                                                                         | midi-someone |
-| `toasts` (`:114`)                                  | 157                                                 | T10a: a press on a stepped result's × and Roll damage held until let go. About 159.                                                                                                                                                                                                                                                                                                                    | toast-holds  |
-| `endturn`, the runs where part 9 runs (`:242-244`) | 85, 89, 85                                          | Part 9: the press in the same instant; after its press check, a phone turned (390 × 844 to 844 × 390) under a card held by focus on Undo, the pointer on the header's blank space and no tooltip or popover open, its top at the turned phone's start, below the header; a save asked by `W.cards.saveCard` under a held card (`prompts: true` on its campaign). About two more in each, set as built. | toast-holds  |
+| Suite, run                                          | Want now                                            | Change                                                                                                                                                                                                                                                                                                                                                                                                 | Area         |
+| --------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| `results DND5E6=1` (`e2e/regress.sh:174`)           | 12                                                  | One `expect`: an attack with the module's own flags, hit and miss. About 13.                                                                                                                                                                                                                                                                                                                           | roll-kinds   |
+| `summons`, the runs where part 8b reads the chip    | 80, 70 (`MIDI=1`), 79 (`DND5E6=1`), 62 (`SKEW=058`) | Part 8b: the held save's chip names 4d8 at the 4th (3d8 with module 0.58.0). One more in each run that reads it.                                                                                                                                                                                                                                                                                       | held-damage  |
+| `summons`, every run (`:409-419`)                   | unchanged                                           | The answer's `inFoundry` 3: a value, no count.                                                                                                                                                                                                                                                                                                                                                         | midi-someone |
+| `toasts` (`:114`)                                   | 157                                                 | T10a: a press on a stepped result's × and Roll damage held until let go. About 159.                                                                                                                                                                                                                                                                                                                    | toast-holds  |
+| `endturn`, the runs where part 9 runs (`:242-244`)  | 85, 89, 85                                          | Part 9: the press in the same instant; after its press check, a phone turned (390 × 844 to 844 × 390) under a card held by focus on Undo, the pointer on the header's blank space and no tooltip or popover open, its top at the turned phone's start, below the header; a save asked by `W.cards.saveCard` under a held card (`prompts: true` on its campaign). About two more in each, set as built. | toast-holds  |
+| `constant`, the runs where part 6 runs (`:384-386`) | 24, 24 (`MIDI=1`), 24 (`DND5E6=1`)                  | Part 6: a second token of dnd5e's copy summoned onto the den while the arena's is the one used, no tab of its own. 25 each; `SKEW=053` (`:387`) skips part 6 and stays 7.                                                                                                                                                                                                                              | constant-tab |
+
+Added on 2026-12-21, on the owner's word: the row `constant`.
 
 "64 suites, 152 runs" (`e2e/README.md:5`) stays.
 
@@ -303,6 +353,12 @@ a player sees.
 | Q9  | 179  | Should a pane with no sheet yet hand up the companions' row, for the card to start below it?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Yes (Recommended); no, as batch 19's "No sheet" point left it (`docs/plans/batch-19/README.md:352-353`)                                                                                                                                                                                                      | `toast-holds` commit 3                     |
 
 Why each is recommended, and what each changes, is in its area plan's "Questions for the owner".
+
+Added on 2026-12-21, on the owner's word: item 188's four questions were asked apart and answered
+that day at 8:06 PM, each as recommended: which token the one tab acts on, "Newest placed
+(Recommended)"; a second token another player owns, "Stays on Bob's row (Recommended)"; the rarer
+setups, "Later batch (Recommended)", now item 189; summons of several, "Keep their own tabs
+(Recommended)" (`constant-tab.md`, "Questions for the owner"). None is open.
 
 ## To check at the table (draft)
 
@@ -336,6 +392,10 @@ real reading.
 6. **Item 184:** cast the 2024 Conjure Animals at the 4th and, while it's held, look at its Save's
    row: its damage chip says 4d10, not 3d10; with this device not sending rolls to the game, tapping
    the chip throws 4d10.
+7. **Added on 2026-12-21, on the owner's word, item 188:** with last session's Steel Defender token
+   left on another scene, press Use in the app, then drag the marked NPC from the Actors sidebar:
+   one tab each time, the pin on the newest; delete it and the pin goes back to the old. Two on one
+   scene: one tab, the newer; hide it and the pin moves to the one in view.
 
 ## Risks
 
@@ -362,6 +422,11 @@ real reading.
 - **A held part's label from a scaled clone** costs a clone per held row as a sheet is built, as
   `stepCost` and `forwardCount` already do (`scripts/sheet-rolls.mjs:1169`, `:1670`); only rows of a
   spell its character concentrates on, a handful.
+- **Added on 2026-12-21, on the owner's word, a token folded into a constant companion's tab is no
+  one's companion** (188): not seated after its character in Foundry's initiative, its saves not
+  asked in the app, its chat lines not marked as the companion's; and "newest placed" rests on
+  Foundry keeping a scene's tokens in the order they were made, which the stand-in does and the
+  module's order already assumes (`constant-tab.md`, "Risks").
 
 ## How the batch is built and checked
 
@@ -382,7 +447,10 @@ real reading.
   `command-uses.mjs`) where their words go untrue; `test/README.md`'s rows for `activity5e.mjs`;
   CLAUDE.md §8's count, unchanged. The app's CHANGELOG `## v0.62.0-rc`; README.md's v0.62.0 row;
   ROADMAP.md's done record for the six items, the found items (below), and v0.62's "To check at the
-  table". Prettier on every document changed.
+  table". Prettier on every document changed. Added on 2026-12-21, on the owner's word, for 188:
+  the module's README.md "Constant companions" paragraph and its Layout row for
+  `scripts/creatures.mjs`; ROADMAP.md's done record for 188 and its Known limits line on a constant
+  companion with tokens on several scenes, rewritten for 0.62.0 (`constant-tab.md`, "Documents").
 - **Final checks:** `npm test` in the module (59 harnesses, 148 runs); the whole e2e on a fresh
   build (64 suites, 152 runs, each at its want); the app's checks (Jest, typegen, `tsc`, ESLint,
   Prettier on the documents, `next build`).
@@ -400,6 +468,9 @@ real reading.
   module's tag is pushed, as batch 20's became v0.61.0's in the rename lane.
 - **Release note, proposed (your words):** "Under dnd5e 6, your attacks from the app now show Hit or
   Miss on each target in chat."
+- **Added on 2026-12-21, on the owner's word:** module 0.62.0 ships 188 too, in the same release
+  and order: the app deploys first, then the tag. Release note, proposed (your words): "A constant
+  companion keeps one tab in the app, however many of its tokens are on your scenes."
 
 ## Open points
 
@@ -466,6 +537,11 @@ batch yet":
 - **A held utility part's own roll** (`rollFormula`) is sent at the spell's own level, as 184's
   damage was; found planning 184, the same fix's kin.
 
+Added on 2026-12-21, on the owner's word: item 189, found planning 188 and numbered at once, the
+rarer lineages a constant companion's tab doesn't yet fold in (marking dnd5e's copy and dragging
+the NPC it was made from, sibling clones, a homebrew template's clone), "Later batch
+(Recommended)": recorded in ROADMAP.md with 188, "In no batch yet."
+
 ## The size
 
 About 3 to 4.5 working days in this project's way of working: lanes, reviews breaking the code on
@@ -476,6 +552,11 @@ two and a half days, with its dozen Jest cases, part 9's save and its proofs run
 is about 2.5 to 3 days and lane 2 about 2.5 to 3, side by side; the documents pass and the final
 whole e2e about 0.75 to a day after. Batch 20, planned on 2026-12-15 at 11 to 16 days for seven
 items, was tagged on 2026-12-19; this batch's items are smaller and its lanes fewer.
+
+Added on 2026-12-21, on the owner's word: `constant-tab` M (about 2.75 days, with its paired check),
+in lane 1 after `midi-someone`, so lane 1 is about 5.25 to 5.75 days and the batch about 6 to 6.75
+with the documents pass and the final checks. Told to the owner that day: the pull requests most
+likely on Friday, December 25, at the latest on Tuesday, December 29, with 188.
 
 ## ROADMAP edits when this plan lands
 
@@ -499,3 +580,13 @@ Cited as ROADMAP.md stands after the rename lane (8e37ccf, unchanged at 4c57026)
    rolls is right; where the app rolls the chip itself (this device not sending rolls to the game),
    it throws the spell's own level's dice."
 5. **The found items** above, numbered from 185, under a new "Found while planning Batch 22".
+
+Added on 2026-12-21, on the owner's word, made with this plan's item 188 (ROADMAP.md as it stands at
+763e944):
+
+6. **Item 188,** after 187, under "Asked for on 2026-12-21, after the last session", its owner's
+   words, "In batch 22."; entry 22 of the batch list naming it; and the intro's sentence on batches
+   set, that it joined 22 that day.
+7. **Item 189,** under "Found while planning item 188", "In no batch yet."
+8. **Known limits:** a summon whose profile names another creature than the one marked shows as its
+   own summoned tab beside the constant one; point the feature's summon profile at the NPC marked.
