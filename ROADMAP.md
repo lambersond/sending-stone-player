@@ -1495,6 +1495,43 @@ Item 183, seen while planning batch 20, is under "Found while planning Batch 20"
      The owner chose on 2026-12-21 to leave it to a later batch ("Later batch (Recommended)"). Found
      planning item 188 (`docs/plans/batch-22/constant-tab.md`). In no batch yet.
 
+**Asked for on 2026-12-21, after the last session, about a spell row**
+
+190. **A use's result kept under the row it was used from:** in the owner's words, "we had a player
+     cast a spell with `use` but didn't realize they needed to expand it to get to the dice roll.
+     The confusion was that he needed to expand the spell to see the dice roll." It was False Life,
+     from its row on the sheet. On a closed row the green number ("1d4 + 4") is the cast where the
+     game takes `use` (`chipsOf`, `src/features/sheet/components/action-entry/utils.ts:141-157`).
+     After the cast the app rolls the healing itself, or offers Roll healing where it can't, only in
+     a toast that leaves after 4 s (`TOAST_FOR`, `src/features/rolling/utils/roll-toasts.ts:15`), so
+     nothing on the row says what came of it; the roll is in Chat and behind the history button. The
+     owner chose on 2026-12-21 a line under the row ("Line under the row (Recommended)"), over
+     "Cast" written on the chip and a result kept beside every chip: after a use from a row, one
+     line straight under it, the row still closed, says what came of it (on its way; the total and
+     the toast's words; the toast's Roll button while its roll is owed; a refusal and its reason; or
+     the use alone), one line a pane, until another row is used or its × is pressed, on every row
+     that makes a use, the Table layout's too, wrapping at 390 px. Attacks and checks keep their
+     toasts alone. App only, with nothing new from the module. Help's "Tap a damage or healing
+     number on its own to roll just that" (`src/features/help/constants.ts:45`), untrue of a number
+     that casts, is reworded with it. About 2 days. The owner chose on 2026-12-21 to leave it to a
+     later batch ("A later batch (Recommended)"). In no batch yet.
+
+**Found while looking into item 190**
+
+191. **A description's roll link that repeats its row's own roll:** a spell's or feature's text may
+     carry a roll of its own, a dnd5e enricher such as `[[/heal 1d4 + 4 temphp]]`, which the module
+     marks (`ss-damage`, `scripts/sheet-links.mjs`) and the app draws as a green link in the opened
+     row. It rolls the healing or damage its row's use already rolls, on its own, with no slot spent
+     and nothing used. The standard packs' False Life has none, but imported, premium and homebrew
+     items may. The owner's table met one on 2026-12-21: asked what was green to press in that False
+     Life's opened row, the owner answered "Green in the text", so its healing was likely rolled
+     twice, the second time without the cast. Found looking into item 190. In no batch yet.
+192. **A rolling activity kept behind the expand:** a row's chip is its first activity's; its other
+     activities (`otherActivities`, `src/features/sheet/components/action-entry/utils.ts:184`), a
+     damage activity after a spell's cast for one, are drawn only in the opened row, so a roll among
+     them is hidden as item 190's player thought False Life's was. Found looking into item 190. In
+     no batch yet.
+
 ## v1.0
 
 The major release of the app and the module, once the work planned before it is done and the
