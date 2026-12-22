@@ -133,12 +133,14 @@ Each area plan holds its design whole; in short:
   every app, as what it rolls already is; a forward keeps its target's own.
 - **Added on 2026-12-21, on the owner's word, item 188:** in the module, to an app that reads
   constant companions (companions 4), every token of a constant companion's lineage (the marked
-  actor and dnd5e's copies of it) folds into its one tab for the characters it's listed for, on any
+  actor and dnd5e's copies of it) folds into its one tab for the characters it's marked for, on any
   scene: none is listed again as summoned or owned for them, and one also listed for another
-  character stays on that character's row alone. Its one tab acts on one token: a summon of several
-  at once last, then the active scene's, then Foundry's order of scenes; within a scene one in view
-  before a hidden one, then the newest placed. A summon of several keeps its own tabs. An app at 3
-  or less is listed as today. The app changes nothing but one e2e check.
+  character stays on that character's row alone, as a summon of it by another character does. Its
+  one tab acts on one token: one not given another player on it first, then one not summoned among
+  several at once, then the active scene's, then Foundry's order of scenes; within a scene one in
+  view before a hidden one, then a scene's tokens from its last, the newest placed. A summon of
+  several keeps its own tabs. An app at 3 or less is listed as today. The app changes nothing but
+  one e2e check.
 
 ## The areas
 
@@ -238,9 +240,11 @@ Each module commit writes its PROTOCOL.md entries with its code (module CLAUDE.m
   targets (`:477`) gain `someone`, sent at 3; the same paragraph of "Uses finished in Foundry". An
   entry.
 - **Added on 2026-12-21, on the owner's word, 188, module commits 1 and 2:** Companions' rule 9
-  bullet on the token its copy is (`:1083-1084`), its rules 4 (`:1035-1036`) and 8 (`:1052-1053`),
-  a token of a constant companion's lineage listed once, as it, to a listener that answers 4; and
-  rule 9's order (`:1062-1063`). Two entries. With them, eight places and six entries.
+  bullet on the token its copy is (`:1083-1084`), a token of a constant companion's lineage listed
+  once, in it, for the characters it's marked for, to a listener that answers 4; its rules 4
+  (`:1035-1036`) and 8 (`:1052-1053`), each deferring to rule 9; and rule 9's first bullet
+  (`:1062-1063`), the order, a token given another player on it after every other. Two entries.
+  With them, eight places and six entries.
 
 `PROTOCOL_VERSION` doesn't change: nothing a listener must adapt to.
 
@@ -292,9 +296,9 @@ differ:
   Targets is at none, and absent from F22's use, which Requires Targets "always" refuses).
 - **Added on 2026-12-21, on the owner's word, a fifth harness, `companions.mjs`** (188, in its three
   runs, `X=1 SLIM_CHECK=1`, `MIDI=1` and `X=1 DND5E6=1`): K5's and K30's absence checks and K35,
-  K37 and K41 with module commit 1, no assertion changed; K36, K38 and K39 with commit 2, and three
-  assertions changed with the order, K29's, K32's and K34's, each still one token a mark, its own
-  actor's first. Still no harness or run added. 188 adds no Jest case.
+  K37, K41, K42 and K43 with module commit 1, no assertion changed; K36, K38 and K39 with commit 2,
+  and three assertions changed with the order, K29's, K32's and K34's, each still one token a mark,
+  its own actor's first. Still no harness or run added. 188 adds no Jest case.
 
 ### Jest
 
@@ -393,9 +397,11 @@ real reading.
    row: its damage chip says 4d10, not 3d10; with this device not sending rolls to the game, tapping
    the chip throws 4d10.
 7. **Added on 2026-12-21, on the owner's word, item 188:** with last session's Steel Defender token
-   left on another scene, press Use in the app, then drag the marked NPC from the Actors sidebar:
-   one tab each time, the pin on the newest; delete it and the pin goes back to the old. Two on one
-   scene: one tab, the newer; hide it and the pin moves to the one in view.
+   left on another scene, press Use in the app: one tab, the pin on the new token; delete it and the
+   pin goes back to the old; then drag the marked NPC from the Actors sidebar onto the scene in
+   play: one tab, the pin on the one dragged. Two on one scene: one tab, the newer; hide it and the
+   pin moves to the one in view; reload, then relaunch the world: the newer still. Summon it again
+   in a fight: the pin moves to the new token, and End Turn is refused on the old one's turn.
 
 ## Risks
 
@@ -424,9 +430,12 @@ real reading.
   spell its character concentrates on, a handful.
 - **Added on 2026-12-21, on the owner's word, a token folded into a constant companion's tab is no
   one's companion** (188): not seated after its character in Foundry's initiative, its saves not
-  asked in the app, its chat lines not marked as the companion's; and "newest placed" rests on
-  Foundry keeping a scene's tokens in the order they were made, which the stand-in does and the
-  module's order already assumes (`constant-tab.md`, "Risks").
+  asked in the app, its chat lines not marked as the companion's, its turn not one End Turn in the
+  app ends; so a token summoned again mid-fight takes the pin from the one in the tracker, which a
+  rank for a token in the fight would keep, the owner's call. "Newest placed" rests on Foundry
+  holding a scene's tokens in the order placed, which the stand-in does and nothing here shows of
+  Foundry after a relaunch; and no hook lists anew on an item, so a summon profile's count changed
+  reaches the app with the next list (`constant-tab.md`, "Risks").
 
 ## How the batch is built and checked
 
@@ -470,7 +479,10 @@ real reading.
   Miss on each target in chat."
 - **Added on 2026-12-21, on the owner's word:** module 0.62.0 ships 188 too, in the same release
   and order: the app deploys first, then the tag. Release note, proposed (your words): "A constant
-  companion keeps one tab in the app, however many of its tokens are on your scenes."
+  companion summoned again, or dragged onto a scene from the Actors sidebar, while another token of
+  it is placed keeps one tab in the app; a summon of several still shows each one." It names the two
+  ways it doubled for you; the setups left as they are (`constant-tab.md`, "Left as they are") still
+  give a second tab.
 
 ## Open points
 
@@ -538,8 +550,9 @@ batch yet":
   damage was; found planning 184, the same fix's kin.
 
 Added on 2026-12-21, on the owner's word: item 189, found planning 188 and numbered at once, the
-rarer lineages a constant companion's tab doesn't yet fold in (marking dnd5e's copy and dragging
-the NPC it was made from, sibling clones, a homebrew template's clone), "Later batch
+rarer lineages a constant companion's tab doesn't yet fold in (where dnd5e's copy is the one marked,
+dragging the NPC it was made from, or a sibling copy dnd5e makes of it; where the NPC marked is a
+sidebar Duplicate of the homebrew NPC the summon names, dnd5e's copy of that NPC), "Later batch
 (Recommended)": recorded in ROADMAP.md with 188, "In no batch yet."
 
 ## The size
@@ -589,4 +602,9 @@ Added on 2026-12-21, on the owner's word, made with this plan's item 188 (ROADMA
    set, that it joined 22 that day.
 7. **Item 189,** under "Found while planning item 188", "In no batch yet."
 8. **Known limits:** a summon whose profile names another creature than the one marked shows as its
-   own summoned tab beside the constant one; point the feature's summon profile at the NPC marked.
+   own summoned tab beside the constant one: point a profile naming a creature at the NPC marked, or
+   mark the NPC imported from the pack entry it names; for a Challenge Rating summon, mark the NPC
+   imported from the pack entry it picks, a hand-made NPC marked staying two tabs. And a copy
+   Foundry makes alone (a sidebar Duplicate, or a compendium drag, a player given Owner of it) shows
+   as that player's own tab beside the constant one: drag the marked NPC from the Actors sidebar
+   instead.
