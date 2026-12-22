@@ -763,7 +763,7 @@ owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its ite
 21 were moved ahead of 18, and then 21's items and item 174 joined 20, as did items 175 and 176 on
 2026-12-15, so the batches left were to come 19, 20 and then 18, as usage allows. On 2026-12-21, on
 the owner's word, 22 was set, the fix-ups found building 19 and 20, to be built next; 18 waits on
-the owner's calls.
+the owner's calls. Item 188 joined 22 that day, on the owner's word.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -848,7 +848,9 @@ the owner's calls.
     Midi-QOL refused at no one), 183 (a roll's kind under dnd5e 6 where the module's own flags are
     on its message) and 184 (a held part's damage chip at the spell's own level): the fix-ups found
     in batches 19 and 20, set on 2026-12-21, on the owner's word, planned in
-    [docs/plans/batch-22/](docs/plans/batch-22/README.md).
+    [docs/plans/batch-22/](docs/plans/batch-22/README.md). Item 188 (a constant companion given a
+    second tab), asked for after the last session, joined it on 2026-12-21, on the owner's word,
+    planned in [docs/plans/batch-22/constant-tab.md](docs/plans/batch-22/constant-tab.md).
 
 **Found while untangling the module's imports**
 
@@ -1460,6 +1462,37 @@ Item 183, seen while planning batch 20, is under "Found while planning Batch 20"
      item 184's damage chip was. Found planning item 184 (`docs/plans/batch-22/held-damage.md`). In
      no batch yet.
 
+**Asked for on 2026-12-21, after the last session**
+
+188. **A constant companion given a second tab when another token of it is placed:** in the owner's
+     words, "A player has a constant companion, and that companion is then added to a scene; it gets
+     a duplicate tab. This confused the player, as it was pinned, and the character tab for the
+     token on screen didn't make sense to them. [...] Is there a way we can make it so that constant
+     companions don't get multiple tabs when they are added to a scene?" It doubled both ways, by
+     Use in the app and by a drag from the Actors sidebar, with another token of it already on a
+     scene; two tokens on one scene should give "One tab always". The module takes one of a constant
+     companion's tokens as the one it uses (`constantCopies`, `scripts/creatures.mjs:182-269`) and
+     lists each of its other tokens as it lists any creature, a summon as summoned and a token its
+     player owns as owned (`companionsOf`, `:337-370`), so each is a tab of its own beside the
+     pinned one. The owner chose on 2026-12-21: the one tab acts on the newest placed, a token
+     another player owns stays on that player's row, a summon of several keeps its own tabs, and the
+     rarer setups wait for item 189. Planned in
+     [docs/plans/batch-22/constant-tab.md](docs/plans/batch-22/constant-tab.md). In batch 22.
+
+**Found while planning item 188**
+
+189. **A constant companion's rarer lineages:** batch 22 folds into a constant companion's one tab
+     the tokens of the NPC marked and of dnd5e's copies of it (item 188). Three setups still give a
+     second tab: dnd5e's copy marked, then the NPC it was made from dragged onto a scene (or dnd5e's
+     linked copy of a linked NPC a player owns marked, the NPC then listed as owned); a sibling copy
+     dnd5e makes of the same NPC once the summoning item is granted again; and a homebrew NPC's
+     copy, whose source is that NPC rather than the one marked. The fix reads the lineage either way
+     round where one end is dnd5e's copy, sibling copies of one NPC with it, and counts a token
+     reached only that way where one of its characters' players owns it in Foundry; with a harness
+     case of its own, about a day. The owner chose on 2026-12-21 to leave it to a later batch
+     ("Later batch (Recommended)"). Found planning item 188
+     (`docs/plans/batch-22/constant-tab.md`). In no batch yet.
+
 ## v1.0
 
 The major release of the app and the module, once the work planned before it is done and the
@@ -1743,6 +1776,10 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   token of it is on a scene; unmarked, it's offered its campaign's fight as before.
 - A constant companion with tokens on several scenes uses one, on the active scene first; its other
   tokens show as companions of their own only where they would anyway.
+- A summon whose profile names another creature than the NPC marked as a constant companion (a
+  compendium's entry while the NPC marked was made by hand or from another compendium, or a
+  Challenge Rating card's pick) isn't a token of it: it shows as a summoned tab of its own beside
+  the constant one, not as its token. Point the feature's summon profile at the NPC marked.
 - An NPC and dnd5e's copy of it for a summon, both marked for a character, are two constant
   companions: a token of the copy goes to the copy first, its linked token before any unlinked one,
   whatever the scene; the NPC takes a token of its own or an unlinked token of the copy, else shows
