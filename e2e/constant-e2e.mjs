@@ -11,9 +11,11 @@
 // no one with a fight on the arena, its chat card saying "No target", a versatile one's picker,
 // open for its mode, offering no one in the fight, and its hit points set from the tile on it. The
 // Gamemaster places a token of it: by the page's next read the same tab, its ring solid, no note,
-// the token's hit points; moved to the den, its pin then the struck pin and the away note; deleted,
-// by the next read back to no token. The Gamemaster's card and seat, the keyboard, and Help, each
-// checked by what the campaign gives it and where it's drawn, the words being the unit tests'.
+// the token's hit points; a second token, of dnd5e's copy, summoned onto the den while the arena's
+// is the one it uses: no tab of its own (module 0.62.0); moved to the den, its pin then the struck
+// pin and the away note; deleted, by the next read back to no token. The Gamemaster's card and
+// seat, the keyboard, and Help, each checked by what the campaign gives it and where it's drawn,
+// the words being the unit tests'.
 // MIDI=1: the attack through Midi-QOL's stand-in, its workflow at no one, whose own card stands for
 // it in chat in place of the roll card. DND5E6=1: dnd5e 6.0.5's dice. SKEW=053 with
 // MODULE=module-0.53.0: no constant tab, the card's row naming 0.54.0, Help without the part.
@@ -380,6 +382,23 @@ if (NEW) {
   check((await tabKeys(alice)).at(-1) === STEEL && look.ring === 'solid' && !look.icons.includes('lucide-circle-dashed') && await describedAs(alice, STEEL) === 'Thorin’s constant companion',
     `a token placed on the arena: the same tab, in the same place, its ring solid, no circle, no note, the token's 12 of 20 (${JSON.stringify(look)})`)
   await shootBoth(alice, 'constant-placed', switcher(alice).locator('xpath=..'))
+  // A second token, of dnd5e's copy, summoned onto the den as Use in the app places one, while the
+  // arena's is the one the constant uses: since module 0.62.0 it folds into the constant, no tab of
+  // its own, the constant's still last and not away. An absence proves nothing until the page has
+  // read: so its table's poll asked once the module has said all it will of the summon, and
+  // answered; then the tabs looked at all through a read's window more, so that a slow read under
+  // load can't let a tab of its own by unseen.
+  const second = await summoned(den, steelCopy, thorin, 'steelDefender', { id: 'sdx2', name: 'Steel Defender', activity: 'sdSummon' })
+  await settled()
+  const read = await alice.page.waitForRequest(request => request.method() === 'GET'
+    && /^\/api\/characters\/[^/]+\/table$/.test(new URL(request.url()).pathname), { timeout: 45_000 })
+  await read.response()
+  const seen = new Set()
+  for (const end = Date.now() + SEEN_WITHIN; Date.now() < end; await wait(200)) for (const key of await tabKeys(alice)) seen.add(key)
+  const keys = await tabKeys(alice)
+  check(!seen.has('den-sdx2') && keys.at(-1) === STEEL && (await tabOf(alice, STEEL).getAttribute('data-away')) === null,
+    `a second token of dnd5e's copy summoned onto the den, the page read since and watched through a read more: no tab of its own, the constant tab still last and not away (${JSON.stringify({ keys, seen: [...seen] })})`)
+  await second.delete()
   await placedAt.delete()
   const moved = await place(den, steel, { id: 'sdtok2', name: 'Steel Defender', actorLink: false })
   await until(async () => (await tabOf(alice, STEEL).getAttribute('data-away')) === 'true', 'the away mark', 30_000)
