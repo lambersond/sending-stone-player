@@ -109,9 +109,11 @@ run sync 62 SHOTS=$O/shots-022
 run favres 21 SHOTS=$O/shots-023
 # Item 109, in T10a at 390 and 768: keyboard focus on the first control in Actions under the
 # waiting toast starts the toasts 8 px below it, and Tab on past their place puts them back. Item
-# 148, in T10b at both: a row's own menu and the hit points popover, where they reach under the
-# waiting toast, drawn over it, and the toast still waiting once Escape has closed them.
-run toasts 157 TIMEOUT=900 SHOTS=$O/shots-026
+# 178, in T10a at both: so stepped, a mouse's press on a waiting toast's × or Roll damage holds them
+# where they stepped until it's let go, and the click lands. Item 148, in T10b at both: a row's own
+# menu and the hit points popover, where they reach under the waiting toast, drawn over it, and the
+# toast still waiting once Escape has closed them.
+run toasts 161 TIMEOUT=900 SHOTS=$O/shots-026
 run gmerr 58 SHOTS=$O/shots-025
 run gmroll 73 SHOTS=$O/shots-026
 run gmroll 6 SKEW=1 MODULE=$O/module-0.22.0 SHOTS=$O/shots-026
@@ -238,10 +240,14 @@ run alone 7 SKEW=040 MODULE=$O/module-0.40.0 SHOTS=$O/shots-041
 # with keyboard focus under it, and its hold while focus is in it or a press is on it, at 1280 × 560
 # with the sheet scrolled; on a phone turned sideways, 844 × 390, below the header, with a roll
 # result waiting below it; and below the header on a phone too short for the card and a result below
-# the strip, 390 × 520 (the room rule). Its screenshots from the first run only.
-run endturn 85 TIMEOUT=900 SHOTS=$O/shots-036f
-run endturn 89 MIDI=1 TIMEOUT=900
-run endturn 85 DND5E6=1 TIMEOUT=900
+# the strip, 390 × 520 (the room rule). Item 180, in part 9: a press on its words in the instant the
+# pointer comes, held where it stepped. Item 179, in part 9: held by focus as the laptop's window is
+# turned as a phone is, 390 × 844 to 844 × 390, at the turned phone's start; and under a resting
+# pointer, below the prompts of a save asked meanwhile, the campaign's prompts on. Its screenshots
+# from the first run only.
+run endturn 87 TIMEOUT=900 SHOTS=$O/shots-036f
+run endturn 91 MIDI=1 TIMEOUT=900
+run endturn 87 DND5E6=1 TIMEOUT=900
 run endturn 5 SKEW=035 MODULE=$O/module-0.35.0 SHOTS=$O/shots-036f
 # Module 0.37.0: favorites added and removed from the app by a right-click or long-press, as
 # dnd5e's own favorites; and module 0.36.0 (none). Since module 0.47.0 (item 28), part 14: put in

@@ -450,12 +450,12 @@ for (const seat of [tablet, desk]) {
   await switcherTab(seat, /^Pip/).click()
 }
 if (SHOTS) {
-  // The turn's card from part 5's hold lies over the companions' row at 390, under the pointer
-  // still on Pip's tab, and holds its place there until the pointer moves: Pip's pane, chosen for
-  // the first time, handed nothing up as the card came (docs/plans/batch-19/toasts.md, Risks). The
-  // pointer leaves it, to the window's left edge, as wildshape's part 24 moves it away, so that the
-  // shots show the card below Pip's row of tabs; and once they're taken the card is waited out, as
-  // it would lie over the Initiative tile clicked next.
+  // The turn's card from part 5's hold starts below the companions' row at 390 while Pip's pane,
+  // chosen for the first time, waits for its sheet, as the pane hands that row up meanwhile; then
+  // below Pip's own row of tabs once the sheet comes (item 179). The pointer leaves Pip's tab, to the
+  // window's left edge, as wildshape's part 24 moves it away, so that nothing under it holds the
+  // card for the shots; and once they're taken the card is waited out, as it may lie over the
+  // Initiative tile clicked next.
   await phone.page.mouse.move(5, 600)
   await wait(300)
 }

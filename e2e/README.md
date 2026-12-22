@@ -299,9 +299,10 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
     React's, and read the region's set top in it, so no late frame can move it; 4b reads its first
     place once the page has set it, or 3 s on. Part 9 lets Shift+Tab's own measure finish, the set
     top unchanged three frames running, before it presses Tab, as a measure a frame late could run
-    after Tab's focus move; and it brings the pointer onto the card's words and rests it there
-    300 ms before it presses them, as the page holds the card only once it has rendered with the
-    pointer on it (item 180).
+    after Tab's focus move; and it sends the move onto the card's words and the press there
+    together, by the DevTools protocol, so that the page has the press before it has rendered with
+    the pointer on the card, as a quick click or a tap does, and the press's own hold keeps the card
+    where it stepped until it's let go (item 180).
 - **The launch page leaves as it is read** (v0.49.0, `launch-e2e.mjs`): its own script hands over to
   your characters at once, so the document never says it has loaded. Open `/launch` with
   `waitUntil: 'commit'`, and never wait for its load. While the suite holds its first page by a
