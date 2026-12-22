@@ -1475,8 +1475,9 @@ Item 183, seen while planning batch 20, is under "Found while planning Batch 20"
      lists each of its other tokens as it lists any creature, a summon as summoned and a token its
      player owns as owned (`companionsOf`, `:337-370`), so each is a tab of its own beside the
      pinned one. The owner chose on 2026-12-21: the one tab acts on the newest placed, a token
-     another player owns stays on that player's row, a summon of several keeps its own tabs, and the
-     rarer setups wait for item 189. Planned in
+     another player owns stays on that player's row (and is the one the tab acts on only where no
+     other token is), a summon of several keeps its own tabs, and the rarer setups wait for
+     item 189. Planned in
      [docs/plans/batch-22/constant-tab.md](docs/plans/batch-22/constant-tab.md). In batch 22.
 
 **Found while planning item 188**
@@ -1484,14 +1485,15 @@ Item 183, seen while planning batch 20, is under "Found while planning Batch 20"
 189. **A constant companion's rarer lineages:** batch 22 folds into a constant companion's one tab
      the tokens of the NPC marked and of dnd5e's copies of it (item 188). Three setups still give a
      second tab: dnd5e's copy marked, then the NPC it was made from dragged onto a scene (or dnd5e's
-     linked copy of a linked NPC a player owns marked, the NPC then listed as owned); a sibling copy
-     dnd5e makes of the same NPC once the summoning item is granted again; and a homebrew NPC's
-     copy, whose source is that NPC rather than the one marked. The fix reads the lineage either way
-     round where one end is dnd5e's copy, sibling copies of one NPC with it, and counts a token
-     reached only that way where one of its characters' players owns it in Foundry; with a harness
-     case of its own, about a day. The owner chose on 2026-12-21 to leave it to a later batch
-     ("Later batch (Recommended)"). Found planning item 188
-     (`docs/plans/batch-22/constant-tab.md`). In no batch yet.
+     linked copy of a linked NPC a player owns marked, the NPC then listed as owned); where dnd5e's
+     copy is the one marked, a sibling copy dnd5e makes of the same NPC once the summoning item is
+     granted again (with the NPC itself marked, one tab); and where the NPC marked is a sidebar
+     Duplicate of the homebrew NPC the summon names, dnd5e's copy of that NPC, whose source is that
+     NPC rather than the one marked. The fix reads the lineage either way round where one end is
+     dnd5e's copy, sibling copies of one NPC with it, and counts a token reached only that way where
+     one of its characters' players owns it in Foundry; with a harness case of its own, about a day.
+     The owner chose on 2026-12-21 to leave it to a later batch ("Later batch (Recommended)"). Found
+     planning item 188 (`docs/plans/batch-22/constant-tab.md`). In no batch yet.
 
 ## v1.0
 
@@ -1779,7 +1781,14 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 - A summon whose profile names another creature than the NPC marked as a constant companion (a
   compendium's entry while the NPC marked was made by hand or from another compendium, or a
   Challenge Rating card's pick) isn't a token of it: it shows as a summoned tab of its own beside
-  the constant one, not as its token. Point the feature's summon profile at the NPC marked.
+  the constant one, not as its token. For a profile naming a creature, point it at the NPC marked,
+  or mark the NPC imported from the pack entry it names. A Challenge Rating summon picks from a
+  compendium each time, so a hand-made NPC marked for it stays two tabs; mark the NPC imported from
+  the pack entry it picks.
+- A copy of a constant companion Foundry makes alone, a sidebar Duplicate of the NPC marked or a
+  compendium drag of its creature, isn't a token of it: where a player is given Owner of it, it
+  shows as that player's own tab beside the constant one. Drag the NPC marked from the Actors
+  sidebar instead.
 - An NPC and dnd5e's copy of it for a summon, both marked for a character, are two constant
   companions: a token of the copy goes to the copy first, its linked token before any unlinked one,
   whatever the scene; the NPC takes a token of its own or an unlinked token of the copy, else shows
