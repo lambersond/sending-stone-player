@@ -43,8 +43,9 @@ lane moves no line; ROADMAP.md is cited as the rename lane leaves it (8e37ccf, u
   transformation that needs someone under Midi-QOL said so; Midi's own of dnd5e 6's mode `"form"`
   no longer refused for want of one; and a marked one on its user alone cast at their token).
 - **Added on 2026-12-21, on the owner's word, module 0.62.0 holds item 188 too:** a constant
-  companion's other tokens folded into its one tab, which acts on the newest placed; with one
-  paired app e2e check, and the app's CHANGELOG naming it under `## v0.62.0-rc`.
+  companion's other tokens folded into its one tab, which acts on the newest placed, the active
+  scene's first; with one paired app e2e check, and the app's CHANGELOG naming it under
+  `## v0.62.0-rc`.
 - **The app,** under the same new `## v0.62.0-rc` heading of the CHANGELOG, which is both projects'
   (`CHANGELOG.md:3-6`): items 178, 179 and 180 (the toasts' holds, the app alone) and item 182's app
   part (the picker asking for someone).
@@ -144,13 +145,13 @@ Each area plan holds its design whole; in short:
 
 ## The areas
 
-| Area         | Items         | Repositories                     | Size | Owner questions it answers |
-| ------------ | ------------- | -------------------------------- | ---- | -------------------------- |
-| roll-kinds   | 183           | module, one paired app e2e check | S    | none                       |
-| held-damage  | 184           | module, one paired app e2e check | S    | none                       |
-| midi-someone | 182           | module and app                   | M    | Q1, Q2, Q3, Q4, Q5         |
-| toast-holds  | 178, 179, 180 | app                              | M    | Q6, Q7, Q8, Q9             |
-| constant-tab | 188           | module, one paired app e2e check | M    | its own four, answered     |
+| Area         | Items         | Repositories                     | Size | Owner questions it answers  |
+| ------------ | ------------- | -------------------------------- | ---- | --------------------------- |
+| roll-kinds   | 183           | module, one paired app e2e check | S    | none                        |
+| held-damage  | 184           | module, one paired app e2e check | S    | none                        |
+| midi-someone | 182           | module and app                   | M    | Q1, Q2, Q3, Q4, Q5          |
+| toast-holds  | 178, 179, 180 | app                              | M    | Q6, Q7, Q8, Q9              |
+| constant-tab | 188           | module, one paired app e2e check | M    | its own four; one more open |
 
 Added on 2026-12-21, on the owner's word: the row `constant-tab`.
 
@@ -362,7 +363,14 @@ Added on 2026-12-21, on the owner's word: item 188's four questions were asked a
 that day at 8:06 PM, each as recommended: which token the one tab acts on, "Newest placed
 (Recommended)"; a second token another player owns, "Stays on Bob's row (Recommended)"; the rarer
 setups, "Later batch (Recommended)", now item 189; summons of several, "Keep their own tabs
-(Recommended)" (`constant-tab.md`, "Questions for the owner"). None is open.
+(Recommended)" (`constant-tab.md`, "Questions for the owner"). None of the four is open.
+
+Added on 2026-12-21, from the plan's recheck: one more of item 188's is **open**, found by its
+critics that day and not yet asked. Should a token in the active combat outrank the newest placed,
+so that a constant companion summoned again mid-fight leaves the pin on the token in the tracker,
+whose turn End Turn in the app then still ends (`constant-tab.md`, "Risks")? Options: no rank for
+a fight, the newest placed as answered (the plan's); a token in the active combat first. It gates
+`constant-tab`'s module commit 2; with no answer by then, the plan's is built.
 
 ## To check at the table (draft)
 
@@ -400,8 +408,9 @@ real reading.
    left on another scene, press Use in the app: one tab, the pin on the new token; delete it and the
    pin goes back to the old; then drag the marked NPC from the Actors sidebar onto the scene in
    play: one tab, the pin on the one dragged. Two on one scene: one tab, the newer; hide it and the
-   pin moves to the one in view; reload, then relaunch the world: the newer still. Summon it again
-   in a fight: the pin moves to the new token, and End Turn is refused on the old one's turn.
+   pin moves to the one in view; show it again, reload, then relaunch the world: the newer still,
+   else Foundry's order isn't the order placed. Summon it again in a fight: the pin moves to the new
+   token, and End Turn is refused on the old one's turn.
 
 ## Risks
 

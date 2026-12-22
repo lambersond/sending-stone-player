@@ -248,6 +248,13 @@ changes, the app's part being a check.
     constant one, the side the owner chose for a pack, never a pack folded in.
   - **A summon of several,** as above; and a mark of both an NPC and dnd5e's copy of it, two
     constant companions as today.
+  - **A player who owns the NPC marked but plays none of the characters it's marked for** (rule 2
+    puts their character in its `of`): their character's row holds the constant tab, acting on the
+    token the order takes, beside a tab for each other token of it listed for their character, a
+    summon of it by their character or an unlinked token of it they own, as before 0.62.0. A
+    critic's break case showed it: Vex's row, the constant acting on Thorin's Owl dragged onto the
+    arena, and Vex's own summon of it beside it. The fold is by the characters it's marked for alone
+    ("Calls made", K42), so such a row keeps two tabs of one creature.
   - **Marking an NPC whose token is already listed:** its key changes, so the old tab shows gone
     once, as today.
 
@@ -261,7 +268,9 @@ Asked on 2026-12-21 and answered that day at 8:06 PM (Eastern), each as recommen
 - **Summons of several:** "Keep their own tabs (Recommended)": `manyAtOnce` stays.
 
 None of the four is open. One more, found by the critics on 2026-12-21 and not asked yet, is the
-owner's call: whether a token in the active combat should outrank the newest placed ("Risks").
+owner's call: whether a token in the active combat should outrank the newest placed ("Risks"). It
+gates module commit 2; with no answer by then, it's built as planned, with no such rank: the newest
+placed, the active scene's first.
 
 ## Tests and proofs for the reviewer
 
@@ -342,22 +351,26 @@ tab of its own within the read.
 
 ## Documents
 
-The module's PROTOCOL.md as above. Its README.md: in "Constant companions" (`:175-190`), after "the
-app uses that token, the active scene's first" (`:179`), "(from 0.62.0, one not given another player
-on the token before one that is, then one not of several summoned at once before one that is; within
-a scene, one in view before a hidden one, then the newest placed); its other tokens fold into it,
-the app showing no tab of their own for its characters", and after the paragraph's marks, "A summon
-whose profile names another creature than the one marked is no token of it but a tab of its own:
-point a profile naming a creature at the NPC marked, or mark the NPC imported from the pack entry it
-names; for a Challenge Rating summon, mark the NPC imported from the pack entry it picks. A copy
-Foundry makes alone, a sidebar Duplicate or a compendium drag, is no copy of it either: one a player
-is given Owner of is that player's own tab; drag the marked NPC from the Actors sidebar instead.";
-the Layout row for `scripts/creatures.mjs` (`:1532`) gains "from 0.62.0 each listed once, its other
-tokens folded into it". The app's CHANGELOG under `## v0.62.0-rc`, Fixes; ROADMAP's done record for
-item 188; its Known limits line on several scenes (`ROADMAP.md`, "A constant companion with tokens
-on several scenes uses one, on the active scene first; its other tokens show as companions of their
-own only where they would anyway.") rewritten for 0.62.0: one tab, its other tokens folded in, a
-summon of several and another player's token excepted.
+The module's PROTOCOL.md as above. Its README.md: in "Constant companions" (`:175-190`), "the app
+uses that token, the active scene's first" (`:179`) becomes, in rule 9's order, "the app uses that
+token (from 0.62.0, one not given another player on the token first, then one not of several
+summoned at once, then the active scene's, then Foundry's order of scenes; within a scene, one in
+view before a hidden one, then the newest placed, where Foundry holds a scene's tokens in the order
+placed; before 0.62.0, the active scene's first)"; after that sentence, which ends "else the actor
+itself." (`:181`), "From 0.62.0 its other tokens fold into it, the app showing no tab of their own
+for its characters, but for a summon of several, each its own tab." (commit 1 writes the first rank
+and the fold, commit 2 the other ranks and the summon of several); and after the paragraph's marks,
+"A summon whose profile names another creature than the one marked is no token of it but a tab of
+its own: point a profile naming a creature at the NPC marked, or mark the NPC imported from the pack
+entry it names; for a Challenge Rating summon, mark the NPC imported from the pack entry it picks. A
+copy Foundry makes alone, a sidebar Duplicate or a compendium drag, is no copy of it either: one a
+player is given Owner of is that player's own tab; drag the marked NPC from the Actors sidebar
+instead."; the Layout row for `scripts/creatures.mjs` (`:1532`) gains "from 0.62.0 each listed once,
+its other tokens folded into it". The app's CHANGELOG under `## v0.62.0-rc`, Fixes; ROADMAP's done
+record for item 188; its Known limits line on several scenes (`ROADMAP.md`, "A constant companion
+with tokens on several scenes uses one, on the active scene first; its other tokens show as
+companions of their own only where they would anyway.") rewritten for 0.62.0: one tab, its other
+tokens folded in, a summon of several and another player's token excepted.
 
 ## To check at the table
 

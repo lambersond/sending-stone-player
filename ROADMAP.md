@@ -1475,9 +1475,9 @@ Item 183, seen while planning batch 20, is under "Found while planning Batch 20"
      lists each of its other tokens as it lists any creature, a summon as summoned and a token its
      player owns as owned (`companionsOf`, `:337-370`), so each is a tab of its own beside the
      pinned one. The owner chose on 2026-12-21: the one tab acts on the newest placed, a token
-     another player owns stays on that player's row (and is the one the tab acts on only where no
-     other token is), a summon of several keeps its own tabs, and the rarer setups wait for
-     item 189. Planned in
+     another player owns stays on that player's row (and one given that player on the token itself
+     is the one the tab acts on only where no other token is), a summon of several keeps its own
+     tabs, and the rarer setups wait for item 189. Planned in
      [docs/plans/batch-22/constant-tab.md](docs/plans/batch-22/constant-tab.md). In batch 22.
 
 **Found while planning item 188**
