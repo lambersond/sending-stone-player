@@ -35,6 +35,17 @@ lane moves no line; ROADMAP.md is cited as the rename lane leaves it (8e37ccf, u
   tab always". So the batch holds seven items, the title names 188, and module 0.62.0 holds four of
   them; where this file says "the six items" it means the six first set, and each section names 188
   where it adds to it, in [`constant-tab.md`](constant-tab.md).
+- Added on 2026-12-23, on the owner's word, with both pull requests open: item 194, the module's
+  settings window: "the original settings are concise and to the point. The newer things we've added
+  seem to be more paragraph style and are very verbose and cluttery. [...] Not every individual
+  setting needs its own individual section within there. Some can just be generally available in the
+  Player's Actions tab. Sections where it makes sense is sort of companions or sidekicks. Those can
+  all be grouped together into a section. But I would like it to be more concise and succinct"; and
+  "this should not change the ability of the configurations". It has no area plan: it is the
+  module's alone, with `manualdice`'s e2e made to read it in the app. The Player actions tab is one
+  list and one box, Companions, summons and Wild Shape; each setting has one hint of at most 150
+  characters; every setting's name, choices, default, warnings and saved value stand. So the batch
+  holds eight items, and module 0.62.0 five of them.
 
 **What ships:**
 
@@ -213,6 +224,13 @@ The PROTOCOL.md entries under "Additions within protocol 2" go in landing order,
 
 Added on 2026-12-21, on the owner's word: `constant-tab`'s three rows in the table above, and 188's
 two entries after 182's two.
+
+Added on 2026-12-23, on the owner's word, after all of these: `feat(settings): the settings window's
+words short, its Player actions one list (194)`, `fix(settings): the short hints say no more than
+each setting does (194)`, `test(settings): each setting's own words, and where the rolls' warnings
+stand (194)` and `fix(settings): the hit points hint plain, and the rolls' note held to its place
+(194)` in the module, and `test(e2e): manualdice reads module 0.62.0's settings window (194)` in the
+app. PROTOCOL.md gains no entry: nothing sent or taken changes.
 
 Changed on 2026-12-23 to match the build: the commits landed in the order the landing paragraph
 above gives, `constant-tab`'s e2e commit (cda727b) last, after `midi-someone`'s app commit
@@ -501,6 +519,10 @@ only where players are told every result. Check 6 ends with the chip at 3d10 aga
 concentration ends. Check 7 says End Turn is refused on the old token's turn, as chosen on
 2026-12-22, and adds one more token given another character's player: the pin stays, and that token
 is on the other character's row.
+
+Added on 2026-12-23, on the owner's word: the section holds an eighth, item 194's settings window:
+one list and one box on the campaign's Player actions tab, each setting as it was, and one changed
+kept.
 
 ## Risks
 

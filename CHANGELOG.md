@@ -118,6 +118,19 @@ so an item from it is named with its number when it was built, which may since b
   Needs Sending Stone 0.62.0 in Foundry; with an older one, the other tokens keep their own tabs.
   (module, item 188)
 
+### Enhancements
+
+- **The Foundry settings are short, and a campaign's Player actions tab is one list.** Eleven boxes,
+  most with a paragraph or more, are now one list with a short hint under each setting, and one box,
+  **Companions, summons and Wild Shape**, which holds Companions' initiative, Summoned and
+  transformed creatures come from, Allow Players to use Wild Shape from the app, and Beasts come
+  from. Allow Players to enter dice results manually stands under Players roll in the app, which it
+  needs, and says a word of Manual Dice only while that isn't ready. The tab goes from 1,100 words
+  to 446 and from 2,558 pixels tall to 1,096, and General and Companions lose their long lines too.
+  Nothing you can set has changed: every setting keeps its name, choices, default and warnings, what
+  turns it on or off, and what you have saved. What the lines no longer say is in the module's
+  README.md. (module, item 194)
+
 ### Maintenance
 
 - **End-to-end checks.** Five suites gain checks, each module part's commit landing with the module
@@ -209,6 +222,18 @@ so an item from it is named with its number when it was built, which may since b
   scroll. `test/README.md` and `CLAUDE.md` still count 59 harnesses and 148 runs. `npm test` passed
   3,956 checks at 0a650d0, where v0.61.0 passed 3,908, every run exit 0 and the import guard silent.
   (module, items 182 to 184 and 188)
+- **The settings window's checks** (item 194). `dialog.mjs` pins the Player actions tab as one list:
+  its sixteen settings in order, which are nested, the one box and its title, each setting's own
+  label and its one hint, of at most 150 characters, and where the reasons rolls and attacks can't
+  be made, and the line on what needs rolls, stand; it, `effects.mjs`, `hitpoints.mjs`,
+  `transfers.mjs` and `wildshape.mjs` read each setting in its own row, by `settings-app.mjs`' new
+  `settingRow` and `warningsOf`, where they read its box. In the app, `manualdice` reads the
+  switch's row, and no note once Manual Dice is on with module 0.62.0; its wants, 29 and 18
+  (`SKEW=031`), are unchanged. That nothing else changed was shown by drawing the window before and
+  after in 210 states (what is on, the game's system, Manual Dice, the app's age and the rolls'
+  self-test), pressing each setting, and saving 114 changes: the same fields, labels, choices,
+  values, disabling and warnings, and the same saved world each time. The module's `npm test` passed
+  3,957 checks with it, in its 59 harnesses and 148 runs. (app and module, item 194)
 - **Docs for v0.62.** README.md's supported-versions table gains v0.62.0: what the app uses
   module 0.62.0 for, a constant companion's one tab, a transformation Midi-QOL makes only at its
   targets asked for someone, Midi's own of mode "form" under dnd5e 6 posted at no one and one on its
@@ -244,21 +269,22 @@ so an item from it is named with its number when it was built, which may since b
   companion, say the same of a count written as a formula, and the first say that a token the
   Gamemaster gives another player is the copy only where no token of it not so given can be. (app
   and module, items 178 to 180, 182 to 184 and 188)
-- **ROADMAP kept current.** ROADMAP.md gains a v0.62 section, a release candidate, with seven checks
+- **ROADMAP kept current.** ROADMAP.md gains a v0.62 section, a release candidate, with eight checks
   to make at a real table before module 0.62.0 is tagged, one for each of items 178, 180, 179, 182,
-  183, 184 and 188, in that order: a press on a stepped result; a press the moment the pointer
+  183, 184, 188 and 194, in that order: a press on a stepped result; a press the moment the pointer
   reaches the card; the card under a resting pointer, with focus on Undo, through a phone's turn,
   and as a companion's tab is first chosen; a transformation under Midi-QOL; an attack under dnd5e
-  6; the 2024 Conjure Animals' chip while held; and a constant companion's one tab. Under "Before
-  v1.0", batch 22 reads as done: its entry in the list ends with where it's done, the plan's opening
-  says that batches 1 to 6, 8 to 17, 19, 20 and 22 are done, and the list changes in nothing else,
-  18 still to come. Items 178 to 180, 182 to 184 and 188 give way to done lines where they came
-  from, one for 178 to 180 together and one for each of the others. Under "Found while building
-  Batch 22", new, item 193: Jest's spells tab and manual dice suites past their timeout under load,
-  met in the landing's first whole run, in no batch yet. The known limits' line on a constant
-  companion's tokens says what module 0.62.0 does: one tab, its other tokens folded into it on any
-  scene, the token it acts on, and the summons of several and another player's tokens that keep tabs
-  of their own. (app)
+  6; the 2024 Conjure Animals' chip while held; a constant companion's one tab; and the settings
+  window. Under "Before v1.0", batch 22 reads as done: its entry in the list ends with where it's
+  done, the plan's opening says that batches 1 to 6, 8 to 17, 19, 20 and 22 are done, and the list
+  changes in nothing else, 18 still to come. Items 178 to 180, 182 to 184 and 188 give way to done
+  lines where they came from, one for 178 to 180 together and one for each of the others, and item
+  194, asked for on 2026-12-23 with the pull requests open, has one of its own. Under "Found while
+  building Batch 22", new, item 193: Jest's spells tab and manual dice suites past their timeout
+  under load, met in the landing's first whole run, in no batch yet. The known limits' line on a
+  constant companion's tokens says what module 0.62.0 does: one tab, its other tokens folded into it
+  on any scene, the token it acts on, and the summons of several and another player's tokens that
+  keep tabs of their own. (app)
 
 ## v0.61.0 — 2026-12-19
 

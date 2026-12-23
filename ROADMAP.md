@@ -756,14 +756,14 @@ nine batch 20's:
 Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc entry, batch
 22's work, the module's and the app's together. These checks are made at a real table before module
 v0.62.0 is tagged. The first three, items 178, 180 and 179, the toasts' holds, are the app's alone,
-made with the module Foundry has, and module 0.62.0 changes none of them; the other four are made
+made with the module Foundry has, and module 0.62.0 changes none of them; the other five are made
 with module 0.62.0 in Foundry, which each of their items needs, item 182's picker an app that reads
 its mark too. Of batch 22, only where the roll results and the turn's card lie under a press, a
 resting pointer and a resize, what a transformation Midi-QOL makes only at its targets asks and
-posts, an attack's Hit or Miss under dnd5e 6, a held part's damage chip and a constant companion's
-tabs change anything at the table. The tests, the e2e and the module's harness add no check. With
-module 0.62.0, v0.61's check 15 ends otherwise: the row's chip shows 4d10, the level held's, as
-check 6 says.
+posts, an attack's Hit or Miss under dnd5e 6, a held part's damage chip, a constant companion's tabs
+and the words and places in Foundry's settings window change anything at the table. The tests, the
+e2e and the module's harness add no check. With module 0.62.0, v0.61's check 15 ends otherwise: the
+row's chip shows 4d10, the level held's, as check 6 says.
 
 **To check at the table before module v0.62.0 is tagged** (built and tested in Chromium against
 stand-ins only), with dnd5e 5.3.3, and 6.0.5 or Midi-QOL v14.0.x where a check says so:
@@ -814,6 +814,9 @@ stand-ins only), with dnd5e 5.3.3, and 6.0.5 or Midi-QOL v14.0.x where a check s
    End Turn in the app is refused, as chosen on 2026-12-22. Give another character's player Owner of
    one more token of it, placed last: the pin stays on its own player's, and that token is on the
    other character's row.
+8. **The settings window** (item 194): in Foundry, open Sending Stone's settings on your campaign's
+   Player actions tab: one list and one box, at your window's width, each setting as you had it.
+   Change one, save, and open it again: it's kept.
 
 ## Before v1.0
 
@@ -827,7 +830,8 @@ owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its ite
 21 were moved ahead of 18, and then 21's items and item 174 joined 20, as did items 175 and 176 on
 2026-12-15, so the batches left were to come 19, 20 and then 18, as usage allows. On 2026-12-21, on
 the owner's word, 22 was set, the fix-ups found building 19 and 20, to be built next; 18 waits on
-the owner's calls. Item 188 joined 22 that day, on the owner's word.
+the owner's calls. Item 188 joined 22 that day, and item 194 on 2026-12-23, each on the owner's
+word.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -914,8 +918,10 @@ the owner's calls. Item 188 joined 22 that day, on the owner's word.
     in batches 19 and 20, set on 2026-12-21, on the owner's word, planned in
     [docs/plans/batch-22/](docs/plans/batch-22/README.md). Item 188 (a constant companion given a
     second tab), asked for after the last session, joined it on 2026-12-21, on the owner's word,
-    planned in [docs/plans/batch-22/constant-tab.md](docs/plans/batch-22/constant-tab.md). Done, in
-    [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+    planned in [docs/plans/batch-22/constant-tab.md](docs/plans/batch-22/constant-tab.md). Item 194
+    (the Foundry settings' words short, the Player actions tab one list) joined it on 2026-12-23, on
+    the owner's word, once its pull requests were open. Done, in [CHANGELOG.md](CHANGELOG.md)'s
+    v0.62.0-rc.
 
 **Found while untangling the module's imports**
 
@@ -1538,6 +1544,12 @@ Item 188, a constant companion given a second tab when another token of it is pl
      those three passed, 318 tests; and the whole run again with nothing beside it passed, 463
      suites and 12,654 tests. It passes in every ordinary run, but makes a run beside other checks
      noisy. Older than batch 22. Seen in batch 22's app landing on 2026-12-22. In no batch yet.
+
+**Asked for on 2026-12-23, with batch 22's pull requests open**
+
+Item 194, the module's settings window made concise, a campaign's Player actions tab one list with
+one box for its creatures and nothing changed in what can be set, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 ## v1.0
 
