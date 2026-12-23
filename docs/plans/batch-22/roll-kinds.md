@@ -13,8 +13,8 @@ target and at two not at all, unless players are told every result, as under dnd
 With Midi's activities in dnd5e's place, as by default, the app's attack is Midi's own, its card
 read by `midiHits` as before. So the check's "With Midi-QOL there too, the same" holds only for an
 attack Midi hasn't taken over, at one target, and ROADMAP.md's check 5 says both. `chat6` goes from
-8 checks to 13 and `area-check`'s two `DND5E6=1` runs from 15 and 20 to 16 and 21.
-`results DND5E6=1` wants 13, and with the module at dffd17a fails at 2 of 13.
+8 checks to 13 and `area-check`'s two `DND5E6=1` runs from 15 and 20 to 16 and 21. `results
+DND5E6=1` wants 13, and with the module at dffd17a fails at 2 of 13.
 
 ## The item
 
