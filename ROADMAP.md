@@ -751,11 +751,75 @@ nine batch 20's:
     and rolls 4d10; with Spend on, no slot goes and the concentration stays. Its row's chip still
     shows 3d10, the spell's own level's (item 184).
 
+## v0.62 (release candidate)
+
+Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc entry, batch
+22's work, the module's and the app's together. These checks are made at a real table before module
+v0.62.0 is tagged. The first three, items 178, 180 and 179, the toasts' holds, are the app's alone,
+made with the module Foundry has, and module 0.62.0 changes none of them; the other four are made
+with module 0.62.0 in Foundry, which each of their items needs, item 182's picker an app that reads
+its mark too. Of batch 22, only where the roll results and the turn's card lie under a press, a
+resting pointer and a resize, what a transformation Midi-QOL makes only at its targets asks and
+posts, an attack's Hit or Miss under dnd5e 6, a held part's damage chip and a constant companion's
+tabs change anything at the table. The tests, the e2e and the module's harness add no check. With
+module 0.62.0, v0.61's check 15 ends otherwise: the row's chip shows 4d10, the level held's, as
+check 6 says.
+
+**To check at the table before module v0.62.0 is tagged** (built and tested in Chromium against
+stand-ins only), with dnd5e 5.3.3, and 6.0.5 or Midi-QOL v14.0.x where a check says so:
+
+1. **A press on a stepped roll result** (item 178): on a laptop with Chrome, Tab onto a control
+   under a waiting roll result, so that the results step below it; then click its Roll damage, and
+   another's ×: each click lands, and the results stay where they stepped until the button is let
+   go.
+2. **A press the moment the pointer reaches the card** (item 180): with the turn's card stepped
+   below a control with keyboard focus, move the mouse onto its words and click at once: the card
+   stays where it stepped. A quick tap on its words on a tablet with a keyboard attached: the tap
+   lands on the card, and the card doesn't move until the finger lifts.
+3. **The turn's card under a resting pointer** (item 179): with the pointer resting on the turn's
+   card, have the game ask a save that comes under the sheet's tabs: the card moves down below it,
+   its buttons in reach, the prompt's button now under the pointer where Undo was. With focus on
+   Undo instead, the card stays put. Turn a phone with the card held: it's placed at once, below the
+   header. Choose a companion's tab for the first time while the card shows: it comes below the
+   companions' row.
+4. **A transformation Midi-QOL makes only at its targets** (item 182), with Midi-QOL (the owner's
+   table): one of Midi's own, marked to be finished in Foundry (its row reads "Gamemaster
+   transforms"), out of a fight: its picker offers no No target and says "No encounter, so there’s
+   no one to target."; in a fight, at a target, it's posted. Under dnd5e 6.0.5, one of mode "form"
+   that can be aimed at others goes with no one picked, and its card's Transform, clicked in
+   Foundry, turns the caster, as dnd5e 6 does; cast so at no one, watch its slot or use: if Midi
+   transforms no one and spends it all the same, Q3 of batch 22's questions is to be answered anew.
+   A marked one on its caster alone, as Wild Shape is, is cast at the caster, under Requires Targets
+   too.
+5. **An attack under dnd5e 6** (item 183), in a dnd5e 6.0.5 world: an attack from the app at two
+   targets shows Hit or Miss on each in the app's chat, and one at a target under total cover shows
+   Miss. The app's table view names the attack's row and its damage's by their action and the item,
+   as in a dnd5e 5.3.3 world. With Midi-QOL there too, its activities in dnd5e's place, as by
+   default, the attack is Midi's, whose card tells each target's Hit or Miss where Midi shows its
+   hits, which item 183 doesn't change; with Midi's Replace dnd5e activities off, it's told as
+   dnd5e's own attack is with Midi-QOL: at one target by its total's highlight, at two each target's
+   only where players are told every result, as in a dnd5e 5.3.3 world with Midi-QOL.
+6. **A held spell's damage chip** (item 184): the 2024 Conjure Animals cast at the 4th from the app;
+   while its caster concentrates on it, its Save's row's damage chip says 4d10, not 3d10, and with
+   this device not sending rolls to the game, a tap on the chip throws 4d10. Once the concentration
+   ends, the chip says 3d10 again.
+7. **A constant companion's one tab** (item 188): with last session's Steel Defender token left on
+   another scene, press Use in the app: one tab, the pin on the new token, its hit points the new
+   token's; delete the new one and the pin goes back to the old. Then drag the marked NPC from the
+   Actors sidebar onto the scene in play: one tab, the pin on the one dragged. Two on one scene: one
+   tab, the newer; hide it and the pin moves to the one in view; show it again and reload the app's
+   page and Foundry's: the newer still; relaunch the world (Return to Setup, then launch it): the
+   newer still, else Foundry's order isn't the order placed. In a fight with the Steel Defender in
+   the combat tracker, summon it again: the pin moves to the new token, and on the old token's turn
+   End Turn in the app is refused, as chosen on 2026-12-22. Give another character's player Owner of
+   one more token of it, placed last: the pin stays on its own player's, and that token is on the
+   other character's row.
+
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
-needed may change it as it goes. Batches 1 to 6, 8 to 17, 19 and 20 are done (14 as reset on
+needed may change it as it goes. Batches 1 to 6, 8 to 17, 19, 20 and 22 are done (14 as reset on
 2026-12-01); 7 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03,
 15 one more on 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the
 owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, and on
@@ -850,7 +914,8 @@ the owner's calls. Item 188 joined 22 that day, on the owner's word.
     in batches 19 and 20, set on 2026-12-21, on the owner's word, planned in
     [docs/plans/batch-22/](docs/plans/batch-22/README.md). Item 188 (a constant companion given a
     second tab), asked for after the last session, joined it on 2026-12-21, on the owner's word,
-    planned in [docs/plans/batch-22/constant-tab.md](docs/plans/batch-22/constant-tab.md).
+    planned in [docs/plans/batch-22/constant-tab.md](docs/plans/batch-22/constant-tab.md). Done, in
+    [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 **Found while untangling the module's imports**
 
@@ -1352,62 +1417,15 @@ Item 176, a use's card under dnd5e 6 without Midi-QOL naming the Gamemaster's ta
      leave it to an item of its own ("Not now (Recommended)", Q8 of batch 20's questions). In no
      batch yet.
 
-Seen while planning too, and held by batch 20's plan for its documents pass
-(`docs/plans/batch-20/README.md:430-435`), which numbered it with the items found building the
-batch:
-
-183. **Under dnd5e 6, a roll's kind lost where the module's own dnd5e flags are on its message:**
-     the module writes `flags.dnd5e.targets` on a use's card and on its attack and damage rolls
-     under dnd5e 6 too (`scripts/command-uses.mjs:854`, `:875`, `:931`), and its chat events take
-     what a message is from its dnd5e flags wherever they name its roll, its type or its targets
-     (`dnd5eSource`, `scripts/chat-data.mjs:788-805`). dnd5e 6 writes no `flags.dnd5e.roll`, keeping
-     a roll's kind in the message's own data, which the module reads only where the flags say
-     nothing (`systemSource`, `:841-860`, and `systemRollType`, `:877`), so such a message's roll
-     and type read as none; an attack's hit or miss is told only where its roll's type is "attack"
-     (`attackResults`, `:1008`). So an attack from the app under dnd5e 6 may reach the app's chat
-     without its hit or miss. Traced in planning batch 22, and shown by a harness block that fails
-     without the fix. In batch 22.
+Item 183, under dnd5e 6 a roll's kind lost where the module's own dnd5e flags are on its message,
+seen while planning too and held by batch 20's plan for its documents pass
+(`docs/plans/batch-20/README.md:430-435`), is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 **Found while building Batch 19**
 
-178. **A mouse's press on a stepped roll result is lost:** where the roll results have stepped below
-     a control with keyboard focus (item 109), a mouse's press on a waiting result's Roll damage or
-     × sends them back up before the button is let go, so the click lands elsewhere and is lost.
-     The press is among what the step listens for (`MOVES`, `src/hooks/use-clear-of-focus.ts:45`);
-     Chrome's press puts focus on the button, in the results' region, where no keyboard focus counts
-     (`keyboardFocusUnder`, `src/utils/toast-place.ts:196-198`); and the next frame's measure
-     (`use-clear-of-focus.ts:96-99`) sets their own start. The results have no hold, as the turn's
-     card has since batch 19. Where the card has stepped too, the same press sends the card back to
-     its own start, unheld, as the pointer is on the results and not on it, and the results with it
-     (`belowTurn`). Older than batch 19, but for the card's part, which batch 19 adds. Found
-     planning item 147 (`docs/plans/batch-19/toasts.md`, Risks). In batch 22.
-179. **What comes under the turn's card while it holds stays under it:** while the pointer rests on
-     the card or focus is on Undo, the card keeps its whole place, not its step alone (its pause
-     given as the hook's hold, `src/features/table/components/turn-toast/turn-toast.tsx:94-98`;
-     `use-clear-of-focus.ts:88-99`), so a change in what it starts below isn't followed. The game's
-     prompts that come under the sheet's tabs meanwhile, or the Wild Shape ribbon or a companion's
-     switch moving the tabs down, are left under the card, its time paused, their buttons out of
-     reach, until pointer and focus leave, when it is measured at once and goes below them. So is a
-     companion's tab chosen for the first time: its pane hands nothing up until its sheet comes, so
-     the card goes below the header, over the companions' row and under the pointer that chose the
-     tab, and holds there, its time paused, after the sheet has come, until the pointer moves; the
-     few lines the plan's "No sheet" open point names (`docs/plans/batch-19/README.md`) would cover
-     it. A window resized or a phone turned meanwhile likewise leaves the card at its old top, past
-     the new floor or off the screen, until both leave. Accepted as built: drawn elsewhere under a
-     resting pointer, Undo would move from under a press, which the hold is for, and from under
-     focus, which the owner ruled out on 2026-12-14 (Eastern): focus inside the card never moves it.
-     Found building item 147, in its review. In batch 22.
-180. **A press the moment the pointer reaches a stepped card can send it back:** the card holds once
-     it has drawn with the pointer on it: the pointer's arrival sets its pause (`onPointerEnter`,
-     `turn-toast.tsx:129`), and the hook copies that hold into what its next measure reads in a
-     layout effect after that render (`holding.current = held`, `use-clear-of-focus.ts:83-87`). A
-     press in the very instant the pointer comes onto a card stepped below keyboard focus, on its
-     words rather than Undo, as a quick click or a tap with a keyboard attached, moves focus off the
-     control before that render, and the next frame's measure, reading no hold yet, sends the card
-     back to its own start under the pointer. A press on Undo takes focus, whose hold keeps the
-     card. In Chromium a mouse moved and pressed in one instant failed `endturn` part 9's press
-     check on a correct page, so the check rests the pointer 300 ms first. Found in batch 19's e2e.
-     In batch 22.
+Items 178, 179 and 180, a mouse's press on a stepped roll result lost, what comes under the turn's
+card while it holds left under it, and a press the moment the pointer reaches a stepped card sending
+it back, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 **Found while building Batch 20**
 
@@ -1416,30 +1434,13 @@ offering slots above the spell's own, and Spend spending one and beginning the c
 found in review of item 174's later parts (`docs/plans/batch-20/cast.md`'s risks) and answered on
 2026-12-17 (Eastern), "Fix it in batch 20", is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
-182. **A transformation finished from its card, under Midi-QOL, refused at no one:** Midi-QOL
-     transforms only its targets, so the module refuses a transformation with none drawn, "target"
-     (`midiNeedsTargets`, `scripts/command-uses.mjs:1328-1336`, asked at `:1178`), whatever Requires
-     Targets says. One marked to be finished in Foundry (item 174) is described with `inFoundry` and
-     `form` alone, no `transform` block (`describeUse`, `scripts/sheet-rolls.mjs:1708`), so the
-     app's `atOnceOf` is false for it (`src/features/sheet/utils/transforms.ts:80`): its picker
-     offers No target, and out of a fight, with no one to pick, it goes at no one. The player learns
-     why only from the refusal, "a target can’t be picked, or there are too many", once it's sent;
-     with a target picked it's posted. It wants the module to say of such a transformation that the
-     game needs someone for it under Midi-QOL, and the app to read that as it reads `atOnce`. Found
-     in review of item 174 (`docs/plans/batch-20/cast.md`'s risks). In batch 22.
+Item 182, a transformation finished from its card refused at no one under Midi-QOL, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 Item 183, seen while planning batch 20, is under "Found while planning Batch 20".
 
-184. **A held part's row shows its damage chip at the spell's own level:** while a character
-     concentrates on a spell held at a higher level, its later part's row shows its plain damage
-     chip at the spell's own level, such as "3d10" for the 2024 Conjure Animals' Save held at the
-     4th, where its damage on its own rolls 4d10 (item 181). What the game rolls is right; where the
-     app rolls the chip itself (this device not sending rolls to the game), it throws the spell's
-     own level's dice. The row's `damage` is the module's `damageOf`
-     (`scripts/sheet-rolls.mjs:1866`), sent at the spell's own level. It wants the app to show
-     `tableDamage.normal`'s formulas on a row with `heldAt`, or the module to send the row's
-     `damage` at the level held, with nothing new for an older app. Found in review of item 181. In
-     batch 22.
+Item 184, a held part's row showing its damage chip at the spell's own level, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 **Found while planning Batch 22**
 
@@ -1464,21 +1465,8 @@ Item 183, seen while planning batch 20, is under "Found while planning Batch 20"
 
 **Asked for on 2026-12-21, after the last session**
 
-188. **A constant companion given a second tab when another token of it is placed:** in the owner's
-     words, "A player has a constant companion, and that companion is then added to a scene; it gets
-     a duplicate tab. This confused the player, as it was pinned, and the character tab for the
-     token on screen didn't make sense to them. [...] Is there a way we can make it so that constant
-     companions don't get multiple tabs when they are added to a scene?" It doubled both ways, by
-     Use in the app and by a drag from the Actors sidebar, with another token of it already on a
-     scene; two tokens on one scene should give "One tab always". The module takes one of a constant
-     companion's tokens as the one it uses (`constantCopies`, `scripts/creatures.mjs:182-269`) and
-     lists each of its other tokens as it lists any creature, a summon as summoned and a token its
-     player owns as owned (`companionsOf`, `:337-370`), so each is a tab of its own beside the
-     pinned one. The owner chose on 2026-12-21: the one tab acts on the newest placed, a token
-     another player owns stays on that player's row (and one given that player on the token itself
-     is the one the tab acts on only where no other token is), a summon of several keeps its own
-     tabs, and the rarer setups wait for item 189. Planned in
-     [docs/plans/batch-22/constant-tab.md](docs/plans/batch-22/constant-tab.md). In batch 22.
+Item 188, a constant companion given a second tab when another token of it is placed, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 **Found while planning item 188**
 
@@ -1531,6 +1519,25 @@ Item 183, seen while planning batch 20, is under "Found while planning Batch 20"
      damage activity after a spell's cast for one, are drawn only in the opened row, so a roll among
      them is hidden as item 190's player thought False Life's was. Found looking into item 190. In
      no batch yet.
+
+**Found while building Batch 22**
+
+193. **Jest's spells tab and manual dice files past their timeout under load:**
+     `src/features/sheet/components/spells-tab/spells-tab.test.tsx` and
+     `src/features/table/__tests__/game-table.manual-dice.integration.test.tsx`, which batch 22
+     didn't change, have cases that run past Jest's 5 s timeout on a loaded machine. Batch 22's app
+     landing ran the whole Jest suite at cda727b while the type generation, the type check and
+     ESLint ran beside Jest's three workers on 4 cores; 2 suites and 8 tests failed, each "Exceeded
+     timeout of 5000 ms" or a wait that ran out: five of the spells tab's, under "All or Prepared
+     (v0.55; All first, with its count, v0.56)" ("Show all", the one Tab stop, and Right, Left and
+     Down), and three of the manual dice file's (typing one's own dice, what is stored shown again
+     where the save failed, and the dice dialog opened from a roll's toast over the Combat tab, the
+     dialog not found). The two suites took 71.3 s and 66.3 s, where they took 6.0 s and 5.8 s in
+     the toast-holds lane's last whole run, as a third suite that passed,
+     `src/__tests__/golden/refusals.golden.test.ts`, took 74.4 s against 5.9 s. Run again alone,
+     those three passed, 318 tests; and the whole run again with nothing beside it passed, 463
+     suites and 12,654 tests. It passes in every ordinary run, but makes a run beside other checks
+     noisy. Older than batch 22. Seen in batch 22's app landing on 2026-12-22. In no batch yet.
 
 ## v1.0
 
@@ -1813,8 +1820,27 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   targets; it's still asked its concentration saves, as Foundry's card asks the actor.
 - A linked NPC its player owns, once marked a constant companion, is offered no targets while no
   token of it is on a scene; unmarked, it's offered its campaign's fight as before.
-- A constant companion with tokens on several scenes uses one, on the active scene first; its other
-  tokens show as companions of their own only where they would anyway.
+- From Sending Stone 0.62.0, a constant companion is one tab: its other tokens, on any scene, and
+  those of dnd5e's copies of it made for a summon, fold into it, and it acts on one of them: one not
+  given another player on the token first, then one not of several summoned at once, then the active
+  scene's, then Foundry's order of scenes; within a scene, one in view before a hidden one, then the
+  newest placed. A token folded in is no one's companion: it isn't seated after its character in
+  Foundry's initiative, isn't asked the saves a card asks of it in the app, and its chat lines
+  aren't marked as the companion's; so a token summoned again mid-fight takes the tab from the one
+  in the combat tracker, on whose turn End Turn in the app is refused. A summon of several keeps a
+  tab for each, its summoner's own, and a summon's count written as a formula is read as several,
+  though it may place one, so that its token keeps a tab of its own beside the constant one. A token
+  another character summoned stays on that character's row, and so does one another character's
+  player owns, unless only such tokens can hold the tab, when the first of them in that order holds
+  it and the one tab acts on it; but a summon by one of the constant companion's own characters
+  folds into the one tab even where its token gives another player Owner, ranked after the rest, so
+  that an older token on another scene can hold the tab, away from the scene in play. A player who
+  owns the creature marked but plays none of the characters it's marked for has it on their
+  character's row too, and there it can be two tabs: the constant one, and one for each token of it
+  listed for their character, their character's summon of it or an unlinked token of it they own.
+  With a module before 0.62.0, a constant companion with tokens on several scenes uses one, on the
+  active scene first, and its other tokens show as companions of their own only where they would
+  anyway.
 - A summon whose profile names another creature than the NPC marked as a constant companion (a
   compendium's entry while the NPC marked was made by hand or from another compendium, or a
   Challenge Rating card's pick) isn't a token of it: it shows as a summoned tab of its own beside
@@ -1922,8 +1948,19 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   sheet's side (item 147), for its 4 seconds.
 - On a screen too short for a toast below the control with keyboard focus, as a phone turned
   sideways, the toasts stay over it.
-- The turn's card holds where it's drawn while the pointer or focus is on it, through a resize too,
-  and over anything that comes under it meanwhile, until both leave (items 147 and 179).
+- With focus in the turn's card, it stays where it's drawn, over anything that comes under it, until
+  focus leaves, as the owner ruled on 2026-12-14. With the pointer alone resting on it, it follows a
+  start lower than where it lies, as when the game's prompts come under the sheet's tabs, but never
+  a higher one until the pointer leaves. A window resized or a phone turned places it at once
+  through either (items 147 and 179).
+- After a click in the roll results, focus stays in them, so they stay where they stepped to until
+  focus moves, the next Tab or click measuring them; they still follow the turn's card and the
+  game's prompts meanwhile, so one may move from under the pointer as the card comes or goes
+  (item 178).
+- A start that settles after a resize's last two frames, as a companions' row wrapping anew at the
+  new width, isn't measured through a hold: with focus in the turn's card, the card can sit off its
+  new start until focus leaves; with the pointer alone on it, it follows that start down, not up
+  (item 179).
 - On a phone turned sideways, the turn's card stays below the header, over the sheet's tabs, for its
   5 to 8 seconds, as chosen, unless the keyboard's focus is on a tab under it (item 147).
 - Where the window crosses the width at which the favorites take a column of their own (about 1436
