@@ -17,7 +17,7 @@ import { toTableSheet } from '@/utils/table-view'
 import type { CharacterSheet } from '@/types/sending-stone'
 
 /*
- * A slot given back, from module 0.62.0 (item 144): Ember's Font of Magic, from its row to the use
+ * A slot given back, from module 0.61.0 (item 144): Ember's Font of Magic, from its row to the use
  * sent with the slot chosen, each of her levels named with what it costs in Sorcery Points. And
  * "Turn off Cast with no slots left" (item 139): a spell with none left greyed, its damage sent on
  * its own with nothing spent; and one cast higher, its own level spent, asked first.
@@ -108,7 +108,7 @@ beforeEach(() => {
   globalThis.localStorage.setItem(TOASTS_KEY, 'off')
 })
 
-describe('a slot given back, from module 0.62.0', () => {
+describe('a slot given back, from module 0.61.0', () => {
   it('gives back the slot chosen for Font of Magic, each level with its cost', async () => {
     const user = userEvent.setup()
     const posted = answering()

@@ -2,6 +2,7 @@ import {
   atOnceOf,
   needsCreature,
   offeredTransforms,
+  someoneOf,
   transformChoiceOf,
   transformChoosable,
   transformLabelAt,
@@ -14,7 +15,7 @@ import {
   transformProfile,
   transformUse,
 } from '@/mocks/sending-stone'
-import type { SheetTransform } from '@/types/sending-stone'
+import type { SheetTransform, SheetUseTargets } from '@/types/sending-stone'
 
 const cr = (value: string) => `Challenge Rating of ${value} or lower`
 
@@ -111,4 +112,27 @@ describe('utils/transforms', () => {
     expect(transformUsableAt(transform, true)).toBe(true)
     expect(transformUsableAt(transform, false)).toBe(!needed)
   })
+
+  // A use must be made at someone where the game transforms them as it's cast (`atOnce`), or from
+  // module 0.62.0 where a use finished in Foundry says the game makes it only at someone
+  // (`someone`), as Midi-QOL's own transformations, which have no `transform`.
+  it.each<
+    [
+      string,
+      SheetTransform | undefined,
+      Pick<SheetUseTargets, 'someone'> | undefined,
+      boolean,
+    ]
+  >([
+    ['as it’s cast alone', { profiles: pack, atOnce: true }, {}, true],
+    ['marked alone', undefined, { someone: true }, true],
+    ['both', { profiles: pack, atOnce: true }, { someone: true }, true],
+    ['neither', { profiles: pack }, {}, false],
+    ['no transform, nor targets', undefined, undefined, false],
+  ])(
+    'says whether it’s made at someone: %s',
+    (_name, transform, targets, someone) => {
+      expect(someoneOf(transform, targets)).toBe(someone)
+    },
+  )
 })

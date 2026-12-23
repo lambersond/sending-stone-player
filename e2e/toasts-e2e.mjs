@@ -12,7 +12,9 @@
 // damage offered by the popover's latest roll and the row's chip, not the dot; so does a use whose kind
 // of damage is to choose stay, and an area attack's toast says whom it hit, staying only if it hit
 // anyone. A row's own menu and the hit points popover are drawn over the waiting toast where they
-// reach under it, and it still waits once they're closed (item 148). Closed with ×, the damage
+// reach under it, and it still waits once they're closed (item 148). Stepped below a control with
+// keyboard focus, the toasts stay where they stepped while the mouse presses a waiting one's × or
+// Roll damage, until it's let go, so that the click lands (item 178). Closed with ×, the damage
 // rolls from the row's chip and from the Rolls
 // popover, whose dot says so; the popover holds the banner's own: the latest in full, Earlier rolls,
 // the reach line, and scrolls inside on a short phone. Roll results, in the cog, switches to the
@@ -903,33 +905,46 @@ for (const { width, height } of [{ width: 390, height: 844 }, { width: 768, heig
     `${at}, the waiting toast starts below the tab row too, and the cog, the Rolls button and every tab stay tappable at their centre and each edge: ${placed(place)} (${[...misplaced(place), ...blocked].join('; ')})`)
 
   // ---- T10a: keyboard focus on a control under it: they start just below it, and go back once it's past (item 109) ----
-  // The first control in the Actions panel that the waiting toast lies over, its ring counted; and
-  // where the panel is scrolled, to put back once focus has gone on past them.
-  const logBox = await log.evaluate(el => {
-    const { left, right, top, bottom } = el.getBoundingClientRect()
-    return { left, right, top, bottom }
-  })
-  const under = await panel.evaluate((panel, box) => {
-    globalThis.__scrolled = new Map([...document.querySelectorAll('*')].filter(el => el.scrollHeight > el.clientHeight).map(el => [el, el.scrollTop]))
-    for (const el of document.querySelectorAll('[data-e2e-under]')) el.removeAttribute('data-e2e-under')
-    const found = [...panel.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]')].find(el => {
-      const b = el.getBoundingClientRect()
-      return el.tabIndex >= 0 && el.checkVisibility() && !el.closest('[inert]') && b.width > 0
-        && b.left - 4 < box.right && b.right + 4 > box.left && b.top - 4 < box.bottom && b.bottom + 4 > box.top
+  /**
+   * Keyboard focus on the first control in the Actions panel that the toasts' log lies over, its
+   * ring counted: given focus, then a Tab away and back, as the keyboard reaches it, so that its
+   * ring shows. The log's box as it lay, the control's name, and where the toasts lie against it
+   * once they've stepped below it (`clearOf`); no name where none is under them. Where the panel is
+   * scrolled is kept, for `putBack`.
+   */
+  async function focusUnder() {
+    const logBox = await log.evaluate(el => {
+      const { left, right, top, bottom } = el.getBoundingClientRect()
+      return { left, right, top, bottom }
     })
-    found?.setAttribute('data-e2e-under', '')
-    return found ? (found.getAttribute('aria-label') ?? found.textContent.trim().slice(0, 40)) : null
-  }, logBox)
-  const target = panel.locator('[data-e2e-under]')
-  let stepped = null
-  if (under) {
-    // Given focus, then a Tab away and back, as the keyboard reaches it: its ring shows.
-    await target.focus()
-    await page.keyboard.press('Tab')
-    await page.keyboard.press('Shift+Tab')
-    await until(async () => clear(await clearOf(target)), 'the toasts below the control', 3_000).catch(() => {})
-    stepped = await clearOf(target)
+    const under = await panel.evaluate((panel, box) => {
+      globalThis.__scrolled = new Map([...document.querySelectorAll('*')].filter(el => el.scrollHeight > el.clientHeight).map(el => [el, el.scrollTop]))
+      for (const el of document.querySelectorAll('[data-e2e-under]')) el.removeAttribute('data-e2e-under')
+      const found = [...panel.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]')].find(el => {
+        const b = el.getBoundingClientRect()
+        return el.tabIndex >= 0 && el.checkVisibility() && !el.closest('[inert]') && b.width > 0
+          && b.left - 4 < box.right && b.right + 4 > box.left && b.top - 4 < box.bottom && b.bottom + 4 > box.top
+      })
+      found?.setAttribute('data-e2e-under', '')
+      return found ? (found.getAttribute('aria-label') ?? found.textContent.trim().slice(0, 40)) : null
+    }, logBox)
+    const target = panel.locator('[data-e2e-under]')
+    let stepped = null
+    if (under) {
+      await target.focus()
+      await page.keyboard.press('Tab')
+      await page.keyboard.press('Shift+Tab')
+      await until(async () => clear(await clearOf(target)), 'the toasts below the control', 3_000).catch(() => {})
+      stepped = await clearOf(target)
+    }
+    return { logBox, under, stepped }
   }
+  /** Focus and the panel as they were before `focusUnder`. */
+  const putBack = () => page.evaluate(() => {
+    document.activeElement?.blur()
+    for (const [el, top] of globalThis.__scrolled ?? []) el.scrollTop = top
+  })
+  const { logBox, under, stepped } = await focusUnder()
   check(under !== null && clear(stepped),
     `${at}, keyboard focus on "${under}", the first control in the Actions panel the waiting toast lies over: the toasts start 8 pixels below it, rounded up, and every point of it is its own (${JSON.stringify({ logBox, ...stepped })})`)
   // On by Tab, until focus is on a control below their place: back below the row.
@@ -947,10 +962,7 @@ for (const { width, height } of [{ width: 390, height: 844 }, { width: 768, heig
   check(past !== null && misplaced(place).length === 0 && place.cards.length === 1,
     `${at}, tabbed on to "${past}", below their place: they start 8 pixels below the row again: ${placed(place)} (${misplaced(place).join('; ')})`)
   // Focus and the panel as they were, for the taps that follow.
-  await page.evaluate(() => {
-    document.activeElement?.blur()
-    for (const [el, top] of globalThis.__scrolled ?? []) el.scrollTop = top
-  })
+  await putBack()
   const stickyBox = await sticky.boundingBox()
   // Its body tapped, it stays; and it stays past four seconds, as checks pop up under the cap.
   await page.touchscreen.tap(stickyBox.x + 60, stickyBox.y + 14)
@@ -1004,6 +1016,77 @@ for (const { width, height } of [{ width: 390, height: 844 }, { width: 768, heig
     && samples.some(s => s.labels.includes('Constitution check')) && samples.at(-1).at - samples[0].at >= 6_000 && await sticky.isVisible(),
     `${at}, tapped on its body it stays, and through ${Math.round(samples.at(-1).at - samples[0].at)} ms and three checks it is never dropped nor fades, three toasts at most (${JSON.stringify([...new Set(samples.map(s => s.labels.join(' > ')))])})`)
   await tab('Actions').tap()
+
+  // ---- T10a, pressed: a mouse's press on a stepped result's × or Roll damage holds them until it's let go (item 178) ----
+  // A hit of its own for each, above the waiting toast, the two stepped below the first control
+  // under them as above; then the mouse pressed at the button's centre and held 600 ms. The press
+  // puts focus on the button, in the results' region, where no keyboard focus counts; the results
+  // stay where they stepped in every frame of it, the button under the pointer, so that the click
+  // lands where it was pressed as it's let go. The ×'s hit is closed by it, its damage then rolled
+  // from the Rolls popover's latest roll, so that none but the waiting toast's is left due; the
+  // other's Roll damage asks its damage, its toast awaited, so that T10b's clear takes it before
+  // the checks there are counted. A press that misses is followed by a plain click, so that what
+  // follows starts as it would.
+  /**
+   * The mouse pressed at a button's centre and held 600 ms, then let go: in each frame of the hold,
+   * the top set on the results' region, the log's top, and whether the button is what's under the
+   * pointer and has focus.
+   */
+  async function pressHeld(button) {
+    const box = await button.boundingBox()
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    const frames = await button.evaluate((el, [x, y]) => new Promise(resolve => {
+      const log = document.querySelector('[role=log][aria-label="Roll results"]')
+      const seen = []
+      const from = performance.now()
+      const look = () => {
+        const hit = document.elementFromPoint(x, y)
+        seen.push({ set: log.parentElement.style.top, log: log.getBoundingClientRect().top, on: !!hit && el.contains(hit), focused: document.activeElement === el })
+        if (performance.now() - from < 600) requestAnimationFrame(look)
+        else resolve(seen)
+      }
+      requestAnimationFrame(look)
+    }), [x, y])
+    await page.mouse.up()
+    return frames
+  }
+  /** Whether the results lay where they stepped in every frame of a hold, the button under the pointer. */
+  const heldAt = (frames, want) => frames.length >= 5 && frames.every(f => f.set === want && Math.abs(f.log - Number.parseFloat(want)) <= 0.5 && f.on)
+  const holdWords = frames => `${frames.length} frames, set ${[...new Set(frames.map(f => f.set))].join(' then ') || 'never read'}, the button under the pointer in ${frames.filter(f => f.on).length} and focused in ${frames.filter(f => f.focused).length}`
+  {
+    const { request: closing, toast: closingToast } = await swing(15, 'a hit whose × is pressed')
+    const { under: closeUnder, stepped: closeStep } = await focusUnder()
+    const close = closingToast.getByRole('button', { name: 'Dismiss' })
+    const closeFrames = closeUnder ? await pressHeld(close) : []
+    const closed = await within(async () => await closingToast.count() === 0, 2_000)
+    check(closeUnder !== null && clear(closeStep) && heldAt(closeFrames, closeStep.want) && closed && !rowWhere(`where "useId" = '${closing.id}'`),
+      `${at}, a second hit waiting above the first, the two stepped below "${closeUnder}" with keyboard focus, the mouse pressed on its × and held: the results stay where they stepped, ${closeStep?.want}, in every frame, until it's let go; then the click lands, and the toast is closed, its damage not asked (${holdWords(closeFrames)})`)
+    if (!closed) await close.click().then(() => closingToast.waitFor({ state: 'detached', timeout: 2_000 })).catch(() => {})
+    await putBack()
+    await rollsButton.click()
+    await popover.waitFor()
+    await rollDamageOf(closing.id, () => popover.getByRole('status').getByRole('button', { name: 'Roll damage' }).click(), 'Longsword damage', "the closed hit's damage")
+    await page.keyboard.press('Escape')
+    await popover.waitFor({ state: 'detached' })
+
+    const { request: rolling, toast: rollingToast } = await swing(15, 'a hit whose Roll damage is pressed')
+    const { under: rollUnder, stepped: rollStep } = await focusUnder()
+    const damageButton = rollingToast.getByRole('button', { name: 'Roll damage' })
+    const damageOf = () => rowWhere(`where "useId" = '${rolling.id}'`)
+    await paced()
+    const beforeDamage = await toastIds(page)
+    const rollFrames = rollUnder ? await pressHeld(damageButton) : []
+    const asked = await within(() => !!damageOf(), 5_000)
+    if (!asked) await damageButton.click().catch(() => {})
+    await until(() => settled(damageOf()), "the pressed hit's damage to be made")
+    const rolledGone = await within(async () => await rollingToast.count() === 0, 2_000)
+    check(rollUnder !== null && clear(rollStep) && heldAt(rollFrames, rollStep.want) && asked && damageOf().kind === 'damage' && rolledGone,
+      `${at}, another hit stepped below "${rollUnder}", the mouse pressed on its Roll damage and held: the results stay where they stepped, ${rollStep?.want}, in every frame, until it's let go; then the click lands, its damage is asked, and the toast goes (${holdWords(rollFrames)})`)
+    await popped(page, 'Longsword damage', beforeDamage)
+    await putBack()
+  }
 
   // ---- T10b: a row's own menu and the hit points popover over the waiting toast (item 148) ----
   // Where either reaches under the waiting toast it's drawn over it, 100002 over the toasts' 100001:

@@ -179,9 +179,18 @@ function showsRing(element: Element): boolean {
 }
 
 /**
+ * Whether something on the page is inside either toast area (`data-toast-area`): the roll results'
+ * region or the turn's card's, where focus steps neither toast below it, and a press or focus holds
+ * both where they're drawn (ROADMAP items 178 and 180).
+ */
+export function inToastArea(node: EventTarget | null): boolean {
+  return node instanceof Element && node.closest('[data-toast-area]') !== null
+}
+
+/**
  * What has keyboard focus that the toasts may lie over (ROADMAP item 109): the page's focused
  * element where it shows its ring, as after a key. None where focus is on the page's body, in the
- * toasts' own region or either toast area (`data-toast-area`), in an open dialog (each of the app's
+ * toasts' own region or either toast area (`inToastArea`), in an open dialog (each of the app's
  * opens in the top layer, over them), or in something drawn over them, as the cog's settings and
  * the menus are; nor where it was given by a click or a tap, which shows no ring.
  * @param region - The toasts' region, whose z-index they're drawn at.
@@ -193,8 +202,7 @@ export function keyboardFocusUnder(
   if (!region || !active || active === document.body || !active.isConnected) {
     return undefined
   }
-  const inToasts =
-    region.contains(active) || active.closest('[data-toast-area]') !== null
+  const inToasts = region.contains(active) || inToastArea(active)
   if (!showsRing(active) || inToasts) return undefined
   if (active.closest('dialog[open]') || overToasts(active, region)) {
     return undefined

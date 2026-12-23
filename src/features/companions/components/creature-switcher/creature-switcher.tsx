@@ -1,5 +1,6 @@
 'use client'
 
+import { useLayoutEffect, type KeyboardEvent, type ReactNode } from 'react'
 import clsx from 'clsx'
 import {
   CircleDashed,
@@ -21,7 +22,6 @@ import { seatWords } from '@/utils/seat-words'
 import { tabStep } from '@/utils/tab-keys'
 import type { SwitcherCreature } from '@/features/companions/types'
 import type { SeatRole } from '@/types/seats'
-import type { KeyboardEvent, ReactNode } from 'react'
 
 /**
  * The creatures above the character's sheet, the character first (module 0.36.0): a tab each while
@@ -35,6 +35,8 @@ import type { KeyboardEvent, ReactNode } from 'react'
  * @param mounted - The creatures whose panes are mounted, which their tabs control.
  * @param character - The character's name, for the companions' descriptions.
  * @param role - The seat's, for whose game a gone companion has left.
+ * @param ref - Given the row's outer element as it's drawn, as a pane with no sheet hands it up for
+ *   the turn's card to start below (ROADMAP item 179).
  */
 export function CreatureSwitcher({
   creatures,
@@ -43,6 +45,7 @@ export function CreatureSwitcher({
   mounted,
   character,
   role,
+  ref,
 }: Readonly<{
   creatures: SwitcherCreature[]
   chosen: string
@@ -50,9 +53,15 @@ export function CreatureSwitcher({
   mounted: ReadonlySet<string>
   character: string
   role: SeatRole
+  ref?: (element: HTMLDivElement | null) => void
 }>) {
   const { box, ghost, row, avatars, fades, measureFades, tabOf } =
     useSwitcherLayout(creatures, chosen)
+  // The outer element, the layout's own, handed to whoever drew the row as it's drawn.
+  useLayoutEffect(() => {
+    ref?.(box.current)
+    return () => ref?.(null)
+  }, [box, ref])
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (modifierHeld(event)) return

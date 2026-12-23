@@ -12,6 +12,7 @@ import {
 import { CharacterPane } from '@/features/sheet/components/character-pane/character-pane'
 import { TableApiContext } from '@/hooks/use-table-api'
 import { TableReadContext } from '@/hooks/use-table-read'
+import { useHandSheetPlace } from '@/hooks/use-toast-place'
 import { megabytes } from '@/utils/format-amount'
 import { seatWords } from '@/utils/seat-words'
 import type { TableSeat } from '@/types/character'
@@ -29,17 +30,19 @@ const NOTE =
  * read through its own routes, rolling as itself, its tray and toasts its own, its dice thrown on
  * the page's one renderer. Its view is asked for as it mounts, then kept current only while it's
  * shown. While its sheet hasn't come, or was too large to send, it says so, and takes focus itself,
- * handing it to its sheet's tabs once the sheet comes. Once the companion is no longer the
- * character's, its sheet stays as it was, a note under its tabs saying so, and nothing on it rolls.
- * From module 0.41.0, the saves the game asks of it are asked on its own banner, as a character's
- * are, with its own modifiers. From module 0.51.0, while it's on another scene, a note under its
- * tabs says so, and it rolls as ever. From module 0.54.0, a constant companion with no token on any
- * scene says so in its note, its portrait ringed in dashes, and its attacks and uses are offered at
- * no one in the encounter.
+ * handing it to its sheet's tabs once the sheet comes; and while shown so, it hands up the
+ * companions' row as its tabs, for the turn's card to start below (ROADMAP item 179). Once the
+ * companion is no longer the character's, its sheet stays as it was, a note under its tabs saying
+ * so, and nothing on it rolls. From module 0.41.0, the saves the game asks of it are asked on its
+ * own banner, as a character's are, with its own modifiers. From module 0.51.0, while it's on
+ * another scene, a note under its tabs says so, and it rolls as ever. From module 0.54.0, a
+ * constant companion with no token on any scene says so in its note, its portrait ringed in dashes,
+ * and its attacks and uses are offered at no one in the encounter.
  * @param companion - As the row has it.
  * @param name - Its name as the row says it, numbered where repeated, such as "Bat 2".
  * @param character - The character's name.
  * @param shown - Whether it's the pane shown.
+ * @param switcher - The companions' row of tabs above it.
  * @param gone - Whether the row marks it gone.
  * @param manualDice - The character's own way of typing in their dice, which a companion's follow.
  */
@@ -49,6 +52,7 @@ export function CompanionPane({
   name,
   character,
   shown,
+  switcher = null,
   gone,
   onPending,
   onBusy,
@@ -62,6 +66,7 @@ export function CompanionPane({
   name: string
   character: string
   shown: boolean
+  switcher?: HTMLElement | null
   gone: boolean
   onPending?: (pending: boolean) => void
   onBusy?: (busy: boolean) => void
@@ -123,6 +128,8 @@ export function CompanionPane({
   const panel = useRef<HTMLDivElement>(null)
   const focused = useRef(false)
   const ready = view?.sheet !== undefined
+  // With no sheet of its own yet, no tabs: the companions' row is what the card starts below.
+  useHandSheetPlace(shown && !ready, switcher, null)
   useLayoutEffect(() => {
     if (!ready || !focused.current) return
     focused.current = false

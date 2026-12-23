@@ -350,7 +350,7 @@ const transformProfileSchema: z.ZodType<SheetTransformProfile> = z
 /**
  * What a transformation with a choice offers, from module 0.59.0, such as Polymorph or Shapes of
  * the Pack: its profiles, each once, at least one; whether its player chooses the creature of one
- * by Challenge Rating, `choosable`; from module 0.62.0, whether it transforms into set creatures,
+ * by Challenge Rating, `choosable`; from module 0.61.0, whether it transforms into set creatures,
  * `set`; and whether the game transforms its targets as it's cast, `atOnce`, under Midi-QOL;
  * anything but `true` read as no. A malformed profile is dropped, and so is the whole where none is
  * left, so that the activity reads as used in Foundry.
@@ -503,7 +503,7 @@ const slotSpendSchema: z.ZodType<SheetSlotSpend> = z
   .refine(({ level, levels }) => !levels || levels.includes(level))
 
 /**
- * The spell slot an activity of anything but a spell gives back, from module 0.62.0: the levels it
+ * The spell slot an activity of anything but a spell gives back, from module 0.61.0: the levels it
  * may, one or more, rising; and what else it costs at each, a whole number or null for dice, kept
  * only where there's one for each level. Anything else is no slot given back (`leftOut`), the rest
  * of the activity kept; costs that can't be read are left out, the levels kept.
@@ -539,7 +539,7 @@ const USE_KINDS: ReadonlySet<SheetUseKind> = new Set<KnownUseKind>([
  * kinds of activity the game uses, or none. From module 0.21.0, an activity that asks for a check;
  * and one that enchants, with what it enchants, without which it's none; and from module 0.54.0 one
  * that summons, with what it summons, without which it's none too; and from module 0.59.0 a
- * transformation with a choice, with what it offers; and from module 0.62.0, marked `inFoundry`,
+ * transformation with a choice, with what it offers; and from module 0.61.0, marked `inFoundry`,
  * one of any kind, dnd5e's or another module's.
  */
 const useSchema: z.ZodType<SheetUse | null | undefined> = z
@@ -563,6 +563,9 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
       // From module 0.56.0, to an app that sends more: the game takes no more than its count here,
       // as Midi-QOL holds it.
       capped: leftOut(z.literal(true)),
+      // From module 0.62.0, to an app that reads inFoundry 3, on a use finished in Foundry: the
+      // game makes it only at someone, as Midi-QOL's own transformations.
+      someone: leftOut(z.literal(true)),
     }),
     // From module 0.21.0, for an enchant activity.
     enchant: enchantSchema,
@@ -573,12 +576,12 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
     spends: spendsSchema,
     // From module 0.58.0: used from here as it is, its card finished in Foundry.
     inFoundry: leftOut(z.literal(true)),
-    // From module 0.62.0: the one creature a transformation used as it is turns into, by name; a
+    // From module 0.61.0: the one creature a transformation used as it is turns into, by name; a
     // malformed one left out, the use read as before.
     form: leftOut(z.string().trim().min(1).max(200)),
     // From module 0.59.0: the spell slot an activity of anything but a spell spends.
     spellSlot: leftOut(slotSpendSchema),
-    // From module 0.62.0: the spell slot an activity of anything but a spell gives back.
+    // From module 0.61.0: the spell slot an activity of anything but a spell gives back.
     slotBack: leftOut(slotBackSchema),
   })
   .nullable()
@@ -588,7 +591,7 @@ const useSchema: z.ZodType<SheetUse | null | undefined> = z
   // and so is an enchant activity that can't say what it enchants, a summon activity that can't say
   // what it summons, and a transformation, but from module 0.59.0 one that says what it offers. One
   // marked is used from here as it is: from module 0.58.0 a summoning or a transformation, and from
-  // module 0.62.0 an activity of any kind, an enchantment with no `enchant` among them.
+  // module 0.61.0 an activity of any kind, an enchantment with no `enchant` among them.
   .transform(use =>
     use &&
     !use.inFoundry &&
@@ -748,7 +751,7 @@ const rollFields = {
   ),
   // From module 0.14.0: false for a spell's activity that spends no slot; anything else spends one.
   consumesSlot: z.boolean().optional().catch(true),
-  // From module 0.62.0, to an app that reads it: the level a held spell's later part is used at.
+  // From module 0.61.0, to an app that reads it: the level a held spell's later part is used at.
   heldAt: leftOut(slotLevelSchema),
   // From module 0.15.0: how a spell an item casts is cast, for a Cast activity.
   cast: z
@@ -852,7 +855,7 @@ const itemRollFields = {
   // From module 0.36.0, for one whose damage may go on its own.
   tableDamage: rollFields.tableDamage,
   consumesSlot: rollFields.consumesSlot,
-  // From module 0.62.0, for a held spell's later part.
+  // From module 0.61.0, for a held spell's later part.
   heldAt: rollFields.heldAt,
   attackArea: rollFields.attackArea,
   rollFormula: rollFields.rollFormula,
@@ -1858,12 +1861,12 @@ const featuresSchema: z.ZodType<BridgeFeatures | null | undefined> = z
         // From module 0.56.0: whether a use or an area attack is made at more targets than its
         // count, for an app that says `moreTargets: 1`.
         moreTargets: z.boolean().optional().catch(false),
-        // From module 0.62.0: whether the Gamemaster's seat lists a summoning's or
+        // From module 0.61.0: whether the Gamemaster's seat lists a summoning's or
         // transformation's creatures and the creature chosen there is taken.
         gmCreatures: z.boolean().optional().catch(false),
-        // From module 0.62.0: whether a use finished in Foundry takes the player's targets.
+        // From module 0.61.0: whether a use finished in Foundry takes the player's targets.
         asIsTargets: z.boolean().optional().catch(false),
-        // From module 0.62.0: whether an area use's card in Foundry gets Place area for the
+        // From module 0.61.0: whether an area use's card in Foundry gets Place area for the
         // Gamemaster.
         areaCheck: z.boolean().optional().catch(false),
       })
@@ -2333,7 +2336,7 @@ const commandResultSchema: z.ZodType<CommandResult> = z.object({
     .nullable()
     .optional()
     .catch(null),
-  // From module 0.12.0, for a use; from module 0.62.0, of any kind a sheet's use is.
+  // From module 0.12.0, for a use; from module 0.61.0, of any kind a sheet's use is.
   use: z
     .object({ type: z.string().max(64) })
     .nullable()

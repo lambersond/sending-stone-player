@@ -233,16 +233,20 @@ async function shootWindow(win, name) {
   await windowTab.waitForTimeout(200)
   await windowTab.locator('#sending-stone-settings').screenshot({ path: `${SHOTS}/${name}${VARIANT}.png` })
 }
-/** The Player actions tab's switch, as the window shows it. */
+/**
+ * The Player actions tab's switch, as the window shows it, with the note under it: why it can't be
+ * ticked, and from module 0.62.0 none once it can.
+ */
 const allowIn = win => {
   const box = find(win, '[name="campaign.manualDice"]')
+  const row = box.closest('.form-group')
   return {
-    label: find(win, '.sending-stone-dice label[for="sending-stone-manual-dice"]').textContent.trim(),
-    type: box.type, checked: box.checked, disabled: box.disabled, greyed: box.closest('.form-group').classList.contains('disabled'),
+    label: row.querySelector('label[for="sending-stone-manual-dice"]').textContent.trim(),
+    type: box.type, checked: box.checked, disabled: box.disabled, greyed: row.classList.contains('disabled'),
     locked: 'locked' in box.dataset,
-    note: find(win, '.sending-stone-dice-note').textContent.replace(/\s+/g, ' ').trim(),
+    note: win.element.querySelector('.sending-stone-dice-note')?.textContent.replace(/\s+/g, ' ').trim() ?? null,
     modules: !!win.element.querySelector('.sending-stone-dice-note [data-action="view"][data-section="modules"]'),
-    chip: !!win.element.querySelector('.sending-stone-dice .sending-stone-pill'),
+    chip: !!row.querySelector('.sending-stone-pill'),
   }
 }
 /** Each character's own switch on the Players tab, as module 0.31.0 has it: whose, and how it shows. */
@@ -349,8 +353,8 @@ win = await openSettings()
 await view(win, 'campaign', { campaignId: 'camp-ere', tab: 'actions' })
 allow = allowIn(win)
 check(allow.label === ALLOW && !allow.disabled && !allow.greyed && !allow.locked && !allow.checked
-  && allow.note === lang.Actions.ManualDice.active && !allow.modules && !!find(win, '.sending-stone-dice-note i.fa-check'),
-  `with Manual Dice active, the switch is enabled, saying "${lang.Actions.ManualDice.active}" (${JSON.stringify(allow)})`)
+  && allow.note === (NEW ? null : lang.Actions.ManualDice.active) && !allow.modules && (NEW || !!find(win, '.sending-stone-dice-note i.fa-check')),
+  `with Manual Dice active, the switch is enabled, ${NEW ? 'with nothing more to say of it' : `saying "${lang.Actions.ManualDice.active}"`} (${JSON.stringify(allow)})`)
 tick(win, 'campaign.manualDice')
 await shootWindow(win, 'manualdice-window-active')
 await save(win)

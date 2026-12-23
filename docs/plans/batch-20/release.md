@@ -17,6 +17,10 @@ ROADMAP.md here falls past :1068. Module v0.60.0 had been tagged at 60b3af0 and 
 2026-12-10, at about 6:10 PM, five days before this plan: the module's latest tag is v0.60.0, not
 v0.59.0, and the tags left are v0.61.0, if wanted, then v0.62.0. No lane wrote into this file. This
 line and the others that begin "Changed on 2026-12-17" are the documents pass's.
+Changed on 2026-12-21 to match the release: batch 20 was tagged module v0.61.0 on 2026-12-19, with
+batches 17 and 19 released under it, as until v1.0 there are no empty module releases (the owner's
+word, 2026-12-21). This plan's text is kept: its 0.62.0, v0.62 and `0.62` read as 0.61.0, v0.61 and
+`0.61`, and neither the empty v0.61.0 it plans nor the 0.61.x it names before batch 20's was made.
 
 This area writes no code. It gathers what the four module areas send and take into one list, says
 how an older app and an older module meet each addition, and plans the documents and the release

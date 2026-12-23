@@ -61,10 +61,10 @@ const NO_READ = async (): Promise<CreatureList> => ({ reason: 'unavailable' })
  * choices kept, hidden, as they were; and from module 0.59.0 a transformation's way and creature
  * likewise, and who transforms them, made only at someone where the game makes it as it's cast.
  * A use finished from its card in Foundry (`finishedFromCard`) says who finishes it there, above
- * whom at; and from module 0.62.0 a held spell's later part says the level it's used at in place
+ * whom at; and from module 0.61.0 a held spell's later part says the level it's used at in place
  * of slots, which it offers none of (`choicesOf`).
  * From item 139, nothing is made while `turnedOff`, no slot being left for it with the switch on.
- * From module 0.62.0 (item 175), an area's tick list says above its rows who can check in Foundry
+ * From module 0.61.0 (item 175), an area's tick list says above its rows who can check in Foundry
  * who the area catches, where the game draws Place area on its card (`areaCheck`).
  * @param targetless - Whether it's a constant companion's with no token on any scene, from module
  *   0.54.0, which lists no one, and says why.
@@ -94,7 +94,7 @@ export function Choices({
   spellbook: SheetSpellSection[]
   casts: CastIndex
   belongings: ReadonlyMap<string, Belonging>
-  /** The counters the sheet shows spent from here, by key, from module 0.62.0 (item 144). */
+  /** The counters the sheet shows spent from here, by key, from module 0.61.0 (item 144). */
   counters: ReadonlyMap<string, ShownCounter>
   last?: string
   areas: boolean
@@ -102,10 +102,10 @@ export function Choices({
   targetless: boolean
   moreTargets: boolean
   /**
-   * Whether the game takes the player's targets on a use finished in Foundry, from module 0.62.0.
+   * Whether the game takes the player's targets on a use finished in Foundry, from module 0.61.0.
    */
   asIsTargets?: boolean
-  /** Whether an area use's or area attack's card gets Place area for the Gamemaster (0.62.0). */
+  /** Whether an area use's or area attack's card gets Place area for the Gamemaster (0.61.0). */
   areaCheck: boolean
   /** Whether the switch greys it, no spell slot being left for it (item 139). */
   turnedOff?: boolean
@@ -185,7 +185,7 @@ export function Choices({
     transforming.transform && !(whom.kind === 'use' && whom.someone)
       ? transformLine(role, atOnce)
       : undefined
-  // From module 0.62.0, the line above an area's tick list (item 175).
+  // From module 0.61.0, the line above an area's tick list (item 175).
   const check = areaCheckLine(whom, areaCheck, picking, role)
   const openList = () => {
     if (!listed) return
@@ -296,8 +296,8 @@ export function Choices({
  * to pick, saying why where it would pick (item 119), its button described by it. From module
  * 0.59.0, one that must be made at someone isn't made at no one, and none of it is made while
  * `held`, as a transformation the game makes as it's cast waits for its creature, and from module
- * 0.62.0 a slot given back for its level, and from item 139 one with no slot left while the switch
- * greys it. From module 0.62.0 (item 175), those to tick may have a line above them (`note`).
+ * 0.61.0 a slot given back for its level, and from item 139 one with no slot left while the switch
+ * greys it. From module 0.61.0 (item 175), those to tick may have a line above them (`note`).
  */
 function WhomChoice({
   whom,
@@ -316,7 +316,7 @@ function WhomChoice({
   whom: Whom
   targeting: Targeting
   over?: string
-  /** The line above those to tick, from module 0.62.0 (item 175). */
+  /** The line above those to tick, from module 0.61.0 (item 175). */
   note?: string
   options: Options
   profile?: SheetEnchantProfile
@@ -325,7 +325,7 @@ function WhomChoice({
   creature?: string
   /**
    * Whether it waits for its creature to be chosen, from module 0.59.0, or for the level of a slot
-   * given back, from module 0.62.0.
+   * given back, from module 0.61.0.
    */
   held?: boolean
   combat?: TableCombat
@@ -432,7 +432,7 @@ function WhomChoice({
 /**
  * Who finishes a use from its card in Foundry, by the seat, where it's one so used
  * (`finishedFromCard`): from module 0.58.0 a summoning whose creature isn't there, and from module
- * 0.62.0 any spell the app can't use itself; nothing for anything else.
+ * 0.61.0 any spell the app can't use itself; nothing for anything else.
  */
 function FinishLine({
   picking,
@@ -445,7 +445,7 @@ function FinishLine({
 }
 
 /**
- * The level a held spell's later part is used at, from module 0.62.0 (Q2), where it's held
+ * The level a held spell's later part is used at, from module 0.61.0 (Q2), where it's held
  * (`heldAt`), in place of the slots it offers none of; nothing for anything else.
  */
 function HeldLine({ action }: Readonly<{ action: SheetAction }>) {
@@ -468,7 +468,7 @@ function Untargeted({ id, words }: Readonly<{ id: string; words: string }>) {
  * Those to tick, as many as a use or an area attack takes at the slot chosen, or the level, named
  * where it's a spell's, or from module 0.56.0 more, with a warning beside the button, where the
  * game takes them; then made at those ticked. From module 0.59.0 not made at none where it must be
- * made at someone, nor while `held`. From module 0.62.0 (item 175), a line above them (`note`).
+ * made at someone, nor while `held`. From module 0.61.0 (item 175), a line above them (`note`).
  */
 function TickStep({
   whom: { targets, area, most: takes, level, soft, verb, helps, someone },

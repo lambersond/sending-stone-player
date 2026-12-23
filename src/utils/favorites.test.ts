@@ -515,7 +515,7 @@ describe('utils/favorites', () => {
     expect(rollsAny(entries.slice(1))).toBe(false)
   })
 
-  // Module 0.62.0 (Q2): a held spell's later part, used at the level held with no slot spent.
+  // Module 0.61.0 (Q2): a held spell's later part, used at the level held with no slot spent.
   it('keeps the level a favorite held spell’s later part is used at, and none where it isn’t held', () => {
     const sheet = checkingSheet()
     const [, free] = sheet.actions[0].actions[2].activities!

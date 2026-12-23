@@ -24,7 +24,7 @@ export type SeatWords = {
   places: string
   /**
    * Who finishes a use from its card in Foundry, in a sentence, from module 0.58.0 a summoning
-   * whose creature isn't in Foundry, and from module 0.62.0 any spell the app can't use itself:
+   * whose creature isn't in Foundry, and from module 0.61.0 any spell the app can't use itself:
    * "your Gamemaster finishes", "you finish".
    */
   finishes: string
@@ -38,7 +38,7 @@ export type SeatWords = {
    */
   transforms: string
   /**
-   * Who can check in Foundry who an area catches, from module 0.62.0: "your Gamemaster can check",
+   * Who can check in Foundry who an area catches, from module 0.61.0: "your Gamemaster can check",
    * "you can check".
    */
   canCheck: string

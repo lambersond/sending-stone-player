@@ -163,6 +163,7 @@ const renderPicker = (
     casts,
     selfTargets,
     moreTargets,
+    asIsTargets,
     areaCheck,
     seat,
     book = spellbook,
@@ -174,6 +175,8 @@ const renderPicker = (
     casts?: CastIndex
     selfTargets?: boolean
     moreTargets?: boolean
+    /** Whether the game takes the player's targets on a use finished in Foundry (item 174). */
+    asIsTargets?: boolean
     areaCheck?: boolean
     /** The Gamemaster's seat (#156), where it's opened there; a player's page has none. */
     seat?: TableSeat
@@ -195,6 +198,7 @@ const renderPicker = (
       areas={areas}
       selfTargets={selfTargets}
       moreTargets={moreTargets}
+      asIsTargets={asIsTargets}
       areaCheck={areaCheck}
       castOff={castOff}
       onPick={onPick}
@@ -1016,7 +1020,7 @@ describe('components/character-sheet/use-picker', () => {
     expect(onPick).toHaveBeenCalledWith({ targets: [] })
   })
 
-  it('says beneath an area’s lead, above its rows, that the Gamemaster can check who it catches, where the game draws Place area, in the seat’s words (module 0.62.0, item 175)', () => {
+  it('says beneath an area’s lead, above its rows, that the Gamemaster can check who it catches, where the game draws Place area, in the seat’s words (module 0.61.0, item 175)', () => {
     const fireball = spell('fireball', 'Fireball', 3, {
       activity: use('save', { area: true }),
     })
@@ -2826,7 +2830,7 @@ describe('components/character-sheet/use-picker, a summoning’s creature chosen
     expect(first).toHaveFocus()
   })
 
-  // Item 135 (Q6): from module 0.62.0 the Gamemaster's seat lists the creatures too, in its own
+  // Item 135 (Q6): from module 0.61.0 the Gamemaster's seat lists the creatures too, in its own
   // words: the creature may be left to Foundry, and the × that lets go of one is "Clear".
   it('lets the Gamemaster’s seat choose the creature from its list, in its own words', async () => {
     const user = userEvent.setup()
@@ -3317,7 +3321,7 @@ describe('components/character-sheet/use-picker, a transformation with a choice,
     ).toBeNull()
   })
 
-  // Item 135 (Q6): from module 0.62.0, the Gamemaster's seat that lists the creatures says so in
+  // Item 135 (Q6): from module 0.61.0, the Gamemaster's seat that lists the creatures says so in
   // its own words, and where none fits, that they choose in Foundry, as it's cast or not.
   it.each([
     [false, 'Or leave it to Foundry.'],
@@ -3430,10 +3434,10 @@ const slotsLeft = (
   ]
 }
 
-// Module 0.62.0 (item 174): a spell the app can't use itself, of a kind it doesn't know, cast from
+// Module 0.61.0 (item 174): a spell the app can't use itself, of a kind it doesn't know, cast from
 // here: who finishes it said above Cast. Its targets where the game takes them are the pane's
 // wiring, in character-pane.integration.test.tsx.
-describe('components/character-sheet/use-picker for a use finished in Foundry, from module 0.62.0 (item 174)', () => {
+describe('components/character-sheet/use-picker for a use finished in Foundry, from module 0.61.0 (item 174)', () => {
   const command = spell('command', 'Command', 1, {
     activity: { ...use('order', { count: 1 }), inFoundry: true },
   })
@@ -3497,6 +3501,72 @@ describe('components/character-sheet/use-picker for a use finished in Foundry, f
   })
 })
 
+/**
+ * A transformation used as it is, at `count` creatures of the kind it affects, said to be made only
+ * at someone where `someone`: a feature's here, so that nothing but the mark asks. The module marks
+ * only a spell's so, Midi-QOL's own, as the integration case's Shape of the Bear is.
+ */
+const markedShape = (
+  someone: boolean,
+  count = 1,
+  affects: SheetUse['targets']['affects'] = 'creature',
+) =>
+  sheetAction({
+    id: 'shape',
+    name: 'Shape of the Wolf',
+    activity: {
+      ...use('transform', {
+        count,
+        affects,
+        ...(someone && { someone: true as const }),
+      }),
+      inFoundry: true,
+    },
+  })
+
+// Module 0.62.0 (item 182): a transformation Midi-QOL makes only at its targets, used as it is, its
+// sheet saying so (`someone`): made only at someone, as one the game transforms as it's cast is.
+describe('components/character-sheet/use-picker for a use finished in Foundry that needs someone, from module 0.62.0 (item 182)', () => {
+  it.each([
+    [true, false],
+    [false, true],
+  ])(
+    'marked %s, in a combat where the game takes the targets, offers No target: %s',
+    (someone, offered) => {
+      renderPicker(using(markedShape(someone)), { asIsTargets: true })
+      expect(screen.getByRole('button', { name: 'Goblin' })).toBeEnabled()
+      expect(screen.queryByRole('button', { name: 'No target' }) !== null).toBe(
+        offered,
+      )
+    },
+  )
+
+  it('holds one marked at none ticked', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderPicker(using(markedShape(true, 2)), {
+      asIsTargets: true,
+    })
+    expect(screen.getByRole('button', { name: 'Use' })).toBeDisabled()
+    await user.click(screen.getByRole('checkbox', { name: 'Goblin' }))
+    await user.click(screen.getByRole('button', { name: 'Use at 1 target' }))
+    expect(onPick).toHaveBeenCalledWith({ targets: [fight.combatants[0]] })
+  })
+
+  // One marked that names no kind it affects, as the module may mark Midi-QOL's own, still lists
+  // those in the fight and goes at the one tapped, as the game makes it only at someone.
+  it('lists the fight for one marked that names no kind it affects, and goes at the one tapped', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderPicker(using(markedShape(true, 1, null)), {
+      asIsTargets: true,
+    })
+    expect(
+      screen.queryByText('No one else in the encounter can be targeted.'),
+    ).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Goblin' }))
+    expect(onPick).toHaveBeenCalledWith({ targets: [fight.combatants[0]] })
+  })
+})
+
 /** Spirit Guardians' save each turn, the spell held at 3rd level, at one target or an area. */
 const heldAura = (targets: Partial<SheetUse['targets']>) =>
   spell('shield', 'Shield (Emanation Save)', 1, {
@@ -3505,9 +3575,9 @@ const heldAura = (targets: Partial<SheetUse['targets']>) =>
     heldAt: 3,
   })
 
-// Module 0.62.0 (Q2): a held spell's later part, used at the level it was cast at, spending none:
+// Module 0.61.0 (Q2): a held spell's later part, used at the level it was cast at, spending none:
 // the level said in place of its slots.
-describe('components/character-sheet/use-picker for a held spell’s later part, from module 0.62.0 (Q2)', () => {
+describe('components/character-sheet/use-picker for a held spell’s later part, from module 0.61.0 (Q2)', () => {
   it('says the level it’s held at in place of the slots, and uses it at that level with none', async () => {
     const user = userEvent.setup()
     const { onPick } = renderPicker(using(heldAura({ count: 1 })))
@@ -3541,7 +3611,7 @@ describe('components/character-sheet/use-picker for a held spell’s later part,
     },
   )
 
-  // Module 0.62.0 (item 175): an area's held part says its level first, as any held part, and its
+  // Module 0.61.0 (item 175): an area's held part says its level first, as any held part, and its
   // list still says who can check the area, as any area's.
   it('says the level it’s held at above an area’s list, which says who can check the area (item 175)', () => {
     renderPicker(using(heldAura({ area: true })), { areaCheck: true })

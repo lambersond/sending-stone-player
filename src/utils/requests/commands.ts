@@ -24,7 +24,7 @@ export const GM_UNSENT: ReadonlySet<string> = new Set(
 
 /**
  * Whether the campaign's Gamemaster sends this kind as a character: any not in `GM_UNSENT`; and
- * from module 0.62.0, one in it whose flag of the hello's (`gmWith`) the campaign's stored roll
+ * from module 0.61.0, one in it whose flag of the hello's (`gmWith`) the campaign's stored roll
  * features hold, as a summoning's creatures listed where its hello says `gmCreatures`.
  */
 export function gmSends(

@@ -106,13 +106,19 @@ describe('utils/uses', () => {
     )
   })
 
-  // Module 0.62.0 (item 174): one used as it is takes the player's targets where the hello says
+  // Module 0.61.0 (item 174): one used as it is takes the player's targets where the hello says
   // so, as any use of its targets would; but none on oneself or at no one.
   it.each<[string, SheetUse, boolean]>([
     ['another kind at a creature', use('order'), true],
     ['a save at an area', use('save', { area: true, affects: null }), true],
     ['a summoning', use('summon'), false],
     ['one on oneself', use('order', { self: true, affects: 'self' }), false],
+    // From module 0.62.0, one the game makes only at someone, whatever it affects (item 182).
+    [
+      'one made only at someone, naming no kind',
+      use('transform', { affects: null, someone: true }),
+      true,
+    ],
   ])(
     'picks targets for a use finished in Foundry, %s, only where it takes them: %s',
     (_name, made, picks) => {
@@ -122,7 +128,7 @@ describe('utils/uses', () => {
     },
   )
 
-  // Module 0.62.0 (item 174, Q12): a use finished in Foundry from its card, but a transformation,
+  // Module 0.61.0 (item 174, Q12): a use finished in Foundry from its card, but a transformation,
   // whose words are its own.
   it.each<[string, Pick<SheetUse, 'type' | 'inFoundry'> | null, boolean]>([
     ['a summoning marked', { type: 'summon', inFoundry: true }, true],
@@ -241,7 +247,7 @@ describe('utils/uses', () => {
       },
     )
 
-    // Module 0.62.0 (item 174): one used as it is offers its user, as any use of its targets
+    // Module 0.61.0 (item 174): one used as it is offers its user, as any use of its targets
     // does, only where the game takes the player's targets on it (`asIsTargets`).
     it.each([
       [true, true],

@@ -76,9 +76,9 @@ describe('utils/requests/gate', () => {
       ).toBeUndefined()
     })
 
-    // Changed on purpose (item 135): and from module 0.62.0 at the Gamemaster's seat, where the
+    // Changed on purpose (item 135): and from module 0.61.0 at the Gamemaster's seat, where the
     // hello the campaign keeps says `gmCreatures`.
-    it('takes a summoning’s creatures listed at its player’s own seat, where the game lists them (module 0.58.0, item 130), and the Gamemaster’s where its hello says gmCreatures (module 0.62.0, item 135)', () => {
+    it('takes a summoning’s creatures listed at its player’s own seat, where the game lists them (module 0.58.0, item 130), and the Gamemaster’s where its hello says gmCreatures (module 0.61.0, item 135)', () => {
       const listing = roll({
         kind: 'summonCreatures',
         key: undefined,

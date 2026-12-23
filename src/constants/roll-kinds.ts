@@ -53,7 +53,7 @@ export const ROLL_KIND_INFO = {
   endEnchantment: { gmLabel: 'An enchantment ended', dice: 'none', gm: false },
   // From module 0.58.0: the creatures a summoning by Challenge Rating may summon, listed for its
   // player to choose one, nothing made; the player's alone, of their own character, and from module
-  // 0.62.0, the Gamemaster's too, where its hello says `gmCreatures`.
+  // 0.61.0, the Gamemaster's too, where its hello says `gmCreatures`.
   summonCreatures: {
     gmLabel: 'Creatures listed',
     dice: 'none',

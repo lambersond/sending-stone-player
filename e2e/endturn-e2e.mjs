@@ -17,9 +17,12 @@
 // moves; a rewind; a companion's tab chosen; numbered companions; every width in both themes.
 // Where the card starts (item 147): below the turn panel's strip on Combat at 390 and 768, below
 // the sheet's row of tabs on Character at 390 and 1280; at 1280 stepped below a control under it
-// with keyboard focus, and held there while focus is in it or a press is on it; on a phone turned
-// sideways, 844 × 390, below the header, with a roll result waiting below it; and below the header
-// on a phone too short for the card and a result below the strip, 390 × 520 (the room rule).
+// with keyboard focus, and held there while focus is in it or a press is on it, a press in the
+// instant the pointer comes onto it too (item 180); held by focus on Undo as a phone is turned from
+// 390 × 844 to 844 × 390, at the turned phone's start below the header; under a resting pointer,
+// below the prompts of a save the game asks meanwhile (item 179); on a phone turned sideways,
+// 844 × 390, below the header, with a roll result waiting below it; and below the header on a
+// phone too short for the card and a result below the strip, 390 × 520 (the room rule).
 // MIDI=1: an area damage of Vex's holding the Gamemaster's targets, then Alice's Undo, made after
 // it. DND5E6=1: the same. SKEW=035 with MODULE=module-0.35.0: no End Turn in the hello or on the
 // page, and the app refuses one. Holds on a touch screen are CDP touches, as a phone's; the page's
@@ -72,6 +75,9 @@ vex.system.details = { level: 5 }
 game.users.get('alice').character = thorin
 game.users.get('bob').character = vex
 const goblin = npc('goblin', 'Goblin', 12, { dex: 1 })
+// Its Burning Hands, for the save part 9 asks of Thorin.
+const burning = { id: 'burning', name: 'Burning Hands', img: 'burning.webp', uuid: 'Actor.goblin.Item.burning' }
+goblin.items.set('burning', burning)
 const brakka = companion('brakka', 'Brakka', { owners: ['alice'], linked: true, ac: 14, npc: { spec: { mods: { str: 3, dex: 1 }, hp: { value: 30, max: 30, temp: 0 } }, system: { details: { cr: 2, type: { value: 'humanoid', label: 'Humanoid' } } } } })
 const wolf = companion('wolf', 'Wolf', { owners: ['bob'], linked: true, ac: 13, npc: { spec: { mods: { dex: 2 }, hp: { value: 11, max: 11, temp: 0 } }, system: { details: { cr: 0.25, type: { value: 'beast', label: 'Beast' } } } } })
 const bat = companion('bat', 'Bat', { linked: false, ac: 12, npc: { flags: { dnd5e: { isAutoImported: true } }, spec: { mods: { dex: 2 }, hp: { value: 1, max: 1, temp: 0 } } } })
@@ -81,7 +87,7 @@ for (const actor of [thorin, vex, goblin, brakka, wolf]) tokenOf[actor.id] = awa
 const bat1 = await summoned(arena, bat, thorin, 'findFamiliar', { id: 'bat1', name: 'Bat', activity: 'ffSummon', tell: false })
 Object.defineProperty(actors, 'party', { get: () => null, configurable: true })
 W.gm.targets = new Set()
-await startModule({ campaigns: [{ id: 'camp-ash', title: TITLE, characters: ['thorin', 'vex'], groups: [], rolls: true, attacks: true }], secrets: { 'camp-ash': SECRET } })
+await startModule({ campaigns: [{ id: 'camp-ash', title: TITLE, characters: ['thorin', 'vex'], groups: [], rolls: true, attacks: true, prompts: true }], secrets: { 'camp-ash': SECRET } })
 await settled()
 const fight = T.combatOf('fight', [
   { id: 'cbThorin', actor: thorin, token: tokenOf.thorin, fields: { name: 'Thorin', initiative: 20 } },
@@ -1001,15 +1007,14 @@ await armed(laptop)
     return { top: region.style.top, inside: region.contains(undo) && document.activeElement === undo }
   })
   check(!!step && onUndo.top === step.want && onUndo.inside, `focus moved onto Undo: the card holds where it stepped, Undo inside its region (${JSON.stringify(onUndo)})`)
-  // Stepped again, then the mouse pressed on the card's words and held 100 ms: where the region is
-  // as the button goes up. The words, not Undo: a press on Undo focuses it, and focus's hold,
-  // checked above, would keep the card whatever the pointer's did. The words take no focus, so the
-  // press moves it from the control to the page, none in the card, and the pointer's hold alone,
-  // which a phone's tap leans on, keeps the card where it stepped. The pointer is brought onto the
-  // words and rests there 300 ms before it presses, as a hand's does: the page holds the card once
-  // it has rendered with the pointer on it, a moment after the pointer comes, and a press in the
-  // same instant moves focus, and the page measures, before then. Checked before Undo is pressed,
-  // so that a miss says so; then Undo by its button, the turn back to Thorin.
+  // Stepped again, then the mouse brought onto the card's words and pressed there in the same
+  // instant, held 100 ms: where the region is as the button goes up. The words, not Undo: a press on
+  // Undo focuses it, and focus's hold, checked above, would keep the card whatever the press did.
+  // The words take no focus, so the press moves it from the control to the page, none in the card.
+  // The move and the press are sent together, by the DevTools protocol, not awaited one after the
+  // other, so that the page has the press before it has rendered with the pointer on the card, as a
+  // quick click or a tap does (item 180): the press's own hold, from its own task, keeps the card
+  // where it stepped until it's let go. Checked before Undo is pressed, so that a miss says so.
   const again = found.name ? await ringed() : null
   await laptop.page.evaluate(() => {
     const region = document.querySelector('body > [aria-live="polite"][aria-atomic="true"]')
@@ -1023,18 +1028,89 @@ await armed(laptop)
   })
   const words = await laptop.page.locator('[data-turn-toast] p').boundingBox()
   const press = { x: words.x + 24, y: words.y + words.height / 2 }
-  await laptop.page.mouse.move(press.x, press.y)
-  await wait(300)
-  await laptop.page.mouse.click(press.x, press.y, { delay: 100 })
+  const mouse = await laptop.view.newCDPSession(laptop.page)
+  await Promise.all([
+    mouse.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...press, button: 'none', buttons: 0 }),
+    mouse.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...press, button: 'left', buttons: 1, clickCount: 1 }),
+  ])
+  await wait(100)
+  await mouse.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...press, button: 'left', buttons: 0, clickCount: 1 })
+  await mouse.detach().catch(() => {})
   const up = await laptop.page.evaluate(() => window.__e2eUp ?? null)
   check(!!again && again.last === again.want && up?.top === again.want && up.on && up.focus === 'BODY',
-    `focused with its ring again, then the mouse pressed on the card's words for 100 ms, focus going from the control to the page: the region still where it stepped as the button goes up, by the pointer's hold alone (${JSON.stringify({ again, up })})`)
+    `focused with its ring again, then the mouse brought onto the card's words and pressed there in the same instant, for 100 ms, focus going from the control to the page: the region still where it stepped as the button goes up, by the press's hold (${JSON.stringify({ again, up })})`)
+  // Item 179: a phone turned under the card, held by focus. The window made a phone's, 390 × 844, on
+  // Thorin's Character tab, where the card is measured to its start below the sheet's row of tabs;
+  // the pointer moved off it onto the header's blank space, no link, button or condition under it
+  // (a condition's tip opens on a 250 ms hover); focus put on Undo, which holds the card, and no
+  // tooltip, menu or popover open. Then the phone turned, 844 × 390, which crosses no 64rem query:
+  // though focus holds it, the card goes to the turned phone's start, 8 px below the header. Then
+  // Undo by its button at that size, the turn back to Thorin, and all put back as it was.
+  await laptop.page.setViewportSize({ width: 390, height: 844 })
+  if ((await shownTab(laptop)) !== 'Character') await showTab(laptop, 'Character')
+  const blank = await laptop.page.evaluate(() => {
+    const header = document.querySelector('a[aria-label="All characters"]')?.closest('header')
+    const box = header?.getBoundingClientRect()
+    if (!box) return null
+    const y = Math.round(box.top + box.height / 2)
+    for (let x = Math.round(box.left) + 4; x < box.right - 4; x += 4) {
+      const hit = document.elementFromPoint(x, y)
+      if (hit && header.contains(hit) && !hit.closest('a, button, input, select, textarea, summary, [role="button"], [tabindex], [data-turn-toast]')) return { x, y, on: hit.tagName.toLowerCase() }
+    }
+    return null
+  })
+  if (blank) await laptop.page.mouse.move(blank.x, blank.y)
+  await undoButton(laptop).focus()
+  await until(async () => placed(await turnPlace(laptop.page)), 'the card at its start at 390 × 844', 3_000).catch(() => {})
+  const upright = await turnPlace(laptop.page)
+  const open = await laptop.page.evaluate(() => [...document.querySelectorAll('[role="tooltip"], [role="menu"], [role="dialog"], [role="listbox"], [popover]:popover-open, dialog[open]')]
+    .filter(el => el.checkVisibility()).map(el => el.getAttribute('role') ?? el.tagName.toLowerCase()))
+  await laptop.page.setViewportSize({ width: 844, height: 390 })
+  await until(async () => { const at = await turnPlace(laptop.page); return at.sideways && placed(at) }, 'the card at the turned phone\'s start', 3_000).catch(() => {})
+  const turned = await turnPlace(laptop.page)
+  const held = await laptop.page.evaluate(() => !!document.activeElement?.matches('[data-turn-toast] button'))
+  check(!!blank && open.length === 0 && !upright.sideways && upright.under === 'row' && placed(upright) && held && turned.sideways && turned.under === 'header' && placed(turned),
+    `at 390 × 844 on Character, the card below the sheet's row of tabs (${placeWords(upright)}), held by focus on Undo, the pointer on the header's blank space (${JSON.stringify(blank)}), nothing open (${open.join(', ') || 'none'}); the phone turned, 844 × 390, the card goes to its start there though focus holds it, 8 px below the header (${placeWords(turned)})`)
   await undoFromToast(laptop, 'cbThorin', 'Your turn')
   await laptop.page.evaluate(() => {
     document.querySelector('[data-e2e-under-card]')?.removeAttribute('data-e2e-under-card')
     if (window.__e2eScroller) window.__e2eScroller.scrollTop = 0
   })
   await laptop.page.setViewportSize({ width: 1280, height: 800 })
+  await laptop.page.mouse.move(5, 600)
+}
+{
+  // Item 179: the game's save asked under a card the pointer rests on. A third card at 1280 × 800,
+  // the column on Combat, below the sheet's row of tabs; the pointer brought onto its words and
+  // rested there, focus not in it, so that it holds; then Thorin asked for a Dexterity saving throw
+  // by the goblin's Burning Hands (`W.cards.saveCard`, the campaign's prompts on). The prompts come
+  // under the row, and the card follows them down though the pointer rests on it, so that it lies
+  // over none of their buttons: it starts 8 px below them. Then Undo by its button, the save
+  // withdrawn, and the pointer moved off, for what follows.
+  await combatShown(laptop)
+  await until(() => sql(`select array_to_string("rollFeatures", ',') from campaign where id = '${A}'`).split(',').includes('prompts'), 'the campaign to take the game\'s prompts', 15_000)
+  const { card } = await endByButton(laptop, 'Brakka’s turn', 'cbBrakka')
+  await until(async () => (await cardNow(laptop, card.n)).seen.some(seen => seen.undo), 'Undo on the third card at 1280', 10_000)
+  await cardSettled(laptop)
+  const before = await turnPlace(laptop.page)
+  const onWords = await laptop.page.locator('[data-turn-toast] p').boundingBox()
+  const rest = { x: onWords.x + 24, y: onWords.y + onWords.height / 2 }
+  await laptop.page.mouse.move(rest.x, rest.y)
+  await wait(300)
+  const resting = await laptop.page.evaluate(({ x, y }) => ({
+    on: !!document.elementFromPoint(x, y)?.closest('[data-turn-toast]'),
+    focus: !!document.activeElement?.closest('[data-turn-toast]'),
+  }), rest)
+  const save = await W.cards.saveCard({ by: goblin, item: burning, dc: 13, abilities: ['dex'], targets: [thorin] })
+  await until(async () => (await turnPlace(laptop.page)).first === 'prompts', 'the save asked under the sheet\'s row at 1280', 30_000)
+  await until(async () => { const at = await turnPlace(laptop.page); return at.under === 'prompts' && placed(at) }, 'the card below the prompts', 3_000).catch(() => {})
+  const asked = await turnPlace(laptop.page)
+  const shown = await laptop.page.locator('[data-turn-toast]').count()
+  check(before.under === 'row' && placed(before) && resting.on && !resting.focus && shown === 1 && asked.under === 'prompts' && placed(asked),
+    `at 1280, a card below the sheet's row of tabs (${placeWords(before)}), the pointer resting on its words, focus not in it (${JSON.stringify(resting)}); a save asked of Thorin, its prompts come under the row, and the card follows them down though the pointer rests on it, 8 px below them (${placeWords(asked)})`)
+  await undoFromToast(laptop, 'cbThorin', 'Your turn')
+  await W.cards.deleteMessage(save)
+  await until(async () => (await turnPlace(laptop.page)).first !== 'prompts', 'the save withdrawn at 1280', 30_000)
   await laptop.page.mouse.move(5, 600)
 }
 

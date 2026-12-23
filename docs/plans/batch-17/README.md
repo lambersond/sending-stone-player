@@ -5,6 +5,10 @@ batch 16 was merged that afternoon (both pull requests at 4:18 PM; module 0.60.0
 Read only: nothing was built or run, no `.env` was opened, and no session or user row was read from
 any database. The design was settled with you that evening, from eight questions and a tap-through
 prototype; the six areas were then planned from it against the code, and made to agree here.
+Changed on 2026-12-21 to match the release: no module was released for this batch alone. As until
+v1.0 there are no empty module releases (the owner's word, 2026-12-21), batch 17 was released under
+module v0.61.0, tagged on 2026-12-19 for batch 20, with batch 19; the release this plan pairs with a
+module bringing nothing new was not made. This plan's text is kept.
 
 **The items, as you set them:**
 

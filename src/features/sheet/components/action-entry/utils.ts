@@ -82,7 +82,7 @@ const KINDS: Record<string, string> = {
  * An action as it's shown, worked out once for a row: its damage or healing and their kinds, for a
  * spell cast with slots, or from module 0.59.0 an activity of anything but a spell that spends one
  * (item 131), which it can be cast with, or spend, and whether enough are left, or from module
- * 0.62.0 one that gives one back (item 144), which it may give back; and, while the Gamemaster's
+ * 0.61.0 one that gives one back (item 144), which it may give back; and, while the Gamemaster's
  * game takes spells and features, which of its chips use it there: its saving throw's and
  * damage's, for an activity that calls for one or deals it, or else one of its own. From item
  * 139, while "Turn off Cast with no slots left" greys one with no slot left, none uses it: those
@@ -96,7 +96,7 @@ export function viewOf(
 ) {
   const healing =
     action.damage.length > 0 && action.damage.every(part => part.healing)
-  // From module 0.62.0, the slots a way gives back, which are never spent, so never out.
+  // From module 0.61.0, the slots a way gives back, which are never spent, so never out.
   const pools =
     slotPools(action, spellbook) ??
     featureSlotPools(action, spellbook) ??
@@ -143,7 +143,7 @@ function chipsOf(action: SheetAction, formula: string, using?: UseActions) {
     using && action.activity && action.identified ? action.activity : undefined
   const save = !!use && use.type === 'save' && !!action.save
   // An enchant activity is used through a chip of its own, as a utility is, its damage rolled here;
-  // and so is one used as it is, from module 0.62.0 of any kind, as Cast. Damage this device sends
+  // and so is one used as it is, from module 0.61.0 of any kind, as Cast. Damage this device sends
   // on its own, from module 0.36.0, goes so rather than using it.
   const damage =
     !!use &&
@@ -231,7 +231,7 @@ const FROM_APP = new Set(['attack', 'save', 'damage', 'heal', 'utility'])
 /**
  * What a row says of a use made as it is, from module 0.58.0 (ROADMAP item 129), its card finished
  * in Foundry by the Gamemaster: of a transformation, that the Gamemaster transforms, at either
- * seat; of anything else, a summoning whose creature isn't in Foundry, and from module 0.62.0 any
+ * seat; of anything else, a summoning whose creature isn't in Foundry, and from module 0.61.0 any
  * spell's activity the app can't use itself, who finishes it, "Gamemaster finishes", or at the
  * Gamemaster's seat "You finish". Nothing of any other.
  */
@@ -248,7 +248,7 @@ export function inFoundryNote(
 /**
  * What a use made as it is leaves the Gamemaster to finish in Foundry, from module 0.58.0, as the
  * tray says it: finishing it from its card, a summoning whose creature isn't in Foundry, and from
- * module 0.62.0 any spell's activity the app can't use itself; or transforming; and from module
+ * module 0.61.0 any spell's activity the app can't use itself; or transforming; and from module
  * 0.59.0 a transformation with a choice too, but where the game transforms them as it's cast
  * (`atOnce`); nothing for any other use.
  */
@@ -263,7 +263,7 @@ export function finishingOf(
 }
 
 /**
- * The one creature a transformation used as it is turns into, from module 0.62.0, as the tray
+ * The one creature a transformation used as it is turns into, from module 0.61.0, as the tray
  * names it: the sheet's `form`, such as "Wolf", for a transformation marked `inFoundry`; nothing
  * for any other use, or where the sheet names none.
  */
@@ -459,7 +459,7 @@ export function firstInFoundry(action: SheetAction): boolean {
 /**
  * The spell slot an activity of anything but a spell spends, from module 0.59.0 (item 131), as its
  * row says it: "1st-level slot", "2 1st-level slots", or where it may spend a higher one,
- * "1st-level slot or higher"; or from module 0.62.0 (item 144), "Regains a spell slot" for one that
+ * "1st-level slot or higher"; or from module 0.61.0 (item 144), "Regains a spell slot" for one that
  * gives a slot back. Nothing for one that does neither.
  */
 export function slotNote(use: SheetUse | null | undefined): string | undefined {
@@ -474,7 +474,7 @@ export function slotNote(use: SheetUse | null | undefined): string | undefined {
 /**
  * What a row says of how it's used, alike in a list's row, a table's and an activity's beneath
  * either: what casting it from an item, or using another, costs; from module 0.59.0, the spell slot
- * an activity of anything but a spell spends, or from module 0.62.0 that it gives one back; whether
+ * an activity of anything but a spell spends, or from module 0.61.0 that it gives one back; whether
  * it's out of slots; from module 0.58.0, who finishes a use made as it is in Foundry; and whether
  * it's used only there.
  * @param foundry - Whether it's used only in Foundry: an activity's own, or a row's first.

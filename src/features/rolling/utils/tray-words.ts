@@ -524,9 +524,9 @@ function transformingWords(
 /**
  * What a use made as it is leaves to the Gamemaster in Foundry, from module 0.58.0, as the tray
  * says it after "Cast at the table": a use finished from its card, from module 0.58.0 a summoning
- * whose creature isn't there, and from module 0.62.0 any spell the app can't use itself, "your
+ * whose creature isn't there, and from module 0.61.0 any spell the app can't use itself, "your
  * Gamemaster finishes it from its card in Foundry"; a transformation made from its card, and from
- * module 0.62.0 into the one creature it turns into, where the sheet named it: "your Gamemaster
+ * module 0.61.0 into the one creature it turns into, where the sheet named it: "your Gamemaster
  * transforms the targets into a Wolf from its card in Foundry".
  * @param creature - The one creature a transformation turns into, such as "Wolf", if named.
  */

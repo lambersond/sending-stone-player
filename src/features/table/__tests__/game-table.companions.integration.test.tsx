@@ -1253,4 +1253,94 @@ describe('components/game-table/game-table, where the turn’s card starts with 
   })
 })
 
+/** The table's header, and the companions' row under it, laid out. */
+const layRow = () => {
+  lay(
+    screen.getByRole('heading', { level: 1 }).closest('header') as Element,
+    0,
+    64,
+  )
+  lay(switcher().parentElement as Element, 64, 108)
+}
+
+describe('components/game-table/game-table, where the turn’s card starts while the shown pane has no sheet (ROADMAP item 179)', () => {
+  it('below the companions’ row while the character has no sheet, not over it', () => {
+    renderTable(view({ sheet: undefined, companions: [BRAKKA] }))
+    layRow()
+    resized()
+    expect(turnToast()).toHaveStyle({ top: '116px' })
+  })
+
+  it('below the companions’ row while a companion’s sheet hasn’t come, then below its own tabs once it has', async () => {
+    const user = userEvent.setup()
+    companionViews.set(BRAKKA.key, companionView(BRAKKA))
+    // Brakka's view held on its way until it's let through.
+    const routed = globalThis.fetch
+    let arrive: (() => void) | undefined
+    globalThis.fetch = jest.fn((url: string, init?: RequestInit) =>
+      url.includes(`/companions/${BRAKKA.key}/table`)
+        ? new Promise<Response>(resolve => {
+            arrive = () => resolve(routed(url, init))
+          })
+        : routed(url, init),
+    ) as typeof fetch
+    renderTable(view({ companions: [BRAKKA] }))
+    await user.click(creatureTab('Brakka'))
+    expect(
+      screen.getByText('Brakka’s sheet hasn’t arrived yet.'),
+    ).toBeInTheDocument()
+    layRow()
+    resized()
+    expect(turnToast()).toHaveStyle({ top: '116px' })
+
+    await act(async () => arrive?.())
+    await sheetOf(BRAKKA.key)
+    lay(rowOf(BRAKKA.key), 117, 161)
+    resized()
+    expect(turnToast()).toHaveStyle({ top: '169px' })
+  })
+
+  it('below a companion’s own tabs while its pane is shown, not the row the character’s with no sheet would hand up behind it, below the row again as the character’s is shown, and below the companion’s own tabs again as it’s chosen again', async () => {
+    const user = userEvent.setup()
+    companionViews.set(BRAKKA.key, companionView(BRAKKA))
+    renderTable(view({ sheet: undefined, companions: [BRAKKA] }))
+    await user.click(creatureTab('Brakka'))
+    await sheetOf(BRAKKA.key)
+    layRow()
+    lay(rowOf(BRAKKA.key), 117, 161)
+    resized()
+    expect(turnToast()).toHaveStyle({ top: '169px' })
+
+    await user.click(creatureTab('Thorin'))
+    resized()
+    expect(turnToast()).toHaveStyle({ top: '116px' })
+
+    // Its sheet in, the companion's pane hands up its own tabs alone, not the row.
+    await user.click(creatureTab('Brakka'))
+    resized()
+    expect(turnToast()).toHaveStyle({ top: '169px' })
+  })
+
+  it('below a companion’s own tabs while its pane is shown, not the row the character’s pane hands up behind it as its sheet is withdrawn', async () => {
+    const user = userEvent.setup()
+    companionViews.set(BRAKKA.key, companionView(BRAKKA))
+    const { rerender } = renderTable(view({ companions: [BRAKKA] }))
+    await user.click(creatureTab('Brakka'))
+    await sheetOf(BRAKKA.key)
+    layRow()
+    lay(rowOf(BRAKKA.key), 117, 161)
+    resized()
+    expect(turnToast()).toHaveStyle({ top: '169px' })
+
+    // A poll takes the character's sheet away while Brakka's pane is shown: its pane, now with no
+    // sheet, mounts hidden behind Brakka's.
+    poll(view({ sheet: undefined, companions: [BRAKKA] }), rerender)
+    expect(panelOf('self')).toHaveAttribute('hidden')
+    layRow()
+    lay(rowOf(BRAKKA.key), 117, 161)
+    resized()
+    expect(turnToast()).toHaveStyle({ top: '169px' })
+  })
+})
+
 void act

@@ -38,7 +38,12 @@ import type { LocalRoll, TableRollState } from '@/types/roll'
  * is only known in the browser. A favorite moved from its own menu is said and not drawn, as its
  * row shows the move, unless its order isn't made; it takes none of the three places (ROADMAP item
  * 104). Where they'd lie over a control with keyboard focus, its ring showing, they start just
- * below it instead, while it has it (ROADMAP item 109).
+ * below it instead, while it has it (ROADMAP item 109). A press in either toast area, theirs or
+ * the turn's card's, holds them where they're drawn until it ends, so that what it's on isn't moved
+ * from under it, and they then follow what moved meanwhile; focus in either keeps them where
+ * they're drawn against focus, keys and scrolls until it leaves, while they still follow the turn's
+ * card and the game's prompts (ROADMAP item 178). A resize or turn of the window places them
+ * through either (ROADMAP item 179).
  */
 export function RollToasts({
   rolls,

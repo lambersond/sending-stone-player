@@ -370,9 +370,9 @@ describe('utils/damage-alone, its choices, from module 0.41.0', () => {
       ).toEqual({ attackMode: 'twoHanded' })
     })
 
-    // Module 0.62.0 (item 181): a held spell's later part, rolled at the level held.
+    // Module 0.61.0 (item 181): a held spell's later part, rolled at the level held.
     it('names no slot, chosen or not, for a held spell’s later part, and its own level’s where it isn’t held', () => {
-      // As module 0.62.0 sends it: no level offered, no slot spent.
+      // As module 0.61.0 sends it: no level offered, no slot spent.
       const later = {
         ...hands,
         consumesSlot: false,

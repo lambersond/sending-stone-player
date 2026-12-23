@@ -31,7 +31,7 @@ export function rollGate(
   // and ending an enchantment, a concentration or from module 0.36.0 a turn, or taking one back, is
   // no roll, and posts nothing, so it would leave no mark: the Gamemaster ends one in Foundry.
   // Charges spent and Heroic Inspiration post a line marked as theirs, so they're the Gamemaster's
-  // to send too; and from module 0.62.0 a summoning's creatures listed, where its hello says
+  // to send too; and from module 0.61.0 a summoning's creatures listed, where its hello says
   // `gmCreatures`, as the campaign keeps it.
   if (
     seat.role === 'gm' &&

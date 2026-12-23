@@ -43,6 +43,7 @@ import {
   untargetedWords,
   whomOf,
 } from './utils'
+import { someoneOf, transformOf } from '@/features/sheet/utils/transforms'
 import { chromaticOrb } from '@/mocks/alone'
 import {
   aloneSpells,
@@ -264,7 +265,7 @@ describe('use-picker utils for a transformation with a choice, from module 0.59.
     expect(transformPresets(wolves(), sheet.spells)).toEqual({})
   })
 
-  // Module 0.62.0 (item 150): one into set creatures names, for the tray, the first way offered at
+  // Module 0.61.0 (item 150): one into set creatures names, for the tray, the first way offered at
   // the level it's cast at, as dnd5e's dialog writes it there; one without `set` names none.
   it('names, for the tray, the first way of one into set creatures at its level, and of no other', () => {
     const rider = transformProfile('packHorse000000', 'Riding Horse', {
@@ -339,7 +340,7 @@ describe('use-picker utils for a transformation with a choice, from module 0.59.
     ).toEqual(picks)
   })
 
-  // Module 0.62.0 (item 150): Shapes of the Pack's Wolf, cast from the card with no creature
+  // Module 0.61.0 (item 150): Shapes of the Pack's Wolf, cast from the card with no creature
   // chosen. Into set creatures, the way names its creature for the tray, as the game's own does;
   // the same way with neither `set` nor `atOnce` names none.
   it.each<[string, Pick<NonNullable<SheetUse['transform']>, 'set'>, object]>([
@@ -372,7 +373,7 @@ describe('use-picker utils for a transformation with a choice, from module 0.59.
   })
 
   // Changed on purpose (item 135): by the seat, the Gamemaster's listing the creatures from module
-  // 0.62.0.
+  // 0.61.0.
   it.each<[SeatRole, boolean, boolean, string]>([
     ['player', false, true, 'Your Gamemaster chooses in Foundry.'],
     ['gm', false, true, 'Or leave it to Foundry.'],
@@ -848,7 +849,7 @@ describe('use-picker utils for a summoning’s creature chosen, from module 0.58
     },
   )
 
-  // Item 135 (Q6): the Gamemaster's seat lists the creatures from module 0.62.0, in its own words.
+  // Item 135 (Q6): the Gamemaster's seat lists the creatures from module 0.61.0, in its own words.
   it.each<[SeatRole, string, string]>([
     [
       'player',
@@ -1374,9 +1375,9 @@ describe('use-picker utils for a feature’s spell slot, from module 0.59.0', ()
   })
 })
 
-// Module 0.62.0 (item 144): the slot an activity of anything but a spell gives back, such as Font
+// Module 0.61.0 (item 144): the slot an activity of anything but a spell gives back, such as Font
 // of Magic's, chosen in the picker with what each level costs.
-describe('use-picker utils for a slot given back, from module 0.62.0', () => {
+describe('use-picker utils for a slot given back, from module 0.61.0', () => {
   /** A sorcerer's slots: her 1st full, a 2nd and a 3rd used, none of the 4th; pact magic's too. */
   const book: SheetSpellSection[] = (
     [
@@ -1800,9 +1801,9 @@ const markedWhom = (asIsTargets?: boolean, at: { combat?: TableCombat } = {}) =>
     ...at,
   })
 
-// Module 0.62.0 (item 174): a spell the app can't use itself, cast from here and finished from its
+// Module 0.61.0 (item 174): a spell the app can't use itself, cast from here and finished from its
 // card in Foundry, by the seat (Q12); at the player's targets where the game takes them.
-describe('use-picker utils for a use finished in Foundry, from module 0.62.0', () => {
+describe('use-picker utils for a use finished in Foundry, from module 0.61.0', () => {
   it.each<[SeatRole, string]>([
     ['player', 'Your Gamemaster finishes it in Foundry from the card.'],
     ['gm', 'You finish it in Foundry from the card.'],
@@ -1876,8 +1877,102 @@ describe('use-picker utils for a use finished in Foundry, from module 0.62.0', (
   )
 })
 
-// Module 0.62.0 (Q2): a held spell's later parts, used at the level it was cast at, no slot spent.
-describe('use-picker utils for a held spell’s later parts, from module 0.62.0', () => {
+/**
+ * A transformation used as it is, at `count` creatures, said to be made only at someone where
+ * `someone`: a feature's here, so that nothing but the mark asks. The module marks only a spell's
+ * so, Midi-QOL's own, as the integration case's Shape of the Bear is.
+ */
+const markedShape = (someone: boolean, count = 1) =>
+  sheetAction({
+    id: 'shape',
+    name: 'Shape of the Wolf',
+    activity: {
+      id: 'shp',
+      type: 'transform',
+      inFoundry: true,
+      targets: {
+        self: false,
+        area: false,
+        count,
+        perLevel: null,
+        affects: 'creature',
+        ...(someone && { someone: true as const }),
+      },
+    },
+  })
+
+// Module 0.62.0 (item 182): a transformation Midi-QOL makes only at its targets, used as it is and
+// finished in Foundry, whose sheet says so (`someone`), as it has no `transform` to say it by.
+describe('use-picker utils for a use finished in Foundry that needs someone, from module 0.62.0', () => {
+  /** Whom it's made at where the game takes the targets, `someone` read as the picker reads it. */
+  const whom = (action: SheetAction, combat?: TableCombat) =>
+    whomOf({
+      picking: { kind: 'use', action },
+      combat,
+      areas: true,
+      selfTargets: false,
+      targetless: false,
+      moreTargets: true,
+      asIsTargets: true,
+      helpful: false,
+      base: null,
+      castAt: null,
+      someone: someoneOf(
+        transformOf(action.activity),
+        action.activity?.targets,
+      ),
+    })
+
+  // Marked, it offers no "No target" to tap, holds a tick list while none is ticked, and with no
+  // one listed holds its button, saying why; unmarked, it's made at no one as any use may be.
+  it.each<[string, number, TableCombat | undefined, Partial<Whom>]>([
+    ['in a combat, one to tap', 1, commandFight, { kind: 'tap' }],
+    ['in a combat, more to tick', 2, commandFight, { kind: 'tick' }],
+    [
+      'out of a combat, no one listed',
+      1,
+      undefined,
+      {
+        kind: 'use',
+        untargeted: 'No encounter, so there’s no one to target.',
+      },
+    ],
+  ])(
+    'must be made at someone, %s, only where marked',
+    (_name, count, combat, said) => {
+      expect(whom(markedShape(true, count), combat)).toMatchObject({
+        ...said,
+        someone: true,
+      })
+      const unmarked = whom(markedShape(false, count), combat)
+      expect(unmarked).toMatchObject(said)
+      expect(unmarked).not.toHaveProperty('someone')
+    },
+  )
+
+  it.each([
+    [true, true],
+    [false, false],
+  ])(
+    'marked %s, with no levels or slots, asks out of a combat: %s',
+    (someone, said) => {
+      expect(
+        asks(
+          using(markedShape(someone)),
+          undefined,
+          sheet.spells,
+          NO_CASTS,
+          false,
+          false,
+          true,
+        ),
+      ).toBe(said)
+    },
+  )
+})
+
+// Module 0.61.0 (Q2): a held spell's later parts, used at the level it was cast at, no slot spent.
+describe('use-picker utils for a held spell’s later parts, from module 0.61.0', () => {
   it.each([
     [3, 'As cast at the 3rd level · no slot spent'],
     [4, 'As cast at the 4th level · no slot spent'],
@@ -1951,7 +2046,7 @@ describe('use-picker utils for a held spell’s later parts, from module 0.62.0'
   })
 })
 
-describe('use-picker utils for the area check, from module 0.62.0 (item 175)', () => {
+describe('use-picker utils for the area check, from module 0.61.0 (item 175)', () => {
   const fireball = sheetAction({
     id: 'fireball',
     name: 'Fireball',

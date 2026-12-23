@@ -99,7 +99,7 @@ describe('utils/table-seat', () => {
       },
     )
 
-    // Item 135: from module 0.62.0, the Gamemaster lists a summoning's creatures, where the hello
+    // Item 135: from module 0.61.0, the Gamemaster lists a summoning's creatures, where the hello
     // the campaign keeps says `gmCreatures`, though it's no flag the player's seat is given.
     it.each([
       [

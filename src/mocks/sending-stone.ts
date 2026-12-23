@@ -1993,7 +1993,7 @@ const classFeature = (
  * Ember, a sorcerer, as module 0.29.0 sends her: concentrating on Bless; Sorcery Points 8/20, with
  * a Use that spends one of them; Lucky, used up, with a Use that spends it; Replicate Magic Item, a
  * counter with nothing to use; a wand whose charges may be spent, and a potion whose may not; and
- * an old-style resource among her favorites. From module 0.62.0 (item 144), Font of Magic's Regain
+ * an old-style resource among her favorites. From module 0.61.0 (item 144), Font of Magic's Regain
  * Spell Slot, as dnd5e's 2024 rules have it, which gives a slot of the 1st to the 3rd back for 2, 3
  * or 5 of her Sorcery Points, with her slots of those levels: the 1st full, a 2nd and a 3rd used.
  */

@@ -61,6 +61,46 @@ const rolled = (id: string, fields: Partial<LocalDamage>): LocalDamage => ({
 const strength = check('s', { label: 'Strength check' })
 const dexterity = check('d', { label: 'Dexterity check', at: 1 })
 
+/** An attack that waits for its damage to be rolled. */
+const attack = check('a', { label: 'Longsword attack', total: 19 })
+const preview = {
+  critical: false,
+  plannable: true,
+  rolls: [
+    {
+      formula: '1d8 + 4',
+      type: 'slashing',
+      dice: [{ faces: 8, number: 1 }],
+    },
+  ],
+}
+/** The game's answer to the attack: a hit, its damage still to roll. */
+const hit = (fields: Partial<TableRollState> = {}): TableRollState => ({
+  status: 'done',
+  visible: true,
+  total: 19,
+  requestId: 'req-1',
+  attack: { critical: false, fumble: false, outcome: 'hit' },
+  damage: preview,
+  ...fields,
+})
+
+/** The game's answer to an area attack at two, which hit one. */
+const area = (damage: TableRollState['damage']): TableRollState =>
+  hit({
+    attack: {
+      critical: false,
+      fumble: false,
+      outcome: null,
+      targets: [
+        { combatId: 'c1', combatantId: 'g1', outcome: 'hit' },
+        { combatId: 'c1', combatantId: 'g2', outcome: 'miss' },
+      ],
+    },
+    targetNames: { g1: 'Goblin', g2: 'Hobgoblin' },
+    damage,
+  })
+
 /** The rolls' ways to the game, by their ids. */
 const ways = (...entries: [string, TableRollState][]) => new Map(entries)
 
@@ -361,45 +401,6 @@ describe('components/character-sheet/roll-toasts', () => {
   })
 
   describe('one that waits for the player', () => {
-    const attack = check('a', { label: 'Longsword attack', total: 19 })
-    const preview = {
-      critical: false,
-      plannable: true,
-      rolls: [
-        {
-          formula: '1d8 + 4',
-          type: 'slashing',
-          dice: [{ faces: 8, number: 1 }],
-        },
-      ],
-    }
-    /** The game's answer to the attack: a hit, its damage still to roll. */
-    const hit = (fields: Partial<TableRollState> = {}): TableRollState => ({
-      status: 'done',
-      visible: true,
-      total: 19,
-      requestId: 'req-1',
-      attack: { critical: false, fumble: false, outcome: 'hit' },
-      damage: preview,
-      ...fields,
-    })
-
-    /** The game's answer to an area attack at two, which hit one. */
-    const area = (damage: TableRollState['damage']): TableRollState =>
-      hit({
-        attack: {
-          critical: false,
-          fumble: false,
-          outcome: null,
-          targets: [
-            { combatId: 'c1', combatantId: 'g1', outcome: 'hit' },
-            { combatId: 'c1', combatantId: 'g2', outcome: 'miss' },
-          ],
-        },
-        targetNames: { g1: 'Goblin', g2: 'Hobgoblin' },
-        damage,
-      })
-
     it('C10 holds the damage to roll, rolled as the tray rolls it, with a × to close it', async () => {
       const user = player()
       const rollDamage = jest.fn()
@@ -1419,6 +1420,91 @@ describe('components/character-sheet/roll-toasts', () => {
       then(() => fireEvent.pointerDown(first))
       expect(top()).toBe('116px')
     })
+
+    /** A waiting result stepped below a control with keyboard focus, and that control. */
+    const steppedWaiting = () => {
+      const first = control(box(130, 174.4))
+      const rollDamage = jest.fn()
+      render(
+        <RollToasts
+          rolls={[attack]}
+          states={ways(['a', hit()])}
+          on
+          rollDamage={rollDamage}
+          tabs={tabs}
+          header={header}
+        />,
+      )
+      drawn()
+      then(() => first.focus())
+      expect(top()).toBe('183px')
+      return { first, rollDamage }
+    }
+    /** One of the waiting result's buttons, by its name. */
+    const button = (name: string) =>
+      within(toast('a') as HTMLElement).getByRole('button', { name })
+
+    it.each<[string, (first: HTMLElement) => void]>([
+      [
+        'its ring taken away',
+        () => {
+          rings = false
+        },
+      ],
+      ['focus moved to the page, as Safari moves it', first => first.blur()],
+    ])(
+      'where they stepped while a mouse’s press on a waiting result’s × lasts, the control’s %s, and the result goes as it’s let go (ROADMAP item 178)',
+      (_, away) => {
+        const { first } = steppedWaiting()
+
+        then(() => {
+          fireEvent.pointerDown(button('Dismiss'))
+          away(first)
+        })
+        expect(top()).toBe('183px')
+        act(() => {
+          fireEvent.pointerUp(button('Dismiss'))
+          fireEvent.click(button('Dismiss'))
+        })
+        expect(toast('a')).toBeNull()
+      },
+    )
+
+    it.each<[string, string, (pressed: HTMLElement) => void]>([
+      [
+        '×, let go beside it',
+        'Dismiss',
+        () => fireEvent.pointerUp(document.body),
+      ],
+      [
+        'Roll damage, clicked',
+        'Roll damage',
+        pressed => {
+          fireEvent.pointerUp(pressed)
+          fireEvent.click(pressed)
+        },
+      ],
+    ])(
+      'where they stepped after a mouse’s press on a waiting result’s %s, which it focused, until focus leaves (ROADMAP item 178)',
+      (_, name, release) => {
+        const { first, rollDamage } = steppedWaiting()
+        const pressed = button(name)
+
+        // As Chrome has it, the press puts focus on the button, which shows no ring.
+        then(() => {
+          fireEvent.pointerDown(pressed)
+          pressed.focus()
+        })
+        expect(first).not.toHaveFocus()
+        expect(top()).toBe('183px')
+        then(() => release(pressed))
+        expect(top()).toBe('183px')
+        expect(rollDamage).toHaveBeenCalledTimes(name === 'Roll damage' ? 1 : 0)
+
+        then(() => pressed.blur())
+        expect(top()).toBe('116px')
+      },
+    )
 
     it('where they are while none is drawn, measuring nothing but the log', () => {
       const first = control(box(130, 174.4))

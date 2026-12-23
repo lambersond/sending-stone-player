@@ -712,7 +712,7 @@ export type RollKindInfo = {
   gm?: false
   /**
    * For one the Gamemaster doesn't send (`gm: false`): the hello's flag from which the Gamemaster
-   * sends it after all, from module 0.62.0.
+   * sends it after all, from module 0.61.0.
    */
   gmWith?: 'gmCreatures'
   /** A companion's roll is never of it. */
@@ -995,12 +995,12 @@ export type LocalUse = {
   /**
    * For a summoning by Challenge Rating, from module 0.58.0: the creature its player chose, as many
    * as it summons, such as "2 × Wolf", which the Gamemaster places in Foundry; or from module
-   * 0.62.0, the one creature a transformation used as it is turns into, such as "Wolf".
+   * 0.61.0, the one creature a transformation used as it is turns into, such as "Wolf".
    */
   creature?: string
   /**
    * For a use made as it is, from module 0.58.0, its card finished in Foundry: from its card
-   * (`card`), a summoning whose creature isn't there, and from module 0.62.0 any spell the app
+   * (`card`), a summoning whose creature isn't there, and from module 0.61.0 any spell the app
    * can't use itself; or a transformation; and from module 0.59.0 a transformation with a choice
    * the Gamemaster finishes from its card.
    */

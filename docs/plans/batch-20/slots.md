@@ -14,6 +14,10 @@ roll's picker opened with `free` rather than `consumesSlot: false`; the integrat
 with app commit 2; `alone-e2e.mjs`'s check of the cog's order, which moved with app commit 3, here
 and in `e2e.md`; and S3's sheets sent again as built. The other lines that begin "Changed on
 2026-12-17" are the documents pass's.
+Changed on 2026-12-21 to match the release: batch 20 was tagged module v0.61.0 on 2026-12-19, with
+batches 17 and 19 released under it, as until v1.0 there are no empty module releases (the owner's
+word, 2026-12-21). This plan's text is kept: its 0.62.0 reads as 0.61.0, and the 0.61.x it names
+before batch 20's was not made.
 
 ## The items
 

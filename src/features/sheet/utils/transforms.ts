@@ -4,6 +4,7 @@ import type {
   SheetTransform,
   SheetTransformProfile,
   SheetUse,
+  SheetUseTargets,
 } from '@/types/sending-stone'
 
 /*
@@ -82,6 +83,19 @@ export function atOnceOf(transform: SheetTransform | undefined): boolean {
 }
 
 /**
+ * Whether a use must be made at someone: from module 0.59.0 a transformation the game makes as it's
+ * cast (`atOnceOf`); and from module 0.62.0 one used as it is, finished in Foundry, whose targets
+ * say the game makes it only at someone (`someone`), as Midi-QOL's own transformations, which have
+ * no `transform` to say so.
+ */
+export function someoneOf(
+  transform: SheetTransform | undefined,
+  targets: Pick<SheetUseTargets, 'someone'> | undefined,
+): boolean {
+  return atOnceOf(transform) || targets?.someone === true
+}
+
+/**
  * Whether a transformation needs its creature chosen before it's cast, from module 0.59.0: one by
  * Challenge Rating the game transforms its targets into as it's cast, which has no browser to pick
  * one from.
@@ -93,7 +107,7 @@ export function needsCreature(transform: SheetTransform | undefined): boolean {
 /**
  * Whether a transformation is cast from a seat, from module 0.59.0: any at a seat its player
  * chooses creatures at (`choosing`); elsewhere, as at a companion's pane, or the Gamemaster's
- * with a module before 0.62.0, all but one by Challenge Rating the game transforms its targets into
+ * with a module before 0.61.0, all but one by Challenge Rating the game transforms its targets into
  * as it's cast, which is used in Foundry at a seat that lists no creatures.
  */
 export function transformUsableAt(

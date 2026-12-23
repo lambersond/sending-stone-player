@@ -31,11 +31,14 @@ import type { ToastPlace } from '@/types/toasts'
  * to say it. Each lasts five seconds but those that follow a press or a way, its time paused while
  * the pointer is over it or focus is in it. Where it would lie over a control with keyboard focus,
  * its ring showing, it starts just below it instead, where that leaves room for one roll result
- * below it, and stays where it is while its time is paused, so that Undo isn't moved from under the
- * pointer or focus (ROADMAP item 147, `clearOfFocus`). No close button, and nothing happens on a
- * tap. Its region is there, empty, with the character's page, so that each card is announced,
- * politely, as one; it has no role, as the page's one status is its live state. Shown whatever the
- * roll results setting says: it answers the player's End Turn, not a roll.
+ * below it (ROADMAP item 147, `clearOfFocus`). It stays where it is while its time is paused, and
+ * while a press is down in either toast area, so that Undo isn't moved from under the pointer, a
+ * press or focus; but under the pointer alone it follows a start lower than where it lies, so that
+ * what comes above it, as the game's prompts, doesn't cover it, and never a higher one; and a
+ * resize or turn of the window places it anyway (ROADMAP items 178 to 180). No close button, and
+ * nothing happens on a tap. Its region is there, empty, with the character's page, so that each
+ * card is announced, politely, as one; it has no role, as the page's one status is its live state.
+ * Shown whatever the roll results setting says: it answers the player's End Turn, not a roll.
  * @param via - How the last End Turn was sent, by the button or by a hold.
  * @param held - Whether a hold of the Combat tab is past half a second, and not yet let go.
  * @param combatShown - Whether the combat pane is shown, whose panel says why its button's End
@@ -89,7 +92,9 @@ export function TurnToast({
   const { sent } = ending
   const { offer } = undoing
   // From item 147, below a control with keyboard focus under it, with room for a result below it
-  // above the table's bar; held where it is while the pointer is on it or focus in it.
+  // above the table's bar; held where it is while the pointer is on it, focus in it or a press down
+  // in either toast area, though under the pointer alone it follows a lower start, and a resize or
+  // turn places it anyway (items 178 to 180).
   const [log, setLog] = useState<HTMLDivElement | null>(null)
   const top = useClearOfFocus(log, own, hydrated, {
     bar: place?.bar,

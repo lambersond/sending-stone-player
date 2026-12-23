@@ -128,9 +128,9 @@ describe('features/help/constants', () => {
     )
   })
 
-  it('says in Spells and features’ module line that a slot given back at the level chosen needs module 0.62.0 (item 144)', () => {
+  it('says in Spells and features’ module line that a slot given back at the level chosen needs module 0.61.0 (item 144)', () => {
     expect(textOf('What your Gamemaster turns on')).toContain(
-      'a feature’s spell slot (0.59.0), and a spell slot given back at the level you choose (0.62.0).',
+      'a feature’s spell slot (0.59.0), and a spell slot given back at the level you choose (0.61.0).',
     )
   })
 

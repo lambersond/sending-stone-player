@@ -69,7 +69,7 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # scaled 2; with no 1st left, the 1st not to be chosen and the 2nd preset; at 1280 in a table too
 # (item 131).
 # v0.60: Show's All and Prepared a radio group, one Tab stop, the arrows choosing (item 153).
-# v0.62 (batch 20): Font of Magic's slot given back, its picker's "Slot to regain" saying what each
+# v0.61 (batch 20): Font of Magic's slot given back, its picker's "Slot to regain" saying what each
 # level costs, those past the points left greyed, the 2nd chosen (item 144); Turn off Cast with no
 # slots left, its switch and hint, Bless asked before a higher slot is spent, Cast and a save that
 # would spend one greyed with none left, damage, an attack and a concentration's later part going
@@ -86,7 +86,7 @@ run uses 218 MIDI=1 SHOTS=$O/shots-uses
 run uses 142 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 # Module 0.59.0, from before batch 20: all of it, the app's answers of format 2 turning nothing of
 # 0.59.0's off (Wild Companion's slot way, Shape of the Wolf used as it is), its tray naming no
-# Wolf, as 0.59.0 sends no `form`, and the app keeping no feature 0.62.0 says: Font of Magic's 1st
+# Wolf, as 0.59.0 sends no `form`, and the app keeping no feature 0.61.0 says: Font of Magic's 1st
 # given back as 0.59.0 gives it, Vine Lash with nothing to cast, as 0.59.0 offers no use of a kind
 # it doesn't know, no area line. And the switch, the app's alone, as in the plain run.
 run uses 213 SKEW=059 MODULE=$O/module-0.59.0 SHOTS=$O/shots-uses
@@ -109,9 +109,11 @@ run sync 62 SHOTS=$O/shots-022
 run favres 21 SHOTS=$O/shots-023
 # Item 109, in T10a at 390 and 768: keyboard focus on the first control in Actions under the
 # waiting toast starts the toasts 8 px below it, and Tab on past their place puts them back. Item
-# 148, in T10b at both: a row's own menu and the hit points popover, where they reach under the
-# waiting toast, drawn over it, and the toast still waiting once Escape has closed them.
-run toasts 157 TIMEOUT=900 SHOTS=$O/shots-026
+# 178, in T10a at both: so stepped, a mouse's press on a waiting toast's × or Roll damage holds them
+# where they stepped until it's let go, and the click lands. Item 148, in T10b at both: a row's own
+# menu and the hit points popover, where they reach under the waiting toast, drawn over it, and the
+# toast still waiting once Escape has closed them.
+run toasts 161 TIMEOUT=900 SHOTS=$O/shots-026
 run gmerr 58 SHOTS=$O/shots-025
 run gmroll 73 SHOTS=$O/shots-026
 run gmroll 6 SKEW=1 MODULE=$O/module-0.22.0 SHOTS=$O/shots-026
@@ -171,7 +173,7 @@ run settings 24 MIDI=1 SHOTS=$O/shots-030
 run settings 11 SKEW=029 MODULE=$O/module-0.29.0 SHOTS=$O/shots-030
 run results 29 SHOTS=$O/shots-030
 run results 44 MIDI=1 SHOTS=$O/shots-030
-run results 12 DND5E6=1 SHOTS=$O/shots-030
+run results 13 DND5E6=1 SHOTS=$O/shots-030
 run results 17 SKEW=029 MODULE=$O/module-0.29.0 SHOTS=$O/shots-030
 # Module 0.31.0: moving items and coins (party ↔ character, character → character), dnd5e 6.0.5's
 # fractional coins, and module 0.30.0 (no moves); and Hit/miss and save results in the app.
@@ -238,10 +240,14 @@ run alone 7 SKEW=040 MODULE=$O/module-0.40.0 SHOTS=$O/shots-041
 # with keyboard focus under it, and its hold while focus is in it or a press is on it, at 1280 × 560
 # with the sheet scrolled; on a phone turned sideways, 844 × 390, below the header, with a roll
 # result waiting below it; and below the header on a phone too short for the card and a result below
-# the strip, 390 × 520 (the room rule). Its screenshots from the first run only.
-run endturn 85 TIMEOUT=900 SHOTS=$O/shots-036f
-run endturn 89 MIDI=1 TIMEOUT=900
-run endturn 85 DND5E6=1 TIMEOUT=900
+# the strip, 390 × 520 (the room rule). Item 180, in part 9: a press on its words in the instant the
+# pointer comes, held where it stepped. Item 179, in part 9: held by focus as the laptop's window is
+# turned as a phone is, 390 × 844 to 844 × 390, at the turned phone's start; and under a resting
+# pointer, below the prompts of a save asked meanwhile, the campaign's prompts on. Its screenshots
+# from the first run only.
+run endturn 87 TIMEOUT=900 SHOTS=$O/shots-036f
+run endturn 91 MIDI=1 TIMEOUT=900
+run endturn 87 DND5E6=1 TIMEOUT=900
 run endturn 5 SKEW=035 MODULE=$O/module-0.35.0 SHOTS=$O/shots-036f
 # Module 0.37.0: favorites added and removed from the app by a right-click or long-press, as
 # dnd5e's own favorites; and module 0.36.0 (none). Since module 0.47.0 (item 28), part 14: put in
@@ -379,11 +385,13 @@ run quiet 12 TIMEOUT=600 SKEW=049 MODULE=$O/module-0.49.0
 # offering no one in the fight and saying it's not on a scene (v0.59, item 119), a use and hit
 # points on the NPC marked; at 390 and 1280 its ring dashed and round, nothing wider than the page;
 # a token placed, moved to another scene and deleted, the placing and the deleting on the page by
-# its next read; the Gamemaster's card and seat, the keyboard and Help; and module 0.53.0, which
-# keeps none.
-run constant 24 SHOTS=$O/shots-054
-run constant 24 MIDI=1 SHOTS=$O/shots-054
-run constant 24 DND5E6=1 SHOTS=$O/shots-054
+# its next read; since module 0.62.0 (item 188), a second token, of dnd5e's copy, summoned onto the
+# den while the arena's is the one it uses, no tab of its own by the next read, one more check in
+# each run that reaches part 6; the Gamemaster's card and seat, the keyboard and Help; and
+# module 0.53.0, which keeps none, skipping part 6.
+run constant 25 SHOTS=$O/shots-054
+run constant 25 MIDI=1 SHOTS=$O/shots-054
+run constant 25 DND5E6=1 SHOTS=$O/shots-054
 run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # Item 59 (module 0.54.0): summon activities cast from the app, in world-030's world with scenes:
 # the hello's summons and the app's summons: 1; Find Familiar's picker, its creatures, types and who
@@ -396,7 +404,7 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # keyboard and the layout at 390, dnd5e's fourteen creatures listed, Conjure Animals' chips whole
 # and the tray's line; and module 0.53.0, which casts none. v0.58 (item 129): the 2024 Conjure
 # Animals, its creature found nowhere, cast at the 4th with only its level asked, nothing placed;
-# since v0.62 (item 174) its row "Gamemaster finishes" and the tray's "…your Gamemaster finishes it
+# since v0.61 (item 174) its row "Gamemaster finishes" and the tray's "…your Gamemaster finishes it
 # from its card in Foundry", and at the Gamemaster's seat "…you finish it from its card in Foundry";
 # with module 0.53.0 "Used in Foundry" and no Cast. v0.58 (item 130): the app answers summons: 2;
 # Conjure Animals' How many and Creature rows; Choose…, its six Beasts from the campaign's
@@ -404,7 +412,7 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # Change…; cast with the Wolf, the tray's "…places 2 × Wolf", the card's line and the Gamemaster's
 # Shift-click words; the card's Summon placing the Wolves without dnd5e's compendium browser and
 # Shift-click opening it; the list at 390 and 1280, nothing of it below Choose; the Gamemaster's
-# seat choosing none, or from module 0.62.0 (item 135) offering Choose… too; and module 0.57.0, its
+# seat choosing none, or from module 0.61.0 (item 135) offering Choose… too; and module 0.57.0, its
 # picker's Creature row with no Choose…, nothing listed or sent, the browser opened. v0.59
 # (item 123): at 390, Tab reaching only the chosen Creature and Type, then Cast, one stop a row;
 # Right on Bat choosing Cat, focus with it, Left back and Left again wrapping to Owl. v0.59
@@ -415,7 +423,7 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # Pack's Form by level, the arrows, cast as the Riding Horse; under MIDI=1 Polymorph Midi-QOL's own,
 # Gorrak transformed as it's cast; and with modules 0.53.0, 0.57.0 and 0.58.0 no Cast for
 # Polymorph, 0.58.0 using Shapes of the Pack and Shape of the Wolf as they are.
-# Batch 20 (module 0.62.0, the stand-in's version now): the app's answer's inFoundry: 2,
+# Batch 20 (module 0.61.0, the stand-in's version now): the app's answer's inFoundry: 2,
 # featureSlots: 2 and heldAt: 1; item 135 at the Gamemaster's seat, Conjure Animals' six Beasts
 # listed from it, the Wolf chosen, its × "Clear", cast, "…you place 2 × Wolf", the listing kept from
 # the player's table view; Polymorph's seven listed there, nothing cast, and under MIDI=1 its Cast,
@@ -429,12 +437,16 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # spent, given back. Item 181: the held save's damage on its own, its chip asking nothing, no slot
 # named, rolled at the 4th held, 4d8 = 24 with sixes, no slot spent, Thorin's concentration kept;
 # with module 0.58.0 its slot chips, rolled at the preset with nothing spent.
-run summons 80 SHOTS=$O/shots-summons
-run summons 70 MIDI=1
-run summons 79 DND5E6=1
+# Batch 22 (module 0.62.0), item 184: that chip's name holds 4d8 at the 4th, the save's row's damage
+# at the level held, one more in each run that reads it (all but SKEW=053 and SKEW=057); with
+# module 0.58.0, 3d8. Item 182: the app's answer's inFoundry: 3, a value in a check already counted,
+# so no count changes.
+run summons 81 SHOTS=$O/shots-summons
+run summons 71 MIDI=1
+run summons 80 DND5E6=1
 run summons 6 SKEW=053 MODULE=$O/module-0.53.0
 run summons 38 SKEW=057 MODULE=$O/module-0.57.0
-run summons 62 SKEW=058 MODULE=$O/module-0.58.0
+run summons 63 SKEW=058 MODULE=$O/module-0.58.0
 # Guest access (v0.61, item 107): the Gamemaster lends Bob's Thorin to Carol, who plays Vex; the
 # form's words, the toast, "Played by Carol" and focus; Carol's list, her strip, the Lent pill,
 # Thorin's own sheet and her cog's Give back, at 390 and 360; her Perception check made in Foundry

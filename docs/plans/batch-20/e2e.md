@@ -16,6 +16,10 @@ moved `e2e/regress.sh`'s runs; the `slots` lane wrote one row into "Existing che
 b0de9d7, `area`'s app landing, and run against the module at a424e29, the four areas' landings with
 their documents, both before item 181's; it lands on 65be245, item 181's app landing, where
 `summons` part 8b gains item 181's check. This line is the documents pass's.
+Changed on 2026-12-21 to match the release: batch 20 was tagged module v0.61.0 on 2026-12-19, with
+batches 17 and 19 released under it, as until v1.0 there are no empty module releases (the owner's
+word, 2026-12-21). This plan's text is kept: its 0.62.0 reads as 0.61.0, and the 0.61.0 it names
+before batch 20's was not made.
 
 ## What and why
 

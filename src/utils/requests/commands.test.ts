@@ -45,7 +45,7 @@ describe('utils/roll-requests', () => {
     })
   })
 
-  // Item 135: from module 0.62.0, the Gamemaster lists a summoning's creatures, where the hello the
+  // Item 135: from module 0.61.0, the Gamemaster lists a summoning's creatures, where the hello the
   // campaign keeps says `gmCreatures`; nothing else they don't send.
   describe('gmSends', () => {
     it.each<[RollKind, string[], boolean]>([

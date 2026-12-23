@@ -1675,7 +1675,7 @@ describe('action-entry for a feature’s spell slot, from module 0.59.0', () => 
   })
 })
 
-// Module 0.62.0 (item 144): a feature's way that gives a slot back says so, lists the slots it may
+// Module 0.61.0 (item 144): a feature's way that gives a slot back says so, lists the slots it may
 // give back, and is never out of them, as it spends none.
 /** One of Font of Magic's ways, a Bonus Action used from here. */
 const fontWay = (
@@ -1744,7 +1744,7 @@ const slotRow = (scope: HTMLElement) =>
     within(scope).getByText('Spell slot').nextElementSibling as HTMLElement,
   ).getAllByRole('listitem')
 
-describe('action-entry for a slot given back, from module 0.62.0', () => {
+describe('action-entry for a slot given back, from module 0.61.0', () => {
   afterEach(cleanup)
 
   it('says it regains a slot, every one used, and lists them unmarked in its "Spell slot" row', async () => {

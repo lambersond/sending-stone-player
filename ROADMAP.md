@@ -3,15 +3,18 @@
 Sending Stone is two projects released together: this app and the Foundry module
 [fvtt-sending-stone](https://github.com/lambersond/fvtt-sending-stone). Each module version below
 ships with the app deployed for it, the app first. The app has no version numbers of its own:
-app-only work ships with its next deploy.
+app-only work ships with its next deploy. Until v1.0 the module is tagged only for a release that
+changes it, on the owner's word of 2026-12-21: there are no empty module releases, and app-only work
+is listed under the next module version, as batches 17 and 19 are under v0.61.0.
 
 The further out a version is, the less settled it is, and that's expected: each one is planned in
 full when work on it starts. Open questions stay with their version until then. Any version may
 gain items from feedback or bugs. Done work moves to [CHANGELOG.md](CHANGELOG.md), under its
 version.
 
-Released: module v0.59.0 and its app, with v0.58.0, v0.57.0, v0.56.0, v0.55.0, v0.54.0, v0.53.0,
-v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0 before it.
+Released: module v0.61.0 and its app, with v0.60.0, v0.59.0, v0.58.0, v0.57.0, v0.56.0, v0.55.0,
+v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0
+before it.
 
 ## v0.46 (released, to check at the table)
 
@@ -577,17 +580,17 @@ Outside the table, as the end-to-end checks run in Chromium alone (optional):
   Cast at lands on the chosen level, Right moves it and Tab goes on to the targets; with NVDA or
   VoiceOver on a Mac, the arrows move the choice, and the theme's and Roll results' alike.
 
-## v0.60 (release candidate)
+## v0.60 (released, to check at the table)
 
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc entry. These
-checks are made at a real table before module v0.60.0 is tagged. Only the descriptions' new hashes,
-Wild Shape's "a" or "an", an arrow key with Alt, Ctrl or Cmd held, and Show's and the Actions
-layout's arrow keys change anything at the table, and the commands refused for another kind's field
-must change nothing there (check 3); the harness, the e2e, the tidy-ups, the packages and
-default.env's note add no check.
+Released on 2026-12-10: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0 entry. v0.60 is
+the release candidate for v1.0 after v0.59: it runs at the table for a while before v1.0 is tagged.
+Only the descriptions' new hashes, Wild Shape's "a" or "an", an arrow key with Alt, Ctrl or Cmd
+held, and Show's and the Actions layout's arrow keys change anything at the table, and the commands
+refused for another kind's field must change nothing there (check 3); the harness, the e2e, the
+tidy-ups, the packages and default.env's note add no check.
 
-**To check at the table before module v0.60.0 is tagged** (built and tested against stand-ins only),
-with dnd5e 5.3.3 (and 6.0.5 where a check says so):
+**To check at the table** (built and tested against stand-ins only), with dnd5e 5.3.3 (and 6.0.5
+where a check says so):
 
 1. **Descriptions under new hashes** (what rests on dnd5e localizing its labels once, as the game
    loads, read in both pinned releases; item 100): after updating to module 0.60.0, every
@@ -622,20 +625,26 @@ Outside the table, as the end-to-end checks run in Chromium alone (optional):
   turned sideways, the Actions layout in the cog reads as a radio group too, the layout chosen
   checked: held upright, the phone offers no layouts.
 
-## v0.61 (release candidate)
+## v0.61 (released, to check at the table)
 
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0-rc entry. These
-checks are made at a real table before module v0.61.0 is tagged. The module is released beside the
-app with none of its files changed: it brings nothing new for the app, as 0.48.0 did, which
-untangled the module's own scripts. So every check is the app's, made with module 0.60.0 in Foundry,
-and 0.61.0 changes none of them. Only lending a character, with its Help, the twelve buttons that
-ask through `ConfirmDialog` saying they open a dialog, and the campaign page's toasts and rows on a
-phone change anything at the table; the migration, the tests, the e2e and the refactors add no
-check. Each check needs a campaign with two players besides the Gamemaster: Alice plays Thorin, and
-Bob Vex.
+Released on 2026-12-19: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0 entry, batch 20's
+work, the module's and the app's together, released beside batches 17 and 19, the app's alone. v0.61
+is the release candidate for v1.0 after v0.60: it runs at the table for a while before v1.0 is
+tagged. Batches 17 and 19 changed none of the module's files, so their checks are the app's, made
+with the module Foundry has: batch 17's were written with module 0.60.0 in Foundry, and module
+0.61.0 changes none of them or batch 19's. Batch 20's nine, the last of the second list, are made
+with module 0.61.0 in Foundry, which every one of its items needs but the switch that turns off Cast
+with no slots left, the app's alone. Of batch 17, only lending a character, with its Help, the
+twelve buttons that ask through `ConfirmDialog` saying they open a dialog, and the campaign page's
+toasts and rows on a phone change anything at the table; of batch 19, only the turn's card's place,
+its step and hold, the roll results' place, and the seven menus, popovers and tips over the toasts;
+of batch 20, what its items cast, post, ask and say. The migration, the tests, the e2e, the module's
+harness and the refactors add no check. Each list is numbered on its own: a check that names
+another, as check 15 of the second names check 7, means one of its own list.
 
-**To check at the table before module v0.61.0 is tagged** (built and tested against stand-ins only),
-with dnd5e 5.3.3 and Midi-QOL v14.0.x where a check says so:
+**Batch 17's checks** (built and tested against stand-ins only), with dnd5e 5.3.3 and Midi-QOL
+v14.0.x where a check says so; each needs a campaign with two players besides the Gamemaster: Alice
+plays Thorin, and Bob Vex:
 
 1. **Foundry's card for a guest's roll** (what rests on reading the module's `authorFor`, not on
    trying it; item 107): the Gamemaster lends Thorin to Bob; Bob rolls a check from Thorin's page.
@@ -667,20 +676,9 @@ with dnd5e 5.3.3 and Midi-QOL v14.0.x where a check says so:
    on the link back; when the Gamemaster takes Thorin back, Bob's Thorin page says "Your Gamemaster
    took Thorin back" and links back to Vex.
 
-## v0.62 (release candidate)
-
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc entry. These
-checks are made at a real table before module v0.62.0 is tagged. Batch 19 changed none of the
-module's files: its six checks, the first below, are the app's, made with the module Foundry has,
-and module 0.62.0 changes none of them. Batch 20 is the module's and the app's together: its nine,
-the rest, are made with module 0.62.0 in Foundry, which every one of its items needs but the switch
-that turns off Cast with no slots left, the app's alone. Of batch 19, only the turn's card's place,
-its step and hold, the roll results' place, and the seven menus, popovers and tips over the toasts
-change anything at the table; of batch 20, what its items cast, post, ask and say. The tests, the
-e2e, the module's harness and the refactors add no check.
-
-**To check at the table before module v0.62.0 is tagged** (built and tested in Chromium against
-stand-ins only), with dnd5e 5.3.3, and 6.0.5 or Midi-QOL v14.0.x where a check says so:
+**Batches 19 and 20's checks** (built and tested in Chromium against stand-ins only), with dnd5e
+5.3.3, and 6.0.5 or Midi-QOL v14.0.x where a check says so; the first six are batch 19's, the other
+nine batch 20's:
 
 1. **The card on a phone's Combat tab** (item 147): on a phone, an attack made and its result
    waiting for its damage, End turn on the Combat tab: the card comes up below the turn panel, its
@@ -753,17 +751,87 @@ stand-ins only), with dnd5e 5.3.3, and 6.0.5 or Midi-QOL v14.0.x where a check s
     and rolls 4d10; with Spend on, no slot goes and the concentration stays. Its row's chip still
     shows 3d10, the spell's own level's (item 184).
 
+## v0.62 (release candidate)
+
+Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc entry, batch
+22's work, the module's and the app's together. These checks are made at a real table before module
+v0.62.0 is tagged. The first three, items 178, 180 and 179, the toasts' holds, are the app's alone,
+made with the module Foundry has, and module 0.62.0 changes none of them; the other five are made
+with module 0.62.0 in Foundry, which each of their items needs, item 182's picker an app that reads
+its mark too. Of batch 22, only where the roll results and the turn's card lie under a press, a
+resting pointer and a resize, what a transformation Midi-QOL makes only at its targets asks and
+posts, an attack's Hit or Miss under dnd5e 6, a held part's damage chip, a constant companion's tabs
+and the words and places in Foundry's settings window change anything at the table. The tests, the
+e2e and the module's harness add no check. With module 0.62.0, v0.61's check 15 ends otherwise: the
+row's chip shows 4d10, the level held's, as check 6 says.
+
+**To check at the table before module v0.62.0 is tagged** (built and tested in Chromium against
+stand-ins only), with dnd5e 5.3.3, and 6.0.5 or Midi-QOL v14.0.x where a check says so:
+
+1. **A press on a stepped roll result** (item 178): on a laptop with Chrome, Tab onto a control
+   under a waiting roll result, so that the results step below it; then click its Roll damage, and
+   another's ×: each click lands, and the results stay where they stepped until the button is let
+   go.
+2. **A press the moment the pointer reaches the card** (item 180): with the turn's card stepped
+   below a control with keyboard focus, move the mouse onto its words and click at once: the card
+   stays where it stepped. A quick tap on its words on a tablet with a keyboard attached: the tap
+   lands on the card, and the card doesn't move until the finger lifts.
+3. **The turn's card under a resting pointer** (item 179): with the pointer resting on the turn's
+   card, have the game ask a save that comes under the sheet's tabs: the card moves down below it,
+   its buttons in reach, the prompt's button now under the pointer where Undo was. With focus on
+   Undo instead, the card stays put. Turn a phone with the card held: it's placed at once, below the
+   header. Choose a companion's tab for the first time while the card shows: it comes below the
+   companions' row.
+4. **A transformation Midi-QOL makes only at its targets** (item 182), with Midi-QOL (the owner's
+   table): one of Midi's own, marked to be finished in Foundry (its row reads "Gamemaster
+   transforms"), out of a fight: its picker offers no No target and says "No encounter, so there’s
+   no one to target."; in a fight, at a target, it's posted. Under dnd5e 6.0.5, one of mode "form"
+   that can be aimed at others goes with no one picked, and its card's Transform, clicked in
+   Foundry, turns the caster, as dnd5e 6 does; cast so at no one, watch its slot or use: if Midi
+   transforms no one and spends it all the same, Q3 of batch 22's questions is to be answered anew.
+   A marked one on its caster alone, as Wild Shape is, is cast at the caster, under Requires Targets
+   too.
+5. **An attack under dnd5e 6** (item 183), in a dnd5e 6.0.5 world: an attack from the app at two
+   targets shows Hit or Miss on each in the app's chat, and one at a target under total cover shows
+   Miss. The app's table view names the attack's row and its damage's by their action and the item,
+   as in a dnd5e 5.3.3 world. With Midi-QOL there too, its activities in dnd5e's place, as by
+   default, the attack is Midi's, whose card tells each target's Hit or Miss where Midi shows its
+   hits, which item 183 doesn't change; with Midi's Replace dnd5e activities off, it's told as
+   dnd5e's own attack is with Midi-QOL: at one target by its total's highlight, at two each target's
+   only where players are told every result, as in a dnd5e 5.3.3 world with Midi-QOL.
+6. **A held spell's damage chip** (item 184): the 2024 Conjure Animals cast at the 4th from the app;
+   while its caster concentrates on it, its Save's row's damage chip says 4d10, not 3d10, and with
+   this device not sending rolls to the game, a tap on the chip throws 4d10. Once the concentration
+   ends, the chip says 3d10 again.
+7. **A constant companion's one tab** (item 188): with last session's Steel Defender token left on
+   another scene, press Use in the app: one tab, the pin on the new token, its hit points the new
+   token's; delete the new one and the pin goes back to the old. Then drag the marked NPC from the
+   Actors sidebar onto the scene in play: one tab, the pin on the one dragged. Two on one scene: one
+   tab, the newer; hide it and the pin moves to the one in view; show it again and reload the app's
+   page and Foundry's: the newer still; relaunch the world (Return to Setup, then launch it): the
+   newer still, else Foundry's order isn't the order placed. In a fight with the Steel Defender in
+   the combat tracker, summon it again: the pin moves to the new token, and on the old token's turn
+   End Turn in the app is refused, as chosen on 2026-12-22. Give another character's player Owner of
+   one more token of it, placed last: the pin stays on its own player's, and that token is on the
+   other character's row.
+8. **The settings window** (item 194): in Foundry, open Sending Stone's settings on your campaign's
+   Player actions tab: one list and one box, at your window's width, each setting as you had it.
+   Change one, save, and open it again: it's kept.
+
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
-needed may change it as it goes. Batches 1 to 6, 8 to 17, 19 and 20 are done (14 as reset on
+needed may change it as it goes. Batches 1 to 6, 8 to 17, 19, 20 and 22 are done (14 as reset on
 2026-12-01); 7 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03,
 15 one more on 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the
 owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, and on
 2026-12-10 one more, item 153, each on the owner's word. On 2026-12-14, on the owner's word, 19 to
 21 were moved ahead of 18, and then 21's items and item 174 joined 20, as did items 175 and 176 on
-2026-12-15, so the batches left were to come 19, 20 and then 18, as usage allows.
+2026-12-15, so the batches left were to come 19, 20 and then 18, as usage allows. On 2026-12-21, on
+the owner's word, 22 was set, the fix-ups found building 19 and 20, to be built next; 18 waits on
+the owner's calls. Item 188 joined 22 that day, and item 194 on 2026-12-23, each on the owner's
+word.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -821,14 +889,14 @@ owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its ite
     typed by hand, the module's small rules kept in several copies, the app's unused exports and
     copies, its config and packages, module.zip's CLAUDE.md, and default.env's session lifetime;
     and item 153, added on 2026-12-10, on the owner's word: Show and the Actions layout as radio
-    groups: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+    groups: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 17. Item 107, guest access to another player's character: done, in [CHANGELOG.md](CHANGELOG.md)'s
-    v0.61.0-rc.
+    v0.61.0.
 18. Item 106, Ably, changes pushed to the pages and the module instead of polled: set on 2026-11-30,
     on the owner's word, before v1.0, and on 2026-12-14 moved after 19 to 21, on the owner's word,
     while the owner weighs its calls.
 19. Items 147 and 148, the toasts and the layers: the turn's toast over the rows of tabs, and menus
-    and popovers under the toasts: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+    and popovers under the toasts: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 20. Items 150 and 135, a transformation's or a summoning's creature at each seat: the tray's words
     for a set creature chosen as a transformation's Form, and a creature chosen at the Gamemaster's
     seat: set on 2026-12-08, on the owner's word; and items 144 and 139, spell slots: a slot given
@@ -842,13 +910,23 @@ owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its ite
     Gamemaster's targets: found while looking into item 175 and joined to 20 on 2026-12-15, on the
     owner's word, in item 175's lane; and item 181, a held spell's later part's damage on its own at
     the level held, found in review of item 174's later parts and set in 20 on 2026-12-17, on the
-    owner's word: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+    owner's word: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 21. Joined to 20 on 2026-12-14, on the owner's word: its items, 144 and 139, are in 20.
+22. Items 178, 179 and 180 (the toasts' holds), 182 (a transformation finished in Foundry under
+    Midi-QOL refused at no one), 183 (a roll's kind under dnd5e 6 where the module's own flags are
+    on its message) and 184 (a held part's damage chip at the spell's own level): the fix-ups found
+    in batches 19 and 20, set on 2026-12-21, on the owner's word, planned in
+    [docs/plans/batch-22/](docs/plans/batch-22/README.md). Item 188 (a constant companion given a
+    second tab), asked for after the last session, joined it on 2026-12-21, on the owner's word,
+    planned in [docs/plans/batch-22/constant-tab.md](docs/plans/batch-22/constant-tab.md). Item 194
+    (the Foundry settings' words short, the Player actions tab one list) joined it on 2026-12-23, on
+    the owner's word, once its pull requests were open. Done, in [CHANGELOG.md](CHANGELOG.md)'s
+    v0.62.0-rc.
 
 **Found while untangling the module's imports**
 
 Item 69, what the module's import cycle left over, is done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.60.0-rc.
+v0.60.0.
 
 **Moved from the next slice**
 
@@ -882,7 +960,7 @@ Item 86, e2e's toasts tap check under load, is done, in [CHANGELOG.md](CHANGELOG
 
 Items 87 and 88, default.env's session lifetime and a session in daily use likely to end 30 days
 after its cookie was last set, moved to v1.x on 2026-11-27, as its items 4 and 5; item 87 is done,
-in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc, and item 88 is now v1.x's item 4.
+in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0, and item 88 is now v1.x's item 4.
 
 **Moved from v1.x on 2026-11-13**
 
@@ -921,7 +999,7 @@ Items 92 and 93, Midi-QOL's checks in an encounter the Gamemaster doesn't have u
 message past the twentieth, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.53.0.
 
 Item 94, the module harness's wait for a druid's copy made late under load, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 **Found in Batch 3's last checks**
 
@@ -941,12 +1019,12 @@ Item 98, constant companions, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.54.0
 
 Items 99 and 100, the checks of commands that aren't rolls letting other kinds' fields by and a
 description's hash missing labels changed in place, are done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.60.0-rc.
+v0.60.0.
 
 Item 101, Midi-QOL's Requires targets "in combat" with two encounters on one scene, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
 
-Item 102, the module's "a" or "an", is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+Item 102, the module's "a" or "an", is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 Items 103 and 104, Move up and Move down only on a favorite's own row, and a favorite's move shown
 in the list rather than in a toast, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.55.0.
@@ -998,21 +1076,23 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its it
      weekly group needs Starter, and after stage C several groups fit Free. It comes after item 105,
      whose changes also make its polling fallback cheap; the roll and result writes as single
      statements come after it, and keep stage C near its figures if statements are billed. The
-     owner's calls: the vendor and plan (not a hard-capped free plan for both the database and
-     Ably); the module's rules; the chat-read sign-in change, like item 105's; and whether it comes
-     before or after v1.0. Weighed and not taken: Vercel's Runtime Cache as a shared cache the pages
-     read instead of the database, where two changes at once can overwrite each other, entries are
-     dropped, and on Vercel's free Hobby plan it pauses at its limit, landing near Ably's figures
-     without the push; and Cloudflare Durable Objects (one live copy of each campaign's table, held
-     by Cloudflare), which would go lower (0.3k to 2k) but is the largest rewrite. In batch 18.
+     vendor and plan, settled on 2026-12-21 on the owner's word: Ably and Prisma Postgres, each on
+     its Pro plan the owner already has (Prisma Pro's 10M operations a month), the owner weighing
+     use beyond their own table. The owner's calls still open: the module's rules; the chat-read
+     sign-in change, like item 105's; and whether it comes before or after v1.0. Weighed and not
+     taken: Vercel's Runtime Cache as a shared cache the pages read instead of the database, where
+     two changes at once can overwrite each other, entries are dropped, and on Vercel's free Hobby
+     plan it pauses at its limit, landing near Ably's figures without the push; and Cloudflare
+     Durable Objects (one live copy of each campaign's table, held by Cloudflare), which would go
+     lower (0.3k to 2k) but is the largest rewrite. In batch 18.
 
 Item 107, guest access to another player's character, is done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.61.0-rc.
+v0.61.0.
 
 **Found while building Batch 10**
 
 Item 108, e2e's first focus in alone part 17's picker under load, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 Items 109 and 110, a toast over the control that has focus and focus lost when a favorite's move
 isn't made, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
@@ -1028,13 +1108,13 @@ Items 116 and 117, Midi-QOL's Place Template on an area cast from the app and it
 the Gamemaster changes scenes, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.57.0.
 
 Item 118, the module's stand-ins finding no item for a chat card, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 Item 119, the picker saying nothing of who can't be ticked, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
 Item 120, uses MIDI=1's Fireball check counting below 0 HP, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 **Asked for on 2026-11-29, after testing Bless in Foundry**
 
@@ -1052,7 +1132,7 @@ Item 124, Midi-QOL's Requires Targets "in combat" past a count, read as Midi rea
 **Found while building Batch 13**
 
 Item 125, the module harness's later-dice rows that cross a minute under load, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 126. **Midi-QOL's damage at targets on a scene the Gamemaster has left, where Midi keeps the
      cast's:** a single target, an area attack, and an area under Midi's Auto Target on keep the
@@ -1088,10 +1168,10 @@ the app, and a spell's card from Wild Shape after the return, are done, in
      would show it. Found building item 76. In no batch yet.
 
 Item 135, a summoning's or a transformation's creature chosen at the Gamemaster's seat, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
 Item 136, the tidy-ups found building item 130, is done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.60.0-rc.
+v0.60.0.
 
 Item 137, Wild Shape's return clashing with dnd5e's own Prone where the beast was put to Sleep or
 knocked Unconscious, which could lose the rest of the return, found building item 78, is done, in
@@ -1100,7 +1180,7 @@ knocked Unconscious, which could lose the rest of the return, found building ite
 **Asked for on 2026-12-05**
 
 Item 139, a setting that turns a spell's Cast off when no slot is left for it, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
 **Asked for on 2026-12-07**
 
@@ -1115,25 +1195,25 @@ minute, and companionsaves' part 8 straight after part 7's card, under load, are
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
 Item 144, a slot given back at a higher level, is done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.62.0-rc.
+v0.61.0.
 
 Items 145 and 146, a fixed spell level on anything but a spell naming the wrong slot, and
 character-pane's Bardic Inspiration test under load, are done, in [CHANGELOG.md](CHANGELOG.md)'s
 v0.59.0.
 
 Items 147 and 148, the turn's toast over the sheet's row of tabs, and menus and popovers under the
-toasts, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+toasts, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
-Item 149, one switch drawn five times, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+Item 149, one switch drawn five times, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 Item 150, the tray's words for a set creature chosen as a transformation's Form, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
 Item 151, a transformation's request and tray words, pinned by the e2e alone, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
 Items 152 and 153, a radio group's arrow keys with a modifier held, and Show and the Actions layout
-as radio groups, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+as radio groups, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 **Found while building Batch 16**
 
@@ -1149,7 +1229,7 @@ Items 155 to 161, the module harness's fixed waits and clock races left after it
 e2e's races and fixed waits, the dnd5e release tags typed by hand outside `test/pins.env`, the
 module's small rules kept in several copies, the app's unused exports and copies, the app's config
 and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.60.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.60.0.
 
 162. **The sheet's roll and damage, past the cognitive complexity allowed:** `roll` and `rollDamage`
      in `src/features/rolling/hooks/use-sheet-roller.ts` (`:164`, `:389`) are each over the 15
@@ -1305,7 +1385,7 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
 **Asked for on 2026-12-14**
 
 Item 174, a spell used in Foundry cast from the app, its card posted there, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc. Three facts asked of the owner are still owed: the
+[CHANGELOG.md](CHANGELOG.md)'s v0.61.0. Three facts asked of the owner are still owed: the
 versions of the module, dnd5e and Midi-QOL at the table, Conjure Animals' first activity type and
 summon profile there, and Midi-QOL's Requires Targets setting. Whether a feature's activities the
 app can't use itself should follow the same rule is the owner's to say; until then they keep "Used
@@ -1315,12 +1395,12 @@ questions".
 **Asked for on 2026-12-15**
 
 Item 175, an area cast from the app placed and checked by the Gamemaster, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
 **Found while looking into item 175**
 
 Item 176, a use's card under dnd5e 6 without Midi-QOL naming the Gamemaster's targets, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
 **Found while planning Batch 20**
 
@@ -1335,7 +1415,7 @@ Item 176, a use's card under dnd5e 6 without Midi-QOL naming the Gamemaster's ta
      a listing of a summoning's creatures for one with `of` (`summonCreatures` in
      `COMPANION_UNTAKEN`, `scripts/constants.mjs:534-537`, refused at
      `scripts/command-rolls.mjs:318`). The app lists creatures at a character's own pane, at the
-     player's seat and, from module 0.62.0 where the hello says `gmCreatures`, at the Gamemaster's
+     player's seat and, from module 0.61.0 where the hello says `gmCreatures`, at the Gamemaster's
      (item 135; `choosesCreatures`,
      `src/features/sheet/components/character-pane/character-pane.tsx:106-107`): at a companion's
      pane, at either seat, a summoning asks how many only and a transformation its profile, the
@@ -1343,91 +1423,133 @@ Item 176, a use's card under dnd5e 6 without Midi-QOL naming the Gamemaster's ta
      leave it to an item of its own ("Not now (Recommended)", Q8 of batch 20's questions). In no
      batch yet.
 
-Seen while planning too, and held by batch 20's plan for its documents pass
-(`docs/plans/batch-20/README.md:430-435`), which numbered it with the items found building the
-batch:
-
-183. **Under dnd5e 6, a roll's kind lost where the module's own dnd5e flags are on its message:**
-     the module writes `flags.dnd5e.targets` on a use's card and on its attack and damage rolls
-     under dnd5e 6 too (`scripts/command-uses.mjs:854`, `:875`, `:931`), and its chat events take
-     what a message is from its dnd5e flags wherever they name its roll, its type or its targets
-     (`dnd5eSource`, `scripts/chat-data.mjs:788-805`). dnd5e 6 writes no `flags.dnd5e.roll`, keeping
-     a roll's kind in the message's own data, which the module reads only where the flags say
-     nothing (`systemSource`, `:841-860`, and `systemRollType`, `:877`), so such a message's roll
-     and type read as none; an attack's hit or miss is told only where its roll's type is "attack"
-     (`attackResults`, `:1008`). So an attack from the app under dnd5e 6 may reach the app's chat
-     without its hit or miss. Not traced end to end, and no harness case reads it. In no batch yet.
+Item 183, under dnd5e 6 a roll's kind lost where the module's own dnd5e flags are on its message,
+seen while planning too and held by batch 20's plan for its documents pass
+(`docs/plans/batch-20/README.md:430-435`), is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 **Found while building Batch 19**
 
-178. **A mouse's press on a stepped roll result is lost:** where the roll results have stepped below
-     a control with keyboard focus (item 109), a mouse's press on a waiting result's Roll damage or
-     × sends them back up before the button is let go, so the click lands elsewhere and is lost.
-     The press is among what the step listens for (`MOVES`, `src/hooks/use-clear-of-focus.ts:45`);
-     Chrome's press puts focus on the button, in the results' region, where no keyboard focus counts
-     (`keyboardFocusUnder`, `src/utils/toast-place.ts:196-198`); and the next frame's measure
-     (`use-clear-of-focus.ts:96-99`) sets their own start. The results have no hold, as the turn's
-     card has since batch 19. Where the card has stepped too, the same press sends the card back to
-     its own start, unheld, as the pointer is on the results and not on it, and the results with it
-     (`belowTurn`). Older than batch 19, but for the card's part, which batch 19 adds. Found
-     planning item 147 (`docs/plans/batch-19/toasts.md`, Risks). In no batch yet.
-179. **What comes under the turn's card while it holds stays under it:** while the pointer rests on
-     the card or focus is on Undo, the card keeps its whole place, not its step alone (its pause
-     given as the hook's hold, `src/features/table/components/turn-toast/turn-toast.tsx:94-98`;
-     `use-clear-of-focus.ts:88-99`), so a change in what it starts below isn't followed. The game's
-     prompts that come under the sheet's tabs meanwhile, or the Wild Shape ribbon or a companion's
-     switch moving the tabs down, are left under the card, its time paused, their buttons out of
-     reach, until pointer and focus leave, when it is measured at once and goes below them. So is a
-     companion's tab chosen for the first time: its pane hands nothing up until its sheet comes, so
-     the card goes below the header, over the companions' row and under the pointer that chose the
-     tab, and holds there, its time paused, after the sheet has come, until the pointer moves; the
-     few lines the plan's "No sheet" open point names (`docs/plans/batch-19/README.md`) would cover
-     it. A window resized or a phone turned meanwhile likewise leaves the card at its old top, past
-     the new floor or off the screen, until both leave. Accepted as built: drawn elsewhere under a
-     resting pointer, Undo would move from under a press, which the hold is for, and from under
-     focus, which the owner ruled out on 2026-12-14 (Eastern): focus inside the card never moves it.
-     Found building item 147, in its review. In no batch yet.
-180. **A press the moment the pointer reaches a stepped card can send it back:** the card holds once
-     it has drawn with the pointer on it: the pointer's arrival sets its pause (`onPointerEnter`,
-     `turn-toast.tsx:129`), and the hook copies that hold into what its next measure reads in a
-     layout effect after that render (`holding.current = held`, `use-clear-of-focus.ts:83-87`). A
-     press in the very instant the pointer comes onto a card stepped below keyboard focus, on its
-     words rather than Undo, as a quick click or a tap with a keyboard attached, moves focus off the
-     control before that render, and the next frame's measure, reading no hold yet, sends the card
-     back to its own start under the pointer. A press on Undo takes focus, whose hold keeps the
-     card. In Chromium a mouse moved and pressed in one instant failed `endturn` part 9's press
-     check on a correct page, so the check rests the pointer 300 ms first. Found in batch 19's e2e.
-     In no batch yet.
+Items 178, 179 and 180, a mouse's press on a stepped roll result lost, what comes under the turn's
+card while it holds left under it, and a press the moment the pointer reaches a stepped card sending
+it back, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 **Found while building Batch 20**
 
 Item 181, damage on its own of a held spell's later part not rolled at the level held (its picker
 offering slots above the spell's own, and Spend spending one and beginning the concentration again),
 found in review of item 174's later parts (`docs/plans/batch-20/cast.md`'s risks) and answered on
-2026-12-17 (Eastern), "Fix it in batch 20", is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+2026-12-17 (Eastern), "Fix it in batch 20", is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
-182. **A transformation finished from its card, under Midi-QOL, refused at no one:** Midi-QOL
-     transforms only its targets, so the module refuses a transformation with none drawn, "target"
-     (`midiNeedsTargets`, `scripts/command-uses.mjs:1328-1336`, asked at `:1178`), whatever Requires
-     Targets says. One marked to be finished in Foundry (item 174) is described with `inFoundry` and
-     `form` alone, no `transform` block (`describeUse`, `scripts/sheet-rolls.mjs:1708`), so the
-     app's `atOnceOf` is false for it (`src/features/sheet/utils/transforms.ts:80`): its picker
-     offers No target, and out of a fight, with no one to pick, it goes at no one. The player learns
-     why only from the refusal, "a target can’t be picked, or there are too many", once it's sent;
-     with a target picked it's posted. It wants the module to say of such a transformation that the
-     game needs someone for it under Midi-QOL, and the app to read that as it reads `atOnce`. Found
-     in review of item 174 (`docs/plans/batch-20/cast.md`'s risks). In no batch yet.
+Item 182, a transformation finished from its card refused at no one under Midi-QOL, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 Item 183, seen while planning batch 20, is under "Found while planning Batch 20".
 
-184. **A held part's row shows its damage chip at the spell's own level:** while a character
-     concentrates on a spell held at a higher level, its later part's row shows its plain damage
-     chip at the spell's own level, such as "3d10" for the 2024 Conjure Animals' Save held at the
-     4th, where its damage on its own rolls 4d10 (item 181). Display only: what is rolled is right.
-     The row's `damage` is the module's `damageOf` (`scripts/sheet-rolls.mjs:1866`), sent at the
-     spell's own level. It wants the app to show `tableDamage.normal`'s formulas on a row with
-     `heldAt`, or the module to send the row's `damage` at the level held, with nothing new for an
-     older app. Found in review of item 181. In no batch yet.
+Item 184, a held part's row showing its damage chip at the spell's own level, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+
+**Found while planning Batch 22**
+
+185. **Requires Targets in the mark:** a use that Midi-QOL's Requires Targets would refuse at no one
+     isn't marked as needing someone, as batch 22 marks a transformation that Midi-QOL makes only at
+     its targets (`targets.someone`, item 182), so the picker offers No target and the refusal comes
+     once it's sent. The owner chose on 2026-12-21 to leave it to an item of its own (Q2 of batch
+     22's questions, `docs/plans/batch-22/midi-someone.md`). In no batch yet.
+186. **The `activity5e.mjs` stand-in and dnd5e 6's typed messages:** the module harness's
+     stand-in posts a typed message's flags as given, and under `DND5E6=1` its `use` writes dnd5e
+     5's `flags.dnd5e` (`activity`, `item`, and `targets`, `[]` unless a harness turns on
+     `port.targets`) on 6's use cards too (`test/fvtt/activity5e.mjs:676`, `:638-644`), where 6.0.5
+     writes only `system` (`module/documents/activity/mixin.mjs:239-243`). So a card the module
+     names no targets on (Midi-QOL's use card without the module's own picks, dnd5e's own) is read
+     from those flags in the harness, not from `system` as under real dnd5e 6, and no case can show
+     item 183's `system` path for it. Under `DND5E6=1` its `use` should write only `system`, as
+     6.0.5 does. Found planning item 183 (`docs/plans/batch-22/roll-kinds.md`). In no batch yet.
+187. **A held utility part's own roll at the spell's own level:** while a spell is held at a higher
+     level, a later utility part's own roll (`rollFormula`) is sent at the spell's own level, as
+     item 184's damage chip was. Found planning item 184 (`docs/plans/batch-22/held-damage.md`). In
+     no batch yet.
+
+**Asked for on 2026-12-21, after the last session**
+
+Item 188, a constant companion given a second tab when another token of it is placed, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+
+**Found while planning item 188**
+
+189. **A constant companion's rarer lineages:** batch 22 folds into a constant companion's one tab
+     the tokens of the NPC marked and of dnd5e's copies of it (item 188). Three setups still give a
+     second tab: dnd5e's copy marked, then the NPC it was made from dragged onto a scene (or dnd5e's
+     linked copy of a linked NPC a player owns marked, the NPC then listed as owned); where dnd5e's
+     copy is the one marked, a sibling copy dnd5e makes of the same NPC once the summoning item is
+     granted again (with the NPC itself marked, one tab); and where the NPC marked is a sidebar
+     Duplicate of the homebrew NPC the summon names, dnd5e's copy of that NPC, whose source is that
+     NPC rather than the one marked. The fix reads the lineage either way round where one end is
+     dnd5e's copy, sibling copies of one NPC with it, and counts a token reached only that way where
+     one of its characters' players owns it in Foundry; with a harness case of its own, about a day.
+     The owner chose on 2026-12-21 to leave it to a later batch ("Later batch (Recommended)"). Found
+     planning item 188 (`docs/plans/batch-22/constant-tab.md`). In no batch yet.
+
+**Asked for on 2026-12-21, after the last session, about a spell row**
+
+190. **A use's result kept under the row it was used from:** in the owner's words, "we had a player
+     cast a spell with `use` but didn't realize they needed to expand it to get to the dice roll.
+     The confusion was that he needed to expand the spell to see the dice roll." It was False Life,
+     from its row on the sheet. On a closed row the green number ("1d4 + 4") is the cast where the
+     game takes `use` (`chipsOf`, `src/features/sheet/components/action-entry/utils.ts:141-157`).
+     After the cast the app rolls the healing itself, or offers Roll healing where it can't, only in
+     a toast that leaves after 4 s (`TOAST_FOR`, `src/features/rolling/utils/roll-toasts.ts:15`), so
+     nothing on the row says what came of it; the roll is in Chat and behind the history button. The
+     owner chose on 2026-12-21 a line under the row ("Line under the row (Recommended)"), over
+     "Cast" written on the chip and a result kept beside every chip: after a use from a row, one
+     line straight under it, the row still closed, says what came of it (on its way; the total and
+     the toast's words; the toast's Roll button while its roll is owed; a refusal and its reason; or
+     the use alone), one line a pane, until another row is used or its × is pressed, on every row
+     that makes a use, the Table layout's too, wrapping at 390 px. Attacks and checks keep their
+     toasts alone. App only, with nothing new from the module. Help's "Tap a damage or healing
+     number on its own to roll just that" (`src/features/help/constants.ts:45`), untrue of a number
+     that casts, is reworded with it. About 2 days. The owner chose on 2026-12-21 to leave it to a
+     later batch ("A later batch (Recommended)"). In no batch yet.
+
+**Found while looking into item 190**
+
+191. **A description's roll link that repeats its row's own roll:** a spell's or feature's text may
+     carry a roll of its own, a dnd5e enricher such as `[[/heal 1d4 + 4 temphp]]`, which the module
+     marks (`ss-damage`, `scripts/sheet-links.mjs`) and the app draws as a green link in the opened
+     row. It rolls the healing or damage its row's use already rolls, on its own, with no slot spent
+     and nothing used. The standard packs' False Life has none, but imported, premium and homebrew
+     items may. The owner's table met one on 2026-12-21: asked what was green to press in that False
+     Life's opened row, the owner answered "Green in the text", so its healing was likely rolled
+     twice, the second time without the cast. Found looking into item 190. In no batch yet.
+192. **A rolling activity kept behind the expand:** a row's chip is its first activity's; its other
+     activities (`otherActivities`, `src/features/sheet/components/action-entry/utils.ts:184`), a
+     damage activity after a spell's cast for one, are drawn only in the opened row, so a roll among
+     them is hidden as item 190's player thought False Life's was. Found looking into item 190. In
+     no batch yet.
+
+**Found while building Batch 22**
+
+193. **Jest's spells tab and manual dice files past their timeout under load:**
+     `src/features/sheet/components/spells-tab/spells-tab.test.tsx` and
+     `src/features/table/__tests__/game-table.manual-dice.integration.test.tsx`, which batch 22
+     didn't change, have cases that run past Jest's 5 s timeout on a loaded machine. Batch 22's app
+     landing ran the whole Jest suite at cda727b while the type generation, the type check and
+     ESLint ran beside Jest's three workers on 4 cores; 2 suites and 8 tests failed, each "Exceeded
+     timeout of 5000 ms" or a wait that ran out: five of the spells tab's, under "All or Prepared
+     (v0.55; All first, with its count, v0.56)" ("Show all", the one Tab stop, and Right, Left and
+     Down), and three of the manual dice file's (typing one's own dice, what is stored shown again
+     where the save failed, and the dice dialog opened from a roll's toast over the Combat tab, the
+     dialog not found). The two suites took 71.3 s and 66.3 s, where they took 6.0 s and 5.8 s in
+     the toast-holds lane's last whole run, as a third suite that passed,
+     `src/__tests__/golden/refusals.golden.test.ts`, took 74.4 s against 5.9 s. Run again alone,
+     those three passed, 318 tests; and the whole run again with nothing beside it passed, 463
+     suites and 12,654 tests. It passes in every ordinary run, but makes a run beside other checks
+     noisy. Older than batch 22. Seen in batch 22's app landing on 2026-12-22. In no batch yet.
+
+**Asked for on 2026-12-23, with batch 22's pull requests open**
+
+Item 194, the module's settings window made concise, a campaign's Player actions tab one list with
+one box for its creatures and nothing changed in what can be set, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
 
 ## v1.0
 
@@ -1601,10 +1723,10 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   Midi places, at no one when upcast under dnd5e 5.
 - Under Midi-QOL, a spell whose area spreads from its caster is cast from the app at the creatures
   ticked; its aura, such as Spirit Guardians', acts on later turns as Midi has it set.
-- With a module before 0.62.0, under Midi-QOL, the card of an area cast from the app while Midi's
+- With a module before 0.61.0, under Midi-QOL, the card of an area cast from the app while Midi's
   Auto Target is on has no Place Template button: the Gamemaster draws the area by hand to see it.
   Auto Target is read as the area is cast: turned on after, the card keeps its button, and pressing
-  it before the damage has Midi target whoever is in the template. From 0.62.0 the card has Place
+  it before the damage has Midi target whoever is in the template. From 0.61.0 the card has Place
   area at once where the app rolls none of the damage, as with no damage at all, and otherwise Place
   area once the damage is rolled (item 175).
 - Under Midi-QOL, the picker's line above the list where the player ticks those in an area, "Your
@@ -1615,7 +1737,7 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   be rolled from the app while the Gamemaster views another scene, or another level than one of its
   targets', unless Allow targets off your screen is on; then Midi applies it only to those their
   screen shows, and the rest are applied from the card.
-- Place area, from module 0.62.0, reads neither a token's elevation nor the scene's levels: an area
+- Place area, from module 0.61.0, reads neither a token's elevation nor the scene's levels: an area
   placed on one level catches a token below it, which its card's line names as in it.
 - The picker lists only the combatants of the encounter shown, and says so: a party member who isn't
   in it can't be targeted from the app, and with no encounter an attack or a spell goes without a
@@ -1710,8 +1832,38 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   targets; it's still asked its concentration saves, as Foundry's card asks the actor.
 - A linked NPC its player owns, once marked a constant companion, is offered no targets while no
   token of it is on a scene; unmarked, it's offered its campaign's fight as before.
-- A constant companion with tokens on several scenes uses one, on the active scene first; its other
-  tokens show as companions of their own only where they would anyway.
+- From Sending Stone 0.62.0, a constant companion is one tab: its other tokens, on any scene, and
+  those of dnd5e's copies of it made for a summon, fold into it, and it acts on one of them: one not
+  given another player on the token first, then one not of several summoned at once, then the active
+  scene's, then Foundry's order of scenes; within a scene, one in view before a hidden one, then the
+  newest placed. A token folded in is no one's companion: it isn't seated after its character in
+  Foundry's initiative, isn't asked the saves a card asks of it in the app, and its chat lines
+  aren't marked as the companion's; so a token summoned again mid-fight takes the tab from the one
+  in the combat tracker, on whose turn End Turn in the app is refused. A summon of several keeps a
+  tab for each, its summoner's own, and a summon's count written as a formula is read as several,
+  though it may place one, so that its token keeps a tab of its own beside the constant one. A token
+  another character summoned stays on that character's row, and so does one another character's
+  player owns, unless only such tokens can hold the tab, when the first of them in that order holds
+  it and the one tab acts on it; but a summon by one of the constant companion's own characters
+  folds into the one tab even where its token gives another player Owner, ranked after the rest, so
+  that an older token on another scene can hold the tab, away from the scene in play. A player who
+  owns the creature marked but plays none of the characters it's marked for has it on their
+  character's row too, and there it can be two tabs: the constant one, and one for each token of it
+  listed for their character, their character's summon of it or an unlinked token of it they own.
+  With a module before 0.62.0, a constant companion with tokens on several scenes uses one, on the
+  active scene first, and its other tokens show as companions of their own only where they would
+  anyway.
+- A summon whose profile names another creature than the NPC marked as a constant companion (a
+  compendium's entry while the NPC marked was made by hand or from another compendium, or a
+  Challenge Rating card's pick) isn't a token of it: it shows as a summoned tab of its own beside
+  the constant one, not as its token. For a profile naming a creature, point it at the NPC marked,
+  or mark the NPC imported from the pack entry it names. A Challenge Rating summon picks from a
+  compendium each time, so a hand-made NPC marked for it stays two tabs; mark the NPC imported from
+  the pack entry it picks.
+- A copy of a constant companion Foundry makes alone, a sidebar Duplicate of the NPC marked or a
+  compendium drag of its creature, isn't a token of it: where a player is given Owner of it, it
+  shows as that player's own tab beside the constant one. Drag the NPC marked from the Actors
+  sidebar instead.
 - An NPC and dnd5e's copy of it for a summon, both marked for a character, are two constant
   companions: a token of the copy goes to the copy first, its linked token before any unlinked one,
   whatever the scene; the NPC takes a token of its own or an unlinked token of the copy, else shows
@@ -1808,8 +1960,19 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   sheet's side (item 147), for its 4 seconds.
 - On a screen too short for a toast below the control with keyboard focus, as a phone turned
   sideways, the toasts stay over it.
-- The turn's card holds where it's drawn while the pointer or focus is on it, through a resize too,
-  and over anything that comes under it meanwhile, until both leave (items 147 and 179).
+- With focus in the turn's card, it stays where it's drawn, over anything that comes under it, until
+  focus leaves, as the owner ruled on 2026-12-14. With the pointer alone resting on it, it follows a
+  start lower than where it lies, as when the game's prompts come under the sheet's tabs, but never
+  a higher one until the pointer leaves. A window resized or a phone turned places it at once
+  through either (items 147 and 179).
+- After a click in the roll results, focus stays in them, so they stay where they stepped to until
+  focus moves, the next Tab or click measuring them; they still follow the turn's card and the
+  game's prompts meanwhile, so one may move from under the pointer as the card comes or goes
+  (item 178).
+- A start that settles after a resize's last two frames, as a companions' row wrapping anew at the
+  new width, isn't measured through a hold: with focus in the turn's card, the card can sit off its
+  new start until focus leaves; with the pointer alone on it, it follows that start down, not up
+  (item 179).
 - On a phone turned sideways, the turn's card stays below the header, over the sheet's tabs, for its
   5 to 8 seconds, as chosen, unless the keyboard's focus is on a tab under it (item 147).
 - Where the window crosses the width at which the favorites take a column of their own (about 1436

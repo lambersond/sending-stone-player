@@ -14,7 +14,7 @@ import type { ReactNode } from 'react'
 /**
  * All there is to know of how an action is used, each with its label, and for a spell cast with
  * slots, the slots it can be cast with, or from module 0.59.0 for an activity of anything but a
- * spell that spends one, its "Spell slot", those it may spend, or from module 0.62.0 for one that
+ * spell that spends one, its "Spell slot", those it may spend, or from module 0.61.0 for one that
  * gives one back, those it may give back. More of its own, such as a spell's duration, follow
  * whom it's used at. Where its row folds its count away, its uses are spent from here in a narrow
  * list, as they are from the count wherever that's shown.
@@ -32,7 +32,7 @@ export function Facts({
   uses?: SheetUses | null
   /**
    * For a spell cast with slots, the slots it can be cast with; from module 0.59.0, for anything
-   * else that spends one, those it may spend; from module 0.62.0, for one that gives one back,
+   * else that spends one, those it may spend; from module 0.61.0, for one that gives one back,
    * those it may give back.
    */
   pools?: SlotPool[] | null

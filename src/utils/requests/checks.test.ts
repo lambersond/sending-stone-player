@@ -1088,9 +1088,9 @@ describe('utils/roll-requests', () => {
       ).toBeUndefined()
     })
 
-    // Module 0.62.0 (Q2): a held spell's later part is counted at the level it's held at, whatever
+    // Module 0.61.0 (Q2): a held spell's later part is counted at the level it's held at, whatever
     // slots are left, with none chosen.
-    it('takes as many targets as a held part takes at the level it’s held at, from module 0.62.0 (Q2)', () => {
+    it('takes as many targets as a held part takes at the level it’s held at, from module 0.61.0 (Q2)', () => {
       const held = cleric(0, 0)
       const bless = held.actions[0].actions[2]
       held.actions[0].actions[2] = { ...bless, consumesSlot: false, heldAt: 3 }
@@ -1113,10 +1113,10 @@ describe('utils/roll-requests', () => {
       expect(more(useRequest('wind', 'breather', ['c-vex']))).toBe('target')
     })
 
-    // Module 0.62.0 (item 174): a use finished in Foundry takes the player's targets, and its user
+    // Module 0.61.0 (item 174): a use finished in Foundry takes the player's targets, and its user
     // where the game makes a use at them, where the game takes them, as many as it takes; and
     // none where it doesn't.
-    it('takes targets, and its user, for a use finished in Foundry only where the game takes them, from module 0.62.0, as many as it takes', () => {
+    it('takes targets, and its user, for a use finished in Foundry only where the game takes them, from module 0.61.0, as many as it takes', () => {
       const marked = cleric()
       const bless = marked.actions[0].actions[2]
       bless.activity = { ...bless.activity!, inFoundry: true }
@@ -4670,7 +4670,7 @@ describe('utils/roll-requests for concentration, charges and Heroic Inspiration,
   })
 })
 
-/** Ember's Font of Magic giving a slot back at this one (module 0.62.0), as her sheet stands. */
+/** Ember's Font of Magic giving a slot back at this one (module 0.61.0), as her sheet stands. */
 const regain = (slot?: string) =>
   charge({
     kind: 'use',
@@ -4680,9 +4680,9 @@ const regain = (slot?: string) =>
     ...(slot && { slot }),
   })
 
-// Module 0.62.0 (item 144): the slot an activity of anything but a spell gives back, at a level it
+// Module 0.61.0 (item 144): the slot an activity of anything but a spell gives back, at a level it
 // names; how full it is and what it costs are the game's to say.
-describe('utils/roll-requests for a slot given back, from module 0.62.0', () => {
+describe('utils/roll-requests for a slot given back, from module 0.61.0', () => {
   it.each<[string, string | undefined, string | undefined]>([
     ['none named, its own', undefined, undefined],
     ['one of its levels', 'spell2', undefined],
@@ -5301,10 +5301,10 @@ describe("utils/roll-requests, damage on its own's choices, from module 0.41.0",
   })
 })
 
-// Module 0.62.0 (item 181): a held spell's later part's damage on its own, at the level held.
-describe("utils/roll-requests, damage on its own of a held spell's later part, from module 0.62.0", () => {
+// Module 0.61.0 (item 181): a held spell's later part's damage on its own, at the level held.
+describe("utils/roll-requests, damage on its own of a held spell's later part, from module 0.61.0", () => {
   /**
-   * Burning Hands as a later part held at 2nd level, as module 0.62.0 sends it: the level held's
+   * Burning Hands as a later part held at 2nd level, as module 0.61.0 sends it: the level held's
    * 4d6, no level offered, no slot spent; Thorin with none left.
    */
   const later = burningHandsAction({

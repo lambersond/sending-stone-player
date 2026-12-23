@@ -12,6 +12,7 @@ import {
 import {
   atOnceOf,
   offeredTransforms,
+  someoneOf,
   transformChoiceOf,
   transformChoosable,
   transformLabelAt,
@@ -103,7 +104,7 @@ export function targetsOf(combat?: TableCombat): TableCombatant[] {
  * holds.
  * @param selfTargets - Whether the game makes a use at its user as asked.
  * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry,
- *   from module 0.62.0.
+ *   from module 0.61.0.
  */
 export function selfTarget(
   action: SheetAction,
@@ -126,7 +127,7 @@ export function selfTarget(
  * potion. None for a use with no targets to pick, or out of a combat.
  * @param selfTargets - Whether the game makes a use at its user as asked.
  * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry,
- *   from module 0.62.0.
+ *   from module 0.61.0.
  */
 export function targetsFor(
   action: SheetAction,
@@ -186,9 +187,9 @@ export function selfPick(
 /**
  * The choices an attack or a use offers beyond its targets: slots, or the levels a spell an item
  * casts may be cast at, from module 0.20.0, which has no slots; from module 0.59.0 the slots an
- * activity of anything but a spell may spend (item 131), and from module 0.62.0 those one may give
+ * activity of anything but a spell may spend (item 131), and from module 0.61.0 those one may give
  * back (item 144), even one level alone, to say whether it's full and what it costs; ammunition
- * and modes, where there's more than one. From module 0.62.0 a held spell's later part (`heldAt`)
+ * and modes, where there's more than one. From module 0.61.0 a held spell's later part (`heldAt`)
  * offers no slot or level: it's used at the level held.
  */
 export function choicesOf(
@@ -226,7 +227,7 @@ export function choicesOf(
  * §2.3.2, §2.11.2): the slots it may be rolled at, where there's more than one and the level or the
  * slot matters, some plan of the game's being at a level or its use spending a slot; and for its
  * weapon's attack, its ammunition and modes, where there's more than one. Never whom at. From
- * module 0.62.0 a held spell's later part (`heldAt`) offers no slot, as `choicesOf` offers it none:
+ * module 0.61.0 a held spell's later part (`heldAt`) offers no slot, as `choicesOf` offers it none:
  * it's rolled at the level held.
  */
 export function aloneChoicesOf(
@@ -256,7 +257,7 @@ export function aloneChoicesOf(
 /**
  * What damage on its own is rolled with before the player picks anything, as the game would have
  * it (module 0.41.0): what they chose already, else its slot, as dnd5e would pick it, none for a
- * held spell's later part from module 0.62.0, and its ammunition, the first with any left, as
+ * held spell's later part from module 0.61.0, and its ammunition, the first with any left, as
  * `aloneSelection` has them; and its weapon's first mode, where the picker offers its modes, as the
  * attack picker presets it.
  */
@@ -331,18 +332,19 @@ function slotWords(pool: SlotPool): string {
 /**
  * Does an attack or a use ask anything before it's made: whom at, in a combat with anyone to pick,
  * or with which slot, ammunition or mode, where there's more than one, or at which level a spell an
- * item casts is cast, where it may be cast higher? From module 0.62.0 one that gives a slot back
+ * item casts is cast, where it may be cast higher? From module 0.61.0 one that gives a slot back
  * asks which, even at one level alone, as `choicesOf` offers it. One that enchants another item
  * always asks which, or to leave it on its card; one that enchants its own, how, where it may more
  * ways than one. One that summons, from module 0.54.0, asks where a level may be chosen, where it
  * offers other than one creature at the level it's cast at by default, or a choice of type or
  * size; and from module 0.58.0, where its player may choose its creature at a seat that can list
- * them.
+ * them. From module 0.62.0 a use finished in Foundry that the game makes only at someone
+ * (`someoneOf`) always asks, as it's never made at no one.
  * @param casts - How each spell an item casts is cast, by its copy's id.
  * @param selfTargets - Whether the game makes a use at its user as asked, from module 0.22.0.
  * @param choosing - Whether the seat can list a summoning's creatures, from module 0.58.0.
  * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry,
- *   from module 0.62.0.
+ *   from module 0.61.0.
  */
 export function asks(
   picking: Picking,
@@ -405,6 +407,14 @@ export function asks(
   if (
     transform &&
     transformAsks(picking.action, transform, spellbook, casts, choosing)
+  ) {
+    return true
+  }
+  // From module 0.62.0 a use finished in Foundry that the game makes only at someone asks whom at,
+  // even with no one to pick: it has no `transform` to ask by, and isn't sent at no one.
+  if (
+    picking.kind === 'use' &&
+    someoneOf(transform, picking.action.activity?.targets)
   ) {
     return true
   }
@@ -491,7 +501,7 @@ export function summonPicks(
 /**
  * How a transformation with a choice is cast where nothing is asked, from module 0.59.0, as dnd5e's
  * dialog would preset it: at the level a spell is cast at by default, with its slot, or for one an
- * item casts, the level; in the first way it offers there; and from module 0.62.0, for one into set
+ * item casts, the level; in the first way it offers there; and from module 0.61.0, for one into set
  * creatures (`set`), that way's name for the tray, as dnd5e's dialog writes it there, which is then
  * one set creature's. Nothing for anything else; no way for one that offers none there, which the
  * game then refuses.
@@ -517,7 +527,7 @@ export function transformPresets(
 /**
  * What a transformation with a choice is cast with, from module 0.59.0: the way chosen and the
  * creature its player chose, where they chose one, for the game; and for the tray, the creature's
- * name, or, where it transforms into set creatures (`set`, from module 0.62.0) or the game
+ * name, or, where it transforms into set creatures (`set`, from module 0.61.0) or the game
  * transforms its targets as it's cast, the way's, which is then one set creature's, as one by
  * Challenge Rating needs its creature.
  * @param label - The way's name, as dnd5e's dialog writes it at the level it's cast at.
@@ -626,7 +636,7 @@ export function summonLine(role: SeatRole): string {
 }
 
 /**
- * The line above an area's tick list, from module 0.62.0 (item 175), as the seat reads it: that
+ * The line above an area's tick list, from module 0.61.0 (item 175), as the seat reads it: that
  * the Gamemaster, or the Gamemaster's seat, can check in Foundry who the area catches, where the
  * game draws Place area on its card (`areaCheck`). Nothing for anything but an area's tick list,
  * a use's or an area attack's, nor for a use cast from here as it is (its activity's `inFoundry`),
@@ -649,7 +659,7 @@ export function areaCheckLine(
 /**
  * What a creature row says while none is chosen, and what its × that lets go of one is named, from
  * module 0.58.0, as the seat reads it: at the player's, that their Gamemaster chooses in Foundry,
- * and "Let your Gamemaster choose"; from module 0.62.0 at the Gamemaster's, which chooses here,
+ * and "Let your Gamemaster choose"; from module 0.61.0 at the Gamemaster's, which chooses here,
  * that it may be left to Foundry, and "Clear".
  */
 export function creatureRowWords(role: SeatRole): {
@@ -667,7 +677,7 @@ export function creatureRowWords(role: SeatRole): {
 /**
  * The line above the button of a use finished from its card in Foundry (`finishedFromCard`), as the
  * seat reads it: from module 0.58.0 a summoning whose creature isn't in Foundry, and from module
- * 0.62.0 any spell the app can't use itself, which the Gamemaster finishes there, or the
+ * 0.61.0 any spell the app can't use itself, which the Gamemaster finishes there, or the
  * Gamemaster's seat does.
  */
 export function finishLine(role: SeatRole): string {
@@ -675,7 +685,7 @@ export function finishLine(role: SeatRole): string {
 }
 
 /**
- * The line a held spell's later part shows in place of its slots, from module 0.62.0 (Q2): that
+ * The line a held spell's later part shows in place of its slots, from module 0.61.0 (Q2): that
  * it's used at the level the spell was cast at, spending none, such as "As cast at the 3rd level ·
  * no slot spent".
  */
@@ -716,7 +726,7 @@ export function transformCreatureWords(
  * What a creature list says where no creature in the campaign's compendiums fits, from module
  * 0.58.0, as the seat reads it: that the Gamemaster chooses in Foundry; or, from module 0.59.0, for
  * a transformation the game transforms them by as it's cast (`atOnce`), which can't be cast from
- * here without one, that it's used in Foundry; and from module 0.62.0 at the Gamemaster's, as it's
+ * here without one, that it's used in Foundry; and from module 0.61.0 at the Gamemaster's, as it's
  * cast or not, that they choose in Foundry.
  */
 export function noCreatureWords(atOnce: boolean, role: SeatRole): string {
@@ -909,7 +919,7 @@ const ANY_LEVEL = () => true
  * pool for it to be chosen where it spends them (`least`); and whether what it's used with, an
  * enchantment's ways or a summoning's creatures, hangs on the level chosen (`levelled`). From
  * module 0.59.0 an activity of anything but a spell that spends a slot (item 131) is "Spell slot",
- * as many left as it spends, its creatures the same at any; from module 0.62.0 one that gives a
+ * as many left as it spends, its creatures the same at any; from module 0.61.0 one that gives a
  * slot back (item 144) is "Slot to regain", a full one chosen too; a spell's is "Cast at", or "At
  * level" for one of its activities used without spending one, one left, and levelled.
  */
@@ -956,7 +966,7 @@ export function poolChips(
 
 /**
  * The chips of a row of slots an activity of anything but a spell may give back, from module
- * 0.62.0 (item 144): each named for its level, with whether it's full, as one may be chosen all
+ * 0.61.0 (item 144): each named for its level, with whether it's full, as one may be chosen all
  * the same, and what it costs, such as "1st · full · costs 2", and told so, "1st Level, full,
  * costs 2"; one that costs more than is `left` not to be chosen. Nothing is said of a cost that
  * throws dice, or where every level costs the same.
@@ -983,7 +993,7 @@ export function backChips(
 }
 
 /**
- * What's left to pay for a slot given back with, from module 0.62.0, such as Sorcery Points: the
+ * What's left to pay for a slot given back with, from module 0.61.0, such as Sorcery Points: the
  * count left of the one counter its activity spends, as the sheet shows it spent from here;
  * undefined where it spends none or more than one, or one the sheet doesn't show so.
  */
@@ -1046,7 +1056,7 @@ export function modeChips(
  * level it's cast at by default, as "spell" and the level; else the pool dnd5e would choose; or
  * from module 0.59.0, for an activity of anything but a spell that spends one, its own level's
  * where enough are left, else the lowest with enough, else none (`featureDefaultPool`); or from
- * module 0.62.0, for one that gives one back, the lowest with a slot used that what's `left` pays
+ * module 0.61.0, for one that gives one back, the lowest with a slot used that what's `left` pays
  * for, else the lowest it pays for, else none (`backDefaultPool`).
  * @param left - What's left to pay for a slot given back with, where it's known (`backPoints`).
  */
@@ -1204,9 +1214,10 @@ export function optionsOf(
  * @param targetless - Whether it's a constant companion's with no token on any scene, from module
  *   0.54.0, which lists no one.
  * @param someone - Whether a use must be made at someone, from module 0.59.0: a transformation the
- *   game makes as it's cast.
+ *   game makes as it's cast; and from module 0.62.0 a use finished in Foundry it makes only at
+ *   someone, as `someoneOf` has it.
  * @param asIsTargets - Whether the game takes the player's targets on a use finished in Foundry,
- *   from module 0.62.0, which picks them then as any use of its targets does.
+ *   from module 0.61.0, which picks them then as any use of its targets does.
  */
 export function whomOf({
   picking,
@@ -1279,8 +1290,9 @@ export function whomOf({
  * game takes more, or at an area, at those ticked, as many as it takes at the level chosen, or
  * from module 0.56.0, where the game takes more (`soft`), more with a warning. From module 0.59.0,
  * one that must be made at someone says so (`someone`), as a transformation the game makes as it's
- * cast, and says why no one is listed where there's no one to pick. From module 0.62.0, one used
- * as it is (`inFoundry`) picks its targets where the game takes them (`asIsTargets`).
+ * cast, or from module 0.62.0 a use finished in Foundry it makes only at someone, and says why no
+ * one is listed where there's no one to pick. From module 0.61.0, one used as it is (`inFoundry`)
+ * picks its targets where the game takes them (`asIsTargets`).
  */
 function whomOfUse(
   action: SheetAction,

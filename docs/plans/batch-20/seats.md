@@ -11,6 +11,10 @@ app's. Where this plan and [README.md](README.md) differ, README.md wins. Change
 match the build: the lane wrote into this plan as it built, with module commit 2's paired app commit
 (9d6f5d9): its proofs for the reviewer, said again as built, naming the cases each fails. This line
 is the documents pass's.
+Changed on 2026-12-21 to match the release: batch 20 was tagged module v0.61.0 on 2026-12-19, with
+batches 17 and 19 released under it, as until v1.0 there are no empty module releases (the owner's
+word, 2026-12-21). This plan's text is kept: its 0.62.0 reads as 0.61.0, and the 0.61.0 it names
+before batch 20's was not made.
 
 ## The items
 

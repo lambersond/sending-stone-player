@@ -2065,7 +2065,7 @@ describe('components/character-sheet/character-pane', () => {
       )
     })
 
-    it('says in an area’s picker that the Gamemaster can check who it catches, where the game draws Place area, from module 0.62.0 (item 175)', async () => {
+    it('says in an area’s picker that the Gamemaster can check who it catches, where the game draws Place area, from module 0.61.0 (item 175)', async () => {
       const user = userEvent.setup()
       const words = 'Your Gamemaster can check in Foundry who the area catches.'
       const open = async () => {
@@ -2909,7 +2909,7 @@ describe('components/character-sheet/character-pane', () => {
     })
 
     /**
-     * Thorin with Commanding Word, from module 0.62.0 (item 174) a use of a kind the app doesn't
+     * Thorin with Commanding Word, from module 0.61.0 (item 174) a use of a kind the app doesn't
      * know, finished from its card in Foundry, at a creature; in the fight, the game taking what
      * it says it takes.
      */
@@ -2945,7 +2945,7 @@ describe('components/character-sheet/character-pane', () => {
       )
     }
 
-    it('makes a use finished in Foundry at the one picked where the game takes the targets, from module 0.62.0', async () => {
+    it('makes a use finished in Foundry at the one picked where the game takes the targets, from module 0.61.0', async () => {
       const user = userEvent.setup()
       const posted = answering({})
       renderOrder(['asIsTargets'])
@@ -2967,7 +2967,7 @@ describe('components/character-sheet/character-pane', () => {
     it('makes a use finished in Foundry at no one, asking nothing, where the game takes no targets on it', async () => {
       const user = userEvent.setup()
       const posted = answering({})
-      // No `asIsTargets`: a module before 0.62.0 refuses targets on a use finished in Foundry.
+      // No `asIsTargets`: a module before 0.61.0 refuses targets on a use finished in Foundry.
       renderOrder([])
       await show('Actions')
 
