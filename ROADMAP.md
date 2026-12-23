@@ -12,9 +12,9 @@ full when work on it starts. Open questions stay with their version until then. 
 gain items from feedback or bugs. Done work moves to [CHANGELOG.md](CHANGELOG.md), under its
 version.
 
-Released: module v0.61.0 and its app, with v0.60.0, v0.59.0, v0.58.0, v0.57.0, v0.56.0, v0.55.0,
-v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0
-before it.
+Released: module v0.62.0 and its app, with v0.61.0, v0.60.0, v0.59.0, v0.58.0, v0.57.0, v0.56.0,
+v0.55.0, v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0
+and v0.44.0 before it.
 
 ## v0.46 (released, to check at the table)
 
@@ -751,22 +751,23 @@ nine batch 20's:
     and rolls 4d10; with Spend on, no slot goes and the concentration stays. Its row's chip still
     shows 3d10, the spell's own level's (item 184).
 
-## v0.62 (release candidate)
+## v0.62 (released, to check at the table)
 
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc entry, batch
-22's work, the module's and the app's together. These checks are made at a real table before module
-v0.62.0 is tagged. The first three, items 178, 180 and 179, the toasts' holds, are the app's alone,
-made with the module Foundry has, and module 0.62.0 changes none of them; the other five are made
-with module 0.62.0 in Foundry, which each of their items needs, item 182's picker an app that reads
-its mark too. Of batch 22, only where the roll results and the turn's card lie under a press, a
-resting pointer and a resize, what a transformation Midi-QOL makes only at its targets asks and
-posts, an attack's Hit or Miss under dnd5e 6, a held part's damage chip, a constant companion's tabs
-and the words and places in Foundry's settings window change anything at the table. The tests, the
-e2e and the module's harness add no check. With module 0.62.0, v0.61's check 15 ends otherwise: the
-row's chip shows 4d10, the level held's, as check 6 says.
+Released on 2026-12-23: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0 entry, batch 22's
+work, the module's and the app's together. v0.62 is the release candidate for v1.0 after v0.61: it
+runs at the table for a while before v1.0 is tagged. Of its checks, the first three, items 178, 180
+and 179, the toasts' holds, are the app's alone, made with the module Foundry has, and module 0.62.0
+changes none of them; the other five are made with module 0.62.0 in Foundry, which each of their
+items needs, item 182's picker an app that reads its mark too. Of batch 22, only where the roll
+results and the turn's card lie under a press, a resting pointer and a resize, what a transformation
+Midi-QOL makes only at its targets asks and posts, an attack's Hit or Miss under dnd5e 6, a held
+part's damage chip, a constant companion's tabs and the words and places in Foundry's settings
+window change anything at the table. The tests, the e2e and the module's harness add no check. With
+module 0.62.0, v0.61's check 15 ends otherwise: the row's chip shows 4d10, the level held's, as
+check 6 says.
 
-**To check at the table before module v0.62.0 is tagged** (built and tested in Chromium against
-stand-ins only), with dnd5e 5.3.3, and 6.0.5 or Midi-QOL v14.0.x where a check says so:
+**To check at the table** (built and tested in Chromium against stand-ins only), with dnd5e 5.3.3,
+and 6.0.5 or Midi-QOL v14.0.x where a check says so:
 
 1. **A press on a stepped roll result** (item 178): on a laptop with Chrome, Tab onto a control
    under a waiting roll result, so that the results step below it; then click its Roll damage, and
@@ -831,7 +832,7 @@ owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its ite
 2026-12-15, so the batches left were to come 19, 20 and then 18, as usage allows. On 2026-12-21, on
 the owner's word, 22 was set, the fix-ups found building 19 and 20, to be built next; 18 waits on
 the owner's calls. Item 188 joined 22 that day, and item 194 on 2026-12-23, each on the owner's
-word.
+word. That day too, with 22 released, 23 was set on the owner's word, to be built next, ahead of 18.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -921,7 +922,14 @@ word.
     planned in [docs/plans/batch-22/constant-tab.md](docs/plans/batch-22/constant-tab.md). Item 194
     (the Foundry settings' words short, the Player actions tab one list) joined it on 2026-12-23, on
     the owner's word, once its pull requests were open. Done, in [CHANGELOG.md](CHANGELOG.md)'s
-    v0.62.0-rc.
+    v0.62.0.
+23. Items 190, 191 and 192, what a spell does after it's pressed: a use's result kept under the row
+    it was used from, a description's roll link that repeats its row's own roll, and a rolling
+    activity kept behind the expand; items 187 and 189, what batch 22 left of a held spell's later
+    parts and of a constant companion's one tab; and items 168, 169, 171 and 172, four small fixes:
+    a long name running off a phone's screen, straight apostrophes, three buttons that ask first and
+    don't say so, and focus as the Magical Recipe Book closes. Set on 2026-12-23, on the owner's
+    word ("Start batch 23"), ahead of 18, planned in docs/plans/batch-23/.
 
 **Found while untangling the module's imports**
 
@@ -1331,14 +1339,15 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      campaign's name with no space to break at, too long for a phone's line, runs past the screen's
      edge, as the line's did before it. In a Chromium check of that line, an unbroken name of 33
      characters ran 27 px past without the class and fit with it; the two notices weren't measured.
-     Older than batch 17. Found reviewing item 107's line. In no batch yet.
+     Older than batch 17. Found reviewing item 107's line. In batch 23, on the owner's word of
+     2026-12-23.
 169. **Straight apostrophes under why there's no sheet and in Not connected:** the titles drawn
      while a character's sheet hasn't come, "Thorin's sheet is too large to send" and "Thorin's
      sheet hasn't arrived" (`src/features/table/components/no-sheet/no-sheet.tsx:140` and `:148`),
      and Not connected's "Erebor's characters" (`not-connected.tsx:11`) keep a straight apostrophe,
      where the app's words have a curly one (’). On the absent player's page with no sheet yet, the
      title sits under the line's "Vex’s". Left for a sweep of the app's words. Older than batch 17.
-     Found reviewing item 107's line. In no batch yet.
+     Found reviewing item 107's line. In batch 23, on the owner's word of 2026-12-23.
 170. **Jest's companions integration file past its timeout under load:**
      `src/features/table/__tests__/game-table.companions.integration.test.tsx`, which batch 17
      didn't change, has cases that run past Jest's 5 s timeout on a loaded machine. In a stress run
@@ -1361,7 +1370,8 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      of their own (`ConfirmModal`) before they act, but lack `aria-haspopup='dialog'`, which batch
      17 gave every `ConfirmDialog` button and which the concentration chip and an effect's Delete
      already carry. So a screen reader doesn't say they open a dialog, as it does of the rest. Older
-     than batch 17. Found checking batch 17's documents against the code. In no batch yet.
+     than batch 17. Found checking batch 17's documents against the code. In batch 23, on the
+     owner's word of 2026-12-23.
 172. **The Magical Recipe Book opened without a sheet drops focus as the sheet comes:** while a
      character's sheet hasn't arrived, its player opens the book from Configure Magical Cookbook
      under why there's no sheet (`useCookbookEntry(view.sheet ? undefined : cookbook)`,
@@ -1370,7 +1380,8 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      (`src/features/cookbook/hooks/use-cookbook-entry.ts:38`), but focus goes back only to a button
      still on the page (`:66-77`), so it's left on the page, where Give back's confirm, opened from
      the same view, gives it to the cog since batch 17. Older than batch 17. Found in batch 17's
-     documents pass, from a note of the lane that built Take back. In no batch yet.
+     documents pass, from a note of the lane that built Take back. In batch 23, on the owner's word
+     of 2026-12-23.
 173. **Focus after Give back from the lent page is left to the navigation:** a guest's Give back
      from a lent character's page, in its cog or under why there's no sheet, ends the loan and
      leaves by `giveBackAndLeave`'s redirect, replacing the page's address with their own
@@ -1425,13 +1436,13 @@ Item 176, a use's card under dnd5e 6 without Midi-QOL naming the Gamemaster's ta
 
 Item 183, under dnd5e 6 a roll's kind lost where the module's own dnd5e flags are on its message,
 seen while planning too and held by batch 20's plan for its documents pass
-(`docs/plans/batch-20/README.md:430-435`), is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+(`docs/plans/batch-20/README.md:430-435`), is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0.
 
 **Found while building Batch 19**
 
 Items 178, 179 and 180, a mouse's press on a stepped roll result lost, what comes under the turn's
 card while it holds left under it, and a press the moment the pointer reaches a stepped card sending
-it back, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+it back, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0.
 
 **Found while building Batch 20**
 
@@ -1441,12 +1452,12 @@ found in review of item 174's later parts (`docs/plans/batch-20/cast.md`'s risks
 2026-12-17 (Eastern), "Fix it in batch 20", is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
 Item 182, a transformation finished from its card refused at no one under Midi-QOL, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0.
 
 Item 183, seen while planning batch 20, is under "Found while planning Batch 20".
 
 Item 184, a held part's row showing its damage chip at the spell's own level, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0.
 
 **Found while planning Batch 22**
 
@@ -1467,12 +1478,12 @@ Item 184, a held part's row showing its damage chip at the spell's own level, is
 187. **A held utility part's own roll at the spell's own level:** while a spell is held at a higher
      level, a later utility part's own roll (`rollFormula`) is sent at the spell's own level, as
      item 184's damage chip was. Found planning item 184 (`docs/plans/batch-22/held-damage.md`). In
-     no batch yet.
+     batch 23, on the owner's word of 2026-12-23.
 
 **Asked for on 2026-12-21, after the last session**
 
 Item 188, a constant companion given a second tab when another token of it is placed, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0.
 
 **Found while planning item 188**
 
@@ -1487,7 +1498,8 @@ Item 188, a constant companion given a second tab when another token of it is pl
      dnd5e's copy, sibling copies of one NPC with it, and counts a token reached only that way where
      one of its characters' players owns it in Foundry; with a harness case of its own, about a day.
      The owner chose on 2026-12-21 to leave it to a later batch ("Later batch (Recommended)"). Found
-     planning item 188 (`docs/plans/batch-22/constant-tab.md`). In no batch yet.
+     planning item 188 (`docs/plans/batch-22/constant-tab.md`). In batch 23, on the owner's word of
+     2026-12-23.
 
 **Asked for on 2026-12-21, after the last session, about a spell row**
 
@@ -1508,7 +1520,7 @@ Item 188, a constant companion given a second tab when another token of it is pl
      toasts alone. App only, with nothing new from the module. Help's "Tap a damage or healing
      number on its own to roll just that" (`src/features/help/constants.ts:45`), untrue of a number
      that casts, is reworded with it. About 2 days. The owner chose on 2026-12-21 to leave it to a
-     later batch ("A later batch (Recommended)"). In no batch yet.
+     later batch ("A later batch (Recommended)"). In batch 23, on the owner's word of 2026-12-23.
 
 **Found while looking into item 190**
 
@@ -1519,12 +1531,13 @@ Item 188, a constant companion given a second tab when another token of it is pl
      and nothing used. The standard packs' False Life has none, but imported, premium and homebrew
      items may. The owner's table met one on 2026-12-21: asked what was green to press in that False
      Life's opened row, the owner answered "Green in the text", so its healing was likely rolled
-     twice, the second time without the cast. Found looking into item 190. In no batch yet.
+     twice, the second time without the cast. Found looking into item 190. In batch 23, on the
+     owner's word of 2026-12-23.
 192. **A rolling activity kept behind the expand:** a row's chip is its first activity's; its other
      activities (`otherActivities`, `src/features/sheet/components/action-entry/utils.ts:184`), a
      damage activity after a spell's cast for one, are drawn only in the opened row, so a roll among
      them is hidden as item 190's player thought False Life's was. Found looking into item 190. In
-     no batch yet.
+     batch 23, on the owner's word of 2026-12-23.
 
 **Found while building Batch 22**
 
@@ -1549,7 +1562,7 @@ Item 188, a constant companion given a second tab when another token of it is pl
 
 Item 194, the module's settings window made concise, a campaign's Player actions tab one list with
 one box for its creatures and nothing changed in what can be set, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0.
 
 ## v1.0
 
