@@ -4,6 +4,18 @@ Part of [batch 22](README.md), which wins where the two differ. Module scripts a
 where the rename lane moves no line; dnd5e's at its pinned 5.3.3 and 6.0.5 in the module's
 `.cache/dnd5e/`.
 
+Changed on 2026-12-23 to match the build: the module commit landed as 9959f5c and its paired e2e
+commit as 0f40f10 (README.md). Two departures, from the reviews. A forward isn't given its target's
+own damage: dnd5e casts a forward's spell at the level it would by default, the spell's own or a
+Pact Magic spell's pact slots', so `forwardRolls` works out that level once and `activityRolls`
+labels the damage at it, never at the level held, with no copy made where it's the spell's own:
+Thorin's forward stays 2d6, and Wren's, by her pact slot, is 4d6. 9959f5c's message still says a
+forward keeps its target's own. And a part that heals is at the level held as a damage part is: the
+stand-in labels a heal activity's healing at its item's scaling too, and case 15 gains a fifth part,
+a ward that heals 1d8 and a die a level, 3d8 held at the 3rd and 2d8 at the 2nd. A held part's
+damage is taken from its own part of the copy, and is its own where the copy can't be had. `summons`
+wants 81, 71, 80 and 63, and with the module at c8d6d62 fails at 41 of 81, the chip 3d8.
+
 ## The item
 
 184 (`ROADMAP.md:1428`): while a character concentrates on a spell held at a higher level, its later
@@ -40,6 +52,8 @@ the game, or the game doesn't take uses, the chip has no use to make (`onUse`,
   waits on `tablingHeldAt`.
 - **`forwardRolls`** (`:1555-1580`): a forward is never held, so it keeps its target's own `damage`:
   `damage: damageOf(target)` beside the `consumesSlot` and `heldAt` it already drops.
+  Changed on 2026-12-23 to match the build: never held, but at the level it casts its spell at, not
+  its target's own (above).
 - **`test/fvtt/activity5e.mjs`, the stand-in:** it copies the `labels` it's given and derives none
   (`this.labels = deepClone(data.labels ?? {})`, `:567`). An activity whose item's
   `flags.dnd5e.scaling` is above 0, with damage parts, labels each part in place of any given
@@ -55,6 +69,10 @@ the game, or the game doesn't take uses, the chip has no use to make (`onUse`,
   assertion reads it today (`:615` and `:1042` read its `tableDamage` and roll), and the other
   fixtures with an item's scaling, `test/fvtt/uses.mjs:264` and `test/fvtt/feature-slots.mjs:183`,
   have no damage.
+  Changed on 2026-12-23 to match the build: as `prepareDamageLabel` labels a part, `damageType` is
+  its type only where it has one type alone, else `null`, and `label` the formula and the names of
+  all its types, joined as a list (`scaledLabel`, `test/fvtt/activity5e.mjs:237-252` at 0a650d0); a
+  heal activity's healing is labelled so too.
 - **The app:** nothing. It shows and rolls the row's `damage` as sent ("Calls made").
 
 ## The commits, in order
@@ -68,6 +86,9 @@ the game, or the game doesn't take uses, the chip has no use to make (`onUse`,
    `e2e/summons-e2e.mjs:241-243`'s Conjure Animals save is for the same reason. Case 15's existing
    assertions read `tableDamage`, which `alonePlanOf` works out from the parts, not the labels
    (`tableDamageOf`, `scripts/sheet-rolls.mjs:491-510`), and don't move.
+   Changed on 2026-12-23 to match the build: the "Since module 0.62.0" sentence is a comment line of
+   its own in the block above the `companions` and `alone` runs (`test/harness-all.sh:92` at
+   0a650d0), and says a forward's damage is at its cast's level too.
 2. **App, paired, `test(e2e): summons 8b, the held save's chip at the level held (184)`:**
    `e2e/summons-e2e.mjs` part 8b, which already reads the held save's damage chip (`damageChip`,
    `:862`; its name, `:874`), checks that name holds 4d8 while the 2024 Conjure Animals (the
@@ -101,6 +122,10 @@ the game, or the game doesn't take uses, the chip has no use to make (`onUse`,
   record").
 - **One clone per held row** as a sheet is built: only rows of a spell its character concentrates
   on, a handful.
+  Changed on 2026-12-23 to match the build: at least two clones per held row, as `rollsIfAny` reads
+  an item's rows twice where it's given the sheet's descriptions, as the Features, Inventory and
+  Spells tabs give them: once to see whether it rolls anything, then with the descriptions. Keeping
+  one clone per item through a build was declined, as it would add state (held-damage-break-r1-04).
 
 ## Questions for the owner
 

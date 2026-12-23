@@ -3,6 +3,20 @@
 Part of [batch 22](README.md), which wins where the two differ. The app's code is cited at e601969.
 The app alone: nothing here needs the module, and it holds with any.
 
+Changed on 2026-12-23 to match the build: the three fixes landed as 94c9de7, a6e9b32 and d2a556d,
+and the e2e commit as 02f2ef4 (README.md). Beyond the plan, from the reviews: presses are kept by
+their pointer, so a second finger's release ends no press of the first; a `contextmenu` ends every
+press, where a menu takes the release; a lower start that came during a press, or with focus in the
+card, is followed down as the press ends or focus leaves, only under the pointer, never up, and
+noted; a resize places them through a hold by the frame's measure; `inToastArea` is shared from
+`src/utils/toast-place.ts`; and the companion's pane hands up the row only while it's shown and not
+ready, `NoSheet` told whether it's shown. `endturn` part 9 sends the move onto the card's words and
+the press there together by the DevTools protocol, the 300 ms rest taken out. Proofs on scratch
+builds: with commit 1's holds taken out, `toasts` fails at 28 of 161, and `endturn` at 36 of 87 in
+five runs of five; with `orientationchange` and the resize's mark taken out, or the mark cleared at
+its first frame rather than its second, `endturn` at 37 of 87; with commit 2's following taken out,
+at 38 of 87.
+
 ## The items
 
 - **178** (`ROADMAP.md:1371`): where the roll results have stepped below a control with keyboard
@@ -127,6 +141,13 @@ through `useHandSheetPlace` (`src/hooks/use-toast-place.ts:29-41`, today called 
 `character-pane.tsx:204` alone), so the card starts below the companions' row, not over it. Once a
 companion's sheet comes, its own pane's tabs are handed up as today, and commit 2 takes the card
 down to them under a resting pointer. Without companions there's no row, and nothing changes (Q9).
+
+Changed on 2026-12-23 to match the build: `CreatureSwitcher` hands its outer element up through a
+callback `ref` prop, called from a layout effect with the element as it's drawn and with `null` as
+it goes (`creature-switcher.tsx:56-64` at cda727b), not a ref merged with the layout's: ESLint's
+`react-hooks/immutability` forbids assigning to the ref `useSwitcherLayout` returns. So
+`CreatureSheets` holds the row's element in state (`creature-sheets.tsx:102-103`) and passes it down
+as `switcher`.
 
 ### Commit 4: the e2e
 
@@ -321,6 +342,10 @@ the first time while the card shows: it comes below the companions' row.
 - **A release never heard** (a press dragged out and let go elsewhere): `pointercancel`,
   `lostpointercapture` and the window's `blur` end the hold, each tested; at worst the toasts stay
   put until the next press or focus change.
+  Changed on 2026-12-23 to match the build: a `contextmenu` ends every press too (d6d8732, folded
+  into 94c9de7), where a menu takes the release; a change of focus ends none, so at worst the toasts
+  stay put until that pointer's next release, the window's blur or a context menu, a resize or a
+  turn still placing them.
 - **Focus held in the results after a click** keeps them stepped until focus moves; the next Tab or
   click measures. They still follow the turn's card and the prompts meanwhile, so one may move from
   under the pointer as the card comes or goes. Q8's third answer drops the focus hold, if you'd

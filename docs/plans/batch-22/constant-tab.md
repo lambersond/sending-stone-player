@@ -9,6 +9,20 @@ against the module's stand-ins and the likeliest end to end in the app, and from
 both module commits in a scratch copy of the module at dffd17a, run in the module harness ("Tests
 and proofs for the reviewer"); nothing of it is committed but this plan.
 
+Changed on 2026-12-23 to match the build: the module's commits landed as 5fa7455 and 0a650d0 and the
+app's e2e commit as cda727b, after `midi-someone`'s app commit, run with the module at 5fa7455
+(README.md). The order as built (0a650d0): one not given another player on the token first, in
+commit 1's two passes; among each, one not summoned among several at once; then the active scene's,
+then Foundry's order of scenes; within a scene, one in view before a hidden one, then the newest
+placed first. No combat rank: the owner answered on 2026-12-22, "Newest placed wins". Another
+player's token is an unlinked one whose own delta gives Owner to a user, not a Gamemaster, who plays
+none of the mark's characters; a user it doesn't know, the `default` level and anything below Owner
+don't count. `manyAtOnce` reads the profile the summon names, its count trimmed, "" or "1" one and
+anything else, a formula among them, several, and anything it can't find one. K37b, K39b, K43b and
+K43c join the planned cases; `companions`' three runs go from 107, 110 and 106 to 118, 121 and 117.
+Part 6 waits for the page's read after the summon, then watches the tabs through `SEEN_WITHIN` more;
+`constant` wants 25 in each of its three runs, and with the module at 3ce36f3 fails at 16 of 25.
+
 ## The item
 
 188, asked for by the owner on 2026-12-21 (Eastern), after the session before: "one thing I noticed
@@ -151,6 +165,9 @@ commits, in order").
   summoned among several at once, whose summon's profile places more than one, listed by rules 1 and
   2 as before" after "for those alone". The characters it's marked for, not its `of`: a summon of it
   by another character whose player owns its actor, as Vex's, is that character's still.
+  Changed on 2026-12-23 to match the build: from the documents pass, PROTOCOL.md gives the summon of
+  several as one "whose summon's profile's count is other than 1, one whose count is written as a
+  formula among them, though it may place one", as `manyAtOnce` reads a profile's count.
 - **Rule 4** (`:1035-1036`, "Since module 0.54.0 a constant companion's copy is listed once, as
   constant (rule 9)."), commit 1, gains "Since module 0.62.0, to a listener that answers 4, the
   other tokens of its lineage that rule 9 folds into it are listed in it, for the characters it's
@@ -169,6 +186,11 @@ commits, in order").
   scene, one not hidden before a hidden one, then a scene's tokens from its last in Foundry's order
   (the newest placed, where Foundry holds them in the order placed). Before 0.62.0, the active
   scene's first, then the first in Foundry's order of scenes, then of tokens."
+  Changed on 2026-12-23 to match the build: as `claim`'s second pass, already in commit 1, takes
+  such a token for any mark still without a copy, it was the copy where no token of it not so given
+  could be, not only where no other token was, as under the call "Another player's token, last";
+  commit 2's one sentence, as landed, says only that tokens not given another player come before
+  those that are.
 - **Additions within protocol 2** (`:1971`, after 0.61.0's, which end at `:3079`), commit 1: "Module
   0.62.0 lists a constant companion once, to a listener that answers `"companions": 4`: no other
   token of its lineage, nor any linked actor of that lineage its players own, is listed for the
@@ -181,6 +203,10 @@ commits, in order").
   a summon of several being listed as before; then the active scene's, then Foundry's order of
   scenes; within a scene, one not hidden first, then a scene's tokens from its last
   ([Companions](#companions), rule 9). Only values change."
+  Changed on 2026-12-23 to match the build: from the documents pass, commit 1's entry says such a
+  token is its copy "only where no token of it not so given can be", as `claim`'s second pass takes
+  one for any mark still without a copy, even beside a summon another character made; and commit 2's
+  names among the summons of several "one whose profile's count is written as a formula".
 
 `PROTOCOL_VERSION` doesn't change. **An older app** (companions 3 or less) is listed byte for byte
 as today: nothing is folded where `constant` is false. **An older module** with this app: nothing
@@ -217,6 +243,11 @@ changes, the app's part being a check.
   It's read from the token's own delta, not its actor's ownership: a world NPC's owners are rule
   2's, the same for every unlinked token of it, and a Gamemaster's Owner never counts. Where Bob's
   is its only token, it is the copy, as today.
+  Changed on 2026-12-23 to match the build: as `claim`'s second pass takes such a token for any mark
+  still without a copy, it's the copy where no token of it not so given can be, not only where no
+  other token is: beside a summon of it by another character, which `summonerOf` keeps from the
+  mark, the first token given another player is the copy; and so for commit 1's words under "The
+  design, by file".
 - **Not in this batch, the owner's choice ("Later batch (Recommended)"):** the rarer lineages, item
   189, in no batch yet: a lineage read either way round where one end is dnd5e's copy (where dnd5e's
   copy is the one marked, dragging the NPC it was made from; a linked NPC a player owns whose clone
@@ -271,6 +302,9 @@ None of the four is open. One more, found by the critics on 2026-12-21 and not a
 owner's call: whether a token in the active combat should outrank the newest placed ("Risks"). It
 gates module commit 2; with no answer by then, it's built as planned, with no such rank: the newest
 placed, the active scene's first.
+
+Added on 2026-12-22, on the owner's word: asked and answered that day at 7:51 AM Eastern, "Newest
+placed wins": no rank for a fight, whether or not another token of it is in a combat. None is open.
 
 ## Tests and proofs for the reviewer
 
@@ -401,6 +435,8 @@ placed last: the pin stays on its own player's, that token on the other characte
   would keep the pin on the fighting one; it's the owner's call, not taken here, as "Newest placed
   (Recommended)" answered a re-summon beside an old token, not one in a fight. "To check at the
   table" tries it.
+  Added on 2026-12-22, on the owner's word: no such rank, "Newest placed wins"; End Turn is refused
+  on the old token's turn, as chosen ("Questions for the owner").
 - **Newest placed rests on Foundry's order of a scene's tokens** ("Calls made"), after a relaunch
   most of all; were it otherwise, the pin would take another token of the same creature, and still
   one tab.
@@ -412,6 +448,13 @@ placed last: the pin stays on its own player's, that token on the other characte
 - **Another player's token is read from its own delta's ownership:** one given to another player
   through its world actor (rule 2's owners, the same for every unlinked token of it) isn't left for
   last, as no token of that actor is more another player's than the rest.
+
+Changed on 2026-12-23 to match the build: a summon by one of the constant companion's own characters
+whose delta gives another player Owner folds into the one tab, listed on no row of its own, a summon
+being its summoner's alone; but as another player's token it's passed by until the second pass,
+ranked after the rest, so an older plain token on another scene is the copy, away from the scene in
+play (companions K43c, `test/fvtt/companions.mjs:3723-3745` at 0a650d0, from fix bcefb01 on
+behaviour review constant-tab-behaviour-r1-1). Alone, the summon is the copy, listed once.
 
 ## Overlaps
 

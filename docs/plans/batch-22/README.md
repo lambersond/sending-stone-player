@@ -66,6 +66,20 @@ Changed on 2026-12-21 to match the landing: the rename lane landed on
 936d0bc and b2d5b20 (from b771345, 8e37ccf and 4c57026), trees unchanged, pushed and not yet
 merged; each lane starts from those heads.
 
+Changed on 2026-12-23 to match the build: each lane started from those heads, and the batch landed
+beside them on branches of its own, neither yet pushed. The module's six commits are on
+`b22-mod-land`, from dffd17a: c8d6d62 (183), 9959f5c (184), 571327a and 3ce36f3 (182), and 5fa7455
+and 0a650d0 (188). The app's eight are on `b22-app-land`, from a36aa59, this plan's last ROADMAP
+commit: ab7f710 (183's e2e), 0f40f10 (184's), 94c9de7, a6e9b32 and d2a556d (178 to 180), 02f2ef4
+(their e2e), d550ab2 (182's picker) and cda727b (188's e2e), the last landed after d550ab2, where
+the order of work put it beside its module commit, and run with the module at that commit all the
+same. Each review's fixes are folded into the commit they fix, but for three hunks of fix db10238 in
+`test/fvtt/in-foundry.mjs`, inside F27 (its comment's Requires Targets clause, Shape of the Bear
+refused at no one under "always", and F27's ok line), which landed in 3ce36f3, the commit that makes
+F27, not in 571327a, the one its "Folds into" names, whose guard and 60 runs pass without them. This
+file's cites stay as they were; each area plan's lines that begin "Changed on 2026-12-23 to match
+the build" say where the build went otherwise, and the sections below give the counts as built.
+
 ## The plans
 
 - [`toast-holds.md`](toast-holds.md): items 178, 179 and 180, the app's toasts: what holds them
@@ -155,6 +169,9 @@ Each area plan holds its design whole; in short:
 
 Added on 2026-12-21, on the owner's word: the row `constant-tab`.
 
+Added on 2026-12-22, on the owner's word: `constant-tab`'s "one more open" was answered that day,
+"Newest placed wins" ("Owner questions"); none is open.
+
 ## Lanes and order of work
 
 Step 0 is the rename lane, landed in both repositories. Then two lanes side by side, each heavy
@@ -196,6 +213,12 @@ The PROTOCOL.md entries under "Additions within protocol 2" go in landing order,
 
 Added on 2026-12-21, on the owner's word: `constant-tab`'s three rows in the table above, and 188's
 two entries after 182's two.
+
+Changed on 2026-12-23 to match the build: the commits landed in the order the landing paragraph
+above gives, `constant-tab`'s e2e commit (cda727b) last, after `midi-someone`'s app commit
+(d550ab2), not among lane 1's rows. And `midi-someone`'s app commit was built in lane 1, not lane 2,
+beside its module commits: on `b22-mod-app` as 002f6f7, fixed there by lane 1's minors, 8c06021 and
+1ae33d0.
 
 ### Files areas share
 
@@ -246,6 +269,14 @@ Each module commit writes its PROTOCOL.md entries with its code (module CLAUDE.m
   (`:1035-1036`) and 8 (`:1052-1053`), each deferring to rule 9; and rule 9's first bullet
   (`:1062-1063`), the order, a token given another player on it after every other. Two entries.
   With them, eight places and six entries.
+  Changed on 2026-12-23 to match the build: 14 places and six entries. The places, by `PROTOCOL.md`
+  at 0a650d0: the answer's features cell (`:24`); the actions cell twice (`:477`), `someone` and
+  `damage`; `heldAt`'s row (`:527`); What an item rolls' sentence on a forward, at the level it
+  casts its spell at (`:634`); Companions' rules 4 (`:1037-1038`) and 8 (`:1056`) and rule 9's two
+  bullets (`:1066`, `:1094`); the chat message's `messageType` and `roll` rows (`:1289`, `:1290`);
+  "Uses finished in Foundry" once for each of 182's commits (`:4111`, `:4121`); and Transformations'
+  bullet on Midi-QOL's own, one on its user alone cast at the user's token under Requires Targets
+  too (`:4169`).
 
 `PROTOCOL_VERSION` doesn't change: nothing a listener must adapt to.
 
@@ -301,6 +332,22 @@ differ:
   and three assertions changed with the order, K29's, K32's and K34's, each still one token a mark,
   its own actor's first. Still no harness or run added. 188 adds no Jest case.
 
+Changed on 2026-12-23 to match the build: the cases are as planned, with what the reviews added.
+`chat6` goes from 8 checks to 13, its block holding too a typed card whose `system` names its item
+and activity over its flags', a typed message whose flags name another kind, and, with Midi-QOL
+marked active, the module's own attack on an activity not Midi's told as dnd5e's own attack is with
+Midi-QOL, by dnd5e's highlight at one pick and not at two. `area-check`'s two `DND5E6=1` runs go
+from 15 and 20 to 16 and 21. `alone`'s case 15 gains a fifth part, a ward that heals, its healing at
+the level held as a damage part's is, and its forward is at the level it casts the spell at, Wren's
+4d6 by her pact slot (`held-damage.md`). `in-foundry`'s four runs go from 37, 41, 37 and 40 to 38,
+44, 38 and 43: F26 also casts Shape of the Self, and Shape of the Bear on its user alone, at
+Thorin's token under Requires Targets "always", and posts Ward of the Self, another module's kind on
+its user alone, at no one; F27 refuses Shape of the Bear at a creature at no one under "always", and
+holds Elowen's sheet beside Thorin's and a heartbeat's answer of 3 (`midi-someone.md`).
+`companions`' three go from 107, 110 and 106 to 118, 121 and 117, K37b, K39b, K43b and K43c beside
+the plan's (`constant-tab.md`). `npm test` passed 3,956 checks at 0a650d0, where v0.61.0 passed
+3,908; still 59 harnesses and 148 runs.
+
 ### Jest
 
 Colocated and nonredundant (the app's CLAUDE.md §8). `toast-holds`: about a dozen cases in
@@ -317,6 +364,18 @@ rows with `someone` from the mark, `asks` with the mark and no combat, an integr
 `transforms.integration.test.tsx` (the picker opened, no No target and no Cast), the activity
 schema, and the route test's answer with the golden routes snapshot.
 
+Changed on 2026-12-23 to match the build: `use-clear-of-focus.test.ts` takes 23 cases, and
+`roll-toasts`, `turn-toast` and the companions' integration file four each, among them a second
+pointer's release ending no press of the first, a context menu ending a press, and a lower start
+that came during a press, or with focus in the card, followed down as it ends (`toast-holds.md`).
+`midi-someone`'s: five in `transforms.test.ts`, five in the picker's `utils.test.ts` and four in
+`use-picker.test.tsx`, a marked use that names no kind it affects listing the fight among them; the
+integration case a marked Shape of the Bear, a spell's, as the module marks only a spell's; one in
+`uses.test.ts` and one in the schemas'. In all 463 suites and 12,654 tests, where v0.61.0 had 462
+and 12,602, the snapshots 617 as before, the routes golden's changing in `inFoundry`'s value alone.
+The landing's first whole run timed out in two older files while other checks ran beside it, and
+passed run again alone and whole: item 193 ("Found items to record").
+
 ### The e2e
 
 Each change lands with its area, paired where it reads new module behaviour. Wants are set as built,
@@ -332,6 +391,17 @@ from each run's own count; these are the plan's:
 | `constant`, the runs where part 6 runs (`:384-386`) | 24, 24 (`MIDI=1`), 24 (`DND5E6=1`)                  | Part 6: a second token of dnd5e's copy summoned onto the den while the arena's is the one used, no tab of its own. 25 each; `SKEW=053` (`:387`) skips part 6 and stays 7.                                                                                                                                                                                                                              | constant-tab |
 
 Added on 2026-12-21, on the owner's word: the row `constant`.
+
+Changed on 2026-12-23 to match the build: the wants as set. `results DND5E6=1` 13. `summons` 81, 71,
+80 and 63, `SKEW=053`'s 6 and `SKEW=057`'s 38 unchanged. `toasts` 161, T10a's two presses at 390
+and 768. `endturn` 87, 91 and 87, `SKEW=035`'s 5 unchanged, part 9's press on the card's words sent
+with the move onto them by the DevTools protocol in one go, the 300 ms rest taken out. `constant` 25
+in each of its three runs, `SKEW=053`'s 7 unchanged, part 6 waiting for the page's read after the
+summon, then watching the tabs through `SEEN_WITHIN` more. With the module just before each item's
+commit, `results` fails at 2 of 13, `summons` at 41 of 81 and `constant` at 16 of 25. At the
+landing, on a fresh build of cda727b with the module at 0a650d0, 87 runs passed at their wants first
+time, as did 24 paired runs at the landed module commits; `lanes.conf` and `skew.conf` are
+unchanged, and no shot is new.
 
 "64 suites, 152 runs" (`e2e/README.md:5`) stays.
 
@@ -372,6 +442,11 @@ whose turn End Turn in the app then still ends (`constant-tab.md`, "Risks")? Opt
 a fight, the newest placed as answered (the plan's); a token in the active combat first. It gates
 `constant-tab`'s module commit 2; with no answer by then, the plan's is built.
 
+Added on 2026-12-22, on the owner's word: answered that day at 7:51 AM Eastern, "Newest placed
+wins": no rank for a fight, the newest placed taking the pin mid-fight too, whether or not another
+token of it is in a combat, as planned and built (`constant-tab.md`, "Questions for the owner").
+None of item 188's is open.
+
 ## To check at the table (draft)
 
 For v0.62's "To check at the table", which the documents pass writes: built and tested against
@@ -397,6 +472,8 @@ real reading.
    turns the caster, as dnd5e 6 would; cast so at no one, its slot or use is watched: if Midi
    transforms no one and spends it all the same, Q3 is answered anew. A marked Midi transformation
    on its caster alone, as Wild Shape is, is cast at the caster.
+   Changed on 2026-12-23 to match the build: its row reads "Gamemaster transforms", the app's words
+   for a transformation the Gamemaster finishes in Foundry from its card, not Used in Foundry.
 5. **Item 183, at a dnd5e 6 world:** an attack from the app at two targets shows Hit or Miss on each
    in the app's chat; one under total cover shows Miss. The app's table view names the attack's row
    and its damage's by their action and the item, as at a dnd5e 5 world. With Midi-QOL there too,
@@ -411,6 +488,19 @@ real reading.
    pin moves to the one in view; show it again, reload, then relaunch the world: the newer still,
    else Foundry's order isn't the order placed. Summon it again in a fight: the pin moves to the new
    token, and End Turn is refused on the old one's turn.
+
+Changed on 2026-12-23 to match the build: ROADMAP.md's v0.62 section holds these seven, in this
+order, each made true of the build. Check 3's turned phone places the card at once, below the
+header. Check 4's picker says "No encounter, so there’s no one to target.", and the one on its
+caster alone is cast at the caster under Requires Targets too. Check 4's row reads "Gamemaster
+transforms", not Used in Foundry. Check 5 under Midi-QOL says the app's attack is Midi's, its
+activities in dnd5e's place by default, its card telling each target's Hit or Miss where Midi shows
+its hits, which item 183 doesn't change; and, with Replace dnd5e activities off, that it's told as
+dnd5e's own attack is with Midi-QOL: at one target by its total's highlight, at two each target's
+only where players are told every result. Check 6 ends with the chip at 3d10 again once
+concentration ends. Check 7 says End Turn is refused on the old token's turn, as chosen on
+2026-12-22, and adds one more token given another character's player: the pin stays, and that token
+is on the other character's row.
 
 ## Risks
 
@@ -437,6 +527,10 @@ real reading.
 - **A held part's label from a scaled clone** costs a clone per held row as a sheet is built, as
   `stepCost` and `forwardCount` already do (`scripts/sheet-rolls.mjs:1169`, `:1670`); only rows of a
   spell its character concentrates on, a handful.
+  Changed on 2026-12-23 to match the build: at least two clones per held row, as `rollsIfAny` reads
+  an item's rows twice where it's given the sheet's descriptions, as the Features, Inventory and
+  Spells tabs give them: once to see whether it rolls anything, then with the descriptions. Keeping
+  one clone per item through a build was declined, as it would add state (held-damage-break-r1-04).
 - **Added on 2026-12-21, on the owner's word, a token folded into a constant companion's tab is no
   one's companion** (188): not seated after its character in Foundry's initiative, its saves not
   asked in the app, its chat lines not marked as the companion's, its turn not one End Turn in the
@@ -445,6 +539,7 @@ real reading.
   holding a scene's tokens in the order placed, which the stand-in does and nothing here shows of
   Foundry after a relaunch; and no hook lists anew on an item, so a summon profile's count changed
   reaches the app with the next list (`constant-tab.md`, "Risks").
+  Added on 2026-12-22, on the owner's word: no such rank, "Newest placed wins" ("Owner questions").
 
 ## How the batch is built and checked
 
@@ -563,6 +658,13 @@ rarer lineages a constant companion's tab doesn't yet fold in (where dnd5e's cop
 dragging the NPC it was made from, or a sibling copy dnd5e makes of it; where the NPC marked is a
 sidebar Duplicate of the homebrew NPC the summon names, dnd5e's copy of that NPC), "Later batch
 (Recommended)": recorded in ROADMAP.md with 188, "In no batch yet."
+
+Changed on 2026-12-23 to match the build: the three above are ROADMAP.md's items 185 to 187, under
+"Found while planning Batch 22". One more was found building it, item 193, under "Found while
+building Batch 22", "In no batch yet": two older Jest files, the spells tab's and the manual dice
+file's, whose cases ran past Jest's 5 s timeout in the app landing's first whole run, while the type
+generation, the type check and ESLint ran beside it on 4 cores, and passed run again alone and
+whole.
 
 ## The size
 

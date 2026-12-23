@@ -4,6 +4,25 @@ Part of [batch 22](README.md), which wins where the two differ. Module scripts a
 where the rename lane moves no line; the app's at e601969. Midi-QOL's source isn't in the tree:
 what's said of Midi is the module's own reading of it and its stand-in, `test/fvtt/midi-fake.mjs`.
 
+Changed on 2026-12-23 to match the build: the module's commits landed as 571327a and 3ce36f3 and the
+app's as d550ab2 (README.md). Beyond the plan, from the reviews: Midi-QOL's own transformation on
+its user alone is made under Midi-QOL's Requires Targets too, wherever it applies, `prepareUse`
+returning `atUser` and `midiRefusal` leaving the user's token it draws out of its count; F26 also
+posts Ward of the Self, another module's kind on its user alone, at no one; F27 refuses Shape of the
+Bear at a creature at no one under Requires Targets "always", and holds Elowen's sheet beside
+Thorin's at 3, a heartbeat's answer of 3 sending Thorin's sheet once more; and F22's Riddle of Stone
+under Requires Targets "always" carries no `someone` at 3. In the app, `picksTargets` takes a use
+made only at someone as picking targets whatever it affects, so a marked one that names no kind it
+affects lists the fight; and the integration case is Shape of the Bear, a spell's, as the module
+marks only a spell's, a feature's Midi transformation never being used as it is. `in-foundry`'s four
+runs go from 37, 41, 37 and 40 to 38, 44, 38 and 43; the summons suite's check of the answer reads
+`inFoundry: 3`, no count changing. Three hunks of fix db10238 in `test/fvtt/in-foundry.mjs`, inside
+F27 (its comment's Requires Targets clause, Shape of the Bear refused at no one under "always", and
+F27's ok line), landed in 3ce36f3, the commit that makes F27, not in 571327a, the one their "Folds
+into" names; 571327a's guard and 60 runs pass without them. And the app's commit was built in lane
+1, not lane 2, beside the module's: on `b22-mod-app` as 002f6f7, fixed there by lane 1's minors,
+8c06021 and 1ae33d0, then landed after `toast-holds`' four (README.md's commit table).
+
 ## The item
 
 182 (`ROADMAP.md:1417`): Midi-QOL transforms only its targets, so the module refuses a
@@ -261,6 +280,14 @@ Commits 1 and 2 land in lane 1 after `roll-kinds` and `held-damage`; commit 3 in
   wherever the refusal at no one is "target", Requires Targets' too, F22's row fails. The
   regression row and F13 aren't proofs.
 
+Changed on 2026-12-23 to match the build: a harness run stops at its first failing row, so two of
+the proofs above first fail a row before the one they name (midi-someone-break-r1-04). With
+`atUser`'s `asIs` arm taken out, the first Self row fails, Shape of the Self on its user alone; the
+mode `"form"` bear's Self row fails only with the loop reordered so that it comes first. With the
+predicate in `describeUse` replaced by `type === "transform"`, Shape of the Bear's row at a creature
+fails first, and in the `X=1` runs the format row; the agreement row fails only once the bear's row
+is taken out. Each row named does catch its change.
+
 ### Jest, in the app
 
 - **`transforms.test.ts`:** `someoneOf`, a table: `atOnce` alone, `someone` alone, both, neither, no
@@ -277,6 +304,13 @@ Commits 1 and 2 land in lane 1 after `roll-kinds` and `held-damage`; commit 3 in
 - **Proofs:** with `use-choices.ts` passing `atOnceOf(transform)` alone, the `whomOf` mark row
   through the hook fails; with the new `asks` line taken out, the `asks` row and the integration
   case fail; with the schema's `leftOut` dropped, the `false` row fails.
+
+Changed on 2026-12-23 to match the build: the `whomOf` rows through the hook can't be reached from
+`use-picker/utils.test.ts`, so they're in `use-picker/use-picker.test.tsx`, rendering `UsePicker`
+and so `useChoices`, its `renderPicker` given an `asIsTargets` option; `utils.test.ts` holds
+`whomOf` rows that work out `someone` as `use-choices.ts` does. And `asks` keeps `transformAsks` as
+it was, on `atOnceOf(transform)`: the new line beside it asks `someoneOf`, which holds for `atOnce`
+too, so both open the picker for such a use, and nothing else changes.
 
 ## Documents
 
@@ -295,6 +329,8 @@ that can be aimed at others goes with no one picked, and the card's Transform, c
 turns the caster, as dnd5e 6 would; cast so at no one, its slot or use is watched: if Midi
 transforms no one and spends it all the same, Q3 is answered anew. A marked Midi transformation on
 its caster alone, as Wild Shape is, is cast at the caster.
+Changed on 2026-12-23 to match the build: its row reads "Gamemaster transforms", the app's words for
+a transformation the Gamemaster finishes in Foundry from its card, not Used in Foundry.
 
 ## Risks
 

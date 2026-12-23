@@ -3,6 +3,19 @@
 Part of [batch 22](README.md), which wins where the two differ. Module scripts are cited at cdc24f2,
 where the rename lane moves no line; dnd5e's at its pinned 6.0.5 in the module's `.cache/dnd5e/`.
 
+Changed on 2026-12-23 to match the build: the module commit landed as c8d6d62 and its paired e2e
+commit as ab7f710 (README.md). The design held, total cover a Miss as called, with three things the
+reviews added, each held by a `chat6` case: a typed message's item and activity are its flags' only
+where its `system` names none; a typed message whose flags name another kind is still told by its
+type; and under Midi-QOL the module's own attack on an activity Midi hasn't taken over, which now
+has its roll, is told as dnd5e's own attack is with Midi-QOL, by dnd5e's highlight of its d20 at one
+target and at two not at all, unless players are told every result, as under dnd5e 5 with Midi-QOL.
+With Midi's activities in dnd5e's place, as by default, the app's attack is Midi's own, its card
+read by `midiHits` as before. So the check's "With Midi-QOL there too, the same" holds only for an
+attack Midi hasn't taken over, at one target, and ROADMAP.md's check 5 says both. `chat6` goes from
+8 checks to 13 and `area-check`'s two `DND5E6=1` runs from 15 and 20 to 16 and 21.
+`results DND5E6=1` wants 13, and with the module at dffd17a fails at 2 of 13.
+
 ## The item
 
 183 (`ROADMAP.md:1357`): under dnd5e 6, the module writes `flags.dnd5e` on a use's card and on its
