@@ -77,19 +77,26 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # kind, cast at the goblin and finished from its card, "You finish" at the Gamemaster's seat
 # (item 174); above Fireball's tick list, at both seats, that who the area catches can be checked in
 # Foundry (item 175). And a fourth run, with module 0.59.0 (below).
-run uses 220 SHOTS=$O/shots-uses
-run uses 218 MIDI=1 SHOTS=$O/shots-uses
+# v0.63 (item 190): what a use came to, in a line under its row, the row still closed: Cure Wounds'
+# at 390, in view with no sideways scroll, its total the one on Chat's card; Bless's in its place,
+# all of it in view though its row was at the foot of the page; Bless turned down by the game, why
+# said in the tray's words, and its × handing focus to its name; Hex's under the flame's name, then
+# its damage's, nothing beneath it moved from one to the other; Second Wind, among his favorites,
+# tapped twice in one spot in its own list, its row at the foot: used once, all of its line in view;
+# and at 1280 in the Table layout, a row of its own across the table.
+run uses 229 SHOTS=$O/shots-uses
+run uses 227 MIDI=1 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned
 # down; and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text; the
 # transformation Foundry's, in a table too; and of batch 20 only Fireball's picker, saying nothing
 # of the area, as 0.42.0 spends no slot from the app.
-run uses 142 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
+run uses 151 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 # Module 0.59.0, from before batch 20: all of it, the app's answers of format 2 turning nothing of
 # 0.59.0's off (Wild Companion's slot way, Shape of the Wolf used as it is), its tray naming no
 # Wolf, as 0.59.0 sends no `form`, and the app keeping no feature 0.61.0 says: Font of Magic's 1st
 # given back as 0.59.0 gives it, Vine Lash with nothing to cast, as 0.59.0 offers no use of a kind
 # it doesn't know, no area line. And the switch, the app's alone, as in the plain run.
-run uses 213 SKEW=059 MODULE=$O/module-0.59.0 SHOTS=$O/shots-uses
+run uses 222 SKEW=059 MODULE=$O/module-0.59.0 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts
 run prompts 25 MIDI=1 SHOTS=$O/shots-prompts
 run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027
@@ -126,9 +133,12 @@ run manualdice 18 SKEW=031 MODULE=$O/module-0.31.0 SHOTS=$O/shots-032
 # bring the plain and Midi-QOL runs to 260-330 seconds alone, near the usual limit of 400.
 # Module 0.44.0 (item 11): step 7b's exploding 1d6x has its die more asked under dnd5e 5, one check
 # more in the plain and Midi-QOL runs; under dnd5e 6 it's Foundry's, as before.
-run typed 160 TIMEOUT=600 SHOTS=$O/shots-032
-run typed 61 DND5E6=1 SHOTS=$O/shots-032
-run typed 164 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-032
+# v0.63 (item 190): Fireball's damage, cancelled in the dialog its toast opened, rolled from the
+# line under its row instead, at 390, its button in view though the row was at the foot of the page,
+# focus on Fireball's name after.
+run typed 162 TIMEOUT=600 SHOTS=$O/shots-032
+run typed 63 DND5E6=1 SHOTS=$O/shots-032
+run typed 166 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-032
 run typed 7 SKEW=031 MODULE=$O/module-0.31.0 SHOTS=$O/shots-032
 # Module 0.42.0: the dice effects add, typed or skipped, and rerolls kept at the table;
 # and module 0.41.0 (none of it; since app 0.42.1, Elven Accuracy's Skip, and no offer).

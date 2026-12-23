@@ -76,6 +76,14 @@
 // And (item 175) Fireball's picker saying above its tick list that the Gamemaster can check in
 // Foundry who the area catches, and at the Gamemaster's seat that you can; with an older module,
 // nothing.
+// Since v0.63 (item 190), what a use came to in a line under its row, the row still closed: Cure
+// Wounds', in view at 390 with no sideways scroll, its total the one on Chat's card, and gone once
+// Bless, which has its own, is cast; Bless turned down by the game, its line saying why in the
+// tray's words, its × handing focus to its name; Hex cast from the flame's opened row and then its
+// damage, nothing beneath the line moved from one to the other; Second Wind, among his favorites,
+// tapped twice in one spot in its own list at the foot of the page, used once with all of its line
+// in view; and in the Table layout a row of its own across the table. The app's alone: the same
+// with every module.
 // Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { readFileSync } from 'node:fs'
@@ -639,6 +647,47 @@ async function followed(useId, what) {
   return requestRow(`where "useId" = '${useId}'`)
 }
 
+/**
+ * What came of the last use, in its line under a row of the tab in view (v0.63, item 190): the row's
+ * name and whether it's open, the line's words, whether all of it is above the page's foot and a tap
+ * on it meets it, and whether anything it's in has come to scroll sideways.
+ */
+const rowLines = () => panel.evaluate(tab => [...tab.querySelectorAll('[data-row-roll]')].map(line => {
+  const name = (line.closest('tr')?.previousElementSibling ?? line.closest('li')).querySelector('button[aria-expanded]')
+  const { left, top, right, bottom } = line.getBoundingClientRect()
+  let sideways = document.documentElement.scrollWidth > innerWidth
+  for (let el = line; el; el = el.parentElement) {
+    sideways ||= ['auto', 'scroll'].includes(getComputedStyle(el).overflowX) && el.scrollWidth > el.clientWidth
+  }
+  return {
+    under: name.textContent, open: name.getAttribute('aria-expanded') === 'true',
+    words: line.querySelector('p').textContent.replaceAll('\u00A0', ' '),
+    met: left >= 0 && right <= innerWidth && bottom <= line.closest('[data-scroller]').getBoundingClientRect().bottom + 0.5
+      && line.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2)),
+    sideways,
+  }
+}))
+/** This row's end brought to the foot of the page, its button still there to tap; how far off it then is. */
+const standAtFoot = button => button.evaluate(el => {
+  const page = el.closest('[data-scroller]')
+  const below = () => el.closest('li').getBoundingClientRect().bottom - page.getBoundingClientRect().bottom
+  page.scrollTop += below()
+  return Math.round(below())
+})
+/** Until the one line there is says these words; as it's drawn then, or as it last was. */
+async function lineSays(words) {
+  let lines = []
+  await until(async () => {
+    lines = await rowLines()
+    return lines.length === 1 && lines[0].words === words
+  }, `the line under the row to say "${words}"`, 10_000).catch(error => console.log(error.message, JSON.stringify(lines)))
+  await page.evaluate(() => new Promise(drawn => requestAnimationFrame(() => requestAnimationFrame(drawn))))
+  return rowLines()
+}
+/** One line, under a row's name with the row closed, saying just this, in view, with no sideways scroll. */
+const lineIs = (lines, under, words) => lines.length === 1 && lines[0].under.startsWith(under) && !lines[0].open
+  && lines[0].words === words && lines[0].met && !lines[0].sideways
+
 // ---- Fireball at 4th, at the goblin and the hobgoblin ----
 await fireballChip.click()
 const fireballPicker = page.getByRole('dialog', { name: 'Fireball' })
@@ -763,9 +812,28 @@ if (MIDI) {
 }
 await status.getByText(`At the table: ${healed}`).waitFor({ timeout: 30_000 })
 check(/Cure Wounds healing/.test(await status.textContent()), 'the tray shows the healing')
+// From v0.63 (item 190) what it came to is in a line under its row too, the row still closed, as
+// the healing's card in the Chat tab has it.
+let lines = await lineSays(`${healed} Healing · At the table`)
+check(lineIs(lines, 'Cure Wounds', `${healed} Healing · At the table`),
+  `under Cure Wounds' row, still closed, a line says what it came to, in view at 390 with no sideways scroll (${JSON.stringify(lines)})`)
+await shoot(page, 'phone-row-line')
+{
+  const said = /^\d+/.exec(lines[0]?.words)?.[0]
+  const nav = page.getByRole('navigation', { name: 'Table' })
+  await nav.getByRole('button', { name: 'Chat' }).click()
+  const card = page.getByRole('list', { name: 'Chat log' }).getByRole('listitem').filter({ hasText: 'Cure Wounds' }).last()
+  const total = card.getByText(String(said), { exact: true }).first()
+  await total.waitFor({ timeout: 20_000 }).catch(() => {})
+  check(await total.isVisible(), `and the line's total, ${said}, is the one on Chat's card (${(await card.textContent()).replace(/\s+/g, ' ').trim()})`)
+  await nav.getByRole('button', { name: 'Character' }).click()
+}
 
 // ---- Bless on Thorin and Vex ----
-await panel.getByRole('button', { name: 'Cast Bless' }).click()
+// Its row is at the foot of the page, where its line would come in past it (v0.63, item 190).
+const castBless = panel.getByRole('button', { name: 'Cast Bless' })
+const offFoot = await standAtFoot(castBless)
+await castBless.click()
 const blessPicker = page.getByRole('dialog', { name: 'Bless' })
 await blessPicker.waitFor()
 await blessPicker.getByText('Tick who to target. Up to 3 at 1st level.').waitFor()
@@ -786,6 +854,33 @@ if (MIDI) {
 await status.getByText('Cast at the table').waitFor({ timeout: 30_000 })
 await wait(2500)
 check(requests() === count + 1, 'nothing follows it')
+lines = await lineSays('Cast at the table')
+check(lineIs(lines, 'Bless', 'Cast at the table') && offFoot === 0,
+  `Bless's row, cast from the foot of the page (${offFoot} px off it), has the line now, all of it in view, saying it was cast, and Cure Wounds' none (${JSON.stringify(lines)})`)
+
+// ---- Bless turned down by the game (v0.63, item 190) ----
+// Its 1st-level slots spent in Foundry as its picker is open here, no hook run, so the app offers one
+// still: the game turns it down, and the line says so in the tray's words. Its × closes it, and
+// focus goes to the row's name.
+{
+  await castBless.click()
+  await blessPicker.waitFor()
+  await blessPicker.getByRole('checkbox', { name: /^Self/ }).click()
+  const { spell1 } = thorin.system.spells
+  const left = spell1.value
+  spell1.value = 0
+  ;({ request, made } = await sent(() => blessPicker.getByRole('button', { name: 'Cast at 1 target' }).click(), 'Bless with no slot'))
+  spell1.value = left
+  const words = 'Not cast at the table: that spell slot can’t cast it'
+  lines = await lineSays(words)
+  check(made.status === 'failed' && lineIs(lines, 'Bless', words) && (await status.textContent()).includes(words),
+    `turned down (${made.status}), Bless's line says why, as the tray does (${JSON.stringify(lines)}; "${await status.textContent()}")`)
+  await shoot(page, 'phone-row-line-refused')
+  await panel.getByRole('button', { name: 'Close Bless’s result', exact: true }).click()
+  const focused = await page.evaluate(() => ({ name: document.activeElement.textContent.slice(0, 40), open: document.activeElement.getAttribute('aria-expanded') }))
+  check((await rowLines()).length === 0 && focused.name.startsWith('Bless') && focused.open === 'false',
+    `its × closes it, and focus goes to Bless's name (${JSON.stringify(focused)})`)
+}
 
 // ---- Bless cast higher, its count a plain 3 in Foundry (v0.55, v0.56) ----
 // The picker names the level it's cast at, and since v0.56 says nothing beneath its lead, whether
@@ -1496,8 +1591,20 @@ check(request.payload.item === 'flame' && request.payload.activity === 'castHex'
 check(spentOf('flame') === 2 && useCard(request.id)?.flags.dnd5e.item.id === 'hex', "the game spends a charge of the flame's, and posts Hex's card")
 await chargesBecome(hexRow, '8 of 10', 'the app to show the charge the flame spent')
 check(await factText(usesFact(hexRow)) === '8 of 10 left', `the app shows the flame with a charge fewer, eight of ten: "${await factText(usesFact(hexRow))}"`)
+// What came of it is said under the flame's name (v0.63, item 190), the row open: how far below the
+// name its damage's button stands is noted at every frame, as another result takes the line's place.
+lines = await lineSays('Cast at the table')
+const hexButton = bonusBox.getByRole('button', { name: 'Hex (Bonus Hex Damage) damage, 1d6' })
+await hexButton.evaluate((button, name) => {
+  const gaps = globalThis.__gaps = new Set()
+  const look = () => {
+    gaps.add(Math.round(button.getBoundingClientRect().top - name.getBoundingClientRect().top))
+    globalThis.__look = requestAnimationFrame(look)
+  }
+  look()
+}, await hexRow.elementHandle())
 // Its damage, from beneath it.
-await bonusBox.getByRole('button', { name: 'Hex (Bonus Hex Damage) damage, 1d6' }).click()
+await hexButton.click()
 const hexDamagePicker = page.getByRole('dialog', { name: 'Hex (Bonus Hex Damage)' })
 await hexDamagePicker.waitFor()
 await hexDamagePicker.getByText('Choose who to use it at.').waitFor()
@@ -1516,6 +1623,18 @@ check(same(hexRoll?.dice[0].results.map(r => r.result), hexDie.results) && hexRo
   `and the game rolls it with Alice's d6: ${hexRoll?.total}`)
 await status.getByText(`At the table: ${hexDie.results[0]}`).waitFor({ timeout: 30_000 })
 check(/Hex \(Bonus Hex Damage\) damage1d6 \(\d\) Necrotic/.test(await status.textContent()), `the tray names it: "${await status.textContent()}"`)
+{
+  const cast = lines
+  const words = `Hex (Bonus Hex Damage): ${hexDie.results[0]} Necrotic · At the table`
+  lines = await lineSays(words)
+  check(cast.length === 1 && cast[0].words === 'Cast at the table' && lines.length === 1 && lines[0].words === words && lines[0].under.startsWith('Bardic Flame'),
+    `the line under the flame's name says Hex was cast, then what its damage came to, and names it (${JSON.stringify([cast, lines])})`)
+  const gaps = await page.evaluate(() => {
+    cancelAnimationFrame(globalThis.__look)
+    return [...globalThis.__gaps]
+  })
+  check(gaps.length === 1, `and from one to the other nothing beneath it moved: the damage's button was ${gaps.join(', ')} px below the name throughout`)
+}
 await usesFact(hexRow).scrollIntoViewIfNeeded()
 await shoot(page, 'phone-hex-damage')
 // The game sends the sheet again for the damage's card; the flame's charges stay as they were.
@@ -1621,6 +1740,31 @@ const windRows = await favStrip.locator('li').filter({ hasText: 'Second Wind' })
 const windCounters = await favStrip.locator('li').filter({ hasText: 'Second Wind' }).filter({ hasNot: page.locator('button[aria-expanded]') }).count()
 check(windRows === 1 && windCounters === 0 && await panel.getByRole('region', { name: 'Bonus Actions', exact: true }).getByText('Second Wind', { exact: true }).count() === 1,
   'the strip has one Second Wind row, no counter of that name, and Actions lists it too')
+// Tapped twice in one spot in that list, its row at the foot of the page (v0.63, item 190): the
+// favorite's line comes in above it in the same page, which here holds nothing in place by itself,
+// as not every browser does. All of its own line is in view all the same, and the second tap, a
+// fifth of a second after, neither closes that nor uses anything.
+{
+  const windChip = panel.getByRole('region', { name: 'Bonus Actions', exact: true }).getByRole('button', { name: 'Second Wind healing, 1d10 + 5' })
+  const held = await page.addStyleTag({ content: '[data-scroller] { overflow-anchor: none }' })
+  const off = await standAtFoot(windChip)
+  const { x, y, width, height } = await windChip.boundingBox()
+  const tap = () => page.touchscreen.tap(x + width / 2, y + height / 2)
+  const uses = () => Number(sql("select count(*) from roll_request where kind = 'use'"))
+  const count = uses()
+  await sent(async () => {
+    await tap()
+    await wait(200)
+    await tap()
+  }, 'Second Wind tapped twice in one spot')
+  const words = / Healing · At the table$/
+  await until(async () => { lines = await rowLines(); return lines.length > 0 && lines.every(line => words.test(line.words)) },
+    'both its lines to say what it came to', 20_000).catch(error => console.log(error.message))
+  lines = await rowLines()
+  check(off === 0 && uses() === count + 1 && spentOf('wind') === 2 && lines.length === 2 && same(...lines.map(line => line.words)) && lines[1].met,
+    `tapped twice in one spot in that list, ${off} px off the foot, it's used once, its line there and in the favorites, all of the list's in view (${JSON.stringify(lines)})`)
+  await held.evaluate(style => style.remove())
+}
 
 /** A menu as a screen reader has it: each item's name, without what's said under it, and whether it can be chosen. */
 const menuLook = menu => menu.evaluate(m => {
@@ -2458,6 +2602,23 @@ if (!SKEW042) {
     await page.keyboard.press('Escape')
     await widePicker.waitFor({ state: 'hidden' })
   }
+  // Cure Wounds cast from its row there, at no one, as the fight is over: what it came to is said in
+  // a row of its own beneath it, the table's whole width (v0.63, item 190).
+  await table.getByRole('button', { name: 'Cure Wounds healing, 2d8 + 3', exact: true }).click()
+  await curePicker.waitFor()
+  ;({ request, made } = await sent(() => curePicker.getByRole('button', { name: 'Cast', exact: true }).click(), 'Cure Wounds from the table'))
+  damage = await followed(request.id, 'its healing')
+  const words = `${sum(damage.payload.dice.flatMap(({ results }) => results)) + 3} Healing · At the table`
+  await lineSays(words)
+  await panel.locator('[data-row-roll]').scrollIntoViewIfNeeded()
+  lines = await rowLines()
+  const across = await table.evaluate(el => {
+    const row = el.querySelector('[data-row-roll]')?.closest('tr')
+    return { cells: row?.cells.length, share: row && row.cells[0].getBoundingClientRect().width / el.getBoundingClientRect().width }
+  })
+  check(lineIs(lines, 'Cure Wounds', words) && across.cells === 1 && Math.abs(across.share - 1) < 0.01,
+    `in a table, a row of its own beneath Cure Wounds', the table's whole width, says what it came to (${JSON.stringify([lines, across])})`)
+  await shoot(page, 'wide-table-row-line')
 }
 
 
