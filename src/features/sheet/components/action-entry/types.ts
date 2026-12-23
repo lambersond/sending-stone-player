@@ -21,7 +21,7 @@ import type {
   SheetSpellSection,
   CastIndex,
 } from '@/types/sending-stone'
-import type { ReactNode, Ref } from 'react'
+import type { ReactNode, RefObject } from 'react'
 
 /**
  * An action's damage or healing, ready to roll, with its formula as dnd5e shows it; and from module
@@ -63,6 +63,8 @@ type DamageUse = {
 export type UseActions = {
   /** Uses it, its damage changed as the player chose, if they did. */
   onUse: (action: SheetAction, modifiers?: DamageModifiers) => void
+  /** Told as an enchantment is ended from the row itself, by its switch or its End (item 190). */
+  onEnd?: () => void
   /**
    * Whether damage rolled here goes to the table on its own, from module 0.36.0: a damage or
    * healing chip then rolls it so, rather than using its spell or feature.
@@ -187,7 +189,7 @@ export type EntryLook = {
    */
   onMenu?: (anchor: HTMLElement, point?: MenuPoint) => void
   /** Its name, the row's own button: for focus to be handed on as the row goes (item 85). */
-  rowRef?: Ref<HTMLElement>
+  rowRef?: RefObject<HTMLElement | null>
 }
 
 /** One of an action's other activities, beneath it. */

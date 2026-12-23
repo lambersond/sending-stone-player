@@ -119,6 +119,16 @@ describe('features/help/constants', () => {
     )
   })
 
+  it('says when a number rolls just that and when it casts or uses, and where what came of a use is said (item 190)', () => {
+    const rolling = textOf('Rolling')
+    expect(rolling).toContain(
+      'Tap a damage or healing number on its own to roll just that. Where your Gamemaster’s game casts your spells and uses your features and items, the number casts or uses it instead, unless its row has an attack bonus, or Cast or Use, beside it, or Damage on its own is on in Settings.',
+    )
+    expect(rolling).toContain(
+      'After a use, a line under its row says what came of it, with Roll damage or Roll healing while that’s still yours to roll; it stays until you use something else or close it.',
+    )
+  })
+
   it('says in Spells and features how a way that spends a spell slot is used, and that it needs module 0.59.0 (item 131)', () => {
     expect(textOf('Rolling')).toContain(
       'A way that spends a spell slot says which, and where Foundry lets it spend a higher one, Use asks which.',

@@ -13,8 +13,9 @@ import type { RollDue, DueDamage } from '../../types'
 import type { DamageModifiers, TableRollState } from '@/types/roll'
 
 /**
- * The colours of the buttons that roll damage or healing: tinted, on the tray's card; or, on a
- * toast's tint, the card's own colour, outlined in theirs, for their words to read as clearly.
+ * The colours of the buttons that roll damage or healing: tinted, on the tray's card and in a row's
+ * line; or, on a toast's tint or a refused line's, the card's own colour, outlined in theirs, for
+ * their words to read as clearly.
  */
 const DAMAGE_BUTTONS = {
   damage: 'bg-damage/15 text-damage hover:bg-damage/25',
@@ -29,20 +30,23 @@ const DAMAGE_BUTTONS = {
  * one of the kinds of damage it offers, a button each, where it offers a choice. Where the game
  * takes damage the player changed, a right-click or long-press offers to roll it at its highest,
  * unless it takes a die away, or with its dice changed first, where it has a first die the game
- * changes; nothing where it offers neither.
+ * changes; nothing where it offers neither. In a row's line (`inRow`), beside its words and named
+ * for what it rolls, to be told from its toast's.
  */
 export function DamageButton({
   name,
   state,
   onRollDamage,
   modifies = false,
-  onTint,
+  onTint = false,
+  inRow = false,
 }: Readonly<{
   name: string
   state: TableRollState
   onRollDamage: RollDue
   modifies?: boolean
-  onTint: boolean
+  onTint?: boolean
+  inRow?: boolean
 }>) {
   const { open, dialogs } = useDamageMenu()
   // A gone companion's pane rolls nothing, its due damage among it (module 0.36.0).
@@ -71,6 +75,7 @@ export function DamageButton({
     diceTakenAway(damage) || unmaximizable(damage),
   )
   const formula = damage.rolls.map(roll => roll.formula).join(' + ')
+  const nameOf = (says: string) => (inRow ? `${says} for ${name}` : says)
   const roll = (type?: string, modifiers?: DamageModifiers) => {
     if (modifiers) onRollDamage(name, due, type, modifiers)
     else if (type) onRollDamage(name, due, type)
@@ -103,7 +108,7 @@ export function DamageButton({
             point,
           )
         }}
-        label={label}
+        label={nameOf(label)}
         className={className}
       >
         <Icon aria-hidden className='size-4' />
@@ -112,7 +117,7 @@ export function DamageButton({
     ) : (
       <button
         type='button'
-        aria-label={label}
+        aria-label={nameOf(label)}
         disabled={locked}
         onClick={() => roll(type)}
         className={clsx(
@@ -127,7 +132,7 @@ export function DamageButton({
   const choices = choicesOf(damage)
   if (choices.length > 0) {
     return (
-      <div className='mt-2'>
+      <div className={clsx(!inRow && 'mt-2')}>
         <p className='text-xs text-text-secondary'>
           Choose its kind of {kind}:
         </p>
@@ -151,7 +156,7 @@ export function DamageButton({
   const text = damage.critical ? `Roll critical ${kind}` : `Roll ${kind}`
   return (
     <>
-      {rollButton(text, text, undefined, clsx(button, 'mt-2'))}
+      {rollButton(text, text, undefined, clsx(button, !inRow && 'mt-2'))}
       {dialogs}
     </>
   )

@@ -125,6 +125,36 @@ function damageBreakdown(roll: LocalDamage): string {
     .join(' + ')
 }
 
+/** What damage's total is besides: a critical hit's, or every die's highest. */
+function damageMarks(roll: LocalDamage): string {
+  return [
+    roll.critical ? ' · Critical hit' : '',
+    roll.maximized ? ' · Maximum' : '',
+  ].join('')
+}
+
+/**
+ * What damage or healing came to, in one line, in the words of its toast's total and dice, saying
+ * no number twice: its total and its kind, "8 Temporary Hit Points"; or of more than one part, its
+ * total and theirs, "14 · 9 Fire + 5 Radiant", but where the game threw them, whose parts have no
+ * numbers here. None while its total is only the game's to say, until it does.
+ */
+export function cameTo(
+  roll: LocalDamage,
+  state?: TableRollState,
+): string | undefined {
+  const total = shownTotal(roll, state)
+  if (typeof total === 'string') return undefined
+  const [part, ...others] = roll.parts
+  let parts = ''
+  if (others.length === 0) {
+    if (part?.type) parts = ` ${part.type}`
+  } else if (!byTheGame(roll) && !thrownAgainThere(roll, state)) {
+    parts = ` · ${damageBreakdown(roll)}`
+  }
+  return `${total}${parts}${damageMarks(roll)}`
+}
+
 /** A check's d20 that counted, its modifier and its extras' values. */
 function checkBreakdown(roll: LocalCheck): string {
   return [
@@ -209,11 +239,7 @@ export function briefOf(
         ...brief,
         badge: damageBadge(roll.healing, roll.critical),
         total: shownTotal(roll, state),
-        dice: [
-          breakdown(roll, state),
-          roll.critical ? ' · Critical hit' : '',
-          roll.maximized ? ' · Maximum' : '',
-        ].join(''),
+        dice: `${breakdown(roll, state)}${damageMarks(roll)}`,
       }
     }
     case 'formula': {
@@ -350,12 +376,15 @@ function checkDice(roll: LocalCheck, state?: TableRollState): string {
  * A roll's way to the game as the tray's status line says it, but for its icon, an area attack's
  * targets, and the hit dice sent one after another asking that the page be kept open. None for a
  * roll never sent; an ask never sent wasn't posted, as the tray says.
+ * @param said - The roll's total, where it's said beside this already: then the game's isn't said
+ *   again, unless it's another.
  */
-function tableLine(
+export function tableLine(
   roll: LocalRoll,
   state: TableRollState | undefined,
   role: SeatRole,
   creature?: Creature,
+  said?: number | string,
 ): RollBrief['table'] {
   if (roll.kind === 'ask') {
     return { tone: toneOf(state), text: askedWords(state, role, creature) }
@@ -368,7 +397,7 @@ function tableLine(
   }
   const words = {
     doing: 'Rolling',
-    done: madeAtTable(roll, state, role),
+    done: madeAtTable(roll, state, role, said),
     not: notMadeAtTable(state, role),
   }
   return {
@@ -379,12 +408,14 @@ function tableLine(
 
 /**
  * What the game made of a roll, as its total and what came of it; of a die thrown again (module
- * 0.44.0), what became of it in its roll (`againWords`); or that it's hidden.
+ * 0.44.0), what became of it in its roll (`againWords`); or that it's hidden. Its total isn't said
+ * where it's `said` already.
  */
 function madeAtTable(
   roll: LocalRoll,
   state: TableRollState,
   role: SeatRole,
+  said?: number | string,
 ): string {
   if (!state.visible) return seatWords(role).hidden
   const again = againWords(roll)
@@ -393,6 +424,7 @@ function madeAtTable(
     roll.kind === 'check'
       ? outcomeOf(state, role, roll.dc, roll.verdict)
       : outcomeOf(state, role)
-  const total = `At the table: ${state.total ?? '?'}`
+  const isSaid = said !== undefined && state.total === said
+  const total = isSaid ? 'At the table' : `At the table: ${state.total ?? '?'}`
   return outcome ? `${total} · ${outcome}` : total
 }

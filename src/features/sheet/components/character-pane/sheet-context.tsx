@@ -10,6 +10,7 @@ import { Enchanting } from '../enchantments/enchanting'
 import { FavoriteMarks } from '../favorite-mark/favorite-marks'
 import { Favoriting } from '../favoriting/favoriting'
 import { Preparing } from '../preparing/preparing'
+import { RowRollContext } from '../row-roll/context'
 import { WildShaping } from '../wild-shape/wild-shaping'
 import type { ChargeActions } from '../charging/types'
 import type { ConcentrationActions } from '../concentration/types'
@@ -19,6 +20,7 @@ import type { Effects } from '../effect-controls/types'
 import type { EnchantActions } from '../enchantments/types'
 import type { FavoriteOrder, Favorites } from '../favoriting/types'
 import type { Preparations } from '../preparing/types'
+import type { RowRolls } from '../row-roll/types'
 import type { WildShapeValue } from '../wild-shape/types'
 
 /**
@@ -26,7 +28,8 @@ import type { WildShapeValue } from '../wild-shape/types'
  * module 0.37.0 how they're added and removed, and from module 0.39.0 how its own effects are
  * changed, and from module 0.40.0 its Wild Shape, how to open its conditions panel, what the
  * links in its descriptions do, how enchantments and concentrations end, and how counters are
- * spent and Heroic Inspiration changed; and from module 0.42.1 how its spells are prepared.
+ * spent and Heroic Inspiration changed; from module 0.42.1 how its spells are prepared; and what
+ * came of the last use its rows made (ROADMAP item 190).
  */
 export function SheetContext({
   marks,
@@ -40,6 +43,7 @@ export function SheetContext({
   enchanting,
   concentrating,
   charging,
+  rowRolls,
   children,
 }: Readonly<{
   marks: ReadonlySet<string>
@@ -54,6 +58,7 @@ export function SheetContext({
   enchanting: EnchantActions
   concentrating: ConcentrationActions
   charging: ChargeActions
+  rowRolls: RowRolls
   children: ReactNode
 }>) {
   return (
@@ -66,7 +71,11 @@ export function SheetContext({
                 <Enchanting actions={enchanting}>
                   <Concentrating actions={concentrating}>
                     <Charging actions={charging}>
-                      <Preparing value={preparing}>{children}</Preparing>
+                      <Preparing value={preparing}>
+                        <RowRollContext value={rowRolls}>
+                          {children}
+                        </RowRollContext>
+                      </Preparing>
                     </Charging>
                   </Concentrating>
                 </Enchanting>

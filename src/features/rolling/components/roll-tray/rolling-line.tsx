@@ -1,6 +1,7 @@
 import { Dices } from 'lucide-react'
+import { ROLLING_WORDS } from '@/features/rolling/constants'
 
-/** Said in a roll's place while its dice tumble over the page, before they land. */
+/** That a roll's dice are in the air, in its place until they land. */
 export function RollingLine() {
   return (
     <p className='flex items-center gap-2 text-sm font-semibold'>
@@ -8,7 +9,7 @@ export function RollingLine() {
         aria-hidden
         className='size-5 shrink-0 text-primary motion-safe:animate-spin'
       />
-      Rolling…
+      {ROLLING_WORDS}
     </p>
   )
 }

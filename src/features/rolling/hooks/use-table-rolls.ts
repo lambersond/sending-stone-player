@@ -318,7 +318,7 @@ export function useTableRolls(
       start(
         damage.id,
         toDamageRequest(roll, damage, use),
-        {},
+        { follows: use },
         roll.label,
         state => {
           if (damageUnmade(state)) {

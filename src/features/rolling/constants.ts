@@ -28,6 +28,9 @@ export const SEND_CHOICES = ['on', 'off'] as const
 /** How many of this page's rolls are kept. */
 export const ROLL_HISTORY = 20
 
+/** Said in a roll's place while its dice tumble over the page, before they land. */
+export const ROLLING_WORDS = 'Rolling…'
+
 /** None of the Gamemaster's rolls, the same each time, for what's worked out from them to keep. */
 export const NO_GM_ROLLS: readonly GmRollView[] = []
 

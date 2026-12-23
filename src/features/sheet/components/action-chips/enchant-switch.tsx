@@ -20,10 +20,13 @@ export function EnchantSwitch({
   action,
   enchant,
   onUse,
+  onEnd,
 }: Readonly<{
   action: SheetAction
   enchant: SheetEnchant
   onUse: (modifiers?: DamageModifiers) => void
+  /** Told as it's turned off (ROADMAP item 190). */
+  onEnd?: () => void
 }>) {
   const { end, latestFor } = useEnchanting()
   const source = { item: action.id, activity: action.activity?.id ?? '' }
@@ -50,6 +53,7 @@ export function EnchantSwitch({
       return
     }
     if (!effect) return
+    onEnd?.()
     end?.(
       action.id,
       {

@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState, type Ref } from 'react'
+import { useId, useRef, useState, type RefObject } from 'react'
 import clsx from 'clsx'
 import { Sparkles } from 'lucide-react'
 import { ActionChips } from '../action-chips/action-chips'
@@ -9,6 +9,9 @@ import { EnchantedMark } from '../enchantments/enchanted-mark'
 import { useFavorite } from '../favorite-mark/use-favorite'
 import { usePressMenu } from '../press-menu/press-menu'
 import { RowName } from '../row-name/row-name'
+import { RowRollLine } from '../row-roll/row-roll-line'
+import { useOwnRows } from '../row-roll/use-own-rows'
+import { useRowUse } from '../row-roll/use-row-use'
 import { WildShapeRowControls } from '../wild-shape/wild-shape-row-controls'
 import { WildShapeRowLine } from '../wild-shape/wild-shape-row-line'
 import { ActionDetails } from './action-details'
@@ -43,11 +46,12 @@ import type { SheetAction } from '@/types/sending-stone'
  * of, comes first. A tab that lists it otherwise shows it as it shows the rest it lists. From
  * module 0.37.0, its name opens a menu of its own, Add to favorites or Remove from favorites, where
  * the pane offers them and the tab gives it none of its own. From module 0.42.1, a spell's menu
- * prepares or unprepares it, where the pane offers that, however the spell is listed.
+ * prepares or unprepares it, where the pane offers that, however the spell is listed. Once it's
+ * used, it says beneath its name what came of it.
  */
 export function ActionEntry({
   action: given,
-  rows,
+  rows: paneRows,
   note,
   look: { rowRef, ...look } = {},
   section,
@@ -81,6 +85,9 @@ export function ActionEntry({
   const open = held ?? ownOpen
   const setOpen = onOpenChange ?? setOwnOpen
   const body = useId()
+  const ownRef = useRef<HTMLElement>(null)
+  const nameRef = rowRef ?? ownRef
+  const rows = useOwnRows(paneRows, nameRef)
   const favorite = useFavorite(`item:${action.id}`)
   const { name } = action
   const own = useActionMenu(action, target, rows.counter)
@@ -89,6 +96,7 @@ export function ActionEntry({
   const view = viewOf(action, rows.spellbook, rows.use)
   const cast = castOf(action, rows.casts)
   const others = otherActivities(action, rows.spellbook)
+  const used = useRowUse(action, others)
   const uses = look.uses === undefined ? action.uses : look.uses
   const role = useTableRole()
   const detail =
@@ -109,7 +117,7 @@ export function ActionEntry({
           name short, as on a narrow phone. */}
       <div className='flex flex-wrap items-center gap-x-2 gap-y-0 rounded-xl py-1.5 pr-1.5 pl-1'>
         <button
-          ref={rowRef as Ref<HTMLButtonElement>}
+          ref={nameRef as RefObject<HTMLButtonElement | null>}
           type='button'
           aria-expanded={open}
           aria-controls={open ? body : undefined}
@@ -159,6 +167,14 @@ export function ActionEntry({
       </div>
       {/* And what Wild Shape does now, under its name, in a line of its own. */}
       <WildShapeRowLine id={action.id} />
+      {/* What came of its last use, there whether it's open or not (ROADMAP item 190). */}
+      {used && (
+        <RowRollLine
+          used={used}
+          nameRef={nameRef}
+          className='mr-1.5 mb-1.5 ml-[2.625rem]'
+        />
+      )}
       {open && (
         <div id={body} className='flex flex-col gap-2 pb-3'>
           {/* Its other activities, folded away with the rest until it's opened. */}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import { ChevronDown, Sparkles } from 'lucide-react'
 import { joinParts } from '../../utils/join-parts'
@@ -32,6 +32,9 @@ import { EnchantedMark } from '../enchantments/enchanted-mark'
 import { useFavorite } from '../favorite-mark/use-favorite'
 import { usePressMenu } from '../press-menu/press-menu'
 import { RowName } from '../row-name/row-name'
+import { RowRollLine } from '../row-roll/row-roll-line'
+import { useOwnRows } from '../row-roll/use-own-rows'
+import { useRowUse } from '../row-roll/use-row-use'
 import { SheetHeading } from '../sheet-heading/sheet-heading'
 import { SlotCount } from '../spell-slots/slot-count'
 import { WildShapeNote } from '../wild-shape/wild-shape-note'
@@ -439,13 +442,14 @@ function ActionTable({
 
 /**
  * An action in a table: its name, opening to the rest below, and its range, what it rolls and its
- * uses, each in its column; once it's open, each of its other activities, in a row of its own, and
- * all there is to know of it. From module 0.37.0, its name opens a menu, Add to favorites or Remove
+ * uses, each in its column; once it's used, what came of it, in a row across them (ROADMAP item
+ * 190); once it's open, each of its other activities, in a row of its own, and all there is to know
+ * of it. From module 0.37.0, its name opens a menu, Add to favorites or Remove
  * from favorites, where the pane offers them, and, for a spell, from module 0.42.1, Unprepare.
  */
 function ActionTableRow({
   action: given,
-  rows,
+  rows: paneRows,
   hidden,
   section,
 }: Readonly<{
@@ -458,11 +462,14 @@ function ActionTableRow({
   const action = ledAction(given)
   const [open, setOpen] = useState(false)
   const body = useId()
+  const nameRef = useRef<HTMLButtonElement>(null)
+  const rows = useOwnRows(paneRows, nameRef)
   const favorite = useFavorite(`item:${action.id}`)
   const view = viewOf(action, rows.spellbook, rows.use)
   const cast = castOf(action, rows.casts)
   const { uses } = action
   const others = otherActivities(action, rows.spellbook)
+  const used = useRowUse(action, others)
   const role = useTableRole()
   // Its range has a column of its own; how it's used is said as a list's row says it.
   const detail = joinParts(
@@ -490,6 +497,7 @@ function ActionTableRow({
         {/* As wide as the table leaves it, and no wider, so that a long name is cut short. */}
         <td className='w-full max-w-0 py-0.5 pr-2 pl-1.5'>
           <button
+            ref={nameRef}
             type='button'
             aria-expanded={open}
             aria-controls={open ? body : undefined}
@@ -566,6 +574,13 @@ function ActionTableRow({
           </span>
         </td>
       </tr>
+      {used && (
+        <tr hidden={hidden}>
+          <td colSpan={5} className='pr-4 pb-1.5 pl-[2.75rem]'>
+            <RowRollLine used={used} nameRef={nameRef} />
+          </td>
+        </tr>
+      )}
       {/* Its other activities, folded away with the rest until it's opened. */}
       {open &&
         others.map(other => (

@@ -24,6 +24,15 @@ export function rowControlOf(
 }
 
 /**
+ * Whether focus was lost, as with what it was on: to the page's body, to nothing, or to what's no
+ * longer on the page. Never where the player has it somewhere else.
+ */
+export function isFocusLost(): boolean {
+  const active = document.activeElement
+  return !active || active === document.body || !active.isConnected
+}
+
+/**
  * Where focus may go as an element goes, in order: the other buttons in its own group, as the
  * Currency row's Add or remove beside its Give; its row's own control, where only the element goes;
  * the next row's, then the previous row's; then the row its row is in, as a container's for the

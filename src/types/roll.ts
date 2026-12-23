@@ -1398,6 +1398,11 @@ export type TableRollState = Omit<
   modifiers?: DamageModifiers
   /** For an attack or a use, whether its damage has been sent, and may be made by the game. */
   damaged?: boolean
+  /**
+   * For damage or healing the game waited for, the id at the table of the attack or use it follows
+   * (`requestId`), so that a row can say what came of its use (ROADMAP item 190).
+   */
+  follows?: string
   /** For a saving throw the game asked for, the prompt it answers. */
   prompt?: string
   /** For an area attack, the names of the combatants it was made at, by their ids. */

@@ -1233,7 +1233,11 @@ describe('hooks/use-table-rolls', () => {
         signal: expect.any(AbortSignal),
       })
       expect(result.current.states.get('r1')).toMatchObject({ damaged: true })
-      expect(result.current.states.get('r2')).toEqual({ status: 'sending' })
+      // Which says whose damage it is (ROADMAP item 190).
+      expect(result.current.states.get('r2')).toEqual({
+        status: 'sending',
+        follows: 'req-1',
+      })
       // Its damage is on its way: it isn't offered again.
       expect(result.current.dueDamage('req-1')).toBeUndefined()
       expect(
@@ -1269,6 +1273,7 @@ describe('hooks/use-table-rolls', () => {
         expect(result.current.states.get('r2')).toEqual({
           status: 'refused',
           reason,
+          follows: 'req-1',
         })
         const again = offered ? due : undefined
         expect(result.current.dueDamage('req-1')).toEqual(again)

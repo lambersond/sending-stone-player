@@ -11,6 +11,7 @@ import { useFavoriteOrder } from '../favoriting/use-favorite-order'
 import { useFavorites } from '../favoriting/use-favorites'
 import { usePreparing } from '../preparing/use-preparing'
 import { PromptBanner } from '../prompt-banner/prompt-banner'
+import { useRowRolls } from '../row-roll/use-row-rolls'
 import { ALONE_SPEND_KEY } from '../use-picker/constants'
 import { UsePicker } from '../use-picker/use-picker'
 import { useWildShape } from '../wild-shape/use-wild-shape'
@@ -295,6 +296,14 @@ export function CharacterPane({
     typing,
     paneShown,
   })
+  // What came of the last use a row made, which it says beneath its name (ROADMAP item 190).
+  const rowRolls = useRowRolls({
+    rolls,
+    states: table.states,
+    takesDamage: table.takes('damage'),
+    rollDue,
+    modifies: table.modifies,
+  })
   // What the tabs and the favorites roll and use, once for all of them.
   const actions = rollActions({
     table,
@@ -360,6 +369,7 @@ export function CharacterPane({
         enchanting={commands.enchanting}
         concentrating={commands.concentrating}
         charging={commands.charging}
+        rowRolls={rowRolls}
       >
         {/* What the character is transformed into, above the tabs, on every tab (module
             0.40.0). */}
