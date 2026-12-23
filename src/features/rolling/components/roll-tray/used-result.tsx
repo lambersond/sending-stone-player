@@ -1,6 +1,6 @@
 import { Sparkles } from 'lucide-react'
 import { toneOf, usedWords } from '../../utils/tray-words'
-import { DamageDue } from './damage-due'
+import { DamageDue } from '../damage-due/damage-due'
 import { StatusLine } from './status-line'
 import { useCreature } from '@/hooks/use-creature'
 import { useTableRole } from '@/hooks/use-table-api'

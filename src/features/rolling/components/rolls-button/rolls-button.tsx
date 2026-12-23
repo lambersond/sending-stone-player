@@ -11,7 +11,7 @@ import {
 } from '@floating-ui/react'
 import { History } from 'lucide-react'
 import { rollsName } from '../../utils/tray-words'
-import { DamageDue } from '../roll-tray/damage-due'
+import { DamageDue } from '../damage-due/damage-due'
 import { RollHistory } from '../roll-tray/roll-history'
 import { offersDamage } from '../roll-tray/utils'
 import { InPortalRoot } from '@/components/modal/in-portal-root'
