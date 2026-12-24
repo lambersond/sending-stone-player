@@ -657,6 +657,6 @@ the README orders them. **row (190)** is this same lane, and lands first.
 
 ## Size
 
-M for 191 and L for 192, with 14 files in the module and 105 in the app, tests, documents and e2e
-among them, where 11 and about 50 were planned. The app's CHANGELOG and ROADMAP go with the batch's
-other documents.
+M for 191 and L for 192, with 14 files in the module and about 105 in the app, tests, documents and
+e2e among them, where 11 and about 50 were planned. The app's CHANGELOG and ROADMAP go with the
+batch's other documents.

@@ -634,7 +634,7 @@ it would pair with this commit.
 
 ## Found, for the roadmap
 
-Added on 2026-12-23. Each is 0.62.0's own behaviour and is left as it is here. Each was run in the
+Added on 2026-12-23. Each is 0.62.0's own behavior and is left as it is here. Each was run in the
 harness on 2461072 and on this lane's head, under both releases, with one result. Lines are of
 `scripts/creatures.mjs` at 2461072, then at this lane's head. What Foundry's Duplicate keeps of an
 actor, its flags and its `_stats.compendiumSource`, is the harness's stand-in: core's source can't

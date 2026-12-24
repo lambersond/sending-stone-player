@@ -70,14 +70,19 @@ app's (sending-stone-player).
 ## What ships
 
 - **Module 0.63.0:** items 187 and 189, and for 192 what the module says of a held spell: the level
-  it was cast at, and which of its later parts would spend a slot if it weren't held.
+  it was cast at, and which of its later parts would spend a slot if it weren't held. Changed on
+  2026-12-24 to match the build: and damage or healing that is a number alone, such as the 2024
+  Heroism's temporary hit points, made on its own, so that it can be given again each turn.
 - **The app,** under `## v0.63.0-rc` in CHANGELOG.md, which is both projects': the rest.
 
 ## Order of work
 
 - **Module:** `held-roll`, `lineage`, then `later-rolls`' commit, which changes the same part of
   `scripts/sheet-rolls.mjs` as `held-roll`.
-- **App:** `fixes`, `row-line`, then `later-rolls`, which is built on `row-line`'s code.
+- **App:** `fixes`, `row-line`, then `later-rolls`, which is built on `row-line`'s code. Changed on
+  2026-12-24 to match the build: 191 and 192 were built beside each other, each on `row-line` as it
+  then stood; the three were joined on one branch, tested whole there, and reviewed once more
+  together.
 - **Per area:** a builder; reviewers who break the code on purpose, to prove that each test catches
   what it claims, and who read it against the owner's words; rounds of mending until neither finds
   anything that has to change. Then the landing, each fix folded into the commit it mends, and an
@@ -88,6 +93,17 @@ app's (sending-stone-player).
 - **Final checks:** `npm test` in the module; the whole e2e on a fresh build; Jest, typegen, `tsc`,
   ESLint, Prettier and `next build` in the app.
 - **Pull requests:** opened on the owner's word, the module's first.
+
+## Found, for the roadmap
+
+Changed on 2026-12-24 to match the build: eleven, numbered 195 to 205 in ROADMAP.md, in no batch
+yet. 195, text that says fewer dice than its row's number, where it isn't a cantrip's; 196, a number
+of dice that's worked out; 197, a casting part's own roll at the level it was cast at; 198, five
+rarer setups of a constant companion's one tab; 199, an enchantment's switch that says On again;
+200, what the four small fixes left; 201, Enter held down on a row's own number, which casts it
+again and again; 202, damage on its own of a number alone where no spell is held; 203, a later roll
+pressed just as its spell ends, which casts it anew; 204, a row's number that rolls the first kind
+of damage where its use owes a choice of kinds; and 205, what the reviews left besides.
 
 ## The release
 

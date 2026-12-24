@@ -129,10 +129,10 @@ mended.
   fit beside a name of 24 characters, it is drawn a letter or two to a line, and the ribbon is 381
   px tall where it was 181. The button has to be held to a part of the width, its label wrapping, as
   the journal card's is. That changes how ordinary names are drawn, so it is left to be chosen.
-- Titles that stand alone on a page: no campaign (38), a lent character taken back (38, its words
-  53), no sheet yet (41), and a party's sheet not come (41) or not shared (its words, 52). They are
-  centred, so they need `wrap-anywhere`, and three are the shared `EmptyState`. And the heading of a
-  sheet whose character is transformed: the character's name (29) and the form's (30).
+- Titles that stand alone on a page: no campaign (38), a lent character taken back (38, its
+  words 53), no sheet yet (41), and a party's sheet not come (41) or not shared (its words, 52).
+  They are centered, so they need `wrap-anywhere`, and three are the shared `EmptyState`. And the
+  heading of a sheet whose character is transformed: the character's name (29) and the form's (30).
   Added on 2026-12-23, after the last re-check: and the campaign's name at the head of the invite's
   page (`src/app/join/[code]/invite-choice.tsx:51`, 30) and "Choose your character in" the campaign
   (`src/features/table/components/choose-actor/choose-actor.tsx:17`, 39), which `wrap-break-word` on
@@ -159,7 +159,7 @@ a change to look at by itself.
 
 - **168:** `wrap-break-word` in `GM_NOTE`, so that the note, its loading copy
   (`game-table-skeleton.tsx:170`) and the absent player's line, which had it on its words, all break
-  alike; and in Not connected's own classes. No box is shared between the two: their colours and
+  alike; and in Not connected's own classes. No box is shared between the two: their colors and
   their places in the code differ, and nothing else asks for it.
   Changed on 2026-12-23, after the review: the same one class goes on each note in the table above,
   in its own file, still with no box shared. It is `wrap-break-word`, but for two that need

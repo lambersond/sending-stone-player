@@ -35,7 +35,7 @@ closed: straight under it, or beneath the later rolls that 192 keeps there.
 | Its dice in the air            | "Cast at the table · Rolling…"                                |
 | Rolled                         | "**8 Temporary Hit Points** · At the table"                   |
 | Rolled, of more than one kind  | "**14 · 9 Fire + 5 Radiant** · At the table"                  |
-| Refused, or never answered     | "Not cast at the table: " and why, in the warning's colour    |
+| Refused, or never answered     | "Not cast at the table: " and why, in the warning's color     |
 | Its roll refused               | "**8 Temporary Hit Points** · Not made at the table: …", Roll |
 | Rolled, its total hidden there | "**8 Temporary Hit Points** · " and the tray's words for that |
 | Ended by its switch or its End | "Ended at the table", an enchantment's                        |

@@ -237,8 +237,10 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
     tab. React hydrates at the press, and where the row is redrawn before the release, as load makes
     likelier, the press lands on Bat 1 and the release on another creature: no click is taken, so
     nothing is chosen, and `choose()` doesn't tap again. It is ROADMAP item 167, seen in batch 16's
-    final checks and batch 19's, with its fix of one line in each `choose()`: wait for the header's
-    Full screen before the tap, as the next bullet asks.
+    final checks and batch 19's, and three times building batch 23: on that loop's page at 1280, in
+    the plain run and under `DND5E6=1`, and, in the plain run, in the loop after, whose sheets are
+    too large to send. Its fix is one line in each `choose()`: wait for the header's Full screen
+    before the tap, as the next bullet asks.
 - **Five pages show a skeleton before their content** (v0.48.0): your characters, your campaigns, a
   character's sheet, the Gamemaster's seat at one and an invite link. Each sends what it knows at
   once (your characters' headings and invite form, a sheet's name in its skeleton's header), a
