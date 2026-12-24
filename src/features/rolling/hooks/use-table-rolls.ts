@@ -331,7 +331,13 @@ export function useTableRolls(
   )
 
   const sendUse = useCallback(
-    (used: LocalUse, use: UseSource, modifiers?: DamageModifiers) => {
+    (
+      used: LocalUse,
+      use: UseSource,
+      modifiers?: DamageModifiers,
+      // Where it's a spell's later roll, told as it's pressed (item 192), and never sent.
+      later?: AttackSource,
+    ) => {
       if (!takes(latest.current, 'use')) return
       const { item, activity, targets } = use
       start(
@@ -357,6 +363,7 @@ export function useTableRolls(
           name: used.label,
           ...(used.itemCast && { itemCast: true }),
           ...(modifiers && changes(modifiers) && { modifiers }),
+          ...(later && { later }),
         },
         used.label,
       )

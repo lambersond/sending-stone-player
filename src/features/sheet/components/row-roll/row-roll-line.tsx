@@ -16,6 +16,7 @@ import { useLineInView } from './use-line-in-view'
 import { lineOf, wholeWords } from './utils'
 import { ICON_TARGET } from '@/constants/buttons'
 import { DamageButton } from '@/features/rolling/components/damage-due/damage-button'
+import { damageDue } from '@/features/rolling/utils/damage-due'
 import { useCreature } from '@/hooks/use-creature'
 import { useTableRole } from '@/hooks/use-table-api'
 import type { RowLine, RowUse } from './types'
@@ -41,12 +42,15 @@ export function RowRollLine({
   nameRef: RefObject<HTMLElement | null>
   className?: string
 }>) {
-  const { onClose, rollDue, modifies } = use(RowRollContext)
+  const { onClose, rollDue, takesDamage, modifies } = use(RowRollContext)
   const line = lineOf(last, useTableRole(), useCreature())
   const own = useRef<HTMLDivElement>(null)
   useFocusToName(own, nameRef)
-  useLineInView(own, nameRef, last.use.id)
-  const { label } = last.use
+  const { id, label } = last.use
+  useLineInView(own, nameRef, last.state.later ? undefined : id)
+  // What the game turned down is offered again only while it takes any, as it would be the player's
+  // alone otherwise, and its line no different; what the tray offers is offered here all the same.
+  const offered = takesDamage || damageDue(last.use, last.state)
   return (
     <div
       ref={own}
@@ -89,7 +93,7 @@ export function RowRollLine({
             </span>
           </span>
         </p>
-        {line.owed && rollDue && (
+        {line.owed && offered && rollDue && (
           <Owed nameRef={nameRef}>
             <DamageButton
               name={label}
@@ -106,7 +110,7 @@ export function RowRollLine({
         type='button'
         aria-label={`Close ${label}’s result`}
         title='Close'
-        onClick={onClose}
+        onClick={() => onClose(id)}
         className={clsx(
           ICON_TARGET,
           'size-9 rounded-lg text-text-secondary transition-colors hover:bg-primary/10 hover:text-text-primary sm:-my-1',

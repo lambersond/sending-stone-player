@@ -15,25 +15,33 @@ export type RowRoll = {
 /** A row as something was pressed in it: its name, and where in the window that stood. */
 export type PressedRow = { name: HTMLElement; at: DOMRect }
 
-/** What the sheet's rows know of the pane's last use. */
+/** What the sheet's rows know of the pane's last use, and of the later rolls made since. */
 export type RowRolls = {
+  /** The last use but a spell's later roll. */
   last?: RowRoll
-  /** Whether the player closed its line. What was used last stays known all the same. */
-  closed: boolean
-  /** Closes its line. */
-  onClose: () => void
+  /** The spells' later rolls made since, newest first, each its own row's to say (item 192). */
+  later: readonly RowRoll[]
+  /**
+   * The uses whose lines the player closed, by their ids. What was used last stays known all the
+   * same.
+   */
+  closed: ReadonlySet<string>
+  /** Closes the line of the use with this id. */
+  onClose: (id: string) => void
   /**
    * The row its last use was pressed in, as it was drawn then: a favorite is drawn in two places,
    * and a tab come back to is drawn anew.
    */
   pressed?: RefObject<PressedRow | null>
-  /** Rolls what it still owes, where that's offered now. */
+  /** Rolls what a use still owes. */
   rollDue?: RollDue
+  /** Whether the game takes damage from this device now. */
+  takesDamage?: boolean
   /** Whether the game takes damage the player changed. */
   modifies?: boolean
 }
 
-/** The pane's last use as the row it was made from says it. */
+/** One of the pane's uses as the row it was made from says it: the newest of the row's own. */
 export type RowUse = {
   last: RowRoll
   /** Which of the row's other activities it was, such as "Bonus Hex Damage"; none for its first. */

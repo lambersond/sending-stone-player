@@ -1626,6 +1626,22 @@ describe('hooks/use-table-rolls', () => {
       })
     })
 
+    // ROADMAP item 192: it's the page's alone, for the lines beneath the sheet's rows.
+    it('keeps that a use is a spell’s later roll, sending nothing of it', () => {
+      jest.mocked(fetch).mockResolvedValueOnce(respond(202, { id: 'req-1' }))
+      const { result } = render(['use'])
+      const later = { item: 'fireball', activity: 'blast' }
+      act(() => result.current.sendUse(fireball, cast, undefined, later))
+      expect(result.current.states.get('u1')).toMatchObject({
+        status: 'sending',
+        source: later,
+        later,
+      })
+      expect(
+        JSON.parse(String(jest.mocked(fetch).mock.lastCall?.[1]?.body)),
+      ).not.toHaveProperty('later')
+    })
+
     it("sends the game's own slot for none chosen, and no use the game doesn't take", () => {
       jest.mocked(fetch).mockResolvedValueOnce(respond(202, { id: 'req-1' }))
       const { result } = render(['attack', 'damage'])

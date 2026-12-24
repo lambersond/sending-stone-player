@@ -36,13 +36,13 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
   })
 
   /**
-   * A row pressed, its name this far down a page scrolled this far, and its line, 40 tall, come in;
-   * and with that a favorite's own line above it, this tall, or the line of the use before gone
-   * from there, that was this tall.
+   * A row pressed, its name this far down a page scrolled this far, and its line, 40 tall, a use's
+   * or a spell's later roll's, come in; and with that a favorite's own line above it, this tall, or
+   * the line of the use before gone from there, that was this tall.
    */
   const pressed = (
     top: number,
-    { scrolled = 0, favorite = 0, gone = 0 } = {},
+    { scrolled = 0, favorite = 0, gone = 0, later = false } = {},
   ) => {
     const page = document.createElement('div')
     page.dataset.scroller = ''
@@ -70,15 +70,20 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
     const row = { current: { name: name.current, at: box(top, 48) } }
     const wrapper = ({ children }: Readonly<{ children: ReactNode }>) => (
       <RowRollContext
-        value={{ closed: false, onClose: jest.fn(), pressed: row }}
+        value={{
+          later: [],
+          closed: new Set(),
+          onClose: jest.fn(),
+          pressed: row,
+        }}
       >
         {children}
       </RowRollContext>
     )
-    const { rerender } = renderHook(id => useLineInView(line, name, id), {
-      initialProps: 'u1',
-      wrapper,
-    })
+    const { rerender } = renderHook(
+      (id?: string) => useLineInView(line, name, id),
+      { initialProps: later ? undefined : 'u1', wrapper },
+    )
     /** Other words in it, this tall, and in the favorite's with them. */
     const change = (to: number, favorites = above) => {
       tall = to
@@ -157,7 +162,10 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
     expect(page.scrollTop).toBe(20)
   })
 
-  it('scrolls nothing while its line is in view already', () => {
-    expect(pressed(600).page.scrollTop).toBe(0)
+  it.each([
+    ['while its line is in view already', 600, false],
+    ['for a later roll, whose button would move', 717, true],
+  ])('scrolls nothing %s', (_, top, later) => {
+    expect(pressed(top, { later }).page.scrollTop).toBe(0)
   })
 })

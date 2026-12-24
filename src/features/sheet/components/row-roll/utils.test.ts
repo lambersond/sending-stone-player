@@ -1,4 +1,11 @@
-import { lastUse, lineOf, rowUseOf, wholeWords } from './utils'
+import {
+  lastUse,
+  laterRolls,
+  lineOf,
+  rowUseOf,
+  shownUseOf,
+  wholeWords,
+} from './utils'
 import { sheetAction } from '@/mocks/sending-stone'
 import type { RowLine } from './types'
 import type { DueDamage } from '@/features/rolling/types'
@@ -186,17 +193,19 @@ describe('features/sheet/components/row-roll/utils', () => {
     })
   })
 
+  const hex = hexAs('curse')
+  const bonus = hexAs('bonus')
+  /** Hex's bonus damage, beneath its row. */
+  const others = [
+    {
+      key: 'hex:bonus',
+      name: 'Bonus Hex Damage',
+      action: bonus,
+      activity: { ...bonus, id: 'bonus', name: 'Bonus Hex Damage' },
+    },
+  ]
+
   describe('rowUseOf', () => {
-    const hex = hexAs('curse')
-    const bonus = hexAs('bonus')
-    const others = [
-      {
-        key: 'hex:bonus',
-        name: 'Bonus Hex Damage',
-        action: bonus,
-        activity: { ...bonus, id: 'bonus', name: 'Bonus Hex Damage' },
-      },
-    ]
     it.each([
       ['its own', made('hex', 'curse'), { part: undefined }],
       [
@@ -214,6 +223,94 @@ describe('features/sheet/components/row-roll/utils', () => {
       ['none yet', undefined],
     ])("isn't the row's where it was %s", (_, roll) => {
       expect(rowUseOf(roll, hex, others)).toBeUndefined()
+    })
+  })
+
+  // A spell's later roll takes no other row's line away (ROADMAP item 192).
+  describe('shownUseOf', () => {
+    const life = sheetAction({
+      id: FALSE_LIFE.item,
+      name: 'False Life',
+      activity: { ...hex.activity!, id: FALSE_LIFE.activity },
+    })
+    const LIFE = cast()
+    const HEX = cast({ source: { item: 'hex', activity: 'curse' } })
+    const damaging = { item: 'hex', activity: 'bonus' }
+    const LATER = cast({ source: damaging, later: damaging })
+
+    it.each<
+      [
+        string,
+        [string, TableRollState][],
+        string[],
+        [string | undefined, string | undefined],
+      ]
+    >([
+      [
+        'a later roll leaves another row’s there',
+        [
+          ['u1', LIFE],
+          ['u2', LATER],
+        ],
+        [],
+        ['u1', 'u2'],
+      ],
+      [
+        'a later roll takes the place of its own row’s',
+        [
+          ['u1', HEX],
+          ['u2', LATER],
+          ['u3', LATER],
+        ],
+        [],
+        [undefined, 'u3'],
+      ],
+      [
+        'a use clears every other',
+        [
+          ['u1', HEX],
+          ['u2', LATER],
+          ['u3', LIFE],
+        ],
+        [],
+        ['u3', undefined],
+      ],
+      [
+        'a later roll with no use before it has one',
+        [['u1', LATER]],
+        [],
+        [undefined, 'u1'],
+      ],
+      [
+        '× closes one alone',
+        [
+          ['u1', LIFE],
+          ['u2', LATER],
+        ],
+        ['u2'],
+        ['u1', undefined],
+      ],
+      [
+        '× brings back no older one of its row’s',
+        [
+          ['u1', HEX],
+          ['u2', LATER],
+        ],
+        ['u2'],
+        [undefined, undefined],
+      ],
+    ])('False Life’s line and Hex’s: %s', (_, made, closed, shown) => {
+      const rolls = made.map(([id]) => falseLife({ id })).toReversed()
+      const states = new Map(made)
+      const rows = {
+        last: lastUse(rolls, states),
+        later: laterRolls(rolls, states),
+        closed: new Set(closed),
+      }
+      expect([
+        shownUseOf(rows, life, [])?.last.use.id,
+        shownUseOf(rows, hex, others)?.last.use.id,
+      ]).toEqual(shown)
     })
   })
 

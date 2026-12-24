@@ -70,9 +70,11 @@ function Row({
   return (
     <RowRollContext
       value={{
-        closed,
+        later: [],
+        closed: new Set(),
         onClose: () => setClosed(true),
         rollDue: jest.fn(),
+        takesDamage: true,
         ...rolls,
       }}
     >
@@ -143,6 +145,28 @@ describe('features/sheet/components/row-roll/row-roll-line', () => {
     expect(line()?.textContent).toMatch(
       /^Bonus Hex Damage: Cast at\u00A0the\u00A0table/,
     )
+  })
+
+  it.each([
+    ['what the game turned down, while it takes any', false, true, true],
+    [
+      'nothing of it while it takes none, as it would be the player’s alone',
+      false,
+      false,
+      false,
+    ],
+    ['what the tray offers, whatever the game takes', true, false, true],
+  ])('offers %s', (_, offer, takesDamage, offered) => {
+    const last = offer
+      ? cast()
+      : {
+          ...cast({ offer: undefined }),
+          after: { state: { status: 'refused' as const }, damage: rolled },
+        }
+    render(<Row last={last} takesDamage={takesDamage} />)
+    expect(
+      screen.queryAllByRole('button', { name: 'Roll healing for False Life' }),
+    ).toHaveLength(offered ? 1 : 0)
   })
 
   it('outlines its button on a refusal’s tint, for its words to read', () => {

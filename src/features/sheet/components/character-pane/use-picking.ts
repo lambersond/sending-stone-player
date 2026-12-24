@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { actionTitle, finishingOf, formOf, verbOf } from '../action-entry/utils'
+import { laterRollOf } from '../kept-rolls/utils'
 import {
   asks,
   enchantPicks,
@@ -137,6 +138,7 @@ export function usePicking({
         ...(picked.transform && { transform: picked.transform }),
       },
       modifiers,
+      laterRollOf(action, sheet.spells),
     )
   }
   // An enchant activity used without asking is used as dnd5e would use it, in the first way it

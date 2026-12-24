@@ -12,19 +12,20 @@ import { RowRollContext } from './context'
  * drawn then: not in a favorite's other place, nor as a tab is come back to.
  * @param ref - The line, as drawn.
  * @param nameRef - The row's name, the button that opens it.
- * @param id - The use's own id: the row used again has a new one.
+ * @param id - The use's own id: the row used again has a new one. None for a spell's later roll
+ *   (item 192), whose line is never brought into view: its button would move under a second press.
  */
 export function useLineInView(
   ref: RefObject<HTMLElement | null>,
   nameRef: RefObject<HTMLElement | null>,
-  id: string,
+  id: string | undefined,
 ): void {
   const { pressed } = use(RowRollContext)
   useLayoutEffect(() => {
     const line = ref.current
     const page = line?.closest('[data-scroller]')
     const row = pressed?.current
-    if (!line || !page || !row || row.name !== nameRef.current) return
+    if (!id || !line || !page || !row || row.name !== nameRef.current) return
     // The first line in the page: this one, or a favorite's own above it, which has the same news.
     const first = page.querySelector('[data-row-roll]')
     // At its last news, how tall it was, and the one above it, and where the page's foot was.

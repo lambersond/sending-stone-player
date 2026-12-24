@@ -1404,6 +1404,13 @@ export type TableRollState = Omit<
    * (`requestId`), so that a row can say what came of its use (ROADMAP item 190).
    */
   follows?: string
+  /**
+   * For a use that's a spell's later roll, such as Hex's damage on each hit, its item and activity,
+   * so that it takes no other row's line away (ROADMAP item 192). Kept as it's pressed, as the
+   * sheet can't say it after: Wall of Fire's Create Ring casts the spell when it's pressed, and is
+   * a free roll once the spell is held.
+   */
+  later?: AttackSource
   /** For a saving throw the game asked for, the prompt it answers. */
   prompt?: string
   /** For an area attack, the names of the combatants it was made at, by their ids. */
