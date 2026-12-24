@@ -70,6 +70,11 @@ const shoot = async (page, name) => {
   await page.waitForTimeout(350)
   await page.screenshot({ path: `${SHOTS}/${name}${MIDI ? '-midi' : ''}.png` })
 }
+/** Opens Thorin's sheet, and waits until it takes a press: Full screen is drawn only once it does. */
+const openSheet = async page => {
+  await page.goto(`${BASE}/characters/sheet-thorin`)
+  await page.getByRole('button', { name: 'Full screen', exact: true }).waitFor({ timeout: 20_000 })
+}
 
 // Foundry's hooks: callAll and call run their handlers at once, as Foundry's do; once runs once.
 const registry = new Map()
@@ -625,7 +630,7 @@ page.on('response', async response => {
     console.log('refused:', response.status(), await response.text().catch(() => ''), response.request().postData())
   }
 })
-await page.goto(`${BASE}/characters/sheet-thorin`)
+await openSheet(page)
 const nav = page.getByRole('navigation', { name: 'Table' })
 const panel = page.getByRole('tabpanel')
 const tray = page.getByRole('region', { name: 'Your rolls' })
@@ -1543,7 +1548,7 @@ await desktop.addCookies([cookie])
 await desktop.route(`${GAME}/**`, route => route.fulfill({ contentType: 'text/html', body: '' }))
 const wide = await desktop.newPage()
 wide.on('pageerror', e => problems.push(`pageerror: ${e.message}`))
-await wide.goto(`${BASE}/characters/sheet-thorin`)
+await openSheet(wide)
 await wide.getByRole('tab', { name: 'Inventory' }).click()
 const wideRow = wide.getByRole('tabpanel').locator('li', { has: wide.locator('summary', { hasText: 'Wand of Frost' }) })
 await wideRow.locator('summary').click()
@@ -1841,7 +1846,7 @@ async function rowsOwnDice() {
   await context.route(`${GAME}/**`, route => route.fulfill({ contentType: 'text/html', body: '' }))
   const desk = await context.newPage()
   desk.on('pageerror', e => problems.push(`pageerror: ${e.message}`))
-  await desk.goto(`${BASE}/characters/sheet-thorin`)
+  await openSheet(desk)
   await desk.getByRole('tab', { name: 'Actions' }).click()
   await desk.getByRole('button', { name: 'Settings', exact: true }).click()
   const cog = desk.getByRole('dialog', { name: 'Settings' })
