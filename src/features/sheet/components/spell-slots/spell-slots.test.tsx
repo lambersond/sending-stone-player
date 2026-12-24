@@ -86,6 +86,8 @@ describe('components/character-sheet/spell-slots', () => {
     for (const dot of dots()) {
       expect(dot).toHaveAttribute('type', 'button')
       expect(dot).toHaveAttribute('title', dot.getAttribute('aria-label'))
+      // As it asks first.
+      expect(dot).toHaveAttribute('aria-haspopup', 'dialog')
       expect(dot).not.toHaveAttribute('aria-disabled')
       expect(dot).toHaveClass(
         'inline-flex',

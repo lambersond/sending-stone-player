@@ -113,6 +113,7 @@ export function NotePane({
           <button
             type='button'
             aria-label={`Delete ${entry.title}`}
+            aria-haspopup='dialog'
             title='Delete'
             onClick={onDelete}
             className={clsx(ICON_BUTTON, 'hover:text-danger')}

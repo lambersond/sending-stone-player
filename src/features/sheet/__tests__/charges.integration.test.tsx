@@ -971,6 +971,7 @@ describe('Heroic Inspiration, from module 0.29.0', () => {
 
       const button = screen.getByRole('button', { name: label })
       expect(button).toHaveTextContent(shown)
+      expect(button).toHaveAttribute('aria-haspopup', 'dialog')
       await user.click(button)
       const asked = screen.getByRole('dialog', {
         name: `${verb} Heroic Inspiration?`,

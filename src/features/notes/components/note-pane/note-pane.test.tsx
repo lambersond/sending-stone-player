@@ -96,6 +96,9 @@ describe('components/notes/note-pane', () => {
       expect(move).toHaveAttribute('title', 'Move to a chapter')
       expect(edit).toHaveAttribute('title', 'Edit')
       expect(remove).toHaveAttribute('title', 'Delete')
+      // Delete asks first, in a dialog; Edit opens in the note's place.
+      expect(remove).toHaveAttribute('aria-haspopup', 'dialog')
+      expect(edit).not.toHaveAttribute('aria-haspopup')
       // A divider after them, gone below 360 px of the bar's own room.
       expect(remove?.nextElementSibling).toHaveClass(
         'w-px',

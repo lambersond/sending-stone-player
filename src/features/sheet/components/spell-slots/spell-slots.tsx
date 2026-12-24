@@ -170,6 +170,7 @@ function SlotDots({
             key={index}
             type='button'
             aria-label={name}
+            aria-haspopup='dialog'
             title={name}
             aria-disabled={waiting || undefined}
             onClick={() => onTap(filled ? 'spend' : 'restore')}
