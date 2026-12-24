@@ -12,9 +12,9 @@ import type { DamageModifiers } from '@/types/roll'
  * the app can't read is shown, but not rolled. While the Gamemaster's game takes the spell or
  * feature it's of, it uses it there, and its damage or healing follows; its menu then uses it
  * with its damage changed. Where it will go to the table on its own, from module 0.36.0, it looks
- * the same, but its name says so. From item 139, a concentration spell's is greyed, doing nothing,
- * where "Turn off Cast with no slots left" greys its Cast and the character no longer concentrates
- * on it (`turnedOff`).
+ * the same, but its name says so; and that it's a held spell's own rolled again, where it is
+ * (`again`). From item 139, a concentration spell's is greyed, doing nothing, where "Turn off Cast
+ * with no slots left" greys its Cast and the character no longer concentrates on it (`turnedOff`).
  */
 export function DamageChip({
   name,
@@ -25,6 +25,7 @@ export function DamageChip({
   onUse,
   verb = 'Use',
   turnedOff = false,
+  again = false,
 }: Readonly<{
   name: string
   formula: string
@@ -36,13 +37,15 @@ export function DamageChip({
   verb?: string
   /** Whether the switch greys it, its spell no longer held (item 139). */
   turnedOff?: boolean
+  /** Whether it rolls a held spell's own again, from beneath its row (item 192). */
+  again?: boolean
 }>) {
   const chip = clsx(
     'max-w-36 shrink-0 truncate rounded-lg px-2 py-1 text-sm font-semibold tabular-nums',
     healing ? 'bg-primary/10 text-primary-text' : 'bg-damage/15 text-damage',
   )
   const alone = !!target && damage.goesAlone(target)
-  const label = `${name} ${healing ? 'healing' : 'damage'}, ${formula}${alone ? ', goes to the table on its own' : ''}`
+  const label = `${name} ${healing ? 'healing' : 'damage'}${again ? ' again' : ''}, ${formula}${alone ? ', goes to the table on its own' : ''}`
   const hover = clsx(
     'transition-colors',
     healing ? 'hover:bg-primary/20' : 'hover:bg-damage/25',

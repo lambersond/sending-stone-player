@@ -1,17 +1,26 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { LAYOUT_KEY } from '../components/actions-layout/use-actions-layout'
 import { CharacterPane } from '../components/character-pane/character-pane'
+import { ALONE_KEY } from '@/features/rolling/constants'
 import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
+import { TableApiContext } from '@/hooks/use-table-api'
 import { activityOf, bookOf, dealing, FREE, spellOf } from '@/mocks/later-rolls'
 import { DONE_HEAD } from '@/mocks/results'
 import { characterSheet } from '@/mocks/sending-stone'
+import { spellAction } from '@/utils/sheet-actions'
 import { toTableSheet } from '@/utils/table-view'
-import type { SheetSpell } from '@/types/sending-stone'
+import type { TableSeat } from '@/types/character'
+import type {
+  SheetConcentrationEffect,
+  SheetSpell,
+} from '@/types/sending-stone'
 import type { ComponentProps } from 'react'
 
 /*
- * A spell's later rolls (ROADMAP item 192): what a press on one leaves on the sheet. Which rolls
- * those are is their unit's to pin (`kept-rolls/utils.test.ts`).
+ * A spell's later rolls (ROADMAP item 192): what a press on one leaves on the sheet, and those a
+ * row keeps while it's closed, in each place it's listed and at each seat. Which rolls those are,
+ * and until when, is their unit's to pin (`kept-rolls/utils.test.ts`).
  */
 
 // Without WebGL the renderer is never ready, so rolls resolve at once, without dice.
@@ -41,7 +50,7 @@ const hex = spellOf(
   ],
   { concentration: true },
 )
-/** Wall of Fire, its Create Ring spending a slot as its first does, or nothing once it's held. */
+/** Wall of Fire, its Create Ring spending a slot as its first does, but nothing while it's held. */
 const wallOfFire = (held = false) =>
   spellOf(
     'wall',
@@ -49,30 +58,105 @@ const wallOfFire = (held = false) =>
     [
       activityOf('line', 'Cast', 'save', dealing('5d8', 'Fire')),
       activityOf('ring', 'Create Ring', 'save', {
-        ...(held && FREE),
+        ...(held && { ...FREE, heldAt: 4 }),
         ...dealing('5d8', 'Fire'),
       }),
     ],
     { level: 4, concentration: true },
   )
 
+/** Call Lightning, its Damage another way to cast it, or free while it's held at the 3rd. */
+const callLightning = (held = false) =>
+  spellOf(
+    'lightning',
+    'Call Lightning',
+    [
+      activityOf('cloud', 'Cast', 'save', dealing('3d10', 'Lightning')),
+      activityOf('bolt', 'Damage', 'damage', {
+        ...(held && { ...FREE, heldAt: 3 }),
+        ...dealing('4d10', 'Lightning'),
+      }),
+    ],
+    { level: 3, concentration: true },
+  )
+const moonbeam = spellOf(
+  'moonbeam',
+  'Moonbeam',
+  [
+    activityOf(
+      'beam',
+      'Cast',
+      'save',
+      dealing('2d10', 'Radiant', { 3: '3d10' }),
+    ),
+  ],
+  { level: 2, concentration: true },
+)
+
+const iceKnife = spellOf('knife', 'Ice Knife', [
+  activityOf('throw', 'Cast', 'attack', dealing('1d10', 'Piercing')),
+  activityOf('burst', 'Shard Explosion', 'save', {
+    ...FREE,
+    ...dealing('2d6', 'Cold', { 3: '4d6' }),
+  }),
+])
+
+/** Moonbeam held at the 3rd, by a caster who has slots of that alone. */
+const HELD = { on: moonbeam, level: 3, spendsSlot: [], levels: [3] }
+
 /**
- * Ari, a caster with these spells, concentrating on one of them or on none; with slots of the 4th
- * alone, so that nothing asks at which level.
+ * Ari, a caster with these spells, listed among their actions too: what they concentrate on, if
+ * anything, with what the sheet says of that; the levels they have slots of, the 4th alone unless
+ * given, so that nothing asks at which; and a favorite of theirs, if any.
  */
-const caster = (spells: SheetSpell[], held?: SheetSpell) =>
+const caster = (
+  spells: SheetSpell[],
+  {
+    on,
+    levels = [4],
+    favorite,
+    ...held
+  }: Partial<SheetConcentrationEffect> & {
+    on?: SheetSpell
+    levels?: number[]
+    favorite?: SheetSpell
+  } = {},
+) =>
   toTableSheet(
     characterSheet({
-      spells: bookOf(spells, [4]),
+      spells: bookOf(spells, levels),
+      actions: [
+        {
+          id: 'action',
+          label: 'Actions',
+          actions: spells.map(spell => spellAction(spell)!),
+        },
+      ],
       concentration: {
-        effects: held ? [{ id: 'effect', name: held.name, item: held.id }] : [],
+        effects: on
+          ? [{ id: 'effect', name: on.name, item: on.id, ...held }]
+          : [],
       },
+      favorites: favorite
+        ? [
+            {
+              type: 'item',
+              id: favorite.id,
+              itemType: 'spell',
+              name: favorite.name,
+              img: null,
+            },
+          ]
+        : [],
     }),
     GAME,
   )
 
-/** The game, which makes everything it's sent: what was posted, in order. */
-const playing = () => {
+/**
+ * The game, which makes everything it's sent, with the dice thrown here, but as these answers say,
+ * by their requests' ids, `req-1` first: what was posted, in order.
+ */
+const playing = (answers: Record<string, Record<string, unknown>> = {}) => {
   const posted: Record<string, unknown>[] = []
   globalThis.fetch = jest.fn(async (url: string, init?: RequestInit) => {
     if (init?.method === 'POST') {
@@ -84,13 +168,22 @@ const playing = () => {
       } as Response
     }
     const id = String(url).split('/').at(-1) ?? ''
-    const { kind } = posted[Number(id.replace('req-', '')) - 1]
+    const { kind, dice } = posted[Number(id.replace('req-', '')) - 1]
+    const total = ((dice ?? []) as { results: number[] }[])
+      .flatMap(({ results }) => results)
+      .reduce((all, result) => all + result, 0)
     const made =
-      kind === 'use' ? { rolls: [], use: { type: 'utility' } } : { total: 7 }
+      kind === 'use' ? { rolls: [], use: { type: 'utility' } } : { total }
     return {
       ok: true,
       status: 200,
-      json: async () => ({ id, ...DONE_HEAD, visible: true, ...made }),
+      json: async () => ({
+        id,
+        ...DONE_HEAD,
+        visible: true,
+        ...made,
+        ...answers[id],
+      }),
     } as Response
   }) as typeof fetch
   return posted
@@ -98,14 +191,17 @@ const playing = () => {
 
 type Pane = Partial<ComponentProps<typeof CharacterPane>>
 
-const pane = (props: Pane) => (
-  <CharacterPane
-    characterId='char-1'
-    name='Ari'
-    sheet={caster([])}
-    rollsToTable={['use', 'attack', 'damage']}
-    {...props}
-  />
+const pane = (props: Pane, seat?: TableSeat) => (
+  <TableApiContext value={seat}>
+    <CharacterPane
+      characterId='char-1'
+      name='Ari'
+      sheet={caster([])}
+      rollsToTable={['use', 'attack', 'damage', 'itemDamage']}
+      rollFeatures={['aloneChoices']}
+      {...props}
+    />
+  </TableApiContext>
 )
 
 type User = ReturnType<typeof userEvent.setup>
@@ -134,9 +230,67 @@ const lines = () =>
     return [name, part]
   })
 
+/** What each line says, their spaces plain, in order. */
+const said = () =>
+  [...document.querySelectorAll('[data-row-roll] p')].map(line =>
+    line.textContent?.replaceAll('\u00A0', ' '),
+  )
+
+/** The rolls Call Lightning's row keeps, its own damage again first, in order. */
+const bolts = () =>
+  screen.queryAllByRole('button', {
+    name: /^Call Lightning (?:damage again|\(Damage\))/,
+  })
+/** Moonbeam's own damage to roll again, wherever its row is, as the 3rd level has it. */
+const beams = () =>
+  screen.queryAllByRole('button', { name: /^Moonbeam damage again, 3d10/ })
+/** Ice Knife's burst, which its row keeps while it's the spell used last. */
+const burst = () =>
+  screen.queryByRole('button', {
+    name: /^Ice Knife \(Shard Explosion\) damage, 2d6/,
+  })
+/** What a row says of its spell's own damage rolled again, once the game has made it. */
+const ON_ITS_OWN =
+  /^Damage again: \d+ \w+ · At the table · on its own, for your Gamemaster to apply$/
+
+/** Every element this many pixels wide, as a browser would lay them out. */
+const wide = (width: number) =>
+  jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(width)
+const scrolled = () => document.querySelector('[data-scroller]')?.scrollTop ?? 0
+const box = (y: number, height: number) => DOMRect.fromRect({ y, height })
+/**
+ * Pages 773 pixels tall, each row's name at the top of its own, and each line ending 36 past the
+ * page's foot, or 40 more for each roll kept above it, until it's scrolled; and what watches a size
+ * told it as it begins, as a browser does.
+ */
+const atTheFoot = () => {
+  jest
+    .spyOn(Element.prototype, 'getBoundingClientRect')
+    .mockImplementation(() => box(-scrolled(), 48))
+  globalThis.ResizeObserver = jest.fn((callback: () => void) => ({
+    observe: (element: Element) => {
+      const page = element.closest('[data-scroller]')
+      if (page && element.matches('[data-row-roll]')) {
+        page.getBoundingClientRect = () => box(0, 773)
+        const above = () =>
+          [...bolts(), ...beams()].filter(
+            kept =>
+              kept.compareDocumentPosition(element) ===
+              Node.DOCUMENT_POSITION_FOLLOWING,
+          ).length
+        element.getBoundingClientRect = () =>
+          box(769 + 40 * above() - scrolled(), 40)
+      }
+      callback()
+    },
+    disconnect: jest.fn(),
+  })) as unknown as typeof ResizeObserver
+}
+
 // The game is asked after a request once a second.
 const SOON = { timeout: 5000 }
 
+const Observer = globalThis.ResizeObserver
 beforeEach(() => {
   jest.useFakeTimers()
   globalThis.localStorage.clear()
@@ -147,6 +301,7 @@ beforeEach(() => {
 afterEach(() => {
   jest.useRealTimers()
   jest.restoreAllMocks()
+  globalThis.ResizeObserver = Observer
 })
 
 describe('a spell’s later rolls (ROADMAP item 192)', () => {
@@ -173,9 +328,14 @@ describe('a spell’s later rolls (ROADMAP item 192)', () => {
     expect(lines()).toEqual(ring)
     // Held, that way spends nothing: it was the spell's casting as it was pressed, all the same.
     const held = wallOfFire(true)
-    rerender(pane({ sheet: caster([falseLife, hex, held], held) }))
+    rerender(pane({ sheet: caster([falseLife, hex, held], { on: held }) }))
     expect(lines()).toEqual(ring)
     await press(user, 'Hex (Bonus Hex Damage) damage, 1d6')
+    expect(lines()).toEqual([['Hex', 'Bonus Hex Damage'], ...ring])
+
+    // Pressed while it's held, it's a later roll, and is one still once the spell has ended.
+    await press(user, 'Wall of Fire (Create Ring) damage, 5d8')
+    rerender(pane({ sheet: caster(spells) }))
     expect(lines()).toEqual([['Hex', 'Bonus Hex Damage'], ...ring])
 
     // Each is closed on its own.
@@ -184,5 +344,209 @@ describe('a spell’s later rolls (ROADMAP item 192)', () => {
       () => expect(lines()).toEqual([['Hex', 'Bonus Hex Damage']]),
       SOON,
     )
+  })
+
+  it.each(['list', 'table'])(
+    'stay under a held spell’s closed row in a %s, each in its place as it’s pressed again, until it ends',
+    async layout => {
+      localStorage.setItem(LAYOUT_KEY, layout)
+      wide(800)
+      atTheFoot()
+      const user = player()
+      const posted = playing()
+      const on = callLightning(true)
+      const at = { level: 3, spendsSlot: ['bolt'], levels: [3] }
+      const held = pane({ sheet: caster([falseLife, on], { on, ...at }) })
+      const { rerender } = render(held)
+      await show(user, 'Actions')
+      await press(user, 'False Life healing, 1d4 + 4')
+      // Every press here is at one spot, where no second is taken for half a second.
+      act(() => jest.advanceTimersByTime(500))
+      // Closed still, it says nothing of more, as there's none.
+      const name = screen.getByRole('button', {
+        name: /^Call Lightning(?: 1 Action.*)?$/,
+      })
+      const row = name.closest('li, tr')
+      expect(name).toHaveAttribute('aria-expanded', 'false')
+      expect(row).not.toHaveTextContent('more')
+      const buttons = bolts()
+      expect(buttons.map(button => button.getAttribute('aria-label'))).toEqual([
+        'Call Lightning damage again, 3d10, goes to the table on its own',
+        'Call Lightning (Damage) damage, 4d10',
+      ])
+      const page = scrolled()
+      expect(page).toBeGreaterThan(0)
+
+      const [again, damage] = buttons
+      const presses: [HTMLElement, RegExp][] = [
+        [again, ON_ITS_OWN],
+        [again, ON_ITS_OWN],
+        [damage, /^Damage: Used at the table$/],
+      ]
+      for (const [index, [button, line]] of presses.entries()) {
+        await user.click(button)
+        await waitFor(() => expect(posted).toHaveLength(2 + index), SOON)
+        const lines = ['Cast at the table', expect.stringMatching(line)]
+        await waitFor(() => expect(said()).toEqual(lines), SOON)
+        // They're the very same buttons, the line beneath them, the page not scrolled for it.
+        expect(bolts()).toEqual(buttons)
+        const [, own] = document.querySelectorAll('[data-row-roll]')
+        expect(damage.compareDocumentPosition(own)).toBe(
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        )
+        expect(scrolled()).toBe(page)
+      }
+
+      // As it ends they go, but no line with them, focus in either going to the row's name, and the
+      // page nowhere.
+      const focused = jest.spyOn(name, 'focus')
+      for (const place of [0, 1]) {
+        rerender(held)
+        act(() => bolts()[place].focus())
+        rerender(
+          pane({
+            sheet: caster([falseLife, callLightning()], { levels: [3] }),
+          }),
+        )
+        expect(bolts()).toEqual([])
+        await waitFor(() => expect(name).toHaveFocus())
+      }
+      const still = [{ preventScroll: true }]
+      expect(focused.mock.calls).toEqual([still, still])
+      expect(row).toHaveTextContent('1 more')
+      expect(said()).toHaveLength(2)
+    },
+  )
+
+  it('come in once the spell’s first roll is made, not as soon as the sheet says it’s held, its line kept in view', async () => {
+    wide(800)
+    atTheFoot()
+    const user = player()
+    const answers: Record<string, Record<string, unknown>> = {
+      'req-1': { status: 'pending' },
+      'req-2': { status: 'pending' },
+    }
+    const posted = playing(answers)
+    const { rerender } = render(
+      pane({ sheet: caster([moonbeam], { levels: [3] }) }),
+    )
+    await show(user, 'Spells')
+    await press(user, 'Moonbeam damage, 2d10')
+    rerender(pane({ sheet: caster([moonbeam], HELD) }))
+    expect(beams()).toEqual([])
+
+    // Its damage follows, thrown here at once.
+    answers['req-1'] = { damage: moonbeam.tableDamage!.normal }
+    await waitFor(() => expect(posted).toHaveLength(2), SOON)
+    expect(beams()).toEqual([])
+    const page = scrolled()
+    expect(page).toBeGreaterThan(0)
+    answers['req-2'] = {}
+    await waitFor(() => expect(beams()).toHaveLength(1), SOON)
+    expect(scrolled()).toBe(page + 40)
+  })
+
+  it.each([
+    ['a use', false, 'Use', 'use'],
+    ['damage on its own', true, 'Roll damage', 'itemDamage'],
+  ])(
+    'stay until another is used, of a spell with no concentration, starting as %s at the slot it was cast with',
+    async (_, alone, go, kind) => {
+      if (alone) localStorage.setItem(ALONE_KEY, 'on')
+      const user = player()
+      const posted = playing()
+      const spells = [iceKnife, hex]
+      const { rerender } = render(
+        pane({ sheet: caster(spells, { levels: [1, 3] }) }),
+      )
+      await show(user, 'Spells')
+      expect(burst()).toBeNull()
+
+      await press(user, 'Ice Knife attack, +5')
+      await user.click(screen.getByRole('radio', { name: /^Level 3/ }))
+      await press(user, 'Attack')
+      await waitFor(() => expect(burst()).toBeInTheDocument(), SOON)
+      await user.click(burst()!)
+      await press(user, go)
+      await waitFor(() => expect(posted).toHaveLength(2), SOON)
+      expect(posted[1]).toMatchObject({ kind, slot: 'spell3' })
+      expect(burst()).toBeInTheDocument()
+
+      await press(user, 'Cast Hex')
+      await press(user, 'Cast')
+      await waitFor(() => expect(burst()).toBeNull(), SOON)
+
+      // With slots of one level alone, its attack asks nothing.
+      rerender(pane({ sheet: caster(spells, { levels: [1] }) }))
+      await press(user, 'Ice Knife attack, +5')
+      await waitFor(() => expect(burst()).toBeInTheDocument(), SOON)
+    },
+  )
+
+  it('are in both places a favorite is drawn beside its own tab, and said in both', async () => {
+    const user = player()
+    playing()
+    wide(1200)
+    const favorite = moonbeam
+    render(pane({ sheet: caster([moonbeam], { ...HELD, favorite }) }))
+    await show(user, 'Spells')
+    for (const place of [
+      screen.getByRole('complementary', { name: 'Favorites' }),
+      screen.getByRole('tabpanel'),
+    ]) {
+      const kept = within(place).getByRole('list', {
+        name: 'Moonbeam: its later rolls',
+      })
+      expect(within(kept).getAllByRole('button')).toHaveLength(1)
+    }
+
+    await user.click(beams()[0])
+    const words = expect.stringMatching(ON_ITS_OWN)
+    await waitFor(() => expect(said()).toEqual([words, words]), SOON)
+  })
+
+  it.each<[string, string, Pane, TableSeat | undefined, string[]]>([
+    [
+      'on a device that sends none, for the player alone',
+      'Moonbeam damage again, 3d10',
+      { rollsToTable: [] },
+      undefined,
+      [],
+    ],
+    [
+      'at the Gamemaster’s seat, for them to apply',
+      'Moonbeam damage again, 3d10, goes to the table on its own',
+      {},
+      { role: 'gm', api: '/api/campaigns/c1/characters/ari', key: 'gm:c1:ari' },
+      ['for you to apply'],
+    ],
+    [
+      'in a companion’s own tab, by its own sheet',
+      'Moonbeam damage again, 3d10, goes to the table on its own',
+      {
+        creature: { name: 'Brakka', relation: { kind: 'owned', of: 'Ari' } },
+        idPrefix: 'creature-brakka-',
+      },
+      undefined,
+      ['for your Gamemaster to apply'],
+    ],
+  ])('are rolled %s', async (_, name, props, seat, applied) => {
+    const user = player()
+    const posted = playing()
+    render(pane({ sheet: caster([moonbeam], HELD), ...props }, seat))
+    await show(user, 'Spells')
+    await press(user, name)
+    const rolls = screen.getByRole('region', { name: /rolls$/ })
+    await waitFor(() => expect(rolls).toHaveTextContent('3d10'), SOON)
+    await waitFor(
+      () =>
+        expect(said()).toEqual(
+          applied.map(who =>
+            expect.stringMatching(new RegExp(`on its own, ${who}$`)),
+          ),
+        ),
+      SOON,
+    )
+    expect(posted).toHaveLength(applied.length)
   })
 })

@@ -34,7 +34,7 @@ import type { TableCombat, TableSheet } from '@/types/table'
 export function rollActions({
   table,
   roller: { roll, rollFormula },
-  picking: { ask, makeUse, pickAlone },
+  picking: { castWith, ask, makeUse, pickAlone },
   unlessLocked,
   rollDue,
   onRollDamage,
@@ -78,7 +78,11 @@ export function rollActions({
     }
     const action = table.takes('attack') ? attack : undefined
     if (action && ask({ kind: 'attack', action, request })) return
-    void roll(action ? { ...request, ...itemCastOf(action) } : request)
+    void roll(
+      action
+        ? { ...request, ...itemCastOf(action), cast: castWith(action) }
+        : request,
+    )
   })
   // A spell or feature the game uses: at the combatants the player picks, in a combat, and with
   // the slot they choose, its damage changed as they chose, if they did; or, while its damage is

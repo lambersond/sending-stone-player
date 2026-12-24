@@ -21,8 +21,9 @@ import type { SheetDamageRoll, AloneRow } from '@/types/roll'
  * naming them, the slot where the spell has a pool to cast it with, but none from module 0.61.0
  * for a held spell's later part, as `aloneSelection` has it, and spending what its use would where
  * the player asks and it spends anything; from item 139, free where its Cast is turned off,
- * spending nothing; and naming the slot it's given with, where its level is settled already, as a
- * held spell's own is (`againTarget`).
+ * spending nothing; naming the slot it's given with, where its level is settled already, as a held
+ * spell's own is (`againTarget`); and rolled again, where it is, for its spell's row to say what
+ * came of it.
  * @param name - What it's of, such as "Longsword".
  * @param alone - Its item and activity, and the game's plan of its dice.
  * @param row - The row it's of, and the spellbook, for its choices; none rolls the row's own plan.
@@ -69,6 +70,7 @@ export function aloneRollOf(
       ...(chosen.ammunition && { ammunition: chosen.ammunition }),
       ...(consume && { consume: true as const }),
       ...(alone.free && { free: true as const }),
+      ...(alone.again && { again: true as const }),
     },
   }
 }

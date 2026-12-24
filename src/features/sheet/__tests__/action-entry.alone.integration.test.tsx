@@ -12,7 +12,8 @@ import { CharacterPane } from '../components/character-pane/character-pane'
 import { ALONE_SPEND_KEY } from '../components/use-picker/constants'
 import { ALONE_KEY } from '@/features/rolling/constants'
 import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
-import { chromaticOrb, usedBy } from '@/mocks/alone'
+import { chromaticOrb } from '@/mocks/alone'
+import { activityOf, dealing, spellOf } from '@/mocks/later-rolls'
 import {
   battleaxeAction,
   burningHandsAction,
@@ -24,6 +25,7 @@ import {
   sheetAction,
   sheetSpell,
 } from '@/mocks/sending-stone'
+import { spellAction } from '@/utils/sheet-actions'
 import { toTableSheet } from '@/utils/table-view'
 import type { RollFeature, RollKind } from '@/types/roll'
 import type {
@@ -31,7 +33,6 @@ import type {
   DamagePreview,
   SheetAction,
 } from '@/types/sending-stone'
-import type { ComponentProps } from 'react'
 
 /*
  * Damage on its own's choices from a chip, from module 0.41.0 (round 0.41.0 §2.3.7-§2.3.10): the
@@ -44,36 +45,6 @@ jest.mock(
   '@lambersond/3d-dice-react',
   () => jest.requireActual('@/mocks/dice-renderer').NO_DICE_RENDERER,
 )
-
-// No row has a button that rolls a held spell's damage again yet (items 191 and 192), so each held
-// spell's has one here, beneath the row as it is.
-jest.mock('../components/action-entry/action-entry', () => {
-  const { ActionEntry } = jest.requireActual<
-    typeof import('../components/action-entry/action-entry')
-  >('../components/action-entry/action-entry')
-  const { againTarget } = jest.requireActual<
-    typeof import('../components/action-entry/utils')
-  >('../components/action-entry/utils')
-  const WithAgain = (props: ComponentProps<typeof ActionEntry>) => {
-    const { action, rows } = props
-    return (
-      <>
-        <ActionEntry {...props} />
-        {rows.held?.has(action.id) && (
-          <button
-            type='button'
-            onClick={({ currentTarget }) =>
-              rows.damage.onRoll(againTarget(action, rows)!, currentTarget)
-            }
-          >
-            {action.name} damage again
-          </button>
-        )}
-      </>
-    )
-  }
-  return { ActionEntry: WithAgain }
-})
 
 const GAME = 'https://my-game.forge-vtt.com'
 
@@ -188,18 +159,20 @@ const quiverful = () => {
   })
 }
 
-/** Moonbeam's dice, 2d10 or, at the 3rd level, 3d10. */
-const moonPlan = (count: number): DamagePreview => ({
-  critical: false,
-  plannable: true,
-  rolls: [
-    {
-      formula: `${count}d10`,
-      type: 'Radiant',
-      dice: [{ faces: 10, number: count }],
-    },
+/** Moonbeam, its dice 2d10 or, at the 3rd level, 3d10. */
+const moonbeam = spellOf(
+  'moonbeam',
+  'Moonbeam',
+  [
+    activityOf(
+      'moonbeamSave',
+      'Cast',
+      'save',
+      dealing('2d10', 'Radiant', { 3: '3d10' }),
+    ),
   ],
-})
+  { level: 2, concentration: true },
+)
 
 /** Thorin, two 1st-level slots and one 2nd-level, Burning Hands and Chromatic Orb among them. */
 const thorin = (actions: SheetAction[]): CharacterSheet =>
@@ -250,26 +223,8 @@ const withoutSecond = (actions: SheetAction[]): CharacterSheet => {
  * with one 2nd-level slot, and his one 3rd-level slot left or not.
  */
 const beaming = (level?: number, thirds = 1): CharacterSheet => {
-  const sheet = thorin([
-    sheetAction({
-      id: 'moonbeam',
-      name: 'Moonbeam',
-      type: 'spell',
-      level: 2,
-      concentration: true,
-      activity: usedBy('moonbeamSave', 'save'),
-      damage: [{ formula: '2d10', type: 'Radiant', healing: false }],
-      tableDamage: {
-        normal: moonPlan(2),
-        critical: null,
-        choices: [{ level: 3, normal: moonPlan(3), critical: null }],
-        spends: ['slot'],
-      },
-    }),
-  ])
-  sheet.spells[1].spells = [
-    sheetSpell({ id: 'moonbeam', name: 'Moonbeam', level: 2 }),
-  ]
+  const sheet = thorin([spellAction(moonbeam)!])
+  sheet.spells[1].spells = [moonbeam]
   sheet.spells.push({
     id: 'spell3',
     label: '3rd Level',
@@ -340,7 +295,9 @@ const chip = (name: string) => screen.getByRole('button', { name })
 const rollMoonbeamAgain = async (sheet: CharacterSheet, kinds?: RollKind[]) => {
   renderThorin({ sheet, kinds })
   await showActions()
-  await userEvent.setup().click(chip('Moonbeam damage again'))
+  await userEvent
+    .setup()
+    .click(screen.getByRole('button', { name: /^Moonbeam damage again, / }))
 }
 
 const HANDS = 'Burning Hands damage, 3d6, goes to the table on its own'

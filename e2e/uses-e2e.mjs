@@ -653,7 +653,10 @@ async function followed(useId, what) {
  * on it meets it, and whether anything it's in has come to scroll sideways.
  */
 const rowLines = () => panel.evaluate(tab => [...tab.querySelectorAll('[data-row-roll]')].map(line => {
-  const name = (line.closest('tr')?.previousElementSibling ?? line.closest('li')).querySelector('button[aria-expanded]')
+  // In a table the line is a row of its own, after its name's and those of the rolls its spell keeps.
+  let row = line.closest('li, tr')
+  while (!row.querySelector('button[aria-expanded]')) row = row.previousElementSibling
+  const name = row.querySelector('button[aria-expanded]')
   const { left, top, right, bottom } = line.getBoundingClientRect()
   let sideways = document.documentElement.scrollWidth > innerWidth
   for (let el = line; el; el = el.parentElement) {
@@ -1633,20 +1636,23 @@ check(/Hex \(Bonus Hex Damage\) damage1d6 \(\d\) Necrotic/.test(await status.tex
     cancelAnimationFrame(globalThis.__look)
     return [...globalThis.__gaps]
   })
-  check(gaps.length === 1, `and from one to the other nothing beneath it moved: the damage's button was ${gaps.join(', ')} px below the name throughout`)
+  check(gaps.length === 1, `and from one to the other nothing moved: the damage's button was ${gaps.join(', ')} px below the name throughout`)
 }
 await usesFact(hexRow).scrollIntoViewIfNeeded()
 await shoot(page, 'phone-hex-damage')
 // The game sends the sheet again for the damage's card; the flame's charges stay as they were.
 await wait(4000)
 check(await chargesShown(hexRow) === '8 of 10' && await factText(usesFact(hexRow)) === '8 of 10 left', 'the app still shows eight of the flame\'s ten charges')
-// Inventory lists the flame's activities in order, Hex's damage after Hex.
+// Inventory lists the flame's activities in order, but Hex's damage, which its row keeps beneath its
+// name while Hex is the spell used last (v0.63, item 192).
 await page.getByRole('tab', { name: 'Inventory' }).click()
 const flameItem = rowButton('Bardic Flame')
 await flameItem.click()
-const flameAll = (await panel.getByRole('list', { name: 'Bardic Flame: its other activities' }).getByRole('listitem').allTextContents()).map(row => /^(Starry Wisp|Shield|Hex \(Bonus Hex Damage\)|Hex)/.exec(row)?.[1])
-check(same(flameAll, ['Starry Wisp', 'Shield', 'Hex', 'Hex (Bonus Hex Damage)']) && await chargesShown(flameItem) === '8 of 10',
-  `in the inventory, the flame lists Hex's damage right after Hex, and eight of its ten charges: ${JSON.stringify(flameAll)}`)
+const [flameKept, flameAll] = await Promise.all(['its later rolls', 'its other activities'].map(async which => (
+  await panel.getByRole('list', { name: `Bardic Flame: ${which}` }).getByRole('listitem').allTextContents()
+).map(row => /^(Starry Wisp|Shield|Hex \(Bonus Hex Damage\)|Hex)/.exec(row)?.[1])))
+check(same(flameKept, ['Hex (Bonus Hex Damage)']) && same(flameAll, ['Starry Wisp', 'Shield', 'Hex']) && await chargesShown(flameItem) === '8 of 10',
+  `in the inventory, the flame keeps Hex's damage beneath its name and lists the rest, and eight of its ten charges: ${JSON.stringify({ flameKept, flameAll })}`)
 await flameItem.click()
 
 // ---- The wand's last charge, out of combat ----

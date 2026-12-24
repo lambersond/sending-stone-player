@@ -1,3 +1,4 @@
+import { againName, rowCasts } from '../kept-rolls/utils'
 import { ROLLING_WORDS } from '@/features/rolling/constants'
 import { cameTo, shownTotal, tableLine } from '@/features/rolling/utils/brief'
 import { damageDue } from '@/features/rolling/utils/damage-due'
@@ -9,6 +10,7 @@ import type {
   AttackSource,
   LocalDamage,
   LocalRoll,
+  SpellCast,
   TableRollState,
 } from '@/types/roll'
 import type { SeatRole } from '@/types/seats'
@@ -47,15 +49,18 @@ export function laterRolls(
     .map(used => withAfter(used, rolls, states))
 }
 
-/** Every use the pane made from a row, newest first, with its way to the game. */
+/**
+ * Every use the pane made from a row, and every held spell's damage or healing it rolled again,
+ * newest first, with its way to the game.
+ */
 function usesOf(
   rolls: readonly LocalRoll[],
   states: ReadonlyMap<string, TableRollState>,
 ): Pick<RowRoll, 'use' | 'state'>[] {
   return rolls.flatMap(use => {
-    if (use.kind !== 'use') return []
+    if (use.kind !== 'use' && use.kind !== 'damage') return []
     const state = states.get(use.id)
-    return state?.source ? [{ use, state }] : []
+    return state && (state.source ?? state.later) ? [{ use, state }] : []
   })
 }
 
@@ -79,15 +84,37 @@ function withAfter(
 }
 
 /**
+ * The spell used last from this page, as the game has made it, its later rolls aside, and the slot
+ * it was cast with (ROADMAP item 192): none where that was anything else, such as a weapon's attack
+ * or a feature, nor before any.
+ * @param states - The pane's rolls' way to the game, in the order they were sent.
+ */
+export function madeLast(
+  states: ReadonlyMap<string, TableRollState>,
+): SpellCast | undefined {
+  return [...states.values()].findLast(
+    ({ source, later, status }) => source && !later && status === 'done',
+  )?.cast
+}
+
+/**
  * One of the pane's uses as this row says it: made as the row's own activity, or as one of its
- * others, by its name; none where another row made it.
+ * others, by its name; or a held spell's damage or healing rolled again, in the row that casts the
+ * spell, as its button there is called; none where another row made it.
  */
 export function rowUseOf(
   last: RowRoll | undefined,
   action: SheetAction,
   others: readonly OtherActivity[],
 ): RowUse | undefined {
-  const source = last?.state.source
+  if (!last) return undefined
+  const { use, state } = last
+  const { source, later } = state
+  if (use.kind === 'damage') {
+    return later && rowCasts(action, others, later)
+      ? { last, part: againName(use, later.item === action.id) }
+      : undefined
+  }
   if (!source) return undefined
   if (isOf(source, action)) return { last }
   const other = others.find(each => isOf(source, each.action))
@@ -123,10 +150,13 @@ function isOf(source: AttackSource, action: SheetAction): boolean {
  * @param creature - The creature the pane is for, where it isn't the character.
  */
 export function lineOf(
-  { use, state, after }: RowRoll,
+  roll: RowRoll,
   role: SeatRole,
   creature?: Creature,
 ): RowLine {
+  const { use, state } = roll
+  // A held spell's own rolled again is the damage itself, and follows no use.
+  const after = use.kind === 'damage' ? { state, damage: use } : roll.after
   const owed =
     damageDue(use, state) || (!!after && !!state.damage && !state.damaged)
   if (after?.damage) {

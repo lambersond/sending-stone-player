@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { actionTitle, finishingOf, formOf, verbOf } from '../action-entry/utils'
-import { laterRollOf } from '../kept-rolls/utils'
+import { laterRollOf, spellCastOf, startsAt } from '../kept-rolls/utils'
+import { madeLast } from '../row-roll/utils'
 import {
   asks,
   enchantPicks,
@@ -74,8 +75,14 @@ export function usePicking({
     returnTo.current = undefined
   }, [picking])
   const [lastTarget, setLastTarget] = useState<string>()
+  // The spell an attack or a use is of, and the slot it's cast with, kept with it as it's sent; and
+  // the slot a roll its spell's row keeps starts at, the one the spell was cast with (item 192).
+  const castWith = (action: SheetAction, slot?: string) =>
+    spellCastOf(action, sheet.spells, itemCasts, madeLast(table.states), slot)
+  const startOf = (action: SheetAction) =>
+    startsAt(action, sheet.spells, madeLast(table.states))
   // An attack or a use opens the picker where there's anything to pick, saying whether it did.
-  const ask = (asking: Picking) => {
+  const ask = (asking: Exclude<Picking, { kind: 'alone' }>) => {
     if (
       !asks(
         asking,
@@ -89,7 +96,7 @@ export function usePicking({
     ) {
       return false
     }
-    setPicking(asking)
+    setPicking({ ...asking, startAt: startOf(asking.action) })
     return true
   }
   const makeUse = (
@@ -138,7 +145,10 @@ export function usePicking({
         ...(picked.transform && { transform: picked.transform }),
       },
       modifiers,
-      laterRollOf(action, sheet.spells),
+      {
+        later: laterRollOf(action, sheet.spells),
+        cast: castWith(action, picked.slot),
+      },
     )
   }
   // An enchant activity used without asking is used as dnd5e would use it, in the first way it
@@ -184,6 +194,7 @@ export function usePicking({
       action: pick.action,
       healing: pick.healing,
       choice: pick.choice,
+      startAt: startOf(pick.action),
       ...(pick.free && { free: true as const }),
     }
     if (!asks(asking, combat, sheet.spells)) {
@@ -250,10 +261,14 @@ export function usePicking({
     const area = !!table.areas && !!asked.action.attackArea
     const [combatant] = picked.targets
     if (!area && combatant) setLastTarget(combatant.id)
-    void roll(pickedAttack(asked, source, picked, combat, area))
+    void roll({
+      ...pickedAttack(asked, source, picked, combat, area),
+      cast: castWith(asked.action, picked.slot),
+    })
   }
   return {
     picking: shownPicking,
+    castWith,
     ask,
     makeUse,
     pickAlone,

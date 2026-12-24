@@ -7,6 +7,8 @@ import { ActionChips } from '../action-chips/action-chips'
 import { UsesChips } from '../action-chips/uses-chips'
 import { EnchantedMark } from '../enchantments/enchanted-mark'
 import { useFavorite } from '../favorite-mark/use-favorite'
+import { KeptRolls } from '../kept-rolls/kept-rolls'
+import { useKeptRolls } from '../kept-rolls/use-kept-rolls'
 import { usePressMenu } from '../press-menu/press-menu'
 import { RowName } from '../row-name/row-name'
 import { RowRollLine } from '../row-roll/row-roll-line'
@@ -47,7 +49,8 @@ import type { SheetAction } from '@/types/sending-stone'
  * module 0.37.0, its name opens a menu of its own, Add to favorites or Remove from favorites, where
  * the pane offers them and the tab gives it none of its own. From module 0.42.1, a spell's menu
  * prepares or unprepares it, where the pane offers that, however the spell is listed. Once it's
- * used, it says beneath its name what came of it.
+ * used, it says beneath its name what came of it; and while its spell lasts, over that, it keeps up
+ * to two rolls the spell can make again for nothing.
  */
 export function ActionEntry({
   action: given,
@@ -96,6 +99,7 @@ export function ActionEntry({
   const view = viewOf(action, rows)
   const cast = castOf(action, rows.casts)
   const others = otherActivities(action, rows.spellbook)
+  const { kept, rest } = useKeptRolls(action, others, rows)
   const used = useRowUse(action, others)
   const uses = look.uses === undefined ? action.uses : look.uses
   const role = useTableRole()
@@ -106,7 +110,7 @@ export function ActionEntry({
       section,
       view,
       cast,
-      more: open ? 0 : others.length,
+      more: open ? 0 : rest.length,
       uses,
       role,
     })
@@ -167,23 +171,34 @@ export function ActionEntry({
       </div>
       {/* And what Wild Shape does now, under its name, in a line of its own. */}
       <WildShapeRowLine id={action.id} />
-      {/* What came of its last use, there whether it's open or not (ROADMAP item 190). */}
+      {/* The rolls it keeps while its spell lasts, and what came of its last use, each there
+          whether it's open or not (ROADMAP items 192 and 190): the line after them, as it comes
+          with a press of theirs and must never move them under the next. */}
+      <KeptRolls
+        kept={kept}
+        parent={action}
+        rows={rows}
+        nameRef={nameRef}
+        muted={look.muted}
+        section={section}
+      />
       {used && (
         <RowRollLine
           used={used}
           nameRef={nameRef}
+          above={kept.length}
           className='mr-1.5 mb-1.5 ml-[2.625rem]'
         />
       )}
       {open && (
         <div id={body} className='flex flex-col gap-2 pb-3'>
-          {/* Its other activities, folded away with the rest until it's opened. */}
-          {others.length > 0 && (
+          {/* The rest of its activities, folded away until it's opened. */}
+          {rest.length > 0 && (
             <ul
               aria-label={`${name}: its other activities`}
               className='ml-[1.625rem] border-l border-border pl-[1.5rem]'
             >
-              {others.map(other => (
+              {rest.map(other => (
                 <ActivityEntry
                   key={other.key}
                   other={other}

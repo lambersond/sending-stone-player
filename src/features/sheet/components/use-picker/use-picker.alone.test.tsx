@@ -420,6 +420,23 @@ describe('components/character-sheet/use-picker, damage on its own, from module 
     expect(onPick).toHaveBeenCalledWith({ targets: [], slot: 'spell2' })
   })
 
+  // ROADMAP item 192: a later roll, at the slot its spell was cast with, while it has it still.
+  it.each([
+    ['at the slot it’s told to', 'spell2', ['false', 'true']],
+    ['as ever, told one it doesn’t offer', 'spell9', ['true', 'false']],
+  ])('starts %s', (_, startAt, chosen) => {
+    render(
+      <UsePicker
+        picking={{ ...picking(slotless()), startAt }}
+        spellbook={aloneSpells()}
+        spendKey={THORIN}
+        onPick={jest.fn()}
+        onClose={jest.fn()}
+      />,
+    )
+    expect(chips('At level').map(([, checked]) => checked)).toEqual(chosen)
+  })
+
   // Item 139: damage of a use whose Cast is turned off with no slot left goes, spending nothing.
   const freePicking: Picking = {
     kind: 'alone',

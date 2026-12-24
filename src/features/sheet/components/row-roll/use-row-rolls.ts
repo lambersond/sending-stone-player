@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { useNoSecondTap } from './use-no-second-tap'
-import { lastUse, laterRolls } from './utils'
+import { lastUse, laterRolls, madeLast } from './utils'
 import type { PressedRow, RowRolls } from './types'
 import type { LocalRoll, TableRollState } from '@/types/roll'
 
@@ -8,9 +8,9 @@ import type { LocalRoll, TableRollState } from '@/types/roll'
  * The pane's last use made from a row, for the row to say in a line beneath it what came of it
  * (ROADMAP item 190), until another is made or the player closes the line; and the spells' later
  * rolls made since, each for its own row to say in its line's place, every other row's line left
- * where it is (item 192). Kept with the pane, so that they're there still as the player goes to
- * another tab and comes back. What was closed is kept apart from what was made, which closing its
- * line doesn't forget.
+ * where it is, and the spell used last, whose row keeps its rolls (item 192). Kept with the pane,
+ * so that they're there still as the player goes to another tab and comes back. What was closed is
+ * kept apart from what was made, which closing its line doesn't forget.
  */
 export function useRowRolls({
   rolls,
@@ -25,13 +25,17 @@ export function useRowRolls({
 >): RowRolls {
   const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set())
   const pressed = useRef<PressedRow>(null)
-  const made = useMemo(
-    () => ({ last: lastUse(rolls, states), later: laterRolls(rolls, states) }),
+  const used = useMemo(
+    () => ({
+      last: lastUse(rolls, states),
+      later: laterRolls(rolls, states),
+      made: madeLast(states),
+    }),
     [rolls, states],
   )
-  useNoSecondTap(made.last?.use.id)
+  useNoSecondTap(used.last?.use.id)
   return {
-    ...made,
+    ...used,
     closed,
     onClose: id => setClosed(before => new Set(before).add(id)),
     pressed,

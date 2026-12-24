@@ -261,6 +261,7 @@ export function useTableRolls(
           source: { item: source.item, activity: source.activity },
           ...(roll.targetNames && { targetNames: roll.targetNames }),
           ...(roll.itemCast && { itemCast: true }),
+          ...(roll.cast && { cast: roll.cast }),
         }
       } else if ('prompt' in source && source.prompt) {
         kept = { prompt: source.prompt }
@@ -290,8 +291,15 @@ export function useTableRolls(
           damage.id,
           toAloneRequest(roll, damage, alone, { choosing, consume }),
           // So that the tray words it as on its own, its kind not being in its state, and says
-          // what it spent where it asked to.
-          { alone: true, ...(consume && { consumes: true as const }) },
+          // what it spent where it asked to; and that its spell's row says what came of it, for a
+          // held spell's rolled again (item 192).
+          {
+            alone: true,
+            ...(consume && { consumes: true as const }),
+            ...(alone.again && {
+              later: { item: alone.item, activity: alone.activity },
+            }),
+          },
           roll.label,
         )
         return
@@ -335,8 +343,9 @@ export function useTableRolls(
       used: LocalUse,
       use: UseSource,
       modifiers?: DamageModifiers,
-      // Where it's a spell's later roll, told as it's pressed (item 192), and never sent.
-      later?: AttackSource,
+      // For a spell's, told as it's pressed (item 192) and never sent: where it's a later roll of
+      // it, and which spell it is, with the slot it's cast with.
+      { later, cast }: Pick<TableRollState, 'later' | 'cast'> = {},
     ) => {
       if (!takes(latest.current, 'use')) return
       const { item, activity, targets } = use
@@ -364,6 +373,7 @@ export function useTableRolls(
           ...(used.itemCast && { itemCast: true }),
           ...(modifiers && changes(modifiers) && { modifiers }),
           ...(later && { later }),
+          ...(cast && { cast }),
         },
         used.label,
       )

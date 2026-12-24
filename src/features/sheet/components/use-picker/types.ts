@@ -15,7 +15,13 @@ import type {
 import type { TableCombatant } from '@/types/table'
 
 /** An attack, or a use, whose choices are being made. */
-export type Picking =
+export type Picking = {
+  /**
+   * The slot it starts at, or an item's level, while it's still offered, in place of the one the
+   * game would choose: a spell's later roll's, the one its spell was cast with (ROADMAP item 192).
+   */
+  startAt?: string
+} & (
   | { kind: 'attack'; action: SheetAction; request: SheetRoll }
   | {
       kind: 'use'
@@ -38,6 +44,7 @@ export type Picking =
        */
       free?: true
     }
+)
 
 /** What the player chose. */
 export type Picked = {

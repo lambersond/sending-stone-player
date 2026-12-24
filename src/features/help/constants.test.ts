@@ -150,6 +150,12 @@ describe('features/help/constants', () => {
     )
   })
 
+  it('says in Spells and features which rolls stay under a spell’s row, and until when (item 192)', () => {
+    expect(textOf('Rolling')).toContain(
+      'While you concentrate on a spell, up to two rolls it can make again for nothing stay under its row. Damage again rolls its damage alone, asking nobody to save, for your Gamemaster to apply. A spell that needs no concentration keeps its later rolls only until you use something else.',
+    )
+  })
+
   it('says in Settings what turning off Cast with no slots left does, after Damage on its own (item 139)', () => {
     const parts = HELP_SECTIONS.find(({ id }) => id === 'settings')?.parts ?? []
     const damage = parts.findIndex(({ lead }) => lead === 'Damage on its own.')

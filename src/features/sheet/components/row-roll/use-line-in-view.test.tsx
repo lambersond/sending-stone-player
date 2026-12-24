@@ -61,12 +61,15 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
     let tall = 40
     let above = favorite
     let foot = 773
+    let kept = 0
     const stands = () =>
       top + scrolled + room(above) - room(gone) - page.scrollTop
     page.getBoundingClientRect = () => box(111, foot - 111)
     other.getBoundingClientRect = () => box(stands() - 100, above)
     name.current.getBoundingClientRect = () => box(stands(), 48)
-    line.current.getBoundingClientRect = () => box(stands() + 52, tall)
+    // The rolls its row keeps are 40 tall each.
+    line.current.getBoundingClientRect = () =>
+      box(stands() + 52 + 40 * kept, tall)
     const row = { current: { name: name.current, at: box(top, 48) } }
     const wrapper = ({ children }: Readonly<{ children: ReactNode }>) => (
       <RowRollContext
@@ -81,7 +84,7 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
       </RowRollContext>
     )
     const { rerender } = renderHook(
-      (id?: string) => useLineInView(line, name, id),
+      (id?: string) => useLineInView(line, name, id, kept),
       { initialProps: later ? undefined : 'u1', wrapper },
     )
     /** Other words in it, this tall, and in the favorite's with them. */
@@ -95,7 +98,12 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
       foot = to
       resized(page)
     }
-    return { page, use: rerender, change, raise }
+    /** So many rolls kept above it, which its watcher isn't told of. */
+    const keep = (rolls: number) => {
+      kept = rolls
+      rerender(later ? undefined : 'u1')
+    }
+    return { page, use: rerender, change, raise, keep }
   }
 
   it('scrolls the page just far enough to show it whole, as its use is made and as it grows', () => {
@@ -162,10 +170,25 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
     expect(page.scrollTop).toBe(20)
   })
 
+  // ROADMAP item 192: they come in between it and its row's name.
+  it('scrolls it whole again as the rolls its spell keeps push it down, unless its end was from view', () => {
+    const { page, keep } = pressed(717)
+    keep(2)
+    expect(page.scrollTop).toBe(116)
+
+    const { page: scrolledOn, keep: keepThere } = pressed(717)
+    scrolledOn.scrollTop = 20
+    keepThere(2)
+    expect(scrolledOn.scrollTop).toBe(20)
+  })
+
   it.each([
     ['while its line is in view already', 600, false],
     ['for a later roll, whose button would move', 717, true],
   ])('scrolls nothing %s', (_, top, later) => {
-    expect(pressed(top, { later }).page.scrollTop).toBe(0)
+    const { page, keep } = pressed(top, { later })
+    expect(page.scrollTop).toBe(0)
+    if (later) keep(1)
+    expect(page.scrollTop).toBe(0)
   })
 })

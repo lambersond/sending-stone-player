@@ -2,6 +2,7 @@ import {
   lastUse,
   laterRolls,
   lineOf,
+  madeLast,
   rowUseOf,
   shownUseOf,
   wholeWords,
@@ -16,6 +17,7 @@ import type {
   LocalUse,
   TableRollState,
 } from '@/types/roll'
+import type { SheetAction } from '@/types/sending-stone'
 
 const falseLife = (fields: Partial<LocalUse> = {}): LocalUse => ({
   kind: 'use',
@@ -126,6 +128,20 @@ const made = (item: string, activityId: string) => ({
   state: cast({ source: { item, activity: activityId } }),
 })
 
+/** This spell's own damage rolled again, as the game made it: its item and first activity. */
+const againOf = (item: string, activityId: string) => ({
+  use: damage({
+    label: 'Hex damage',
+    healing: false,
+    parts: [{ type: 'Necrotic', total: 7, terms: [] }],
+  }),
+  state: healed({
+    follows: undefined,
+    alone: true,
+    later: { item, activity: activityId },
+  }),
+})
+
 const last = (
   rolls: LocalRoll[],
   states: Record<string, TableRollState>,
@@ -193,6 +209,53 @@ describe('features/sheet/components/row-roll/utils', () => {
     })
   })
 
+  // What a spell with no concentration keeps its later rolls until (ROADMAP item 192).
+  describe('madeLast', () => {
+    const LIFE = cast({ cast: { spell: 'false-life', slot: 'spell2' } })
+    const knife = {
+      status: 'done' as const,
+      source: { item: 'knife', activity: 'throw' },
+      cast: { spell: 'knife', slot: 'spell1' },
+    }
+
+    it.each<[string, TableRollState[], TableRollState['cast'] | undefined]>([
+      ['a spell used, with its slot', [LIFE], LIFE.cast],
+      ['one attacked with', [LIFE, knife], knife.cast],
+      [
+        'none once a weapon or a feature is used',
+        [LIFE, cast({ source: { item: 'mace', activity: 'strike' } })],
+        undefined,
+      ],
+      [
+        'the one before what isn’t made yet, or is turned down',
+        [
+          LIFE,
+          { ...knife, status: 'refused' },
+          { ...knife, status: 'rolling' },
+        ],
+        LIFE.cast,
+      ],
+      [
+        'the one before a later roll, a check and damage on its own',
+        [
+          LIFE,
+          cast({
+            later: { item: 'hex', activity: 'bonus' },
+            cast: { spell: 'hex' },
+          }),
+          { status: 'done' },
+          healed({ follows: undefined, alone: true }),
+        ],
+        LIFE.cast,
+      ],
+      ['none before any', [], undefined],
+    ])('is %s', (_, states, spell) => {
+      expect(
+        madeLast(new Map(states.map((state, index) => [`r${index}`, state]))),
+      ).toEqual(spell)
+    })
+  })
+
   const hex = hexAs('curse')
   const bonus = hexAs('bonus')
   /** Hex's bonus damage, beneath its row. */
@@ -223,6 +286,38 @@ describe('features/sheet/components/row-roll/utils', () => {
       ['none yet', undefined],
     ])("isn't the row's where it was %s", (_, roll) => {
       expect(rowUseOf(roll, hex, others)).toBeUndefined()
+    })
+
+    // ROADMAP item 192: a held spell's own rolled again, called as its button there is.
+    it.each<[string, SheetAction, string[], string | undefined]>([
+      ['the spell’s own', hex, [], 'Damage again'],
+      [
+        'the one its item leads with its Cast in',
+        sheetAction({ id: 'staff', name: 'Staff', spellId: 'hex' }),
+        [],
+        'Hex (Damage again)',
+      ],
+      [
+        'the one its item has its Cast beneath',
+        sheetAction({ id: 'staff', name: 'Staff' }),
+        ['bane', 'hex'],
+        'Hex (Damage again)',
+      ],
+      ['no row that a later roll of it leads', bonus, [], undefined],
+      [
+        'no other item’s',
+        sheetAction({ id: 'staff', name: 'Staff' }),
+        ['bane'],
+        undefined,
+      ],
+    ])('has damage rolled again in %s', (_, row, casts, part) => {
+      const [other] = others
+      const beneath = casts.map(spellId => ({
+        ...other,
+        activity: { ...other.activity, spellId },
+      }))
+      const roll = againOf('hex', 'curse')
+      expect(rowUseOf(roll, row, beneath)).toEqual(part && { last: roll, part })
     })
   })
 
@@ -449,6 +544,22 @@ describe('features/sheet/components/row-roll/utils', () => {
         lineOf({ ...roll, state: { ...state, damaged: true } }, 'player').owed,
       ).toBe(false)
     })
+
+    // ROADMAP item 192: it's on its own, for whoever runs the game to apply.
+    it.each([
+      ['player', 'your Gamemaster'],
+      ['gm', 'you'],
+    ] as const)(
+      'says what a held spell’s damage rolled again came to, and who applies it: %s',
+      (role, who) => {
+        expect(lineOf(againOf('hex', 'curse'), role)).toEqual({
+          tone: 'made',
+          came: { words: '7 Necrotic', badge: 'damage' },
+          says: `At the table · on its own, for ${who} to apply`,
+          owed: false,
+        })
+      },
+    )
 
     it('says why a roll was turned down in the words of the seat, and of the creature', () => {
       expect(lineOf(turnedDown('off'), 'gm').says).toBe(

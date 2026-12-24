@@ -1077,6 +1077,21 @@ export function defaultSlot(
 }
 
 /**
+ * The slot a picker is told to start at (`startAt`), or an item's level, where it's one of those
+ * offered; none otherwise, for it to start as ever.
+ */
+export function startSlot(
+  { startAt }: Pick<Picking, 'startAt'>,
+  { pools, levels }: Pick<ReturnType<typeof choicesOf>, 'pools' | 'levels'>,
+): string | undefined {
+  const offered = [
+    ...pools.map(({ id }) => id),
+    ...levels.map(({ level }) => `spell${level}`),
+  ]
+  return offered.find(slot => slot === startAt)
+}
+
+/**
  * The level a use spends a spell slot of, and how many: a spell's own, one, 0 for a cantrip or
  * anything else; or from module 0.59.0 an activity of anything but a spell's, as its `spellSlot`
  * says, such as Wild Companion's 1st.

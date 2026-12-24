@@ -35,11 +35,14 @@ import type { RowLine, RowUse } from './types'
 export function RowRollLine({
   used: { last, part },
   nameRef,
+  above = 0,
   className,
 }: Readonly<{
   used: RowUse
   /** The row's name, the button that opens it. */
   nameRef: RefObject<HTMLElement | null>
+  /** How many rolls its row keeps, which come in between them (ROADMAP item 192). */
+  above?: number
   className?: string
 }>) {
   const { onClose, rollDue, takesDamage, modifies } = use(RowRollContext)
@@ -47,7 +50,7 @@ export function RowRollLine({
   const own = useRef<HTMLDivElement>(null)
   useFocusToName(own, nameRef)
   const { id, label } = last.use
-  useLineInView(own, nameRef, last.state.later ? undefined : id)
+  useLineInView(own, nameRef, last.state.later ? undefined : id, above)
   // What the game turned down is offered again only while it takes any, as it would be the player's
   // alone otherwise, and its line no different; what the tray offers is offered here all the same.
   const offered = takesDamage || damageDue(last.use, last.state)

@@ -16,6 +16,7 @@ import type {
   SheetDamageRoll,
   SheetFormulaRoll,
   SheetRoll,
+  SpellCast,
 } from '@/types/roll'
 import type {
   SheetAction,
@@ -71,10 +72,12 @@ export type Command = <T extends { id: string }>(
 
 /**
  * The pane's picker as its rolls use it: `ask` opens it where there's anything to pick, saying
- * whether it did; a use made with what was picked; and damage on its own's choices picked first.
+ * whether it did; a use made with what was picked; damage on its own's choices picked first; and
+ * the spell an attack is of, with the slot it's cast with where none was picked (item 192).
  */
 export type PanePicking = {
-  ask: (asking: Picking) => boolean
+  castWith: (action: SheetAction) => SpellCast | undefined
+  ask: (asking: Exclude<Picking, { kind: 'alone' }>) => boolean
   makeUse: (
     action: SheetAction,
     chose: Picked,

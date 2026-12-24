@@ -89,6 +89,8 @@ export function activityAction(
     // The level a held spell's later part is used at, from module 0.61.0.
     ...(activity.heldAt && { heldAt: activity.heldAt }),
     ...(activity.cast && { cast: activity.cast }),
+    // For a Cast, its spell's copy, which it casts.
+    ...(activity.spellId && { spellId: activity.spellId }),
     ...(activity.rollFormula && { rollFormula: activity.rollFormula }),
     ...(activity.attackArea && { attackArea: activity.attackArea }),
     // The check it asks for, and what one that uses another spends.
