@@ -460,8 +460,9 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # at the level held, one more in each run that reads it (all but SKEW=053 and SKEW=057); with
 # module 0.58.0, 3d8. Item 182: the app's answer's inFoundry: 3, a value in a check already counted,
 # so no count changes.
-# Item 192: that save kept beneath the spell's name while Thorin concentrates on it, its row closed,
-# one more in each run that uses it held (all but SKEW=053, 057 and 058).
+# Batch 23 (module 0.63.0), item 192: the app's answer's heldAt: 2, in that same check. And Conjure
+# Animals' save kept beneath its name while Thorin concentrates on it, its row closed, one more in
+# each run that uses it held (all but SKEW=053, 057 and 058).
 run summons 82 SHOTS=$O/shots-summons
 run summons 72 MIDI=1
 run summons 81 DND5E6=1
