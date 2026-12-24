@@ -438,7 +438,7 @@ check(sql(`select count(*) from actor_sheet where "campaignId" = '${campaignId}'
 const othersAfter = sheetsHeld()
 check(others.every(hero => othersAfter[hero.id] === othersBefore[hero.id]), 'the other eight sheets are untouched')
 await open(hoarder, { sheet: false })
-const tooLarge = page.getByText(`${hoarder.name}'s sheet is too large to send`)
+const tooLarge = page.getByText(`${hoarder.name}’s sheet is too large to send`)
 await tooLarge.waitFor({ timeout: 20_000 }).catch(async () => { await page.reload(); await tooLarge.waitFor({ timeout: 20_000 }) })
 const said = await page.getByText(/^It came to/).textContent()
 check(said === `It came to ${(Math.ceil(held.sheetWithheld.bytes / 100_000) / 10).toFixed(1)} MB, more than the 4.0 MB this app takes. Your Gamemaster has been told.`,

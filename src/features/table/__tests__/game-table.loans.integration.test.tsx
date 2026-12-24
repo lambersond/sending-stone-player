@@ -169,7 +169,7 @@ describe('components/game-table, a character lent to the player (item 107)', () 
     serveNotes({ '/api/characters/char-thorin': emptyBook() })
     renderTable(view({ sheet: undefined }), guest(giveBack))
 
-    expect(screen.getByText("Thorin's sheet hasn't arrived")).toBeVisible()
+    expect(screen.getByText('Thorin’s sheet hasn’t arrived')).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull()
     const button = screen.getByRole('button', { name: 'Give back Thorin' })
     expect(button).toHaveAttribute('aria-haspopup', 'dialog')
@@ -562,7 +562,7 @@ describe('components/game-table, its player’s own page while it’s lent (item
       table(lent({ sheet: undefined }), given, readAgain),
     )
 
-    expect(screen.getByText("Thorin's sheet hasn't arrived")).toBeVisible()
+    expect(screen.getByText('Thorin’s sheet hasn’t arrived')).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull()
     const [button, ...more] = screen.getAllByRole('button', {
       name: /^Take back/,

@@ -308,7 +308,7 @@ describe('components/game-table, the Magical Recipe Book (module 0.38.0), from t
       choice,
     })
     expect(
-      screen.getByRole('heading', { name: "Thorin's sheet hasn't arrived" }),
+      screen.getByRole('heading', { name: 'Thorin’s sheet hasn’t arrived' }),
     ).toBeInTheDocument()
     await waitFor(() => expect(cardReads()).toEqual([]))
     expect(

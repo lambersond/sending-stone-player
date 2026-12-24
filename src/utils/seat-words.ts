@@ -20,7 +20,7 @@ const WORDS: Record<SeatRole, SeatWords> = {
       "Only you see these rolls for now. They aren't sent to your Gamemaster's game.",
     told: 'Your Gamemaster has been told.',
     noSheet:
-      "Your Gamemaster's Sending Stone module sends it under D&D Fifth Edition, from version 0.5.0. It arrives the next time their game connects.",
+      'Your Gamemaster’s Sending Stone module sends it under D&D Fifth Edition, from version 0.5.0. It arrives the next time their game connects.',
     addBack:
       'Ask your Gamemaster to add them back to the campaign in Sending Stone.',
     noCombat:

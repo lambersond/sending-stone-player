@@ -201,11 +201,11 @@ describe('components/game-table, notes', () => {
   )
 
   it.each([
-    ['not yet arrived', 'none' as const, "Thorin's sheet hasn't arrived"],
+    ['not yet arrived', 'none' as const, 'Thorin’s sheet hasn’t arrived'],
     [
       'held back as too large',
       'tooLarge' as const,
-      "Thorin's sheet is too large to send",
+      'Thorin’s sheet is too large to send',
     ],
   ])(
     'shows the journal’s card under why there’s no sheet, %s, after the party list',
@@ -242,7 +242,7 @@ describe('components/game-table, notes', () => {
     }
     renderTable(view('none'), { who: { ...character, actorId: null }, choice })
     expect(
-      screen.getByRole('heading', { name: "Thorin's sheet hasn't arrived" }),
+      screen.getByRole('heading', { name: 'Thorin’s sheet hasn’t arrived' }),
     ).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Journal' })).toBeNull()
     expect(reads()).toEqual([])
@@ -398,7 +398,7 @@ describe('components/game-table, notes', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: "Thorin's sheet is too large to send",
+        name: 'Thorin’s sheet is too large to send',
       }),
     ).toBeInTheDocument()
     await screen.findByRole('dialog', { name: 'My Journal' })

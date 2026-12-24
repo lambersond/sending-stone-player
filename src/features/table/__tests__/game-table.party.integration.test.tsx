@@ -495,8 +495,8 @@ describe('components/game-table, the party list where there’s no sheet (PR #44
   })
 
   it.each([
-    ['withheld as too large', true, "Thorin's sheet is too large to send"],
-    ['not yet arrived', false, "Thorin's sheet hasn't arrived"],
+    ['withheld as too large', true, 'Thorin’s sheet is too large to send'],
+    ['not yet arrived', false, 'Thorin’s sheet hasn’t arrived'],
   ])(
     'opens the party sheets from under why there’s no sheet, %s',
     async (_name, withheld, title) => {
