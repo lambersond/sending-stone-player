@@ -29,7 +29,8 @@ import type { ReactNode } from 'react'
  * to be put on the page. From module 0.41.0, where the game takes damage on its own's choices and
  * sends a row's, its choices are asked first, after the menu's where it was long-pressed, and it's
  * rolled from the plan they pick, its kind asked from that plan. From item 139, damage of a use
- * whose Cast is turned off goes on its own wherever the game takes it, spending nothing.
+ * whose Cast is turned off goes on its own wherever the game takes it, spending nothing, as a held
+ * spell's rolled again does (`againTarget`).
  * @param menus - Where a choice of its kind is asked, from the chip.
  * @param spellbook - The slots a spell's damage on its own may be rolled at.
  */
@@ -46,8 +47,8 @@ export function useDamageRolls(
   // Damage due on an attack made at the table goes on that attack, whatever the switch.
   const dueOf = (target: DamageTarget) =>
     target.source && table?.dueFor(target.source)
-  // On its own where this device sends it so, or from item 139 where its use's Cast is turned off
-  // (`free`) and the game takes it, whatever the switch for it.
+  // On its own where this device sends it so, or, where the game takes it, whatever the switch for
+  // it, from item 139 where its use's Cast is turned off, or a held spell's rolled again (`free`).
   const sendsAlone = (target: DamageTarget) =>
     !!table?.sendsAlone || (!!target.alone?.free && !!table?.takesAlone)
   const goesAlone = (target: DamageTarget) =>

@@ -303,17 +303,20 @@ const renderSpent = (sheet: CharacterSheet = spentThorin()) =>
 
 /**
  * Thorin with no slot left and the switch on, Burning Hands made a
- * concentration spell and `held`'s concentration his: its damage chip.
+ * concentration spell and `held`'s concentration his, or his sheet saying
+ * nothing of it: its damage chip.
  */
 const concentrating = async (
   user: ReturnType<typeof userEvent.setup>,
-  held: string,
+  held?: string,
 ) => {
   globalThis.localStorage.setItem(CAST_OFF_KEY, 'on')
   const sheet = spentThorin()
   sheet.actions[0].actions[0] = burningHandsAction({ concentration: true })
-  sheet.concentration = {
-    effects: [{ id: 'held', name: 'A spell', item: held }],
+  if (held) {
+    sheet.concentration = {
+      effects: [{ id: 'held', name: 'A spell', item: held }],
+    }
   }
   renderSpent(sheet)
   await user.click(screen.getByRole('tab', { name: /^Actions/ }))
@@ -428,6 +431,11 @@ describe('Turn off Cast with no slots left (item 139)', () => {
     await user.click(damage)
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(posted).toHaveLength(0)
+  })
+
+  it('a concentration spell with no slot left, the switch on, the sheet saying nothing of concentration: its damage is bright', async () => {
+    const damage = await concentrating(userEvent.setup())
+    expect(damage).not.toHaveAttribute('aria-disabled')
   })
 
   it('asks before casting Mirror Image with his 3rd, his 2nd spent: Back keeps the picker, Cast sends it', async () => {

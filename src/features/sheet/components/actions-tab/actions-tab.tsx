@@ -465,7 +465,7 @@ function ActionTableRow({
   const nameRef = useRef<HTMLButtonElement>(null)
   const rows = useOwnRows(paneRows, nameRef)
   const favorite = useFavorite(`item:${action.id}`)
-  const view = viewOf(action, rows.spellbook, rows.use)
+  const view = viewOf(action, rows)
   const cast = castOf(action, rows.casts)
   const { uses } = action
   const others = otherActivities(action, rows.spellbook)
@@ -632,7 +632,7 @@ function ActivityTableRow({
   section: string
 }>) {
   const { activity, action } = other
-  const view = viewOf(action, rows.spellbook, rows.use)
+  const view = viewOf(action, rows)
   const cast = castOf(action, rows.casts)
   const { name } = action
   const uses = ownUses(activity, parent)

@@ -471,9 +471,12 @@ export const TRANSFORMS = 2
  * The format of a held spell's later parts this app reads, as it tells the module (`heldAt`): from
  * module 0.61.0, a held spell's later parts, the level they're used at: on each of a spell's
  * activities after its first, while its character concentrates on the spell, the level it was cast
- * at, which the module sends only then, and uses it at with no slot spent.
+ * at, which the module sends only then, and uses it at with no slot spent; and from module 0.63.0,
+ * at 2, what the character concentrates on says that level too (`level`), and which of those
+ * activities spend a slot when the spell isn't held (`spendsSlot`), which the module sends only
+ * then.
  */
-export const HELD_AT = 1
+export const HELD_AT = 2
 
 /**
  * A creature type or size's key, as dnd5e names one, such as "fey" or "lg": one a summon activity

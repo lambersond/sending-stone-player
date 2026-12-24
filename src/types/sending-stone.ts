@@ -364,6 +364,17 @@ export type SheetConcentrationEffect = {
   id: string
   name: string
   item: string | null
+  /**
+   * The level it was cast at, of a leveled spell of the character's own: not a cantrip, nor the
+   * copy of one an item casts. Module 0.63.0, to an app that reads `heldAt` at 2; absent otherwise.
+   */
+  level?: number
+  /**
+   * With `level`, which of the spell's activities after its first spend a slot when it isn't held,
+   * by id, none for none: held, each is sent as spending none. Such as Wall of Fire's Create Ring,
+   * another way to cast it, but not its Damage.
+   */
+  spendsSlot?: string[]
 }
 
 export type SheetUses = {

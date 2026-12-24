@@ -43,7 +43,7 @@ export function ActivityEntry({
   section?: string
 }>) {
   const { activity, action } = other
-  const view = viewOf(action, rows.spellbook, rows.use)
+  const view = viewOf(action, rows)
   const cast = castOf(action, rows.casts)
   const uses = ownUses(activity, parent)
   const role = useTableRole()

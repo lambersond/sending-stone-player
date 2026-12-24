@@ -827,7 +827,8 @@ export type SheetDamageRoll = {
    * dice, and whether this is a critical hit's; and from module 0.41.0, where the game sends its
    * choices, the slot, attack mode and ammunition it's rolled with, and whether it spends what its
    * use would. From item 139, `free`: a use's whose Cast "Turn off Cast with no slots left" greys,
-   * sent so with nothing spent whatever Damage on its own's switch says, and never sent itself.
+   * or a held spell's own rolled again (items 191 and 192), sent so with nothing spent whatever
+   * Damage on its own's switch says, and never sent itself.
    */
   alone?: {
     item: string

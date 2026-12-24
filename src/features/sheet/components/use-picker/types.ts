@@ -32,8 +32,9 @@ export type Picking =
       /** What the player chose of it already, as from its chip's menu. */
       choice: AloneChoice
       /**
-       * A use's whose Cast "Turn off Cast with no slots left" greys (item 139): it spends nothing,
-       * so its Spend switch isn't shown, and any level may be chosen.
+       * A use's whose Cast "Turn off Cast with no slots left" greys (item 139), or a held spell's
+       * own rolled again (items 191 and 192): it spends nothing, so its Spend switch isn't shown,
+       * and any level may be chosen.
        */
       free?: true
     }

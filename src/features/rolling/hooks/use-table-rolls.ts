@@ -275,8 +275,8 @@ export function useTableRolls(
       const { use, text, alone } = roll
       // An action's damage or healing on its own, from module 0.36.0, where the player sends it so:
       // no attack or use made, for the Gamemaster to apply from dnd5e's card; and from item 139 a
-      // use's whose Cast the switch greys (`free`), whatever Damage on its own's switch, wherever
-      // the game takes it. Otherwise, it's the player's alone.
+      // use's whose Cast the switch greys, or a held spell's rolled again (`free`), whatever Damage
+      // on its own's switch, wherever the game takes it. Otherwise, it's the player's alone.
       if (alone) {
         const going =
           latest.current.sendsAlone ||

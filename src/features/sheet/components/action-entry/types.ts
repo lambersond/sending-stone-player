@@ -17,6 +17,7 @@ import type {
   SheetActivity,
   SheetUses,
   SheetAction,
+  SheetConcentrationEffect,
   SheetCounter,
   SheetSpellSection,
   CastIndex,
@@ -75,12 +76,6 @@ export type UseActions = {
    * 139): this seat's switch on this device, with Send to the table on.
    */
   castOff?: boolean
-  /**
-   * The items the character concentrates on, from module 0.29.0, by id: while the switch greys a
-   * concentration spell, its damage stays bright only while it's among them. None where the sheet
-   * says nothing of concentration.
-   */
-  concentrating?: readonly string[]
 }
 
 /** What the Gamemaster's game does with damage rolled from the sheet, while it takes damage. */
@@ -92,8 +87,9 @@ export type TableDamage = {
   /** Whether damage rolled here goes to it on its own, from module 0.36.0. */
   sendsAlone: boolean
   /**
-   * Whether it takes damage on its own from here whatever the switch for it, where a use's Cast is
-   * turned off (item 139), its damage going so with nothing spent.
+   * Whether it takes damage on its own from here whatever the switch for it, as that of a use whose
+   * Cast is turned off goes (item 139), or a held spell's rolled again (items 191 and 192), with
+   * nothing spent.
    */
   takesAlone?: boolean
   /** Whether it takes a spent recharge rolled here, from module 0.36.0. */
@@ -116,7 +112,10 @@ export type AlonePick = {
   action: SheetAction
   healing: boolean
   choice: AloneChoice
-  /** A use's whose Cast is turned off, spending nothing (item 139). */
+  /**
+   * A use's whose Cast is turned off (item 139), or a held spell's own rolled again (items 191 and
+   * 192), spending nothing.
+   */
   free?: true
   anchor: HTMLElement
   onPicked: (picks: AloneChoice, shown: AloneRow) => void
@@ -133,6 +132,13 @@ export type ActionRows = {
   casts: CastIndex
   d20: RollActions
   damage: DamageActions
+  /**
+   * What the character concentrates on, by the id of the spell or other item it's on, whether or
+   * not the game takes uses: from module 0.63.0, with the level a spell is held at, and which of
+   * its later parts spend a slot when it isn't. None where the sheet says nothing of concentration,
+   * as before module 0.29.0.
+   */
+  held?: ReadonlyMap<string, SheetConcentrationEffect>
   use?: UseActions
   /** Rolls an activity's own formula, such as a light's radius. */
   formula?: (roll: SheetFormulaRoll) => void

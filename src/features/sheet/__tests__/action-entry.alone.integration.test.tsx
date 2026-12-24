@@ -12,7 +12,7 @@ import { CharacterPane } from '../components/character-pane/character-pane'
 import { ALONE_SPEND_KEY } from '../components/use-picker/constants'
 import { ALONE_KEY } from '@/features/rolling/constants'
 import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
-import { chromaticOrb } from '@/mocks/alone'
+import { chromaticOrb, usedBy } from '@/mocks/alone'
 import {
   battleaxeAction,
   burningHandsAction,
@@ -31,6 +31,7 @@ import type {
   DamagePreview,
   SheetAction,
 } from '@/types/sending-stone'
+import type { ComponentProps } from 'react'
 
 /*
  * Damage on its own's choices from a chip, from module 0.41.0 (round 0.41.0 §2.3.7-§2.3.10): the
@@ -43,6 +44,36 @@ jest.mock(
   '@lambersond/3d-dice-react',
   () => jest.requireActual('@/mocks/dice-renderer').NO_DICE_RENDERER,
 )
+
+// No row has a button that rolls a held spell's damage again yet (items 191 and 192), so each held
+// spell's has one here, beneath the row as it is.
+jest.mock('../components/action-entry/action-entry', () => {
+  const { ActionEntry } = jest.requireActual<
+    typeof import('../components/action-entry/action-entry')
+  >('../components/action-entry/action-entry')
+  const { againTarget } = jest.requireActual<
+    typeof import('../components/action-entry/utils')
+  >('../components/action-entry/utils')
+  const WithAgain = (props: ComponentProps<typeof ActionEntry>) => {
+    const { action, rows } = props
+    return (
+      <>
+        <ActionEntry {...props} />
+        {rows.held?.has(action.id) && (
+          <button
+            type='button'
+            onClick={({ currentTarget }) =>
+              rows.damage.onRoll(againTarget(action, rows)!, currentTarget)
+            }
+          >
+            {action.name} damage again
+          </button>
+        )}
+      </>
+    )
+  }
+  return { ActionEntry: WithAgain }
+})
 
 const GAME = 'https://my-game.forge-vtt.com'
 
@@ -157,6 +188,19 @@ const quiverful = () => {
   })
 }
 
+/** Moonbeam's dice, 2d10 or, at the 3rd level, 3d10. */
+const moonPlan = (count: number): DamagePreview => ({
+  critical: false,
+  plannable: true,
+  rolls: [
+    {
+      formula: `${count}d10`,
+      type: 'Radiant',
+      dice: [{ faces: 10, number: count }],
+    },
+  ],
+})
+
 /** Thorin, two 1st-level slots and one 2nd-level, Burning Hands and Chromatic Orb among them. */
 const thorin = (actions: SheetAction[]): CharacterSheet =>
   characterSheet({
@@ -201,6 +245,43 @@ const withoutSecond = (actions: SheetAction[]): CharacterSheet => {
   }
 }
 
+/**
+ * Thorin concentrating on Moonbeam, a 2nd-level spell, at the level the sheet says, if it does;
+ * with one 2nd-level slot, and his one 3rd-level slot left or not.
+ */
+const beaming = (level?: number, thirds = 1): CharacterSheet => {
+  const sheet = thorin([
+    sheetAction({
+      id: 'moonbeam',
+      name: 'Moonbeam',
+      type: 'spell',
+      level: 2,
+      concentration: true,
+      activity: usedBy('moonbeamSave', 'save'),
+      damage: [{ formula: '2d10', type: 'Radiant', healing: false }],
+      tableDamage: {
+        normal: moonPlan(2),
+        critical: null,
+        choices: [{ level: 3, normal: moonPlan(3), critical: null }],
+        spends: ['slot'],
+      },
+    }),
+  ])
+  sheet.spells[1].spells = [
+    sheetSpell({ id: 'moonbeam', name: 'Moonbeam', level: 2 }),
+  ]
+  sheet.spells.push({
+    id: 'spell3',
+    label: '3rd Level',
+    slots: { value: thirds, max: 1, level: 3 },
+    spells: [],
+  })
+  sheet.concentration = {
+    effects: [{ id: 'effect', name: 'Moonbeam', item: 'moonbeam', level }],
+  }
+  return sheet
+}
+
 /** Everything posted to the game, in order; each roll it's asked after made as given. */
 const answering = (answers: Record<string, Record<string, unknown>> = {}) => {
   const posted: Record<string, unknown>[] = []
@@ -233,17 +314,19 @@ const renderThorin = ({
   actions = [burningHandsAction(), orb(), longsword(), potionAction()],
   features = ['modifiers', 'aloneChoices'],
   sheet = thorin(actions),
+  kinds = KINDS,
 }: {
   actions?: SheetAction[]
   features?: RollFeature[]
   sheet?: CharacterSheet
+  kinds?: RollKind[]
 } = {}) =>
   render(
     <CharacterPane
       characterId='char-1'
       name='Thorin Oakenshield'
       sheet={toTableSheet(sheet, GAME)}
-      rollsToTable={KINDS}
+      rollsToTable={kinds}
       rollFeatures={features}
     />,
   )
@@ -252,6 +335,13 @@ const showActions = () =>
   userEvent.setup().click(screen.getByRole('tab', { name: /^Actions/ }))
 
 const chip = (name: string) => screen.getByRole('button', { name })
+
+/** Presses the button that rolls the held Moonbeam's damage again, in a game that takes these. */
+const rollMoonbeamAgain = async (sheet: CharacterSheet, kinds?: RollKind[]) => {
+  renderThorin({ sheet, kinds })
+  await showActions()
+  await userEvent.setup().click(chip('Moonbeam damage again'))
+}
 
 const HANDS = 'Burning Hands damage, 3d6, goes to the table on its own'
 const ORB = 'Chromatic Orb damage, 3d8, goes to the table on its own'
@@ -711,6 +801,57 @@ describe('components/character-sheet/action-entry, damage on its own’s choices
     expect(screen.queryByRole('dialog')).toBeNull()
     await waitFor(() => expect(posted).toHaveLength(2))
     expect(posted[1]).toMatchObject({ kind: 'damage', use: 'req-1' })
+  })
+
+  // From module 0.63.0 (items 191 and 192), damage on its own's switch off, as it is by default.
+  describe('a held spell’s damage, rolled again', () => {
+    beforeEach(() => globalThis.localStorage.removeItem(ALONE_KEY))
+
+    it.each([
+      ['a slot of it left', 1],
+      ['none left', 0],
+    ])(
+      'is at the level it’s held at, with nothing asked or spent, with %s',
+      async (_name, thirds) => {
+        const posted = answering()
+        await rollMoonbeamAgain(beaming(3, thirds))
+
+        expect(screen.queryByRole('dialog')).toBeNull()
+        await waitFor(() => expect(posted).toHaveLength(1))
+        expect(posted[0]).toEqual({
+          kind: 'itemDamage',
+          item: 'moonbeam',
+          activity: 'moonbeamSave',
+          slot: 'spell3',
+          mode: 0,
+          explicit: false,
+          extras: [],
+          dice: [die(10, 3)],
+        })
+      },
+    )
+
+    it.each([
+      ['the sheet doesn’t say it', undefined],
+      ['he has no slots of it', 4],
+    ])('asks the level where %s, as ever', async (_name, level) => {
+      const posted = answering()
+      await rollMoonbeamAgain(beaming(level))
+
+      expect(
+        screen.getByRole('dialog', { name: 'Moonbeam' }),
+      ).toBeInTheDocument()
+      expect(posted).toHaveLength(0)
+    })
+
+    it('rolls the same dice here where the game takes no rolls', async () => {
+      const posted = answering()
+      await rollMoonbeamAgain(beaming(3), [])
+
+      const rolls = screen.getByRole('region', { name: 'Your rolls' })
+      await waitFor(() => expect(rolls).toHaveTextContent('3d10'))
+      expect(posted).toHaveLength(0)
+    })
   })
 
   describe('a sheet that changes while the picker is open', () => {

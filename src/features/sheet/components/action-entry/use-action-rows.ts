@@ -33,7 +33,7 @@ export function useActionRows({
   characterId: string
   /**
    * Its spellbook, and wherever a spell an item casts is listed with how it's cast; and what the
-   * character concentrates on, for a spell's damage while its Cast is turned off (item 139).
+   * character concentrates on, for each row to know the spells held.
    */
   sheet: Pick<
     CharacterSheet,
@@ -69,12 +69,17 @@ export function useActionRows({
     spellbook,
   )
   const { show: about, dialog: info } = useActionInfo(characterId, spellbook)
-  // "Turn off Cast with no slots left", this seat's on this device (item 139), and what the
-  // character concentrates on, whose damage stays bright while it's held.
+  // "Turn off Cast with no slots left", this seat's on this device (item 139).
   const castOff = useCastOff(useTableRole() === 'gm').greys
-  const concentration = sheet.concentration
-  const concentrating = useMemo(
-    () => concentration?.effects.flatMap(({ item }) => (item ? [item] : [])),
+  const { concentration } = sheet
+  const held = useMemo(
+    () =>
+      concentration &&
+      new Map(
+        concentration.effects.flatMap(effect =>
+          effect.item ? [[effect.item, effect] as const] : [],
+        ),
+      ),
     [concentration],
   )
   return {
@@ -84,12 +89,12 @@ export function useActionRows({
       casts,
       d20,
       damage,
+      held,
       ...(onUse && {
         use: {
           onUse,
           sendsAlone: tableDamage?.sendsAlone === true,
           castOff,
-          concentrating,
         },
       }),
       ...(onRollFormula && { formula: onRollFormula }),

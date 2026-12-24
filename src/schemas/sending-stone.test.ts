@@ -4517,6 +4517,40 @@ describe('concentration, counters and outcomes, from module 0.29.0', () => {
     ).toEqual({ effects: [{ ...effect, item: null }] })
   })
 
+  // Module 0.63.0 (items 191 and 192): of a leveled spell, the level it was cast at, and which of
+  // its later parts spend a slot when it isn't held.
+  const readEffect = (fields: object) =>
+    readSheet(
+      characterSheet({
+        concentration: { effects: [{ ...effect, ...fields }] } as never,
+      }),
+    ).concentration?.effects
+
+  it.each([[[]], [['wallRing', 'wallDamage']]])(
+    'keeps the level a spell is held at, and that its later parts %j spend a slot',
+    spendsSlot => {
+      const held = { level: 3, spendsSlot }
+      expect(readEffect(held)).toEqual([{ ...effect, ...held }])
+    },
+  )
+
+  it.each([
+    ['level', 0],
+    ['level', 10],
+    ['level', 1.5],
+    ['level', '3'],
+    ['level', null],
+    ['spendsSlot', 'wallRing'],
+    ['spendsSlot', null],
+    ['spendsSlot', ['wallRing', 7]],
+    ['spendsSlot', ['wallRing', '']],
+  ])('leaves out a %s of %j, and keeps the other', (field, value) => {
+    const held = { level: 3, spendsSlot: ['wallRing'] }
+    expect(readEffect({ ...held, [field]: value })).toEqual([
+      { ...effect, ...held, [field]: undefined },
+    ])
+  })
+
   it.each([
     [{ item: 'sorcery' }],
     [{ item: 'staff', activity: 'castStaff01' }],

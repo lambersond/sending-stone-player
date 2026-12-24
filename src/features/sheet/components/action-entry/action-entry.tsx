@@ -93,7 +93,7 @@ export function ActionEntry({
   const own = useActionMenu(action, target, rows.counter)
   // Its name opens its own menu, where it has one; what it rolls keeps the roll's.
   const press = usePressMenu(look.onMenu ?? own.onMenu)
-  const view = viewOf(action, rows.spellbook, rows.use)
+  const view = viewOf(action, rows)
   const cast = castOf(action, rows.casts)
   const others = otherActivities(action, rows.spellbook)
   const used = useRowUse(action, others)
