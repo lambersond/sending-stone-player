@@ -19,6 +19,200 @@ one. ROADMAP.md began with v0.34, so the versions before it have none, and an it
 version's list names that version, such as v0.44 item 4. v1.x's list is renumbered as it changes,
 so an item from it is named with its number when it was built, which may since be another's.
 
+## v0.63.0-rc
+
+### Features
+
+- **What a use came to, in a line under its row.** Once a spell, item or feature is used from the
+  sheet, a line under its row, still closed, says how it went: "Cast at the table", then what it
+  rolled, as "8 Temporary Hit Points · At the table", or why the game turned it down. While its
+  damage or healing is still the player's to roll, as for one who types in their own dice, the line
+  says so and has the button, Roll damage or Roll healing. It stands under the row used last, as a
+  use takes every other row's line away; only a spell's later roll (item 192) leaves them, so more
+  than one row may have a line. It's there on every tab of the sheet, in the favorites and in the
+  Table layout, on a companion's tab and at the Gamemaster's page of the character, and stays until
+  something else is used or its × is pressed, as Help's "Spells and features." says, or the page is
+  loaded again. As it comes in or goes, the row that was pressed stays where it is where the page
+  can be scrolled for it. For half a second after that, and after a menu is chosen from, a
+  summoning's creature is chosen or a dialog opens or closes, a second tap in the same spot does
+  nothing where it would meet something else, such as another row's spell or what a number has just
+  asked. Before, a number tapped twice could have its second tap answer the picker that the first
+  had opened: the 2024 Healing Word was cast at whoever stood under the finger; and Choose tapped
+  twice in Conjure Animals' list of creatures cast it. An attack isn't a use: it keeps its toast,
+  and leaves the line where it is. Before, what a use came to was said only in a toast that left
+  after four seconds, in Chat and behind the button that shows the last rolls, and the row said
+  nothing, so a player who cast False Life opened the row to look for its roll. With any module that
+  takes uses. (app, item 190)
+- **Dice in a spell's text ask first.** Dice in a description that are the very roll its row's
+  number makes, as in a False Life whose text has its own 1d4 + 4 to press, now open a small menu:
+  Cast False Life, saying what that costs, as "Spends a spell slot" or "No slots left"; or Roll
+  1d4 + 4 alone, "Nothing cast, no slot spent". For a feature or an item it's Use in place of Cast,
+  but for a spell an item casts, as "Cast Staff of Fire (Fireball)". It's the same in the dialog a
+  folded activity's About button opens, where a staff's spells are read. While the character
+  concentrates on that spell they roll at once, at the level it's held at, and spend nothing; and
+  while the roll that follows its cast is still to be made, they make that one. A cantrip's text
+  still says its 1st-level dice as it grows, 1d8 for a Sacred Flame whose number is 2d8 at 5th
+  level: a press on it now asks the same, and rolls the number's 2d8; and Fire Bolt's, whose number
+  only rolls its damage, rolls that at once. A right-click or a long-press still offers a critical
+  hit's, the highest or changed dice, for the dice alone. A roll that isn't of damage, such as one
+  on a homebrew spell's own table, never takes a grown cantrip's dice or a held spell's in place of
+  its own. Before, a press on a row's own dice rolled them at once with nothing cast and no slot
+  spent, which looked just like casting the spell. Dice that aren't the row's own roll do as they
+  did. The menu comes with any module that marks the dice in a text, as 0.17.0 and later do. A held
+  spell's dice need Sending Stone 0.63.0 in Foundry to roll at the level held: with an older one the
+  app asks the level, and before 0.41.0 they roll as the text says them, as a grown cantrip's do
+  before 0.36.0, which first made damage on its own. (app and module, item 191)
+- **A spell's later rolls stay under its closed row.** While a character concentrates on a spell,
+  its row, still closed, keeps up to two rolls it can make again for nothing: its later ones, as
+  Hex's Bonus Hex Damage on each hit; or, where it has none that's free by its own data, Damage
+  again (or Healing again), the spell's own at the level it's held at, as the 3d10 of a 2024
+  Moonbeam cast with a 3rd-level slot, or the temporary hit points the 2024 Heroism gives each turn;
+  then what's free only while the spell is held, as the 2024 Call Lightning's 4d10 in a storm. They
+  come once the cast's own roll is made, or the line that offers it is closed, and go as the spell
+  ends. Damage again rolls the damage alone: nobody is asked to save again, and the Gamemaster
+  applies it. It can't tell damage dealt each turn from damage dealt once, so some spells, such as
+  Wind Wall, have a button they don't need. Only a spell's rolls are kept, not a feature's; and the
+  attack a spell is cast with, such as the 2024 Vampiric Touch's, made again each turn, isn't, as an
+  attack from the app would spend another slot. A spell that takes no concentration, such as Ice
+  Knife, keeps its later roll until something else is used or attacked with, its level starting at
+  the one it was cast at. They stand above the line that says what a use came to (item 190), so that
+  a second press in one spot finds the same button, and rolling one takes no other row's line away.
+  Before, a spell's later rolls were in its opened row alone, and the 2024 Moonbeam had none there
+  either: its number cast it again, for another slot. Damage again needs Sending Stone 0.63.0 in
+  Foundry to know the level held, and to make one that's a number alone, as Heroism's is; with an
+  older one it asks the level, or before 0.41.0 rolls at the spell's own, and isn't offered for a
+  number alone, nor at all before 0.36.0, which first made damage on its own. (app and module,
+  item 192)
+
+### Fixes
+
+- **A constant companion is one tab whichever of its copies is marked.** dnd5e copies an NPC to
+  summon it where the NPC is a compendium's, or its token is linked (Link Actor Data). Three setups
+  that still gave such a companion a second tab now give one. With dnd5e's copy marked for the
+  character who summoned it, the NPC it was made from can be dragged onto a scene, where that
+  character's player owns it and, if it's a compendium's, while the copy has its name. And of an NPC
+  made in the world whose token is linked, dnd5e's copy can be marked, and the item that summons it
+  removed, given again and used; or a Duplicate of the NPC marked, not renamed, and the NPC
+  summoned. Where it isn't certain that two are one creature, each keeps its tab, as in 0.62.0: a
+  renamed Duplicate of such an NPC beside its summon, for one, or what a one-use item summons of it.
+  The module's README.md says which do, under "Constant companions". Needs Sending Stone 0.63.0 in
+  Foundry. (module, item 189)
+- **A held spell's later part rolls its own dice at the level held.** While a character concentrates
+  on a spell held at a higher level, a later part of it that is a utility with a roll of its own,
+  such as `1d8 + @item.level`, now shows and rolls it at the level held, as its card's button does
+  in Foundry: 1d8 + 3 at the 3rd, where a 1st-level spell's said and rolled 1d8 + 1. One that
+  forwards to such a part shows and rolls it at the level it casts the spell at. No spell of dnd5e's
+  own compendiums that takes concentration has one whose roll the level changes; a homebrew or
+  third-party one may. Needs Sending Stone 0.63.0 in Foundry; with an older one, both stay at the
+  spell's own level. (module, item 187)
+- **The level a held spell is used at stays right under Midi-QOL.** The app says at what level a
+  held spell's later parts are used, as the 3rd for a Moonbeam cast with a 3rd-level slot. Under
+  Midi-QOL the game reads that level from the spell's card in Foundry's chat. The character's sheet
+  now goes to the app again once Midi-QOL has marked that card, and as the card is deleted, when the
+  game goes back to the spell's own level. Before, since module 0.61.0, where the server took more
+  than a quarter of a second over the card, or once it was deleted, the app could go on saying
+  another level than the game used, until something else on the sheet changed. Needs Sending Stone
+  0.63.0 in Foundry. (module, item 192)
+- **A long name stays on a phone's screen.** A character's, creature's, party's, player's or
+  campaign's name with no space to break at, too long for a phone's line, ran past the screen's edge
+  in two of the notices under a character page's header, the Gamemaster's note and Not connected.
+  Both now break it to fit, and so does every other banner but one, and every note in a box of its
+  own, that was found to have the fault: a companion's notes, the line in place of its sheet and its
+  asks for a save, the journal's banner, Help's note at the Gamemaster's seat and its "In this
+  game", Wild Shape's ended banner and its note on the tabs, the invite's page, a journal note's and
+  an order's problem, how a move of an item or coins went, the rolls' banner at the foot of a sheet,
+  and the note that no campaign matches what was typed. Wild Shape's ribbon over the tabs, whose
+  button never wraps, some titles and plain lines, and some dialogs' words and toasts still run past
+  it: `docs/plans/batch-23/fixes.md` lists them. (app, item 168)
+- **Curly apostrophes where a sheet hasn't come.** The two titles, "Thorin’s sheet hasn’t arrived"
+  and "Thorin’s sheet is too large to send", the player's line under the first, and Not connected's
+  words now have the curly apostrophe the words around them have. Before, theirs was straight. (app,
+  item 169)
+- **Three more buttons say they open a dialog.** Heroic Inspiration's button on a character's sheet,
+  the spell slots' dots and a journal note's Delete each ask before they act, and now say so to a
+  screen reader, as the app's other buttons that always ask do. Before, they said nothing of the
+  dialog. (app, item 171)
+- **Focus goes to the cog as a sheet comes under the Magical Recipe Book.** Opened while a
+  character's sheet hasn't come, the book closes as the sheet comes, its button gone with why there
+  was none, and focus was left on the page. It now goes to the cog of the character's own pane,
+  which offers the book in its place. (app, item 172)
+
+### Maintenance
+
+- **End-to-end checks.** Four suites gain checks. `uses` goes from 220 and 218 (`MIDI=1`) to 238 and
+  236, from 142 to 154 (`SKEW=042`) and from 213 to 225 (`SKEW=059`): a use's line under its closed
+  row at 390, all of it in view, its total the one on Chat's card; one in another's place; a use the
+  game turns down, its words and its ×, focus back on the name; a favorite tapped twice in one spot
+  and used once; and the line across the Table layout (item 190); then a choice of kinds pressed
+  twice in one spot, Hex's damage kept under the flame's closed row, and, with the module's present
+  version, Damage again of a Moonbeam held at the 3rd, by itself and as a favorite, and of a
+  homebrew spell, each pressed twice for no slot and gone as the concentration ends (item 192).
+  `links` gains part 14, its plain run going from 126 to 141: a text's dice that its row's number
+  casts ask first, False Life's, a cantrip's at 5th level, a staff's Fireball's in its dialog, and
+  in a table; owed by a cast, they make its roll; and of a spell held they roll at its level,
+  Heroism's number alone with no dice (item 191); and it waits until a sheet takes a press before
+  its first. `typed`'s runs go from 160, 61 (`DND5E6=1`) and 164 (`MIDI=1`) to 162, 63 and 166:
+  Fireball's damage, its dialog cancelled, rolled from the line under its row (item 190). `summons`'
+  go from 81, 71 (`MIDI=1`) and 80 (`DND5E6=1`) to 82, 72 and 81: Conjure Animals' save kept under
+  its closed row while it's held (item 192); its check of the app's answer to the hello reads
+  `heldAt: 2`. `feedback`'s Bless says the level it's held at, its count unchanged. `notes`, `party`
+  and `sync` look for the two titles with their curly apostrophes, their counts unchanged too (item
+  169). `player-pace.mjs`, new, which `env.mjs` brings to every suite, has a press wait until half a
+  second has passed where it would fall in the last one's spot on something else, as the sheet takes
+  no second tap there; a press made at a point waits for nothing (item 190). `e2e/README.md` still
+  counts 64 suites and 152 runs. At the landing, on a fresh build of 1dff7d6 with the module at
+  0bd2394, all 152 runs met their counts in one pass of 96 minutes; `lanes.conf` gives the four
+  suites their new seconds. (app, items 169 and 190 to 192)
+- **Jest tests.** New for item 190: `row-roll/`'s, the line's words, its button and its ×, the page
+  held where a row was pressed and no second tap taken there, `brief.test.ts`, what a roll came to
+  in a few words, and `row-roll.integration`, all of it from the pane. New for item 191:
+  `described-row.test.ts`, what a row's own dice in its text would do and what that costs,
+  `row-link.test.ts`, which dice are the row's own and which a press rolls, and
+  `text-rolls.integration`. New for item 192: `kept-rolls/utils.test.ts`, what a closed row keeps,
+  in what order and until when, `use-page-held` and `use-no-shorter`, that nothing moves as it
+  comes, `alone-choices.test.ts`, whether the game makes a number alone, and
+  `later-rolls.integration`. New for item 168: `table-notices.test.tsx`, that the two notices under
+  the header break a long name, as each other note's own test now asks. `spell-slots`, `note-pane`
+  and `charges.integration` gain that the three buttons say they open a dialog (item 171), and
+  `focus-beside` and `game-table.cookbook.integration` where focus goes as the sheet comes (item
+  172). The routes golden's snapshot and the events route's test read `heldAt` at 2, on purpose. In
+  all, 478 suites and 13,073 tests, where v0.62.0 had 463 and 12,654, the snapshots 617 as before.
+  (app, items 168, 171, 172 and 190 to 192)
+- **The module harness.** `companions` gains K44 to K50b: item 189's three setups, and what keeps a
+  tab of its own, their copies made by dnd5e's own code at both releases. `in-foundry` gains the
+  level a held spell is at and which of its later parts spend a slot, to an app that reads `heldAt`
+  2 and not to an older one, and the sheet sent again as a casting's card comes to name its
+  concentration or is deleted (F16 and F23). `alone` gains a held part's own roll at the level held
+  (17, item 187) and a number alone made with no dice (18, item 192). `wildshape` waits for what a
+  concentration keeps up as it waits for the concentration, a race that once failed one run of
+  the 148. 59 harnesses and 148 runs, as before. The whole of it, run at the module's last commit
+  that changes its code: 4,046 checks pass and none fails, where v0.62.0 ended with 3,957. (module,
+  items 187, 189, 191 and 192)
+- **Refactors.** `DamageDue` and its button move from the tray's folder to `damage-due/`, as the
+  sheet's rows draw the button too, and one test, `isFocusLost`, says whether focus was lost. (app,
+  items 172 and 190)
+- **Docs for v0.63.** README.md's supported-versions table gains v0.63.0: what the app uses module
+  0.63.0 for, a constant companion's one tab where dnd5e's copy of it or a Duplicate is the one
+  marked, the level a held spell was cast at, kept right under Midi-QOL, and which of its later
+  parts are free only while it's held, a held later part's own roll at that level, and a number
+  alone made on its own; and what an older module does instead. Its Tested line is as it was, as is
+  `e2e/skew.conf`. Batch 23's plans are in `docs/plans/batch-23/`, with dated lines for what changed
+  as it was built, and `e2e/README.md` says how `player-pace.mjs` has a press wait, and where item
+  167's race was seen again. The module's documents follow the build: PROTOCOL.md gains six entries
+  under "Additions within protocol 2", its protocol staying 2; README.md's constant companions say
+  what folds into the one tab from 0.63.0 and what keeps a tab of its own, its items with several
+  activities that a held part's own roll is at the level held, and that an app is told what level
+  the spell is held at, its damage on its own that it may be a number alone, and its Layout what
+  five of its scripts gained; and `test/README.md` that a full pass takes about half an hour. (app
+  and module, items 187 and 189 to 192)
+- **ROADMAP kept current.** ROADMAP.md gains a v0.63 section, a release candidate, with nine checks
+  to make at a real table before module 0.63.0 is tagged, one for each of items 190, 191, 192, 189,
+  187, 168, 169, 171 and 172, in that order. Under "Before v1.0", batch 23 reads as done, with the
+  owner's answers of 2026-12-23, and the list changes in nothing else, 18 still to come. Its items
+  give way to done lines where they came from; "Found while building Batch 23", new, has items 195
+  to 205, in no batch yet; and the known limits say what module 0.63.0 does of a constant
+  companion's tokens, and what Damage again and the line under a row leave. (app)
+
 ## v0.62.0 — 2026-12-23
 
 ### Fixes
