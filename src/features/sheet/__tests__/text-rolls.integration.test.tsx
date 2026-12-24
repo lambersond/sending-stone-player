@@ -539,10 +539,11 @@ describe('components/character-sheet/sheet-text, dice that are the row’s own',
       const page = document.querySelector('[data-scroller]') as HTMLElement
       expect(page.scrollTop).toBe(36)
 
-      // Scrolled back since, and no second tap.
+      // Scrolled back since, and no second tap, nor one in the dialog as that opens.
       page.scrollTop = 0
       act(() => jest.advanceTimersByTime(500))
       await press(names)
+      act(() => jest.advanceTimersByTime(500))
       const flame = screen.getByRole('button', { name: /^Sacred Flame Action/ })
       jest.spyOn(flame, 'focus')
       await choose(link, title, choice)

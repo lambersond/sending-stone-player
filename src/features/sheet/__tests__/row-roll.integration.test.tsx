@@ -478,6 +478,8 @@ describe('what came of a use, under its row (ROADMAP item 190)', () => {
       async user => {
         await user.click(screen.getByRole('button', { name: /^End Ablaze/ }))
         const asked = within(screen.getByRole('dialog'))
+        // No second tap, in the spot of the one that has opened it.
+        act(() => jest.advanceTimersByTime(500))
         await user.click(asked.getByRole('button', { name: 'End' }))
       },
     ],

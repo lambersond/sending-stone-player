@@ -117,7 +117,7 @@ describe('features/sheet/components/row-roll/use-no-second-tap', () => {
     const dialog = dialogOf(done)
     expect(tap(done)).toBe(true)
     dialog.element.remove()
-    done.move(0)
+    dialog.move(0)
     expect(tap(other)).toBe(false)
   })
 
@@ -133,6 +133,30 @@ describe('features/sheet/components/row-roll/use-no-second-tap', () => {
     panel.element.open = false
     expect(tap(other)).toBe(false)
   })
+
+  it.each([
+    ['a row’s number', false, 386],
+    ['a dialog’s button', true, 386],
+    ['a button, gone with the settings,', false, 0],
+  ])(
+    'takes none for half a second on the dialog %s has opened',
+    (_, inside, then) => {
+      cast()
+      jest.advanceTimersByTime(5000)
+      const own = button(386)
+      const around = inside ? dialogOf(own).element : document.body
+      // Heard late itself: the second is made long after it, but before the dialog is there.
+      expect(tap(own, { late: 600 })).toBe(true)
+      own.move(then)
+      const vex = button(386)
+      around.append(dialogOf(vex).element)
+      expect(tap(vex, { late: 50 })).toBe(false)
+      jest.advanceTimersByTime(499)
+      expect(tap(vex)).toBe(false)
+      jest.advanceTimersByTime(1)
+      expect(tap(vex)).toBe(true)
+    },
+  )
 
   it.each<[string, (pressed: ReturnType<typeof button>) => void]>([
     ['moves, as the dice’s keys do for the last die', key => key.move(411)],
@@ -156,7 +180,14 @@ describe('features/sheet/components/row-roll/use-no-second-tap', () => {
   })
 
   it.each<[string, (row: ReturnType<typeof cast>) => boolean]>([
-    ['on the same thing, though it has moved', ({ own }) => tap(own)],
+    [
+      'on the same thing, by its words this time, though it has moved',
+      ({ own }) => {
+        const words = document.createElement('span')
+        own.element.append(words)
+        return tap({ element: words })
+      },
+    ],
     ['elsewhere', ({ other }) => tap(other, { clientY: 430 })],
     [
       'with a key, which is at no spot',
