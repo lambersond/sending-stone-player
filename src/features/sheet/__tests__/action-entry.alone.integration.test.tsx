@@ -13,7 +13,7 @@ import { ALONE_SPEND_KEY } from '../components/use-picker/constants'
 import { ALONE_KEY } from '@/features/rolling/constants'
 import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
 import { chromaticOrb } from '@/mocks/alone'
-import { activityOf, dealing, spellOf } from '@/mocks/later-rolls'
+import { activityOf, dealing, heroism, spellOf } from '@/mocks/later-rolls'
 import {
   battleaxeAction,
   burningHandsAction,
@@ -645,6 +645,22 @@ describe('components/character-sheet/action-entry, damage on its own’s choices
       extras: [],
       dice: [die(8)],
     })
+  })
+
+  // A module before 0.63.0 refuses one, and only of a held spell does the sheet tell them apart.
+  it('rolls a number alone here, casting nothing, where the game may refuse it', async () => {
+    const user = userEvent.setup()
+    const posted = answering()
+    renderThorin({ actions: [spellAction(heroism)!] })
+    await showActions()
+
+    await user.click(chip('Heroism healing, 4'))
+    const rolls = screen.getByRole('region', { name: 'Your rolls' })
+    await waitFor(() =>
+      expect(rolls).toHaveTextContent('4 Temporary Hit Points'),
+    )
+    expect(posted).toHaveLength(0)
+    expect(chip('Cast Heroism')).toBeInTheDocument()
   })
 
   it('asks a versatile weapon’s mode and a bow’s ammunition, and sends them', async () => {

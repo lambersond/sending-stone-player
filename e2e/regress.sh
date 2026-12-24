@@ -110,10 +110,11 @@ run midi 10 SKEW=026 MODULE=$O/module-0.26.0 SHOTS=$O/shots-027
 # v0.52.0 (items 64 and 65): part 13, Honor and Sanity, in the plain run; and with module 0.51.0,
 # which sends saves on any ability but checks on the six alone, that part alone, its Sanity save
 # rolled and made by that module.
-# v0.63 (item 191): part 14, 14 more in the plain run: a text's dice that its row's number casts ask
+# v0.63 (item 191): part 14, 15 more in the plain run: a text's dice that its row's number casts ask
 # first, False Life's, a cantrip's at 5th level, a staff's Fireball in its dialog, and in a table;
-# owed by a cast, they're its; of a spell held, they roll at its level.
-run links 140 SHOTS=$O/shots-links
+# owed by a cast, they're its; of a spell held, they roll at its level, Heroism's number alone with
+# no dice.
+run links 141 SHOTS=$O/shots-links
 run links 143 MIDI=1 SHOTS=$O/shots-links
 run links 11 SKEW=051 MODULE=$O/module-0.51.0 SHOTS=$O/shots-links
 run activities 100 SHOTS=$O/shots-activities

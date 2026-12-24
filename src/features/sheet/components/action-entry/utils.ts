@@ -13,7 +13,12 @@ import {
   slotBackPools,
   slotPools,
 } from '@/utils/action-groups'
-import { alonePicks, alonePlan, aloneSelection } from '@/utils/alone-choices'
+import {
+  alonePicks,
+  alonePlan,
+  aloneSelection,
+  mayGoAlone,
+} from '@/utils/alone-choices'
 import { rechargeWords } from '@/utils/creature-words'
 import {
   damageChanges,
@@ -39,6 +44,7 @@ import type {
   TableDamagePlan,
   SheetActivity,
   SheetCast,
+  SheetConcentrationEffect,
   SheetForward,
   SheetSpell,
   SheetSpellSection,
@@ -121,7 +127,7 @@ export function viewOf(
   return {
     healing,
     formula,
-    target: damageTarget(action, healing, off),
+    target: damageTarget(action, healing, off, held?.get(action.id)),
     types: [
       ...new Set(action.damage.flatMap(part => (part.type ? [part.type] : []))),
     ],
@@ -152,7 +158,8 @@ function chipsOf(action: SheetAction, formula: string, using?: UseActions) {
   const save = !!use && use.type === 'save' && !!action.save
   // An enchant activity is used through a chip of its own, as a utility is, its damage rolled here;
   // and so is one used as it is, from module 0.61.0 of any kind, as Cast. Damage this device sends
-  // on its own, from module 0.36.0, goes so rather than using it.
+  // on its own, from module 0.36.0, goes so rather than using it; and a number alone the game
+  // wouldn't make so (`madeAlone`) is rolled here, using nothing either.
   const damage =
     !!use &&
     use.type !== 'utility' &&
@@ -654,13 +661,16 @@ function kindOf(action: SheetAction): string | undefined {
  * An action's damage or healing, read for rolling: each part's formula as dice and numbers, its
  * dice with what Foundry does with them, such as Great Weapon Fighting's 2d6r<=2. Unset when
  * there's none, or a formula is beyond reading, such as one with a function in it. From module
- * 0.36.0, where the game plans it on its own, its item and activity and that plan too; and from
- * item 139 that it goes so with nothing spent where its use's Cast is turned off (`free`).
+ * 0.36.0, where the game makes it on its own (`mayGoAlone`), its item and activity, its plan, and
+ * what the sheet says of its spell while it's held; and from item 139 that it goes so with nothing
+ * spent where its use's Cast is turned off (`free`).
+ * @param held - What the sheet says of the spell it is, while the character concentrates on it.
  */
 function damageTarget(
   action: SheetAction,
   healing: boolean,
   free: boolean,
+  held?: SheetConcentrationEffect,
 ): DamageTarget | undefined {
   if (action.damage.length === 0) return undefined
   const parts: DamageTarget['parts'] = []
@@ -672,6 +682,7 @@ function damageTarget(
   }
   // Its attack's activity, or else the one its row uses.
   const activity = action.attackId ?? action.activity?.id
+  const plan = action.tableDamage
   return {
     label: `${actionTitle(action)} ${healing ? 'healing' : 'damage'}`,
     parts,
@@ -680,12 +691,14 @@ function damageTarget(
     ...(action.attackId && {
       source: { item: action.id, activity: action.attackId },
     }),
-    ...(action.tableDamage &&
-      activity && {
+    ...(plan &&
+      activity &&
+      mayGoAlone(plan, held) && {
         alone: {
           item: action.id,
           activity,
-          plan: action.tableDamage,
+          plan,
+          ...(held && { held }),
           ...(free && { free: true as const }),
         },
         // Its row, for its choices, from module 0.41.0.
@@ -714,7 +727,7 @@ export function againTarget(
     damage,
   }: Pick<ActionRows, 'spellbook' | 'held' | 'damage'>,
 ): DamageTarget | undefined {
-  const { target } = viewOf(spell, { spellbook })
+  const { target } = viewOf(spell, { spellbook, held })
   const plan = target?.alone?.plan
   if (!target?.alone || !plan) return target
   const own = { ...target, alone: { ...target.alone, free: true as const } }

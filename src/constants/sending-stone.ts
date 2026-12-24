@@ -472,9 +472,9 @@ export const TRANSFORMS = 2
  * module 0.61.0, a held spell's later parts, the level they're used at: on each of a spell's
  * activities after its first, while its character concentrates on the spell, the level it was cast
  * at, which the module sends only then, and uses it at with no slot spent; and from module 0.63.0,
- * at 2, what the character concentrates on says that level too (`level`), and which of those
- * activities spend a slot when the spell isn't held (`spendsSlot`), which the module sends only
- * then.
+ * at 2, what the character concentrates on says that level too, where the game can tell (`level`),
+ * and which of those activities spend a slot when the spell isn't held (`spendsSlot`), which the
+ * module sends only then.
  */
 export const HELD_AT = 2
 

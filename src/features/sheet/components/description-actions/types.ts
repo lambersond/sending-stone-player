@@ -64,7 +64,7 @@ export type DescribedPress =
     }
   /**
    * Rolls the dice: for a spell the character concentrates on, its own at the level it's held at
-   * (`roll`), where the sheet plans them; else the text's.
+   * (`roll`), where the game can make them on their own; else the text's.
    */
   | { kind: 'rolls'; roll?: DescribedRoll }
 

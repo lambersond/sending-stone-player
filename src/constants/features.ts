@@ -99,8 +99,8 @@ export const BRIDGE_SWITCHES = [
  * module 0.61.0, at 2, a transformation into set creatures said and the creature of one used as it
  * is named, which the module sends only then; and from module 0.61.0 the level a held spell's later
  * parts are used at (`heldAt`), which the module sends only then, and from module 0.63.0, at 2,
- * that level and which of those parts spend a slot when it isn't held, said of what the character
- * concentrates on, which the module sends only then.
+ * that level, where the game can tell, and which of those parts spend a slot when it isn't held,
+ * said of what the character concentrates on, which the module sends only then.
  */
 export const FEATURES = {
   commands: true,

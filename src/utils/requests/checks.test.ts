@@ -1,4 +1,5 @@
 import { checkRoll, isSeatCombatant } from './checks'
+import { bookOf, dealing, heroism } from '@/mocks/later-rolls'
 import {
   castingSheet,
   characterSheet,
@@ -43,6 +44,7 @@ import type {
   CriticalRule,
   SheetAction,
   SheetClass,
+  SheetConcentrationEffect,
   SheetSlotSpend,
   FoundLink,
 } from '@/types/sending-stone'
@@ -5332,6 +5334,47 @@ describe("utils/roll-requests, damage on its own of a held spell's later part, f
     expect(
       checkAlone(handsAlone(4, { slot: 'spell1' }), unheld),
     ).toBeUndefined()
+  })
+})
+
+// Module 0.63.0 (item 191's review): a number alone, as the 2024 Heroism's, made with no dice.
+describe('utils/roll-requests, a number alone on its own, of a held spell', () => {
+  /** Heroism, or as it's given, with what the sheet says of it while it's held, if it is. */
+  const heroic = (
+    held?: Pick<SheetConcentrationEffect, 'spendsSlot'>,
+    spell = heroism,
+  ) =>
+    aloneSheet({
+      spells: bookOf([spell]),
+      concentration: {
+        effects: held
+          ? [{ id: 'effect', name: 'Heroism', item: 'heroism', ...held }]
+          : [],
+      },
+    })
+  const again = (...dice: RollRequestInput['dice']) =>
+    choosing('heroism', 'hearten', dice, { slot: 'spell1' })
+  const thrown = { faces: 4, results: [4] }
+  const throwing = { ...heroism, ...dealing('1d4', 'Temporary Hit Points') }
+
+  it.each<[string, RollRequestInput, CharacterSheet, 'dice' | undefined]>([
+    ['takes it with no dice', again(), heroic({ spendsSlot: [] }), undefined],
+    ['refuses it with one', again(thrown), heroic({ spendsSlot: [] }), 'dice'],
+    [
+      'refuses it for an older module, which would',
+      again(),
+      heroic({}),
+      'dice',
+    ],
+    ['refuses it where it isn’t held', again(), heroic(), 'dice'],
+    [
+      'refuses no dice where its plan throws one',
+      again(),
+      heroic({ spendsSlot: [] }, throwing),
+      'dice',
+    ],
+  ])('%s', (_, input, sheet, refusal) => {
+    expect(checkAlone(input, sheet)).toBe(refusal)
   })
 })
 

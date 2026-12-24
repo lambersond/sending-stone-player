@@ -60,7 +60,7 @@ export type DamageActions = {
   menuOf: (target: DamageTarget) => Omit<DamageSubject, 'onChoose'> | undefined
   /**
    * Whether it will go to the table on its own, from module 0.36.0, for its chip to say so: this
-   * device sends damage so, the game plans it, and no attack of its own waits for it.
+   * device sends damage so, the game makes it so, and no attack of its own waits for it.
    */
   goesAlone: (target: DamageTarget) => boolean
   /** Whether the game waits for an attack's or a use's damage now, by its item and activity. */

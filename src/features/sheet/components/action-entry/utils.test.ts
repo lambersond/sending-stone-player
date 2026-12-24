@@ -13,6 +13,7 @@ import {
   viewOf,
   waysOf,
 } from './utils'
+import { activityOf, dealing, spellOf } from '@/mocks/later-rolls'
 import {
   burningHandsAction,
   sheetAction,
@@ -22,6 +23,7 @@ import {
   utilityUse,
   wildCompanionAction,
 } from '@/mocks/sending-stone'
+import { spellAction } from '@/utils/sheet-actions'
 import type { ActionRows, UseActions } from './types'
 import type {
   DamagePreview,
@@ -400,6 +402,21 @@ describe('viewOf while Cast is turned off with no slots left', () => {
   )
 })
 
+// Only a held spell's number alone may go to the table on its own, as `madeAlone` has it.
+describe('viewOf of a number alone, of a spell not held', () => {
+  it.each<[string, Record<number, string>, boolean]>([
+    ['never goes on its own, though the game plans it', {}, false],
+    ['may, where it throws dice cast higher', { 2: '1d6' }, true],
+  ])('%s', (_name, higher, alone) => {
+    const spell = spellOf('spell', 'Spell', [
+      activityOf('cast', 'Cast', 'save', dealing('4', 'Fire', higher)),
+    ])
+    const { target } = viewOf(spellAction(spell)!, { spellbook: [] })
+    expect(target?.formula).toBe('4')
+    expect(!!target?.alone).toBe(alone)
+  })
+})
+
 // Items 191 and 192: a held spell's own damage again. That nothing's asked, or the level where it
 // can't be known, is action-entry.alone.integration.test.tsx's.
 describe('againTarget', () => {
@@ -531,6 +548,7 @@ describe('againTarget', () => {
       item: 'copy',
       activity: 'handsSave',
       plan: copy.tableDamage,
+      held: expect.objectContaining({ item: 'copy' }),
       free: true,
     })
   })

@@ -4,7 +4,7 @@ import {
   slotPools,
   outOfSlots,
 } from '@/utils/action-groups'
-import { alonePlan, alonePicks } from '@/utils/alone-choices'
+import { alonePlan, alonePicks, madeAlone } from '@/utils/alone-choices'
 import { castIndex, castOf, castAtLevel } from '@/utils/casts'
 import { formulaDice } from '@/utils/formulas'
 import { waitsForInitiative } from '@/utils/initiative'
@@ -538,7 +538,8 @@ function checkSelf(
  * actions, favorites, spells, features or inventory items, by its item and its attack's or use's
  * activity, whose damage the game would roll on its own; as a critical hit's only where the game
  * makes one of it; and are its dice those the game said it throws, changed as the player chose,
- * each kind chosen one it offers? Not once only: it follows no attack or use. From module 0.41.0,
+ * each kind chosen one it offers? None for a number alone, and only where the game makes one
+ * (`madeAlone`). Not once only: it follows no attack or use. From module 0.41.0,
  * its choices only where the game sends them for the row and takes them (`slot`, `mode`, `ammo`,
  * `consume`): the slot where the spell has a pool to cast it with and isn't held, one of its pools,
  * with one left where it spends one (`slots`), as from module 0.61.0 a held spell's later part
@@ -572,7 +573,10 @@ function checkItemDamage(
   const picked = alonePlan(plan, alonePicks(action, sheet.spells, input))
   const preview = input.critical ? picked.critical : picked.normal
   if (!preview) return 'critical'
-  return checkDamageDice(input, preview)
+  const held = sheet.concentration?.effects.find(
+    ({ item }) => item === action.id,
+  )
+  return madeAlone(preview, held) ? checkDamageDice(input, preview) : 'dice'
 }
 
 /**

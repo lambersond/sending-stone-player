@@ -10,7 +10,13 @@ import userEvent from '@testing-library/user-event'
 import { CharacterPane } from '../components/character-pane/character-pane'
 import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
 import { longsword, usedBy } from '@/mocks/alone'
-import { activityOf, bookOf, dealing, spellOf } from '@/mocks/later-rolls'
+import {
+  activityOf,
+  bookOf,
+  dealing,
+  heroism,
+  spellOf,
+} from '@/mocks/later-rolls'
 import { atTheFoot } from '@/mocks/page-foot'
 import { DONE_HEAD } from '@/mocks/results'
 import {
@@ -27,6 +33,7 @@ import type {
   CharacterSheet,
   DamagePreview,
   SheetAction,
+  SheetConcentrationEffect,
 } from '@/types/sending-stone'
 import type { ComponentProps } from 'react'
 
@@ -65,6 +72,8 @@ const HTML: Record<string, string> = {
     '<p>It deals <span class="ss-damage roll" data-n="0" data-formulas="1d8 + 4" data-types="slashing">1d8 + 4 slashing damage</span>.</p>',
   [TEXTS.shield]:
     '<p>It takes <span class="ss-damage roll" data-n="0" data-formulas="2d10" data-types="radiant">2d10 radiant damage</span>.</p>',
+  [TEXTS.actionSurge]:
+    '<p>It gains <span class="ss-damage roll" data-n="0" data-formulas="4" data-types="temphp" data-healing="true">4 temporary hit points</span>.</p>',
 }
 
 /** One roll, as the game plans it. */
@@ -635,6 +644,42 @@ describe('components/character-sheet/sheet-text, dice that are the row’s own',
       expect(kept()).toEqual(rolls)
     },
   )
+
+  // Module 0.63.0 makes one with no dice, and is the first to say which parts spend a slot.
+  it.each<[string, Partial<SheetConcentrationEffect>, object]>([
+    [
+      'on its own where the game makes it',
+      { level: 1, spendsSlot: [] },
+      { kind: 'itemDamage', item: 'heroism', slot: 'spell1' },
+    ],
+    [
+      'as the text’s to an older module, which refuses it on its own',
+      {},
+      { kind: 'textDamage', text: TEXTS.actionSurge, link: 0 },
+    ],
+  ])('sends a held spell’s number alone %s', async (_name, held, sent) => {
+    const posted = taking()
+    const spell = { ...heroism, text: TEXTS.actionSurge }
+    const sheet = characterSheet({
+      actions: [
+        { id: 'action', label: 'Actions', actions: [spellAction(spell)!] },
+      ],
+      spells: bookOf([spell]),
+      concentration: {
+        effects: [{ id: 'effect', name: 'Heroism', item: 'heroism', ...held }],
+      },
+    })
+    const { user } = await openingAt(pane(sheet), /^Heroism 1 Action/)
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: '4 temporary hit points, roll healing',
+      }),
+    )
+
+    await waitFor(() => expect(posted).toHaveLength(1))
+    expect(posted[0]).toMatchObject({ ...sent, dice: [] })
+  })
 
   it('says what casting it costs as the sheet has it now, in a dialog opened before', async () => {
     taking()

@@ -29,7 +29,8 @@
 // made by that module. Last, without Midi-QOL (v0.63.0, item 191), dice that are their row's own
 // roll: his False Life's, his Sacred Flame's, which has grown past its text, and in its dialog his
 // Staff of Fire's Fireball's, ask whether to cast it or to roll them alone; the healing a cast
-// still waits for is that cast's; and the Moonbeam he concentrates on just rolls. MIDI=1
+// still waits for is that cast's; and the Moonbeam he concentrates on just rolls, as the Heroism he
+// turns to does, whose temporary hit points are a number alone, sent with no dice. MIDI=1
 // puts the stand-in Midi-QOL in the world (fvtt/midi-fake.mjs), with its settings for saves and
 // concentration, its dnd5e.preRollDamage hook, a Gamemaster's Midi damage roll left open on its
 // dnd5e.rollDamage hook, and its rules for a critical hit's damage, as fvtt/texts.mjs has them:
@@ -1705,11 +1706,12 @@ async function honorAndSanity() {
 // ---- 14. Dice that are their row's own roll (v0.63.0, item 191) ----
 // Thorin at 5th level, with spells and slots: a homebrew False Life, its text's healing as
 // [[/heal 1d4 + 4 temp]] writes it, beside a plain [[/r 1d6]]; Sacred Flame, whose text goes on
-// saying 1d8 as its number rolls 2d8; Moonbeam; and a Staff of Fire, which strikes, and casts
-// Fireball for 3 of its 10 charges. Where a text's dice are what its row's number casts, a tap asks
-// first: to cast it, as the number does, or to roll them alone. While he concentrates on that spell
-// they roll at once, at the level it's held at; and while a cast still waits for them, as while
-// Alice types in her own dice, they're that cast's.
+// saying 1d8 as its number rolls 2d8; Moonbeam; Heroism, whose 4 temporary hit points throw no
+// dice; and a Staff of Fire, which strikes, and casts Fireball for 3 of its 10 charges. Where a
+// text's dice are what its row's number casts, a tap asks first: to cast it, as the number does, or
+// to roll them alone. While he concentrates on that spell they roll at once, at the level it's held
+// at; and while a cast still waits for them, as while Alice types in her own dice, they're that
+// cast's.
 async function rowsOwnDice() {
   await giveSpells()
   const slots = () => [1, 2, 3].map(level => thorin.system.spells[`spell${level}`].value)
@@ -1800,6 +1802,19 @@ async function rowsOwnDice() {
   check(request.kind === 'itemDamage' && request.payload.item === 'moonbeam' && request.payload.slot === 'spell3' && made.status === 'done' && message?.rolls[0]?.formula === '3d10'
     && await page.getByRole('menu').count() === 0 && uses() === 2 && same(slots(), [3, 3, 2]) && thorin.concentration.effects.size === 1,
     `while he holds Moonbeam at the 3rd, a tap on its text's 2d10 rolls 3d10 at once, with nothing asked, cast, spent or ended (${JSON.stringify([request.payload, slots()])})`)
+
+  // Heroism's, once he concentrates on that instead: a number alone, which the game makes with no
+  // dice of a spell held, from module 0.63.0.
+  for (const effect of [...thorin.concentration.effects.keys()]) await thorin.endConcentration(effect)
+  const hearten = thorin.items.get('heroism').system.activities.get('hearten')
+  const brave = await thorin.beginConcentrating(hearten, { 'flags.dnd5e.scaling': 0 })
+  await Hooks.callAll('createActiveEffect', Object.assign(brave, { id: 'heldHeroism00000' }), {}, 'gm')
+  const four = (await spellText('Heroism')).getByRole('button', { name: '4 Temporary HP, roll healing' })
+  await four.waitFor({ timeout: 30_000 })
+  ;({ request, made, message } = await sent(() => four.tap(), "Heroism's healing"))
+  check(request.kind === 'itemDamage' && request.payload.item === 'heroism' && request.payload.slot === 'spell1' && same(request.payload.dice, []) && made.status === 'done'
+    && same(message?.rolls.map(({ formula, total }) => [formula, total]), [['4', 4]]) && uses() === 2 && same(slots(), [3, 3, 2]) && thorin.concentration.effects.size === 1,
+    `while he holds Heroism, a tap on its text's 4 gives them again at the table with no dice, nothing cast, spent or ended (${JSON.stringify([request.payload, slots()])})`)
 
   // The Staff of Fire's Fireball, in the dialog that tells of it.
   await page.getByRole('tab', { name: 'Actions' }).click()
@@ -1902,6 +1917,9 @@ async function giveSpells() {
     spell('moonbeam', 'Moonbeam', 2, `On a failed save, a creature takes ${wrap(DAMAGE_LINK('2d10', 'radiant', 'Radiant'))} damage.`,
       { ...save('beam', 'con', { number: 2, denomination: 10, scaling: 1 }, '2d10', 'radiant'), template: 'cylinder' },
       { properties: ['concentration'], duration: { units: 'minute', value: 1 } }),
+    spell('heroism', 'Heroism', 1, `At the start of each of its turns, the creature gains ${wrap(HEAL_LINK('4', 'temphp', 'Temporary HP'))}.`, {
+      id: 'hearten', type: 'heal', healing: { custom: '4', types: ['temphp'] }, labels: { damage: [{ formula: '4', damageType: 'temphp', label: '4 Temporary HP' }] },
+    }, { properties: ['concentration'], duration: { units: 'minute', value: 1 } }),
     {
       id: 'staff', name: 'Staff of Fire', type: 'weapon',
       system: {

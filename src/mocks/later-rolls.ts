@@ -16,30 +16,39 @@ import type {
 /** An activity used without spending a slot, whether its spell is held or not. */
 export const FREE = { consumesSlot: false } as const
 
-/** Damage as the game plans it, such as 2d10 radiant. */
-function planned(formula: string, type: string): DamagePreview {
+/** Damage or healing as the game plans it, such as 2d10 radiant; of a number alone, no dice. */
+function planned(
+  formula: string,
+  type: string,
+  healing: boolean,
+): DamagePreview {
   const [number, faces] = formula.split('d').map(Number)
   return {
     critical: false,
     plannable: true,
-    rolls: [{ formula, type, dice: [{ faces, number }] }],
+    healing,
+    rolls: [{ formula, type, dice: faces ? [{ faces, number }] : [] }],
   }
 }
 
-/** Damage, and its dice on its own as the game plans them, those of higher levels by the level. */
+/**
+ * Damage, or healing where said, and its dice on its own as the game plans them, those of higher
+ * levels by the level.
+ */
 export function dealing(
   formula: string,
   type: string,
   higher: Record<number, string> = {},
+  healing = false,
 ): Pick<SheetActivity, 'damage' | 'tableDamage'> {
   return {
-    damage: [{ formula, type, healing: false }],
+    damage: [{ formula, type, healing }],
     tableDamage: {
-      normal: planned(formula, type),
+      normal: planned(formula, type, healing),
       critical: null,
       choices: Object.entries(higher).map(([level, dice]) => ({
         level: Number(level),
-        normal: planned(dice, type),
+        normal: planned(dice, type, healing),
         critical: null,
       })),
     },
@@ -105,6 +114,24 @@ export function spellOf(
     ...fields,
   })
 }
+
+/**
+ * The 2024 Heroism: 4 temporary hit points at the start of each turn it's held, a number alone,
+ * which throws no dice.
+ */
+export const heroism = spellOf(
+  'heroism',
+  'Heroism',
+  [
+    activityOf(
+      'hearten',
+      'Cast',
+      'heal',
+      dealing('4', 'Temporary Hit Points', {}, true),
+    ),
+  ],
+  { concentration: true },
+)
 
 /** A spellbook of these spells, with four slots of each of these levels, of the first five. */
 export function bookOf(

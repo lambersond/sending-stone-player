@@ -1,7 +1,14 @@
 import { otherActivities } from '../action-entry/utils'
 import { keptRolls, laterRollOf, spellCastOf, startsAt } from './utils'
 import { usedBy } from '@/mocks/alone'
-import { activityOf, bookOf, dealing, FREE, spellOf } from '@/mocks/later-rolls'
+import {
+  activityOf,
+  bookOf,
+  dealing,
+  FREE,
+  heroism,
+  spellOf,
+} from '@/mocks/later-rolls'
 import { characterSheet, sheetAction } from '@/mocks/sending-stone'
 import { castIndex } from '@/utils/casts'
 import { spellAction } from '@/utils/sheet-actions'
@@ -302,14 +309,28 @@ describe('features/sheet/components/kept-rolls/utils', () => {
         [],
       ],
       [
-        'its own healing',
+        'its own healing, a number alone too, as the 2024 Heroism’s',
+        { ...heroism, id: 'spell' },
+        heldAt(1),
+        ['Healing again 4'],
+        [],
+      ],
+      [
+        'no number alone from an older module, which would refuse it',
+        { ...heroism, id: 'spell' },
+        {},
+        [],
+        [],
+      ],
+      [
+        'nothing the game doesn’t plan, as before module 0.36.0',
         held('Aura of Vitality', [
           activityOf('cast', 'Cast', 'heal', {
             damage: [{ formula: '2d6', type: 'Healing', healing: true }],
           }),
         ]),
-        heldAt(1),
-        ['Healing again 2d6'],
+        {},
+        [],
         [],
       ],
       [
@@ -384,6 +405,21 @@ describe('features/sheet/components/kept-rolls/utils', () => {
         heldAt(1),
         ['Acid Rain 4d6', 'Hot Rain 4d6'],
         ['More Rain 4d6', 'Hailstones 2d6'],
+      ],
+      [
+        'two at most, its own again among them',
+        held('Homebrew Storm', [
+          activityOf('cast', 'Cast', 'save', dealing('2d6', 'Thunder')),
+          ...['3d6', '4d6'].map((formula, turn) =>
+            activityOf(`turn${turn}`, `Turn ${turn + 2}`, 'save', {
+              ...at(1),
+              ...dealing(formula, 'Cold'),
+            }),
+          ),
+        ]),
+        heldAt(1, ['turn0', 'turn1']),
+        ['Damage again 2d6', 'Turn 2 3d6'],
+        ['Turn 3 4d6'],
       ],
       [
         'a later attack, though its dice are those of damage before it',
@@ -609,9 +645,12 @@ describe('features/sheet/components/kept-rolls/utils', () => {
 
       it('keeps none of its own damage, as False Life’s healing', () => {
         const falseLife = spellOf('life', 'False Life', [
-          activityOf('cast', 'Cast', 'heal', {
-            damage: [{ formula: '2d4 + 4', type: null, healing: true }],
-          }),
+          activityOf(
+            'cast',
+            'Cast',
+            'heal',
+            dealing('2d4', 'Temporary Hit Points', {}, true),
+          ),
         ])
         expect(row(falseLife, { made: { spell: 'life' } }).kept).toEqual([])
       })

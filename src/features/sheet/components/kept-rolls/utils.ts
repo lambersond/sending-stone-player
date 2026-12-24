@@ -265,8 +265,9 @@ function unlike(rolls: SpellRoll[]): SpellRoll[] {
 
 /**
  * A held spell's own damage or healing to roll again, as this row calls it: where its first
- * activity deals it and isn't an attack, whatever the row leads with. None of one its item casts at
- * a choice of levels, as the sheet doesn't say which it's held at.
+ * activity deals it and isn't an attack, whatever the row leads with. None the game can't make on
+ * its own, as before module 0.36.0, or before 0.63.0 a number alone; and none of one its item casts
+ * at a choice of levels, as the sheet doesn't say which it's held at.
  */
 function againOf(
   spell: SheetAction,
@@ -276,7 +277,9 @@ function againOf(
   const { spellbook, casts } = rows
   const target = againTarget(spell, rows)
   const levels = casts.get(spell.id)?.levels ?? []
-  if (!target || spell.toHit !== null || levels.length > 0) return undefined
+  if (!target?.alone || spell.toHit !== null || levels.length > 0) {
+    return undefined
+  }
   const key = `${spell.id}:again`
   return {
     key,
@@ -289,12 +292,7 @@ function againOf(
         slotPools(spell, spellbook) ? 'no slot spent' : 'nothing spent',
       ),
       spell: spell.name,
-      target: {
-        ...target,
-        ...(target.alone && {
-          alone: { ...target.alone, again: true as const },
-        }),
-      },
+      target: { ...target, alone: { ...target.alone, again: true } },
     },
   }
 }

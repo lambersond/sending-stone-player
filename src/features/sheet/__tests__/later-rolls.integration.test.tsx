@@ -5,7 +5,14 @@ import { CharacterPane } from '../components/character-pane/character-pane'
 import { ALONE_KEY } from '@/features/rolling/constants'
 import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
 import { TableApiContext } from '@/hooks/use-table-api'
-import { activityOf, bookOf, dealing, FREE, spellOf } from '@/mocks/later-rolls'
+import {
+  activityOf,
+  bookOf,
+  dealing,
+  FREE,
+  heroism,
+  spellOf,
+} from '@/mocks/later-rolls'
 import { atTheFoot } from '@/mocks/page-foot'
 import { DONE_HEAD } from '@/mocks/results'
 import { characterSheet } from '@/mocks/sending-stone'
@@ -317,6 +324,8 @@ describe('a spell’s later rolls (ROADMAP item 192)', () => {
       () => expect(lines()).toEqual([['Hex', 'Bonus Hex Damage']]),
       SOON,
     )
+    await press(user, 'Close Hex (Bonus Hex Damage)’s result')
+    await waitFor(() => expect(lines()).toEqual([]), SOON)
   })
 
   it.each(['list', 'table'])(
@@ -370,6 +379,13 @@ describe('a spell’s later rolls (ROADMAP item 192)', () => {
         expect(scrolled()).toBe(page)
       }
 
+      // Hidden with their row while its group is closed.
+      const group = screen.getByRole('button', { name: /^Level 3/ })
+      await user.click(group)
+      expect(bolts()).toEqual([])
+      await user.click(group)
+      expect(bolts()).toEqual(buttons)
+
       // As it ends they go, but no line with them, focus in either going to the row's name, and the
       // page nowhere.
       const focused = jest.spyOn(name, 'focus')
@@ -391,33 +407,37 @@ describe('a spell’s later rolls (ROADMAP item 192)', () => {
     },
   )
 
-  it('come in once the spell’s first roll is made, not as soon as the sheet says it’s held, its line kept in view', async () => {
-    wide(800)
-    atTheFoot(beams)
-    const user = player()
-    const answers: Record<string, Record<string, unknown>> = {
-      'req-1': { status: 'pending' },
-      'req-2': { status: 'pending' },
-    }
-    const posted = playing(answers)
-    const { rerender } = render(
-      pane({ sheet: caster([moonbeam], { levels: [3] }) }),
-    )
-    await show(user, 'Spells')
-    await press(user, 'Moonbeam damage, 2d10')
-    rerender(pane({ sheet: caster([moonbeam], HELD) }))
-    expect(beams()).toEqual([])
+  it.each(['list', 'table'])(
+    'come in once the spell’s first roll is made, not as soon as the sheet says it’s held, its line kept in view in a %s',
+    async layout => {
+      localStorage.setItem(LAYOUT_KEY, layout)
+      wide(800)
+      atTheFoot(beams)
+      const user = player()
+      const answers: Record<string, Record<string, unknown>> = {
+        'req-1': { status: 'pending' },
+        'req-2': { status: 'pending' },
+      }
+      const posted = playing(answers)
+      const { rerender } = render(
+        pane({ sheet: caster([moonbeam], { levels: [3] }) }),
+      )
+      await show(user, 'Actions')
+      await press(user, 'Moonbeam damage, 2d10')
+      rerender(pane({ sheet: caster([moonbeam], HELD) }))
+      expect(beams()).toEqual([])
 
-    // Its damage follows, thrown here at once.
-    answers['req-1'] = { damage: moonbeam.tableDamage!.normal }
-    await waitFor(() => expect(posted).toHaveLength(2), SOON)
-    expect(beams()).toEqual([])
-    const page = scrolled()
-    expect(page).toBeGreaterThan(0)
-    answers['req-2'] = {}
-    await waitFor(() => expect(beams()).toHaveLength(1), SOON)
-    expect(scrolled()).toBe(page + 40)
-  })
+      // Its damage follows, thrown here at once.
+      answers['req-1'] = { damage: moonbeam.tableDamage!.normal }
+      await waitFor(() => expect(posted).toHaveLength(2), SOON)
+      expect(beams()).toEqual([])
+      const page = scrolled()
+      expect(page).toBeGreaterThan(0)
+      answers['req-2'] = {}
+      await waitFor(() => expect(beams()).toHaveLength(1), SOON)
+      expect(scrolled()).toBe(page + 40)
+    },
+  )
 
   it.each([
     ['a use', false, 'Use', 'use'],
@@ -427,7 +447,9 @@ describe('a spell’s later rolls (ROADMAP item 192)', () => {
     async (_, alone, go, kind) => {
       if (alone) localStorage.setItem(ALONE_KEY, 'on')
       const user = player()
-      const posted = playing()
+      // Its attack's own damage is owed, which nothing waits for: its burst follows a miss too.
+      const damage = iceKnife.tableDamage!.normal
+      const posted = playing({ 'req-1': { damage } })
       const spells = [iceKnife, hex]
       const { rerender } = render(
         pane({ sheet: caster(spells, { levels: [1, 3] }) }),
@@ -440,7 +462,8 @@ describe('a spell’s later rolls (ROADMAP item 192)', () => {
       await press(user, 'Attack')
       await waitFor(() => expect(burst()).toBeInTheDocument(), SOON)
       await user.click(burst()!)
-      await press(user, go)
+      const picker = within(screen.getByRole('dialog'))
+      await user.click(picker.getByRole('button', { name: go }))
       await waitFor(() => expect(posted).toHaveLength(2), SOON)
       expect(posted[1]).toMatchObject({ kind, slot: 'spell3' })
       expect(burst()).toBeInTheDocument()
@@ -453,6 +476,89 @@ describe('a spell’s later rolls (ROADMAP item 192)', () => {
       rerender(pane({ sheet: caster(spells, { levels: [1] }) }))
       await press(user, 'Ice Knife attack, +5')
       await waitFor(() => expect(burst()).toBeInTheDocument(), SOON)
+    },
+  )
+
+  it('start at the slot their spell was cast with where that’s a use too, not an attack', async () => {
+    const user = player()
+    const posted = playing()
+    const [, shards] = iceKnife.activities!
+    const frost = spellOf('frost', 'Homebrew Frost', [
+      activityOf('cloud', 'Cast', 'utility'),
+      shards,
+    ])
+    render(pane({ sheet: caster([frost], { levels: [1, 3] }) }))
+    await show(user, 'Spells')
+    await press(user, 'Cast Homebrew Frost')
+    await user.click(screen.getByRole('radio', { name: /^Level 3/ }))
+    await press(user, 'Cast')
+    const kept = { name: 'Homebrew Frost (Shard Explosion) damage, 2d6' }
+    await user.click(await screen.findByRole('button', kept, SOON))
+    await press(user, 'Use')
+    await waitFor(() => expect(posted).toHaveLength(2), SOON)
+    expect(posted[1]).toMatchObject({ kind: 'use', slot: 'spell3' })
+  })
+
+  // The 2024 Heroism's 4 temporary hit points, each turn, for no slot, from module 0.63.0.
+  it.each<[string, Pane, Record<string, unknown>, string, string]>([
+    [
+      'dice thrown here',
+      {},
+      { total: 4 },
+      'At the table · on its own, for your Gamemaster to apply',
+      'At the table: 4 · on its own, for your Gamemaster to apply',
+    ],
+    [
+      'dice typed in, none asked for',
+      {
+        rollFeatures: ['aloneChoices', 'manualDice'],
+        manualDice: { on: true, onChange: jest.fn() },
+      },
+      { total: 4 },
+      'At the table · on its own, for your Gamemaster to apply',
+      'At the table: 4 · on its own, for your Gamemaster to apply',
+    ],
+    [
+      'the game’s results hidden',
+      {},
+      { visible: false },
+      'Rolled at the table, hidden by your Gamemaster',
+      'Rolled at the table, hidden by your Gamemaster',
+    ],
+  ])(
+    'are made with no dice where they’re a number alone, with %s',
+    async (_, props, answer, line, toast) => {
+      localStorage.removeItem(TOASTS_KEY)
+      const user = player()
+      const posted = playing({ 'req-1': answer })
+      const held = { on: heroism, level: 1, spendsSlot: [], levels: [1] }
+      render(pane({ sheet: caster([heroism], held), ...props }))
+      await show(user, 'Spells')
+      await press(
+        user,
+        'Heroism healing again, 4, goes to the table on its own',
+      )
+
+      const rolled = '4 Temporary Hit Points'
+      await waitFor(
+        () => expect(said()).toEqual([`Healing again: ${rolled} · ${line}`]),
+        SOON,
+      )
+      expect(screen.getByRole('log')).toHaveTextContent(
+        `Heroism healing${rolled}${toast}`,
+      )
+      expect(posted).toEqual([
+        {
+          kind: 'itemDamage',
+          item: 'heroism',
+          activity: 'hearten',
+          slot: 'spell1',
+          mode: 0,
+          explicit: false,
+          extras: [],
+          dice: [],
+        },
+      ])
     },
   )
 
