@@ -55,7 +55,14 @@ export function RowRollLine({
   // would come up; or at the very end of a page, the roll pressed above it come down (item 192).
   // Before the page moves for it, which goes by how tall it is.
   useNoShorter(own, line.tone === 'pending')
-  useLineInView(own, nameRef, last.state.later ? undefined : id, above)
+  const later = !!last.state.later
+  useLineInView(
+    own,
+    nameRef,
+    later && !line.owed ? undefined : id,
+    above,
+    later,
+  )
   // What the game turned down is offered again only while it takes any, as it would be the player's
   // alone otherwise, and its line no different; what the tray offers is offered here all the same.
   const offered = takesDamage || damageDue(last.use, last.state)

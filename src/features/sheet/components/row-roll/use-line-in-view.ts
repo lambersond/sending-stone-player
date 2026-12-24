@@ -14,14 +14,19 @@ import { RowRollContext } from './context'
  * @param ref - The line, as drawn.
  * @param nameRef - The row's name, the button that opens it.
  * @param id - The use's own id: the row used again has a new one. None for a spell's later roll
- *   (item 192), whose line is never brought into view: its button would move under a second press.
+ *   (item 192), as its button would move under a second press, but while its line has a roll to
+ *   offer, such as Dragon's Breath's, whose kind of damage its player chooses there.
  * @param above - How many rolls its row keeps, between its name and the line.
+ * @param later - Whether it's a later roll's, which has that to offer seconds after its press: its
+ *   row isn't put back where it was then, nor its line shown to a player who has scrolled back up,
+ *   the row's name wholly beneath where it was.
  */
 export function useLineInView(
   ref: RefObject<HTMLElement | null>,
   nameRef: RefObject<HTMLElement | null>,
   id: string | undefined,
   above: number,
+  later: boolean,
 ): void {
   const { pressed } = use(RowRollContext)
   const watch = useRef<() => void>(undefined)
@@ -30,10 +35,12 @@ export function useLineInView(
     const page = line?.closest('[data-scroller]')
     const row = pressed?.current
     if (!id || !line || !page || !row || row.name !== nameRef.current) return
+    const { top } = row.name.getBoundingClientRect()
+    if (later && top >= row.at.bottom) return
     // Not where the name was above the page's top, as of a row opened far down: what was pressed
     // there is under the line, and is the browser's to hold, where it does.
-    if (row.at.bottom > page.getBoundingClientRect().top) {
-      page.scrollTop += row.name.getBoundingClientRect().top - row.at.top
+    if (!later && row.at.bottom > page.getBoundingClientRect().top) {
+      page.scrollTop += top - row.at.top
     }
     // How far beneath its row's name its end was, and where the page's foot was, at its last news.
     let was: { end: number; foot: number } | undefined
@@ -63,7 +70,7 @@ export function useLineInView(
       observer.disconnect()
       watch.current = undefined
     }
-  }, [ref, nameRef, pressed, id])
+  }, [ref, nameRef, pressed, id, later])
   // Moved by them it's no other size, so it's watched anew, to be told of.
   useLayoutEffect(() => watch.current?.(), [above])
 }

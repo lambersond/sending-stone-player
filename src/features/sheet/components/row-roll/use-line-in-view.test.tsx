@@ -96,7 +96,7 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
       </RowRollContext>
     )
     const { rerender } = renderHook(
-      (id?: string) => useLineInView(line, name, id, kept),
+      (id?: string) => useLineInView(line, name, id, kept, later),
       { initialProps: later ? undefined : 'u1', wrapper },
     )
     /** Other words in it, this tall, and in the favorite's with them, the page held for those. */
@@ -212,6 +212,20 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
   ])('scrolls it whole again as they come in and %s', (_, others, to) => {
     const { page, keep } = pressed(717, { scrolled: 100 })
     keep(1, others)
+    expect(page.scrollTop).toBe(to)
+  })
+
+  // As one of the kinds of damage Dragon's Breath's player chooses, a second or more after.
+  it.each([
+    ['is brought into view', 300, 773, 336],
+    ['is, though the banner of rolls has grown over its row', 300, 700, 409],
+    ['is left where the player has scrolled on', 500, 773, 500],
+    ['is left where they have scrolled back up', 100, 773, 100],
+  ])('a later roll’s %s once it has a roll to offer', (_, at, foot, to) => {
+    const { page, use, raise } = pressed(717, { scrolled: 300, later: true })
+    page.scrollTop = at
+    raise(foot)
+    use('u1')
     expect(page.scrollTop).toBe(to)
   })
 

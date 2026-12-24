@@ -439,6 +439,49 @@ describe('a spell’s later rolls (ROADMAP item 192)', () => {
     },
   )
 
+  // As the 2024 Dragon's Breath's Exhale, whose kind of damage is chosen in its line.
+  it.each([
+    ['come into view', 0, 76],
+    ['take no one back who has scrolled on', 500, 500],
+  ])(
+    'have a line that offers a roll itself %s as it does',
+    async (_, at, to) => {
+      const exhale = () => screen.queryAllByRole('button', { name: /Exhale/ })
+      atTheFoot(exhale)
+      const user = player()
+      const breath = spellOf(
+        'breath',
+        'Dragon’s Breath',
+        [
+          activityOf('grant', 'Cast', 'utility'),
+          activityOf('exhale', 'Exhale', 'save', {
+            ...FREE,
+            ...dealing('3d6', 'Fire'),
+          }),
+        ],
+        { concentration: true },
+      )
+      const { normal } = breath.activities![1].tableDamage!
+      const types = ['Cold', 'Fire'].map(label => ({ key: label, label }))
+      const answers: Record<string, Record<string, unknown>> = {
+        'req-1': { status: 'pending' },
+      }
+      playing(answers)
+      render(pane({ sheet: caster([breath], { on: breath }) }))
+      await show(user, 'Spells')
+      await user.click(exhale()[0])
+      expect(said()).toHaveLength(1)
+      expect(scrolled()).toBe(0)
+
+      document.querySelector('[data-scroller]')!.scrollTop = at
+      const rolls = [{ ...normal.rolls[0], types }]
+      answers['req-1'] = { damage: { ...normal, rolls } }
+      const fire = 'Roll Fire damage for Dragon’s Breath (Exhale)'
+      await screen.findByRole('button', { name: fire }, SOON)
+      expect(scrolled()).toBe(to)
+    },
+  )
+
   it.each([
     ['a use', false, 'Use', 'use'],
     ['damage on its own', true, 'Roll damage', 'itemDamage'],
