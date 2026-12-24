@@ -33,7 +33,9 @@ export function useRowRolls({
     }),
     [rolls, states],
   )
-  useNoSecondTap(used.last?.use.id)
+  // The newest of them, whose line came in last.
+  const [newest = used.last] = used.later
+  useNoSecondTap(newest?.use.id)
   return {
     ...used,
     closed,

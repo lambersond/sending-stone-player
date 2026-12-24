@@ -6,6 +6,7 @@ import { ALONE_KEY } from '@/features/rolling/constants'
 import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
 import { TableApiContext } from '@/hooks/use-table-api'
 import { activityOf, bookOf, dealing, FREE, spellOf } from '@/mocks/later-rolls'
+import { atTheFoot } from '@/mocks/page-foot'
 import { DONE_HEAD } from '@/mocks/results'
 import { characterSheet } from '@/mocks/sending-stone'
 import { spellAction } from '@/utils/sheet-actions'
@@ -258,34 +259,6 @@ const wide = (width: number) =>
   jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(width)
 const scrolled = () => document.querySelector('[data-scroller]')?.scrollTop ?? 0
 const box = (y: number, height: number) => DOMRect.fromRect({ y, height })
-/**
- * Pages 773 pixels tall, each row's name at the top of its own, and each line ending 36 past the
- * page's foot, or 40 more for each roll kept above it, until it's scrolled; and what watches a size
- * told it as it begins, as a browser does.
- */
-const atTheFoot = () => {
-  jest
-    .spyOn(Element.prototype, 'getBoundingClientRect')
-    .mockImplementation(() => box(-scrolled(), 48))
-  globalThis.ResizeObserver = jest.fn((callback: () => void) => ({
-    observe: (element: Element) => {
-      const page = element.closest('[data-scroller]')
-      if (page && element.matches('[data-row-roll]')) {
-        page.getBoundingClientRect = () => box(0, 773)
-        const above = () =>
-          [...bolts(), ...beams()].filter(
-            kept =>
-              kept.compareDocumentPosition(element) ===
-              Node.DOCUMENT_POSITION_FOLLOWING,
-          ).length
-        element.getBoundingClientRect = () =>
-          box(769 + 40 * above() - scrolled(), 40)
-      }
-      callback()
-    },
-    disconnect: jest.fn(),
-  })) as unknown as typeof ResizeObserver
-}
 
 // The game is asked after a request once a second.
 const SOON = { timeout: 5000 }
@@ -351,7 +324,7 @@ describe('a spell’s later rolls (ROADMAP item 192)', () => {
     async layout => {
       localStorage.setItem(LAYOUT_KEY, layout)
       wide(800)
-      atTheFoot()
+      atTheFoot(bolts)
       const user = player()
       const posted = playing()
       const on = callLightning(true)
@@ -420,7 +393,7 @@ describe('a spell’s later rolls (ROADMAP item 192)', () => {
 
   it('come in once the spell’s first roll is made, not as soon as the sheet says it’s held, its line kept in view', async () => {
     wide(800)
-    atTheFoot()
+    atTheFoot(beams)
     const user = player()
     const answers: Record<string, Record<string, unknown>> = {
       'req-1': { status: 'pending' },
@@ -525,6 +498,31 @@ describe('a spell’s later rolls (ROADMAP item 192)', () => {
     await user.click(own)
     await waitFor(() => expect(said()).toHaveLength(2), SOON)
     expect(scrolled()).toBe(40)
+  })
+
+  it('are made again by a second tap in one spot, which nothing else that has come to it takes', async () => {
+    atTheFoot(beams)
+    const user = player()
+    const posted = playing()
+    const favorite = moonbeam
+    render(pane({ sheet: caster([moonbeam], { ...HELD, favorite }) }))
+    await show(user, 'Spells')
+    act(() => jest.advanceTimersByTime(500))
+    // A page too short to be scrolled, where its favorite's line moves its row.
+    const [, own] = beams()
+    const page = own.closest('[data-scroller]') as HTMLElement
+    Object.defineProperty(page, 'scrollTop', { get: () => 0, set: () => {} })
+    await user.click(own)
+    await waitFor(() => expect(said()).toHaveLength(2), SOON)
+
+    for (const name of ['Moonbeam damage, 2d10', /^Close Moonbeam/]) {
+      await user.click(screen.getAllByRole('button', { name })[1])
+    }
+    expect(said()).toHaveLength(2)
+    expect(posted).toHaveLength(1)
+    await user.click(own)
+    await waitFor(() => expect(posted).toHaveLength(2), SOON)
+    expect(posted[1]).toMatchObject({ kind: 'itemDamage' })
   })
 
   it.each<[string, string, Pane, TableSeat | undefined, string[]]>([

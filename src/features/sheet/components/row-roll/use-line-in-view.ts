@@ -24,56 +24,46 @@ export function useLineInView(
   above: number,
 ): void {
   const { pressed } = use(RowRollContext)
-  const news = useRef<() => void>(undefined)
+  const watch = useRef<() => void>(undefined)
   useLayoutEffect(() => {
     const line = ref.current
     const page = line?.closest('[data-scroller]')
     const row = pressed?.current
     if (!id || !line || !page || !row || row.name !== nameRef.current) return
-    // The first line in the page: this one, or a favorite's own above it, which has the same news.
-    const first = page.querySelector('[data-row-roll]')
-    // At its last news, how far beneath its name it was, how tall it was, and the favorite's above
-    // it, and where the page's foot was.
-    let was:
-      | { under: number; tall: number; favorite: number; foot: number }
-      | undefined
-    const show = () => {
-      const { top, bottom, height: tall } = line.getBoundingClientRect()
-      // Hidden with the sheet, as while a phone shows Combat or Chat: as it was, once shown again.
-      if (!tall) return
-      const { top: head, bottom: foot } = page.getBoundingClientRect()
-      const from = row.name.getBoundingClientRect().top
-      const favorite =
-        first && first !== line ? first.getBoundingClientRect().height : 0
-      let by = 0
-      if (!was) {
-        // A name above the page's top is of a row opened far down: what was pressed there is under
-        // the line, and is the browser's to hold, where it does.
-        const moved = row.at.bottom > head ? from - row.at.top : 0
-        by = Math.max(moved, bottom - foot)
-      } else if (
-        // Where its end was, but for what grew above its row. That's within a pixel of the foot
-        // where the page was scrolled for it.
-        from + was.under + was.tall - Math.max(0, favorite - was.favorite) <
-        was.foot + 1
-      ) {
-        by = Math.max(0, bottom - foot)
-      }
-      if (by) page.scrollTop += by
-      was = { under: top - from, tall, favorite, foot }
+    // Not where the name was above the page's top, as of a row opened far down: what was pressed
+    // there is under the line, and is the browser's to hold, where it does.
+    if (row.at.bottom > page.getBoundingClientRect().top) {
+      page.scrollTop += row.name.getBoundingClientRect().top - row.at.top
     }
-    news.current = show
-    // Told of both as they're first watched too, each time before the browser paints them. The line
-    // is as wide as its words, so other words are told of though it's no taller; and the page is as
-    // tall as its foot has it.
+    // How far beneath its row's name its end was, and where the page's foot was, at its last news.
+    let was: { end: number; foot: number } | undefined
+    const show = () => {
+      const { bottom, height } = line.getBoundingClientRect()
+      // Hidden with the sheet, as while a phone shows Combat or Chat: as it was, once shown again.
+      if (!height) return
+      const { top } = row.name.getBoundingClientRect()
+      const { bottom: foot } = page.getBoundingClientRect()
+      // Its end was within a pixel of the foot where the page was scrolled for it.
+      if (!was || top + was.end < was.foot + 1) {
+        page.scrollTop += Math.max(0, bottom - foot)
+      }
+      was = { end: bottom - top, foot }
+    }
+    // Told of both as they're first watched too, each time once the browser has held the page as it
+    // does by itself, and before it paints. The line is as wide as its words, so other words are
+    // told of though it's no taller; and the page is as tall as its foot has it.
     const observer = new ResizeObserver(show)
     observer.observe(line)
     observer.observe(page)
+    watch.current = () => {
+      observer.unobserve(line)
+      observer.observe(line)
+    }
     return () => {
       observer.disconnect()
-      news.current = undefined
+      watch.current = undefined
     }
   }, [ref, nameRef, pressed, id])
-  // Moved by them it's no other size, which an observer isn't told.
-  useLayoutEffect(() => news.current?.(), [above])
+  // Moved by them it's no other size, so it's watched anew, to be told of.
+  useLayoutEffect(() => watch.current?.(), [above])
 }

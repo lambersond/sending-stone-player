@@ -14,6 +14,8 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
   const Observer = globalThis.ResizeObserver
   /** Tells what watches this element's size, if anything does, that it changed. */
   let resized: (element: Element) => void
+  /** Holds what's in view where it is, as a browser does before it tells of any size. */
+  let held: () => void
 
   beforeEach(() => {
     globalThis.ResizeObserver = jest.fn((callback: () => void) => {
@@ -22,11 +24,14 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
         if (watched.has(element)) callback()
       }
       return {
-        // Told of its size as it begins to watch, as a browser tells it.
+        // Told of its size as it begins to watch, as a browser tells it, and not again.
         observe: (element: Element) => {
+          if (watched.has(element)) return
           watched.add(element)
+          held()
           callback()
         },
+        unobserve: (element: Element) => watched.delete(element),
         disconnect: jest.fn(),
       }
     }) as unknown as typeof ResizeObserver
@@ -62,8 +67,15 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
     let above = favorite
     let foot = 773
     let kept = 0
+    // What has come in above its row since, and how much of that the page isn't held for yet.
+    let theirs = 0
+    let moved = 0
+    held = () => {
+      page.scrollTop += moved
+      moved = 0
+    }
     const stands = () =>
-      top + scrolled + room(above) - room(gone) - page.scrollTop
+      top + scrolled + room(above) + theirs - room(gone) - page.scrollTop
     page.getBoundingClientRect = () => box(111, foot - 111)
     other.getBoundingClientRect = () => box(stands() - 100, above)
     name.current.getBoundingClientRect = () => box(stands(), 48)
@@ -87,8 +99,9 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
       (id?: string) => useLineInView(line, name, id, kept),
       { initialProps: later ? undefined : 'u1', wrapper },
     )
-    /** Other words in it, this tall, and in the favorite's with them. */
+    /** Other words in it, this tall, and in the favorite's with them, the page held for those. */
     const change = (to: number, favorites = above) => {
+      page.scrollTop += room(favorites) - room(above)
       tall = to
       above = favorites
       resized(line.current)
@@ -98,12 +111,19 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
       foot = to
       resized(page)
     }
-    /** So many rolls kept above it, which its watcher isn't told of. */
-    const keep = (rolls: number) => {
+    /** So many rolls kept above it, and more by the rows above its own, the page held for those. */
+    const keep = (rolls: number, others = 0) => {
       kept = rolls
+      moved = 40 * others
+      theirs += moved
       rerender(later ? undefined : 'u1')
+      held()
     }
-    return { page, use: rerender, change, raise, keep }
+    /** A row above its own opened, this much taller, which the page isn't held for. */
+    const open = (by: number) => {
+      theirs += by
+    }
+    return { page, use: rerender, change, raise, keep, open }
   }
 
   it('scrolls the page just far enough to show it whole, as its use is made and as it grows', () => {
@@ -157,9 +177,13 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
     expect(page.scrollTop).toBe(72)
   })
 
-  it('leaves the page where the player has scrolled its end from view, whatever its news', () => {
-    const { page, change, raise } = pressed(717)
-    page.scrollTop = 20
+  it.each([
+    ['the player has scrolled its end from view', 20, 0],
+    ['a row opened above it has pushed its end from view', 36, 300],
+  ])('leaves the page where %s, whatever its news', (_, at, taller) => {
+    const { page, change, raise, open } = pressed(717)
+    page.scrollTop = at
+    open(taller)
     // Other words, then a taller line; then the sheet hidden and shown, as by a phone's Combat tab.
     change(40)
     change(76)
@@ -167,7 +191,7 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
     raise(0)
     raise(773)
     change(76)
-    expect(page.scrollTop).toBe(20)
+    expect(page.scrollTop).toBe(at)
   })
 
   // ROADMAP item 192: they come in between it and its row's name.
@@ -180,6 +204,15 @@ describe('features/sheet/components/row-roll/use-line-in-view', () => {
     scrolledOn.scrollTop = 20
     keepThere(2)
     expect(scrolledOn.scrollTop).toBe(20)
+  })
+
+  it.each([
+    ['a favorite’s come in with them', 1, 216],
+    ['another spell’s, held above it until then, go', -1, 136],
+  ])('scrolls it whole again as they come in and %s', (_, others, to) => {
+    const { page, keep } = pressed(717, { scrolled: 100 })
+    keep(1, others)
+    expect(page.scrollTop).toBe(to)
   })
 
   it.each([

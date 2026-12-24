@@ -4,6 +4,7 @@ import { LAYOUT_KEY } from '../components/actions-layout/use-actions-layout'
 import { CharacterPane } from '../components/character-pane/character-pane'
 import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
 import { TableApiContext } from '@/hooks/use-table-api'
+import { atTheFoot } from '@/mocks/page-foot'
 import { DONE_HEAD } from '@/mocks/results'
 import { characterSheet, sheetAction, sheetSpell } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
@@ -187,24 +188,6 @@ const renderPane = (...given: Parameters<typeof pane>) => render(pane(...given))
 const wide = (width: number) =>
   jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(width)
 
-const box = (height: number) => DOMRect.fromRect({ height })
-/**
- * Pages 773 pixels tall, as a phone's is above its bottom bar, and each line in them ending 36 past
- * their foot, its row in view; and what watches a size told it as it begins, as a browser does.
- */
-const atTheFoot = () => {
-  jest
-    .spyOn(Element.prototype, 'getBoundingClientRect')
-    .mockReturnValue(box(773))
-  globalThis.ResizeObserver = jest.fn((callback: () => void) => ({
-    observe: (element: Element) => {
-      if (element.matches('[data-row-roll]'))
-        element.getBoundingClientRect = () => box(809)
-      callback()
-    },
-    disconnect: jest.fn(),
-  })) as unknown as typeof ResizeObserver
-}
 /** How far each page is scrolled: the favorites', where they have their own, then the tab's. */
 const scrolled = () =>
   [...document.querySelectorAll('[data-scroller]')].map(page => page.scrollTop)
@@ -474,9 +457,12 @@ describe('what came of a use, under its row (ROADMAP item 190)', () => {
     await user.click(spell)
     expect(lines()).toHaveLength(2)
     expect(scrolled()).toEqual([0, 36])
+    // Every press here is at one spot, where no second is taken for half a second.
+    act(() => jest.advanceTimersByTime(500))
     await user.click(favorite)
     expect(scrolled()).toEqual([36, 36])
 
+    act(() => jest.advanceTimersByTime(500))
     await show(user, 'Inventory')
     expect(lines()).toHaveLength(1)
     await show(user, 'Spells')

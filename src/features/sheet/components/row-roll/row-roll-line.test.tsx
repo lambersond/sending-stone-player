@@ -3,6 +3,7 @@ import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RowRollContext } from './context'
 import { RowRollLine } from './row-roll-line'
+import { tellSizes } from '@/mocks/page-foot'
 import type { PressedRow, RowRoll, RowRolls } from './types'
 import type { DueDamage } from '@/features/rolling/types'
 import type { LocalDamage, TableRollState } from '@/types/roll'
@@ -138,6 +139,11 @@ const laidOut = (page: HTMLElement, above = () => 0) => {
 /** Once the page has settled: the microtask focus waits for has run. */
 const settled = () => act(async () => {})
 
+const Observer = globalThis.ResizeObserver
+afterEach(() => {
+  globalThis.ResizeObserver = Observer
+})
+
 describe('features/sheet/components/row-roll/row-roll-line', () => {
   it('offers what the use still owes, named for it, and rolls that', async () => {
     const user = userEvent.setup()
@@ -256,6 +262,7 @@ describe('features/sheet/components/row-roll/row-roll-line', () => {
   })
 
   it('has the page scrolled by its own height, not the one it kept, as another of its spell’s rolls comes in once its is made', () => {
+    tellSizes()
     const page = document.createElement('div')
     page.dataset.scroller = ''
     document.body.append(page)
