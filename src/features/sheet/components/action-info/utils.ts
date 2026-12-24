@@ -1,8 +1,13 @@
 import { joinParts } from '../../utils/join-parts'
 import { ordinal } from '@/utils/action-groups'
 import { rechargeWords } from '@/utils/creature-words'
-import { itemSpellOf } from '@/utils/sheet-actions'
+import {
+  activityAction,
+  itemSpellOf,
+  sheetActions,
+} from '@/utils/sheet-actions'
 import type { ActivityInfo } from './types'
+import type { ActionRows } from '../action-entry/types'
 import type {
   SheetAction,
   SheetActivity,
@@ -34,6 +39,53 @@ export function spellOf(
     casts: activity.type === 'cast',
     resolved: !!activity.cast,
   })
+}
+
+/**
+ * An activity read about in its dialog, as an action of its own as the sheet has it now, which may
+ * have changed since it was opened; or as it was, where the sheet no longer lists it.
+ */
+export function actionNow(
+  { activity, action }: ActivityInfo,
+  sheet: Parameters<typeof sheetActions>[0],
+): SheetAction {
+  for (const item of sheetActions(sheet)) {
+    const now =
+      item.id === action.id &&
+      item.activities?.find(({ id }) => id === activity.id)
+    if (now) return activityAction(item, now)
+  }
+  return action
+}
+
+/**
+ * What every row needs, for one drawn in a dialog: once its damage is rolled, or it's cast or used,
+ * `done`, which closes the dialog, as `closingAfter` has a description's links do.
+ */
+export function rowsClosing<Rows extends Pick<ActionRows, 'damage' | 'use'>>(
+  rows: Rows,
+  done: () => void,
+): Rows {
+  const { damage, use } = rows
+  return {
+    ...rows,
+    damage: {
+      ...damage,
+      onRoll: (...given) => {
+        damage.onRoll(...given)
+        done()
+      },
+    },
+    ...(use && {
+      use: {
+        ...use,
+        onUse: (...given) => {
+          use.onUse(...given)
+          done()
+        },
+      },
+    }),
+  }
 }
 
 /**

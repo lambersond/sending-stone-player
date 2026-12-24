@@ -284,7 +284,9 @@ const again = (
     damage: {
       onRoll: jest.fn(),
       onMenu: jest.fn(),
+      menuOf: jest.fn(),
       goesAlone: () => goesAlone,
+      owes: () => false,
     },
   })
 

@@ -126,19 +126,22 @@ export function useDamageRolls(
     }
     onRollDamage(aloneRollOf(name, alone, choice, row) ?? request)
   }
+  const menuOf: DamageActions['menuOf'] = target => {
+    const menu = damageMenuChoices(target, {
+      modifies: table?.modifies === true,
+      due: dueOf(target) || undefined,
+      alone: goesAlone(target),
+    })
+    return menu && { ...subjectOf(target), ...menu }
+  }
   const onMenu: DamageActions['onMenu'] = (anchor, target, point, use) => {
-    const subject = {
-      label: target.label,
-      formula: target.formula,
-      healing: target.healing === true,
-    }
     if (use) {
       const changed: RollChoice[] = damageChanges(target.parts)
       if (!table?.modifies || changed.length === 0) return
       open(
         anchor,
         {
-          ...subject,
+          ...subjectOf(target),
           parts: target.parts,
           choices: changed,
           verb: use.verb,
@@ -148,24 +151,31 @@ export function useDamageRolls(
       )
       return
     }
-    const menu = damageMenuChoices(target, {
-      modifies: table?.modifies === true,
-      due: dueOf(target) || undefined,
-      alone: goesAlone(target),
-    })
+    const menu = menuOf(target)
     if (!menu) return
     open(
       anchor,
-      { ...subject, ...menu, onChoose: choice => roll(target, choice, anchor) },
+      { ...menu, onChoose: choice => roll(target, choice, anchor) },
       point,
     )
   }
   return {
     actions: {
-      onRoll: (target, anchor) => roll(target, {}, anchor),
+      onRoll: (target, anchor, way = {}) => roll(target, way, anchor),
       onMenu,
+      menuOf,
       goesAlone,
+      owes: source => !!table?.dueFor(source),
     },
     dialogs,
+  }
+}
+
+/** What a menu of ways to roll a row's damage or healing is of. */
+function subjectOf(target: DamageTarget) {
+  return {
+    label: target.label,
+    formula: target.formula,
+    healing: target.healing === true,
   }
 }

@@ -32,8 +32,9 @@ export function useActionRows({
 }: Readonly<{
   characterId: string
   /**
-   * Its spellbook, and wherever a spell an item casts is listed with how it's cast; and what the
-   * character concentrates on, for each row to know the spells held.
+   * Its spellbook, and wherever a spell an item casts is listed with how it's cast, or one of an
+   * item's activities is, for the dialog that says what there is to read of it; what the character
+   * concentrates on, for each row to know the spells held; and a creature's legendary actions.
    */
   sheet: Pick<
     CharacterSheet,
@@ -42,7 +43,11 @@ export function useActionRows({
     | 'inventory'
     | 'features'
     | 'favorites'
+    | 'classes'
+    | 'effects'
+    | 'skills'
     | 'concentration'
+    | 'creature'
   >
   onRoll: (roll: SheetRoll) => void
   onRollDamage: (roll: SheetDamageRoll) => void
@@ -68,7 +73,6 @@ export function useActionRows({
     menus,
     spellbook,
   )
-  const { show: about, dialog: info } = useActionInfo(characterId, spellbook)
   // "Turn off Cast with no slots left", this seat's on this device (item 139).
   const castOff = useCastOff(useTableRole() === 'gm').greys
   const { concentration } = sheet
@@ -82,27 +86,29 @@ export function useActionRows({
       ),
     [concentration],
   )
+  const rows = {
+    characterId,
+    spellbook,
+    casts,
+    d20,
+    damage,
+    held,
+    ...(onUse && {
+      use: {
+        onUse,
+        sendsAlone: tableDamage?.sendsAlone === true,
+        castOff,
+      },
+    }),
+    ...(onRollFormula && { formula: onRollFormula }),
+    menus,
+    recharges: tableDamage?.recharges === true,
+    counter,
+    legendary: !!sheet.creature?.legendary,
+  }
+  const { show: about, dialog: info } = useActionInfo(rows, sheet)
   return {
-    rows: {
-      characterId,
-      spellbook,
-      casts,
-      d20,
-      damage,
-      held,
-      ...(onUse && {
-        use: {
-          onUse,
-          sendsAlone: tableDamage?.sendsAlone === true,
-          castOff,
-        },
-      }),
-      ...(onRollFormula && { formula: onRollFormula }),
-      about,
-      menus,
-      recharges: tableDamage?.recharges === true,
-      counter,
-    },
+    rows: { ...rows, about },
     dialogs: createElement(Fragment, null, dialogs, damageMenu, info, checks),
   }
 }

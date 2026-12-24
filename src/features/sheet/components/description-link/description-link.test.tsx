@@ -16,7 +16,11 @@ import { Modal } from '@/components/modal/modal'
 import { LONG_PRESS } from '@/features/rolling/constants'
 import { RollsLocked } from '@/hooks/use-rolls-locked'
 import { characterSheet, sheetFavorites } from '@/mocks/sending-stone'
-import type { DescriptionActions } from '../description-actions/types'
+import type {
+  DescribedRoll,
+  DescribedRow,
+  DescriptionActions,
+} from '../description-actions/types'
 import type {
   CriticalRule,
   SheetCondition,
@@ -51,11 +55,15 @@ const actionsFor = (
   ...fields,
 })
 
-/** A description with this HTML, drawn where the sheet says what its links do; and its hash. */
+/**
+ * A description with this HTML, drawn where the sheet says what its links do, from the row given,
+ * if any; and its hash.
+ */
 const renderText = async (
   html: string,
   actions: DescriptionActions = actionsFor(),
   wrap: (text: React.ReactNode) => React.ReactNode = text => text,
+  row?: DescribedRow,
 ) => {
   const hash = nextHash()
   globalThis.fetch = jest.fn(
@@ -63,7 +71,13 @@ const renderText = async (
   )
   render(
     <DescriptionLinks actions={actions}>
-      {wrap(<SheetText characterId='char-1' hash={hash} origin={ORIGIN} />)}
+      {wrap(
+        <SheetText
+          characterId='char-1'
+          hash={hash}
+          origin={{ ...ORIGIN, row }}
+        />,
+      )}
     </DescriptionLinks>,
   )
   await waitFor(() =>
@@ -142,6 +156,80 @@ const modifying = async (user: User, n: number, actions = actionsFor()) => {
     critical: () =>
       within(dialog).getByRole('switch', { name: /^Critical hit/ }),
   }
+}
+
+/** False Life's healing at link 1, and as a plain roll at link 2; and some other dice. */
+const FALSE_LIFE =
+  '<p>You gain <span class="ss-damage roll" data-n="1" data-formulas="1d4 + 4" data-types="temphp" data-healing="true">1d4 + 4 temporary hit points</span>,' +
+  ' or <span class="ss-roll roll" data-n="2" data-formula="1d4 + 4">1d4 + 4</span>,' +
+  ' and take <span class="ss-damage roll" data-n="3" data-formulas="1d4" data-types="cold">1d4 cold</span>.</p>'
+
+/** The row it's opened from, a press on whose dice does this. */
+const falseLife = (press: DescribedRow['press']): DescribedRow => ({
+  formula: '1d4 + 4',
+  healing: true,
+  parts: [{ formula: '1d4 + 4', type: 'Temporary Hit Points', healing: true }],
+  press,
+})
+
+/** A row of one roll of damage, a press on whose dice does this. */
+const dealing = (
+  formula: string,
+  type: string,
+  press: DescribedRow['press'],
+): DescribedRow => ({
+  formula,
+  healing: false,
+  parts: [{ formula, type, healing: false }],
+  press,
+})
+
+/** A spell its row's number casts, for a slot. */
+const casting = (name = 'False Life') => ({
+  kind: 'asks' as const,
+  name,
+  verb: 'Cast' as const,
+  cost: 'Spends a spell slot',
+  alone: 'Nothing cast, no slot spent',
+  onUse: jest.fn(),
+})
+
+/** A row's own dice, rolled with nothing cast, a critical hit's too. */
+const alone = (formula: string, level?: string): DescribedRoll => ({
+  level,
+  menu: {
+    label: 'Its own damage',
+    formula,
+    parts: [],
+    healing: false,
+    choices: ['critical'],
+  },
+  onRoll: jest.fn(),
+})
+
+/** Sacred Flame's damage, 1d8 radiant at any level. */
+const RADIANT =
+  '<p>It takes <span class="ss-damage roll" data-n="1" data-formulas="1d8" data-types="radiant">1d8 radiant damage</span>.</p>'
+
+/** The row it's opened from at 5th level, its number grown to 2d8, and that rolled alone. */
+const grown = (press: DescribedRow['press']) => {
+  const cantrip = alone('2d8')
+  return { cantrip, row: { ...dealing('2d8', 'Radiant', press), cantrip } }
+}
+
+/** False Life's healing, as today's press rolls it, but for which text and link it's from. */
+const healing = {
+  label: 'Worn Bardic Eternal Flame healing',
+  parts: [
+    {
+      terms: [
+        { sign: 1, count: 1, sides: 4 },
+        { sign: 1, flat: 4 },
+      ],
+      type: 'temporary hit points',
+    },
+  ],
+  healing: true,
 }
 
 /** A description in a modal dialog, as the dialog about an item's activity shows one. */
@@ -2258,6 +2346,244 @@ describe('components/character-sheet/description-link', () => {
         terms: [{ sign: 1, count: 4, sides: 6, modifiers: ['kh3'] }],
         source: { kind: 'textRoll', text: hash, link: 4 },
       })
+    })
+  })
+
+  // The dice its row's number rolls ask first where that casts or uses it (ROADMAP item 191).
+  describe('dice that are the row’s own', () => {
+    it('ask whether to cast it, as its number does, or to roll them alone, as today', async () => {
+      const user = userEvent.setup()
+      const press = casting()
+      const { hash, actions } = await renderText(
+        FALSE_LIFE,
+        actionsFor(),
+        undefined,
+        falseLife(press),
+      )
+      const link = screen.getByRole('button', {
+        name: '1d4 + 4 temporary hit points, cast False Life or roll healing',
+      })
+      expect(link).toHaveAttribute('aria-haspopup', 'menu')
+
+      await user.click(link)
+      const menu = screen.getByRole('menu', { name: 'False Life · 1d4 + 4' })
+      expect(itemsOf(menu)).toEqual(['Cast False Life', 'Roll 1d4 + 4 alone'])
+      const [cast, roll] = within(menu).getAllByRole('menuitem')
+      expect(cast).toHaveAccessibleDescription('Spends a spell slot')
+      expect(roll).toHaveAccessibleDescription('Nothing cast, no slot spent')
+      await user.click(cast)
+      expect(press.onUse).toHaveBeenCalledTimes(1)
+      expect(screen.queryByRole('menu')).toBeNull()
+      expect(actions.rollDamage).not.toHaveBeenCalled()
+
+      await user.click(link)
+      await user.click(
+        screen.getByRole('menuitem', { name: 'Roll 1d4 + 4 alone' }),
+      )
+      expect(jest.mocked(actions.rollDamage).mock.calls).toEqual([
+        [{ ...healing, text: { text: hash, link: 1 } }],
+      ])
+      expect(press.onUse).toHaveBeenCalledTimes(1)
+    })
+
+    it('ask the same of a plain roll of them, and nothing of any other dice in the text', async () => {
+      const user = userEvent.setup()
+      const { hash, actions } = await renderText(
+        FALSE_LIFE,
+        actionsFor(),
+        undefined,
+        falseLife(casting()),
+      )
+      const link = screen.getByRole('button', {
+        name: '1d4 + 4, cast False Life or roll it',
+      })
+      expect(link).toHaveAttribute('aria-haspopup', 'menu')
+
+      await user.click(link)
+      await user.click(
+        screen.getByRole('menuitem', { name: 'Roll 1d4 + 4 alone' }),
+      )
+      expect(jest.mocked(actions.rollFormula).mock.calls).toEqual([
+        [
+          expect.objectContaining({
+            source: { kind: 'textRoll', text: hash, link: 2 },
+          }),
+        ],
+      ])
+
+      await user.click(
+        screen.getByRole('button', { name: '1d4 cold, roll damage' }),
+      )
+      expect(screen.queryByRole('menu')).toBeNull()
+      expect(actions.rollDamage).toHaveBeenCalledTimes(1)
+    })
+
+    it('still offer other ways to roll them alone on a right-click', async () => {
+      const user = userEvent.setup()
+      const press = casting('Burning Hands')
+      const { hash, actions } = await renderText(
+        dice(3),
+        actionsFor(),
+        undefined,
+        dealing('3d6', 'Fire', press),
+      )
+
+      fireEvent.contextMenu(
+        screen.getByRole('button', {
+          name: '3d6, cast Burning Hands or roll damage',
+        }),
+      )
+      expect(ways()).toEqual([
+        'Roll critical damage',
+        'Roll maximum damage',
+        'Modify damage…',
+      ])
+      await user.click(
+        screen.getByRole('menuitem', { name: 'Roll critical damage' }),
+      )
+      expect(actions.rollDamage).toHaveBeenCalledWith(
+        expect.objectContaining({
+          critical: true,
+          text: { text: hash, link: 0 },
+        }),
+      )
+      expect(press.onUse).not.toHaveBeenCalled()
+    })
+
+    it('cast nothing by Enter held down, which only opens the menu', async () => {
+      const user = userEvent.setup()
+      const press = casting()
+      await renderText(FALSE_LIFE, actionsFor(), undefined, falseLife(press))
+      screen
+        .getByRole('button', { name: /^1d4 \+ 4 temporary hit points/ })
+        .focus()
+      await user.keyboard('{Enter>50/}')
+      expect(press.onUse).not.toHaveBeenCalled()
+      expect(ways()).toEqual(['Cast False Life', 'Roll 1d4 + 4 alone'])
+    })
+
+    it('leave one menu open, whichever way they’re pressed', async () => {
+      const user = userEvent.setup()
+      const { row } = grown(casting('Sacred Flame'))
+      await renderText(RADIANT, actionsFor(), undefined, row)
+      const link = screen.getByRole('button', { name: /^1d8 radiant damage/ })
+      await user.click(link)
+      fireEvent.contextMenu(link)
+      expect(ways()).not.toContain('Cast Sacred Flame')
+      // Looked at as it's pressed, as a menu whose focus goes to another soon closes by itself.
+      fireEvent.click(link)
+      expect(ways()).toEqual(['Cast Sacred Flame', 'Roll 2d8 alone'])
+    })
+
+    it('ask with no other way to roll them, where there’s none', async () => {
+      const user = userEvent.setup()
+      await renderText(
+        FALSE_LIFE,
+        actionsFor({ damage: { modifies: false } }),
+        undefined,
+        falseLife(casting()),
+      )
+      const link = screen.getByRole('button', {
+        name: '1d4 + 4 temporary hit points, cast False Life or roll healing',
+      })
+      expect(link).toHaveAttribute('aria-haspopup', 'menu')
+      await user.click(link)
+      expect(ways()).toEqual(['Cast False Life', 'Roll 1d4 + 4 alone'])
+    })
+
+    it('roll what’s still owed at once', async () => {
+      const user = userEvent.setup()
+      const onRoll = jest.fn()
+      const { actions } = await renderText(
+        FALSE_LIFE,
+        actionsFor(),
+        undefined,
+        falseLife({ kind: 'owed', onRoll }),
+      )
+      const names = [
+        '1d4 + 4 temporary hit points, roll healing',
+        '1d4 + 4, roll healing',
+      ]
+      for (const name of names) {
+        await user.click(screen.getByRole('button', { name }))
+      }
+
+      expect(onRoll).toHaveBeenCalledTimes(2)
+      expect(screen.queryByRole('menu')).toBeNull()
+      expect(actions.rollDamage).not.toHaveBeenCalled()
+      expect(actions.rollFormula).not.toHaveBeenCalled()
+    })
+
+    it('roll a held spell’s at once, at the level it’s held at, and its other ways', async () => {
+      const user = userEvent.setup()
+      const roll = alone('5d6', '3rd')
+      const { actions } = await renderText(
+        dice(3),
+        actionsFor(),
+        undefined,
+        dealing('3d6', 'Fire', { kind: 'rolls', roll }),
+      )
+      const link = screen.getByRole('button', {
+        name: '3d6, roll damage at the 3rd level',
+      })
+
+      await user.click(link)
+      expect(roll.onRoll).toHaveBeenLastCalledWith(link)
+      fireEvent.contextMenu(link)
+      const menu = screen.getByRole('menu', { name: 'Its own damage 5d6' })
+      expect(itemsOf(menu)).toEqual(['Roll critical damage'])
+      await user.click(within(menu).getByRole('menuitem'))
+      expect(jest.mocked(roll.onRoll).mock.lastCall?.slice(0, 2)).toEqual([
+        link,
+        { critical: true },
+      ])
+      expect(actions.rollDamage).not.toHaveBeenCalled()
+    })
+
+    it('ask of a cantrip that has grown past its text, and roll its number’s dice', async () => {
+      const user = userEvent.setup()
+      const { cantrip, row } = grown(casting('Sacred Flame'))
+      const { actions } = await renderText(
+        RADIANT,
+        actionsFor(),
+        undefined,
+        row,
+      )
+      const link = screen.getByRole('button', {
+        name: '1d8 radiant damage, cast Sacred Flame or roll 2d8 damage',
+      })
+
+      await user.click(link)
+      const menu = screen.getByRole('menu', { name: 'Sacred Flame · 2d8' })
+      expect(itemsOf(menu)).toEqual(['Cast Sacred Flame', 'Roll 2d8 alone'])
+      await user.click(
+        within(menu).getByRole('menuitem', { name: 'Roll 2d8 alone' }),
+      )
+      expect(cantrip.onRoll).toHaveBeenCalledWith(link)
+      expect(actions.rollDamage).not.toHaveBeenCalled()
+    })
+
+    it('roll one that only rolls at once, by its number’s dice, and its other ways', async () => {
+      const user = userEvent.setup()
+      const { cantrip, row } = grown({ kind: 'rolls' })
+      const { actions } = await renderText(
+        RADIANT,
+        actionsFor(),
+        undefined,
+        row,
+      )
+      const link = screen.getByRole('button', {
+        name: '1d8 radiant damage, roll 2d8 damage',
+      })
+
+      await user.click(link)
+      expect(screen.queryByRole('menu')).toBeNull()
+      expect(cantrip.onRoll).toHaveBeenCalledWith(link)
+      fireEvent.contextMenu(link)
+      expect(
+        screen.getByRole('menu', { name: 'Its own damage 2d8' }),
+      ).toBeInTheDocument()
+      expect(actions.rollDamage).not.toHaveBeenCalled()
     })
   })
 

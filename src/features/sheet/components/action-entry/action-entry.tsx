@@ -198,9 +198,8 @@ export function ActionEntry({
           <div className='flex flex-col gap-2 px-2.5 pt-1 pl-[3.25rem]'>
             <ActionDetails
               action={action}
-              pools={view.pools}
-              characterId={rows.characterId}
-              spellbook={rows.spellbook}
+              view={view}
+              rows={rows}
               look={look}
               spending={
                 uses && look.uses === undefined && foldsUses(action, view)

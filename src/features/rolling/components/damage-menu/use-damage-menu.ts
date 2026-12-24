@@ -13,6 +13,7 @@ import type {
  */
 export function useDamageMenu(): {
   open: (anchor: HTMLElement, subject: DamageSubject, point?: MenuPoint) => void
+  close: () => void
   dialogs: ReactNode
 } {
   const [menu, setMenu] = useState<DamageMenu>()
@@ -48,6 +49,7 @@ export function useDamageMenu(): {
   })
   return {
     open: (anchor, subject, point) => setMenu({ anchor, subject, point }),
+    close: () => setMenu(undefined),
     dialogs,
   }
 }

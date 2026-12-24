@@ -26,9 +26,15 @@ export function useLinkMenus(actions?: DescriptionActions): {
   })
   return {
     menus: {
-      open: setMenu,
+      open: next => {
+        damage.close()
+        setMenu(next)
+      },
       modify: (target, dc) => setModifying({ target, dc }),
-      damage: damage.open,
+      damage: (...given) => {
+        setMenu(undefined)
+        damage.open(...given)
+      },
     },
     dialogs,
   }

@@ -18,8 +18,10 @@ import type { ReactNode } from 'react'
  * opens a menu, to ask the table for it or roll the player's own; its damage or healing, and its
  * own rolls, roll at a tap with the player's dice, and its damage offers other ways to roll it, as
  * an action's does; and a condition it names shows its rules, on a hover or focus, and opens the
- * conditions panel at it on a tap. Each says only what the description says, as text; one the app
- * can't act on, such as a formula it can't read, is only that text.
+ * conditions panel at it on a tap. Dice that are the very ones its row's button rolls ask first
+ * where that casts or uses it (`row-link.ts`, ROADMAP item 191). Each says only what the
+ * description says, as text; one the app can't act on, such as a formula it can't read, is only
+ * that text.
  */
 
 /**
@@ -93,6 +95,7 @@ export function DescriptionLink({
           hash={hash}
           origin={origin}
           actions={actions}
+          menus={menus}
         />
       )
     }

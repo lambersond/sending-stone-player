@@ -18,6 +18,7 @@ import {
   shapedSheet,
   sheetAction,
   sheetItem,
+  TEXTS,
   wildShapeBlock,
   wolfForm,
 } from '@/mocks/sending-stone'
@@ -724,6 +725,33 @@ describe('a creature’s pane', () => {
       expect(mockThrows).not.toHaveBeenCalled()
       expect(posted).toHaveLength(0)
       expect(screen.getByRole('status')).not.toHaveTextContent('Bite attack')
+    })
+
+    it('uses nothing from a description’s menu open as it locks', async () => {
+      const user = userEvent.setup()
+      const posted = answering({
+        [TEXTS.bless]: {
+          html: '<p>Each takes <span class="ss-damage roll" data-n="0" data-formulas="1d6" data-types="thunder">1d6 thunder damage</span>.</p>',
+        },
+      })
+      const actions = [{ ...battleCry, text: TEXTS.bless }]
+      const sheet = wolf({
+        actions: [{ id: 'action', label: 'Actions', actions }],
+      })
+      const { rerender } = render(
+        pane({ sheet, rollsToTable: ['use', 'damage'] }),
+      )
+      await user.click(screen.getByRole('tab', { name: 'Actions' }))
+      await user.click(
+        screen.getByRole('button', { name: /^Battle Cry/, expanded: false }),
+      )
+      await user.click(
+        await screen.findByRole('button', { name: /^1d6 thunder damage/ }),
+      )
+      rerender(pane({ sheet, locked: true }))
+      await user.click(screen.getByRole('menuitem', { name: 'Use Battle Cry' }))
+      expect(posted).toHaveLength(0)
+      expect(screen.getByRole('status')).not.toHaveTextContent('Battle Cry')
     })
   })
 

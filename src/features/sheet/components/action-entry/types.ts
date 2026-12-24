@@ -1,6 +1,8 @@
 import type { ActivityInfo } from '../action-info/types'
 import type { LinkMenus } from '../description-link/types'
 import type {
+  DamageChoice,
+  DamageSubject,
   MenuPoint,
   DueDamage,
   RollActions,
@@ -8,6 +10,7 @@ import type {
 import type { AloneChoice } from '@/features/sheet/utils/types'
 import type { ShownCounter } from '@/types/counters'
 import type {
+  AttackSource,
   SheetDamageRoll,
   AloneRow,
   SheetFormulaRoll,
@@ -34,8 +37,15 @@ export type DamageTarget = SheetDamageRoll & {
 }
 
 export type DamageActions = {
-  /** Rolls it, from the chip tapped, which a choice of its kind opens from where one's asked. */
-  onRoll: (target: DamageTarget, anchor: HTMLElement) => void
+  /**
+   * Rolls it, from the chip tapped, which a choice of its kind opens from where one's asked; the
+   * way chosen from its menu, where a description's dice open that themselves.
+   */
+  onRoll: (
+    target: DamageTarget,
+    anchor: HTMLElement,
+    way?: DamageChoice,
+  ) => void
   /**
    * Offers other ways to roll it; or, for the damage of a spell or feature used in the game, to
    * use it with its damage changed.
@@ -46,11 +56,15 @@ export type DamageActions = {
     point?: MenuPoint,
     use?: DamageUse,
   ) => void
+  /** What its menu offers, rolling it; none where that would offer nothing. */
+  menuOf: (target: DamageTarget) => Omit<DamageSubject, 'onChoose'> | undefined
   /**
    * Whether it will go to the table on its own, from module 0.36.0, for its chip to say so: this
    * device sends damage so, the game plans it, and no attack of its own waits for it.
    */
   goesAlone: (target: DamageTarget) => boolean
+  /** Whether the game waits for an attack's or a use's damage now, by its item and activity. */
+  owes: (source: AttackSource) => boolean
 }
 
 /** A spell or feature used in the game, its damage to follow, as its damage chip's menu uses it. */
@@ -156,6 +170,11 @@ export type ActionRows = {
    * 0.58.0: what a row's menu restores is found by it.
    */
   counter?: (counter: SheetCounter) => ShownCounter | undefined
+  /**
+   * Whether it's the sheet of a creature with legendary actions, from module 0.36.0: using some of
+   * its rows spends them, which the sheet doesn't count among what a row spends.
+   */
+  legendary?: boolean
 }
 
 /**

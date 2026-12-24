@@ -116,7 +116,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         lead: 'A description’s links',
-        text: ', such as a saving throw it names, open their menu with a tap: roll it yourself, or Ask the table, where your Gamemaster’s game takes it.',
+        text: ', such as a saving throw it names, open their menu with a tap: roll it yourself, or Ask the table, where your Gamemaster’s game takes it. Dice there that are the same as the row’s own button, where that casts the spell or uses the feature or item, ask first: cast or use it, or roll the dice alone. While you concentrate on that spell, they roll at once and spend nothing. A cantrip’s text goes on saying its 1st-level dice as you level up; its button’s are rolled instead.',
       },
     ],
   },

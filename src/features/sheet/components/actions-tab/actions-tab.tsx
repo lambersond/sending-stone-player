@@ -597,12 +597,7 @@ function ActionTableRow({
         <tr id={body} hidden={hidden}>
           <td colSpan={5} className='px-4 pt-1 pb-3 pl-[3.375rem]'>
             <div className='flex flex-col gap-2'>
-              <ActionDetails
-                action={action}
-                pools={view.pools}
-                characterId={rows.characterId}
-                spellbook={rows.spellbook}
-              />
+              <ActionDetails action={action} view={view} rows={rows} />
             </div>
           </td>
         </tr>
