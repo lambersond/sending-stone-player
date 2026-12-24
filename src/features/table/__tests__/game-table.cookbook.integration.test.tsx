@@ -74,7 +74,7 @@ const actions = () => ({
   revokeCookbookCode: jest.fn(async () => {}),
 })
 
-const renderTable = (
+const table = (
   shown: TableView,
   {
     seat,
@@ -91,16 +91,19 @@ const renderTable = (
   jest
     .mocked(useTableView)
     .mockReturnValue({ view: shown, connection: 'live', readAgain: () => {} })
-  return render(
+  return (
     <GameTable
       character={who}
       initialView={shown}
       seat={seat}
       choice={choice}
       {...given}
-    />,
+    />
   )
 }
+
+const renderTable = (...page: Parameters<typeof table>) =>
+  render(table(...page))
 
 /** The card's route answering with the book as the test holds it at each read, in place of CARD. */
 const serveBook = (book: () => CookbookView) =>
@@ -200,6 +203,22 @@ describe('components/game-table, the Magical Recipe Book (module 0.38.0), from t
     expect(
       await within(book).findByRole('button', { name: 'Make a link code' }),
     ).toBeInTheDocument()
+  })
+
+  it('closes the modal the no-sheet button opened as the sheet comes, focus going to the cog, which offers it now', async () => {
+    const user = userEvent.setup()
+    const { rerender } = renderTable(view(false))
+    await user.click(
+      await screen.findByRole('button', { name: 'Configure Magical Cookbook' }),
+    )
+    await screen.findByRole('dialog', { name: 'Magical Recipe Book' })
+
+    rerender(table(view()))
+
+    expect(
+      screen.queryByRole('dialog', { name: 'Magical Recipe Book' }),
+    ).toBeNull()
+    expect(screen.getByRole('button', { name: 'Settings' })).toHaveFocus()
   })
 
   it('offers no button under why there’s no sheet while the game takes no dishes and the character has no link', async () => {

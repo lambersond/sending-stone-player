@@ -2,12 +2,16 @@
  * Where keyboard focus goes as something goes from the page with focus on it: the places beside it,
  * read from the page as it stood. A sheet's row is an `li` whose own control is a summary, a row
  * that takes focus for its menu, or an action's name; a container's row holds its contents' rows.
- * Or, as a notice under a table's header goes, the panel shown under it.
+ * Or, as a notice under a table's header goes, the panel shown under it. Or, as a dialog closes,
+ * what opened it, or where that has gone, the cog that offers it now.
  */
 
 /** A row's own control: a `SheetEntry`'s summary or focusable row, an `ActionEntry`'s name. */
 const ROW_CONTROL =
   ':scope > details > summary, :scope > [tabindex="0"], :scope > button, :scope > div > button'
+
+/** The cog of the character's own pane, which stands once its sheet has come. */
+const OWN_COG = '#creature-panel-self button[aria-label="Settings"]'
 
 /**
  * A row's own control, the one that opens it or takes focus for its menu; none for no row, or one
@@ -56,4 +60,20 @@ export function firstPanel(panels: readonly string[]): HTMLElement | undefined {
   return panels
     .map(id => document.querySelector<HTMLElement>(`#${CSS.escape(id)}`))
     .find((panel): panel is HTMLElement => panel !== null)
+}
+
+/**
+ * Gives focus back once a dialog has closed. The browser does as it closes; this does where it
+ * didn't, focus left on the page or in the dialog: to what opened it, or where that has gone, as a
+ * button under why there's no sheet once the sheet comes, to the cog of the character's own pane,
+ * which offers the same in its place. Nowhere where neither is on the page.
+ * @param opener - What had focus as the dialog opened.
+ */
+export function focusBack(opener: HTMLElement): void {
+  const active = document.activeElement
+  if (active && active !== document.body && !active.closest('dialog')) return
+  const place = opener.isConnected
+    ? opener
+    : document.querySelector<HTMLElement>(OWN_COG)
+  place?.focus()
 }
