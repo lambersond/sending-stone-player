@@ -54,7 +54,7 @@ export function WildShapeNote({
     <p
       data-wild-note={tab}
       className={clsx(
-        'text-sm text-text-secondary',
+        'text-sm wrap-break-word text-text-secondary',
         tab === 'spells' &&
           'rounded-2xl border border-dashed border-border p-3.5',
       )}

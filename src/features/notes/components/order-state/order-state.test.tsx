@@ -206,6 +206,8 @@ describe('components/notes/order-state', () => {
       expect(panel('Order changed in Foundry')).toHaveTextContent(
         'Reordered in Foundry while Vex’s order waited. Foundry’s order is shown.',
       )
+      // A name too long for a line is broken to fit (ROADMAP item 168).
+      expect(panel('Order changed in Foundry')).toHaveClass('wrap-break-word')
       expect(buttons('Order changed in Foundry')).toEqual([
         'Show theirs',
         'Use theirs',

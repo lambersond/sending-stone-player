@@ -61,6 +61,8 @@ describe('app/join/[code]/page', () => {
     expect(
       screen.getByRole('link', { name: 'Thorin Oakenshield' }),
     ).toHaveAttribute('href', '/characters/char-1')
+    // A name too long for a line is broken to fit (ROADMAP item 168).
+    expect(screen.getByText(/already playing/)).toHaveClass('wrap-break-word')
 
     screen
       .getByRole('button', {

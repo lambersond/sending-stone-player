@@ -82,7 +82,7 @@ export function NoteProblem({
     <div
       role='group'
       aria-label={label}
-      className='flex flex-col gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2.5'
+      className='flex flex-col gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2.5 wrap-break-word'
     >
       {lead && <p className='text-xs font-semibold'>{lead}</p>}
       <p className='text-sm'>{text}</p>

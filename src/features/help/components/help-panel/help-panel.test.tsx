@@ -62,6 +62,8 @@ describe('features/help/components/help-panel', () => {
     expect(panel()).toHaveTextContent(/^HelpPlaying from Sending Stone/)
     const [box, ...sections] = within(panel()).getAllByRole('region')
     expect(box).toHaveAccessibleName('In this game, for Thorin')
+    // A name too long for a line is broken to fit (ROADMAP item 168).
+    expect(box).toHaveClass('wrap-break-word')
     expect(within(box).getByText('Dice an item rolls later')).toBeVisible()
     const chips = within(
       screen.getByRole('navigation', { name: 'Go to a section' }),
@@ -79,11 +81,12 @@ describe('features/help/components/help-panel', () => {
 
     expect(panel()).toHaveTextContent(/^HelpWhat your player sees/)
     // The whole note, named: changed on purpose (item 89), their coins added, removed and given.
-    expect(
-      screen.getByText(
-        'At your player’s sheet. This is the help your player sees. Here, you roll as Thorin, and your rolls are marked GM; the box below says where they go. You can send and remove their items, and add, remove and give their coins too. Ending their turn, favorites, Prepare, effects, Wild Shape, hit points and typing in dice are your player’s alone, from their own page.',
-      ),
-    ).toBeVisible()
+    const note = screen.getByText(
+      'At your player’s sheet. This is the help your player sees. Here, you roll as Thorin, and your rolls are marked GM; the box below says where they go. You can send and remove their items, and add, remove and give their coins too. Ending their turn, favorites, Prepare, effects, Wild Shape, hit points and typing in dice are your player’s alone, from their own page.',
+    )
+    expect(note).toBeVisible()
+    // A name too long for a line is broken to fit (ROADMAP item 168).
+    expect(note).toHaveClass('wrap-break-word')
     expect(
       within(panel())
         .getAllByRole('heading', { level: 3 })

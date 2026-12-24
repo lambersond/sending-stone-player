@@ -400,9 +400,10 @@ describe('components/campaigns/campaign-index (round 0.39.0)', () => {
       await user.clear(search)
       await user.type(search, 'gloomstalker')
       expect(within(listBox()).queryAllByRole('list')).toHaveLength(0)
+      // What was typed is broken to fit, if too long for a line (ROADMAP item 168).
       expect(
         screen.getByText('No campaign matches “gloomstalker”.'),
-      ).toBeInTheDocument()
+      ).toHaveClass('wrap-break-word')
       expect(said()).toHaveTextContent(/^0 campaigns shown$/)
       // The campaign shown stays shown, though the search leaves it out.
       expect(shownTitle()).toBe('Tomb of Annihilation')

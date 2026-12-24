@@ -15,7 +15,9 @@ import type { LocalMove, TableRollState } from '@/types/roll'
  * Where the latest move from a sheet with no tray stands, such as a party's in its side panel,
  * over which the page's toasts can't show (module 0.31.0): on its way, made, which clears itself a
  * while after, or not made, and why, which stays until dismissed or the next move. It may be given
- * focus, as when the dialog a move is sent from closes on a control that waits for it.
+ * focus, as when the dialog a move is sent from closes on a control that waits for it. Its words
+ * are as wide as their longest under `wrap-break-word`: only `wrap-anywhere` breaks a long name to
+ * fit.
  */
 export function MoveStatus({
   ref,
@@ -60,7 +62,7 @@ export function MoveStatus({
         role='status'
         aria-live='polite'
         className={clsx(
-          'flex items-center gap-1.5 text-xs',
+          'flex items-center gap-1.5 text-xs wrap-anywhere',
           status === 'done' || onItsWay
             ? 'text-text-secondary'
             : 'text-warning',

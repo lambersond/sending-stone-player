@@ -24,7 +24,7 @@ export function CharacterChooser({
 
   if (choice.characters.length === 0) {
     return (
-      <p className='rounded-2xl border border-dashed border-border p-6 text-center text-sm text-text-secondary'>
+      <p className='rounded-2xl border border-dashed border-border p-6 text-center text-sm wrap-break-word text-text-secondary'>
         {choice.title} hasn&apos;t sent its characters yet. Once your Gamemaster
         opens the game with Sending Stone connected, they&apos;ll be listed
         here.

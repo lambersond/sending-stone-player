@@ -987,6 +987,8 @@ describe('components/notes/journal-modal', () => {
         const dialog = await openJournal(user)
         const banner = await within(dialog).findByText(words)
         expect(banner).not.toHaveAttribute('role')
+        // A name too long for a line is broken to fit (ROADMAP item 168).
+        expect(banner).toHaveClass('wrap-break-word')
         expect(banner.previousElementSibling?.localName).toBe('header')
       },
     )

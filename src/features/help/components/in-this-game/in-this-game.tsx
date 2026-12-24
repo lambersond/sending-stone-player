@@ -5,14 +5,15 @@ import type { HelpBox } from '@/features/help/types'
 /**
  * The "In this game" box (H2 B), open at the top of Help (D3): each row says in words what the
  * character's campaign allows now, its dot only echoing them, filled for on and hollow for off;
- * then why something may be missing.
+ * then why something may be missing. A name too long for a line, in its title or a row, is broken
+ * to fit.
  */
 export function InThisGame({ box }: Readonly<{ box: HelpBox }>) {
   const titleId = useId()
   return (
     <section
       aria-labelledby={titleId}
-      className='overflow-hidden rounded-xl border border-border'
+      className='overflow-hidden rounded-xl border border-border wrap-break-word'
     >
       <h3 id={titleId} className='bg-page px-3 py-2.5 text-sm font-semibold'>
         {box.title}

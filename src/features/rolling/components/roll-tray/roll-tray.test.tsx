@@ -597,11 +597,20 @@ describe('components/character-sheet/roll-tray', () => {
 
         const status = screen.getByRole('status')
         expect(status).toHaveTextContent('At the table: 17 · Hit 2 of 3')
+        const targets = within(status).getByRole('list', { name: 'Targets' })
         expect(
-          within(within(status).getByRole('list', { name: 'Targets' }))
+          within(targets)
             .getAllByRole('listitem')
             .map(item => item.textContent),
         ).toEqual(['Goblin: Hit', 'Hobgoblin: Miss', 'A target: Hit'])
+        // A name too long for a line is broken to fit, which only this class does here (item 168):
+        // in the line, where a move of an item writes one, and among the targets.
+        expect(
+          within(status)
+            .getByText(/At the table/)
+            .closest('p'),
+        ).toHaveClass('wrap-anywhere')
+        expect(targets).toHaveClass('wrap-anywhere')
       })
 
       it('says nothing of whom an area attack hit where the Gamemaster shows no hits', () => {

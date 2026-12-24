@@ -3,7 +3,8 @@ import type { TableRollState } from '@/types/roll'
 
 /**
  * Whom an area attack at more than one hit, and whom it missed, by name, as the game shows
- * players; nothing of one the game says nothing of.
+ * players; nothing of one the game says nothing of. Each is as wide as its longest word under
+ * `wrap-break-word`: only `wrap-anywhere` breaks a long name to fit.
  */
 export function AreaOutcomes({ state }: Readonly<{ state: TableRollState }>) {
   const targets = state.attack?.targets ?? []
@@ -11,7 +12,10 @@ export function AreaOutcomes({ state }: Readonly<{ state: TableRollState }>) {
     return
   }
   return (
-    <ul aria-label='Targets' className='mt-0.5 flex flex-wrap gap-x-3 text-xs'>
+    <ul
+      aria-label='Targets'
+      className='mt-0.5 flex flex-wrap gap-x-3 text-xs wrap-anywhere'
+    >
       {targets.map(({ combatantId, outcome }) => (
         <li key={combatantId} className='text-text-secondary'>
           {state.targetNames?.[combatantId] ?? 'A target'}

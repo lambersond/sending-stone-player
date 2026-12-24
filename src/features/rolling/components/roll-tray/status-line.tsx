@@ -7,7 +7,8 @@ import type { ReactNode } from 'react'
  * A roll's, a use's or an ask's way to the game, in a line beneath it, as `tone` says where it is:
  * on its way, beside a spinner; made, beside the mark of being sent, or the hidden mark where the
  * game hid it (`hidden`); or not made, in the warning's colour. What it says (`children`) is the
- * caller's, as it is, in a span or not.
+ * caller's, as it is, in a span or not, and as wide as its longest word under `wrap-break-word`:
+ * only `wrap-anywhere` breaks a long name to fit.
  */
 export function StatusLine({
   tone,
@@ -21,7 +22,7 @@ export function StatusLine({
   return (
     <p
       className={clsx(
-        'mt-1 flex items-center gap-1.5 text-xs',
+        'mt-1 flex items-center gap-1.5 text-xs wrap-anywhere',
         tone === 'not' ? 'text-warning' : 'text-text-secondary',
       )}
     >

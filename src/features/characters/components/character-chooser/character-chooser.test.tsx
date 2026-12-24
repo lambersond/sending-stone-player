@@ -96,8 +96,9 @@ describe('components/character-chooser', () => {
   it("says when the campaign hasn't sent its characters yet", () => {
     render(<CharacterChooser choice={choice([])} action={jest.fn()} />)
 
+    // A title too long for a line is broken to fit (ROADMAP item 168).
     expect(
       screen.getByText(/The Lonely Mountain hasn't sent its characters yet/),
-    ).toBeInTheDocument()
+    ).toHaveClass('wrap-break-word')
   })
 })
