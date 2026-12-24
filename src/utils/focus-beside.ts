@@ -79,8 +79,7 @@ export function firstPanel(panels: readonly string[]): HTMLElement | undefined {
  * @param opener - What had focus as the dialog opened.
  */
 export function focusBack(opener: HTMLElement): void {
-  const active = document.activeElement
-  if (active && active !== document.body && !active.closest('dialog')) return
+  if (!isFocusLost() && !document.activeElement?.closest('dialog')) return
   const place = opener.isConnected
     ? opener
     : document.querySelector<HTMLElement>(OWN_COG)
