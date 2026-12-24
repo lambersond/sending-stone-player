@@ -36,6 +36,10 @@ app's (sending-stone-player).
     only dice that match the spell's own button; that a homebrew spell whose button just says Cast
     rolls as today; that it's one more tap; and that someone who has just cast False Life and
     presses its text still gets the menu, which says that casting spends a slot.
+    Added later that day, asked whether cantrips' text should ask first too: "Include cantrips".
+    From 5th level a damage cantrip's text still says its 1st-level dice (Sacred Flame's says 1d8,
+    its button 2d8), so a press on it would have rolled just the 1d8, with nothing cast. The owner
+    was told that its text opens the same menu, and uses the button's dice.
   - **2A, "While it lasts".** For as long as the character concentrates on a spell, its later damage
     stays under the closed row, ready to roll with no slot spent, and it goes when the spell ends.
     A spell that needs no concentration keeps its free later roll only until the player uses
