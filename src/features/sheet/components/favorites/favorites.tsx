@@ -1,9 +1,10 @@
 'use client'
 
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 import { Star } from 'lucide-react'
 import { FoldHeading } from '../fold-heading/fold-heading'
 import { FavoritesList } from './favorites-list'
+import { usePageHeld } from './use-page-held'
 import { useStoredChoice } from '@/hooks/use-stored'
 import type { FavoritesProps } from './types'
 
@@ -13,7 +14,8 @@ const SHOWN = ['open', 'closed'] as const
 
 /**
  * The character's favorites at the top of a tab, as on a phone or tablet: under a heading that
- * hides them, or shows them again, which this browser remembers for the character.
+ * hides them, or shows them again, which this browser remembers for the character. The row last
+ * pressed in the tab stays where it is as they grow or shorten.
  */
 export function FavoritesStrip(props: Readonly<FavoritesProps>) {
   const { characterId, entries } = props
@@ -25,8 +27,14 @@ export function FavoritesStrip(props: Readonly<FavoritesProps>) {
   const open = shown === 'open'
   const id = useId()
   const count = entries.length
+  const own = useRef<HTMLElement>(null)
+  usePageHeld(own)
   return (
-    <section aria-labelledby={`${id}-heading`} className='flex flex-col gap-2'>
+    <section
+      ref={own}
+      aria-labelledby={`${id}-heading`}
+      className='flex flex-col gap-2'
+    >
       <FoldHeading
         labelId={`${id}-heading`}
         controls={`${id}-list`}

@@ -505,6 +505,28 @@ describe('a spell’s later rolls (ROADMAP item 192)', () => {
     await waitFor(() => expect(said()).toEqual([words, words]), SOON)
   })
 
+  it('stay where they’re pressed as their favorite’s row above says it too, on a phone', async () => {
+    const user = player()
+    playing()
+    const favorite = moonbeam
+    render(pane({ sheet: caster([moonbeam], { ...HELD, favorite }) }))
+    await show(user, 'Spells')
+    // The favorites are 40 taller for each line they have, and the row beneath them as much lower.
+    const favorites = screen.getByRole('region', { name: /^Favorites/ })
+    const page = favorites.closest('[data-scroller]')!
+    const tall = () =>
+      100 + 40 * favorites.querySelectorAll('[data-row-roll]').length
+    const [, own] = beams()
+    jest.spyOn(favorites, 'offsetHeight', 'get').mockImplementation(tall)
+    jest.spyOn(page, 'clientHeight', 'get').mockReturnValue(600)
+    own.closest('li')!.getBoundingClientRect = () =>
+      box(tall() - scrolled(), 40)
+
+    await user.click(own)
+    await waitFor(() => expect(said()).toHaveLength(2), SOON)
+    expect(scrolled()).toBe(40)
+  })
+
   it.each<[string, string, Pane, TableSeat | undefined, string[]]>([
     [
       'on a device that sends none, for the player alone',
