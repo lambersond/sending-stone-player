@@ -13,6 +13,8 @@ export type ActivityInfo = {
   item: SheetAction
   /** Whether it's used only in Foundry, as the app neither rolls nor uses it. */
   foundry: boolean
+  /** Told as it's cast or used from its dialog, for its row to be the one pressed (item 190). */
+  onUse?: () => void
 }
 
 /**

@@ -2386,6 +2386,23 @@ describe('components/character-sheet/description-link', () => {
       expect(press.onUse).toHaveBeenCalledTimes(1)
     })
 
+    it('have focus again as the choice is made, for a dialog it opens to give it back', async () => {
+      const user = userEvent.setup()
+      const press = casting()
+      let focused: Element | null = null
+      press.onUse.mockImplementation(() => (focused = document.activeElement))
+      await renderText(FALSE_LIFE, actionsFor(), undefined, falseLife(press))
+      const link = screen.getByRole('button', {
+        name: '1d4 + 4 temporary hit points, cast False Life or roll healing',
+      })
+
+      await user.click(link)
+      await user.click(
+        screen.getByRole('menuitem', { name: 'Cast False Life' }),
+      )
+      expect(focused).toBe(link)
+    })
+
     it('ask the same of a plain roll of them, and nothing of any other dice in the text', async () => {
       const user = userEvent.setup()
       const { hash, actions } = await renderText(

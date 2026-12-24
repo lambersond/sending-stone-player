@@ -36,6 +36,9 @@ export function LinkMenusDialogs({
           title={menu.title}
           items={menu.items}
           onChoose={id => {
+            // The link has focus as a dialog opens, such as the one a cast asks in, for the browser
+            // to give it back there once that closes, as an item's menu does (`ItemMenu`).
+            menu.anchor.focus({ preventScroll: true })
             setMenu(undefined)
             menu.onChoose(id)
           }}

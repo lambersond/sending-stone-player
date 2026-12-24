@@ -39,7 +39,7 @@ export function useActionInfo(
       info,
       spell,
       pools,
-      row: info && rowOf(info, rowsClosing(rows, close), sheet),
+      row: info && rowOf(info, rowsClosing(rows, close, info.onUse), sheet),
       characterId,
       actions,
       onClose: close,
