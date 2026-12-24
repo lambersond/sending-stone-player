@@ -825,7 +825,7 @@ Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.63.
 23's work, the module's and the app's together. These checks are made at a real table before module
 v0.63.0 is tagged. Checks 1, 2, 6, 7, 8 and 9 need nothing new of the module, and can be made as
 soon as the app has deployed; 3, 4 and 5 are made with module 0.63.0 in Foundry, installed from its
-branch.
+branch, as the manifest's address brings 0.62.0 until the tag.
 
 **To check at the table before module v0.63.0 is tagged** (built and tested in Chromium against
 stand-ins only), with dnd5e 5.3.3 or 6.0.5, and Midi-QOL where a check says so:
@@ -1950,13 +1950,15 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   listed for their character, their character's summon of it or an unlinked token of it they own.
   From 0.63.0, where dnd5e's copy of it is the one marked, for the character who summoned it, the
   NPC that copy was made from and dnd5e's other copies of that NPC fold in too, and where a
-  Duplicate of an NPC is marked, not renamed, so do dnd5e's copies of that NPC. Of an NPC made in
-  the world, what may be another creature keeps a tab of its own, such as a renamed Duplicate, what
-  a one-use item summons, or the second of two items' summons; dnd5e's copies of one that came from
-  a compendium share the one tab in each of these, as in 0.62.0 (item 198 has the setups still
-  left). With a module before 0.62.0, a constant companion with tokens on several scenes uses one,
-  on the active scene first, and its other tokens show as companions of their own only where they
-  would anyway.
+  Duplicate of an NPC is marked, not renamed, so do dnd5e's copies of that NPC, though not the NPC
+  itself, which keeps a tab of its own where the character's player owns it. With either of these
+  marked, and the NPC made in the world, what may be another creature keeps a tab of its own too,
+  such as what a one-use item summons, the second of two items' summons, or the NPC's summon beside
+  a renamed Duplicate; dnd5e's copies of one that came from a compendium share the one tab in each
+  of these, as in 0.62.0 (item 198 has the setups still left, where one that may be another creature
+  loses its tab). With a module before 0.62.0, a constant companion with tokens on several scenes
+  uses one, on the active scene first, and its other tokens show as companions of their own only
+  where they would anyway.
 - A summon whose profile names another creature than the NPC marked as a constant companion (a
   compendium's entry while the NPC marked was made by hand or from another compendium, or a
   Challenge Rating card's pick) isn't a token of it: it shows as a summoned tab of its own beside

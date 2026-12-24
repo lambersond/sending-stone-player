@@ -64,7 +64,7 @@ in between, and from this checkout's root:
 
 (`mkdir -p e2e/.out` first, the first time.)
 
-### The full regression on three lanes (about 60 minutes)
+### The full regression on three lanes (about 95 minutes)
 
 `npm run e2e` (`lanes/checks-lanes.sh`) builds the app, ups the lanes (`lanes/lanes-up.sh`), runs every
 run of `regress.sh` on them (`lanes/regress-lanes.sh`), downs the lanes (`lanes/lanes-down.sh`) and ends

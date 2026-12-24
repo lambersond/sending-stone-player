@@ -32,17 +32,17 @@ so an item from it is named with its number when it was built, which may since b
   than one row may have a line. It's there on every tab of the sheet, in the favorites and in the
   Table layout, on a companion's tab and at the Gamemaster's page of the character, and stays until
   something else is used or its × is pressed, as Help's "Spells and features." says, or the page is
-  loaded again. As it comes in or goes, the row that was pressed stays where it is where the page
-  can be scrolled for it. For half a second after that, and after a menu is chosen from, a
-  summoning's creature is chosen or a dialog opens or closes, a second tap in the same spot does
-  nothing where it would meet something else, such as another row's spell or what a number has just
-  asked. Before, a number tapped twice could have its second tap answer the picker that the first
-  had opened: the 2024 Healing Word was cast at whoever stood under the finger; and Choose tapped
-  twice in Conjure Animals' list of creatures cast it. An attack isn't a use: it keeps its toast,
-  and leaves the line where it is. Before, what a use came to was said only in a toast that left
-  after four seconds, in Chat and behind the button that shows the last rolls, and the row said
-  nothing, so a player who cast False Life opened the row to look for its roll. With any module that
-  takes uses. (app, item 190)
+  loaded again or makes 20 more rolls, the most it keeps. As it comes in or goes, the row that was
+  pressed stays where it is where the page can be scrolled for it. For half a second after that, and
+  after a menu is chosen from, a summoning's creature is chosen or a dialog opens or closes, a
+  second tap in the same spot does nothing where it would meet something else, such as another row's
+  spell or what a number has just asked. Before, a number tapped twice could have its second tap
+  answer the picker that the first had opened: the 2024 Healing Word was cast at whoever stood under
+  the finger; and Choose tapped twice in Conjure Animals' list of creatures cast it. An attack isn't
+  a use: it keeps its toast, and leaves the line where it is. Before, what a use came to was said
+  only in a toast that left after four seconds, in Chat and behind the button that shows the last
+  rolls, and the row said nothing, so a player who cast False Life opened the row to look for its
+  roll. With any module that takes uses. (app, item 190)
 - **Dice in a spell's text ask first.** Dice in a description that are the very roll its row's
   number makes, as in a False Life whose text has its own 1d4 + 4 to press, now open a small menu:
   Cast False Life, saying what that costs, as "Spends a spell slot" or "No slots left"; or Roll
@@ -93,10 +93,12 @@ so an item from it is named with its number when it was built, which may since b
   character's player owns it and, if it's a compendium's, while the copy has its name. And of an NPC
   made in the world whose token is linked, dnd5e's copy can be marked, and the item that summons it
   removed, given again and used; or a Duplicate of the NPC marked, not renamed, and the NPC
-  summoned. Where it isn't certain that two are one creature, each keeps its tab, as in 0.62.0: a
-  renamed Duplicate of such an NPC beside its summon, for one, or what a one-use item summons of it.
-  The module's README.md says which do, under "Constant companions". Needs Sending Stone 0.63.0 in
-  Foundry. (module, item 189)
+  summoned, where the character's player doesn't own the NPC, as one they own keeps a tab of its
+  own. The rule is that where it isn't certain that two are one creature, each keeps its tab, as a
+  renamed Duplicate of such an NPC does beside its summon, and, with dnd5e's copy or a Duplicate
+  marked, what a one-use item summons of it. The module's README.md says which do, under "Constant
+  companions", and ROADMAP.md's item 198 has five rarer setups, left as 0.62.0 had them, where one
+  still loses its tab. Needs Sending Stone 0.63.0 in Foundry. (module, item 189)
 - **A held spell's later part rolls its own dice at the level held.** While a character concentrates
   on a spell held at a higher level, a later part of it that is a utility with a roll of its own,
   such as `1d8 + @item.level`, now shows and rolls it at the level held, as its card's button does
@@ -197,14 +199,14 @@ so an item from it is named with its number when it was built, which may since b
   parts are free only while it's held, a held later part's own roll at that level, and a number
   alone made on its own; and what an older module does instead. Its Tested line is as it was, as is
   `e2e/skew.conf`. Batch 23's plans are in `docs/plans/batch-23/`, with dated lines for what changed
-  as it was built, and `e2e/README.md` says how `player-pace.mjs` has a press wait, and where item
-  167's race was seen again. The module's documents follow the build: PROTOCOL.md gains six entries
-  under "Additions within protocol 2", its protocol staying 2; README.md's constant companions say
-  what folds into the one tab from 0.63.0 and what keeps a tab of its own, its items with several
-  activities that a held part's own roll is at the level held, and that an app is told what level
-  the spell is held at, its damage on its own that it may be a number alone, and its Layout what
-  five of its scripts gained; and `test/README.md` that a full pass takes about half an hour. (app
-  and module, items 187 and 189 to 192)
+  as it was built, and `e2e/README.md` says how `player-pace.mjs` has a press wait, where item 167's
+  race was seen again, and that a full pass takes about 95 minutes. The module's documents follow
+  the build: PROTOCOL.md gains six entries under "Additions within protocol 2", its protocol staying
+  2; README.md's constant companions say what folds into the one tab from 0.63.0 and what keeps a
+  tab of its own, its items with several activities that a held part's own roll is at the level
+  held, and that an app is told what level the spell is held at, its damage on its own that it may
+  be a number alone, and its Layout what five of its scripts gained; and `test/README.md` that a
+  full pass takes about half an hour. (app and module, items 187 and 189 to 192)
 - **ROADMAP kept current.** ROADMAP.md gains a v0.63 section, a release candidate, with nine checks
   to make at a real table before module 0.63.0 is tagged, one for each of items 190, 191, 192, 189,
   187, 168, 169, 171 and 172, in that order. Under "Before v1.0", batch 23 reads as done, with the
