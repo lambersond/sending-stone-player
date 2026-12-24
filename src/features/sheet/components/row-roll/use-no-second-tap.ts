@@ -9,10 +9,11 @@ const SCROLLS = ['pointercancel', 'wheel'] as const
 
 /**
  * What a tap is put to: its button; in a dialog, all of that, as its keys may move as they're
- * pressed, or go, as the dice's do for the last die; but a menu's choice alone, as the menu goes.
+ * pressed, or go, as the dice's do for the last die; but a menu's choice alone, or the picker's
+ * list of creatures, as that goes once it's chosen from.
  */
 const tappedOn = (target: Element) =>
-  target.closest('[role=menuitem], dialog') ??
+  target.closest('[role=menuitem], [data-creature-list], dialog') ??
   target.closest('button') ??
   target
 
@@ -24,9 +25,10 @@ const footOf = (on: Element) => on.getBoundingClientRect().bottom
 
 /**
  * Takes no second tap in one spot, for half a second, where it would meet something else:
- * - After a row's line comes in or goes, a button in one is pressed, a menu is chosen from, or a
- *   dialog is answered or closed, where what the first was put to has moved from under it, or gone:
- *   another row's spell, which the game would cast, or the line's own ×.
+ * - After a row's line comes in or goes, a button in one is pressed, a menu or the picker's list of
+ *   creatures is chosen from, or a dialog is answered or closed, where what the first was put to
+ *   has moved from under it, or gone: another row's spell, which the game would cast, the picker's
+ *   own Cast, or the line's own ×.
  * - After the first itself, where that has opened a dialog, which it would answer: with whoever is
  *   under the finger, say, at whom the game would then make the use.
  *

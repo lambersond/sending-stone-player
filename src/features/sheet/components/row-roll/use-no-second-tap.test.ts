@@ -97,18 +97,24 @@ describe('features/sheet/components/row-roll/use-no-second-tap', () => {
     expect(tap(other)).toBe(false)
   })
 
-  it('takes none on what lay beneath a menu in a dialog still open, chosen from', () => {
-    cast()
-    jest.advanceTimersByTime(5000)
-    const item = button(386)
-    item.element.role = 'menuitem'
-    const beneath = button(386)
-    dialogOf(item, beneath)
-    expect(tap(item)).toBe(true)
-    item.element.remove()
-    item.move(0)
-    expect(tap(beneath)).toBe(false)
-  })
+  it.each<[string, (item: HTMLElement) => void]>([
+    ['a menu', item => (item.role = 'menuitem')],
+    ['the list of creatures', item => (item.dataset.creatureList = '')],
+  ])(
+    'takes none on what lay beneath %s in a dialog still open, chosen from',
+    (_, mark) => {
+      cast()
+      jest.advanceTimersByTime(5000)
+      const item = button(386)
+      mark(item.element)
+      const beneath = button(386)
+      dialogOf(item, beneath)
+      expect(tap(item)).toBe(true)
+      item.element.remove()
+      item.move(0)
+      expect(tap(beneath)).toBe(false)
+    },
+  )
 
   it('takes none on what lay beneath a dialog, as that goes, answered', () => {
     const { other } = cast()
