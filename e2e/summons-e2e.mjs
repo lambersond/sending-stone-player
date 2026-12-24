@@ -29,8 +29,9 @@
 //    Gamemaster's seat "You finish", "You finish it in Foundry from the card." and "…you finish it
 //    from its card in Foundry". With module 0.53.0, "Used in Foundry" and no Cast.
 // 8b. Since v0.61 (item 174, Q2), its save while Thorin concentrates on it at the 4th: held at the
-//    4th on his sheet; opened in a fight with Gorrak, the page read afresh, its picker saying "As
-//    cast at the 4th level · no slot spent" in place of the slot row, the fight's creatures listed;
+//    4th on his sheet; in a fight with Gorrak, the page read afresh, kept beneath the spell's name,
+//    its row closed (since v0.63, item 192), and opened from there, its picker saying "As cast at
+//    the 4th level · no slot spent" in place of the slot row, the fight's creatures listed;
 //    used at no one as a save, no slot spent, no concentration begun again; with every slot spent
 //    and "Turn off Cast with no slots left" on, its chip still bright. With module 0.58.0, its
 //    picker's slot row, and a slot spent. Since v0.61 (item 181), its damage on its own (the 2024
@@ -815,6 +816,13 @@ part('8. a summoning whose creature is lost')
       await alice.page.reload()
       await alice.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
       await alice.tab('Spells')
+      // New (item 192): while he concentrates on the spell its row keeps the save beneath its name.
+      const keeps = alice.page.getByRole('tabpanel').getByRole('list', { name: 'Conjure Animals (2024): its later rolls', exact: true })
+      await keeps.waitFor({ timeout: 10_000 }).catch(() => {})
+      const closed = await alice.page.getByRole('tabpanel').getByRole('button', { name: /^Conjure Animals \(2024\)/, expanded: false }).count()
+      check(closed === 1 && await keeps.getByRole('listitem').count() === 1 && await keeps.getByRole('button', { name: /saving throw/ }).count() === 1,
+        `read afresh, the spell's row keeps its save beneath its name, though closed (${closed}, ${JSON.stringify(await keeps.getByRole('listitem').allTextContents())})`)
+      if (PLAIN) await shootBoth(alice, 'summons-held-kept', keeps)
       await showSave()
       await saveChip.click()
       await savePicker.waitFor({ timeout: 10_000 })

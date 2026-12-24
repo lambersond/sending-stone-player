@@ -84,19 +84,25 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # its damage's, nothing beneath it moved from one to the other; Second Wind, among his favorites,
 # tapped twice in one spot in its own list, its row at the foot: used once, all of its line in view;
 # and at 1280 in the Table layout, a row of its own across the table.
-run uses 229 SHOTS=$O/shots-uses
-run uses 227 MIDI=1 SHOTS=$O/shots-uses
+# Item 192: a line's kinds of damage pressed twice in one spot, no row moving until the roll is made;
+# Hex's damage kept beneath the flame's closed row, used from there and folded away again after the
+# wand's use; and, only with the module's present version, which says the level a spell is held at,
+# "Damage again" of Moonbeam at the 3rd, by itself and as a favorite too, and of a homebrew spell at
+# the very end of the Actions tab and in the Table layout, pressed twice for no slot, never moving,
+# and gone with the concentration.
+run uses 238 TIMEOUT=600 SHOTS=$O/shots-uses
+run uses 236 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned
 # down; and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text; the
 # transformation Foundry's, in a table too; and of batch 20 only Fireball's picker, saying nothing
 # of the area, as 0.42.0 spends no slot from the app.
-run uses 151 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
+run uses 154 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 # Module 0.59.0, from before batch 20: all of it, the app's answers of format 2 turning nothing of
 # 0.59.0's off (Wild Companion's slot way, Shape of the Wolf used as it is), its tray naming no
 # Wolf, as 0.59.0 sends no `form`, and the app keeping no feature 0.61.0 says: Font of Magic's 1st
 # given back as 0.59.0 gives it, Vine Lash with nothing to cast, as 0.59.0 offers no use of a kind
 # it doesn't know, no area line. And the switch, the app's alone, as in the plain run.
-run uses 222 SKEW=059 MODULE=$O/module-0.59.0 SHOTS=$O/shots-uses
+run uses 225 SKEW=059 MODULE=$O/module-0.59.0 TIMEOUT=600 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts
 run prompts 25 MIDI=1 SHOTS=$O/shots-prompts
 run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027
@@ -454,9 +460,11 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # at the level held, one more in each run that reads it (all but SKEW=053 and SKEW=057); with
 # module 0.58.0, 3d8. Item 182: the app's answer's inFoundry: 3, a value in a check already counted,
 # so no count changes.
-run summons 81 SHOTS=$O/shots-summons
-run summons 71 MIDI=1
-run summons 80 DND5E6=1
+# Item 192: that save kept beneath the spell's name while Thorin concentrates on it, its row closed,
+# one more in each run that uses it held (all but SKEW=053, 057 and 058).
+run summons 82 SHOTS=$O/shots-summons
+run summons 72 MIDI=1
+run summons 81 DND5E6=1
 run summons 6 SKEW=053 MODULE=$O/module-0.53.0
 run summons 38 SKEW=057 MODULE=$O/module-0.57.0
 run summons 63 SKEW=058 MODULE=$O/module-0.58.0

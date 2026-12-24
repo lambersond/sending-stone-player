@@ -84,6 +84,16 @@
 // tapped twice in one spot in its own list at the foot of the page, used once with all of its line
 // in view; and in the Table layout a row of its own across the table. The app's alone: the same
 // with every module.
+// And (item 192) what can be pressed twice in one spot, looked at frame by frame, a touch a quarter
+// of a second after another: the kinds a homebrew cantrip's line offers, at 390, its roll made once
+// and no row moving until it is. And the rolls a spell keeps beneath its row, the row closed: Hex's
+// damage beneath the flame's, used from there for no charge, and folded away again once the wand is
+// used; and, from module 0.63.0, which says the level a spell is held at, "Damage again" of
+// Moonbeam, cast at the 3rd, there from the frame its first roll is made; pressed twice, 3d10 both
+// times for no slot, its button never moving, in the middle of the Actions tab, and so while it's a
+// favorite too, whose row in the same page says as much above it; the same of Falling Stars, a
+// homebrew spell which takes the concentration from it, the last in the tab, scrolled to its very
+// end, and in the Table layout; and gone as its concentration ends in Foundry.
 // Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { readFileSync } from 'node:fs'
@@ -1655,6 +1665,29 @@ check(same(flameKept, ['Hex (Bonus Hex Damage)']) && same(flameAll, ['Starry Wis
   `in the inventory, the flame keeps Hex's damage beneath its name and lists the rest, and eight of its ten charges: ${JSON.stringify({ flameKept, flameAll })}`)
 await flameItem.click()
 
+// ---- Hex's damage again, from the flame's closed row (v0.63, item 192) ----
+// This Hex takes no concentration, so the flame's row keeps its damage beneath its name, the row
+// closed, until something else is used, as the wand is next: used from there at the goblin, for no
+// charge, what it came to said beneath it.
+await page.getByRole('tab', { name: 'Actions' }).click()
+const flameKeeps = bonusBox.getByRole('list', { name: 'Bardic Flame: its later rolls' })
+{
+  await hexRow.waitFor()
+  if (await hexRow.getAttribute('aria-expanded') === 'true') await hexRow.click()
+  const says = await hexRow.textContent()
+  const kept = await flameKeeps.getByRole('listitem').allTextContents()
+  await flameKeeps.getByRole('button', { name: 'Hex (Bonus Hex Damage) damage, 1d6', exact: true }).click()
+  await hexDamagePicker.waitFor()
+  await shoot(page, 'phone-hex-kept')
+  ;({ request, made } = await sent(() => hexDamagePicker.getByRole('button', { name: 'Goblin', exact: true }).click(), "Hex's damage, from the flame's closed row"))
+  damage = await followed(request.id, "Hex's damage again")
+  const words = `Hex (Bonus Hex Damage): ${damage.payload.dice[0].results[0]} Necrotic · At the table`
+  lines = await lineSays(words)
+  check(/ · 1 charge$/.test(says) && kept.length === 1 && request.payload.activity === 'hexDamage' && made.status === 'done' && damage.status === 'done' && spentOf('flame') === 2
+    && lines.length === 1 && lines[0].words === words && lines[0].under.startsWith('Bardic Flame') && !lines[0].open,
+    `from the flame's closed row, which says nothing more is folded away, Hex's damage is used again for no charge, the line beneath saying what it came to (${JSON.stringify([says, kept, lines])})`)
+}
+
 // ---- The wand's last charge, out of combat ----
 await page.getByRole('tab', { name: 'Actions' }).click()
 await thorin.updateEmbeddedDocuments('Item', [{ _id: 'mmWand', 'system.uses.spent': 6 }])
@@ -1672,6 +1705,11 @@ check(request.payload.item === 'mmWand' && request.payload.slot === null && requ
   `it's cast at 1st, spending the last charge (${JSON.stringify(request.payload)})`)
 damage = await followed(request.id, "the last darts' damage")
 check(damage.status === 'done' && damage.payload.dice[0].faces === 4, 'its damage follows, made in the game')
+{
+  const says = await hexRow.textContent()
+  check(/ · 1 charge · 1 more$/.test(says) && await flameKeeps.count() === 0,
+    `and the darts used since, the flame's closed row keeps nothing, Hex's damage folded away again (v0.63, item 192): "${says}"`)
+}
 await status.getByText(`At the table: ${damage.payload.dice[0].results[0] + 1}`).waitFor({ timeout: 30_000 })
 await chargesBecome(mmRow, '0 of 7', 'the app to show the wand spent')
 check(/No charges left$/.test(await mmRow.textContent()) && /opacity-60/.test(await mmRow.getAttribute('class')),
@@ -2555,6 +2593,217 @@ if (!SKEW042) {
   }
 }
 
+// ---- What a line owes, pressed twice in one spot (v0.63, items 190 and 192) ----
+// Elemental Burst, a homebrew cantrip whose kind of damage is chosen as it's rolled: on the phone the
+// kinds stand beneath the words of the line under its row, and go as one is pressed. The line stays
+// as tall until that roll is made, so that a second press in the same spot meets nothing else.
+/** A touch in the middle of a button, and another a quarter of a second after, whatever is there by then. */
+async function tapTwice(button) {
+  const { x, y, width, height } = await button.boundingBox()
+  for (const pause of [250, 0]) {
+    await page.touchscreen.tap(x + width / 2, y + height / 2)
+    await wait(pause)
+  }
+}
+/**
+ * Each look the tab has from now on, at every frame until it's told to stop, those alike one after
+ * another as one: where a held spell's "Damage again" is, in its own row rather than a favorite's
+ * above, what each line under a row says and how tall it is, and how far down each row's name is.
+ */
+async function watchFrames() {
+  await panel.evaluate(tab => {
+    const box = el => {
+      const { left, top, width, height } = el.getBoundingClientRect()
+      return [left, top, width, height].map(Math.round)
+    }
+    const looks = globalThis.__looks = []
+    const frame = () => {
+      const again = [...tab.querySelectorAll('button[aria-label*=" damage again, "]')].at(-1)
+      const look = JSON.stringify({
+        again: again && box(again),
+        lines: [...tab.querySelectorAll('[data-row-roll]')].map(line => ({ words: line.querySelector('p').textContent.replaceAll('\u00A0', ' '), tall: box(line)[3] })),
+        rows: [...tab.querySelectorAll('button[aria-expanded]')].map(name => box(name)[1]),
+      })
+      if (looks.at(-1) !== look) looks.push(look)
+      globalThis.__look = requestAnimationFrame(frame)
+    }
+    frame()
+  })
+  return async () => (await page.evaluate(() => {
+    cancelAnimationFrame(globalThis.__look)
+    return globalThis.__looks
+  })).map(look => JSON.parse(look))
+}
+/** Adds a spell to Thorin in Foundry, which tells every client of it. */
+async function learn(data) {
+  thorin.items.set(data.id, new Item5e(thorin, data))
+  await Hooks.callAll('createItem', thorin.items.get(data.id), {}, 'gm')
+}
+/** Takes one from him there. */
+async function forget(id) {
+  const item = thorin.items.get(id)
+  thorin.items.delete(id)
+  await Hooks.callAll('deleteItem', item, {}, 'gm')
+}
+/** A spell's save, to cast it by, in the middle of the page. */
+async function saveOf(name, save) {
+  const chip = panel.getByRole('button', { name: `${name}, ${save} saving throw DC 14`, exact: true })
+  await chip.waitFor({ timeout: 20_000 })
+  await chip.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  return chip
+}
+{
+  await page.getByRole('tab', { name: 'Actions' }).click()
+  await learn(spell('burst', 'Elemental Burst', 0, {
+    id: 'bursting', type: 'save', template: 'sphere', affects: 'creature', save: ['dex'], dc: 14,
+    damage: [{ number: 3, denomination: 6, types: ELEMENTS }], labels: { damage: [{ formula: '3d6', label: '3d6 Acid, Cold, Fire, Lightning or Poison' }] },
+  }))
+  const burst = await saveOf('Elemental Burst', 'DEX')
+  await sent(() => burst.click(), 'Elemental Burst')
+  const fire = panel.getByRole('button', { name: 'Roll Fire damage for Elemental Burst', exact: true })
+  await fire.waitFor({ timeout: 20_000 })
+  await fire.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await wait(1500)
+  await shoot(page, 'phone-line-kinds')
+  await paced()
+  const before = requests()
+  const stop = await watchFrames()
+  await tapTwice(fire)
+  await until(() => requests() > before && settled(latestRequest()), 'its damage to be made')
+  const words = `${sum(latestRequest().payload.dice[0].results)} Fire · At the table`
+  await lineSays(words)
+  await wait(500)
+  const looks = await stop()
+  const owed = looks.filter(({ lines: [line] }) => line?.words !== words)
+  const [done] = looks.filter(({ lines: [line] }) => line?.words === words)
+  const talls = looks.map(({ lines: [line] }) => [line?.words, line?.tall])
+  check(requests() === before + 1 && same(latestRequest().payload.types, ['fire']) && await page.getByRole('dialog').count() === 0
+    && owed.length > 1 && owed.every(({ lines: [line], rows }) => line?.tall === owed[0].lines[0].tall && same(rows, owed[0].rows)) && done?.lines[0].tall < owed[0].lines[0].tall,
+    `Fire pressed twice in one spot, beneath the words of the line under Elemental Burst: rolled once, no row moving at any frame until its roll was made (${JSON.stringify(talls)})`)
+  await forget('burst')
+}
+
+// ---- A held spell's damage again, from its closed row (v0.63, item 192) ----
+// From module 0.63.0, which says the level a spell is held at. Moonbeam, cast at the 3rd, keeps
+// "Damage again" at that level beneath its name while Thorin concentrates on it, once its first roll
+// is made. Pressed twice in one spot it rolls both times, for no slot, its button in one place at
+// every frame: in the middle of the Actions tab on the phone, and again once it's a favorite too,
+// its row at the top of the same page; with the tab scrolled to its very end, that of Falling Stars,
+// a homebrew spell, the last in it, which has taken the concentration from Moonbeam; and in the
+// Table layout, below. And it goes as the concentration ends.
+/** A spell's "Damage again", in its own row rather than a favorite's above. */
+const againOf = name => panel.getByRole('button', { name: new RegExp(`^${name} damage again, `) }).last()
+/** Casts one; and each look the tab had from then until its row kept its damage. */
+async function untilKept(name, cast) {
+  const stop = await watchFrames()
+  await sent(cast, name)
+  await againOf(name).waitFor({ timeout: 30_000 }).catch(error => console.log(error.message))
+  await wait(500)
+  return stop()
+}
+/** "Damage again" pressed twice in one spot: the rolls made, each place its button was at, and its line. */
+async function againTwice(name) {
+  await paced()
+  const before = requests()
+  const stop = await watchFrames()
+  await tapTwice(againOf(name))
+  const made = () => JSON.parse(sql(`select coalesce(json_agg(r), '[]')::text from (select kind, status, payload from roll_request order by "createdAt" desc limit ${requests() - before || 1}) r`))
+  await until(() => requests() === before + 2 && made().every(settled), 'both rolls to be made', 30_000).catch(error => console.log(error.message))
+  const rolls = made()
+  const words = `Damage again: ${sum(rolls[0].payload.dice?.[0].results ?? [])} Radiant · At the table · on its own, for your Gamemaster to apply`
+  let line
+  await until(async () => (line = (await rowLines()).find(each => each.words === words)), `a line to say "${words}"`, 10_000).catch(error => console.log(error.message))
+  await wait(500)
+  const places = [...new Set((await stop()).map(({ again }) => JSON.stringify(again)))]
+  return { rolls: rolls.map(({ kind, status, payload }) => [kind, status, payload.item, payload.slot, payload.consume ?? null, payload.dice?.map(({ faces, results }) => `${results.length}d${faces}`).join()]), places, line }
+}
+/** Rolled both times, at the slot's level, for no slot, by a button in one place throughout, its line beneath a closed row. */
+const isTwice = ({ rolls, places, line }, item, slot, dice, slots) => same(rolls, [1, 2].map(() => ['itemDamage', 'done', item, slot, null, dice]))
+  && places.length === 1 && places[0] !== 'null' && line?.open === false && same(companionSlots(), slots)
+const { beginConcentrating } = thorin
+if (!OLDER) {
+  // Each concentration's id as Foundry makes one, letters and digits, which the app takes an effect's
+  // to be: the stand-in's own (activity5e.mjs's equip) has hyphens.
+  thorin.beginConcentrating = async (...args) => {
+    const effect = await beginConcentrating(...args)
+    thorin.concentration.effects.delete(effect.id)
+    effect.id = effect.id.replaceAll('-', '')
+    thorin.concentration.effects.set(effect.id, effect)
+    await Hooks.callAll('createActiveEffect', effect, {}, 'gm')
+    return effect
+  }
+  const lasting = (id, name, level, number, more) => spell(id, name, level, {
+    id: `${id}Save`, type: 'save', template: 'cylinder', affects: 'creature', save: ['con'], dc: 14, duration: { override: false },
+    damage: [{ number, denomination: 10, types: ['radiant'], scaling: 1 }], labels: { damage: [hits(`${number}d10`, 'radiant')] }, ...more,
+  }, { duration: { units: 'minute', value: 1 }, properties: ['concentration'], ...more })
+  const slotsHad = companionSlots()
+  await setCompanionSlots([4, 3, 3, 1])
+  await learn(lasting('moonbeam', 'Moonbeam', 2, 2))
+  // The last row of the Actions tab, under Special.
+  await learn(lasting('fallingStars', 'Falling Stars', 4, 4, { activation: { type: 'special', value: null } }))
+
+  await (await saveOf('Moonbeam', 'CON')).click()
+  const beamPicker = page.getByRole('dialog', { name: 'Moonbeam' })
+  await beamPicker.getByRole('radio', { name: /^3rd Level/ }).click()
+  const looks = await untilKept('Moonbeam', () => beamPicker.getByRole('button', { name: 'Cast', exact: true }).click())
+  const kept = looks.find(({ again }) => again)
+  const keptAs = await againOf('Moonbeam').getAttribute('aria-label')
+  const keptRow = await panel.getByRole('list', { name: 'Moonbeam: its later rolls' }).getByRole('listitem').allTextContents()
+  check(/^\d+ Radiant · At the table$/.test(kept?.lines[0]?.words) && keptAs === 'Moonbeam damage again, 3d10, goes to the table on its own'
+    && keptRow.length === 1 && /no slot spent/.test(keptRow[0]) && await rowButton('Moonbeam').getAttribute('aria-expanded') === 'false',
+    `Moonbeam cast at the 3rd keeps its damage beneath its name, at that level, for no slot, from the frame its first roll is made and not before (${JSON.stringify([keptAs, keptRow, looks.map(({ again, lines }) => [!!again, lines[0]?.words])])})`)
+  await againOf('Moonbeam').evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await wait(300)
+  const inside = await againTwice('Moonbeam')
+  check(isTwice(inside, 'moonbeam', 'spell3', '3d10', [4, 3, 2, 1]),
+    `"Damage again" pressed twice in one spot, in the middle of the list, rolls 3d10 both times at the 3rd for no slot, its button never moving (${JSON.stringify([inside, companionSlots()])})`)
+  await shoot(page, 'phone-damage-again')
+
+  // A favorite's row, at the top of the same page, has the line as well: the page is scrolled by as
+  // much as that takes. The browser is kept from holding the page in place by itself, as some don't.
+  const hadFavorites = thorin.system.favorites
+  const favor = favorites => {
+    thorin.system.favorites = favorites
+    return Hooks.callAll('updateActor', thorin, { system: { favorites: favorites ?? [] } })
+  }
+  await panel.getByRole('button', { name: /^Close .*result$/ }).click()
+  await favor([...(hadFavorites ?? []), { type: 'item', id: '.Item.moonbeam', sort: 400000 }])
+  await favStrip.getByRole('button', { name: /^Moonbeam damage again, / }).waitFor({ timeout: 20_000 })
+  const unheld = await page.addStyleTag({ content: '[data-scroller] { overflow-anchor: none }' })
+  await againOf('Moonbeam').evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await wait(300)
+  const tall = () => favStrip.evaluate(el => Math.round(el.getBoundingClientRect().height))
+  const lower = await tall()
+  const beneath = await againTwice('Moonbeam')
+  const grew = await tall() - lower
+  const both = (await rowLines()).filter(line => line.words === beneath.line?.words)
+  check(isTwice(beneath, 'moonbeam', 'spell3', '3d10', [4, 3, 2, 1]) && both.length === 2 && grew > 30,
+    `a favorite too, whose row in the same page says as much above it, ${grew} pixels of it, its own row's is pressed twice in one spot all the same (${JSON.stringify([beneath, both.length])})`)
+  await shoot(page, 'phone-damage-again-favorite')
+
+  // At the very end of the page, the button would come down as anything on it, or the banner beneath
+  // it, grew shorter, if only for as long as the favorites are measured; the browser still kept from
+  // holding it. Cast at once: he has slots of no other level to cast it with.
+  const stars = await saveOf('Falling Stars', 'CON')
+  await untilKept('Falling Stars', () => stars.click())
+  const replaced = await againOf('Moonbeam').count() === 0
+  await sent(() => againOf('Falling Stars').click(), "Falling Stars' damage again")
+  await until(async () => /on its own/.test((await rowLines())[0]?.words), 'its line', 20_000)
+  const atEnd = await panel.evaluate(tab => {
+    const scroller = tab.closest('[data-scroller]') ?? tab.querySelector('[data-scroller]')
+    scroller.scrollTop = scroller.scrollHeight
+    return Math.round(scroller.scrollTop)
+  })
+  await wait(300)
+  const below = await againTwice('Falling Stars')
+  check(replaced && atEnd > 0 && isTwice(below, 'fallingStars', 'spell4', '4d10', [4, 3, 2, 0]),
+    `and with the tab scrolled to its very end, Falling Stars', which took the concentration from Moonbeam, whose row keeps nothing now, 4d10 both times with no 4th-level slot left (${JSON.stringify([replaced, atEnd, below, companionSlots()])})`)
+  await shoot(page, 'phone-damage-again-end')
+  await unheld.evaluate(tag => tag.remove())
+  await favor(hadFavorites)
+  await setCompanionSlots(slotsHad)
+}
+
 // ---- A table's rows say what a list's do (v0.58, ROADMAP items 127 and 129) ----
 // At 1280 in the Actions tab's Table layout, Shape of the Wolf's row says the Gamemaster transforms,
 // as its list row does, and Wild Companion's is led by its Wild Shape way, its Use that way's.
@@ -2625,6 +2874,26 @@ if (!SKEW042) {
   check(lineIs(lines, 'Cure Wounds', words) && across.cells === 1 && Math.abs(across.share - 1) < 0.01,
     `in a table, a row of its own beneath Cure Wounds', the table's whole width, says what it came to (${JSON.stringify([lines, across])})`)
   await shoot(page, 'wide-table-row-line')
+  // Falling Stars, still held, there too; and gone from its row as its concentration ends in Foundry.
+  if (!OLDER) {
+    const again = againOf('Falling Stars')
+    await again.evaluate(el => el.scrollIntoView({ block: 'center' }))
+    await wait(300)
+    const left = companionSlots()
+    const above = await again.evaluate(button => button.closest('tr').previousElementSibling.querySelector('button[aria-expanded]')?.textContent)
+    const wide = await againTwice('Falling Stars')
+    lines = await rowLines()
+    check(above?.startsWith('Falling Stars') && isTwice(wide, 'fallingStars', 'spell4', '4d10', left)
+      && lines.length === 2 && lines.every(line => line.words === (line.under.startsWith('Cure Wounds') ? words : wide.line?.words)),
+      `in a table too, Falling Stars' "Damage again", in a row of its own beneath its name's, pressed twice in one spot, Cure Wounds' line left as it was (${JSON.stringify([wide, lines])})`)
+    await shoot(page, 'wide-table-damage-again')
+    await thorin.endConcentration(thorin.concentration.effects.contents[0].id)
+    await again.waitFor({ state: 'detached', timeout: 20_000 }).catch(() => {})
+    check(await again.count() === 0 && thorin.concentration.effects.size === 0, 'and gone once its concentration ends in Foundry')
+    await forget('moonbeam')
+    await forget('fallingStars')
+    thorin.beginConcentrating = beginConcentrating
+  }
 }
 
 
