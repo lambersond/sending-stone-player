@@ -19,11 +19,13 @@ export function usePageHeld(ref: RefObject<HTMLElement | null>): void {
     const own = ref.current
     const page = own?.closest('[data-scroller]')
     if (!own || !page) return
-    // The row last pressed, or what was in none; where it was in the page's view, and how tall the
-    // favorites were, as last noted.
+    // The row last pressed, or what was in none; where it was in the page's view, how tall the
+    // favorites were, and where the page's foot was, as last noted: the banner of rolls may raise
+    // that in the same step as they grow.
     let row: Element | undefined
     let at = { top: 0, bottom: 0 }
     let tall = 0
+    let foot = 0
     // None where it's gone since, or hidden, as with the sheet while a phone shows Combat or Chat.
     const place = () => {
       const box = row?.getBoundingClientRect()
@@ -34,16 +36,13 @@ export function usePageHeld(ref: RefObject<HTMLElement | null>): void {
     const note = () => {
       at = place() ?? at
       tall = own.offsetHeight
+      foot = page.clientHeight
     }
     const hold = () => {
       const now = place()
       if (!now) return
       // Not one that's been scrolled out of view.
-      if (
-        own.offsetHeight !== tall &&
-        at.bottom > 0 &&
-        at.top < page.clientHeight
-      ) {
+      if (own.offsetHeight !== tall && at.bottom > 0 && at.top < foot) {
         page.scrollTop += now.top - at.top
       }
       note()

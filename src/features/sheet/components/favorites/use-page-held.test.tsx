@@ -186,6 +186,14 @@ describe('features/sheet/components/favorites/use-page-held', () => {
     expect(page().scrollTop).toBe(126)
   })
 
+  it('holds a row that was in view, though the page is made shorter as they grow, as by the banner of rolls', () => {
+    scrollTo(0)
+    press('Row')
+    jest.spyOn(page(), 'clientHeight', 'get').mockReturnValue(290)
+    grow(246)
+    expect(page().scrollTop).toBe(46)
+  })
+
   it('has the row where it was once the page is hidden and shown again', () => {
     press('Row')
     grow(0)
