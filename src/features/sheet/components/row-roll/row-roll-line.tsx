@@ -18,6 +18,7 @@ import { ICON_TARGET } from '@/constants/buttons'
 import { DamageButton } from '@/features/rolling/components/damage-due/damage-button'
 import { damageDue } from '@/features/rolling/utils/damage-due'
 import { useCreature } from '@/hooks/use-creature'
+import { useNoShorter } from '@/hooks/use-no-shorter'
 import { useTableRole } from '@/hooks/use-table-api'
 import type { RowLine, RowUse } from './types'
 
@@ -50,6 +51,10 @@ export function RowRollLine({
   const own = useRef<HTMLDivElement>(null)
   useFocusToName(own, nameRef)
   const { id, label } = last.use
+  // While its roll is on its way, as its button goes and its words are fewer, and what's beneath
+  // would come up; or at the very end of a page, the roll pressed above it come down (item 192).
+  // Before the page moves for it, which goes by how tall it is.
+  useNoShorter(own, line.tone === 'pending')
   useLineInView(own, nameRef, last.state.later ? undefined : id, above)
   // What the game turned down is offered again only while it takes any, as it would be the player's
   // alone otherwise, and its line no different; what the tray offers is offered here all the same.

@@ -3,7 +3,7 @@ import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { RowRollContext } from './context'
 import { RowRollLine } from './row-roll-line'
-import type { RowRoll, RowRolls } from './types'
+import type { PressedRow, RowRoll, RowRolls } from './types'
 import type { DueDamage } from '@/features/rolling/types'
 import type { LocalDamage, TableRollState } from '@/types/roll'
 
@@ -50,10 +50,14 @@ const rolled: LocalDamage = {
   at: 0,
 }
 
-/** A row: its name, its last use's line until it's closed or gone, and something else to focus. */
+/**
+ * A row, its name the one pressed: that, its last use's line until it's closed or gone, beneath so
+ * many rolls it keeps, and something else to focus.
+ */
 function Row({
   last,
   part,
+  above,
   gone = false,
   children,
   ...rolls
@@ -61,12 +65,14 @@ function Row({
   {
     last: RowRoll
     part?: string
+    above?: number
     gone?: boolean
     children?: ReactNode
   } & Partial<RowRolls>
 >) {
   const [closed, setClosed] = useState(false)
   const nameRef = useRef<HTMLButtonElement>(null)
+  const pressed = useRef<PressedRow>(null)
   return (
     <RowRollContext
       value={{
@@ -75,14 +81,21 @@ function Row({
         onClose: () => setClosed(true),
         rollDue: jest.fn(),
         takesDamage: true,
+        pressed,
         ...rolls,
       }}
     >
-      <button ref={nameRef} type='button'>
+      <button
+        ref={name => {
+          nameRef.current = name
+          pressed.current = name && { name, at: name.getBoundingClientRect() }
+        }}
+        type='button'
+      >
         Name
       </button>
       {!closed && !gone && (
-        <RowRollLine used={{ last, part }} nameRef={nameRef} />
+        <RowRollLine used={{ last, part }} nameRef={nameRef} above={above} />
       )}
       <button type='button'>Elsewhere</button>
       {children}
@@ -90,9 +103,38 @@ function Row({
   )
 }
 
+/** Its healing on its way, and that made. */
+const rolling: RowRoll = {
+  ...cast({ damaged: true }),
+  after: { state: { status: 'sending' } },
+}
+const made: RowRoll = {
+  ...cast({ damaged: true }),
+  after: { state: { status: 'done' }, damage: rolled },
+}
+
 const line = () => document.querySelector('[data-row-roll]')
 const words = () => line()?.querySelector('p > span')
 const button = (name: string) => screen.getByRole('button', { name })
+/**
+ * The row laid out in a page 773 pixels tall: its name 685 down it, and its line 48 more, and 40
+ * more for each roll kept above it; that 78 tall with a button beneath its words, else 40, or as
+ * tall as it's kept.
+ */
+const laidOut = (page: HTMLElement, above = () => 0) => {
+  const own = line() as HTMLElement
+  Object.defineProperty(own, 'offsetHeight', {
+    get: () =>
+      within(own).queryByRole('button', { name: /^Roll/ })
+        ? 78
+        : Number.parseInt(own.style.minHeight) || 40,
+  })
+  const at = (y: number, height: number) =>
+    DOMRect.fromRect({ y: y - page.scrollTop, height })
+  page.getBoundingClientRect = () => DOMRect.fromRect({ height: 773 })
+  button('Name').getBoundingClientRect = () => at(685, 48)
+  own.getBoundingClientRect = () => at(733 + 40 * above(), own.offsetHeight)
+}
 /** Once the page has settled: the microtask focus waits for has run. */
 const settled = () => act(async () => {})
 
@@ -200,6 +242,33 @@ describe('features/sheet/components/row-roll/row-roll-line', () => {
     const after = { state, damage: rolled }
     render(<Row last={{ ...cast({ damaged: true }), after }} />)
     expect(screen.getByText('7')).not.toHaveClass('inline-block')
+  })
+
+  // ROADMAP item 192: a second press where its button was would meet the row beneath.
+  it('stays as tall as it was with its button until its roll is made', () => {
+    const { container, rerender } = render(<Row last={cast()} />)
+    laidOut(container)
+    const heights = [cast(), rolling, made].map(last => {
+      rerender(<Row last={last} />)
+      return (line() as HTMLElement).offsetHeight
+    })
+    expect(heights).toEqual([78, 78, 40])
+  })
+
+  it('has the page scrolled by its own height, not the one it kept, as another of its spell’s rolls comes in once its is made', () => {
+    const page = document.createElement('div')
+    page.dataset.scroller = ''
+    document.body.append(page)
+    let kept = 0
+    const row = (last: RowRoll) => <Row last={last} above={kept} />
+    const { rerender } = render(row(cast()), { container: page })
+    laidOut(page, () => kept)
+    const scrolled = [cast(), rolling, made].map((last, index) => {
+      kept = [1, 1, 2][index]
+      rerender(row(last))
+      return page.scrollTop
+    })
+    expect(scrolled).toEqual([78, 78, 80])
   })
 
   it('hands focus to the row’s name as × closes it', async () => {

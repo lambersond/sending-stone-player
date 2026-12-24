@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 import clsx from 'clsx'
 import { Dices } from 'lucide-react'
 import { breakdown } from '../../utils/brief'
@@ -10,7 +10,9 @@ import { RollingLine } from './rolling-line'
 import { TableMark } from './table-mark'
 import { earlierTotal, movesAlone, offersDamage } from './utils'
 import { damageDue } from '@/features/rolling/utils/damage-due'
+import { useNoShorter } from '@/hooks/use-no-shorter'
 import { useTableRole } from '@/hooks/use-table-api'
+import { onItsWay } from '@/utils/lifecycle'
 import type { TableRolls } from '../../types'
 import type { LocalRoll, TableRollState } from '@/types/roll'
 
@@ -36,6 +38,14 @@ export function RollHistory({
 }>) {
   const [latest, ...earlier] = rolls
   const role = useTableRole()
+  // The latest's place, as tall as it was while dice roll in it, or a use in it is on its way, or
+  // made there with its damage not yet rolled or offered, which comes a moment after: the banner
+  // would grow shorter as a roll is pressed, and at the very end of a sheet everything on it come
+  // down from under a second press (ROADMAP item 192).
+  const place = useRef<HTMLDivElement>(null)
+  const sent = latest && table?.states.get(latest.id)
+  const follows = !!sent?.damage && !sent.damaged && !damageDue(latest, sent)
+  useNoShorter(place, rolling || onItsWay(sent) || follows)
   // The roll whose damage is offered here: the latest's own, or the player's latest beneath one of
   // the Gamemaster's (`offersDamage`); none while dice roll in the latest's place.
   const offered = rolling ? undefined : offersDamage(rolls)
@@ -58,12 +68,14 @@ export function RollHistory({
 
   return (
     <div className={clsx('flex flex-col gap-2', className)}>
-      <div role='status' aria-live={announce ? 'polite' : 'off'}>
-        {status}
+      <div ref={place} className='flex flex-col gap-2'>
+        <div role='status' aria-live={announce ? 'polite' : 'off'}>
+          {status}
+        </div>
+        {offered && offered !== latest && table && (
+          <DamageBehind roll={offered} table={table} />
+        )}
       </div>
-      {offered && offered !== latest && table && (
-        <DamageBehind roll={offered} table={table} />
-      )}
       {earlier.length > 0 && (
         <details className='group text-sm'>
           <summary className='cursor-pointer text-xs font-semibold text-text-secondary hover:text-text-primary'>
