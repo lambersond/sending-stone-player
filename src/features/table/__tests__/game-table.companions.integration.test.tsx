@@ -539,6 +539,21 @@ describe('components/game-table/game-table, with companions', () => {
     expect(readAgain).toHaveBeenCalledTimes(1)
   })
 
+  it('reads the shown companion’s view again as the table hears of a change, not a poll later', async () => {
+    const user = userEvent.setup()
+    companionViews.set(BRAKKA.key, companionView(BRAKKA, { version: 3 }))
+    const { rerender } = renderTable(view({ companions: [BRAKKA] }))
+    await user.click(creatureTab('Brakka'))
+    await sheetOf('wolfBrakka')
+    const before = tableAsks('wolfBrakka')
+
+    poll(view({ version: 4, companions: [BRAKKA] }), rerender)
+    await waitFor(
+      () => expect(tableAsks('wolfBrakka')).toBeGreaterThan(before),
+      { timeout: 500 },
+    )
+  })
+
   it('prefixes every id in a companion’s pane, so that none on the page is repeated', async () => {
     const user = userEvent.setup()
     companionViews.set(BRAKKA.key, companionView(BRAKKA))

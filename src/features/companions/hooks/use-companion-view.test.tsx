@@ -1,11 +1,20 @@
 import { act, renderHook } from '@testing-library/react'
 import { useCompanionView } from './use-companion-view'
-import { POLL_BUSY_INTERVAL, READ_AGAIN_AFTER } from '@/constants/polling'
+import { POLL_INTERVAL, READ_AGAIN_AFTER } from '@/constants/polling'
 import { mockCompanionSheet, mockCompanionView } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
 import { advance, respond } from '@/utils/test-utils'
 
 const API = '/api/characters/char-1/companions/wolfBrakka'
+
+/** Its pane shown, and hidden, its table having the version that its stand-in view has. */
+const SHOWN = { active: true, version: 7 }
+const HIDDEN = { active: false, version: 7 }
+
+const renderPane = (initialProps: typeof SHOWN) =>
+  renderHook((props: typeof SHOWN) => useCompanionView(API, props), {
+    initialProps,
+  })
 
 let visibility: DocumentVisibilityState = 'visible'
 
@@ -38,14 +47,14 @@ describe('hooks/use-companion-view', () => {
         }),
       ),
     )
-    renderHook(() => useCompanionView(API, { active: true }))
+    renderPane(SHOWN)
     await advance(0)
     expect(fetch).toHaveBeenCalledWith(`${API}/table`, {
       cache: 'no-store',
       signal: expect.any(AbortSignal),
     })
 
-    await advance(POLL_BUSY_INTERVAL)
+    await advance(POLL_INTERVAL)
 
     const url = new URL(
       jest.mocked(fetch).mock.lastCall?.[0] as string,
@@ -75,8 +84,8 @@ describe('hooks/use-companion-view', () => {
         }),
       ),
     )
-    renderHook(() => useCompanionView(API, { active: true }))
-    await advance(POLL_BUSY_INTERVAL)
+    renderPane(SHOWN)
+    await advance(POLL_INTERVAL)
 
     expect(fetch).toHaveBeenLastCalledWith(
       `${API}/table?version=7&live=0`,
@@ -84,46 +93,40 @@ describe('hooks/use-companion-view', () => {
     )
   })
 
-  it('asks once as it mounts though not shown, and never again while not shown', async () => {
+  it('asks once as it mounts though not shown, and never again while not shown, whatever its table hears of', async () => {
     jest.mocked(fetch).mockResolvedValueOnce(respond(200, mockCompanionView()))
-    const { result } = renderHook(() =>
-      useCompanionView(API, { active: false }),
-    )
+    const { result, rerender } = renderPane(HIDDEN)
     await advance(0)
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(result.current.view?.version).toBe(7)
 
-    await advance(POLL_BUSY_INTERVAL * 4)
+    await advance(POLL_INTERVAL * 4)
+    rerender({ ...HIDDEN, version: 8 })
+    await advance(POLL_INTERVAL)
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
-  it('asks at once when shown again, then every few seconds while shown', async () => {
-    const { rerender } = renderHook(
-      ({ active }) => useCompanionView(API, { active }),
-      { initialProps: { active: false } },
-    )
+  it('asks at once when shown again, once though its table has heard of a change since, then every few seconds while shown', async () => {
+    const { rerender } = renderPane(HIDDEN)
     await advance(0)
     expect(fetch).toHaveBeenCalledTimes(1)
 
-    rerender({ active: true })
+    rerender({ ...SHOWN, version: 8 })
     await advance(0)
     expect(fetch).toHaveBeenCalledTimes(2)
 
-    await advance(POLL_BUSY_INTERVAL)
+    await advance(POLL_INTERVAL)
     expect(fetch).toHaveBeenCalledTimes(3)
-    await advance(POLL_BUSY_INTERVAL)
+    await advance(POLL_INTERVAL)
     expect(fetch).toHaveBeenCalledTimes(4)
 
-    rerender({ active: false })
-    await advance(POLL_BUSY_INTERVAL * 3)
+    rerender(HIDDEN)
+    await advance(POLL_INTERVAL * 3)
     expect(fetch).toHaveBeenCalledTimes(4)
   })
 
   it('reads again at once while shown as a roll the game answered ends, and once more a moment later; nothing once hidden, its poll ended (ROADMAP item 39)', async () => {
-    const { result, rerender } = renderHook(
-      ({ active }) => useCompanionView(API, { active }),
-      { initialProps: { active: true } },
-    )
+    const { result, rerender } = renderPane(SHOWN)
     await advance(0)
     expect(fetch).toHaveBeenCalledTimes(1)
 
@@ -132,22 +135,80 @@ describe('hooks/use-companion-view', () => {
     expect(fetch).toHaveBeenCalledTimes(2)
     await advance(READ_AGAIN_AFTER)
     expect(fetch).toHaveBeenCalledTimes(3)
-    await advance(POLL_BUSY_INTERVAL - 1)
+    await advance(POLL_INTERVAL - 1)
     expect(fetch).toHaveBeenCalledTimes(3)
 
-    rerender({ active: false })
+    rerender(HIDDEN)
     act(() => result.current.readAgain())
-    await advance(POLL_BUSY_INTERVAL * 2)
+    await advance(POLL_INTERVAL * 2)
+    expect(fetch).toHaveBeenCalledTimes(3)
+  })
+
+  it('reads at once as its table hears of a change it hasn’t, then every few seconds again', async () => {
+    jest.mocked(fetch).mockResolvedValueOnce(respond(200, mockCompanionView()))
+    const { rerender } = renderPane(SHOWN)
+    await advance(READ_AGAIN_AFTER)
+    expect(fetch).toHaveBeenCalledTimes(1)
+
+    rerender({ ...SHOWN, version: 8 })
+    await advance(0)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    await advance(POLL_INTERVAL - 1)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    await advance(1)
+    expect(fetch).toHaveBeenCalledTimes(3)
+  })
+
+  it.each([
+    ['the version it has', 8],
+    ['one it is past', 9],
+  ])(
+    'reads nothing more as its table hears of %s, from a read of its own',
+    async (_, version) => {
+      jest
+        .mocked(fetch)
+        .mockResolvedValueOnce(respond(200, mockCompanionView({ version })))
+      const { rerender } = renderPane(SHOWN)
+      await advance(READ_AGAIN_AFTER)
+
+      rerender({ ...SHOWN, version: 8 })
+      await advance(0)
+      expect(fetch).toHaveBeenCalledTimes(1)
+    },
+  )
+
+  it('waits for its next read where its table hears of a change while one is on its way', async () => {
+    let answer: ((response: Response) => void) | undefined
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(200, mockCompanionView()))
+      .mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            answer = resolve
+          }),
+      )
+    const { rerender } = renderPane(SHOWN)
+    await advance(POLL_INTERVAL)
+    expect(fetch).toHaveBeenCalledTimes(2)
+
+    rerender({ ...SHOWN, version: 8 })
+    await advance(0)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    await act(async () => answer?.(respond(204)))
+    await advance(POLL_INTERVAL - 1)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    await advance(1)
     expect(fetch).toHaveBeenCalledTimes(3)
   })
 
   it('asks nothing while the page is in the background, and at once when it comes back', async () => {
-    renderHook(() => useCompanionView(API, { active: true }))
+    renderPane(SHOWN)
     await advance(0)
     expect(fetch).toHaveBeenCalledTimes(1)
 
     visibility = 'hidden'
-    await advance(POLL_BUSY_INTERVAL * 2)
+    await advance(POLL_INTERVAL * 2)
     expect(fetch).toHaveBeenCalledTimes(1)
 
     visibility = 'visible'
@@ -168,11 +229,11 @@ describe('hooks/use-companion-view', () => {
       .mockResolvedValueOnce(
         respond(200, mockCompanionView({ version: 8, sheetVersion })),
       )
-    const { result } = renderHook(() => useCompanionView(API, { active: true }))
+    const { result } = renderPane(SHOWN)
     await advance(0)
     expect(result.current.view?.sheet).toEqual(sheet)
 
-    await advance(POLL_BUSY_INTERVAL)
+    await advance(POLL_INTERVAL)
 
     expect(result.current.view?.version).toBe(8)
     expect(result.current.view?.sheet).toEqual(sheet)
@@ -183,11 +244,11 @@ describe('hooks/use-companion-view', () => {
       .mocked(fetch)
       .mockResolvedValueOnce(respond(200, mockCompanionView()))
       .mockResolvedValueOnce(respond(404))
-    const { result } = renderHook(() => useCompanionView(API, { active: true }))
+    const { result } = renderPane(SHOWN)
     await advance(0)
     expect(result.current.gone).toBe(false)
 
-    await advance(POLL_BUSY_INTERVAL)
+    await advance(POLL_INTERVAL)
 
     expect(result.current.gone).toBe(true)
     expect(result.current.view).toMatchObject({
@@ -197,14 +258,14 @@ describe('hooks/use-companion-view', () => {
     })
     expect(result.current.view?.rollsToTable).toBeUndefined()
 
-    await advance(POLL_BUSY_INTERVAL * 3)
+    await advance(POLL_INTERVAL * 3)
     expect(fetch).toHaveBeenCalledTimes(2)
   })
 
   it('asks no more once signed out', async () => {
     jest.mocked(fetch).mockResolvedValueOnce(respond(401))
-    const { result } = renderHook(() => useCompanionView(API, { active: true }))
-    await advance(POLL_BUSY_INTERVAL * 3)
+    const { result } = renderPane(SHOWN)
+    await advance(POLL_INTERVAL * 3)
     // Nor as a roll ends.
     act(() => result.current.readAgain())
     await advance(READ_AGAIN_AFTER)
@@ -223,18 +284,18 @@ describe('hooks/use-companion-view', () => {
       .mockRejectedValueOnce(new TypeError('Failed to fetch'))
       .mockResolvedValueOnce(respond(503))
       .mockResolvedValueOnce(respond(200, mockCompanionView()))
-    const { result } = renderHook(() => useCompanionView(API, { active: true }))
+    const { result } = renderPane(SHOWN)
     await advance(0)
     expect(result.current.connection).toBe('reconnecting')
     expect(result.current.view).toBeUndefined()
 
-    await advance(POLL_BUSY_INTERVAL * 2 - 1)
+    await advance(POLL_INTERVAL * 2 - 1)
     expect(fetch).toHaveBeenCalledTimes(1)
     await advance(1)
     expect(fetch).toHaveBeenCalledTimes(2)
     expect(result.current.connection).toBe('reconnecting')
 
-    await advance(POLL_BUSY_INTERVAL * 4)
+    await advance(POLL_INTERVAL * 4)
     expect(fetch).toHaveBeenCalledTimes(3)
     expect(result.current.connection).toBe('live')
     expect(result.current.view?.version).toBe(7)
@@ -242,18 +303,16 @@ describe('hooks/use-companion-view', () => {
 
   it('asks at once as the browser finds its network again, its waits starting over', async () => {
     jest.mocked(fetch).mockRejectedValue(new TypeError('Failed to fetch'))
-    const { unmount } = renderHook(() =>
-      useCompanionView(API, { active: true }),
-    )
-    // Asked, in vain, at 0, 2 and 6 seconds: next at 14.
-    await advance(POLL_BUSY_INTERVAL * 6)
+    const { unmount } = renderPane(SHOWN)
+    // Asked, in vain, at 0, 6 and 18 seconds: next at 42.
+    await advance(POLL_INTERVAL * 6)
     expect(fetch).toHaveBeenCalledTimes(3)
 
     await act(async () => {
       globalThis.dispatchEvent(new Event('online'))
     })
     expect(fetch).toHaveBeenCalledTimes(4)
-    await advance(POLL_BUSY_INTERVAL * 2)
+    await advance(POLL_INTERVAL * 2)
     expect(fetch).toHaveBeenCalledTimes(5)
 
     unmount()
@@ -268,13 +327,11 @@ describe('hooks/use-companion-view', () => {
         .mocked(fetch)
         .mockResolvedValueOnce(respond(500))
         .mockResolvedValueOnce(respond(status))
-      const { result } = renderHook(() =>
-        useCompanionView(API, { active: true }),
-      )
+      const { result } = renderPane(SHOWN)
       await advance(0)
       expect(result.current.connection).toBe('reconnecting')
 
-      await advance(POLL_BUSY_INTERVAL * 20)
+      await advance(POLL_INTERVAL * 20)
 
       expect(fetch).toHaveBeenCalledTimes(2)
       expect(result.current.connection).toBe('live')

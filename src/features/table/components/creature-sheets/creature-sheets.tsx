@@ -176,6 +176,7 @@ export function CreatureSheets({
             name={names.get(companion.key) ?? companion.name}
             character={character.name}
             shown={chosen === companion.key}
+            version={view.version}
             switcher={switcher}
             gone={companion.gone === true}
             {...reportersOf(companion.key)}

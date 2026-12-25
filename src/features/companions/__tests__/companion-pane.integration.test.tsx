@@ -202,6 +202,8 @@ const pane = (props: Props = {}) => (
     name='Brakka'
     character='Thorin'
     shown
+    // As its stand-in view has it.
+    version={7}
     gone={false}
     {...props}
   />

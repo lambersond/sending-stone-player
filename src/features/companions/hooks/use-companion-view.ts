@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { POLL_INTERVAL, POLL_MOST_DELAY } from '@/constants/polling'
 import { useReadAgain } from '@/hooks/use-read-again'
-import { pollDelay, questionSignal } from '@/utils/polling'
+import { questionSignal, retryDelay } from '@/utils/polling'
 import { rollsKey } from '@/utils/requests/availability'
 import { seenQuery } from '@/utils/seen-query'
 import type { CompanionView, Connection } from '@/types/table'
@@ -28,9 +29,10 @@ function queryOf(view: CompanionView | undefined): URLSearchParams {
 
 /**
  * Keep a companion's view current for its pane (module 0.36.0), as a character's table view is
- * kept: asked for once as the pane mounts, at once whenever the pane is shown again, then at the
- * table's own pace while it's shown (`pollDelay`), and never while it's hidden, nor while the page
- * is in the background.
+ * kept: asked for once as the pane mounts, at once whenever the pane is shown again, then every few
+ * seconds while it's shown, and never while it's hidden, nor while the page is in the background.
+ * Its table asks more often while busy, and as it hears of a change, the pane is read at once: so
+ * it's as quick as its table, and asks no more often itself.
  * While the server can't be reached it says it's reconnecting, and backs off as the table's poll
  * does, until the browser finds its network again. A sheet left out is the one the pane has
  * already. Once its API answers 404, the companion is no longer the seat's character's, or the
@@ -41,10 +43,12 @@ function queryOf(view: CompanionView | undefined): URLSearchParams {
  * read.
  * @param api - The companion's API base: the seat's own API and `/companions/<key>`.
  * @param active - Whether its pane is the one shown.
+ * @param version - The campaign's version, as its table's view has it, which the pane's own view
+ *   goes by too.
  */
 export function useCompanionView(
   api: string,
-  { active }: { active: boolean },
+  { active, version }: { active: boolean; version: number },
 ): {
   view?: CompanionView
   gone: boolean
@@ -60,6 +64,8 @@ export function useCompanionView(
   // Whether the server has answered yet: asked as it mounts, shown or not, until it has.
   const answered = useRef(false)
   const { readAgain, pace } = useReadAgain()
+  // Reads it at once while the poll waits for its next read; nothing while no poll runs.
+  const readAtOnce = useRef(() => {})
 
   useEffect(() => {
     // After the first answer, asked only while shown.
@@ -67,8 +73,6 @@ export function useCompanionView(
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
-    // When the view last changed, or the pane was shown or its page come back to.
-    let changedAt = Date.now()
 
     const poll = async () => {
       const question = questionSignal(controller.signal, failures)
@@ -98,7 +102,6 @@ export function useCompanionView(
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
         if (response.status === 200) {
           const next = (await response.json()) as CompanionView
-          changedAt = Date.now()
           const kept =
             next.sheet === undefined && next.sheetVersion !== undefined
               ? { ...next, sheet: held.current?.sheet }
@@ -122,7 +125,7 @@ export function useCompanionView(
       timer = undefined
       if (document.visibilityState !== 'hidden') await poll()
       if (!active || stopped.current || controller.signal.aborted) return
-      const wait = paced(pollDelay(Date.now() - changedAt, failures))
+      const wait = paced(retryDelay(POLL_INTERVAL, failures, POLL_MOST_DELAY))
       timer = setTimeout(tick, wait)
     }
 
@@ -134,11 +137,10 @@ export function useCompanionView(
       }
     }
     const paced = pace(controller.signal, readNow)
+    readAtOnce.current = readNow
 
     const onVisibilityChange = () => {
-      if (document.visibilityState !== 'visible') return
-      changedAt = Date.now()
-      readNow()
+      if (document.visibilityState === 'visible') readNow()
     }
 
     // The browser has found its network again: the waits start over.
@@ -153,10 +155,17 @@ export function useCompanionView(
     return () => {
       controller.abort()
       clearTimeout(timer)
+      readAtOnce.current = () => {}
       document.removeEventListener('visibilitychange', onVisibilityChange)
       globalThis.removeEventListener('online', onOnline)
     }
   }, [api, active, pace])
+
+  // The table has heard of a change the pane hasn't. As the pane mounts or is shown, the poll above
+  // is reading it already.
+  useEffect(() => {
+    if (active && version > (held.current?.version ?? 0)) readAtOnce.current()
+  }, [active, version])
 
   return { view, gone, connection, readAgain }
 }

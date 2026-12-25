@@ -13,7 +13,7 @@ import {
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CHECK_EVERY } from '@/constants/lifecycle'
-import { POLL_BUSY_INTERVAL } from '@/constants/polling'
+import { POLL_BUSY_INTERVAL, POLL_INTERVAL } from '@/constants/polling'
 import { ROLL_KINDS } from '@/constants/sending-stone'
 import { CompanionPane } from '@/features/companions/components/companion-pane/companion-pane'
 import { useCompanionView } from '@/features/companions/hooks/use-companion-view'
@@ -429,6 +429,7 @@ describe('rolls from the pane', () => {
         name='Brakka'
         character='Thorin'
         shown
+        version={7}
         gone={false}
       />,
     )
@@ -1250,9 +1251,12 @@ describe('the party sheet, companion view and cookbook polls', () => {
       async () => answers.shift() ?? respond(204),
     ) as typeof fetch
     const { result } = renderHook(() =>
-      useCompanionView(`${PLAYER_API}/companions/wolfBrakka`, { active: true }),
+      useCompanionView(`${PLAYER_API}/companions/wolfBrakka`, {
+        active: true,
+        version: 7,
+      }),
     )
-    await advance(POLL_BUSY_INTERVAL * 3)
+    await advance(POLL_INTERVAL * 3)
     expect({ sent: sent(), gone: result.current.gone }).toMatchSnapshot(
       'companion view',
     )
