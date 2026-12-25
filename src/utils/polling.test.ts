@@ -2,7 +2,12 @@
  * @jest-environment node
  */
 import { pollDelay, questionSignal, retryDelay } from './polling'
-import { POLL_BUSY_FOR } from '@/constants/polling'
+import {
+  POLL_BUSY_FOR,
+  POLL_BUSY_INTERVAL,
+  POLL_GIVE_UP,
+} from '@/constants/polling'
+import { OPEN_WITHIN, TABLE_SEEN_EVERY } from '@/constants/sending-stone'
 
 describe('utils/polling', () => {
   it.each([
@@ -30,14 +35,23 @@ describe('utils/polling', () => {
     expect(pollDelay(sinceChange, failures)).toBe(delay)
   })
 
+  // An open page's mark, which Midi-QOL waits for its player by, is written at most every
+  // TABLE_SEEN_EVERY. At worst the page asks just before it's due again: the next question hangs,
+  // and the one after that must still renew it before it runs out.
+  it('has a page in play renew its mark after one question that hangs, with a second to spare', () => {
+    const renewed =
+      TABLE_SEEN_EVERY + POLL_BUSY_INTERVAL + POLL_GIVE_UP + pollDelay(0, 1)
+    expect(OPEN_WITHIN - renewed).toBeGreaterThanOrEqual(1000)
+  })
+
   describe('questionSignal', () => {
     beforeEach(() => jest.useFakeTimers())
     afterEach(() => jest.useRealTimers())
 
     it.each([
-      [0, 10_000],
-      [1, 20_000],
-      [2, 30_000],
+      [0, 6000],
+      [1, 12_000],
+      [2, 24_000],
       [9, 30_000],
     ])(
       'after %i failed in a row, gives a question up once it has gone unanswered for %i ms',

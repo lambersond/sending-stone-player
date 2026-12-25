@@ -1,8 +1,12 @@
 import { act, renderHook } from '@testing-library/react'
 import { useRouter } from 'next/navigation'
 import { useTableView } from './use-table-view'
-import { POLL_BUSY_INTERVAL, READ_AGAIN_AFTER } from '@/constants/polling'
-import { advance, respond } from '@/utils/test-utils'
+import {
+  POLL_BUSY_INTERVAL,
+  POLL_GIVE_UP,
+  READ_AGAIN_AFTER,
+} from '@/constants/polling'
+import { advance, hanging, respond } from '@/utils/test-utils'
 import type { TableView } from '@/types/table'
 
 jest.mock('next/navigation', () => ({ useRouter: jest.fn() }))
@@ -249,6 +253,41 @@ describe('hooks/use-table-view', () => {
     expect(result.current.connection).toBe('live')
   })
 
+  it.each([
+    [
+      'that is never answered',
+      (init: RequestInit = {}) => hanging(init.signal),
+    ],
+    [
+      'whose answer never ends',
+      async (init: RequestInit = {}) => ({
+        ...respond(200),
+        json: () => hanging(init.signal),
+      }),
+    ],
+  ])(
+    'gives up on a question %s, reconnecting, and asks again',
+    async (_, answer) => {
+      jest
+        .mocked(fetch)
+        .mockImplementationOnce((_url, init) => answer(init))
+        .mockResolvedValueOnce(respond(200, newer))
+      const { result } = renderHook(() =>
+        useTableView('/api/characters/char-1', initial),
+      )
+
+      await advance(POLL_BUSY_INTERVAL + POLL_GIVE_UP - 1)
+      expect(result.current.connection).toBe('live')
+      await advance(1)
+      expect(result.current.connection).toBe('reconnecting')
+      expect(fetch).toHaveBeenCalledTimes(1)
+
+      await advance(POLL_BUSY_INTERVAL * 2)
+      expect(fetch).toHaveBeenCalledTimes(2)
+      expect(result.current).toMatchObject({ view: newer, connection: 'live' })
+    },
+  )
+
   it.each([401, 404])('stops and lets the page explain a %s', async status => {
     jest.mocked(fetch).mockResolvedValue(respond(status))
     renderHook(() => useTableView('/api/characters/char-1', initial))
@@ -327,14 +366,7 @@ describe('hooks/use-table-view', () => {
   })
 
   it('ignores a request aborted on the way out', async () => {
-    jest.mocked(fetch).mockImplementation(
-      (_, init) =>
-        new Promise((_resolve, reject) => {
-          init?.signal?.addEventListener('abort', () =>
-            reject(new DOMException('Aborted', 'AbortError')),
-          )
-        }),
-    )
+    jest.mocked(fetch).mockImplementation((_, init) => hanging(init?.signal))
     const { result, unmount } = renderHook(() =>
       useTableView('/api/characters/char-1', initial),
     )
