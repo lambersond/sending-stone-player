@@ -17,8 +17,9 @@ import {
 } from '@/mocks/sending-stone'
 import { advance, respond } from '@/utils/test-utils'
 
-// The four polls of the app's pages ask at one pace, and give up on a question by one rule
-// (`src/utils/polling.ts`, whose own tests hold each of the waits): here, that each poll does.
+// A table, a companion's pane, a party sheet and a journal ask at one pace, and give up on a
+// question by one rule (`src/utils/polling.ts`, whose own tests hold each of the waits): here, that
+// each of the four does.
 
 const mockRouter = { refresh: jest.fn() }
 jest.mock('next/navigation', () => ({ useRouter: () => mockRouter }))
@@ -89,8 +90,6 @@ describe.each(POLLS)('the poll of $poll', ({ useFailing, view }) => {
     renderHook(useFailing)
     await advance(POLL_BUSY_INTERVAL)
     expect(await askedIn(POLL_INTERVAL)).toBe(3)
-    // One clock runs, the next question's: none is left of those that were answered.
-    expect(jest.getTimerCount()).toBe(1)
 
     await advance(POLL_BUSY_FOR)
     expect(await askedIn(POLL_INTERVAL * 2)).toBe(2)
@@ -128,5 +127,14 @@ describe.each(POLLS)('the poll of $poll', ({ useFailing, view }) => {
 
     await advance(POLL_INTERVAL * 2 + POLL_GIVE_UP * 1.5)
     expect(result.current).toBe(false)
+  })
+
+  it('leaves no clock running of a question that was answered', async () => {
+    serve(view)
+    renderHook(useFailing)
+
+    await advance(POLL_INTERVAL)
+    // The next question's alone.
+    expect(jest.getTimerCount()).toBe(1)
   })
 })
