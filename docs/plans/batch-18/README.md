@@ -29,9 +29,9 @@ it's 620 new lines, 360 changed, and an outside service in players' browsers. It
 ## Your three choices
 
 **You answered on December 25, 2026: 1A, 2A and 3A.** So stages 1 and 2 are built now, for the
-release before 1.0, and Ably waits until enough tables play. Your one yes or no, whether [the
-setting](#what-only-you-can-look-up) is there, is still to come: piece 1.0 waits for it, and nothing
-else does.
+release before 1.0, and Ably waits until enough tables play. You looked for [the
+setting](#what-only-you-can-look-up) too, and it isn't there. So piece 1.0 isn't built, and what
+this page says "if the setting is there" doesn't apply to you.
 
 Answer by letter. Our pick is first in each, so "1A, 2A, 3A" is answer enough, with one yes or no
 that only you can give: [is a certain setting there](#what-only-you-can-look-up)? A **weekly table**
@@ -42,10 +42,9 @@ hour, in **heavy** play 120. "Your 10 million" is what your Prisma plan includes
 
 - **1A. Both now, before 1.0: our pick.** With 2A, changes show more than twice as soon, and your 10
   million covers 12 weekly tables in light play or 6 in heavy. Today it covers 8 or 4, or only 2 or
-  1 if the database's address has [a certain setting](#what-only-you-can-look-up), which it probably
-  has. Against it: some ten hours' work in what feeds every page, just before the release; most of
-  it is [what you put off](#what-was-asked) until after 1.0; and now and then an unread count is too
-  high.
+  1 if the database's address has [a certain setting](#what-only-you-can-look-up), which it hasn't.
+  Against it: some ten hours' work in what feeds every page, just before the release; most of it is
+  [what you put off](#what-was-asked) until after 1.0; and now and then an unread count is too high.
 - **1B. Only the quicker pages now,** the cheaper questions after 1.0. Nearly all that players would
   feel, in some 6 hours. But each weekly table then uses 2.5 to 3.5 million of your 10: it costs
   money from about 5 tables in light play or 3 in heavy, and you asked about growth.
@@ -159,15 +158,13 @@ plan holds the tables, about 83 in light play or 26 in heavy, then $35 a month.
    1.5 with it. Your own 400,000 to 1 million fits the app from before v0.48. After the release,
    today's figure can't be counted any more.
 2. **Whether the database's address has `pgbouncer=true`:** in Vercel under Settings, Environment
-   Variables, the end of `DB_DATABASE_URL_POOLED`. **Answer yes or no, and never paste the address
-   anywhere: it holds the database's password.** If Vercel hides it, the count above tells. With it
-   each question is billed as four statements, and [piece 1.0](#the-stages) goes in first. It's
-   probably there: Prisma lends its connections out in turns, and from one turn to the next they
-   forget shortcuts that the app counts on
-   (https://www.prisma.io/docs/postgres/database/connection-pooling). Without the setting 345 of 400
-   calls failed here, over connections lent out like that, yet your app works. If yes, say too
-   whether you have a preview deployment (a copy beside the live app) with its own Prisma database,
-   to try it on.
+   Variables, the end of `DB_DATABASE_URL_POOLED`. **You looked on December 25, 2026: it doesn't.**
+   So each question is billed as one statement, not four, and [piece 1.0](#the-stages) isn't wanted.
+   We had thought it probably there: Prisma lends its connections out in turns, and from one turn to
+   the next they forget shortcuts that the app counts on
+   (https://www.prisma.io/docs/postgres/database/connection-pooling); without the setting 345 of 400
+   calls failed here, over connections lent out like that. As your app works, Prisma's must remember
+   them.
 3. **What Ably's invoice says,** whatever you choose at 3. Ably has two plans called Pro: $29 to $35
    a month (https://ably.com/pricing), and an older one at $399 and use
    (https://ably.com/docs/platform/pricing/resource-based). Nothing of this app uses Ably before
@@ -228,7 +225,7 @@ three pass ([`pace.md`](pace.md)). Plans: [`driver.md`](driver.md) for piece 1.0
 
 |     | What it changes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Saves, light / heavy                  |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| 1.0 | How the app speaks to its database (its **driver**), **only if the setting is there.** It also ends a wait: over a connection that died without a word, a page's question fails after 5 seconds and is asked again, where today's was still waiting after 20 (tried)                                                                                                                                                                                                                                                                                           | 600k / 1,050k                         |
+| 1.0 | How the app speaks to its database (its **driver**), **only if the setting is there: it isn't, so this isn't built.** It would also end a wait: over a connection that died without a word, a page's question fails after 5 seconds and is asked again, where today's was still waiting after 20 (tried)                                                                                                                                                                                                                                                       | 600k / 1,050k                         |
 | 1a  | A page's "anything new?" is one statement, not four                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 75k / 66k                             |
 | 1b  | The app's look for what Foundry should fetch is one, not five                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 59k / 56k                             |
 | 1c  | "This page is open", written every 5 seconds, is one, not three                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 25k / 25k                             |
@@ -281,7 +278,6 @@ meet an outside service. The pages' half is the same for both, so the choice can
 ## The order of work, the release and the first evening
 
 1. Your count of one evening: from Prisma's chart, or from your next session if that comes first.
-   Then piece 1.0, if the setting is there.
 2. Stage 1's pieces, a commit each: 1c, 1a, 1h, 1j, 1b, 1e, 1g, 1f, 1d, 1i. Then stage 2's. (If you
    answer 1B: piece 1h and stage 2's alone.) Then all the app's tests, and one table measured again.
 3. **One release of the app.** No module is released or tagged ("until we get to a major version
@@ -295,7 +291,7 @@ then the menu of three dots at its top right, and choose Pause System Mitigation
 hours. To make it last, add a System Bypass Rule for that house's network address
 (https://vercel.com/docs/vercel-firewall/vercel-waf/system-bypass-rules). Hobby has neither: then we
 lower the pace, deploy, and everyone reloads. The evening shows Prisma's new count too: about a
-third below the old one, or nearly four fifths if the setting was there. If not, send us both.
+third below the old one. If not, send us both.
 
 ## Left out on purpose, and found for the roadmap
 

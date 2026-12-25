@@ -1,5 +1,9 @@
 # The driver: how the app speaks to its database (stage 1, first step)
 
+**Not built.** The owner looked on December 25, 2026: the live address has no `pgbouncer=true`, and
+the app works, so the pooler keeps prepared statements and each question is billed once. Kept for a
+database that needs it.
+
 Part of [batch 18](README.md), which wins where the two differ and says where the figures come from.
 The app alone, cited at bd9e543. **Build it only if the live database's address has
 `pgbouncer=true`,** which only the owner can see: in Vercel, Settings, Environment Variables, the
