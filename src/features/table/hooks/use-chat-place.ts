@@ -8,9 +8,11 @@ const PLACE_EVERY = 60_000
  * hasn't been saved in the last minute, else once it hasn't, and whatever isn't saved yet as the
  * chat goes out of view, or the page does. Every new line in view moves the place, so saving each
  * would write as often as the table talks. The price is that a page that dies unsaid, or another
- * device meanwhile, counts up to a minute's lines as unread.
+ * device meanwhile, counts up to a minute's lines as unread. A place that came with the view, as
+ * read on another of their devices, is saved already, and never saved back.
  * @param place - How far they've read now.
- * @param saved - How far their character says they had as the page was opened.
+ * @param saved - How far their character says they have, as the view has it: what this page saves
+ *   comes there a moment later. None on a first visit.
  * @param chatInView - Whether the chat is in view now.
  * @param save - Saves it. None where it's not theirs to move.
  */
@@ -25,9 +27,10 @@ export function useChatPlace({
   chatInView: boolean
   save?: (readAt: string) => Promise<void>
 }): void {
-  const last = useRef({ place: saved, at: 0 })
+  // What this page last saved, and when.
+  const last = useRef({ place: '', at: 0 })
   const saveNow = useEffectEvent(() => {
-    if (!save || place === last.current.place) return
+    if (!save || place <= last.current.place || place <= (saved ?? '')) return
     last.current = { place, at: Date.now() }
     // Failing to save only means those messages count as unread again on another visit.
     save(place).catch(() => {})

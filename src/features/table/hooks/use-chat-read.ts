@@ -39,7 +39,7 @@ export function useChatRead({
   if (chatInView && newest > seenUpTo) setSeenUpTo(newest)
   useChatPlace({
     place: seenUpTo,
-    saved: initialView.chatReadAt,
+    saved: view.chatReadAt,
     chatInView,
     save: gm ? undefined : markChatRead,
   })

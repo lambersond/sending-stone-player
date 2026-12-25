@@ -347,6 +347,8 @@ describe('components/game-table/game-table', () => {
       rerender(table(view()))
 
       expect(screen.getByRole('button', { name: 'Chat' })).toBeInTheDocument()
+      // It's saved there already.
+      expect(markChatRead).not.toHaveBeenCalled()
     })
 
     it('shows more than 99 as 99+', () => {

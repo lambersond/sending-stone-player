@@ -7,9 +7,15 @@ const line = (minute: number) =>
 
 let visibility: DocumentVisibilityState = 'visible'
 
-const read = (place: string, chatInView = true) =>
-  renderHook(props => useChatPlace({ saved: line(0), save, ...props }), {
-    initialProps: { place, chatInView },
+/** The chat in view, read up to a line, its character saying up to the first. */
+const at = (
+  place: string,
+  fields: { saved?: string; chatInView?: boolean } = {},
+) => ({ place, saved: line(0), chatInView: true, ...fields })
+
+const read = (place: string) =>
+  renderHook(props => useChatPlace({ save, ...props }), {
+    initialProps: at(place),
   })
 
 describe('table/hooks/use-chat-place', () => {
@@ -30,12 +36,12 @@ describe('table/hooks/use-chat-place', () => {
     const { rerender } = read(line(0))
     expect(save).not.toHaveBeenCalled()
 
-    rerender({ place: line(1), chatInView: true })
+    rerender(at(line(1)))
     expect(save.mock.calls).toEqual([[line(1)]])
 
-    rerender({ place: line(2), chatInView: true })
+    rerender(at(line(2)))
     jest.advanceTimersByTime(30_000)
-    rerender({ place: line(3), chatInView: true })
+    rerender(at(line(3)))
     jest.advanceTimersByTime(29_999)
     expect(save).toHaveBeenCalledTimes(1)
     jest.advanceTimersByTime(1)
@@ -47,11 +53,11 @@ describe('table/hooks/use-chat-place', () => {
 
   it('counts the minute from the last save, though the chat going out of view made it', () => {
     const { rerender } = read(line(0))
-    rerender({ place: line(1), chatInView: true })
-    rerender({ place: line(2), chatInView: true })
+    rerender(at(line(1)))
+    rerender(at(line(2)))
     jest.advanceTimersByTime(40_000)
-    rerender({ place: line(2), chatInView: false })
-    rerender({ place: line(3), chatInView: true })
+    rerender(at(line(2), { chatInView: false }))
+    rerender(at(line(3)))
 
     jest.advanceTimersByTime(59_999)
     expect(save.mock.calls).toEqual([[line(1)], [line(2)]])
@@ -59,11 +65,21 @@ describe('table/hooks/use-chat-place', () => {
     expect(save).toHaveBeenLastCalledWith(line(3))
   })
 
+  it('never saves back a place that came with the view, as read on another device, but the next line read after it', () => {
+    const { rerender } = read(line(0))
+    rerender(at(line(1), { saved: line(1) }))
+    rerender(at(line(1), { saved: line(1), chatInView: false }))
+    expect(save).not.toHaveBeenCalled()
+
+    rerender(at(line(2), { saved: line(1) }))
+    expect(save.mock.calls).toEqual([[line(2)]])
+  })
+
   it.each([
     [
       'the chat goes out of view',
       (page: ReturnType<typeof read>) =>
-        page.rerender({ place: line(2), chatInView: false }),
+        page.rerender(at(line(2), { chatInView: false })),
     ],
     [
       'the page is hidden',
@@ -74,13 +90,14 @@ describe('table/hooks/use-chat-place', () => {
     ],
     ['the page goes', () => globalThis.dispatchEvent(new Event('pagehide'))],
     ['the table is left', (page: ReturnType<typeof read>) => page.unmount()],
-  ])('saves what is not saved yet as %s', (_, leave) => {
+  ])('saves what is not saved yet as %s, once', (_, leave) => {
     const page = read(line(0))
-    page.rerender({ place: line(1), chatInView: true })
-    page.rerender({ place: line(2), chatInView: true })
+    page.rerender(at(line(1)))
+    page.rerender(at(line(2)))
     expect(save).toHaveBeenCalledTimes(1)
 
     leave(page)
+    globalThis.dispatchEvent(new Event('pagehide'))
     expect(save.mock.calls).toEqual([[line(1)], [line(2)]])
   })
 })
