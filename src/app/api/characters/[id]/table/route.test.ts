@@ -227,7 +227,7 @@ describe('app/api/characters/[id]/table', () => {
       // Or the Gamemaster's first.
       await get('?version=7&live=1'),
     ]
-    // And one who has one, once there are none to show.
+    // And one who has one, once nothing tells them apart: each has ended (item 106).
     jest.mocked(getCampaignStatus).mockResolvedValue(status)
     answers.push(await get('?version=7&live=1&gmrolls=key-now'))
 

@@ -402,8 +402,9 @@ export type TableView = {
   gm?: { rolls: GmRolls }
   /**
    * For the player's view only (#156): the rolls their campaign's Gamemaster made as their
-   * character lately, newest first, as many as `GM_ROLLS_SHOWN`; with what changes whenever any of
-   * them does, which the page sends back as it polls. Unset where there are none.
+   * character lately, newest first, as many as `GM_ROLLS_SHOWN`, unset where there are none; with
+   * what changes whenever any of them does, which the page sends back as it polls, unset once each
+   * has ended.
    */
   gmRolls?: GmRollView[]
   gmRollsKey?: string

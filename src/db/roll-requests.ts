@@ -609,7 +609,8 @@ export async function claimRollRequests(
  * of hit dice spent at once, that some of them were before it stopped. A save that answered what
  * the game asked, or found it no longer waits, closes it. The chat messages the Gamemaster's roll
  * as a character made (#156), which the module lists from 0.25.0, are marked as theirs: those
- * held already now, and any yet to come as they come.
+ * held already now, and any yet to come as they come. And whatever became of the Gamemaster's roll
+ * moves the campaign's version, for the character's player to be shown it, late or not.
  */
 export async function recordCommandResult(
   campaignId: string,
@@ -649,24 +650,24 @@ export async function recordCommandResult(
 
 /**
  * What a roll's result, once recorded, marks: the chat messages the Gamemaster's roll made as
- * theirs, and what the game asked that a save answered, closed. The campaign's pages are told only
- * when that changes what they show.
+ * theirs, and what the game asked that a save answered, closed. The campaign's pages are told of a
+ * player's roll only when that changes what they show; of the Gamemaster's always, as nothing else
+ * tells the character's player of an answer to a roll that had ended (`gmRollsKey`).
  */
 async function recordRollResult(
   campaignId: string,
   result: CommandResult,
 ): Promise<void> {
-  const listed = result.messages ?? []
-  const answers = result.status === 'done' || result.reason === 'prompt'
-  if (!answers && listed.length === 0) return
   const request = await prisma.rollRequest.findFirst({
     where: { id: result.id, campaignId },
     select: { payload: true, role: true },
   })
-  const marked = await markGmMessages(campaignId, request?.role, listed)
+  const byGm = request?.role === 'gm'
+  if (byGm) await markGmMessages(campaignId, result.messages ?? [])
+  const answers = result.status === 'done' || result.reason === 'prompt'
   const closed =
     answers && (await closeAnsweredPrompt(campaignId, request?.payload, result))
-  if (marked || closed) {
+  if (byGm || closed) {
     await prisma.campaign.update({
       where: { id: campaignId },
       data: { version: { increment: 1 } },
@@ -674,22 +675,16 @@ async function recordRollResult(
   }
 }
 
-/**
- * Mark as the Gamemaster's the chat messages the module said a roll handed over as theirs made;
- * never a player's.
- * @returns Whether any was marked.
- */
+/** Mark as the Gamemaster's the chat messages the module said a roll of theirs made. */
 async function markGmMessages(
   campaignId: string,
-  role: string | undefined,
   listed: string[],
-): Promise<boolean> {
-  if (role !== 'gm' || listed.length === 0) return false
-  const marked = await prisma.chatMessage.updateMany({
+): Promise<void> {
+  if (listed.length === 0) return
+  await prisma.chatMessage.updateMany({
     where: { campaignId, messageId: { in: listed }, byGm: false },
     data: { byGm: true },
   })
-  return marked.count > 0
 }
 
 /**

@@ -35,27 +35,49 @@ const made = (
 
 describe('utils/gm-rolls', () => {
   describe('gmRollsKey', () => {
-    it('has none for no rolls', () => {
+    // Changed on purpose (item 106): none once each has ended, not only for no rolls.
+    it('has none for no rolls, nor once each has ended: made, not made, or not fetched in time', () => {
+      const unfetched = made({
+        status: 'pending',
+        createdAt: ago(30_000),
+        claimedAt: null,
+        completedAt: null,
+      })
+
       expect(gmRollsKey([], NOW)).toBeUndefined()
+      expect(
+        gmRollsKey([made(), made({ status: 'failed' }), unfetched], NOW),
+      ).toBeUndefined()
     })
 
     it('is the same while nothing changes, and changes whenever a status or an answer does', () => {
-      const key = gmRollsKey([made()], NOW)
-      expect(key).toMatch(/^[\w-]{16}$/)
-      expect(gmRollsKey([made()], NOW)).toBe(key)
-      // Answered at another time.
-      expect(gmRollsKey([made({ completedAt: ago(1000) })], NOW)).not.toBe(key)
-      // Its status, as time moves it too: one still waiting, then lost.
+      const ended = made({ id: 'gm-roll-0' })
       const waiting = made({
         status: 'pending',
         claimedAt: null,
         completedAt: null,
       })
-      expect(gmRollsKey([waiting], NOW)).not.toBe(
-        gmRollsKey([waiting], NOW + 3_600_000),
-      )
-      // Another roll.
-      expect(gmRollsKey([made({ id: 'gm-roll-2' })], NOW)).not.toBe(key)
+      const fetched = {
+        ...waiting,
+        status: 'claimed' as const,
+        claimedAt: ago(0),
+      }
+      const key = gmRollsKey([waiting, ended], NOW)
+      expect(key).toMatch(/^[\w-]{16}$/)
+      expect(gmRollsKey([waiting, ended], NOW)).toBe(key)
+
+      const keys = [
+        key,
+        // Its status, as time moves it too: fetched, then lost, whose answer may still come.
+        gmRollsKey([fetched, ended], NOW),
+        gmRollsKey([fetched, ended], NOW + 75_000),
+        // One beside it answered at another time.
+        gmRollsKey([waiting, { ...ended, completedAt: ago(1000) }], NOW),
+        // Another roll.
+        gmRollsKey([{ ...waiting, id: 'gm-roll-2' }, ended], NOW),
+      ]
+      expect(keys).not.toContain(undefined)
+      expect(new Set(keys).size).toBe(keys.length)
     })
   })
 
@@ -64,9 +86,9 @@ describe('utils/gm-rolls', () => {
       expect(gmRollParts([], new Set(), NOW)).toEqual({})
     })
 
-    it('tells each, newest first, damage that follows a healing use as healing, with what tells them apart', () => {
+    it('tells each, newest first, damage that follows a healing use as healing, with what tells them apart while one may still change', () => {
       const rolls = [
-        made({ id: 'gm-roll-2', useId: 'use-cure' }),
+        made({ id: 'gm-roll-2', useId: 'use-cure', status: 'claimed' }),
         made({ id: 'gm-roll-1', useId: 'use-axe' }),
       ]
       const parts = gmRollParts(rolls, new Set(['use-cure']), NOW)
@@ -76,11 +98,13 @@ describe('utils/gm-rolls', () => {
       ])
       expect(parts.gmRolls?.[0]).toHaveProperty('healing', true)
       expect(parts.gmRolls?.[1]).not.toHaveProperty('healing')
+      expect(parts.gmRollsKey).toEqual(expect.any(String))
       expect(parts.gmRollsKey).toBe(gmRollsKey(rolls, NOW))
-      // Damage that follows nothing heals nothing.
-      expect(
-        gmRollParts([made()], new Set(['use-cure']), NOW).gmRolls?.[0],
-      ).not.toHaveProperty('healing')
+
+      // Damage that follows nothing heals nothing; and once it has ended, nothing tells it apart.
+      const ended = gmRollParts([made()], new Set(['use-cure']), NOW)
+      expect(ended.gmRolls?.[0]).not.toHaveProperty('healing')
+      expect(ended).not.toHaveProperty('gmRollsKey')
     })
   })
 })

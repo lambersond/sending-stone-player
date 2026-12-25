@@ -60,8 +60,8 @@ function upToDate(known: URLSearchParams, status: CampaignStatus): boolean {
  * A table page's question, found before anything is read for it. A page that says what it last saw
  * is checked against its campaign by one read, which looks no seat up; where that read finds
  * nothing, or something new, and for a page that has nothing yet, the seat is found. A page that
- * has seen rolls the Gamemaster made as its character asks by its seat too: they change as the game
- * makes them, and as time passes, with no new version.
+ * has seen a roll the Gamemaster made as its character on its way asks by its seat too, until each
+ * has ended: it changes as the game fetches it, and as time passes, with no new version.
  * @param check - The check, for whoever may see the table (src/db/table-check.ts), given whether
  *   the page last saw typed dice on.
  * @param find - The seat, as every other route finds it.

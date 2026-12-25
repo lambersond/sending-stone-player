@@ -191,8 +191,8 @@ export type EventCampaign =
 /**
  * What tells a companion's pane whether anything is new: as a character's view, the campaign's
  * version, whether it's live, the rolls the game takes for it and what else it does with them,
- * where the Gamemaster's rolls go at their seat, what changes whenever any of the Gamemaster's
- * rolls as it does, at its player's, and whether its player types in their own dice; and from
+ * where the Gamemaster's rolls go at their seat, `TableView`'s `gmRollsKey` of the Gamemaster's
+ * rolls as it, at its player's, and whether its player types in their own dice; and from
  * module 0.44.0 whether its player may set its hit points, which its module's fetching or not
  * changes with no new version. A change of how companions enter initiative comes in a hello, which
  * moves the version.
@@ -211,8 +211,8 @@ export type CompanionStatus = {
 /**
  * What tells a viewer whether anything is new: the campaign's version, whether it is live, and
  * which rolls its game takes from players, and what else it does with them; for the Gamemaster at
- * a character's sheet (#156), where their rolls go; and for its player, what changes whenever any
- * of the rolls the Gamemaster made as their character lately does, `TableView`'s `gmRollsKey`; and
+ * a character's sheet (#156), where their rolls go; and for its player, what tells the rolls the
+ * Gamemaster made as their character lately apart, as `TableView`'s `gmRollsKey` does; and
  * from module 0.31.0, whether the seat may move its character's items and coins, which its game's
  * taking moves or not changes with no new version; and from module 0.32.0, whether the player
  * types in their own dice for it, which another of their devices may change; and from module

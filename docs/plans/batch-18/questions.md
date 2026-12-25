@@ -130,6 +130,9 @@ each such page: for five, more than stage 1 saves at light play (worked out). **
   its hit dice made (`roll-requests.ts:612-628`). So `recordRollResult` (`:647-667`) reads the row's
   `role` first, and its early return (`:653`) is then a player's alone.
 
+Changed on December 25, 2026 to match the build: that early return is gone. With the role read
+first, a player's answer that closes nothing the game asked writes nothing more without it.
+
 ## 1b. A look, in one statement
 
 **Today** a held fetch claims every second whether or not anything waits, then reads who is open

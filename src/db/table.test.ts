@@ -1116,7 +1116,8 @@ describe("db/table, the Gamemaster's rolls as the player's character (#156)", ()
       // Sent before the Gamemaster's page said what it's called: called by its kind.
       expect.objectContaining({ id: 'req-gm-older', label: 'A check' }),
     ])
-    expect(view.gmRollsKey).toEqual(expect.any(String))
+    // Changed on purpose (item 106): each has ended, so nothing need tell them apart.
+    expect(view).not.toHaveProperty('gmRollsKey')
   })
 
   // Item 135: from module 0.61.0 the Gamemaster lists a summoning's creatures at their seat, which
@@ -1476,22 +1477,28 @@ describe("db/table, the Gamemaster's rolls as the player's character (#156)", ()
       }),
     )
 
-    // Not fetched in time: it no longer goes to the game, though nothing was written.
+    // Changed on purpose (item 106): fetched but never answered, its answer may still come.
+    rolls[0] = held({
+      status: 'claimed',
+      claimedAt: ago(76_000),
+      completedAt: null,
+      createdAt: ago(80_000),
+    })
+    const lost = await getCampaignStatus(character)
+    expect(lost.gmRollsKey).toEqual(expect.any(String))
+    expect(lost.gmRollsKey).not.toBe(view.gmRollsKey)
+
+    // Not fetched in time: it no longer goes to the game, though nothing was written. Changed on
+    // purpose (item 106): it has ended, as one made has, and neither says anything of its own.
     rolls[0] = held({
       status: 'pending',
       claimedAt: null,
       completedAt: null,
       createdAt: ago(31_000),
     })
-    const expired = await getCampaignStatus(character)
-    expect(expired.gmRollsKey).not.toBe(view.gmRollsKey)
-
-    // Made after all, late: what the game said changed.
+    expect(await getCampaignStatus(character)).not.toHaveProperty('gmRollsKey')
     rolls[0] = held({})
-    const made = await getCampaignStatus(character)
-    rolls[0] = held({ completedAt: ago(1000) })
-    const late = await getCampaignStatus(character)
-    expect(late.gmRollsKey).not.toBe(made.gmRollsKey)
+    expect(await getCampaignStatus(character)).not.toHaveProperty('gmRollsKey')
   })
 
   it('says nothing of them where there are none', async () => {

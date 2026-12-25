@@ -50,8 +50,8 @@ export async function checkPlayerTable(
   return {
     campaignId: campaign.id,
     characterId,
-    // None of the Gamemaster's rolls: each moves the version as it's sent (`holdCommand`), and a
-    // page that has seen one asks by its seat from then on.
+    // None of the Gamemaster's rolls: each moves the version as it's sent (`holdCommand`) and as
+    // it's answered, and a page that has seen one on its way asks by its seat until it has ended.
     status: statusOf(seat, campaign, [], Date.now()),
   }
 }

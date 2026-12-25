@@ -45,9 +45,14 @@ import {
   shapedSheet,
 } from '@/mocks/sending-stone'
 import { toCommand } from '@/utils/requests/commands'
-import { prismaMock, runTransactions } from '@/utils/test-utils-node'
+import {
+  prismaMock,
+  queriesMade,
+  runTransactions,
+} from '@/utils/test-utils-node'
 import type { SheetSeat } from '@/types/character'
 import type { RollRequestInput } from '@/types/roll'
+import type { CommandResult } from '@/types/sending-stone'
 
 const NOW = Date.parse('2026-10-09T20:00:00Z')
 
@@ -1836,8 +1841,10 @@ describe('db/roll-requests', () => {
         },
         data: { status: 'failed', result, completedAt: new Date(NOW) },
       })
-      // It answered nothing the game asked.
-      expect(prismaMock.rollRequest.findFirst).not.toHaveBeenCalled()
+      // Changed on purpose (item 106): whose it was is read first, as only a player's answer that
+      // closed nothing the game asked tells the campaign's pages nothing.
+      expect(prismaMock.rollPrompt.updateMany).not.toHaveBeenCalled()
+      expect(prismaMock.campaign.update).not.toHaveBeenCalled()
     })
 
     it('records hit dice the game spent none of only while they were still to be answered', async () => {
@@ -1955,16 +1962,40 @@ describe('db/roll-requests', () => {
           where: { id: 'c1' },
           data: { version: { increment: 1 } },
         })
+        // Told last, or a page that asks in between would show them unmarked.
+        expect(queriesMade()).toEqual([
+          'rollRequest.updateMany',
+          'rollRequest.findFirst',
+          'chatMessage.updateMany',
+          'campaign.update',
+        ])
       })
 
-      it('leaves its pages be where none was held, or all were marked already', async () => {
+      // Changed on purpose (item 106): once a roll has ended, only the version tells its player's
+      // page of an answer that comes after all, so every answer moves it, whatever it marked.
+      it.each<[string, Partial<CommandResult>]>([
+        ['made, none of its messages held yet', {}],
+        ['not made', { status: 'failed', reason: 'error', messages: [] }],
+        [
+          'of hit dice, late, some of them made before it stopped',
+          {
+            status: 'failed',
+            reason: 'timeout',
+            messages: [],
+            spent: { count: 3, made: 1 },
+          },
+        ],
+      ])("tells its campaign's pages of an answer %s", async (_, fields) => {
         heldAs('gm')
         prismaMock.chatMessage.updateMany.mockResolvedValue({ count: 0 })
 
-        await recordCommandResult('c1', { ...result, status: 'failed' })
+        await recordCommandResult('c1', { ...result, ...fields })
 
-        expect(prismaMock.chatMessage.updateMany).toHaveBeenCalled()
-        expect(prismaMock.campaign.update).not.toHaveBeenCalled()
+        expect(prismaMock.campaign.update).toHaveBeenCalledTimes(1)
+        expect(prismaMock.campaign.update).toHaveBeenCalledWith({
+          where: { id: 'c1' },
+          data: { version: { increment: 1 } },
+        })
       })
 
       it("never marks a player's roll's, whatever its result lists", async () => {
@@ -1983,9 +2014,10 @@ describe('db/roll-requests', () => {
         await recordCommandResult('c1', result)
 
         expect(prismaMock.chatMessage.updateMany).not.toHaveBeenCalled()
+        expect(prismaMock.campaign.update).not.toHaveBeenCalled()
       })
 
-      it('looks nothing up for a roll that made none', async () => {
+      it('marks nothing for a roll that made none', async () => {
         heldAs('gm')
 
         await recordCommandResult('c1', {
@@ -1994,7 +2026,6 @@ describe('db/roll-requests', () => {
           messages: [],
         })
 
-        expect(prismaMock.rollRequest.findFirst).not.toHaveBeenCalled()
         expect(prismaMock.chatMessage.updateMany).not.toHaveBeenCalled()
       })
     })
