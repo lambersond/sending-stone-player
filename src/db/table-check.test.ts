@@ -4,19 +4,48 @@
 import { playerSeat } from './seats'
 import { getCampaignStatus } from './table'
 import { checkGmTable, checkPlayerTable } from './table-check'
-import { prismaMock, queriesMade } from '@/utils/test-utils-node'
+import { prismaFake, queriesMade, resetPrisma } from '@/utils/test-utils-node'
+import type { CampaignStatus } from '@/db/types'
+import type { SheetSeat } from '@/types/character'
 
-/** A campaign whose game takes players' saves, and lets them change favorites and hit points. */
+const NOW = Date.parse('2026-12-25T20:00:00.000Z')
+const ago = (ms: number) => new Date(NOW - ms)
+
+/**
+ * A campaign whose game takes its players' saves, and lets them do all else that one may; with
+ * Thorin, whose player types in his dice, Balin, another player's, and one yet to be chosen for.
+ */
 const campaign = {
   id: 'c1',
+  ownerId: 'gm-1',
   version: 7,
-  lastSeenAt: new Date(),
+  lastSeenAt: ago(5000),
   rollsEnabled: true,
-  rollKinds: ['save', 'gmRolls'],
-  rollFeatures: ['manualDice'],
-  bridgePolledAt: new Date(),
+  rollKinds: ['save'],
+  rollFeatures: ['manualDice', 'gmRolls'],
+  bridgePolledAt: ago(1000),
+  transfersEnabled: true,
+  removalsEnabled: true,
   favoritesEnabled: true,
+  effectsEnabled: true,
+  wildShapeEnabled: true,
   hitPointsEnabled: true,
+  coinsEnabled: true,
+  players: [
+    {
+      id: 'char-1',
+      userId: 'user-1',
+      actorId: 'actor-thorin',
+      manualDice: true,
+    },
+    {
+      id: 'char-2',
+      userId: 'user-2',
+      actorId: 'actor-balin',
+      manualDice: true,
+    },
+    { id: 'char-3', userId: 'user-1', actorId: null, manualDice: true },
+  ],
 }
 
 const thorin = playerSeat(
@@ -31,73 +60,122 @@ const thorin = playerSeat(
   },
   'user-1',
 )
+const gm: SheetSeat = {
+  ...thorin,
+  role: 'gm',
+  userId: 'gm-1',
+  characterId: null,
+  manualDice: undefined,
+}
+
+/** The database, its campaign with these fields. */
+const given = (fields: Partial<typeof campaign> = {}) =>
+  prismaFake({ campaign: [{ ...campaign, ...fields }], rollRequest: [] })
+
+const checkThorin = () => checkPlayerTable('user-1', 'char-1', true)
+const checkAsGm = () => checkGmTable('gm-1', 'c1', 'thorin')
 
 describe('db/table-check', () => {
   beforeEach(() => {
-    jest.useFakeTimers({ now: campaign.lastSeenAt })
-    prismaMock.rollRequest.findMany.mockResolvedValue([])
+    jest.useFakeTimers({ now: NOW })
+    resetPrisma()
   })
   afterEach(() => jest.useRealTimers())
 
-  it("finds a player's own table's status in one statement, the same as by their seat", async () => {
-    prismaMock.campaign.findFirst.mockResolvedValue(campaign as any)
+  it('finds a table’s status in one statement, a player’s and a Gamemaster’s alike', async () => {
+    given()
 
-    const check = await checkPlayerTable('user-1', 'char-1', true)
-
-    expect(queriesMade()).toEqual(['campaign.findFirst'])
-    // Only where it's theirs, plays someone, and is typed for as the page last saw.
-    expect(prismaMock.campaign.findFirst.mock.calls[0][0]).toMatchObject({
-      where: {
-        players: {
-          some: {
-            id: 'char-1',
-            userId: 'user-1',
-            actorId: { not: null },
-            manualDice: true,
-          },
-        },
-      },
-    })
-    prismaMock.campaign.findUnique.mockResolvedValue(campaign as any)
-    expect(check).toEqual({
+    expect(await checkThorin()).toEqual({
       campaignId: 'c1',
       characterId: 'char-1',
       status: await getCampaignStatus(thorin),
     })
-  })
-
-  it("finds a Gamemaster's in one statement, the same as by their seat", async () => {
-    prismaMock.campaign.findFirst.mockResolvedValue(campaign as any)
-
-    const check = await checkGmTable('gm-1', 'c1', 'thorin')
-
-    expect(queriesMade()).toEqual(['campaign.findFirst'])
-    expect(prismaMock.campaign.findFirst.mock.calls[0][0]).toMatchObject({
-      where: { id: 'c1', ownerId: 'gm-1' },
-    })
-    prismaMock.campaign.findUnique.mockResolvedValue(campaign as any)
-    expect(check).toEqual({
+    // The check's own, then the seat's two.
+    expect(queriesMade()).toEqual([
+      'campaign.findFirst',
+      'campaign.findUnique',
+      'rollRequest.findMany',
+    ])
+    expect(await checkAsGm()).toEqual({
       campaignId: 'c1',
-      status: await getCampaignStatus({
-        ...thorin,
-        role: 'gm',
-        userId: 'gm-1',
-        characterId: null,
-        manualDice: undefined,
-      }),
+      status: await getCampaignStatus(gm),
     })
+    expect(queriesMade().slice(3)).toEqual([
+      'campaign.findFirst',
+      'campaign.findUnique',
+    ])
   })
 
-  it('finds nothing where the asker may not look, nor for no one or what is no character’s id', async () => {
-    prismaMock.campaign.findFirst.mockResolvedValue(null)
-    await expect(
-      checkPlayerTable('user-2', 'char-1', false),
-    ).resolves.toBeUndefined()
-    await expect(checkGmTable('gm-2', 'c1', 'balin')).resolves.toBeUndefined()
+  // Each thing a page is compared by, changed alone: a check that left it out would call it nothing
+  // new.
+  it.each<[string, Partial<typeof campaign>, Partial<CampaignStatus>]>([
+    ['its version', { version: 8 }, { version: 8 }],
+    ['its game gone quiet', { lastSeenAt: ago(180_000) }, { live: false }],
+    [
+      'a kind of roll its game takes',
+      { rollKinds: ['save', 'skill'] },
+      { rollsToTable: ['skill', 'save'] },
+    ],
+    [
+      'what else its game does with them',
+      { rollFeatures: ['manualDice', 'gmRolls', 'modifiers'] },
+      { rollFeatures: ['modifiers', 'manualDice'] },
+    ],
+    ['moves', { transfersEnabled: false }, { moves: false }],
+    ['removals', { removalsEnabled: false }, { removes: false }],
+    ['favorites', { favoritesEnabled: false }, { favorites: false }],
+    ['effects', { effectsEnabled: false }, { effects: false }],
+    ['Wild Shape', { wildShapeEnabled: false }, { wildShape: false }],
+    ['hit points', { hitPointsEnabled: false }, { hitPoints: false }],
+    ['coins', { coinsEnabled: false }, { coins: false }],
+  ])(
+    'tells %s changed, and nothing else, as the seat does',
+    async (_, fields, changed) => {
+      given()
+      const before = await checkThorin()
+      given(fields)
+      const after = await checkThorin()
 
-    prismaMock.campaign.findFirst.mockClear()
+      expect(after).not.toEqual(before)
+      expect(after?.status).toEqual({ ...before?.status, ...changed })
+      expect(after?.status).toEqual(await getCampaignStatus(thorin))
+    },
+  )
+
+  it('tells the Gamemaster where their rolls go, as their seat does', async () => {
+    given({ rollFeatures: ['manualDice'] })
+    const { status } = (await checkAsGm()) ?? {}
+
+    expect(status).toHaveProperty('gm', { rolls: 'update' })
+    expect(status).toEqual(await getCampaignStatus(gm))
+  })
+
+  it.each<[string, () => Promise<unknown>]>([
+    [
+      'another player’s character, as a guest’s page asks for one lent to it',
+      () => checkPlayerTable('user-2', 'char-1', true),
+    ],
+    [
+      'a character that plays nobody yet',
+      () => checkPlayerTable('user-1', 'char-3', true),
+    ],
+    [
+      'one whose typed dice were switched since, on another device',
+      () => checkPlayerTable('user-1', 'char-1', false),
+    ],
+    [
+      'another Gamemaster’s campaign',
+      () => checkGmTable('gm-2', 'c1', 'thorin'),
+    ],
+  ])('finds nothing for %s, which is left to the seat', async (_, check) => {
+    given()
+    await expect(check()).resolves.toBeUndefined()
+  })
+
+  it('asks nothing for what is no character’s id, nor for nobody', async () => {
+    given()
     await expect(checkGmTable('gm-1', 'c1', 'a/b')).resolves.toBeUndefined()
-    await expect(checkGmTable('', 'c1', 'balin')).resolves.toBeUndefined()
-    expect(prismaMock.campaign.findFirst).not.toHaveBeenCalled()
+    await expect(checkGmTable('', 'c1', 'thorin')).resolves.toBeUndefined()
+    expect(queriesMade()).toEqual([])
   })
 })
