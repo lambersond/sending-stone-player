@@ -24,6 +24,7 @@ import { companionRoster } from '@/utils/companions'
 import { asksLaterDice } from '@/utils/dice-asks'
 import { helloCampaignData, helloCompanionData } from '@/utils/hello-features'
 import { takesInitiativeAnywhere } from '@/utils/initiative'
+import { hiddenFromPlayers } from '@/utils/party'
 import { groupRoster } from '@/utils/roster'
 import { isRestoringModule } from '@/utils/sheet-counters'
 import { sortTurnOrder } from '@/utils/turn-order'
@@ -690,10 +691,20 @@ async function saveGroup(
   })
   const roster = groupRoster(held?.groups)
   const entry = groupRosterEntry(group)
+  const before = roster.find(({ id }) => id === group.id)
+  // The journal of a party that no player can see can't be changed, and an open journal goes by a
+  // version of its own. Foundry posts the journal apart, before this or after: a page that read it
+  // between the two hears here that what may be done in it is no longer the same.
+  if (before && hiddenFromPlayers(before) !== hiddenFromPlayers(group)) {
+    await tx.journalBook.updateMany({
+      where: { campaignId, kind: 'party', actorId: group.id },
+      data: { version: { increment: 1 } },
+    })
+  }
   await tx.campaign.update({
     where: { id: campaignId },
     data: {
-      groups: roster.some(({ id }) => id === group.id)
+      groups: before
         ? roster.map(listed =>
             listed.id === group.id ? entry : toJson(listed),
           )

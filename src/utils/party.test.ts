@@ -2,6 +2,7 @@ import {
   canSee,
   characterEnds,
   distributeAmong,
+  hiddenFromPlayers,
   partySheetView,
   partyTooLarge,
   sendParties,
@@ -86,9 +87,9 @@ describe('utils/party', () => {
     })
 
     it('lets no one see a group whose access the roster has not', () => {
-      expect(canSee(groupEntry({ access: undefined }), PARTY.thorin)).toBe(
-        false,
-      )
+      const unsaid = groupEntry({ access: undefined })
+      expect(canSee(unsaid, PARTY.thorin)).toBe(false)
+      expect(hiddenFromPlayers(unsaid)).toBe(true)
     })
   })
 

@@ -1661,11 +1661,11 @@ one box for its creatures and nothing changed in what can be set, is done, in
 206. **What an open page misses until something else changes.** Each of these is written without
      moving the version a page compares, so the page is told that nothing is new: how far the chat
      was read on another device (`markChatRead`, `src/db/characters.ts:186`); whether a character
-     may still write its notes, on an open journal, once it leaves or joins the campaign's list; a
-     party hidden from its players or shown to them, on its open journal at the Gamemaster's seat;
+     may still write its notes, on an open journal, once it leaves or joins the campaign's list;
      and, in the strip of characters also played, a linked character's typed-dice switch, and an ask
-     that waits as Foundry closes. Batch 18's plan mends one more of the kind, a character given
-     another actor in another tab, and none of these: a page that asks more often is told the same.
+     that waits as Foundry closes. Batch 18 mends two more of the kind: a character given another
+     actor in another tab; and a party hidden from its players or shown to them, on its open journal
+     at the Gamemaster's seat. It mends none of these: a page that asks more often is told the same.
      Older than this batch. Found planning item 106. In no batch yet.
 207. **An answered save that stays on the page:** once the game answers a roll, its result is
      written first, and then, in no transaction with it, the save that was asked is closed and the

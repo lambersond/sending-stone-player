@@ -5,6 +5,7 @@ import {
   canSee,
   characterEnds,
   distributeAmong,
+  hiddenFromPlayers,
   partySheetView,
   partyTooLarge,
   sendParties,
@@ -108,7 +109,7 @@ export async function partyNotesAccess(
   return {
     campaignId: found.campaign.id,
     groupId: found.entry.id,
-    private: Object.keys(found.entry.access ?? {}).length === 0,
+    private: hiddenFromPlayers(found.entry),
     writer: seat.role === 'player' ? seat.actorId : null,
   }
 }
@@ -177,9 +178,7 @@ export async function getGroupView(
     }),
     // Only the Gamemaster is told of a group no player may see, as only they may open it.
     ...(seat.role === 'gm' &&
-      Object.keys(entry.access ?? {}).length === 0 && {
-        private: true as const,
-      }),
+      hiddenFromPlayers(entry) && { private: true as const }),
     ...(moves && { moves }),
   }
 }

@@ -92,6 +92,15 @@ In the table's, the party's and the notes':
 A party's sheet goes by the campaign's version (`src/db/party.ts:131`), so it's quick while its
 table is. A book of notes has its own (`src/lib/routes/notes-routes.ts:144-145`), and rests while
 nobody writes in it.
+Changed on December 25, 2026 to match the build: a party hidden from all its players in Foundry, or
+shown to one again, moves its book's version too (`saveGroup`, `src/db/campaign-events.ts`). Foundry
+posts a party and its journal one after the other: the party first, or the journal where that had
+just changed by itself. A Gamemaster's page that read the journal between those two said that no
+player can see it, and went on offering New, Edit and Delete, as the party's post moved only the
+campaign's version. It's one of the misses that ROADMAP item 206 listed, older than this batch, and
+three times as likely for a page that asks each second. An end-to-end run met it
+(`partynotes-e2e.mjs`, part 8), whose check now waits for "Read only" too: the page may have the
+second post only a question later.
 
 **A companion's pane keeps its 3 seconds, and is read at once as its table hears of a change.** So
 it's as quick as its table, for about what it costs today. The table draws the pane, and holds the

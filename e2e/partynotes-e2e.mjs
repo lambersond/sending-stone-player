@@ -343,6 +343,8 @@ part('8. private')
   await description(gm)
   const gmJ = await open(gm.page)
   await gmJ.getByText(`No player can see ${PARTY} in Foundry, so its notes aren’t shared.`, { exact: true }).waitFor({ timeout: 15_000 })
+  // Foundry tells of its journal and of the party in two posts, and the page may ask between them: it has both a question later.
+  await header(gmJ).getByText('Read only', { exact: true }).waitFor({ timeout: 15_000 })
   const offers = async () => ({
     readOnly: await header(gmJ).getByText('Read only', { exact: true }).isVisible(),
     newNote: await button(contentsPane(gmJ), 'New note').count(), newChapter: await button(contentsPane(gmJ), 'New chapter').count(),

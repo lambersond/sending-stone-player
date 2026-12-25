@@ -33,6 +33,11 @@ so an item from it is named with its number when it was built, which may since b
   app's host says that the old page has gone, as `vercel.json`, new, asks it to for this one
   question: that's still to be seen on the live site. A roll that Foundry had already taken as its
   page closed is still lost. With any module. (app, item 106)
+- **A party's journal that no player can see is read only, as it says.** Once the last player who
+  could see a party in Foundry no longer can, the journal that the Gamemaster has open in the app
+  says so, and can only be read. Now and then it said so but went on offering New note, Edit and
+  Delete, which the app then refused, until something in the journal changed; and once a player
+  could see the party again, it could stay read only just as long. With any module. (app, item 206)
 
 ### Enhancements
 
