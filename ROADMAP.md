@@ -955,7 +955,10 @@ word. That day too, with 22 released, 23 was set on the owner's word, to be buil
     v0.61.0.
 18. Item 106, Ably, changes pushed to the pages and the module instead of polled: set on 2026-11-30,
     on the owner's word, before v1.0, and on 2026-12-14 moved after 19 to 21, on the owner's word,
-    while the owner weighs its calls.
+    while the owner weighs its calls. Begun on 2026-12-24, on the owner's word ("Both merged start
+    next batch of work"), and planned in [docs/plans/batch-18/](docs/plans/batch-18/README.md): the
+    app's own questions made cheaper and then asked sooner, which is most of what Ably would bring,
+    and Ably itself once enough tables play for it to pay. Its choices are with the owner.
 19. Items 147 and 148, the toasts and the layers: the turn's toast over the rows of tabs, and menus
     and popovers under the toasts: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 20. Items 150 and 135, a transformation's or a summoning's creature at each seat: the tray's words
@@ -1104,16 +1107,19 @@ in the list rather than in a toast, are done, in [CHANGELOG.md](CHANGELOG.md)'s 
 
 Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its item 5.
 
-106. **Ably, changes pushed to the pages and the module instead of polled:** the app publishes each
-     change to Ably after its database write, rendered for each seat on a channel only that seat's
-     token may open, and the pages and the module are told instead of asking. Ably's presence (its
-     list of who is connected) replaces the "seen" writes and the heartbeats' writes, though
-     heartbeats are still sent for the app's features. An older module or app goes on polling.
-     Projected, light / heavy: stage A, Ably for changes and presence with the writes as today, 10k
-     to 14k / 46k to 61k; stage B, with leaner writes, 5k to 7k / 22k to 29k; stage C, with each
-     roll as one read and one write and its result and chat line in one batch, 4k to 5k / 13k to
-     19k. Each range runs from a session of saves alone, the profile the stand-in drove, to the
-     real-play estimate. These count Prisma calls: if Prisma bills statements (the baseline of
+106. **Ably, changes pushed to the pages and the module instead of polled.** Planned on 2026-12-25
+     in [docs/plans/batch-18/](docs/plans/batch-18/README.md), whose design and figures, measured on
+     working copies of the app, take the place of those below: in it Ably only says that something
+     changed, none of its scripts are needed, and the module stays as it is. As first designed, the
+     app publishes each change to Ably after its database write, rendered for each seat on a channel
+     only that seat's token may open, and the pages and the module are told instead of asking.
+     Ably's presence (its list of who is connected) replaces the "seen" writes and the heartbeats'
+     writes, though heartbeats are still sent for the app's features. An older module or app goes on
+     polling. Projected, light / heavy: stage A, Ably for changes and presence with the writes as
+     today, 10k to 14k / 46k to 61k; stage B, with leaner writes, 5k to 7k / 22k to 29k; stage C,
+     with each roll as one read and one write and its result and chat line in one batch, 4k to 5k /
+     13k to 19k. Each range runs from a session of saves alone, the profile the stand-in drove, to
+     the real-play estimate. These count Prisma calls: if Prisma bills statements (the baseline of
      item 105, v1.x's item 5), stage A is about 1.3 times as much, and stage C built the plain
      Prisma way about 28k to 31k at heavy. Under 25k a session at heavy in real play needs stage C,
      though stage B with item 105's card-edit change comes near it; under 12k at heavy is not robust
@@ -1649,6 +1655,35 @@ one box for its creatures and nothing changed in what can be set, is done, in
      marks dnd5e's copy as the constant companion (`e2e/constant-e2e.mjs`, item 189) or reads a held
      part's own roll (`e2e/summons-e2e.mjs`, part 8b, item 187). In no batch yet.
 
+**Found while planning Batch 18**
+
+206. **What an open page misses until something else changes.** Each of these is written without
+     moving the version a page compares, so the page is told that nothing is new: how far the chat
+     was read on another device (`markChatRead`, `src/db/characters.ts:186`); whether a character
+     may still write its notes, on an open journal, once it leaves or joins the campaign's list; a
+     party hidden from its players or shown to them, on its open journal at the Gamemaster's seat;
+     and, in the strip of characters also played, a linked character's typed-dice switch, and an ask
+     that waits as Foundry closes. Batch 18's plan mends one more of the kind, a character given
+     another actor in another tab, and none of these: a page that asks more often is told the same.
+     Older than this batch. Found planning item 106. In no batch yet.
+207. **An answered save that stays on the page:** once the game answers a roll, its result is
+     written first, and then, in no transaction with it, the save that was asked is closed and the
+     campaign's version moved (`recordCommandResult` and `recordRollResult`,
+     `src/db/roll-requests.ts:606-668`). Where one of the later writes fails, the open pages aren't
+     told, and nothing makes up for it: the module sends the result again, but the roll is no longer
+     waiting, so nothing more is written. A Gamemaster's roll isn't marked as theirs then either.
+     Rare; read from the code, not tried. Found planning item 106. In no batch yet.
+208. **Two small ones, read and not tried:** two chat messages of the very same millisecond can
+     change places from one read to the next, as the chat is put in order by its time alone
+     (`src/db/table.ts:580`); and a server started by `next start` makes two database clients, as
+     `src/clients/prisma.ts` keeps its one across reloads only in development. Found planning
+     item 106. In no batch yet.
+209. **dnd5e 6.1.x in the module's harness:** its runs under dnd5e 6 are at 6.0.5 (`DND5E6_TAG`, the
+     module's `test/pins.env`), and 6.1.2, of 2026-11-26, is the latest release. Its one breaking
+     change, that an activity's message is now set up asynchronously, was read to touch only the
+     harness's stand-ins. Moving the pin is a change to the module's tests alone, with nothing to
+     release. Told to the owner on 2026-12-21, beside item 106's questions. In no batch yet.
+
 ## v1.0
 
 The major release of the app and the module, once the work planned before it is done and the
@@ -1686,29 +1721,32 @@ campaigns, their secrets and every flag under it, and installs follow its manife
    Action no longer pushes the end back either (its read passes `disableRefresh`), and the table's
    polls still do. Found planning item 62.
 5. **The quick wins, fewer database calls without a new service** (item 105 before v1.0, moved on
-   2026-11-27, on the owner's word): the owner's figure is 400k to 1M Prisma Postgres operations for
-   a 4-hour session of six. Today's code, measured live against the stand-in Foundry with the real
-   module and projected to 4 hours, makes 207k Prisma calls light and 337k to 367k heavy (five
-   players' tables and the Gamemaster's seat page open all session, a party sheet for an hour; light
-   is 20 rolls a player and one group request an hour, heavy 120 and 10). Of those, about 177k at
-   either profile are asking for news while nothing happens: 77k is the module's wait for commands,
-   held open by the app while it checks the database every second, and 99k the pages' polls that
-   find nothing new. Real play, with about one more change a roll (attack and damage cards, uses
-   spent), combat, more follow reads, and at heavy extra phones, long waits and presence marks from
-   several running copies of the app, is estimated at about 245k light and 415k to 580k heavy. The
-   owner's figures fit code from before v0.48, whose real play projects to about 370k light and 540k
-   to 740k heavy. Since v0.61, a player's whole table read also reads its seat's loans (`seatLoans`,
-   one `characterLoan.findMany`, and up to two more where it has links), and a guest's seat at a
-   lent character's page its loan (`heldLoan`) on every poll: neither is in these figures. Before
-   this is planned, a real session at the table is to be baselined: the Prisma console's count for
-   it against its projection. That can also settle whether Prisma bills SQL statements (about 1.29 a
-   Prisma call, measured) or Prisma calls, as the app has been on the database's pooler since
-   v0.55.0's work went live (through Accelerate a Prisma call was one operation), but only if the
-   app counts its own calls, which it doesn't today; without that count, a baseline may only narrow
-   it. The changes take light from 207k to 68k, and heavy from 337k (367k at most) to 165k (187k at
-   most), projected; in real play about 100k light and 233k heavy, the heavy figure before extra
-   phones and long waits. Each change below gives its saving on top of those before it (light /
-   heavy, projected), then its cost to players:
+   2026-11-27, on the owner's word). Most of it is taken up, some of it built otherwise, by batch
+   18's first stage, planned on 2026-12-25
+   ([docs/plans/batch-18/questions.md](docs/plans/batch-18/questions.md)), whose figures were
+   measured; whether it goes in before v1.0 is with the owner. As it stood: the owner's figure is
+   400k to 1M Prisma Postgres operations for a 4-hour session of six. Today's code, measured live
+   against the stand-in Foundry with the real module and projected to 4 hours, makes 207k Prisma
+   calls light and 337k to 367k heavy (five players' tables and the Gamemaster's seat page open all
+   session, a party sheet for an hour; light is 20 rolls a player and one group request an hour,
+   heavy 120 and 10). Of those, about 177k at either profile are asking for news while nothing
+   happens: 77k is the module's wait for commands, held open by the app while it checks the database
+   every second, and 99k the pages' polls that find nothing new. Real play, with about one more
+   change a roll (attack and damage cards, uses spent), combat, more follow reads, and at heavy
+   extra phones, long waits and presence marks from several running copies of the app, is estimated
+   at about 245k light and 415k to 580k heavy. The owner's figures fit code from before v0.48, whose
+   real play projects to about 370k light and 540k to 740k heavy. Since v0.61, a player's whole
+   table read also reads its seat's loans (`seatLoans`, one `characterLoan.findMany`, and up to two
+   more where it has links), and a guest's seat at a lent character's page its loan (`heldLoan`) on
+   every poll: neither is in these figures. Before this is planned, a real session at the table is
+   to be baselined: the Prisma console's count for it against its projection. That can also settle
+   whether Prisma bills SQL statements (about 1.29 a Prisma call, measured) or Prisma calls, as the
+   app has been on the database's pooler since v0.55.0's work went live (through Accelerate a Prisma
+   call was one operation), but only if the app counts its own calls, which it doesn't today;
+   without that count, a baseline may only narrow it. The changes take light from 207k to 68k, and
+   heavy from 337k (367k at most) to 165k (187k at most), projected; in real play about 100k light
+   and 233k heavy, the heavy figure before extra phones and long waits. Each change below gives its
+   saving on top of those before it (light / heavy, projected), then its cost to players:
    - The session cookie cache at 15 minutes, not 60 s (`AUTH_CACHE_MAX_AGE=900`, an environment
      variable read in `src/auth-session.ts`): 2.8k / 2.8k; a session ended elsewhere still reads
      pages for up to 15 minutes, loosening v0.50's sign-in checks (owner's call).
