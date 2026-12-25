@@ -8,7 +8,8 @@ import {
   ROLLS_PER_MINUTE,
 } from '@/constants/sending-stone'
 import { PRUNE_EVERY } from '@/db/constants'
-import { goneKey, ifThere } from '@/db/taken'
+import { goneKey } from '@/db/taken'
+import { attempt } from '@/lib/attempt'
 import { switchOn } from '@/utils/features'
 import { commandPayload, keptLabel } from '@/utils/requests/payloads'
 import { seatListed } from '@/utils/roster'
@@ -118,11 +119,9 @@ const LOAN_KEY = 'roll_request_loanId_fkey'
 
 /**
  * Hold what a seat sent for the module to fetch, as a RollRequest of its seat's, made now; and let
- * the seat's older ones go, as only the latest are asked after, at most once every PRUNE_EVERY per
- * server. The Gamemaster's moves the campaign's version, which is how the character's player's page
- * learns there is one to show (src/db/table-check.ts). A guest's (item 107) names its
- * loan, so that the loan's end drops it while it's still waiting: one sent as its loan ends, after
- * the seat was read, is refused as the campaign gone is, and the page's next poll finds no seat.
+ * the seat's older ones go. A guest's (item 107) names its loan, so that the loan's end drops it
+ * while it's still waiting: one sent as its loan ends, after the seat was read, is refused as the
+ * campaign gone is, and the page's next poll finds no seat.
  * @param row - Its campaign and actor, then the rest of the row, in the order it's written.
  * @returns The row's id, or that it couldn't be held.
  */
@@ -134,18 +133,15 @@ export async function holdCommand(
   const { campaignId, actorId, ...rest } = row
   let made: { id: string }
   try {
-    made = await prisma.rollRequest.create({
-      data: {
-        campaignId,
-        characterId: seat.characterId,
-        role: seat.role,
-        requestedById: seat.userId,
-        ...(seat.guest && { loanId: seat.guest.loanId }),
-        actorId,
-        ...rest,
-        createdAt: new Date(now),
-      },
-      select: { id: true },
+    made = await writeRow(seat, {
+      campaignId,
+      characterId: seat.characterId,
+      role: seat.role,
+      requestedById: seat.userId,
+      ...(seat.guest && { loanId: seat.guest.loanId }),
+      actorId,
+      ...rest,
+      createdAt: new Date(now),
     })
   } catch (error) {
     if (goneKey(error) === LOAN_KEY) {
@@ -153,23 +149,52 @@ export async function holdCommand(
     }
     throw error
   }
-  // Once it's held, never before: a view read between the two would say the new version without it.
-  if (seat.role === 'gm') {
-    await ifThere(
-      prisma.campaign.update({
-        where: { id: campaignId },
-        data: { version: { increment: 1 } },
-        select: { id: true },
-      }),
-    )
-  }
-  const whose = seat.characterId ?? `${campaignId}:${actorId}`
-  if (due(pruned, whose, PRUNE_EVERY, now)) {
-    await prisma.rollRequest.deleteMany({
-      where: { ...madeBy(seat), createdAt: { lt: ago(now, ROLLS_KEPT_FOR) } },
-    })
-  }
+  await pruneRows(seat, row, now)
   return { id: made.id }
+}
+
+/**
+ * Write a seat's row. The Gamemaster's moves its campaign's version too, which is how the page of
+ * the character's player learns that there's one to show (src/db/table-check.ts). Both are written
+ * or neither, so that no page has the new version without the roll, and none is held whose sender
+ * was told that it failed, and sends it again.
+ */
+async function writeRow(
+  seat: SheetSeat,
+  data: Prisma.RollRequestUncheckedCreateInput,
+): Promise<{ id: string }> {
+  const held = prisma.rollRequest.create({ data, select: { id: true } })
+  if (seat.role !== 'gm') return held
+  const [made] = await prisma.$transaction([
+    held,
+    prisma.campaign.update({
+      where: { id: data.campaignId },
+      data: { version: { increment: 1 } },
+      select: { id: true },
+    }),
+  ])
+  return made
+}
+
+/**
+ * Let a seat's rows go that are too old to be asked after, at most once every PRUNE_EVERY per
+ * server. What was just sent is held by then, so a failure is only logged: said to have failed, it
+ * would be sent again, and made twice.
+ */
+async function pruneRows(
+  seat: SheetSeat,
+  { campaignId, actorId }: CommandRow,
+  now: number,
+): Promise<void> {
+  const whose = seat.characterId ?? `${campaignId}:${actorId}`
+  if (!due(pruned, whose, PRUNE_EVERY, now)) return
+  await attempt(
+    () =>
+      prisma.rollRequest.deleteMany({
+        where: { ...madeBy(seat), createdAt: { lt: ago(now, ROLLS_KEPT_FOR) } },
+      }),
+    'Failed to clear the older rolls of a character',
+  )
 }
 
 /**

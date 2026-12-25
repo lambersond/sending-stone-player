@@ -45,7 +45,7 @@ import {
   shapedSheet,
 } from '@/mocks/sending-stone'
 import { toCommand } from '@/utils/requests/commands'
-import { prismaMock } from '@/utils/test-utils-node'
+import { prismaMock, runTransactions } from '@/utils/test-utils-node'
 import type { SheetSeat } from '@/types/character'
 import type { RollRequestInput } from '@/types/roll'
 
@@ -192,6 +192,9 @@ const asked = (fields: object = {}) => ({
   closedAt: null,
   ...fields,
 })
+
+// A roll of the Gamemaster's is held in one step with its campaign's version (`holdCommand`).
+beforeEach(runTransactions)
 
 describe('db/roll-requests', () => {
   beforeEach(() => {

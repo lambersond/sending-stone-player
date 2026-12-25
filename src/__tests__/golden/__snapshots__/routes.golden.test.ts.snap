@@ -5434,6 +5434,14 @@ exports[`the routes of a companion companion rolls POST, gm: companion rolls POS
     "id": true
    }
   }
+ },
+ {
+  "model": "$transaction",
+  "method": "",
+  "args": [
+   {},
+   {}
+  ]
  }
 ]",
   "headers": {
@@ -7522,6 +7530,14 @@ exports[`the routes of a sheet rolls POST, gm, labelled: rolls POST, gm, labelle
     "id": true
    }
   }
+ },
+ {
+  "model": "$transaction",
+  "method": "",
+  "args": [
+   {},
+   {}
+  ]
  }
 ]",
   "headers": {

@@ -10,7 +10,7 @@ import {
   partyStash,
   sheetItem,
 } from '@/mocks/sending-stone'
-import { prismaMock } from '@/utils/test-utils-node'
+import { prismaMock, runTransactions } from '@/utils/test-utils-node'
 import type { SheetSeat } from '@/types/character'
 import type { RollRequestInput, TransferInput } from '@/types/roll'
 
@@ -149,6 +149,9 @@ const pending = (transfer: TransferInput, ms = 1000): Held => ({
   createdAt: ago(ms),
   transfer,
 })
+
+// A roll of the Gamemaster's is held in one step with its campaign's version (`holdCommand`).
+beforeEach(runTransactions)
 
 describe('db/transfers, createTransferRequest', () => {
   beforeEach(() => {

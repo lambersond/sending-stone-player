@@ -10,7 +10,7 @@ import {
   purse,
   shapedSheet,
 } from '@/mocks/sending-stone'
-import { prismaMock } from '@/utils/test-utils-node'
+import { prismaMock, runTransactions } from '@/utils/test-utils-node'
 import type { SheetSeat } from '@/types/character'
 import type { CoinsInput, RollRequestInput } from '@/types/roll'
 
@@ -110,6 +110,9 @@ const given = ({
 }
 /** What was stored for the module to fetch. */
 const created = () => prismaMock.rollRequest.create.mock.calls[0][0].data
+
+// A roll of the Gamemaster's is held in one step with its campaign's version (`holdCommand`).
+beforeEach(runTransactions)
 
 describe('db/coins, createCoinsRequest, from module 0.49.0', () => {
   beforeEach(() => {

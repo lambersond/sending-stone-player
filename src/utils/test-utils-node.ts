@@ -319,6 +319,14 @@ const modelMethods = (model: string, rows: Row[]) => {
   }
 }
 
+/** Has `$transaction` run what it's given over the mock: a callback, or a list of writes. */
+export const runTransactions = () => {
+  prismaMock.$transaction.mockImplementation((async (run: unknown) =>
+    typeof run === 'function'
+      ? run(prismaMock)
+      : Promise.all(run as Promise<unknown>[])) as never)
+}
+
 /** A model's name in the schema (`RollRequest`), as the client names it (`rollRequest`). */
 const clientName = (model: string) =>
   `${model.charAt(0).toLowerCase()}${model.slice(1)}`
@@ -408,10 +416,7 @@ export const prismaFake = (rows: Record<string, Row[]>) => {
       )
     }
   }
-  prismaMock.$transaction.mockImplementation((async (run: unknown) =>
-    typeof run === 'function'
-      ? run(prismaMock)
-      : Promise.all(run as Promise<unknown>[])) as never)
+  runTransactions()
   return {
     /** Each model's rows, as the calls left them. */
     tables,

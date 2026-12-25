@@ -5,7 +5,7 @@ import { Prisma } from '@prisma/client'
 import { due, holdCommand, madeBy } from './commands'
 import { ROLLS_KEPT_FOR } from '@/constants/sending-stone'
 import { PRUNE_EVERY } from '@/db/constants'
-import { prismaMock } from '@/utils/test-utils-node'
+import { prismaMock, runTransactions } from '@/utils/test-utils-node'
 import type { SheetSeat } from '@/types/character'
 
 describe('db/commands', () => {
@@ -88,6 +88,7 @@ describe("db/commands, holdCommand, from item 107 at a guest's seat too", () => 
 
   beforeEach(() => {
     prismaMock.rollRequest.create.mockResolvedValue({ id: 'r1' } as any)
+    runTransactions()
   })
 
   it.each([
@@ -130,21 +131,57 @@ describe("db/commands, holdCommand, from item 107 at a guest's seat too", () => 
     expect(prismaMock.rollRequest.deleteMany).toHaveBeenCalledTimes(8)
   })
 
-  it("moves the campaign's version for the Gamemaster's alone, once it's held, so that the character's player's page asks for it", async () => {
-    await holdCommand(player, row, NOW)
-    await holdCommand(guest, row, NOW)
-    expect(prismaMock.campaign.update).not.toHaveBeenCalled()
+  it("clears a seat's older rows after what it sent is held, whose id it answers even where that fails", async () => {
+    const down = new Error('db down')
+    prismaMock.rollRequest.deleteMany.mockRejectedValueOnce(down)
+    const logged = jest.spyOn(console, 'error').mockImplementation(() => {})
 
-    await holdCommand(gm, row, NOW)
+    await expect(
+      holdCommand({ ...player, characterId: 'char-unpruned' }, row, NOW),
+    ).resolves.toEqual({ id: 'r1' })
+
+    expect(logged).toHaveBeenCalledWith(expect.any(String), down)
+    logged.mockRestore()
+    expect(
+      prismaMock.rollRequest.create.mock.invocationCallOrder[0],
+    ).toBeLessThan(
+      prismaMock.rollRequest.deleteMany.mock.invocationCallOrder[0],
+    )
+  })
+
+  it("holds the Gamemaster's with its campaign's version moved, both or neither, so that the character's player's page asks for it", async () => {
+    prismaMock.rollRequest.create.mockReturnValue('its row' as any)
+    prismaMock.campaign.update.mockReturnValue('its version' as any)
+    prismaMock.$transaction.mockResolvedValueOnce([{ id: 'r1' }, { id: 'c1' }])
+
+    await expect(holdCommand(gm, row, NOW)).resolves.toEqual({ id: 'r1' })
+
+    expect(prismaMock.$transaction.mock.calls).toEqual([
+      [['its row', 'its version']],
+    ])
     expect(prismaMock.campaign.update).toHaveBeenCalledWith({
       where: { id: 'c1' },
       data: { version: { increment: 1 } },
       select: { id: true },
     })
-    const held = prismaMock.rollRequest.create.mock.invocationCallOrder.at(-1)
-    const [moved] = prismaMock.campaign.update.mock.invocationCallOrder
-    expect(held).toBeLessThan(moved)
+
+    const down = new Error('db down')
+    prismaMock.$transaction.mockRejectedValueOnce(down)
+    await expect(holdCommand(gm, row, NOW)).rejects.toBe(down)
   })
+
+  it.each([
+    ["a player's", player],
+    ["a guest's", guest],
+  ])(
+    'moves no version for %s, whose own page has it already',
+    async (_, seat) => {
+      await holdCommand(seat, row, NOW)
+
+      expect(prismaMock.$transaction).not.toHaveBeenCalled()
+      expect(prismaMock.campaign.update).not.toHaveBeenCalled()
+    },
+  )
 
   it("refuses a guest's row whose loan ended after the seat was read, as a campaign gone is", async () => {
     prismaMock.rollRequest.create.mockRejectedValue(

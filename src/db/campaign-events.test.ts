@@ -2111,6 +2111,7 @@ describe('db/campaign-events', () => {
       expect(prismaMock.chatMessage.upsert).toHaveBeenCalledTimes(moved ? 1 : 0)
       const { data } = prismaMock.campaign.update.mock.calls[0][0]
       expect('version' in data).toBe(moved)
+      expect(data).toHaveProperty('lastSeenAt')
     },
   )
 
@@ -2260,6 +2261,12 @@ describe('db/campaign-events', () => {
       const left = await saving('chat.message.updated', message)
       expect(left).toBeUndefined()
       expect(prismaMock.rollRequest.count).not.toHaveBeenCalled()
+      // The first moved the campaign's version, as it marks the message; the second moved none.
+      expect(
+        prismaMock.campaign.update.mock.calls.map(
+          ([{ data }]) => 'version' in data,
+        ),
+      ).toEqual([true, false])
     })
 
     it("doesn't look up a message that claims nothing, nor unmark it", async () => {
