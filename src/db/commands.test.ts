@@ -2,8 +2,9 @@
  * @jest-environment node
  */
 import { Prisma } from '@prisma/client'
-import { due, holdCommand } from './commands'
+import { due, holdCommand, madeBy } from './commands'
 import { ROLLS_KEPT_FOR } from '@/constants/sending-stone'
+import { PRUNE_EVERY } from '@/db/constants'
 import { prismaMock } from '@/utils/test-utils-node'
 import type { SheetSeat } from '@/types/character'
 
@@ -101,11 +102,32 @@ describe("db/commands, holdCommand, from item 107 at a guest's seat too", () => 
     expect(prismaMock.rollRequest.create.mock.calls).toStrictEqual(
       held(seat, more),
     )
-    expect(prismaMock.rollRequest.deleteMany).toHaveBeenCalledWith({
-      where: expect.objectContaining({
-        createdAt: { lt: new Date(NOW - ROLLS_KEPT_FOR) },
-      }),
-    })
+  })
+
+  it("lets each seat's older rows go at most once every ten minutes", async () => {
+    const at = { campaignId: 'c1', actorId: 'actor-1' }
+    const seats = [
+      { ...player, ...at, characterId: 'char-1' },
+      { ...gm, ...at },
+      { ...gm, ...at, actorId: 'actor-2' },
+      { ...gm, ...at, campaignId: 'c2' },
+    ]
+    const sendAll = async (now: number) => {
+      for (const seat of seats) {
+        const { campaignId, actorId } = seat
+        await holdCommand(seat, { ...row, campaignId, actorId }, now)
+      }
+    }
+    await sendAll(NOW)
+    await sendAll(NOW + PRUNE_EVERY - 1)
+
+    const createdAt = { lt: new Date(NOW - ROLLS_KEPT_FOR) }
+    expect(prismaMock.rollRequest.deleteMany.mock.calls).toEqual(
+      seats.map(seat => [{ where: { ...madeBy(seat), createdAt } }]),
+    )
+
+    await sendAll(NOW + PRUNE_EVERY)
+    expect(prismaMock.rollRequest.deleteMany).toHaveBeenCalledTimes(8)
   })
 
   it("moves the campaign's version for the Gamemaster's alone, once it's held, so that the character's player's page asks for it", async () => {

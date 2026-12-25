@@ -7,6 +7,7 @@ import {
   ROLLS_KEPT_FOR,
   ROLLS_PER_MINUTE,
 } from '@/constants/sending-stone'
+import { PRUNE_EVERY } from '@/db/constants'
 import { goneKey, ifThere } from '@/db/taken'
 import { switchOn } from '@/utils/features'
 import { commandPayload, keptLabel } from '@/utils/requests/payloads'
@@ -109,16 +110,19 @@ function sheetOf(seat: SheetSeat, campaignId: string, actorId: string) {
       })
 }
 
+/** When this server last let each seat's older rows go. */
+const pruned = new Map<string, number>()
+
 /** The key a guest's row names its loan by (item 107), which fails once the loan has gone. */
 const LOAN_KEY = 'roll_request_loanId_fkey'
 
 /**
  * Hold what a seat sent for the module to fetch, as a RollRequest of its seat's, made now; and let
- * the seat's older ones go, as only the latest are asked after. The Gamemaster's moves the
- * campaign's version, which is how the character's player's page learns there is one to show
- * (src/db/table-check.ts). A guest's (item 107) names its loan, so that the loan's end drops it
- * while it's still waiting: one sent as its loan ends, after the seat was read, is refused as the
- * campaign gone is, and the page's next poll finds no seat.
+ * the seat's older ones go, as only the latest are asked after, at most once every PRUNE_EVERY per
+ * server. The Gamemaster's moves the campaign's version, which is how the character's player's page
+ * learns there is one to show (src/db/table-check.ts). A guest's (item 107) names its
+ * loan, so that the loan's end drops it while it's still waiting: one sent as its loan ends, after
+ * the seat was read, is refused as the campaign gone is, and the page's next poll finds no seat.
  * @param row - Its campaign and actor, then the rest of the row, in the order it's written.
  * @returns The row's id, or that it couldn't be held.
  */
@@ -159,9 +163,12 @@ export async function holdCommand(
       }),
     )
   }
-  await prisma.rollRequest.deleteMany({
-    where: { ...madeBy(seat), createdAt: { lt: ago(now, ROLLS_KEPT_FOR) } },
-  })
+  const whose = seat.characterId ?? `${campaignId}:${actorId}`
+  if (due(pruned, whose, PRUNE_EVERY, now)) {
+    await prisma.rollRequest.deleteMany({
+      where: { ...madeBy(seat), createdAt: { lt: ago(now, ROLLS_KEPT_FOR) } },
+    })
+  }
   return { id: made.id }
 }
 

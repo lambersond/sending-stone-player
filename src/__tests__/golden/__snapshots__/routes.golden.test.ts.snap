@@ -5580,21 +5580,6 @@ exports[`the routes of a companion companion rolls POST, gm: companion rolls POS
     "id": true
    }
   }
- },
- {
-  "model": "rollRequest",
-  "method": "deleteMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": "wolfBrakka",
-    "role": "gm",
-    "requestedById": "u-gm",
-    "createdAt": {
-     "lt": "2026-10-03T19:30:00.000Z"
-    }
-   }
-  }
  }
 ]",
   "headers": {
@@ -5755,18 +5740,6 @@ exports[`the routes of a companion companion rolls POST, player: companion rolls
    },
    "select": {
     "id": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "deleteMany",
-  "args": {
-   "where": {
-    "characterId": "char-1",
-    "createdAt": {
-     "lt": "2026-10-03T19:30:00.000Z"
-    }
    }
   }
  }
@@ -7695,21 +7668,6 @@ exports[`the routes of a sheet rolls POST, gm, labelled: rolls POST, gm, labelle
     "id": true
    }
   }
- },
- {
-  "model": "rollRequest",
-  "method": "deleteMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": "thorin",
-    "role": "gm",
-    "requestedById": "u-gm",
-    "createdAt": {
-     "lt": "2026-10-03T19:30:00.000Z"
-    }
-   }
-  }
  }
 ]",
   "headers": {
@@ -7923,18 +7881,6 @@ exports[`the routes of a sheet rolls POST, player, a favorite: rolls POST, playe
     "id": true
    }
   }
- },
- {
-  "model": "rollRequest",
-  "method": "deleteMany",
-  "args": {
-   "where": {
-    "characterId": "char-1",
-    "createdAt": {
-     "lt": "2026-10-03T19:30:00.000Z"
-    }
-   }
-  }
  }
 ]",
   "headers": {
@@ -8138,18 +8084,6 @@ exports[`the routes of a sheet rolls POST, player: rolls POST, player 1`] = `
    },
    "select": {
     "id": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "deleteMany",
-  "args": {
-   "where": {
-    "characterId": "char-1",
-    "createdAt": {
-     "lt": "2026-10-03T19:30:00.000Z"
-    }
    }
   }
  }

@@ -51,6 +51,12 @@ jest.mock(
   '@lambersond/3d-dice-react',
   () => jest.requireActual('@/mocks/dice-renderer').NO_DICE_RENDERER,
 )
+// A seat's older rows are let go at every send here, not once every ten minutes, so that the rows a
+// case writes don't hang on which case ran before it.
+jest.mock('@/db/constants', () => ({
+  ...jest.requireActual('@/db/constants'),
+  PRUNE_EVERY: 0,
+}))
 jest.mock('next/navigation', () => ({
   ...jest.requireActual('next/navigation'),
   useRouter: () => ({
