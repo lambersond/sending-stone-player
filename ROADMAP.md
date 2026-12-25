@@ -958,7 +958,8 @@ word. That day too, with 22 released, 23 was set on the owner's word, to be buil
     while the owner weighs its calls. Begun on 2026-12-24, on the owner's word ("Both merged start
     next batch of work"), and planned in [docs/plans/batch-18/](docs/plans/batch-18/README.md): the
     app's own questions made cheaper and then asked sooner, which is most of what Ably would bring,
-    and Ably itself once enough tables play for it to pay. Its choices are with the owner.
+    and Ably itself once enough tables play for it to pay. The owner answered its choices on
+    2026-12-25 (1A, 2A and 3A): the first two are being built, and Ably waits.
 19. Items 147 and 148, the toasts and the layers: the turn's toast over the rows of tabs, and menus
     and popovers under the toasts: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 20. Items 150 and 135, a transformation's or a summoning's creature at each seat: the tray's words
@@ -1110,37 +1111,37 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its it
 106. **Ably, changes pushed to the pages and the module instead of polled.** Planned on 2026-12-25
      in [docs/plans/batch-18/](docs/plans/batch-18/README.md), whose design and figures, measured on
      working copies of the app, take the place of those below: in it Ably only says that something
-     changed, none of its scripts are needed, and the module stays as it is. As first designed, the
-     app publishes each change to Ably after its database write, rendered for each seat on a channel
-     only that seat's token may open, and the pages and the module are told instead of asking.
-     Ably's presence (its list of who is connected) replaces the "seen" writes and the heartbeats'
-     writes, though heartbeats are still sent for the app's features. An older module or app goes on
-     polling. Projected, light / heavy: stage A, Ably for changes and presence with the writes as
-     today, 10k to 14k / 46k to 61k; stage B, with leaner writes, 5k to 7k / 22k to 29k; stage C,
-     with each roll as one read and one write and its result and chat line in one batch, 4k to 5k /
-     13k to 19k. Each range runs from a session of saves alone, the profile the stand-in drove, to
-     the real-play estimate. These count Prisma calls: if Prisma bills statements (the baseline of
-     item 105, v1.x's item 5), stage A is about 1.3 times as much, and stage C built the plain
-     Prisma way about 28k to 31k at heavy. Under 25k a session at heavy in real play needs stage C,
-     though stage B with item 105's card-edit change comes near it; under 12k at heavy is not robust
-     with any transport, as the writes alone for 2,400 rolls come to about 10k. Since v0.61, these
+     changed, none of its scripts are needed, and the module stays as it is. On 2026-12-25 the owner
+     chose the cheaper questions, asked every second while people play, before v1.0, and Ably once
+     enough tables play for it to pay (1A, 2A and 3A there). As first designed, the app publishes
+     each change to Ably after its database write, rendered for each seat on a channel only that
+     seat's token may open, and the pages and the module are told instead of asking. Ably's presence
+     (its list of who is connected) replaces the "seen" writes and the heartbeats' writes, though
+     heartbeats are still sent for the app's features. An older module or app goes on polling.
+     Projected, light / heavy: stage A, Ably for changes and presence with the writes as today, 10k
+     to 14k / 46k to 61k; stage B, with leaner writes, 5k to 7k / 22k to 29k; stage C, with each
+     roll as one read and one write and its result and chat line in one batch, 4k to 5k / 13k to
+     19k. Each range runs from a session of saves alone, the profile the stand-in drove, to the
+     real-play estimate. These count Prisma calls: if Prisma bills statements (the baseline of item
+     105, v1.x's item 5), stage A is about 1.3 times as much, and stage C built the plain Prisma way
+     about 28k to 31k at heavy. Under 25k a session at heavy in real play needs stage C, though
+     stage B with item 105's card-edit change comes near it; under 12k at heavy is not robust with
+     any transport, as the writes alone for 2,400 rolls come to about 10k. Since v0.61, these
      figures leave out what lending added: a player's seat's loans (`seatLoans`), read on each whole
      table read; a guest's loan (`heldLoan`), read at every poll; and the writes of a guest's own
-     chat-read mark for a lent character. The design keeps these safeguards:
-     - the database claim stays, as the module claims each pushed command by its id before making
-       it, so two Gamemaster tabs never make one twice and a reload doesn't lose one still waiting;
-     - publishes are retried, and each page checks its version every 2 minutes and on waking;
-     - states that change with time (live or offline, a roll lost or expired) are worked out on the
-       page;
-     - a write a minute marks the module live, so the app's own checks never wait on Ably;
-     - a fallback polls every 15 to 30 s, not every 3, and raises an alert;
-     - who is who comes only from the client id the server puts on each token;
-     - tokens are revocable, and revoked on leave, removal or a seat change, and from v0.61 a
-       guest's for a lent character as its loan ends, however it ends;
-     - the chat-read mark, and from v0.61 a guest's own for a lent character
-       (`markLentChatReadUpTo`, `src/app/characters/actions.ts`), is written when the page hides or
-       at most every 5 minutes, from a Route Handler on the cookie session, so another device's
-       unread count lags up to 5 minutes.
+     chat-read mark for a lent character. The design keeps these safeguards: - the database claim
+     stays, as the module claims each pushed command by its id before making it, so two Gamemaster
+     tabs never make one twice and a reload doesn't lose one still waiting; - publishes are retried,
+     and each page checks its version every 2 minutes and on waking; - states that change with time
+     (live or offline, a roll lost or expired) are worked out on the page; - a write a minute marks
+     the module live, so the app's own checks never wait on Ably; - a fallback polls every 15 to 30
+     s, not every 3, and raises an alert; - who is who comes only from the client id the server puts
+     on each token; - tokens are revocable, and revoked on leave, removal or a seat change, and from
+     v0.61 a guest's for a lent character as its loan ends, however it ends; - the chat-read mark,
+     and from v0.61 a guest's own for a lent character (`markLentChatReadUpTo`,
+     `src/app/characters/actions.ts`), is written when the page hides or at most every 5 minutes,
+     from a Route Handler on the cookie session, so another device's unread count lags up to 5
+     minutes.
 
      About six to ten weeks for stage A across both repositories, and a few weeks more for each of
      stages B and C (a rougher estimate): an Ably fake in both test harnesses first, then the pages

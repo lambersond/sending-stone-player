@@ -28,6 +28,11 @@ it's 620 new lines, 360 changed, and an outside service in players' browsers. It
 
 ## Your three choices
 
+**You answered on December 25, 2026: 1A, 2A and 3A.** So stages 1 and 2 are built now, for the
+release before 1.0, and Ably waits until enough tables play. Your one yes or no, whether [the
+setting](#what-only-you-can-look-up) is there, is still to come: piece 1.0 waits for it, and nothing
+else does.
+
 Answer by letter. Our pick is first in each, so "1A, 2A, 3A" is answer enough, with one yes or no
 that only you can give: [is a certain setting there](#what-only-you-can-look-up)? A **weekly table**
 is five players and a Gamemaster, four hours a week. In **light** play each player rolls 20 times an
