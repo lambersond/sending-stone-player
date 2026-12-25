@@ -267,7 +267,7 @@ const wide = (width: number) =>
 const scrolled = () => document.querySelector('[data-scroller]')?.scrollTop ?? 0
 const box = (y: number, height: number) => DOMRect.fromRect({ y, height })
 
-// The game is asked after a request once a second.
+// The game is asked after a request twice a second.
 const SOON = { timeout: 5000 }
 
 const Observer = globalThis.ResizeObserver

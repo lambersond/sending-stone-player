@@ -305,7 +305,7 @@ part('7. access taken away')
   await bob.page.getByText("This party sheet isn't available").waitFor({ timeout: 20_000 })
   const took = Date.now() - at
   const notesNow = [await call(bob.page, `${API.bob}/notes`), await call(bob.page, `${API.bob}/notes?version=1&live=0`), await call(bob.page, API.bob), await call(bob.page, `${API.bob}/notes/order`, { method: 'PUT', body: { chapterId: null, ids: [wolves.id], stamp: 'g:0' } })]
-  check(took < 8000 && notesNow.every(r => r.status === 404) && await journalCard(bob.page).count() === 0 && await journalOf(bob.page, JOURNAL).count() === 0,
+  check(took < 6000 && notesNow.every(r => r.status === 404) && await journalCard(bob.page).count() === 0 && await journalOf(bob.page, JOURNAL).count() === 0,
     `Bob made None on the party in Foundry: his party page says it isn't available within a poll (${took} ms), every way to its notes answers 404, an order's too, and his page shows no journal (${notesNow.map(r => r.status)})`)
   startFetching()
   await until(() => writeRows().some(w => w.noteId === wolves.id && w.status === 'failed'), "Bob's change refused", 30_000)

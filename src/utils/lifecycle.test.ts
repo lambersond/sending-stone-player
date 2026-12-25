@@ -168,7 +168,7 @@ describe('utils/lifecycle, follow', () => {
       [{ id: 'req-hp', status: 'done', requestId: 'req-hp' }],
     ])
   })
-  it('settles a request the game answered though its callback throws on it, asked after once, not once a second (ROADMAP item 44)', async () => {
+  it('settles a request the game answered though its callback throws on it, asked after once and no more (ROADMAP item 44)', async () => {
     jest
       .mocked(fetch)
       .mockResolvedValueOnce(respond(202, { id: 'req-hp' }))

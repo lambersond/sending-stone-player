@@ -467,7 +467,7 @@ if (NEW) {
   const tabletSwitch = tablet.page.getByRole('dialog', { name: 'Settings' }).getByRole('switch', { name: MANUAL, exact: true })
   const shownAt = Date.now()
   await until(() => tabletSwitch.isChecked(), 'the tablet to follow', 10_000)
-  check(await tabletSwitch.isChecked(), `the 768 page, open meanwhile, shows it on within ${((Date.now() - shownAt) / 1000).toFixed(1)} s, a poll being 3 s`)
+  check(await tabletSwitch.isChecked(), `the 768 page, open meanwhile, shows it on within ${((Date.now() - shownAt) / 1000).toFixed(1)} s, a poll being 1 s`)
   await phone.page.reload()
   await phone.page.getByRole('region', { name: 'Character' }).getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
   cog = await cogOf(phone.page)
