@@ -209,7 +209,7 @@ const pruned = new Map<string, number>()
  * A campaign's dishes due to be handed over: waiting, or handed over and their answer overdue.
  * @param now - The time it's read at, in milliseconds.
  */
-function dishesDue(
+export function dishesDue(
   campaignId: string,
   now: number,
 ): Prisma.CookbookDishWhereInput {

@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import { OPTIONS, POST } from './route'
+import { anythingWaits } from '@/db/bridge-look'
 import { findEventCampaign } from '@/db/campaigns'
 import { anyDishDue, claimDishes } from '@/db/cookbook'
 import { claimNoteWrites } from '@/db/note-sync'
@@ -20,6 +21,7 @@ import type { RollCommand } from '@/utils/requests/types'
 
 guardNoDb()
 
+jest.mock('@/db/bridge-look', () => ({ anythingWaits: jest.fn() }))
 jest.mock('@/db/campaigns', () => ({ findEventCampaign: jest.fn() }))
 jest.mock('@/db/cookbook', () => ({
   anyDishDue: jest.fn(),
@@ -135,6 +137,8 @@ describe('app/api/bridge/commands', () => {
       .mocked(findEventCampaign)
       .mockResolvedValue({ id: 'c1', helloSession: 's1' })
     given(true, false)
+    // Something may wait at each look, so each has the claims themselves say.
+    jest.mocked(anythingWaits).mockResolvedValue(true)
     jest.mocked(findClaimCampaign).mockResolvedValue(read)
     jest.mocked(claimRollRequests).mockResolvedValue([])
     jest.mocked(claimNoteWrites).mockResolvedValue([])
@@ -722,8 +726,29 @@ describe('app/api/bridge/commands', () => {
       expect(claimRollRequests).toHaveBeenCalledTimes(21)
       // The campaign is read once a check, for all its claims.
       expect(findClaimCampaign).toHaveBeenCalledTimes(21)
-      // Which characters are open is read again each time it's checked, as rolls are.
-      expect(openActorIds).toHaveBeenCalledTimes(21)
+      // Which characters are open is read as it begins, and again before each claim.
+      expect(openActorIds).toHaveBeenCalledTimes(22)
+    })
+
+    it('only looks, once a second, while nothing waits, then hands over what does', async () => {
+      jest.mocked(anythingWaits).mockResolvedValue(false)
+      jest.mocked(claimRollRequests).mockResolvedValue([command])
+      let answered: Response | undefined
+      void post().then(response => (answered = response))
+
+      await jest.advanceTimersByTimeAsync(9900)
+      expect(answered).toBeUndefined()
+      expect(anythingWaits).toHaveBeenCalledTimes(10)
+      expect(anythingWaits).toHaveBeenCalledWith('c1', ['thorin'])
+      expect(findClaimCampaign).not.toHaveBeenCalled()
+      expect(openActorIds).toHaveBeenCalledTimes(1)
+
+      jest.mocked(anythingWaits).mockResolvedValue(true)
+      await jest.advanceTimersByTimeAsync(100)
+      await expect(answered?.json()).resolves.toEqual({
+        commands: [command],
+        open: ['thorin'],
+      })
     })
 
     it('answers early, with no rolls, once a character opens or closes, saying which are open now', async () => {
@@ -735,7 +760,7 @@ describe('app/api/bridge/commands', () => {
       let answered: Response | undefined
       void post().then(response => (answered = response))
 
-      await jest.advanceTimersByTimeAsync(1500)
+      await jest.advanceTimersByTimeAsync(500)
       expect(answered).toBeUndefined()
 
       await jest.advanceTimersByTimeAsync(500)
@@ -744,7 +769,7 @@ describe('app/api/bridge/commands', () => {
         open: ['balin'],
       })
       // None is handed over once it's seen to change, which the answer would carry.
-      expect(claimRollRequests).toHaveBeenCalledTimes(2)
+      expect(claimRollRequests).toHaveBeenCalledTimes(1)
     })
 
     it('answers early when one character closes as another opens, though as many are open', async () => {
@@ -763,23 +788,37 @@ describe('app/api/bridge/commands', () => {
       })
     })
 
-    it('asks for a retry, handing over nothing, when it cannot read again which characters are open', async () => {
-      const consoleError = jest
-        .spyOn(console, 'error')
-        .mockImplementation(() => {})
-      jest
-        .mocked(openActorIds)
-        .mockResolvedValueOnce(['thorin'])
-        .mockRejectedValueOnce(new Error('db down'))
-      let answered: Response | undefined
-      void post().then(response => (answered = response))
+    it.each([
+      [
+        'look whether anything waits',
+        () =>
+          jest.mocked(anythingWaits).mockRejectedValue(new Error('db down')),
+      ],
+      [
+        'read again which characters are open',
+        () =>
+          jest
+            .mocked(openActorIds)
+            .mockResolvedValueOnce(['thorin'])
+            .mockRejectedValueOnce(new Error('db down')),
+      ],
+    ])(
+      'asks for a retry, handing over nothing, when it cannot %s',
+      async (_, fail) => {
+        const consoleError = jest
+          .spyOn(console, 'error')
+          .mockImplementation(() => {})
+        fail()
+        let answered: Response | undefined
+        void post().then(response => (answered = response))
 
-      await jest.advanceTimersByTimeAsync(1000)
+        await jest.advanceTimersByTimeAsync(1000)
 
-      expect(answered?.status).toBe(500)
-      expect(claimRollRequests).toHaveBeenCalledTimes(1)
-      consoleError.mockRestore()
-    })
+        expect(answered?.status).toBe(500)
+        expect(claimRollRequests).not.toHaveBeenCalled()
+        consoleError.mockRestore()
+      },
+    )
 
     it('hands over nothing to a fetch given up on, which would lose it', async () => {
       const controller = new AbortController()
@@ -798,6 +837,26 @@ describe('app/api/bridge/commands', () => {
         open: ['thorin'],
       })
       expect(claimRollRequests).toHaveBeenCalledTimes(3)
+      expect(anythingWaits).toHaveBeenCalledTimes(3)
+    })
+
+    it('claims nothing for a fetch given up on since its look', async () => {
+      const controller = new AbortController()
+      jest
+        .mocked(openActorIds)
+        .mockResolvedValueOnce(['thorin'])
+        .mockImplementationOnce(async () => {
+          controller.abort()
+          return ['thorin']
+        })
+
+      const response = await post(poll, {}, controller.signal)
+
+      await expect(response.json()).resolves.toEqual({
+        commands: [],
+        open: ['thorin'],
+      })
+      expect(claimRollRequests).not.toHaveBeenCalled()
     })
   })
 

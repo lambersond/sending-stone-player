@@ -498,6 +498,14 @@ export async function getRollRequestView(
   })
 }
 
+/** The rolls, and all else a seat sends, that wait for the module's fetch and haven't run out. */
+export function rollsWaiting(now: number): Prisma.RollRequestWhereInput {
+  return {
+    status: 'pending',
+    createdAt: { gt: ago(now, ROLL_PENDING_FOR) },
+  }
+}
+
 /**
  * Hand the module the rolls waiting for its game, oldest first, marking them fetched. Two fetches
  * at once, as from a Gamemaster's two tabs, never take the same roll: only rows still waiting are
@@ -553,8 +561,7 @@ export async function claimRollRequests(
   const waiting = await prisma.rollRequest.findMany({
     where: {
       campaignId,
-      status: 'pending',
-      createdAt: { gt: ago(now, ROLL_PENDING_FOR) },
+      ...rollsWaiting(now),
       OR: [
         { role: 'player', ...notWithheld },
         ...(gmRolls
@@ -817,9 +824,34 @@ export async function noteTableOpen(characterId: string): Promise<void> {
  * lately, and from item 107 those lent to another player whose own character's is open, so that
  * either of a guest's pages counts both as at the table.
  */
-function tableOpen(now: number): Prisma.CharacterWhereInput {
+export function tableOpen(now: number): Prisma.CharacterWhereInput {
   const lately = { tableSeenAt: { gt: ago(now, OPEN_WITHIN) } }
   return { OR: [lately, { loan: { is: { guestCharacter: { is: lately } } } }] }
+}
+
+/**
+ * The characters `tableOpen` leaves out. Said outright, never as its NOT: an own mark never made is
+ * unset, of which SQL's NOT says neither yes nor no, and the character would be in neither.
+ */
+export function tableClosed(now: number): Prisma.CharacterWhereInput {
+  const notLately = {
+    OR: [
+      // Prisma's filter for an unset field.
+      { tableSeenAt: null },
+      { tableSeenAt: { lte: ago(now, OPEN_WITHIN) } },
+    ],
+  }
+  return {
+    AND: [
+      notLately,
+      {
+        OR: [
+          { loan: { is: null } },
+          { loan: { is: { guestCharacter: { is: notLately } } } },
+        ],
+      },
+    ],
+  }
 }
 
 /**

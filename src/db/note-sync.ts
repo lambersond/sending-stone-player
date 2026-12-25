@@ -339,6 +339,21 @@ async function mirrorPages(
 /** When this server last pruned each campaign's made changes as the module fetched them. */
 const pruned = new Map<string, number>()
 
+/** Changes and orders due to be handed over: waiting, or handed over and their answer overdue. */
+export function notesDue(
+  now: number,
+): Prisma.JournalWriteWhereInput & Prisma.JournalOrderWhereInput {
+  return {
+    OR: [
+      { status: 'pending' },
+      {
+        status: 'claimed',
+        claimedAt: { lt: new Date(now - ROLL_ANSWER_WITHIN) },
+      },
+    ],
+  }
+}
+
 /** A change or an order the claim may hand over, oldest first across both. */
 type Due = {
   table: 'write' | 'order'
@@ -389,15 +404,7 @@ export async function claimNoteWrites(
   ) {
     return []
   }
-  const due: Prisma.JournalWriteWhereInput & Prisma.JournalOrderWhereInput = {
-    OR: [
-      { status: 'pending' },
-      {
-        status: 'claimed',
-        claimedAt: { lt: new Date(now - ROLL_ANSWER_WITHIN) },
-      },
-    ],
-  }
+  const due = notesDue(now)
   const whose: Prisma.JournalWriteWhereInput & Prisma.JournalOrderWhereInput = {
     OR: [
       { seat: 'player' },

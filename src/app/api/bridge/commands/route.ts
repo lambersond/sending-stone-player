@@ -8,6 +8,7 @@ import {
   COMMANDS_QUIET_WAIT,
   REFUSAL,
 } from '@/constants/sending-stone'
+import { anythingWaits } from '@/db/bridge-look'
 import { findEventCampaign } from '@/db/campaigns'
 import { anyDishDue, claimDishes } from '@/db/cookbook'
 import { claimNoteWrites } from '@/db/note-sync'
@@ -24,9 +25,7 @@ import { cors, notSetUp, refuse } from '@/lib/routes/bridge-http'
 import { toForgeGameUrl } from '@/schemas/campaign'
 import { commandsPollSchema } from '@/schemas/roll-request'
 import { pause } from '@/utils/lifecycle'
-import type { DishCommand } from '@/types/cookbook'
-import type { NoteCommand } from '@/types/notes'
-import type { RollCommand } from '@/utils/requests/types'
+import type { HandedCommand, HeldFetch } from './types'
 
 // Where the Gamemaster's module fetches what players ask its game to do: for now, rolls made here,
 // for the game to make with the dice the player rolled. The module fetches from the Gamemaster's
@@ -166,7 +165,7 @@ const tooLarge = (request: Request, headers: Headers) =>
  */
 const answer = (
   headers: Headers,
-  commands: (RollCommand | NoteCommand | DishCommand)[],
+  commands: HandedCommand[],
   open: string[],
   wait?: number,
   quiet?: number,
@@ -237,7 +236,12 @@ async function commandsFor(
         )
       : unavailable(request, headers)
   }
-  return holdForCommands(request, headers, claim, readOpen, began)
+  const look = () =>
+    attempt(
+      () => anythingWaits(campaignId, began),
+      'Failed to look for players’ rolls',
+    )
+  return holdForCommands(request, headers, { look, claim, readOpen }, began)
 }
 
 /**
@@ -245,13 +249,13 @@ async function commandsFor(
  * dishes from the Magical Recipe Book, from module 0.38.0, are handed over after the rolls, but
  * claimed first: each handed to an answer that's lost is handed over again, and a roll never is,
  * so a failure claiming them must come before any roll is taken. The campaign is read once for
- * all three, as a held fetch checks about once a second.
+ * all three.
  */
 function claimAll(
   campaignId: string,
   session: string,
   dishesEnabled: boolean,
-): Promise<(RollCommand | NoteCommand | DishCommand)[] | undefined> {
+): Promise<HandedCommand[] | undefined> {
   return attempt(async () => {
     const campaign = await findClaimCampaign(campaignId)
     const dishes = dishesEnabled
@@ -269,34 +273,52 @@ function claimAll(
 /**
  * A fetch held open while one of the campaign's players has their table open, until a command
  * comes, so it reaches the game at once, or until the hold is over; answered early, with none,
- * where a character opened or closed meanwhile, or the fetch was given up on.
+ * where a character opened or closed meanwhile, or the fetch was given up on. Each time round it
+ * only looks whether any of that has happened, and nearly always nothing has.
+ * @param began - The characters open as the fetch began.
  */
 async function holdForCommands(
   request: Request,
   headers: Headers,
-  claim: () => Promise<(RollCommand | NoteCommand | DishCommand)[] | undefined>,
-  readOpen: () => Promise<string[] | undefined>,
+  held: HeldFetch,
   began: string[],
 ): Promise<Response> {
   const until = Date.now() + COMMANDS_HOLD
-  for (;;) {
-    // Rolls handed to a fetch that was given up on, as when its page closed, would be lost.
-    if (request.signal.aborted) return answer(headers, [], began)
-    const commands = await claim()
-    if (!commands) return unavailable(request, headers)
-    if (commands.length > 0 || Date.now() >= until) {
-      return answer(headers, commands, began)
-    }
+  while (!request.signal.aborted) {
+    const waits = await held.look()
+    if (waits === undefined) return unavailable(request, headers)
+    const answered =
+      waits && (await answerWaiting(request, headers, held, began))
+    if (answered) return answered
+    if (Date.now() >= until) break
     await pause(
       Math.min(COMMANDS_CHECK_EVERY, until - Date.now()),
       request.signal,
     )
-    if (request.signal.aborted) continue
-    // A character opened or closed meanwhile: the module is told at once.
-    const open = await readOpen()
-    if (!open) return unavailable(request, headers)
-    if (!sameIds(open, began)) return answer(headers, [], open)
   }
+  return answer(headers, [], began)
+}
+
+/**
+ * What a held fetch is answered once its look finds something: the characters open now, where one
+ * opened or closed meanwhile, so the module is told at once, or else the commands it takes; nothing
+ * where there are none after all, as when another fetch took them, for it to be held on.
+ */
+async function answerWaiting(
+  request: Request,
+  headers: Headers,
+  { claim, readOpen }: HeldFetch,
+  began: string[],
+): Promise<Response | undefined> {
+  // Read before any rolls are handed over, which a failure after would lose.
+  const open = await readOpen()
+  if (!open) return unavailable(request, headers)
+  if (!sameIds(open, began)) return answer(headers, [], open)
+  // Rolls handed to a fetch that was given up on, as when its page closed, would be lost.
+  if (request.signal.aborted) return answer(headers, [], began)
+  const commands = await claim()
+  if (!commands) return unavailable(request, headers)
+  return commands.length > 0 ? answer(headers, commands, began) : undefined
 }
 
 /** Whether two sorted lists of ids are the same. */

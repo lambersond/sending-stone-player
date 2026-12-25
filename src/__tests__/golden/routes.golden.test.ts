@@ -59,6 +59,7 @@ import * as charactersPage from '@/app/characters/page'
 import * as joinPage from '@/app/join/[code]/page'
 import * as rootLayout from '@/app/layout'
 import * as loginPage from '@/app/login/page'
+import { anythingWaits } from '@/db/bridge-look'
 import { claimDishes } from '@/db/cookbook'
 import { claimNoteWrites } from '@/db/note-sync'
 import { notePlayersSeen, noteTableOpen } from '@/db/roll-requests'
@@ -432,10 +433,12 @@ beforeEach(async () => {
   resetPrisma()
   fake = prismaFake(world())
   // The server's own throttles, noted once at this time, so that no test's calls hang on which
-  // ran before it: each test then finds the campaign's players, Thorin's table and its dishes'
-  // and notes' pruning noted a moment ago, as a server running for a while would.
+  // ran before it: each test then finds the campaign's players, Thorin's table, a held fetch's
+  // claims and its dishes' and notes' pruning noted a moment ago, as a server running for a while
+  // would.
   await notePlayersSeen('c1')
   await noteTableOpen('char-1')
+  await anythingWaits('c1', [])
   await claimDishes('c1', 's1', null)
   await claimNoteWrites('c1', 's1', null)
   jest.clearAllMocks()
@@ -1728,13 +1731,17 @@ const MODULE_ROUTES: Case[] = [
       }),
     undefined,
     rows => {
-      rows.campaign[0].playersSeenAt = ago(5000)
       Object.assign(rows.rollRequest[0], {
         createdAt: ago(5000),
         status: 'pending',
         result: null,
         claimedAt: null,
         session: null,
+      })
+      Object.assign(rows.campaign[0], {
+        playersSeenAt: ago(5000),
+        // As the fetch's look asks whether any waits (src/db/bridge-look.ts).
+        rollRequests: rows.rollRequest,
       })
     },
   ],
