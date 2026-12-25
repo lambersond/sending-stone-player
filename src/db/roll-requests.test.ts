@@ -1,6 +1,7 @@
 /**
  * @jest-environment node
  */
+import { Prisma } from '@prisma/client'
 import {
   claimRollRequests,
   createRollRequest,
@@ -2294,36 +2295,24 @@ describe('db/roll-requests', () => {
   describe('noteTableOpen', () => {
     it("notes a character's table open at most once every five seconds, in the database", async () => {
       await noteTableOpen('char-seen')
-      // With every character lent to its player through it (item 107), under one AND with the
-      // throttle's own OR, neither overwriting the other.
-      expect(prismaMock.character.updateMany).toHaveBeenCalledWith({
-        where: {
-          AND: [
-            {
-              OR: [
-                { id: 'char-seen' },
-                { loan: { is: { guestCharacterId: 'char-seen' } } },
-              ],
-            },
-            {
-              OR: [{ tableSeenAt: null }, { tableSeenAt: { lt: ago(5000) } }],
-            },
-          ],
-        },
+      // By its id, one statement: one lent to its player counts by this row too (`tableOpen`).
+      expect(prismaMock.character.update).toHaveBeenCalledWith({
+        where: { id: 'char-seen' },
         data: { tableSeenAt: new Date(NOW) },
+        select: { id: true },
       })
 
       jest.setSystemTime(NOW + 4900)
       await noteTableOpen('char-seen')
-      expect(prismaMock.character.updateMany).toHaveBeenCalledTimes(1)
+      expect(prismaMock.character.update).toHaveBeenCalledTimes(1)
 
       await noteTableOpen('char-other')
-      expect(prismaMock.character.updateMany).toHaveBeenCalledTimes(2)
+      expect(prismaMock.character.update).toHaveBeenCalledTimes(2)
 
       jest.setSystemTime(NOW + 5000)
       await noteTableOpen('char-seen')
-      expect(prismaMock.character.updateMany).toHaveBeenCalledTimes(3)
-      expect(prismaMock.character.updateMany).toHaveBeenLastCalledWith(
+      expect(prismaMock.character.update).toHaveBeenCalledTimes(3)
+      expect(prismaMock.character.update).toHaveBeenLastCalledWith(
         expect.objectContaining({
           data: { tableSeenAt: new Date(NOW + 5000) },
         }),
@@ -2347,7 +2336,17 @@ describe('db/roll-requests', () => {
         where: {
           campaignId: 'c1',
           actorId: { not: null },
-          tableSeenAt: { gt: ago(15_000) },
+          OR: [
+            { tableSeenAt: { gt: ago(15_000) } },
+            // One lent to another player, by that player's own character's page (item 107).
+            {
+              loan: {
+                is: {
+                  guestCharacter: { is: { tableSeenAt: { gt: ago(15_000) } } },
+                },
+              },
+            },
+          ],
         },
         orderBy: { actorId: 'asc' },
         take: 200,
@@ -2359,25 +2358,35 @@ describe('db/roll-requests', () => {
   describe('notePlayersSeen', () => {
     it('notes players present at most once every half minute', async () => {
       await notePlayersSeen('c-seen')
-      expect(prismaMock.campaign.updateMany).toHaveBeenCalledWith({
-        where: {
-          id: 'c-seen',
-          OR: [{ playersSeenAt: null }, { playersSeenAt: { lt: ago(30_000) } }],
-        },
+      expect(prismaMock.campaign.update).toHaveBeenCalledWith({
+        where: { id: 'c-seen' },
         data: { playersSeenAt: new Date(NOW) },
+        select: { id: true },
       })
 
       jest.setSystemTime(NOW + 29_000)
       await notePlayersSeen('c-seen')
-      expect(prismaMock.campaign.updateMany).toHaveBeenCalledTimes(1)
+      expect(prismaMock.campaign.update).toHaveBeenCalledTimes(1)
 
       await notePlayersSeen('c-other')
-      expect(prismaMock.campaign.updateMany).toHaveBeenCalledTimes(2)
+      expect(prismaMock.campaign.update).toHaveBeenCalledTimes(2)
 
       jest.setSystemTime(NOW + 30_000)
       await notePlayersSeen('c-seen')
-      expect(prismaMock.campaign.updateMany).toHaveBeenCalledTimes(3)
+      expect(prismaMock.campaign.update).toHaveBeenCalledTimes(3)
     })
+  })
+
+  it('notes neither a character nor a campaign deleted meanwhile, which is no failure', async () => {
+    const gone = new Prisma.PrismaClientKnownRequestError('Not found', {
+      code: 'P2025',
+      clientVersion: '6',
+    })
+    prismaMock.character.update.mockRejectedValueOnce(gone)
+    prismaMock.campaign.update.mockRejectedValueOnce(gone)
+
+    await expect(noteTableOpen('char-gone')).resolves.toBeUndefined()
+    await expect(notePlayersSeen('c-gone')).resolves.toBeUndefined()
   })
 })
 

@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 import { Prisma } from '@prisma/client'
-import { goneKey, isTaken } from './taken'
+import { goneKey, ifThere, isTaken } from './taken'
 
 /** Prisma's error for a query the database refused, as its engine gives it. */
 const refused = (code: string, meta: Record<string, unknown>) =>
@@ -51,6 +51,15 @@ describe('db/taken', () => {
       ['no error at all', undefined],
     ])('names none for %s', (_, error) => {
       expect(goneKey(error)).toBeUndefined()
+    })
+  })
+
+  describe('ifThere', () => {
+    it('lets a row that has gone pass (P2025), and no other refusal', async () => {
+      const gone = refused('P2025', { modelName: 'Character' })
+      await expect(ifThere(Promise.resolve({}))).resolves.toBeUndefined()
+      await expect(ifThere(Promise.reject(gone))).resolves.toBeUndefined()
+      await expect(ifThere(Promise.reject(LOAN_GONE))).rejects.toBe(LOAN_GONE)
     })
   })
 })

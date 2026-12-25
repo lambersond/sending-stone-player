@@ -584,7 +584,7 @@ describe('app/api/characters/[id]/table, a guest at a character lent to them, fr
       },
       { sheetVersion: undefined },
     )
-    // Noted through the guest's own character, so either of their pages notes both.
+    // Noted through the guest's own character, so either of their pages counts both.
     expect(noteTableOpen).toHaveBeenCalledWith('char-bilbo')
 
     jest.mocked(heldLoan).mockResolvedValue(undefined)

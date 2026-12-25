@@ -10095,9 +10095,26 @@ exports[`the routes of the module commands POST, cold: commands POST, cold 1`] =
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:45.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:45.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -10383,9 +10400,26 @@ exports[`the routes of the module commands POST, held, a roll waiting: commands 
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:45.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:45.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -10720,9 +10754,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:45.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:45.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -10947,9 +10998,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:46.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:46.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:46.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -11174,9 +11242,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:47.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:47.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:47.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -11401,9 +11486,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:48.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:48.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:48.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -11628,9 +11730,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:49.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:49.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:49.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -11855,9 +11974,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:50.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:50.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:50.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -12082,9 +12218,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:51.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:51.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:51.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -12309,9 +12462,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:52.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:52.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:52.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -12536,9 +12706,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:53.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:53.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:53.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -12763,9 +12950,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:54.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:54.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:54.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -12990,9 +13194,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:55.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:55.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:55.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -13217,9 +13438,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:56.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:56.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:56.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -13444,9 +13682,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:57.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:57.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:57.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -13671,9 +13926,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:58.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:58.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:58.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -13898,9 +14170,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:59.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:59.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:59.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -14125,9 +14414,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:30:00.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:30:00.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:00.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -14352,9 +14658,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:30:01.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:30:01.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:01.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -14579,9 +14902,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:30:02.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:30:02.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:02.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -14806,9 +15146,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:30:03.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:30:03.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:03.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -15033,9 +15390,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:30:04.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:30:04.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:04.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -15260,9 +15634,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:30:05.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:30:05.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:05.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -15582,9 +15973,26 @@ exports[`the routes of the module commands POST, off: commands POST, off 1`] = `
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:45.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:45.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"

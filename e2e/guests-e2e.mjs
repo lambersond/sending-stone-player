@@ -91,8 +91,9 @@ const loans = () => JSON.parse(sql(`select coalesce(json_agg(l)::text, '[]') fro
 const ends = () => JSON.parse(sql(`select coalesce(json_agg(e)::text, '[]') from (select "characterId", "guestCharacterId", "byGm" from character_loan_end where "characterId" = '${THORIN}') e`))
 const requests = () => Number(sql(`select count(*) from roll_request where "campaignId" = '${A}'`))
 const rollRow = id => JSON.parse(sql(`select row_to_json(r)::text from (select id, kind, status, role, "characterId", "requestedById", "loanId" from roll_request ${id ? `where id = '${id}'` : `where "campaignId" = '${A}' order by "createdAt" desc limit 1`}) r`) || 'null')
-/** Whether a character's table was noted open in the last 15 seconds, as the module counts it at the table. */
-const fresh = id => sql(`select coalesce(("tableSeenAt" > now() - interval '15 seconds')::text, 'false') from "character" where id = '${id}'`) === 'true'
+/** Whether a character's table was noted open in the last 15 seconds, or its guest's own character's, as the module counts it at the table. */
+const fresh = id => sql(`select coalesce((greatest(c."tableSeenAt", g."tableSeenAt") > now() - interval '15 seconds')::text, 'false') from "character" c
+  left join character_loan l on l."characterId" = c.id left join "character" g on g.id = l."guestCharacterId" where c.id = '${id}'`) === 'true'
 const madeFor = id => W.messages.contents.find(m => m.flags?.['sending-stone']?.request === id)
 const force = (who, value) => who.page.evaluate(v => { globalThis.__random ??= Math.random; Math.random = () => (v - 0.5) / 20 }, value)
 /** What has focus: its accessible name where it has one, else its words. */
@@ -341,7 +342,7 @@ check(readOf('character_loan') !== carolRead && readOf('character_loan') !== '' 
 // and Vex's page isn't open, so either of her pages counts both (G5 has the other way round).
 sql(`update "character" set "tableSeenAt" = now() - interval '1 hour' where id = '${VEX}'`)
 await until(() => fresh(VEX), 'Vex\'s table to be noted open from Thorin\'s page', 20_000).catch(() => {})
-check(fresh(VEX) && fresh(THORIN), 'Vex\'s tableSeenAt kept fresh with only Thorin\'s page open, as Thorin\'s is')
+check(fresh(VEX) && fresh(THORIN), 'Vex counted open with only Thorin\'s page open, as Thorin is')
 await carol.character()
 
 // =================================================================================================
@@ -427,7 +428,7 @@ await snap(said, 'g5-strip-turn', strip(said), ['Thorin', 'Asked for a Dexterity
 await carol.page.goto('about:blank')
 sql(`update "character" set "tableSeenAt" = now() - interval '1 hour' where id = '${THORIN}'`)
 await until(() => fresh(THORIN), 'Thorin\'s table to be noted open', 20_000).catch(() => {})
-check(fresh(THORIN) && fresh(VEX), 'Thorin\'s tableSeenAt kept fresh with only Vex\'s page open, as Vex\'s is')
+check(fresh(THORIN) && fresh(VEX), 'Thorin counted open with only Vex\'s page open, as Vex is')
 // The save and the fight over, for the pages that follow.
 await W.cards.deleteMessage(card)
 game.combats.delete('fight')

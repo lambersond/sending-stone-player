@@ -51,7 +51,7 @@ export async function tableResponse(
   // Whoever is at the table may roll, so the Gamemaster's module waits for their rolls; and while
   // a character's player has it open, the module waits for their answers to what Midi-QOL asks of
   // it, which the Gamemaster's page at it never says. A guest's page (item 107) notes it through
-  // their own character, so either of their pages notes both. A failure to note either is only
+  // their own character, so either of their pages counts both. A failure to note either is only
   // logged.
   const { campaignId } = seat
   const characterId = seat.guest?.via.id ?? seat.characterId
