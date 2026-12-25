@@ -1,4 +1,4 @@
-import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
+import { createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 
 // A campaign's secret is chosen by its Gamemaster, who may reuse it across the campaigns in one
 // world (the module sends one secret for all of them), so it is stored only as a slow, salted hash.
@@ -48,6 +48,37 @@ export async function verifySecret(
     p: Number(p),
   })
   return timingSafeEqual(actual, expected)
+}
+
+/** Each stored hash this server has proven a secret right against, with a digest of that secret. */
+const proven = new Map<string, Buffer>()
+
+/** The digests' key, this server's own: made as it starts, and kept nowhere. */
+const PROVEN_KEY = randomBytes(32)
+
+/** The most hashes remembered: each a campaign whose Foundry has posted since the server began. */
+const MOST_PROVEN = 1000
+
+/**
+ * As `verifySecret`, its slow check left out where this server has made it before of the same
+ * secret against the same hash: the module sends its secret with every post, and each check costs
+ * tens of milliseconds. What's remembered is that the two match, never whom to trust: the caller
+ * still reads the stored hash at each post, and a secret changed is another hash, so it counts at
+ * once. A wrong secret is never remembered, and is checked in full each time.
+ */
+export async function proveSecret(
+  secret: string,
+  hash: string,
+): Promise<boolean> {
+  const digest = createHmac('sha256', PROVEN_KEY).update(secret).digest()
+  const held = proven.get(hash)
+  if (held && timingSafeEqual(held, digest)) return true
+  if (!(await verifySecret(secret, hash))) return false
+  // The oldest goes first, as a map keeps its keys in the order they came.
+  const [oldest] = proven.keys()
+  if (proven.size >= MOST_PROVEN) proven.delete(oldest)
+  proven.set(hash, digest)
+  return true
 }
 
 /** The secret a request carries as `Authorization: Bearer <secret>`. */

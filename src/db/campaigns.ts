@@ -10,6 +10,7 @@ import { attempt } from '@/lib/attempt'
 import {
   generateInviteCode,
   hashSecret,
+  proveSecret,
   verifySecret,
 } from '@/lib/campaign-secret'
 import { toChoice } from '@/utils/campaign-choice'
@@ -473,7 +474,7 @@ export async function findEventCampaign(
     select: { id: true, secretHash: true, helloSession: true },
   })
   if (bound?.secretHash) {
-    return (await verifySecret(secret, bound.secretHash))
+    return (await proveSecret(secret, bound.secretHash))
       ? { id: bound.id, helloSession: bound.helloSession ?? undefined }
       : wrongSecret([bound.id])
   }
