@@ -741,7 +741,7 @@ export const ATTACK_MODE = /^[A-Za-z][\w-]{0,31}$/
  * at once, with when to ask again.
  */
 export const COMMANDS_HOLD = 20_000
-export const COMMANDS_CHECK_EVERY = 1000
+export const COMMANDS_CHECK_EVERY = 500
 export const COMMANDS_COLD_WAIT = 10_000
 /** When rolls are turned off for the campaign, how long before the module asks again. */
 export const COMMANDS_OFF_WAIT = 60_000

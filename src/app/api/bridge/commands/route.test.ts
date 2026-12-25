@@ -218,7 +218,7 @@ describe('app/api/bridge/commands', () => {
     let answered: Response | undefined
     void post().then(response => (answered = response))
 
-    await jest.advanceTimersByTimeAsync(500)
+    await jest.advanceTimersByTimeAsync(400)
     expect(answered).toBeUndefined()
     await jest.advanceTimersByTimeAsync(1000)
     await expect(answered?.json()).resolves.toEqual({
@@ -259,7 +259,7 @@ describe('app/api/bridge/commands', () => {
     let answered: Response | undefined
     void post().then(response => (answered = response))
 
-    await jest.advanceTimersByTimeAsync(500)
+    await jest.advanceTimersByTimeAsync(400)
     expect(answered).toBeUndefined()
     await jest.advanceTimersByTimeAsync(1000)
     await expect(answered?.json()).resolves.toEqual({
@@ -300,7 +300,7 @@ describe('app/api/bridge/commands', () => {
     let answered: Response | undefined
     void post().then(response => (answered = response))
 
-    await jest.advanceTimersByTimeAsync(500)
+    await jest.advanceTimersByTimeAsync(400)
     expect(answered).toBeUndefined()
     await jest.advanceTimersByTimeAsync(1000)
     await expect(answered?.json()).resolves.toEqual({
@@ -342,7 +342,7 @@ describe('app/api/bridge/commands', () => {
     let answered: Response | undefined
     void post().then(response => (answered = response))
 
-    await jest.advanceTimersByTimeAsync(500)
+    await jest.advanceTimersByTimeAsync(400)
     expect(answered).toBeUndefined()
     await jest.advanceTimersByTimeAsync(1000)
     await expect(answered?.json()).resolves.toEqual({
@@ -384,7 +384,7 @@ describe('app/api/bridge/commands', () => {
     let answered: Response | undefined
     void post().then(response => (answered = response))
 
-    await jest.advanceTimersByTimeAsync(500)
+    await jest.advanceTimersByTimeAsync(400)
     expect(answered).toBeUndefined()
     await jest.advanceTimersByTimeAsync(1000)
     await expect(answered?.json()).resolves.toEqual({
@@ -480,7 +480,7 @@ describe('app/api/bridge/commands', () => {
       let answered: Response | undefined
       void post().then(response => (answered = response))
 
-      await jest.advanceTimersByTimeAsync(500)
+      await jest.advanceTimersByTimeAsync(400)
       expect(answered).toBeUndefined()
       await jest.advanceTimersByTimeAsync(1000)
       await expect(answered?.json()).resolves.toEqual({
@@ -562,7 +562,7 @@ describe('app/api/bridge/commands', () => {
       let answered: Response | undefined
       void post().then(response => (answered = response))
 
-      await jest.advanceTimersByTimeAsync(500)
+      await jest.advanceTimersByTimeAsync(400)
       expect(answered).toBeUndefined()
       await jest.advanceTimersByTimeAsync(1000)
       await expect(answered?.json()).resolves.toEqual({
@@ -699,7 +699,7 @@ describe('app/api/bridge/commands', () => {
       let answered: Response | undefined
       void post().then(response => (answered = response))
 
-      await jest.advanceTimersByTimeAsync(1500)
+      await jest.advanceTimersByTimeAsync(900)
       expect(answered).toBeUndefined()
       expect(claimRollRequests).toHaveBeenCalledTimes(2)
 
@@ -723,14 +723,14 @@ describe('app/api/bridge/commands', () => {
         commands: [],
         open: ['thorin'],
       })
-      expect(claimRollRequests).toHaveBeenCalledTimes(21)
+      expect(claimRollRequests).toHaveBeenCalledTimes(41)
       // The campaign is read once a check, for all its claims.
-      expect(findClaimCampaign).toHaveBeenCalledTimes(21)
+      expect(findClaimCampaign).toHaveBeenCalledTimes(41)
       // Which characters are open is read as it begins, and again before each claim.
-      expect(openActorIds).toHaveBeenCalledTimes(22)
+      expect(openActorIds).toHaveBeenCalledTimes(42)
     })
 
-    it('only looks, once a second, while nothing waits, then hands over what does', async () => {
+    it('only looks, twice a second, while nothing waits, then hands over what does', async () => {
       jest.mocked(anythingWaits).mockResolvedValue(false)
       jest.mocked(claimRollRequests).mockResolvedValue([command])
       let answered: Response | undefined
@@ -738,7 +738,7 @@ describe('app/api/bridge/commands', () => {
 
       await jest.advanceTimersByTimeAsync(9900)
       expect(answered).toBeUndefined()
-      expect(anythingWaits).toHaveBeenCalledTimes(10)
+      expect(anythingWaits).toHaveBeenCalledTimes(20)
       expect(anythingWaits).toHaveBeenCalledWith('c1', ['thorin'])
       expect(findClaimCampaign).not.toHaveBeenCalled()
       expect(openActorIds).toHaveBeenCalledTimes(1)
@@ -760,7 +760,7 @@ describe('app/api/bridge/commands', () => {
       let answered: Response | undefined
       void post().then(response => (answered = response))
 
-      await jest.advanceTimersByTimeAsync(500)
+      await jest.advanceTimersByTimeAsync(400)
       expect(answered).toBeUndefined()
 
       await jest.advanceTimersByTimeAsync(500)
@@ -827,7 +827,7 @@ describe('app/api/bridge/commands', () => {
         response => (answered = response),
       )
 
-      await jest.advanceTimersByTimeAsync(2500)
+      await jest.advanceTimersByTimeAsync(1400)
       expect(claimRollRequests).toHaveBeenCalledTimes(3)
       controller.abort()
       await jest.advanceTimersByTimeAsync(0)
