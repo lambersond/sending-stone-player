@@ -259,6 +259,15 @@ const ids = (found: unknown) => (found as { id: string }[]).map(({ id }) => id)
 /** A journal note's compound key, by the name Prisma gives it. */
 const NOTE_KEY = 'bookId_noteId'
 
+/** The characters a query finds by what it asks of their loan. */
+const byLoan = async (loan: object) =>
+  ids(await prismaMock.character.findMany({ where: { loan } }))
+
+/** What a campaign's read counts of its relations: its rolls as `rolls` says, the rest whole. */
+const counting = (rolls: object) => ({
+  _count: { select: { combats: true, rollRequests: rolls, diceAsks: true } },
+})
+
 describe('prismaFake', () => {
   const rows = () => ({
     campaign: [
@@ -326,6 +335,74 @@ describe('prismaFake', () => {
     await expect(
       prismaMock.campaign.findUniqueOrThrow({ where: { id: 'c9' } }),
     ).rejects.toMatchObject({ code: 'P2025' })
+  })
+
+  it('tells a relation that holds a row from one that holds none, or that a row never says', async () => {
+    prismaFake({
+      character: [
+        { id: 'lent', loan: { id: 'loan-1' } },
+        { id: 'taken-back', loan: null },
+        { id: 'never-lent' },
+      ],
+    })
+
+    expect(await byLoan({ is: null })).toEqual(['taken-back', 'never-lent'])
+    expect(await byLoan({ isNot: null })).toEqual(['lent'])
+    expect(await byLoan({ is: { id: 'loan-1' } })).toEqual(['lent'])
+    expect(await byLoan({ isNot: { id: 'loan-1' } })).toEqual([
+      'taken-back',
+      'never-lent',
+    ])
+  })
+
+  it("counts a row's relations where a query asks, each only what its own count asks for", async () => {
+    prismaFake({
+      campaign: [{ id: 'c1' }, { id: 'c2' }],
+      combat: [
+        { id: 'f1', campaignId: 'c1' },
+        { id: 'f2', campaignId: 'c2' },
+        { id: 'f3', campaignId: 'c1' },
+      ],
+      rollRequest: [
+        { id: 'r1', campaignId: 'c1', role: 'gm' },
+        { id: 'r2', campaignId: 'c1', role: 'player' },
+        { id: 'r3', campaignId: 'c2', role: 'gm' },
+      ],
+    })
+    const byGm = counting({ where: { role: 'gm' } })
+
+    // None of the dice asks, whose rows weren't given.
+    expect(
+      await prismaMock.campaign.findUnique({
+        where: { id: 'c1' },
+        select: byGm,
+      }),
+    ).toEqual({
+      id: 'c1',
+      _count: { combats: 2, rollRequests: 1, diceAsks: 0 },
+    })
+    expect(await prismaMock.campaign.findMany({ select: byGm })).toEqual([
+      expect.objectContaining({ id: 'c1' }),
+      { id: 'c2', _count: { combats: 1, rollRequests: 1, diceAsks: 0 } },
+    ])
+    // A `where` left undefined asks for nothing, so all are counted, as Prisma counts them.
+    expect(
+      await prismaMock.campaign.findFirst({
+        select: counting({ where: undefined }),
+      }),
+    ).toMatchObject({ _count: { rollRequests: 2 } })
+    expect(
+      await prismaMock.campaign.findFirst({
+        where: { id: 'c9' },
+        select: byGm,
+      }),
+    ).toBeNull()
+    expect(await prismaMock.campaign.findFirst()).toEqual({ id: 'c1' })
+    await expect(
+      prismaMock.campaign.findFirst({
+        select: { _count: { select: { dragons: true } } } as never,
+      }),
+    ).rejects.toThrow('campaign has no rows in dragons')
   })
 
   it('takes and skips, in the order given', async () => {

@@ -336,6 +336,9 @@ database. In the throwaway 15 of the routes' 141 cases changed, and 7 of the 23 
 Write each again with its piece's commit; the refusals' and the wire's shouldn't move. **Their
 world's campaign** (`routes.golden.test.ts:162`) needs a `_count` and its players, as in the patch,
 or "player, unchanged" shows nothing of 1a.
+Changed on December 25, 2026 to match the build: that world needs its players alone. The stand-in
+database counts its rows, by the relations the schema has, so no `_count` is written by hand, and
+the reads of what the world has none of (saves asked, the Gamemaster's rolls, loans) left the lists.
 
 **The proof that matters most,** before 1a, 1b, 1e and 1g are merged: make random campaigns in a
 scratch database, with rows of every kind in every state, stop the clock, and ask the app at bd9e543
