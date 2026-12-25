@@ -33,9 +33,9 @@ import type { Claimed, HandedCommand, HeldFetch } from './types'
 // browser, as it posts events, and only once this app has said it has commands, in its answer to
 // the module's hello or heartbeat. See the module's PROTOCOL.md.
 //
-// While one of the campaign's players has their table open, a fetch is held open until a roll
-// comes, so it reaches the game at once. Otherwise it's answered at once, saying when to ask
-// again, so a game nobody is playing at costs little.
+// While one of the campaign's players has their table open, or had it open lately, a fetch is held
+// open until a roll comes, so it reaches the game at once. Otherwise it's answered at once, saying
+// when to ask again, so a game nobody is playing at costs little.
 //
 // From this app's round with module 0.27.0, every answer also says which of the campaign's
 // characters are open in the app, `open`, by their actors' ids: the module waits for their
@@ -189,9 +189,9 @@ const answer = (
 
 /**
  * What a fetch for a campaign found is answered: no commands while it takes none, saying when to
- * ask again; else its commands, at once where none of its players has their table open, and held
- * until some come where one has. From module 0.50.0, a quiet look while nobody is in the app is
- * answered at once with nothing, unless a dish waits, which it is then as a full fetch.
+ * ask again; else its commands, at once where none of its players has had their table open lately,
+ * and held until some come where one has. From module 0.50.0, a quiet look while nobody is in the
+ * app is answered at once with nothing, unless a dish waits, which it is then as a full fetch.
  * @param found - The campaign, and its last session to say hello, none where it's only just bound.
  * @param quiet - The fetch's `quiet`, none from a module before 0.50.0.
  */
@@ -295,12 +295,12 @@ function claimAll(
 }
 
 /**
- * A fetch held open while one of the campaign's players has their table open, until a command
- * comes, so it reaches the game at once, or until the hold is over; answered early, with none,
- * where a character opened or closed meanwhile, another page has said hello since this one, or the
- * fetch was given up on. Each time round it only looks whether any of that has happened, and nearly
- * always nothing has. After a look that found something, but nothing to answer with, the next waits
- * longer.
+ * A fetch held open, as one of the campaign's players has their table open or had it open lately,
+ * until a command comes, so it reaches the game at once, or until the hold is over; answered early,
+ * with none, where a character opened or closed meanwhile, another page has said hello since this
+ * one, or the fetch was given up on. Each time round it only looks whether any of that has
+ * happened, and nearly always nothing has. After a look that found something, but nothing to answer
+ * with, the next waits longer.
  * @param began - The characters open as the fetch began.
  */
 async function holdForCommands(

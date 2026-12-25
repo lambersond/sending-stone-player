@@ -709,7 +709,7 @@ async function closeAnsweredPrompt(
  * notes, from module 0.37.0 their characters' favorites, from module 0.38.0 dishes from the
  * Magical Recipe Book, from module 0.39.0 changes to their characters' own effects, from module
  * 0.40.0 Wild Shape, and from module 0.44.0 hit points set, and whether any of its players have
- * their table open, so that one may be coming.
+ * their table open or had it open lately, so that one may be coming.
  */
 export async function markBridgePolled(
   campaignId: string,
@@ -777,7 +777,8 @@ const noted = new Map<string, number>()
 
 /**
  * Note that one of a campaign's players has their table open, so the module's fetches are held
- * open for their rolls. Each of the app's servers writes it at most once every half minute.
+ * open for their rolls, now and for PLAYERS_PRESENT_FOR after. Each of the app's servers writes it
+ * at most once every half minute.
  */
 export async function notePlayersSeen(campaignId: string): Promise<void> {
   const now = Date.now()

@@ -116,7 +116,7 @@ export type BridgeSwitch = (typeof BRIDGE_SWITCHES)[number]
 
 /**
  * What a fetch of the module's says of its campaign: each of its switches, and whether any of its
- * players have their table open, so that a roll may be coming.
+ * players have their table open or had it open lately, so that a roll may be coming.
  */
 export type BridgePolled = Record<BridgeSwitch, boolean> & {
   playersPresent: boolean

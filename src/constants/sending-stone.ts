@@ -737,8 +737,8 @@ export const ATTACK_MODE = /^[A-Za-z][\w-]{0,31}$/
 
 /**
  * How the module's fetch of players' rolls is answered, in milliseconds. While a player has their
- * table open, the fetch is held open for a roll, and checked this often; otherwise it is answered
- * at once, with when to ask again.
+ * table open, and for PLAYERS_PRESENT_FOR after, the fetch is held open for a roll, and checked
+ * this often; otherwise it is answered at once, with when to ask again.
  */
 export const COMMANDS_HOLD = 20_000
 export const COMMANDS_CHECK_EVERY = 500
@@ -757,8 +757,12 @@ export const COMMANDS_OFF_WAIT = 60_000
  */
 export const COMMANDS_QUIET_WAIT = 20_000
 
-/** How recently a player must have had their table open for a roll to be awaited. */
-export const PLAYERS_PRESENT_FOR = 120_000
+/**
+ * How long a roll is still likely once the last of a campaign's players has closed their table, as
+ * in a break or with their phones put away: until then the module's fetches are held open for it,
+ * so it reaches the game at once. The first after a longer time waits for the module's next fetch.
+ */
+export const PLAYERS_PRESENT_FOR = 900_000
 
 /** How often a player's table marks them present, at most. */
 export const PLAYERS_SEEN_EVERY = 30_000

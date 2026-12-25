@@ -226,7 +226,8 @@ const world = () => ({
       effectsEnabled: true,
       wildShapeEnabled: false,
       bridgePolledAt: ago(5000),
-      playersSeenAt: ago(600_000),
+      // Long enough ago that no roll is awaited, and the module's fetches are answered at once.
+      playersSeenAt: ago(960_000),
       refusedAt: null,
       refusalReason: null,
       refusalStatus: null,

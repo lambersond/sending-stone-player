@@ -2297,9 +2297,11 @@ describe('db/roll-requests', () => {
     })
 
     it.each([
-      ['none has been', null],
-      ['none has been for two minutes', ago(120_000)],
-    ])('tells players are away when %s', async (_name, playersSeenAt) => {
+      ['away where none has been', null, false],
+      // Changed on purpose (item 106): for a quarter of an hour, no longer for two minutes.
+      ['away once none has been for fifteen minutes', ago(900_000), false],
+      ['here for fourteen minutes after the last', ago(840_000), true],
+    ])('tells players are %s', async (_name, playersSeenAt, playersPresent) => {
       prismaMock.campaign.update.mockResolvedValue({
         rollsEnabled: false,
         transfersEnabled: false,
@@ -2321,7 +2323,7 @@ describe('db/roll-requests', () => {
         dishesEnabled: false,
         effectsEnabled: false,
         wildShapeEnabled: false,
-        playersPresent: false,
+        playersPresent,
       })
     })
   })
