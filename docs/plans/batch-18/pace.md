@@ -119,6 +119,11 @@ useEffect(() => {
   only goes up, so the test is "later", not "other". One that comes while a read is on its way, and
   isn't in it, waits for the next, 3 seconds at most.
 
+Changed on December 25, 2026 to match the build: a pane is a read behind its table, not as quick, as
+it's read once the table has heard. Thirty changes of its hit points in Foundry were on it after 0.9
+seconds on average, and 1.3 at most; fifteen of its character's own were on their sheet after 0.7,
+and 1.3 at most (measured).
+
 ### 2. The app's looks
 
 - `COMMANDS_CHECK_EVERY` (`src/constants/sending-stone.ts:744`) becomes 500, from 1000. A fetch held
