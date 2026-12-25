@@ -223,7 +223,7 @@ describe('db/characters', () => {
   })
 
   describe('chooseCharacter', () => {
-    const inCampaign = { campaign: { characters: roster } }
+    const inCampaign = { campaign: { id: 'c1', characters: roster } }
 
     it("sets which of its campaign's characters it is", async () => {
       prismaMock.character.findFirst.mockResolvedValue(inCampaign as any)
@@ -233,7 +233,7 @@ describe('db/characters', () => {
       ).resolves.toBe(true)
       expect(prismaMock.character.findFirst).toHaveBeenCalledWith({
         where: { id: 'char-1', userId: 'user-1' },
-        select: { campaign: { select: { characters: true } } },
+        select: { campaign: { select: { id: true, characters: true } } },
       })
       expect(prismaMock.character.update).toHaveBeenCalledWith({
         where: { id: 'char-1' },
@@ -241,12 +241,14 @@ describe('db/characters', () => {
       })
     })
 
-    it("ends the Magical Recipe Book's link and a loan to another actor in the same step (module 0.38.0, item 107)", async () => {
+    it("ends the Magical Recipe Book's link and a loan to another actor, and moves its campaign's version for its open pages, in the same step (module 0.38.0, items 107 and 106)", async () => {
       prismaMock.character.findFirst.mockResolvedValue(inCampaign as any)
       prismaMock.character.update.mockReturnValue('update' as any)
       prismaMock.cookbookLink.deleteMany.mockReturnValue('unlink' as any)
       prismaMock.rollRequest.updateMany.mockReturnValue('detach' as any)
-      prismaMock.campaign.updateMany.mockReturnValue('bump' as any)
+      prismaMock.campaign.updateMany
+        .mockReturnValueOnce('bump' as any)
+        .mockReturnValueOnce('version' as any)
       prismaMock.characterLoan.deleteMany.mockReturnValue('end' as any)
       prismaMock.$transaction.mockResolvedValue([] as any)
 
@@ -273,12 +275,18 @@ describe('db/characters', () => {
       expect(prismaMock.characterLoan.deleteMany).toHaveBeenCalledWith({
         where: otherActor,
       })
+      // With no loan too.
+      expect(prismaMock.campaign.updateMany).toHaveBeenLastCalledWith({
+        where: { id: 'c1' },
+        data: { version: { increment: 1 } },
+      })
       expect(prismaMock.$transaction.mock.calls[0][0]).toStrictEqual([
         'update',
         'unlink',
         'detach',
         'bump',
         'end',
+        'version',
       ])
     })
 

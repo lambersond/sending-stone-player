@@ -182,6 +182,36 @@ describe('app/api/campaigns/[id]/characters/[actor] (#156)', () => {
     await expect(routes.table(known)).resolves.toHaveProperty('status', 200)
   })
 
+  it('says that nothing is new by the check alone; else finds the seat, and sends the view without asking the status again', async () => {
+    const known = 'live=1&rolls=skill&gm=made'
+
+    expect(await routes.table(`?version=7&${known}`)).toHaveProperty(
+      'status',
+      204,
+    )
+    expect(checkGmTable).toHaveBeenCalledWith('gm-1', 'camp1', 'balin')
+    expect(getGmSeat).not.toHaveBeenCalled()
+    expect(notePlayersSeen).toHaveBeenCalledWith('camp1')
+
+    jest.mocked(getCampaignStatus).mockClear()
+    const newer = await routes.table(`?version=6&${known}`)
+    await expect(newer.json()).resolves.toEqual(view)
+    expect(getGmSeat).toHaveBeenCalledWith('gm-1', 'camp1', 'balin')
+    // The check's own.
+    expect(getCampaignStatus).toHaveBeenCalledTimes(1)
+  })
+
+  it('goes by the seat where the check finds nothing: not found once the character is no longer listed', async () => {
+    jest.mocked(checkGmTable).mockResolvedValue(undefined)
+    const known = '?version=7&live=1&rolls=skill&gm=made'
+
+    expect(await routes.table(known)).toHaveProperty('status', 204)
+    expect(getCampaignStatus).toHaveBeenCalledWith(seat)
+
+    jest.mocked(getGmSeat).mockResolvedValue(undefined)
+    expect(await routes.table(known)).toHaveProperty('status', 404)
+  })
+
   it('refuses a roll that says whose it is, as a player’s', async () => {
     await expect(
       routes.rolls({ ...perception, by: 'gm' }),

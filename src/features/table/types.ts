@@ -234,6 +234,7 @@ export type ViewSeen = {
   wildShape: boolean
   hitPoints: boolean
   coins: boolean
+  out: boolean
 }
 
 /**

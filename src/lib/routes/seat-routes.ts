@@ -29,22 +29,28 @@ const MAX_ROLL_BYTES = 16_384
 /** A roll's body refused: anything but JSON, too much, or no JSON. */
 const BODY_REFUSED = { type: 415, size: 413, json: 400 } as const
 
-/** Whether a table page's query says it last saw a status as it stands. */
+/**
+ * Whether a table page's query says it last saw a status as it stands. A page whose character its
+ * campaign no longer lists says that too (`out`), as a status is the campaign's alone: such a
+ * character is let nothing that only a listed one is. Being listed again moves the version, so the
+ * page is never held to what it said.
+ */
 function upToDate(known: URLSearchParams, status: CampaignStatus): boolean {
+  const listed = known.get('out') !== '1'
   return seenAs(
     known,
     {
       version: status.version,
       live: status.live,
       rolls: rollsKey(status.rollsToTable, status.rollFeatures),
-      moves: status.moves,
+      moves: listed && status.moves,
       typed: status.typed,
-      removes: status.removes,
-      favorites: status.favorites,
-      effects: status.effects,
-      wildshape: status.wildShape,
-      hitpoints: status.hitPoints,
-      coins: status.coins,
+      removes: listed && status.removes,
+      favorites: listed && status.favorites,
+      effects: listed && status.effects,
+      wildshape: listed && status.wildShape,
+      hitpoints: listed && status.hitPoints,
+      coins: listed && status.coins,
     },
     { gm: status.gm?.rolls, gmrolls: status.gmRollsKey },
   )
@@ -91,10 +97,11 @@ export async function tableAsked(
  * module 0.39.0 `&effects=1` where it let the player change the character's own effects; from
  * module 0.40.0 `&wildshape=1` where it let the player use Wild Shape; from module 0.44.0
  * `&hitpoints=1` where it let the player set the character's hit points; from module 0.49.0
- * `&coins=1` where it let the seat add and take away the character's coins; and the sheet's
- * version as `&sheet=` to have an unchanged sheet left out. Without the favorites', effects', Wild
- * Shape's, hit points' and coins' keys, a page answered 204 would keep offering them once its
- * Gamemaster's Foundry stopped fetching, as nothing bumps the version then.
+ * `&coins=1` where it let the seat add and take away the character's coins; `&out=1` where it said
+ * that its campaign no longer lists the player's character; and the sheet's version as `&sheet=`
+ * to have an unchanged sheet left out. Without the favorites', effects', Wild Shape's, hit points'
+ * and coins' keys, a page answered 204 would keep offering them once its Gamemaster's Foundry
+ * stopped fetching, as nothing bumps the version then.
  */
 export async function tableResponse(
   request: NextRequest,

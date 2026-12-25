@@ -160,6 +160,46 @@ describe('app/api/characters/[id]/table', () => {
     expect(without.status).toBe(200)
   })
 
+  it('finds the seat once the check says that something is new, and sends the view without asking the status again', async () => {
+    const response = await get('?version=6&live=1')
+
+    await expect(response.json()).resolves.toEqual(view)
+    expect(getCharacter).toHaveBeenCalledWith('user-1', 'char-1')
+    // The check's own.
+    expect(getCampaignStatus).toHaveBeenCalledTimes(1)
+  })
+
+  it('has nothing new for a viewer who says that their campaign no longer lists their character, whatever it lets those it lists, until its version moves', async () => {
+    jest.mocked(getCampaignStatus).mockResolvedValue({
+      version: 7,
+      live: true,
+      rollsToTable: ['skill'],
+      rollFeatures: [],
+      moves: true,
+      typed: false,
+      removes: true,
+      favorites: true,
+      effects: true,
+      wildShape: true,
+      hitPoints: true,
+      coins: true,
+    })
+    const known = 'live=1&rolls=skill'
+
+    expect(await get(`?version=7&${known}&out=1`)).toHaveProperty('status', 204)
+    // By the check alone, the player noted at the table all the same.
+    expect(getCharacter).not.toHaveBeenCalled()
+    expect(noteTableOpen).toHaveBeenCalledWith('char-1')
+
+    // Listed again, which moved the version; or listed, and yet to be told what it's let.
+    expect(await get(`?version=6&${known}&out=1`)).toHaveProperty('status', 200)
+    expect(await get(`?version=7&${known}`)).toHaveProperty('status', 200)
+
+    // By the seat, as for a guest, alike.
+    jest.mocked(checkPlayerTable).mockResolvedValue(undefined)
+    expect(await get(`?version=7&${known}&out=1`)).toHaveProperty('status', 204)
+  })
+
   it("sends the view to a viewer who missed a roll of the Gamemaster's as their character moving on (#156)", async () => {
     const status = {
       version: 7,

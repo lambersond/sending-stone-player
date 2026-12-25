@@ -110,6 +110,10 @@ would be a whole read a second. **Build:**
   their page would go on saying that the character isn't the campaign's. So that function's first
   read selects the campaign's `id` too, and its transaction moves that version.
 
+Changed on December 25, 2026 to match the build: what the page says of itself is held in
+`src/features/table/utils/table-query.test.ts`, new, beside the code that says it, not in the poll's
+own suite, `use-table-view.test.tsx`.
+
 ## 1j. A page that has seen the Gamemaster's rolls
 
 **Today,** once the Gamemaster has rolled as a character from the app, that character's page sends

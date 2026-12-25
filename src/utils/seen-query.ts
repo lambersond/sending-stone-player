@@ -8,6 +8,7 @@ const FLAGS = [
   'wildshape',
   'hitpoints',
   'coins',
+  'out',
 ] as const
 
 /**
@@ -33,6 +34,7 @@ export function seenQuery(seen: {
   wildshape?: boolean
   hitpoints?: boolean
   coins?: boolean
+  out?: boolean
   sheet?: string
 }): URLSearchParams {
   const query = new URLSearchParams()
