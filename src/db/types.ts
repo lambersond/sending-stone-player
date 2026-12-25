@@ -242,6 +242,14 @@ export type CampaignStatus = {
   coins: boolean
 }
 
+/** What a table page's check found (src/db/table-check.ts): whose table it is, and its status. */
+export type TableCheck = {
+  campaignId: string
+  /** The player's own character, whose table is open; none at the Gamemaster's page. */
+  characterId?: string
+  status: CampaignStatus
+}
+
 /** A book's notes drawn ahead of the transaction that keeps them, by note, for one origin. */
 export type JournalDrawings = { origin: string; html: Map<string, string> }
 

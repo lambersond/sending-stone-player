@@ -178,6 +178,15 @@ const world = () => ({
   ],
   campaign: [
     {
+      // As the page's check asks whose table it is (src/db/table-check.ts).
+      players: [
+        {
+          id: 'char-1',
+          userId: THORIN.id,
+          actorId: PARTY.thorin,
+          manualDice: false,
+        },
+      ],
       id: 'c1',
       origin: GAME,
       foundryId: 'camp-a',

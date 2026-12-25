@@ -11,20 +11,72 @@ import { bare, NO_STORE, seenAs, textAnswer } from '@/lib/routes/http'
 import { rollRequestSchema } from '@/schemas/roll-request'
 import { TEXT_HASH } from '@/schemas/sending-stone'
 import { rollsKey } from '@/utils/requests/availability'
-import type { RollSeat } from '@/db/types'
+import type { CampaignStatus, RollSeat, TableCheck } from '@/db/types'
+import type { TableAsked } from '@/lib/routes/types'
 import type { SheetSeat } from '@/types/character'
 import type { NextRequest } from 'next/server'
 
 // What a character's table routes answer once they know who is at its sheet (#156): its player,
 // through their Character, or its campaign's Gamemaster, through the campaign they own. Each
 // route resolves the seat itself, answering 401 signed out and 404 for a sheet that isn't the
-// user's to see, and everything here is scoped by that seat alone, never by ids in a body.
+// user's to see, and everything here is scoped by that seat alone, never by ids in a body. Only a
+// table page told that nothing is new needs none: its check asks by the same right to look
+// (`tableAsked`).
 
 /** The largest roll read. One with every die it may throw is well under. */
 const MAX_ROLL_BYTES = 16_384
 
 /** A roll's body refused: anything but JSON, too much, or no JSON. */
 const BODY_REFUSED = { type: 415, size: 413, json: 400 } as const
+
+/** Whether a table page's query says it last saw a status as it stands. */
+function upToDate(known: URLSearchParams, status: CampaignStatus): boolean {
+  return seenAs(
+    known,
+    {
+      version: status.version,
+      live: status.live,
+      rolls: rollsKey(status.rollsToTable, status.rollFeatures),
+      moves: status.moves,
+      typed: status.typed,
+      removes: status.removes,
+      favorites: status.favorites,
+      effects: status.effects,
+      wildshape: status.wildShape,
+      hitpoints: status.hitPoints,
+      coins: status.coins,
+    },
+    { gm: status.gm?.rolls, gmrolls: status.gmRollsKey },
+  )
+}
+
+/**
+ * A table page's question, found before anything is read for it. A page that says what it last saw
+ * is checked against its campaign by one read, which looks no seat up; where that read finds
+ * nothing, or something new, and for a page that has nothing yet, the seat is found. A page that
+ * has seen rolls the Gamemaster made as its character asks by its seat too: they change as the game
+ * makes them, and as time passes, with no new version.
+ * @param check - The check, for whoever may see the table (src/db/table-check.ts), given whether
+ *   the page last saw typed dice on.
+ * @param find - The seat, as every other route finds it.
+ * @returns Undefined where there's no seat there for the user.
+ */
+export async function tableAsked(
+  request: NextRequest,
+  check: (typed: boolean) => Promise<TableCheck | undefined>,
+  find: () => Promise<SheetSeat | undefined>,
+): Promise<TableAsked | undefined> {
+  const known = request.nextUrl.searchParams
+  const checked =
+    known.has('version') && !known.has('gmrolls')
+      ? await check(known.get('typed') === '1')
+      : undefined
+  if (checked && upToDate(known, checked.status)) {
+    return { kind: 'same', check: checked }
+  }
+  const seat = await find()
+  return seat && { kind: 'seat', seat, changed: !!checked }
+}
 
 /**
  * A seat's view of its character's campaign, for its page to poll. Pass the version, the liveness
@@ -46,66 +98,53 @@ const BODY_REFUSED = { type: 415, size: 413, json: 400 } as const
  */
 export async function tableResponse(
   request: NextRequest,
-  seat: SheetSeat,
+  asked: TableAsked,
 ): Promise<Response> {
-  // Whoever is at the table may roll, so the Gamemaster's module waits for their rolls; and while
-  // a character's player has it open, the module waits for their answers to what Midi-QOL asks of
-  // it, which the Gamemaster's page at it never says. A guest's page (item 107) notes it through
-  // their own character, so either of their pages counts both. A failure to note either is only
-  // logged.
-  const { campaignId } = seat
-  const characterId = seat.guest?.via.id ?? seat.characterId
-  await Promise.all([
-    campaignId && notePresent(campaignId),
-    seat.role === 'player' &&
-      characterId &&
-      noting(
-        () => noteTableOpen(characterId),
-        'Failed to note a character open at the table',
-      ),
-  ])
-
+  if (asked.kind === 'same') {
+    await noteAtTable(asked.check)
+    return bare(204)
+  }
+  const { seat, changed } = asked
+  await noteAtTable({
+    campaignId: seat.campaignId,
+    // A guest's page (item 107) notes their own character, so either of their pages counts both.
+    characterId: seat.guest?.via.id ?? seat.characterId,
+  })
   const known = request.nextUrl.searchParams
-  if (known.has('version')) {
-    const {
-      version,
-      live,
-      rollsToTable,
-      rollFeatures,
-      gm,
-      gmRollsKey,
-      moves,
-      typed,
-      removes,
-      favorites,
-      effects,
-      wildShape,
-      hitPoints,
-      coins,
-    } = await getCampaignStatus(seat)
-    const seen = seenAs(
-      known,
-      {
-        version,
-        live,
-        rolls: rollsKey(rollsToTable, rollFeatures),
-        moves,
-        typed,
-        removes,
-        favorites,
-        effects,
-        wildshape: wildShape,
-        hitpoints: hitPoints,
-        coins,
-      },
-      { gm: gm?.rolls, gmrolls: gmRollsKey },
-    )
-    if (seen) return bare(204)
+  if (
+    !changed &&
+    known.has('version') &&
+    upToDate(known, await getCampaignStatus(seat))
+  ) {
+    return bare(204)
   }
   const sheetVersion = known.get('sheet') ?? undefined
   return Response.json(await getTableView(seat, { sheetVersion }), {
     headers: NO_STORE,
   })
+}
+
+/**
+ * Note who is at a table. Whoever is may roll, so the Gamemaster's module waits for their rolls;
+ * and while a character's player has it open, the module waits for their answers to what Midi-QOL
+ * asks of it, which the Gamemaster's page at it, with no character of theirs, never says. A failure
+ * to note either is only logged.
+ */
+async function noteAtTable({
+  campaignId,
+  characterId,
+}: {
+  campaignId?: string | null
+  characterId?: string | null
+}) {
+  await Promise.all([
+    campaignId && notePresent(campaignId),
+    characterId &&
+      noting(
+        () => noteTableOpen(characterId),
+        'Failed to note a character open at the table',
+      ),
+  ])
 }
 
 /** Note who is at the table, saying so where it fails, which never stops the table being seen. */

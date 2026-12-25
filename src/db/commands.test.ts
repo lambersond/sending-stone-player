@@ -108,6 +108,22 @@ describe("db/commands, holdCommand, from item 107 at a guest's seat too", () => 
     })
   })
 
+  it("moves the campaign's version for the Gamemaster's alone, once it's held, so that the character's player's page asks for it", async () => {
+    await holdCommand(player, row, NOW)
+    await holdCommand(guest, row, NOW)
+    expect(prismaMock.campaign.update).not.toHaveBeenCalled()
+
+    await holdCommand(gm, row, NOW)
+    expect(prismaMock.campaign.update).toHaveBeenCalledWith({
+      where: { id: 'c1' },
+      data: { version: { increment: 1 } },
+      select: { id: true },
+    })
+    const held = prismaMock.rollRequest.create.mock.invocationCallOrder.at(-1)
+    const [moved] = prismaMock.campaign.update.mock.invocationCallOrder
+    expect(held).toBeLessThan(moved)
+  })
+
   it("refuses a guest's row whose loan ended after the seat was read, as a campaign gone is", async () => {
     prismaMock.rollRequest.create.mockRejectedValue(
       new Prisma.PrismaClientKnownRequestError('Refused', {

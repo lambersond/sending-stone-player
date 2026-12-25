@@ -1,8 +1,16 @@
+import type { TableCheck } from '@/db/types'
+import type { SheetSeat } from '@/types/character'
 import type { NotesSeat, NotesBook } from '@/types/notes'
 import type { RefusalReason } from '@/types/sending-stone'
 
 /** What a page last saw, by its query's key, as `seenAs` compares it with what's current. */
 export type Seen = Record<string, number | boolean | string>
+
+/** A table page's question as its route found it (`tableAsked`): nothing new, or by which seat. */
+export type TableAsked =
+  | { kind: 'same'; check: TableCheck }
+  /** @property changed - Whether a check has said already that something is new. */
+  | { kind: 'seat'; seat: SheetSeat; changed: boolean }
 
 /** How a route reads its JSON body (`readBody`). */
 export type BodyRules = {

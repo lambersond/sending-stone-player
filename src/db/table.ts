@@ -141,6 +141,18 @@ export const rollsSelect = {
   removalsEnabled: true,
 } as const
 
+/** What a campaign's status is worked out from (`statusOf`), beside the Gamemaster's rolls. */
+export const statusSelect = {
+  version: true,
+  lastSeenAt: true,
+  ...rollsSelect,
+  favoritesEnabled: true,
+  effectsEnabled: true,
+  wildShapeEnabled: true,
+  hitPointsEnabled: true,
+  coinsEnabled: true,
+} as const satisfies Prisma.CampaignSelect
+
 /**
  * The status of a seat's campaign, to tell cheaply whether a viewer is up to date.
  * @returns Version 0, not live, while the character is in no campaign.
@@ -169,16 +181,7 @@ export async function getCampaignStatus(
   const [campaign, made] = await Promise.all([
     prisma.campaign.findUnique({
       where: { id: seat.campaignId },
-      select: {
-        version: true,
-        lastSeenAt: true,
-        ...rollsSelect,
-        favoritesEnabled: true,
-        effectsEnabled: true,
-        wildShapeEnabled: true,
-        hitPointsEnabled: true,
-        coinsEnabled: true,
-      },
+      select: statusSelect,
     }),
     gmRolls
       ? prisma.rollRequest.findMany({
@@ -189,6 +192,21 @@ export async function getCampaignStatus(
         })
       : [],
   ])
+  return statusOf(seat, campaign, made, now)
+}
+
+/**
+ * Where a seat stands with its campaign, worked out from what was read of it: by its seat
+ * (`getCampaignStatus`), or by a page's check, which looks no seat up (src/db/table-check.ts).
+ * @param seat - Who asks. Of its actor, only whether it has one matters.
+ * @param made - The Gamemaster's rolls its player is shown, newest first.
+ */
+export function statusOf(
+  seat: Pick<SheetSeat, 'role' | 'actorId' | 'manualDice'>,
+  campaign: Prisma.CampaignGetPayload<{ select: typeof statusSelect }> | null,
+  made: Parameters<typeof gmRollsKey>[0],
+  now: number,
+): CampaignStatus {
   const gmRollsKeyNow = gmRollsKey(made, now)
   return {
     version: campaign?.version ?? 0,

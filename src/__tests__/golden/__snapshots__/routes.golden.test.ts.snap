@@ -5473,6 +5473,23 @@ exports[`the routes of a companion companion rolls POST, gm: companion rolls POS
   }
  },
  {
+  "model": "campaign",
+  "method": "update",
+  "args": {
+   "where": {
+    "id": "c1"
+   },
+   "data": {
+    "version": {
+     "increment": 1
+    }
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
   "model": "rollRequest",
   "method": "deleteMany",
   "args": {
@@ -7571,6 +7588,23 @@ exports[`the routes of a sheet rolls POST, gm, labelled: rolls POST, gm, labelle
   }
  },
  {
+  "model": "campaign",
+  "method": "update",
+  "args": {
+   "where": {
+    "id": "c1"
+   },
+   "data": {
+    "version": {
+     "increment": 1
+    }
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
   "model": "rollRequest",
   "method": "deleteMany",
   "args": {
@@ -8201,20 +8235,6 @@ exports[`the routes of a sheet table GET, gm, unchanged: table GET, gm, unchange
    },
    "select": {
     "id": true,
-    "title": true,
-    "origin": true,
-    "characters": true
-   }
-  }
- },
- {
-  "model": "campaign",
-  "method": "findUnique",
-  "args": {
-   "where": {
-    "id": "c1"
-   },
-   "select": {
     "version": true,
     "lastSeenAt": true,
     "rollsEnabled": true,
@@ -8228,6 +8248,22 @@ exports[`the routes of a sheet table GET, gm, unchanged: table GET, gm, unchange
     "wildShapeEnabled": true,
     "hitPointsEnabled": true,
     "coinsEnabled": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "ownerId": "u-gm"
+   },
+   "select": {
+    "id": true,
+    "title": true,
+    "origin": true,
+    "characters": true
    }
   }
  },
@@ -8554,6 +8590,40 @@ exports[`the routes of a sheet table GET, player, its sheet known: table GET, pl
   "body": "{"version":7,"live":true,"campaign":{"title":"The Lonely Mountain","worldTitle":"Erebor","lastSeenAt":"2026-10-04T19:29:55.000Z"},"connected":true,"messages":[{"id":"m1","sentAt":"2026-10-04T19:28:00.000Z","speaker":"Gamemaster","side":"other","whisper":false,"kind":"text","text":"Roll initiative!","rolls":[],"targets":[],"byGm":true}],"combat":{"id":"cmbt1","name":null,"underWay":true,"active":true,"round":1,"currentId":"c-boss","combatants":[{"id":"c-boss","name":"Goblin Boss","initiative":19,"defeated":false,"side":"other"},{"id":"c-thorin","name":"Thorin Oakenshield","initiative":17,"defeated":false,"side":"me","hp":{"value":31,"max":44,"temp":0}}]},"combats":[{"id":"cmbt1","name":null,"underWay":true,"active":true,"round":1,"currentId":"c-boss","combatants":[{"id":"c-boss","name":"Goblin Boss","initiative":19,"defeated":false,"side":"other"},{"id":"c-thorin","name":"Thorin Oakenshield","initiative":17,"defeated":false,"side":"me","hp":{"value":31,"max":44,"temp":0}}]}],"sheetVersion":"2026-10-04T19:29:00.000Z","chatReadAt":"2026-10-04T19:29:00.000Z","rollsToTable":["skill","save","attack","damage","transfer","remove"],"rollFeatures":["modifiers","prompts"],"prompts":[],"groups":[{"id":"company","name":"The Company","portrait":"https://my-game.forge-vtt.com/worlds/erebor/company.webp","primary":true}],"companions":[{"key":"wolfBrakka","name":"Wolf","portrait":"https://my-game.forge-vtt.com/worlds/frost-road/wolf.webp","kind":"owned"}],"moves":{"parties":[{"id":"company","name":"The Company","portrait":"https://my-game.forge-vtt.com/worlds/erebor/company.webp","primary":true}],"characters":[{"id":"vex","name":"Vex","portrait":"https://my-game.forge-vtt.com/worlds/erebor/vex.webp"}]},"removes":true,"favorites":true,"effects":true,"manualDice":{"offered":false,"on":false}}",
   "calls": "[
  {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "players": {
+     "some": {
+      "id": "char-1",
+      "userId": "u-thorin",
+      "actorId": {
+       "not": null
+      },
+      "manualDice": false
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "version": true,
+    "lastSeenAt": true,
+    "rollsEnabled": true,
+    "rollKinds": true,
+    "rollFeatures": true,
+    "bridgePolledAt": true,
+    "transfersEnabled": true,
+    "removalsEnabled": true,
+    "favoritesEnabled": true,
+    "effectsEnabled": true,
+    "wildShapeEnabled": true,
+    "hitPointsEnabled": true,
+    "coinsEnabled": true
+   }
+  }
+ },
+ {
   "model": "character",
   "method": "findFirst",
   "args": {
@@ -8576,58 +8646,6 @@ exports[`the routes of a sheet table GET, player, its sheet known: table GET, pl
       "origin": true
      }
     }
-   }
-  }
- },
- {
-  "model": "campaign",
-  "method": "findUnique",
-  "args": {
-   "where": {
-    "id": "c1"
-   },
-   "select": {
-    "version": true,
-    "lastSeenAt": true,
-    "rollsEnabled": true,
-    "rollKinds": true,
-    "rollFeatures": true,
-    "bridgePolledAt": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": "thorin",
-    "role": "gm",
-    "kind": {
-     "not": "summonCreatures"
-    },
-    "createdAt": {
-     "gt": "2026-10-03T19:30:00.000Z"
-    }
-   },
-   "orderBy": {
-    "createdAt": "desc"
-   },
-   "take": 10,
-   "select": {
-    "id": true,
-    "status": true,
-    "createdAt": true,
-    "claimedAt": true,
-    "completedAt": true
    }
   }
  },
@@ -8853,39 +8871,23 @@ exports[`the routes of a sheet table GET, player, unchanged: table GET, player, 
   "body": "",
   "calls": "[
  {
-  "model": "character",
+  "model": "campaign",
   "method": "findFirst",
   "args": {
    "where": {
-    "id": "char-1",
-    "userId": "u-thorin"
+    "players": {
+     "some": {
+      "id": "char-1",
+      "userId": "u-thorin",
+      "actorId": {
+       "not": null
+      },
+      "manualDice": false
+     }
+    }
    },
    "select": {
     "id": true,
-    "name": true,
-    "gameUrl": true,
-    "campaignTitle": true,
-    "campaignId": true,
-    "actorId": true,
-    "chatReadAt": true,
-    "manualDice": true,
-    "campaign": {
-     "select": {
-      "title": true,
-      "origin": true
-     }
-    }
-   }
-  }
- },
- {
-  "model": "campaign",
-  "method": "findUnique",
-  "args": {
-   "where": {
-    "id": "c1"
-   },
-   "select": {
     "version": true,
     "lastSeenAt": true,
     "rollsEnabled": true,
@@ -8899,34 +8901,6 @@ exports[`the routes of a sheet table GET, player, unchanged: table GET, player, 
     "wildShapeEnabled": true,
     "hitPointsEnabled": true,
     "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": "thorin",
-    "role": "gm",
-    "kind": {
-     "not": "summonCreatures"
-    },
-    "createdAt": {
-     "gt": "2026-10-03T19:30:00.000Z"
-    }
-   },
-   "orderBy": {
-    "createdAt": "desc"
-   },
-   "take": 10,
-   "select": {
-    "id": true,
-    "status": true,
-    "createdAt": true,
-    "claimedAt": true,
-    "completedAt": true
    }
   }
  }

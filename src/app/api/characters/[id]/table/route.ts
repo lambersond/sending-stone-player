@@ -1,6 +1,7 @@
 import { getPlayerSeat } from '@/db/seats'
+import { checkPlayerTable } from '@/db/table-check'
 import { seatAnswer } from '@/lib/routes/seat-resolver'
-import { tableResponse } from '@/lib/routes/seat-routes'
+import { tableAsked, tableResponse } from '@/lib/routes/seat-routes'
 import type { NextRequest } from 'next/server'
 
 /**
@@ -15,7 +16,12 @@ export async function GET(
 ) {
   return seatAnswer(
     context.params,
-    (userId, { id }) => getPlayerSeat(userId, id),
-    seat => tableResponse(request, seat),
+    (userId, { id }) =>
+      tableAsked(
+        request,
+        typed => checkPlayerTable(userId, id, typed),
+        () => getPlayerSeat(userId, id),
+      ),
+    asked => tableResponse(request, asked),
   )
 }

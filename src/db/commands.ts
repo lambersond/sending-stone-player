@@ -7,7 +7,7 @@ import {
   ROLLS_KEPT_FOR,
   ROLLS_PER_MINUTE,
 } from '@/constants/sending-stone'
-import { goneKey } from '@/db/taken'
+import { goneKey, ifThere } from '@/db/taken'
 import { switchOn } from '@/utils/features'
 import { commandPayload, keptLabel } from '@/utils/requests/payloads'
 import { seatListed } from '@/utils/roster'
@@ -114,9 +114,11 @@ const LOAN_KEY = 'roll_request_loanId_fkey'
 
 /**
  * Hold what a seat sent for the module to fetch, as a RollRequest of its seat's, made now; and let
- * the seat's older ones go, as only the latest are asked after. A guest's (item 107) names its
- * loan, so that the loan's end drops it while it's still waiting: one sent as its loan ends, after
- * the seat was read, is refused as the campaign gone is, and the page's next poll finds no seat.
+ * the seat's older ones go, as only the latest are asked after. The Gamemaster's moves the
+ * campaign's version, which is how the character's player's page learns there is one to show
+ * (src/db/table-check.ts). A guest's (item 107) names its loan, so that the loan's end drops it
+ * while it's still waiting: one sent as its loan ends, after the seat was read, is refused as the
+ * campaign gone is, and the page's next poll finds no seat.
  * @param row - Its campaign and actor, then the rest of the row, in the order it's written.
  * @returns The row's id, or that it couldn't be held.
  */
@@ -146,6 +148,16 @@ export async function holdCommand(
       return { status: 409, reason: 'unavailable' }
     }
     throw error
+  }
+  // Once it's held, never before: a view read between the two would say the new version without it.
+  if (seat.role === 'gm') {
+    await ifThere(
+      prisma.campaign.update({
+        where: { id: campaignId },
+        data: { version: { increment: 1 } },
+        select: { id: true },
+      }),
+    )
   }
   await prisma.rollRequest.deleteMany({
     where: { ...madeBy(seat), createdAt: { lt: ago(now, ROLLS_KEPT_FOR) } },

@@ -37,7 +37,7 @@ import type { GmRolls, HealthShown, Viewer } from '@/types/table'
  * kept here until its module is updated, or kept here while it takes no rolls.
  */
 export function seatRolls(
-  seat: SheetSeat,
+  seat: Pick<SheetSeat, 'role' | 'actorId'>,
   campaign?: Parameters<typeof availableRollFeatures>[0] | null,
 ): {
   rollsToTable: RollKind[]

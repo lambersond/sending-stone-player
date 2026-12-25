@@ -1,6 +1,7 @@
 import { getGmSeat } from '@/db/seats'
+import { checkGmTable } from '@/db/table-check'
 import { seatAnswer } from '@/lib/routes/seat-resolver'
-import { tableResponse } from '@/lib/routes/seat-routes'
+import { tableAsked, tableResponse } from '@/lib/routes/seat-routes'
 import type { NextRequest } from 'next/server'
 
 /**
@@ -14,7 +15,12 @@ export async function GET(
 ) {
   return seatAnswer(
     context.params,
-    (userId, { id, actor }) => getGmSeat(userId, id, actor),
-    seat => tableResponse(request, seat),
+    (userId, { id, actor }) =>
+      tableAsked(
+        request,
+        () => checkGmTable(userId, id, actor),
+        () => getGmSeat(userId, id, actor),
+      ),
+    asked => tableResponse(request, asked),
   )
 }

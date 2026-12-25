@@ -15,6 +15,7 @@ import {
 import { getGmSeat } from '@/db/seats'
 import { getSheetText } from '@/db/sheet-texts'
 import { getCampaignStatus, getTableView } from '@/db/table'
+import { checkGmTable } from '@/db/table-check'
 import { getCurrentUser } from '@/lib/session'
 import { guardNoDb } from '@/utils/test-utils-node'
 
@@ -32,6 +33,7 @@ jest.mock('@/db/table', () => ({
   getCampaignStatus: jest.fn(),
   getTableView: jest.fn(),
 }))
+jest.mock('@/db/table-check', () => ({ checkGmTable: jest.fn() }))
 jest.mock('@/lib/session', () => ({ getCurrentUser: jest.fn() }))
 
 /** The campaign's Gamemaster at Balin's sheet. */
@@ -101,6 +103,14 @@ describe('app/api/campaigns/[id]/characters/[actor] (#156)', () => {
           : undefined,
       )
     jest.mocked(getTableView).mockResolvedValue(view)
+    // The check finds the campaign's status as the seat does, for its owner alone.
+    jest
+      .mocked(checkGmTable)
+      .mockImplementation(async (userId, campaignId, actorId) =>
+        userId === 'gm-1' && campaignId === 'camp1' && actorId === 'balin'
+          ? { campaignId, status: await getCampaignStatus(seat) }
+          : undefined,
+      )
     jest.mocked(getCampaignStatus).mockResolvedValue({
       version: 7,
       live: true,
@@ -163,6 +173,8 @@ describe('app/api/campaigns/[id]/characters/[actor] (#156)', () => {
       'status',
       204,
     )
+    // By the check alone: no seat is looked up.
+    expect(getGmSeat).not.toHaveBeenCalled()
     await expect(routes.table(`${known}&gm=update`)).resolves.toHaveProperty(
       'status',
       200,
