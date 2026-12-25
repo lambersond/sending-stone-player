@@ -19,6 +19,45 @@ one. ROADMAP.md began with v0.34, so the versions before it have none, and an it
 version's list names that version, such as v0.44 item 4. v1.x's list is renumbered as it changes,
 so an item from it is named with its number when it was built, which may since be another's.
 
+## v0.64.0-rc
+
+### Fixes
+
+- **A roll sent just after Foundry is loaded again is made.** The app hands a roll, or a change made
+  on a sheet, to Foundry once: to the page whose question it finds open, and it holds each question
+  open for up to 20 seconds. A Foundry page that was closed or loaded again left its last question
+  behind, and a roll sent meanwhile could be handed to it, so that nobody made it, and its player
+  was told that there was no answer only 75 seconds later. Now, as soon as the new page says hello
+  to the app, the question that the old one left is answered with nothing, and the roll goes to the
+  new one. One sent sooner, while Foundry is still loading, waits for it up to 30 seconds where the
+  app's host says that the old page has gone, as `vercel.json`, new, asks it to for this one
+  question: that's still to be seen on the live site. A roll that Foundry had already taken as its
+  page closed is still lost. With any module. (app, item 106)
+
+### Enhancements
+
+- **The table hears of a change about a second sooner while people play.** The page of a character,
+  its player's or the Gamemaster's, now asks the app what's new each second, where it was every
+  three. So damage dealt in Foundry, a turn ended or a line in the chat is on it after about half a
+  second, and seldom more than one, where it was one and a half and up to three. A party's sheet and
+  the journal go by the same rule, and a companion's tab is read again as its character's page hears
+  of a change, a moment after it. Once five minutes have passed with nothing new, a page asks every
+  three seconds again, until something is, or someone comes back to it. A roll from the app is in
+  Foundry after about a third of a second, where it was half of one and up to one, and its player is
+  told what came of it in just under a second, where it was nearly one and a half. That holds after
+  a break too: the app waits for a roll for 15 minutes after the last of a campaign's pages is
+  closed or its phone put away, where it was two; after a longer one, as at an evening's first roll,
+  the first may still take up to 20 seconds. A roll's total is now usually on the other pages, and
+  in the roller's own Chat, before its dice have stopped on the roller's screen, and a phone may use
+  up to twice the data it did. Where a question gets no answer, as on weak Wi-Fi, a page now gives
+  it up after 6 seconds, says that it's reconnecting, and asks again two seconds later, or as soon
+  as the device finds its network again; before, it waited however long that took, and stood still
+  saying nothing. How far a player has read their chat is saved at most once a minute and as they
+  leave it, not at every line, so the same character open on a second device may count up to a
+  minute's lines too many as unread, never too few. Each question now costs the app's database far
+  less, so that an evening mostly takes fewer calls to it than before, though many more are asked.
+  With any module; a page left open from before has to be loaded again once. (app, item 106)
+
 ## v0.63.0-rc
 
 ### Features
