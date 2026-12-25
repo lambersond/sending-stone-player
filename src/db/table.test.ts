@@ -16,7 +16,7 @@ import {
   wildShapeBlock,
   wolfForm,
 } from '@/mocks/sending-stone'
-import { prismaMock } from '@/utils/test-utils-node'
+import { prismaMock, queriesMade } from '@/utils/test-utils-node'
 import type { SheetSeat } from '@/types/character'
 
 /** Thorin's player at his sheet. */
@@ -33,6 +33,14 @@ const character = playerSeat(
 )
 const recently = () => new Date(Date.now() - 30_000)
 const campaign = {
+  // Something of each kind that's there only now and then, so that each is read.
+  _count: {
+    combats: 1,
+    rollPrompts: 1,
+    rollRequests: 1,
+    diceAsks: 1,
+    loans: 1,
+  },
   id: 'c1',
   origin: 'https://my-game.forge-vtt.com',
   title: 'The Lonely Mountain',
@@ -293,6 +301,8 @@ describe('db/table', () => {
           // Changed on purpose (item 128): whether its module restores uses spent from here, for
           // Help.
           restoresUses: true,
+          // How much there is of what's there only now and then.
+          _count: { select: expect.objectContaining({ combats: true }) },
         },
       })
       expect(prismaMock.chatMessage.findMany).toHaveBeenCalledWith({
@@ -322,6 +332,33 @@ describe('db/table', () => {
         chatClearedAt: cleared.toISOString(),
         combat: { id: 'cmbt1', currentId: 'c-boss' },
       })
+    })
+
+    it("reads only the chat and the sheet where the campaign's own read counts nothing else", async () => {
+      prismaMock.campaign.findUnique.mockResolvedValue({
+        ...campaign,
+        _count: {
+          combats: 0,
+          rollPrompts: 0,
+          rollRequests: 0,
+          diceAsks: 0,
+          loans: 0,
+        },
+        companions: [mockCompanionEntry({ of: ['actor-thorin'] })],
+        rollsEnabled: true,
+        rollKinds: ['save', 'dice'],
+        rollFeatures: ['prompts', 'companionPrompts', 'manualDice', 'diceAsks'],
+        bridgePolledAt: recently(),
+      } as any)
+      prismaMock.chatMessage.findMany.mockResolvedValue([])
+
+      await getTableView({ ...character, manualDice: true })
+
+      expect(queriesMade()).toEqual([
+        'campaign.findUnique',
+        'chatMessage.findMany',
+        'actorSheet.findUnique',
+      ])
     })
 
     it("lists the encounters under way, and reads the character's own though another changed since (item 36)", async () => {
@@ -2912,9 +2949,11 @@ describe('db/table, the characters a seat also plays, from item 107', () => {
   const held = (
     features: string[] = ['prompts', 'manualDice', 'diceAsks'],
     rollKinds = ['save', 'dice'],
+    counts: object = {},
   ) =>
     prismaMock.campaign.findUnique.mockResolvedValue({
       ...campaign,
+      _count: { ...campaign._count, ...counts },
       origin: ORIGIN,
       characters: [
         { id: PARTY.thorin, name: 'Thorin' },
@@ -3013,27 +3052,44 @@ describe('db/table, the characters a seat also plays, from item 107', () => {
     })
   })
 
-  it("reads no link's saves or dice where the campaign takes neither the saves the game asks nor typed dice, though a link's switch types them: their turns alone", async () => {
-    held([], ['save'])
-    prismaMock.characterLoan.findMany.mockResolvedValue([
-      thorinLent,
-      vexLent,
-    ] as any)
+  it.each([
+    [
+      'takes neither the saves the game asks nor typed dice',
+      () => held([], ['save']),
+    ],
+    [
+      'has neither, as its own read counts them',
+      () => held(undefined, undefined, { rollPrompts: 0, diceAsks: 0 }),
+    ],
+  ])(
+    "reads no link's saves or dice where the campaign %s, though a link's switch types them: their turns alone",
+    async (_, hold) => {
+      hold()
+      prismaMock.characterLoan.findMany.mockResolvedValue([
+        thorinLent,
+        vexLent,
+      ] as any)
 
-    const view = await getTableView(bilbo)
+      const view = await getTableView(bilbo)
 
-    expect(view.alsoPlaying).toEqual([
-      { characterId: 'char-thorin', name: 'Thorin', status: 'lent', news: [] },
-      {
-        characterId: 'char-vex',
-        name: 'Vex',
-        status: 'lent',
-        news: [{ kind: 'turn' }],
-      },
-    ])
-    expect(prismaMock.rollPrompt.findMany).not.toHaveBeenCalled()
-    expect(prismaMock.diceAsk.findMany).not.toHaveBeenCalled()
-  })
+      expect(view.alsoPlaying).toEqual([
+        {
+          characterId: 'char-thorin',
+          name: 'Thorin',
+          status: 'lent',
+          news: [],
+        },
+        {
+          characterId: 'char-vex',
+          name: 'Vex',
+          status: 'lent',
+          news: [{ kind: 'turn' }],
+        },
+      ])
+      expect(prismaMock.rollPrompt.findMany).not.toHaveBeenCalled()
+      expect(prismaMock.diceAsk.findMany).not.toHaveBeenCalled()
+    },
+  )
 
   it('reads no news where the seat has no loans either way', async () => {
     held()

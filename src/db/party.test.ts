@@ -52,6 +52,7 @@ const hidden = groupEntry({
 /** The campaign as held: its groups, and its owner. */
 const held = (fields: object = {}) =>
   prismaMock.campaign.findUnique.mockResolvedValue({
+    _count: {},
     id: 'c1',
     title: 'The Lonely Mountain',
     origin: ORIGIN,

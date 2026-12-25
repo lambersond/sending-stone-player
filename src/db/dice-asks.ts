@@ -111,6 +111,14 @@ export async function pruneAsked(tx: Tx, campaignId: string, now: number) {
   await tx.rollPrompt.deleteMany({ where: old })
 }
 
+/** A campaign's dice asks still open: not closed, their wait not over. */
+export function openAsks(
+  campaignId: string,
+  now: number,
+): Prisma.DiceAskWhereInput {
+  return { campaignId, closedAt: null, expiresAt: { gt: new Date(now) } }
+}
+
 /**
  * The dice its game asks a seat's player for, as its view shows them, from module 0.44.0: those
  * still open, oldest first, of its character, or at a companion's seat of that companion in its
@@ -127,11 +135,9 @@ export async function viewDiceAsks(
   if (!campaignId || !actorId || !seesDiceAsks(seat, rollsToTable)) return {}
   const held = await prisma.diceAsk.findMany({
     where: {
-      campaignId,
+      ...openAsks(campaignId, now),
       actorId,
       ofActorId: seat.companion?.of ?? null,
-      closedAt: null,
-      expiresAt: { gt: new Date(now) },
     },
     orderBy: { askedAt: 'asc' },
     select: {
@@ -181,11 +187,9 @@ export function openDiceAsks(
 ) {
   return prisma.diceAsk.findMany({
     where: {
-      campaignId,
+      ...openAsks(campaignId, now),
       actorId: { in: actorIds },
       ofActorId,
-      closedAt: null,
-      expiresAt: { gt: new Date(now) },
     },
     orderBy: { askedAt: 'asc' },
     select: { actorId: true, data: true, expiresAt: true },

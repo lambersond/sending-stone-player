@@ -179,6 +179,14 @@ const world = () => ({
   ],
   campaign: [
     {
+      // As the table's own read counts them: some of each.
+      _count: {
+        combats: 1,
+        rollPrompts: 1,
+        rollRequests: 1,
+        diceAsks: 1,
+        loans: 1,
+      },
       // As the page's check asks whose table it is (src/db/table-check.ts).
       players: [
         {

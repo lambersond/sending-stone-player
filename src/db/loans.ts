@@ -320,20 +320,33 @@ export async function setLoanManualDice(
 }
 
 /**
+ * The loans a player's seat's view says: those held through the guest's own character, or the
+ * player's, and at the player's own seat that of their character to a guest. None at the
+ * Gamemaster's seat or a companion's.
+ */
+export function loansOf(
+  seat: SheetSeat,
+): Prisma.CharacterLoanWhereInput | undefined {
+  const id = seat.guest?.via.id ?? seat.characterId
+  if (seat.role !== 'player' || seat.companion || !id) return undefined
+  return seat.guest
+    ? { guestCharacterId: id }
+    : { OR: [{ guestCharacterId: id }, { characterId: id }] }
+}
+
+/**
  * What a player's seat's view says of loans: its strip's links, the guest's own character and
  * those lent to them through it, in their order (`orderedLinks`); and at the player's own seat,
- * the loan of their character to a guest, if it's lent. One query through the guest's own
- * character, or the player's: none at the Gamemaster's seat or a companion's.
+ * the loan of their character to a guest, if it's lent. One query (`loansOf`).
  */
 export async function seatLoans(
   seat: SheetSeat,
 ): Promise<{ links: LoanLink[]; lentTo?: LentTo }> {
+  const where = loansOf(seat)
+  if (!where) return { links: [] }
   const id = seat.guest?.via.id ?? seat.characterId
-  if (seat.role !== 'player' || seat.companion || !id) return { links: [] }
   const loans = await prisma.characterLoan.findMany({
-    where: seat.guest
-      ? { guestCharacterId: id }
-      : { OR: [{ guestCharacterId: id }, { characterId: id }] },
+    where,
     select: {
       id: true,
       characterId: true,

@@ -242,6 +242,21 @@ export type CampaignStatus = {
   coins: boolean
 }
 
+/**
+ * A campaign as a table's view first reads it: how many it holds of what a table shows only now and
+ * then (`countsFor`), those its seat is never shown left out.
+ */
+export type CountedCampaign = {
+  id: string
+  _count: {
+    combats: number
+    rollPrompts: number
+    rollRequests?: number
+    diceAsks?: number
+    loans?: number
+  }
+}
+
 /** What a table page's check found (src/db/table-check.ts): whose table it is, and its status. */
 export type TableCheck = {
   campaignId: string
