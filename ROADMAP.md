@@ -1633,8 +1633,8 @@ one box for its creatures and nothing changed in what can be set, is done, in
 203. **A later roll pressed just as its spell ends casts the spell anew:** a held spell's later roll
      that's free only while the spell is held, such as Call Lightning's in Stormy Conditions, goes
      to the game as any use does. Pressed after the concentration has ended in Foundry and before
-     the page hears of it, some three seconds, it's a use of a spell no longer held: a slot is spent
-     and the concentration begins again, though its button said that no slot is spent. "Damage
+     the page hears of it, one to three seconds, it's a use of a spell no longer held: a slot is
+     spent and the concentration begins again, though its button said that no slot is spent. "Damage
      again" spends nothing then. It's been so in an opened row since module 0.61.0; from batch 23
      the button is under the closed row too (item 192). The app could say with such a use that the
      spell is held, and the module turn it down where it isn't; the app has the words for that
