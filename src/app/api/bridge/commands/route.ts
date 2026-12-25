@@ -25,7 +25,7 @@ import { cors, notSetUp, refuse } from '@/lib/routes/bridge-http'
 import { toForgeGameUrl } from '@/schemas/campaign'
 import { commandsPollSchema } from '@/schemas/roll-request'
 import { pause } from '@/utils/lifecycle'
-import type { HandedCommand, HeldFetch } from './types'
+import type { Claimed, HandedCommand, HeldFetch } from './types'
 
 // Where the Gamemaster's module fetches what players ask its game to do: for now, rolls made here,
 // for the game to make with the dice the player rolled. The module fetches from the Gamemaster's
@@ -41,6 +41,12 @@ import type { HandedCommand, HeldFetch } from './types'
 // players' answers to what Midi-QOL asks of them, and for no one else's. A held fetch is answered
 // early, with no rolls, once that changes, so the module stops waiting for a page closed soon
 // after.
+//
+// A roll handed to a page that has gone is lost, so a held fetch hands over nothing once its page
+// has gone, where this server learns of it. The host says so, as vercel.json asks for this route:
+// for this one alone, as the host may then stop a function midway, even one that doesn't listen,
+// and what the other routes save must be saved whole. And another page saying hello shows it, as
+// Foundry's new page does once it's loaded again: the fetch is then answered at once, with nothing.
 //
 // From module 0.50.0, while nobody is in the app, a fetch that hands over nothing says so
 // (`quiet`, how long the module may wait instead), and the module's next is a quiet look, answered
@@ -132,7 +138,7 @@ export async function POST(request: Request) {
       headers,
     )
   }
-  return commandsFor(request, headers, found.id, session, quiet)
+  return commandsFor(request, headers, found, session, quiet)
 }
 
 const unavailable = (request: Request, headers: Headers) =>
@@ -185,15 +191,17 @@ const answer = (
  * ask again; else its commands, at once where none of its players has their table open, and held
  * until some come where one has. From module 0.50.0, a quiet look while nobody is in the app is
  * answered at once with nothing, unless a dish waits, which it is then as a full fetch.
+ * @param found - The campaign, and its last session to say hello, none where it's only just bound.
  * @param quiet - The fetch's `quiet`, none from a module before 0.50.0.
  */
 async function commandsFor(
   request: Request,
   headers: Headers,
-  campaignId: string,
+  found: { id: string; helloSession?: string },
   session: string,
   quiet: boolean | undefined,
 ): Promise<Response> {
+  const campaignId = found.id
   const polled = await attempt(() => markBridgePolled(campaignId), CHECK_FAILED)
   if (!polled) return unavailable(request, headers)
   const takes = BRIDGE_SWITCHES.some(field => polled[field])
@@ -223,10 +231,12 @@ async function commandsFor(
   // module 0.40.0, are fetched with rolls off too.
   if (!takes) return answer(headers, [], began, COMMANDS_OFF_WAIT)
 
-  const claim = () => claimAll(campaignId, session, polled.dishesEnabled)
+  const claim = (current: boolean) =>
+    claimAll(campaignId, session, polled.dishesEnabled, current)
   if (!polled.playersPresent) {
-    const commands = await claim()
-    return commands
+    // Answered at once, it has no time to be replaced.
+    const commands = await claim(false)
+    return Array.isArray(commands)
       ? answer(
           headers,
           commands,
@@ -236,12 +246,20 @@ async function commandsFor(
         )
       : unavailable(request, headers)
   }
+  // The page whose hello the app holds. Once another says hello, as Foundry loaded again does, this
+  // one may have closed, its fetch left behind, and what's handed to it would be lost.
+  const current = found.helloSession === session
   const look = () =>
     attempt(
-      () => anythingWaits(campaignId, began),
+      () => anythingWaits(campaignId, began, current ? session : undefined),
       'Failed to look for players’ rolls',
     )
-  return holdForCommands(request, headers, { look, claim, readOpen }, began)
+  return holdForCommands(
+    request,
+    headers,
+    { look, claim: () => claim(current), readOpen },
+    began,
+  )
 }
 
 /**
@@ -250,14 +268,19 @@ async function commandsFor(
  * claimed first: each handed to an answer that's lost is handed over again, and a roll never is,
  * so a failure claiming them must come before any roll is taken. The campaign is read once for
  * all three.
+ * @param current - Whether the fetch is held, and began as the last session to say hello. It's then
+ *   replaced, and takes nothing, where another has said it since: the look asks that too, but may
+ *   say yes unasked, and the hello may come after it.
  */
 function claimAll(
   campaignId: string,
   session: string,
   dishesEnabled: boolean,
-): Promise<HandedCommand[] | undefined> {
+  current: boolean,
+): Promise<Claimed | undefined> {
   return attempt(async () => {
     const campaign = await findClaimCampaign(campaignId)
+    if (current && campaign?.helloSession !== session) return 'replaced'
     const dishes = dishesEnabled
       ? await claimDishes(campaignId, session, campaign)
       : []
@@ -273,8 +296,9 @@ function claimAll(
 /**
  * A fetch held open while one of the campaign's players has their table open, until a command
  * comes, so it reaches the game at once, or until the hold is over; answered early, with none,
- * where a character opened or closed meanwhile, or the fetch was given up on. Each time round it
- * only looks whether any of that has happened, and nearly always nothing has.
+ * where a character opened or closed meanwhile, another page has said hello since this one, or the
+ * fetch was given up on. Each time round it only looks whether any of that has happened, and nearly
+ * always nothing has.
  * @param began - The characters open as the fetch began.
  */
 async function holdForCommands(
@@ -301,8 +325,9 @@ async function holdForCommands(
 
 /**
  * What a held fetch is answered once its look finds something: the characters open now, where one
- * opened or closed meanwhile, so the module is told at once, or else the commands it takes; nothing
- * where there are none after all, as when another fetch took them, for it to be held on.
+ * opened or closed meanwhile, so the module is told at once; or none, where another page has said
+ * hello since; or else the commands it takes. Undefined where there are none after all, as when
+ * another fetch took them, for it to be held on.
  */
 async function answerWaiting(
   request: Request,
@@ -318,6 +343,9 @@ async function answerWaiting(
   if (request.signal.aborted) return answer(headers, [], began)
   const commands = await claim()
   if (!commands) return unavailable(request, headers)
+  // Where its page is still there, as one of a Gamemaster's two tabs, it asks again at once, and is
+  // then held for whatever comes, though another page was the last to say hello.
+  if (commands === 'replaced') return answer(headers, [], began)
   return commands.length > 0 ? answer(headers, commands, began) : undefined
 }
 

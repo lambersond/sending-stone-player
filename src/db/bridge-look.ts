@@ -13,14 +13,18 @@ import { rollsWaiting, tableOpen } from '@/db/roll-requests'
 const claimed = new Map<string, number>()
 
 /**
- * Whether anything waits for a campaign's game, or other characters are open in the app than as its
- * fetch began. It may say yes in vain, as for a roll this module can't take, and never no in vain.
- * Every PRUNE_EVERY it says yes unasked, as the claims let spent rows go as they run.
+ * Whether anything waits for a campaign's game, or since its fetch began other characters are open
+ * in the app, or another session of the module's has said hello. It may say yes in vain, as for a
+ * roll this module can't take, and never no in vain. Every PRUNE_EVERY it says yes unasked, as the
+ * claims let spent rows go as they run.
  * @param began - The characters open as the fetch began, by their actors' ids.
+ * @param session - The fetch's own session, where it was the last to say hello as the fetch began;
+ *   none where it wasn't, as no hello then replaces it.
  */
 export async function anythingWaits(
   campaignId: string,
   began: string[],
+  session?: string,
 ): Promise<boolean> {
   const now = Date.now()
   if (due(claimed, campaignId, PRUNE_EVERY, now)) return true
@@ -52,6 +56,7 @@ export async function anythingWaits(
         ...began.map(actorId => ({
           players: { none: { actorId, ...tableOpen(now) } },
         })),
+        ...(session ? [{ helloSession: { not: session } }] : []),
       ],
     },
     select: { id: true },

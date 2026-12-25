@@ -40,8 +40,9 @@ const player = (
 let campaigns = 0
 
 /**
- * What a held fetch's look answers of a campaign with nothing waiting and Thorin's page open, but
- * for what `fields` change, where `began` were open as the fetch began.
+ * What a held fetch's look answers of a campaign with nothing waiting, Thorin's page open and s1
+ * the last session to say hello, but for what `fields` change, where `began` were open as the fetch
+ * began; `session` is the fetch's own, where it was then the last to say hello.
  */
 async function look(
   {
@@ -49,6 +50,7 @@ async function look(
     ...fields
   }: { cookbookDishes?: object[] } & Record<string, unknown>,
   began: string[] = ['thorin'],
+  session?: string,
 ): Promise<boolean> {
   campaigns += 1
   const id = `c-${campaigns}`
@@ -63,12 +65,13 @@ async function look(
         dishesEnabled: true,
         cookbookDishes: cookbookDishes.map(row => ({ campaignId: id, ...row })),
         players: [player('thorin', OPEN)],
+        helloSession: 's1',
         ...fields,
       },
     ],
   })
-  await anythingWaits(id, began)
-  return anythingWaits(id, began)
+  await anythingWaits(id, began, session)
+  return anythingWaits(id, began, session)
 }
 
 const roll = (status: string, createdAt: Date) => ({
@@ -202,5 +205,13 @@ describe('db/bridge-look', () => {
     ],
   ])('sees no change in who is open: Thorin %s', async (_, players) => {
     await expect(look({ players })).resolves.toBe(false)
+  })
+
+  it('sees another session say hello, for a fetch that began as the last to say it alone', async () => {
+    const another = { helloSession: 's2' }
+    await expect(look(another, ['thorin'], 's1')).resolves.toBe(true)
+    await expect(look({}, ['thorin'], 's1')).resolves.toBe(false)
+    // One that wasn't, as the older of a Gamemaster's two tabs, is held whoever says hello.
+    await expect(look(another, ['thorin'])).resolves.toBe(false)
   })
 })

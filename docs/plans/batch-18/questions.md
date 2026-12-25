@@ -280,6 +280,10 @@ doesn't listen (https://vercel.com/docs/functions/functions-api-reference), and 
 The route keeps its own `maxDuration` (`commands/route.ts:54`), by the host's public builder
 (https://unpkg.com/@vercel/next@43.0.1/dist/index.js, lines 17984-18001). Read, never tried.
 
+Changed on December 25, 2026 to match the build: that builder's own code for this, run on the app's
+build, gives this route its 30 seconds and the cancellation both, and gives no other route either
+one. It's still to be seen on Vercel itself.
+
 **What stays:** a roll is made if Foundry fetches again within 30 seconds of it
 (`ROLL_PENDING_FOR`). If not, its player is told then, not after 75. One that Foundry already had as
 it closed is still lost.

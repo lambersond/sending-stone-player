@@ -1,6 +1,7 @@
 /**
  * @jest-environment node
  */
+import { existsSync, readFileSync } from 'node:fs'
 import { OPTIONS, POST } from './route'
 import { anythingWaits } from '@/db/bridge-look'
 import { findEventCampaign } from '@/db/campaigns'
@@ -632,6 +633,21 @@ describe('app/api/bridge/commands', () => {
     })
   })
 
+  it('hands rolls to a fetch answered at once, though another page has said hello since', async () => {
+    jest
+      .mocked(findClaimCampaign)
+      .mockResolvedValue({ ...read, helloSession: 's2' })
+    jest.mocked(claimRollRequests).mockResolvedValue([command])
+
+    const response = await post()
+
+    await expect(response.json()).resolves.toEqual({
+      commands: [command],
+      wait: 10_000,
+      open: ['thorin'],
+    })
+  })
+
   it('answers at once, with the minute’s wait, only while the game takes no rolls, moves, removals nor notes', async () => {
     // Changed on purpose (round 0.39.0 §1.10): favorites, dishes and effects off too, said.
     given(false, true, false, false, false, false, false, false)
@@ -739,7 +755,7 @@ describe('app/api/bridge/commands', () => {
       await jest.advanceTimersByTimeAsync(9900)
       expect(answered).toBeUndefined()
       expect(anythingWaits).toHaveBeenCalledTimes(20)
-      expect(anythingWaits).toHaveBeenCalledWith('c1', ['thorin'])
+      expect(anythingWaits).toHaveBeenCalledWith('c1', ['thorin'], 's1')
       expect(findClaimCampaign).not.toHaveBeenCalled()
       expect(openActorIds).toHaveBeenCalledTimes(1)
 
@@ -820,6 +836,52 @@ describe('app/api/bridge/commands', () => {
       },
     )
 
+    it('answers at once, taking nothing, once another page has said hello since it began', async () => {
+      jest.mocked(anythingWaits).mockResolvedValueOnce(false)
+      jest
+        .mocked(findClaimCampaign)
+        .mockResolvedValue({ ...read, helloSession: 's2' })
+      dishesOn(true)
+      let answered: Response | undefined
+      void post().then(response => (answered = response))
+
+      await jest.advanceTimersByTimeAsync(400)
+      expect(answered).toBeUndefined()
+
+      await jest.advanceTimersByTimeAsync(100)
+      await expect(answered?.json()).resolves.toEqual({
+        commands: [],
+        open: ['thorin'],
+      })
+      // The look asks it, and the claim again, before anything is taken.
+      expect(anythingWaits).toHaveBeenLastCalledWith('c1', ['thorin'], 's1')
+      for (const claim of [claimDishes, claimNoteWrites, claimRollRequests]) {
+        expect(claim).not.toHaveBeenCalled()
+      }
+    })
+
+    it.each([
+      [
+        'whose page wasn’t the last to say hello, as the older of two tabs',
+        { id: 'c1', helloSession: 's2' },
+      ],
+      ['for a campaign only just bound, with no hello held', { id: 'c1' }],
+    ])('hands rolls to a fetch %s, whoever says hello', async (_, found) => {
+      jest.mocked(findEventCampaign).mockResolvedValue(found)
+      jest
+        .mocked(findClaimCampaign)
+        .mockResolvedValue({ ...read, helloSession: 's3' })
+      jest.mocked(claimRollRequests).mockResolvedValue([command])
+
+      const response = await post()
+
+      await expect(response.json()).resolves.toEqual({
+        commands: [command],
+        open: ['thorin'],
+      })
+      expect(anythingWaits).toHaveBeenCalledWith('c1', ['thorin'], undefined)
+    })
+
     it('hands over nothing to a fetch given up on, which would lose it', async () => {
       const controller = new AbortController()
       let answered: Response | undefined
@@ -858,6 +920,15 @@ describe('app/api/bridge/commands', () => {
       })
       expect(claimRollRequests).not.toHaveBeenCalled()
     })
+  })
+
+  it('is the one route that vercel.json has the host cancel', () => {
+    const route = 'src/app/api/bridge/commands/route.ts'
+    const { functions } = JSON.parse(readFileSync('vercel.json', 'utf8'))
+
+    // Any other could be stopped midway through what it saves.
+    expect(functions).toEqual({ [route]: { supportsCancellation: true } })
+    expect(existsSync(route)).toBe(true)
   })
 
   const NO_SECRET = {
