@@ -341,8 +341,6 @@ await ChatMessage.create({ author: 'gm', content: '<p>Thorin, a word: the door i
 await carol.chat()
 await carol.log.getByText('the door is trapped').waitFor({ timeout: 20_000 }).catch(() => {})
 check(await carol.log.getByText('the door is trapped').count() === 1, 'the Gamemaster\'s whisper to Foundry\'s Bob, on Carol\'s Thorin page')
-// Her place is saved once a minute at most while she reads, and as she turns from the chat.
-await carol.character()
 await until(() => readOf('character_loan') !== carolRead, 'Carol\'s place in the chat', 15_000).catch(() => {})
 check(readOf('character_loan') !== carolRead && readOf('character_loan') !== '' && readOf('"character"') === bobRead,
   `Carol's reading moves the loan's chatReadAt (${carolRead || 'none'} → ${readOf('character_loan')}), not Bob's Thorin's (${bobRead || 'none'})`)
@@ -351,6 +349,7 @@ check(readOf('character_loan') !== carolRead && readOf('character_loan') !== '' 
 sql(`update "character" set "tableSeenAt" = now() - interval '1 hour' where id = '${VEX}'`)
 await until(() => fresh(VEX), 'Vex\'s table to be noted open from Thorin\'s page', 20_000).catch(() => {})
 check(fresh(VEX) && fresh(THORIN), 'Vex counted open with only Thorin\'s page open, as Thorin is')
+await carol.character()
 
 // =================================================================================================
 // G5. News
