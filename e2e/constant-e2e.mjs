@@ -180,7 +180,7 @@ const SD1 = 'arena-sd1'
 const NOTE_LEAD = 'Steel Defender isn’t on a scene'
 // How soon a change in Foundry is on the page: the module's 250 ms settling, the page's read on its
 // way, then its next, a second after that one ends, as its table is busy (POLL_BUSY_INTERVAL), with
-// time for both reads and the render under the lanes' load. The runs so far took 0.2 to 0.9 s.
+// time for both reads and the render under the lanes' load. The runs so far took 0.1 to 0.9 s.
 const SEEN_WITHIN = 4_000
 const noteOf = (who, key = STEEL) => panelOf(who, key).getByRole('note')
 const hpOf = actor => actor.system.attributes.hp.value

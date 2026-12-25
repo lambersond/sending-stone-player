@@ -452,7 +452,7 @@ let writesBefore = writes.length
   const bound = Math.round(Math.max(1_000, (came ?? 0) - (heard ?? 0) + 500))
   check(held && after !== undefined && after <= bound && right,
     `with the panel closed before the game answered (${held ? 'its first write held until then' : 'its first write never reached'}), the page read the table as it answered the take ${words}; `
-    + `and Thorin's sheet lists the Backpack ${after === undefined ? 'not within 10 s of the write let go' : `${after} ms after that answer`} (held to ${bound} ms)`)
+    + `and Thorin's sheet lists the Backpack ${after === undefined ? 'not within 10 s of the write let go' : `${Math.abs(after)} ms ${after < 0 ? 'before' : 'after'} that answer`} (held to ${bound} ms)`)
 }
 {
   const pack = holding(thorin, 'Backpack')[0]
