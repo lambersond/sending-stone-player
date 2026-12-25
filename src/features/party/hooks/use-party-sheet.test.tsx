@@ -1,7 +1,11 @@
 import { act, renderHook } from '@testing-library/react'
 import { useRouter } from 'next/navigation'
 import { usePartySheet } from './use-party-sheet'
-import { POLL_BUSY_INTERVAL } from '@/constants/polling'
+import {
+  POLL_BUSY_FOR,
+  POLL_BUSY_INTERVAL,
+  POLL_INTERVAL,
+} from '@/constants/polling'
 import { advance, respond } from '@/utils/test-utils'
 import type { PartyView } from '@/types/party'
 
@@ -206,6 +210,49 @@ describe('hooks/use-party-sheet', () => {
       document.dispatchEvent(new Event('visibilitychange'))
     })
     expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('asks every three seconds once five minutes have passed with no other version, and each second again once one comes', async () => {
+    jest.mocked(fetch).mockResolvedValue(respond(204))
+    renderHook(() => usePartySheet(API, initial))
+    await advance(POLL_BUSY_FOR)
+    jest.mocked(fetch).mockClear()
+
+    // Sent the whole view with the version it had, it goes on resting.
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(200, { ...initial, live: false }))
+    await advance(POLL_INTERVAL * 2)
+    expect(fetch).toHaveBeenCalledTimes(2)
+
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(200, { ...initial, version: 4 }))
+    await advance(POLL_INTERVAL + POLL_BUSY_INTERVAL * 3)
+    expect(fetch).toHaveBeenCalledTimes(6)
+  })
+
+  it('asks each second again as the page is shown again, though a question was on its way', async () => {
+    jest.mocked(fetch).mockResolvedValue(respond(204))
+    renderHook(() => usePartySheet(API, initial))
+    await advance(POLL_BUSY_FOR)
+    let answer: ((response: Response) => void) | undefined
+    jest.mocked(fetch).mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          answer = resolve
+        }),
+    )
+    await advance(POLL_INTERVAL)
+    jest.mocked(fetch).mockClear()
+
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      answer?.(respond(204))
+    })
+    expect(fetch).not.toHaveBeenCalled()
+    await advance(POLL_BUSY_INTERVAL * 3)
+    expect(fetch).toHaveBeenCalledTimes(3)
   })
 
   it('stops asking once it is gone from the page', async () => {

@@ -198,7 +198,8 @@ function useBookReads(
         if (response.status === 200) {
           const view = (await response.json()) as NotesView
           if (controller.signal.aborted) return
-          changedAt = Date.now()
+          // Only another version is a change, as for the table's view.
+          if (view.version !== held?.version) changedAt = Date.now()
           put(api, { ...books.get(api), view })
         }
         failures = 0

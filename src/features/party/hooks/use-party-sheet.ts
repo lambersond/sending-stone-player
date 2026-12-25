@@ -71,8 +71,9 @@ export function usePartySheet(
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
         if (response.status === 200) {
           const next = (await response.json()) as PartyView
-          changedAt = Date.now()
           const held = seen.current
+          // Only another version is a change, as for the table's view.
+          if (next.version !== held?.version) changedAt = Date.now()
           // A sheet left out is the one this page already has.
           const merged =
             next.sheet === undefined &&

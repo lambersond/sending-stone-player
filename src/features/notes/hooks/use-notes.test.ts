@@ -2,7 +2,11 @@ import { createElement } from 'react'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { forgetNotes, hasDraft, journalOpen, useNotes } from './use-notes'
-import { POLL_BUSY_INTERVAL } from '@/constants/polling'
+import {
+  POLL_BUSY_FOR,
+  POLL_BUSY_INTERVAL,
+  POLL_INTERVAL,
+} from '@/constants/polling'
 import { JournalCard } from '@/features/notes/components/journal-card/journal-card'
 import { mockNotesView } from '@/mocks/sending-stone'
 import type { NoteDraft } from '@/features/notes/types'
@@ -188,6 +192,45 @@ describe('hooks/use-notes', () => {
     })
     await pass()
     expect(reads()).toEqual([`${API}/notes?version=3&live=1`])
+  })
+
+  it('reads every three seconds once five minutes have passed with no other version, and each second again once one comes', async () => {
+    const server = serve()
+    renderHook(() => useNotes(API, { active: true }))
+    await pass(POLL_BUSY_FOR)
+    jest.mocked(fetch).mockClear()
+
+    // Sent the whole book with the version it had, it goes on resting.
+    server.view = mockNotesView({ live: false })
+    await pass(POLL_INTERVAL * 2)
+    expect(fetch).toHaveBeenCalledTimes(2)
+
+    server.view = mockNotesView({ version: 4 })
+    await pass(POLL_INTERVAL + POLL_BUSY_INTERVAL * 3)
+    expect(fetch).toHaveBeenCalledTimes(6)
+  })
+
+  it('reads each second again as the page is shown again, though a read was on its way', async () => {
+    serve()
+    renderHook(() => useNotes(API, { active: true }))
+    await pass(POLL_BUSY_FOR)
+    let answer: ((response: Response) => void) | undefined
+    jest.mocked(fetch).mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          answer = resolve
+        }),
+    )
+    await pass(POLL_INTERVAL)
+    jest.mocked(fetch).mockClear()
+
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      answer?.(await respond(204))
+    })
+    expect(fetch).not.toHaveBeenCalled()
+    await pass(POLL_BUSY_INTERVAL * 3)
+    expect(fetch).toHaveBeenCalledTimes(3)
   })
 
   it('is gone on a 404, which takes the book’s view and draft from the page', async () => {

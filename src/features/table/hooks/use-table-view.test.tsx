@@ -2,8 +2,10 @@ import { act, renderHook } from '@testing-library/react'
 import { useRouter } from 'next/navigation'
 import { useTableView } from './use-table-view'
 import {
+  POLL_BUSY_FOR,
   POLL_BUSY_INTERVAL,
   POLL_GIVE_UP,
+  POLL_INTERVAL,
   READ_AGAIN_AFTER,
 } from '@/constants/polling'
 import { advance, hanging, respond } from '@/utils/test-utils'
@@ -227,6 +229,58 @@ describe('hooks/use-table-view', () => {
       expect.anything(),
     )
     expect(result.current.view.sheet).toBeUndefined()
+  })
+
+  it('asks each second, and every three once five minutes have passed with no change', async () => {
+    jest.mocked(fetch).mockResolvedValue(respond(204))
+    renderHook(() => useTableView('/api/characters/char-1', initial))
+
+    await advance(POLL_BUSY_FOR)
+    const busy = POLL_BUSY_FOR / POLL_BUSY_INTERVAL
+    expect(fetch).toHaveBeenCalledTimes(busy)
+    await advance(POLL_INTERVAL - 1)
+    expect(fetch).toHaveBeenCalledTimes(busy)
+    await advance(1)
+    expect(fetch).toHaveBeenCalledTimes(busy + 1)
+    await advance(POLL_INTERVAL * 3)
+    expect(fetch).toHaveBeenCalledTimes(busy + 4)
+  })
+
+  it('at rest, asks each second again once another version comes, but not where it is sent the one it had', async () => {
+    jest.mocked(fetch).mockResolvedValue(respond(204))
+    renderHook(() => useTableView('/api/characters/char-1', initial))
+    await advance(POLL_BUSY_FOR)
+    jest.mocked(fetch).mockClear()
+
+    // The whole view, the version its own: another of the things it's asked with is new, or the
+    // page is older than the release that answers it, which sends it at every question.
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(200, { ...initial, live: false }))
+    await advance(POLL_INTERVAL)
+    expect(fetch).toHaveBeenCalledTimes(1)
+    await advance(POLL_INTERVAL - 1)
+    expect(fetch).toHaveBeenCalledTimes(1)
+
+    jest.mocked(fetch).mockResolvedValueOnce(respond(200, newer))
+    await advance(1)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    await advance(POLL_BUSY_INTERVAL * 3)
+    expect(fetch).toHaveBeenCalledTimes(5)
+  })
+
+  it('at rest, asks at once and then each second as it is shown again', async () => {
+    jest.mocked(fetch).mockResolvedValue(respond(204))
+    renderHook(() => useTableView('/api/characters/char-1', initial))
+    await advance(POLL_BUSY_FOR)
+    jest.mocked(fetch).mockClear()
+
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(fetch).toHaveBeenCalledTimes(1)
+    await advance(POLL_BUSY_INTERVAL * 3)
+    expect(fetch).toHaveBeenCalledTimes(4)
   })
 
   it('backs off while the server is unreachable, then recovers', async () => {

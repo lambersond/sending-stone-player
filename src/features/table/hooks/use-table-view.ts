@@ -51,7 +51,9 @@ export function useTableView(api: string, initial: TableView) {
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
         if (response.status === 200) {
           const next = (await response.json()) as TableView
-          changedAt = Date.now()
+          // Only another version is a change: a page older than the release that answers it may be
+          // sent the whole view at every question, and must still come to rest.
+          if (next.version !== seen.current.version) changedAt = Date.now()
           seen.current = seenOf(next)
           // A sheet left out is the one this page already has.
           setView(held =>

@@ -3,8 +3,8 @@ export const POLL_INTERVAL = 3000
 
 /**
  * How often to ask while the table is busy, in milliseconds; and for how long it counts as busy
- * after anything on the page changed, or it was opened or come back to. A page left open asks no
- * more than every POLL_INTERVAL.
+ * after the page was last sent another version, or was opened or come back to. A page left open
+ * asks no more than every POLL_INTERVAL.
  */
 export const POLL_BUSY_INTERVAL = 1000
 export const POLL_BUSY_FOR = 300_000
