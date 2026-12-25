@@ -68,9 +68,15 @@ const gm: SheetSeat = {
   manualDice: undefined,
 }
 
-/** The database, its campaign with these fields. */
+/** The database: the campaign, with these fields, after another of its Gamemaster's. */
 const given = (fields: Partial<typeof campaign> = {}) =>
-  prismaFake({ campaign: [{ ...campaign, ...fields }], rollRequest: [] })
+  prismaFake({
+    campaign: [
+      { ...campaign, id: 'c2', version: 1, players: [] },
+      { ...campaign, ...fields },
+    ],
+    rollRequest: [],
+  })
 
 const checkThorin = () => checkPlayerTable('user-1', 'char-1', true)
 const checkAsGm = () => checkGmTable('gm-1', 'c1', 'thorin')

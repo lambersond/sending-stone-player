@@ -97,7 +97,9 @@ describe('table/hooks/use-chat-place', () => {
     expect(save).toHaveBeenCalledTimes(1)
 
     leave(page)
-    globalThis.dispatchEvent(new Event('pagehide'))
     expect(save.mock.calls).toEqual([[line(1)], [line(2)]])
+
+    globalThis.dispatchEvent(new Event('pagehide'))
+    expect(save).toHaveBeenCalledTimes(2)
   })
 })

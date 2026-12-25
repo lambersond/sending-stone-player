@@ -101,6 +101,8 @@ describe('db/bridge-look', () => {
   it('has the claims run unasked at first and every ten minutes, and between looks in one statement', async () => {
     prismaMock.campaign.findFirst.mockResolvedValue(null)
     await expect(anythingWaits('c-look', ['thorin'])).resolves.toBe(true)
+    // Another campaign's claims haven't run, though this one's just have.
+    await expect(anythingWaits('c-other', ['thorin'])).resolves.toBe(true)
     expect(queriesMade()).toEqual([])
 
     await expect(anythingWaits('c-look', ['thorin'])).resolves.toBe(false)
