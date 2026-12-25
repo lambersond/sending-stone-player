@@ -112,7 +112,11 @@ would be a whole read a second. **Build:**
 
 Changed on December 25, 2026 to match the build: what the page says of itself is held in
 `src/features/table/utils/table-query.test.ts`, new, beside the code that says it, not in the poll's
-own suite, `use-table-view.test.tsx`.
+own suite, `use-table-view.test.tsx`. And moving the version isn't enough for the page that chooses.
+A question of its own, on its way just then, can find the seat before the choice and the campaign
+after it: the page then has the new version with the old view, and while the game takes no rolls,
+nothing else differs. So that page's table begins again, by a `key`, from the view read once the
+choice is made (`src/app/characters/[id]/character-table.tsx`).
 
 ## 1j. A page that has seen the Gamemaster's rolls
 
