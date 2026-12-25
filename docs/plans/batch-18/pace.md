@@ -202,6 +202,14 @@ average is one thing, and the last of a table's six another.
 | e2e bars that would let an old pace pass                                                                                                                                | 1,000 for the 3,000 of `party-e2e.mjs:315` (used at `:320`, `:325` and `:528`) and of `transfers-e2e.mjs:310` and `:852`. `notesorder-e2e.mjs:292` (8 s) and `constant-e2e.mjs:179-184` (6 s, and its words) can come down by 2 s                                                                                                                                                                                                                                                                                             |
 | Words that state an old pace                                                                                                                                            | The twelve that `grep -rn 'once a second' src` finds; `use-notes.ts:134-135`, `:275`; e2e `alone-e2e.mjs:1137`, `companions-e2e.mjs:1419`, `manualdice-e2e.mjs:470`, `notesoffline-e2e.mjs:107`, `signin-e2e.mjs:9`, and its `README.md:278-279`, `:332`                                                                                                                                                                                                                                                                      |
 
+Changed on December 25, 2026 to match the build: three checks would have proved little, not two. The
+third is `alone-e2e.mjs`'s own, which wanted the first read within a second of the answer, as an
+ordinary one now nearly always is. All three go by what began each read, in one file for both
+suites, `e2e/table-reads.mjs`, new. The other Undo pressed on a toast's card, in part 11 of endturn,
+waits for `paced(19)` too, and the 8 seconds of `partynotes-e2e.mjs:308` came down by 2. In
+`page.test.tsx` two cases look for what was posted, not for the first request: on a busy machine the
+page's own question, now a second in, came before it.
+
 **The frozen lists.** In the throwaway three of the 64 cases of what pages send changed
 (`src/__tests__/golden/wire.golden.test.tsx`): when the table's poll and the journal's back off (now
 after 1, 3, 7, 15, 31 and 61 seconds), and one question more after a roll turned away as busy. Its

@@ -240,6 +240,9 @@ over from `use-chat-read.ts:40-46`, by the same Server Actions
   **The patch differs:** it saves that too. Give `useChatPlace` the view's own `chatReadAt` as well,
   and save only a place later than it.
 
+Changed on December 25, 2026 to match the build: it's given the view's own in the stead of the one
+the page was opened with, not as well, since a place saved only ever moves on.
+
 **The price:** another device counts up to a minute's lines as unread, and so does the next visit
 after a page that died, or closed before its last save.
 
