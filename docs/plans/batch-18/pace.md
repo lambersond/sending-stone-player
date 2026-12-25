@@ -208,6 +208,10 @@ after 1, 3, 7, 15, 31 and 61 seconds), and one question more after a roll turned
 waits at `:1048`, `:1125` and `:1232` change in the test alone. Of the routes', one: "commands POST,
 held, nothing comes", with 41 looks.
 
+Changed on December 25, 2026 to match the build: `src/__tests__/page-polls.integration.test.ts`,
+new, holds a question's own end for all four polls at once: it's given up on, the page says so, the
+next one has longer, and none leaves a clock running once it's answered.
+
 **The whole e2e** (152 runs, about 96 minutes; 80 on the throwaway) must pass but for the lines
 above. Read again each check that waits a fixed time to see that something does _not_ happen (`grep
 -n 'await wait(' e2e/*.mjs`). **Then measure one table again.**
