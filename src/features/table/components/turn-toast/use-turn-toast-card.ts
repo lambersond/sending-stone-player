@@ -12,7 +12,7 @@ import type { TableCombat } from '@/types/table'
 
 /**
  * How long a turn the game has ended, or taken back, may still be shown as it was before the page
- * is taken to be showing the turn now, in milliseconds: two of the table's polls.
+ * is taken to be showing the turn now, in milliseconds: two of the table's polls at their slowest.
  */
 const SETTLE_FOR = 2 * POLL_INTERVAL
 
@@ -20,9 +20,9 @@ const SETTLE_FOR = 2 * POLL_INTERVAL
  * The turn's toast's card (module 0.36.0): one card at a time, each replacing the last, each
  * numbered, so that the next is announced, and animates in, as a new one. What happened since the
  * last render makes the card, in the order it did; an End Turn the game made but the page still
- * shows as it was two polls on is told with no line and no Undo; an Undo made with the turn still
- * not shown back two polls on goes all the same; and each card that lasts goes in its time, paused
- * while the pointer is over it or focus is in it.
+ * shows as it was after SETTLE_FOR is told with no line and no Undo; an Undo made with the turn
+ * still not shown back after SETTLE_FOR goes all the same; and each card that lasts goes in its
+ * time, paused while the pointer is over it or focus is in it.
  * @returns The card; `rest`, which pauses or resumes its time; `takeBack`, Undo's own: its card,
  *   and the Undo sent; and `resting`, whether its time is paused now, the pointer over it or focus
  *   in it, which holds it where it is (ROADMAP item 147).
@@ -101,7 +101,7 @@ export function useTurnToastCard({
     if (next !== card) setCard(next)
   })
 
-  // An End Turn the game made, still shown as it was two polls on, as when the turn came back
+  // An End Turn the game made, still shown as it was after SETTLE_FOR, as when the turn came back
   // before the page saw it move: told with no line and no Undo.
   const doneId = sent?.way.status === 'done' ? sent.way.requestId : undefined
   const settling =
@@ -121,7 +121,7 @@ export function useTurnToastCard({
     // From when it was first seen so, however many polls show it.
   }, [settling, settlingTurn])
 
-  // An Undo the game made, the turn still not shown back two polls on: it goes all the same.
+  // An Undo the game made, the turn still not shown back after SETTLE_FOR: it goes all the same.
   const back =
     card?.kind === 'taking' &&
     undone?.for === card.id &&

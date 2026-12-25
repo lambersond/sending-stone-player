@@ -324,7 +324,7 @@ describe('hooks/use-end-turn', () => {
     expect(posted()).toHaveLength(2)
   })
 
-  it('offers a turn again two polls after the game said it ended, where the view shown already had it back', async () => {
+  it('offers a turn again two slow polls after the game said it ended, where the view shown already had it back', async () => {
     answering({ status: 'rolling' }, { status: 'done', visible: true })
     const { result, rerender } = render()
     await untilOffered()

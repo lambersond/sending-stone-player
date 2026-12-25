@@ -750,7 +750,7 @@ describe('components/game-table/turn-toast', () => {
     expect(card()).toBeNull()
   })
 
-  it('goes all the same two polls after Undo is made where the page still doesn’t show the turn back', () => {
+  it('goes all the same two slow polls after Undo is made where the page still doesn’t show the turn back', () => {
     const { update } = endedByButton()
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     update({
@@ -834,7 +834,7 @@ describe('components/game-table/turn-toast', () => {
     expect(card()).toBeNull()
   })
 
-  it('says an End Turn ended, with no line or Undo, where the page still shows its turn two polls on', () => {
+  it('says an End Turn ended, with no line or Undo, where the page still shows its turn two slow polls on', () => {
     const turn = thorins()
     const { update } = setup({ turn })
     update({ via: 'button', sent: { turn, way: { status: 'sending' } } })
