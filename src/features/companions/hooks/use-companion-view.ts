@@ -32,12 +32,13 @@ function queryOf(view: CompanionView | undefined): URLSearchParams {
  * table's own pace while it's shown (`pollDelay`), and never while it's hidden, nor while the page
  * is in the background.
  * While the server can't be reached it says it's reconnecting, and backs off as the table's poll
- * does. A sheet left out is the one the pane has already. Once its API answers 404, the companion
- * is no longer the seat's character's, or the seat's own: it's gone, and asked for no more, its
- * last view kept with nothing to roll and not connected. A 404 or a 401 is the server's answer, so
- * neither leaves it reconnecting. While it's shown, as a roll the game answered ends (ROADMAP item
- * 39), `readAgain` reads it at once, or as soon as a read on its way has come, and once more a
- * moment later, as the character's table is read.
+ * does, until the browser finds its network again. A sheet left out is the one the pane has
+ * already. Once its API answers 404, the companion is no longer the seat's character's, or the
+ * seat's own: it's gone, and asked for no more, its last view kept with nothing to roll and not
+ * connected. A 404 or a 401 is the server's answer, so neither leaves it reconnecting. While it's
+ * shown, as a roll the game answered ends (ROADMAP item 39), `readAgain` reads it at once, or as
+ * soon as a read on its way has come, and once more a moment later, as the character's table is
+ * read.
  * @param api - The companion's API base: the seat's own API and `/companions/<key>`.
  * @param active - Whether its pane is the one shown.
  */
@@ -140,12 +141,20 @@ export function useCompanionView(
       readNow()
     }
 
+    // The browser has found its network again: the waits start over.
+    const onOnline = () => {
+      failures = 0
+      readNow()
+    }
+
     void tick()
     document.addEventListener('visibilitychange', onVisibilityChange)
+    globalThis.addEventListener('online', onOnline)
     return () => {
       controller.abort()
       clearTimeout(timer)
       document.removeEventListener('visibilitychange', onVisibilityChange)
+      globalThis.removeEventListener('online', onOnline)
     }
   }, [api, active, pace])
 

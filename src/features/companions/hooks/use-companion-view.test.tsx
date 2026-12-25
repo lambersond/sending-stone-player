@@ -240,6 +240,27 @@ describe('hooks/use-companion-view', () => {
     expect(result.current.view?.version).toBe(7)
   })
 
+  it('asks at once as the browser finds its network again, its waits starting over', async () => {
+    jest.mocked(fetch).mockRejectedValue(new TypeError('Failed to fetch'))
+    const { unmount } = renderHook(() =>
+      useCompanionView(API, { active: true }),
+    )
+    // Asked, in vain, at 0, 2 and 6 seconds: next at 14.
+    await advance(POLL_BUSY_INTERVAL * 6)
+    expect(fetch).toHaveBeenCalledTimes(3)
+
+    await act(async () => {
+      globalThis.dispatchEvent(new Event('online'))
+    })
+    expect(fetch).toHaveBeenCalledTimes(4)
+    await advance(POLL_BUSY_INTERVAL * 2)
+    expect(fetch).toHaveBeenCalledTimes(5)
+
+    unmount()
+    globalThis.dispatchEvent(new Event('online'))
+    expect(fetch).toHaveBeenCalledTimes(5)
+  })
+
   it.each([404, 401])(
     'is live again, asking no more, when a failed read is followed by a %i',
     async status => {

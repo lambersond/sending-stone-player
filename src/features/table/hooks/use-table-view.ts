@@ -10,10 +10,11 @@ import type { TableView, Connection } from '@/types/table'
  * Keep a character's view of its campaign current by polling for changes, including the
  * Gamemaster's game going offline or coming back: more often while the table is busy (`pollDelay`).
  * Polling pauses while the page is in the background and catches up as soon as it is back, and a
- * question that hangs is given up on and asked again. As a roll the game answered
- * ends (ROADMAP item 39), or a move sent from the party sheet over it (item 43), `readAgain` reads
- * it at once, or as soon as a read on its way has come, and once more a moment later, for the sheet
- * the game sends a moment after its answer.
+ * question that hangs is given up on and asked again. As the browser finds its network again, it
+ * asks at once, and its waits start over. As a roll the game answered ends (ROADMAP item 39), or a
+ * move sent from the party sheet over it (item 43), `readAgain` reads it at once, or as soon as a
+ * read on its way has come, and once more a moment later, for the sheet the game sends a moment
+ * after its answer.
  * @param api - The seat's API base: the character's, such as `/api/characters/<id>`, or the
  *   Gamemaster's at its sheet (#156).
  * @param initial - The view the page was rendered with.
@@ -96,12 +97,20 @@ export function useTableView(api: string, initial: TableView) {
       readNow()
     }
 
+    // The browser has found its network again. A question on its way is left to end by itself.
+    const onOnline = () => {
+      failures = 0
+      readNow()
+    }
+
     timer = setTimeout(tick, POLL_BUSY_INTERVAL)
     document.addEventListener('visibilitychange', onVisibilityChange)
+    globalThis.addEventListener('online', onOnline)
     return () => {
       controller.abort()
       clearTimeout(timer)
       document.removeEventListener('visibilitychange', onVisibilityChange)
+      globalThis.removeEventListener('online', onOnline)
     }
   }, [api, router, pace])
 

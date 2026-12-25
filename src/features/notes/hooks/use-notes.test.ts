@@ -309,6 +309,27 @@ describe('hooks/use-notes', () => {
     expect(result.current.state).toBe('ready')
   })
 
+  it('reads at once as the browser finds its network again, its waits starting over', async () => {
+    serve()
+    jest.mocked(fetch).mockImplementation(() => respond(500))
+    const { unmount } = renderHook(() => useNotes(API, { active: true }))
+    // Read, in vain, at 0, 2 and 6 seconds: next at 14.
+    await pass(POLL_BUSY_INTERVAL * 6)
+    expect(fetch).toHaveBeenCalledTimes(3)
+
+    act(() => {
+      globalThis.dispatchEvent(new Event('online'))
+    })
+    await pass()
+    expect(fetch).toHaveBeenCalledTimes(4)
+    await pass(POLL_BUSY_INTERVAL * 2)
+    expect(fetch).toHaveBeenCalledTimes(5)
+
+    unmount()
+    globalThis.dispatchEvent(new Event('online'))
+    expect(fetch).toHaveBeenCalledTimes(5)
+  })
+
   it.each([
     [
       'a fetch that fails',

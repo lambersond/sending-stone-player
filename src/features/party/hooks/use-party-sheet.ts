@@ -23,9 +23,9 @@ function queryOf(view: PartyView | undefined): string {
 /**
  * Keep a party sheet current by polling for changes, as a character's view is kept (module
  * 0.30.0): from the view its page was rendered with, or fetched at once, as for its side panel.
- * Polling pauses while the page is in the background, catches up as soon as it is back, and stops
- * once the sheet is no longer the seat's to see, or once the viewer is signed out, when the page
- * is rendered again to send them to sign in.
+ * Polling pauses while the page is in the background, catches up as soon as it is back or the
+ * browser finds its network again, and stops once the sheet is no longer the seat's to see, or
+ * once the viewer is signed out, when the page is rendered again to send them to sign in.
  * @param api - The party sheet's API, such as `/api/characters/<id>/party/<group>`.
  * @param initial - The view its page was rendered with, if any.
  */
@@ -102,22 +102,35 @@ export function usePartySheet(
       timer = setTimeout(tick, pollDelay(Date.now() - changedAt, failures))
     }
 
-    const onVisibilityChange = () => {
-      if (document.visibilityState !== 'visible') return
-      changedAt = Date.now()
+    // Read at once, unless a read is on its way.
+    const readNow = () => {
       if (timer) {
         clearTimeout(timer)
         void tick()
       }
     }
 
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== 'visible') return
+      changedAt = Date.now()
+      readNow()
+    }
+
+    // The browser has found its network again: the waits start over.
+    const onOnline = () => {
+      failures = 0
+      readNow()
+    }
+
     // Without a view to show, it's fetched at once; with one, it's asked after in a while.
     timer = setTimeout(tick, seen.current ? POLL_BUSY_INTERVAL : 0)
     document.addEventListener('visibilitychange', onVisibilityChange)
+    globalThis.addEventListener('online', onOnline)
     return () => {
       controller.abort()
       clearTimeout(timer)
       document.removeEventListener('visibilitychange', onVisibilityChange)
+      globalThis.removeEventListener('online', onOnline)
     }
   }, [api, router])
 

@@ -342,6 +342,46 @@ describe('hooks/use-table-view', () => {
     },
   )
 
+  it('asks at once as the browser finds its network again, its waits starting over', async () => {
+    jest.mocked(fetch).mockRejectedValue(new TypeError('Failed to fetch'))
+    const { unmount } = renderHook(() =>
+      useTableView('/api/characters/char-1', initial),
+    )
+    // Asked, in vain, at 1, 3 and 7 seconds: next at 15.
+    await advance(POLL_BUSY_INTERVAL * 7)
+    expect(fetch).toHaveBeenCalledTimes(3)
+
+    await act(async () => {
+      globalThis.dispatchEvent(new Event('online'))
+    })
+    expect(fetch).toHaveBeenCalledTimes(4)
+    // Again in vain, it's the first in a row: the next comes 2 seconds later.
+    await advance(POLL_BUSY_INTERVAL * 2)
+    expect(fetch).toHaveBeenCalledTimes(5)
+
+    unmount()
+    globalThis.dispatchEvent(new Event('online'))
+    expect(fetch).toHaveBeenCalledTimes(5)
+  })
+
+  it('leaves a question on its way as the network is found again to end by itself', async () => {
+    jest
+      .mocked(fetch)
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockImplementationOnce((_, init) => hanging(init?.signal))
+      .mockResolvedValue(respond(204))
+    renderHook(() => useTableView('/api/characters/char-1', initial))
+    await advance(POLL_BUSY_INTERVAL * 3)
+    expect(fetch).toHaveBeenCalledTimes(2)
+
+    globalThis.dispatchEvent(new Event('online'))
+    // It has the twelve seconds it was given; and once it's given up on, the waits start over.
+    await advance(POLL_GIVE_UP * 2 + POLL_BUSY_INTERVAL * 2 - 1)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    await advance(1)
+    expect(fetch).toHaveBeenCalledTimes(3)
+  })
+
   it.each([401, 404])('stops and lets the page explain a %s', async status => {
     jest.mocked(fetch).mockResolvedValue(respond(status))
     renderHook(() => useTableView('/api/characters/char-1', initial))

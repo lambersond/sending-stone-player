@@ -132,9 +132,10 @@ export function forgetNotes(): void {
 
 /**
  * Reads a book while it's active: at once without a view kept, else after a while, then at the
- * table's own pace (`pollDelay`) while the page is visible, backing off on failures; one read at a
- * time, and one asked for meanwhile once it's done. 404 is gone, and nothing of it stays. 401
- * stops it, as no failure, and the page is rendered again, as the table's poll does.
+ * table's own pace (`pollDelay`) while the page is visible, backing off on failures until the
+ * browser finds its network again; one read at a time, and one asked for meanwhile once it's done.
+ * 404 is gone, and nothing of it stays. 401 stops it, as no failure, and the page is rendered
+ * again, as the table's poll does.
  * @returns whether the seat may no longer see the book, whether reading it failed since it was
  * mounted, and `refresh`, which reads it at once while it's polled.
  */
@@ -252,24 +253,37 @@ function useBookReads(
       schedule()
     }
 
-    const onVisibilityChange = () => {
-      if (document.visibilityState !== 'visible') return
-      changedAt = Date.now()
+    // Read at once, unless a read is on its way.
+    const readNow = () => {
       if (timer) {
         clearTimeout(timer)
         void tick()
       }
     }
 
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== 'visible') return
+      changedAt = Date.now()
+      readNow()
+    }
+
+    // The browser has found its network again: the waits start over.
+    const onOnline = () => {
+      failures = 0
+      readNow()
+    }
+
     // Without a view to show, it's read at once; with one kept from before, it's asked after in
     // a while, from the version it has.
     timer = setTimeout(tick, books.get(api)?.view ? POLL_BUSY_INTERVAL : 0)
     document.addEventListener('visibilitychange', onVisibilityChange)
+    globalThis.addEventListener('online', onOnline)
     return () => {
       controller.abort()
       clearTimeout(timer)
       refresh.current = undefined
       document.removeEventListener('visibilitychange', onVisibilityChange)
+      globalThis.removeEventListener('online', onOnline)
     }
   }, [api, active, gone])
 

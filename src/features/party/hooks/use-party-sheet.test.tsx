@@ -197,6 +197,25 @@ describe('hooks/use-party-sheet', () => {
     expect(result.current.connection).toBe('live')
   })
 
+  it('asks at once as the browser finds its network again, its waits starting over', async () => {
+    jest.mocked(fetch).mockRejectedValue(new Error('offline'))
+    const { unmount } = renderHook(() => usePartySheet(API, initial))
+    // Asked, in vain, at 1, 3 and 7 seconds: next at 15.
+    await advance(POLL_BUSY_INTERVAL * 7)
+    expect(fetch).toHaveBeenCalledTimes(3)
+
+    await act(async () => {
+      globalThis.dispatchEvent(new Event('online'))
+    })
+    expect(fetch).toHaveBeenCalledTimes(4)
+    await advance(POLL_BUSY_INTERVAL * 2)
+    expect(fetch).toHaveBeenCalledTimes(5)
+
+    unmount()
+    globalThis.dispatchEvent(new Event('online'))
+    expect(fetch).toHaveBeenCalledTimes(5)
+  })
+
   it('waits while the page is in the background, and catches up once it is back', async () => {
     visibility = 'hidden'
     jest.mocked(fetch).mockResolvedValue(respond(204))
