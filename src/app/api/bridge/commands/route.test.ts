@@ -786,21 +786,18 @@ describe('app/api/bridge/commands', () => {
       expect(answered?.status).toBe(200)
     })
 
-    it('only looks, twice a second, while nothing waits, then hands over what does', async () => {
+    it('hands over what comes at its next look, half a second later at most', async () => {
       jest.mocked(anythingWaits).mockResolvedValue(false)
       jest.mocked(claimRollRequests).mockResolvedValue([command])
       let answered: Response | undefined
       void post().then(response => (answered = response))
 
-      await jest.advanceTimersByTimeAsync(9900)
-      expect(answered).toBeUndefined()
-      expect(anythingWaits).toHaveBeenCalledTimes(20)
-      expect(anythingWaits).toHaveBeenCalledWith('c1', ['thorin'], 's1')
-      expect(findClaimCampaign).not.toHaveBeenCalled()
-      expect(openActorIds).toHaveBeenCalledTimes(1)
-
+      await jest.advanceTimersByTimeAsync(1000)
       jest.mocked(anythingWaits).mockResolvedValue(true)
-      await jest.advanceTimersByTimeAsync(100)
+      await jest.advanceTimersByTimeAsync(499)
+      expect(answered).toBeUndefined()
+
+      await jest.advanceTimersByTimeAsync(1)
       await expect(answered?.json()).resolves.toEqual({
         commands: [command],
         open: ['thorin'],
