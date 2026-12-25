@@ -10304,58 +10304,6 @@ exports[`the routes of the module commands POST, held, a roll waiting: commands 
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:45.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:45.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
