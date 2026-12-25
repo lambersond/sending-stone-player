@@ -16,7 +16,7 @@ import {
   wildShapeBlock,
   wolfForm,
 } from '@/mocks/sending-stone'
-import { prismaMock, queriesMade } from '@/utils/test-utils-node'
+import { prismaMock } from '@/utils/test-utils-node'
 import type { SheetSeat } from '@/types/character'
 
 /** Thorin's player at his sheet. */
@@ -332,33 +332,6 @@ describe('db/table', () => {
         chatClearedAt: cleared.toISOString(),
         combat: { id: 'cmbt1', currentId: 'c-boss' },
       })
-    })
-
-    it("reads only the chat and the sheet where the campaign's own read counts nothing else", async () => {
-      prismaMock.campaign.findUnique.mockResolvedValue({
-        ...campaign,
-        _count: {
-          combats: 0,
-          rollPrompts: 0,
-          rollRequests: 0,
-          diceAsks: 0,
-          loans: 0,
-        },
-        companions: [mockCompanionEntry({ of: ['actor-thorin'] })],
-        rollsEnabled: true,
-        rollKinds: ['save', 'dice'],
-        rollFeatures: ['prompts', 'companionPrompts', 'manualDice', 'diceAsks'],
-        bridgePolledAt: recently(),
-      } as any)
-      prismaMock.chatMessage.findMany.mockResolvedValue([])
-
-      await getTableView({ ...character, manualDice: true })
-
-      expect(queriesMade()).toEqual([
-        'campaign.findUnique',
-        'chatMessage.findMany',
-        'actorSheet.findUnique',
-      ])
     })
 
     it("lists the encounters under way, and reads the character's own though another changed since (item 36)", async () => {

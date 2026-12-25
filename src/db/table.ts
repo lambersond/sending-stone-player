@@ -357,17 +357,21 @@ const TABLE_CAMPAIGN = {
  * What a table shows only now and then, for its campaign's own read to count in the same statement,
  * so that each is read only where there is any. A count may say too much, as of another character's
  * saves, whose read then finds none; never too little, so each is of all its reads would find, at
- * the same moment as they ask. The Gamemaster's page shows none of the last three.
+ * the same moment as they ask. What a seat is never shown isn't counted: at the Gamemaster's, none
+ * of the last three; and none of the Gamemaster's rolls for a character that plays nobody yet, as a
+ * count with nothing asked of it would be of everyone's.
  */
 function countsFor(seat: SheetSeat, campaignId: string, now: number) {
+  const gmRolls = gmRollsOf(seat, now)
+  const loans = loansOf(seat)
   return {
     combats: true,
     rollPrompts: { where: promptsShown(campaignId, now) },
+    ...(gmRolls && { rollRequests: { where: gmRolls } }),
     ...(seat.role === 'player' && {
-      rollRequests: { where: gmRollsOf(seat, now) },
       diceAsks: { where: openAsks(campaignId, now) },
-      loans: { where: loansOf(seat) },
     }),
+    ...(loans && { loans: { where: loans } }),
   } satisfies Prisma.CampaignCountOutputTypeSelect
 }
 
