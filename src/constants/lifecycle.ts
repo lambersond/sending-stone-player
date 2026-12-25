@@ -1,7 +1,7 @@
 import type { TableRollState } from '@/types/roll'
 
 /** How often to ask after a roll sent to the Gamemaster's game, in milliseconds. */
-export const CHECK_EVERY = 1000
+export const CHECK_EVERY = 500
 
 /**
  * How long to ask after it, in milliseconds: past the time the game has to fetch it and then to

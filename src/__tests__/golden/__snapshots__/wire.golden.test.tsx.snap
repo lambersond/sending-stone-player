@@ -125,14 +125,6 @@ exports[`rolls from the pane a companion's own view, then its attack, at its own
     "headers": {},
     "method": "GET",
     "signal": true,
-    "url": "/api/characters/char-1/companions/wolfBrakka/table?version=7&live=1&rolls=attack%2Cdamage%2Cuse%2CitemDamage%2Crecharge%3Bmodifiers",
-  },
-  {
-    "body": undefined,
-    "cache": "no-store",
-    "headers": {},
-    "method": "GET",
-    "signal": true,
     "url": "/api/characters/char-1/companions/wolfBrakka/rolls/req-1",
   },
 ]
@@ -1988,6 +1980,14 @@ exports[`what useTableRolls sends sends a roll the game turned away as busy agai
     "method": "POST",
     "signal": true,
     "url": "/api/characters/char-1/rolls",
+  },
+  {
+    "body": undefined,
+    "cache": "no-store",
+    "headers": {},
+    "method": "GET",
+    "signal": true,
+    "url": "/api/characters/char-1/rolls/req-2",
   },
   {
     "body": undefined,
