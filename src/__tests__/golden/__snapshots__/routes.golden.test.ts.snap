@@ -10869,58 +10869,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:45.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:45.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -11037,58 +10985,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:45.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:45.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -11213,58 +11109,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:46.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:46.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -11381,58 +11225,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:46.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:46.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -11557,58 +11349,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:47.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:47.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -11725,58 +11465,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:47.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:47.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -11901,58 +11589,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:48.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:48.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -12069,58 +11705,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:48.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:48.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -12245,58 +11829,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:49.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:49.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -12413,58 +11945,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:49.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:49.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -12589,58 +12069,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:50.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:50.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -12757,58 +12185,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:50.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:50.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -12933,58 +12309,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:51.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:51.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -13101,58 +12425,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:51.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:51.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -13277,58 +12549,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:52.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:52.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -13445,58 +12665,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:52.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:52.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -13621,58 +12789,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:53.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:53.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -13789,58 +12905,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:53.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:53.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -13965,58 +13029,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:54.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:54.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -14133,58 +13145,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:54.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:54.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -14309,58 +13269,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:55.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:55.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -14477,58 +13385,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:55.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:55.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -14653,58 +13509,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:56.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:56.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -14821,58 +13625,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:56.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:56.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -14997,58 +13749,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:57.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:57.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -15165,58 +13865,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:57.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:57.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -15341,58 +13989,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:58.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:58.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -15509,58 +14105,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:58.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:58.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -15685,58 +14229,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:59.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:59.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -15853,58 +14345,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:29:59.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:29:59.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -16029,58 +14469,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:30:00.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:30:00.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -16197,58 +14585,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:30:00.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:30:00.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -16373,58 +14709,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:30:01.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:30:01.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -16541,58 +14825,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:30:01.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:30:01.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -16717,58 +14949,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:30:02.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:30:02.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -16885,58 +15065,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:30:02.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:30:02.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -17061,58 +15189,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:30:03.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:30:03.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -17229,58 +15305,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:30:03.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:30:03.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }
@@ -17405,58 +15429,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:30:04.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:30:04.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -17577,58 +15549,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
         ]
        }
       }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:30:04.500Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:30:04.500Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
-         }
-        ]
-       }
-      }
      }
     ]
    },
@@ -17745,58 +15665,6 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
             }
            }
           }
-         }
-        ]
-       }
-      }
-     },
-     {
-      "players": {
-       "some": {
-        "actorId": {
-         "in": []
-        },
-        "AND": [
-         {
-          "OR": [
-           {
-            "tableSeenAt": null
-           },
-           {
-            "tableSeenAt": {
-             "lte": "2026-10-04T19:30:05.000Z"
-            }
-           }
-          ]
-         },
-         {
-          "OR": [
-           {
-            "loan": {
-             "is": null
-            }
-           },
-           {
-            "loan": {
-             "is": {
-              "guestCharacter": {
-               "is": {
-                "OR": [
-                 {
-                  "tableSeenAt": null
-                 },
-                 {
-                  "tableSeenAt": {
-                   "lte": "2026-10-04T19:30:05.000Z"
-                  }
-                 }
-                ]
-               }
-              }
-             }
-            }
-           }
-          ]
          }
         ]
        }

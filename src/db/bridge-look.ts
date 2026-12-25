@@ -3,7 +3,7 @@ import { due } from '@/db/commands'
 import { PRUNE_EVERY } from '@/db/constants'
 import { dishesDue } from '@/db/cookbook'
 import { notesDue } from '@/db/note-sync'
-import { rollsWaiting, tableClosed, tableOpen } from '@/db/roll-requests'
+import { rollsWaiting, tableOpen } from '@/db/roll-requests'
 
 // Whether a held fetch of the module's has anything to be answered with, asked in one statement
 // each time the app looks, as nearly always it hasn't. What waits is then claimed by the claims
@@ -47,11 +47,11 @@ export async function anythingWaits(
             some: { actorId: { not: null, notIn: began }, ...tableOpen(now) },
           },
         },
-        {
-          players: {
-            some: { actorId: { in: began }, ...tableClosed(now) },
-          },
-        },
+        // Each asked by itself, that nobody has it open: one whose player was removed, or whose
+        // character was deleted, has no row left to say that it closed.
+        ...began.map(actorId => ({
+          players: { none: { actorId, ...tableOpen(now) } },
+        })),
       ],
     },
     select: { id: true },

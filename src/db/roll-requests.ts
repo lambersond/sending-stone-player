@@ -825,31 +825,6 @@ export function tableOpen(now: number): Prisma.CharacterWhereInput {
 }
 
 /**
- * The characters `tableOpen` leaves out. Said outright, never as its NOT: an own mark never made is
- * unset, of which SQL's NOT says neither yes nor no, and the character would be in neither.
- */
-export function tableClosed(now: number): Prisma.CharacterWhereInput {
-  const notLately = {
-    OR: [
-      // Prisma's filter for an unset field.
-      { tableSeenAt: null },
-      { tableSeenAt: { lte: ago(now, OPEN_WITHIN) } },
-    ],
-  }
-  return {
-    AND: [
-      notLately,
-      {
-        OR: [
-          { loan: { is: null } },
-          { loan: { is: { guestCharacter: { is: notLately } } } },
-        ],
-      },
-    ],
-  }
-}
-
-/**
  * The campaign's characters open in the app now, by their actors' ids, sorted. The module waits
  * only for their players' answers.
  */
