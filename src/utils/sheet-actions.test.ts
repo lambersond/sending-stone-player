@@ -564,6 +564,7 @@ describe('utils/sheet-actions', () => {
         type: 'cast',
         activationType: 'action',
         cast,
+        spellId: 'copy',
       }
 
       expect(activityAction(staff, charm)).toMatchObject({
@@ -571,10 +572,13 @@ describe('utils/sheet-actions', () => {
         name: 'Staff of Charming (Hold Person)',
         activationType: 'action',
         cast,
+        spellId: 'copy',
         castFrom: { id: 'staff', name: 'Staff of Charming' },
         concentration: true,
       })
-      expect(activityAction(staff, hit)).not.toHaveProperty('cast')
+      const later = activityAction(staff, hit)
+      expect(later).not.toHaveProperty('cast')
+      expect(later).not.toHaveProperty('spellId')
     })
   })
 

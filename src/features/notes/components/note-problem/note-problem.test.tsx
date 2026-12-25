@@ -192,6 +192,8 @@ describe('components/notes/note-problem', () => {
       expect(panel('Changed in Foundry')).toHaveTextContent(
         'Changed in Foundry by Vex while Vex’s edit waited. Foundry’s version is shown.',
       )
+      // A name too long for a line is broken to fit (ROADMAP item 168).
+      expect(panel('Changed in Foundry')).toHaveClass('wrap-break-word')
       expect(buttons('Changed in Foundry')).toEqual([
         'Show theirs',
         'Use theirs',

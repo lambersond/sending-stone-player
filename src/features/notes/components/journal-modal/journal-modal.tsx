@@ -555,7 +555,7 @@ function Journal({
         onClose={onClose}
       />
       {banner && (
-        <p className='shrink-0 border-b border-warning/40 bg-warning/10 px-4 py-2 text-sm @min-[640px]:px-5'>
+        <p className='shrink-0 border-b border-warning/40 bg-warning/10 px-4 py-2 text-sm wrap-break-word @min-[640px]:px-5'>
           {banner}
         </p>
       )}

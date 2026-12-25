@@ -13,7 +13,8 @@
 // a typed natural 20 asking for the game's doubled 2d8, its card 2d8 + 3 (under Midi-QOL's "Double
 // Rolled Damage" for the Gamemaster too), more dice and another die changing the boxes, maximum asking
 // for none; Fireball at two foes, its damage offered and waiting for a tap, eight boxes, the tap made
-// from the Combat tab at 390 and at 768, the dialog over the page and not in the hidden sheet; hit
+// from the Combat tab at 390 and at 768, the dialog over the page and not in the hidden sheet, and
+// since v0.63 (item 190) at 390 from the line under its row, once cancelled from its toast; hit
 // dice, a d10's 0 typed as 10, and three of two sizes at once; Light's 1d4, a description's 1d100 typed
 // 00 and its damage as a critical, and its save link; a death save and initiative; a save the game asks
 // for, its time left shown. A d6 typed 7 says what a d6 shows, Done with a box empty says to type every
@@ -2033,7 +2034,16 @@ part('7b. rerolls at the table')
 part('8. a use')
 await resultsAs(alice, 'Toasts')
 await alice.tab('Spells')
-await panel(alice).getByRole('button', { name: /^Fireball, DEX saving throw/ }).click()
+// Its row at the foot of the page, for its line, and that line's Roll damage, to come in past it
+// (v0.63, item 190).
+const fireballChip = panel(alice).getByRole('button', { name: /^Fireball, DEX saving throw/ })
+const offFoot = await fireballChip.evaluate(el => {
+  const page = el.closest('[data-scroller]')
+  const below = () => Math.round(el.closest('li').getBoundingClientRect().bottom - page.getBoundingClientRect().bottom)
+  page.scrollTop += below()
+  return below()
+})
+await fireballChip.click()
 const fireballPicker = alice.page.getByRole('dialog', { name: 'Fireball' })
 await fireballPicker.waitFor()
 for (const name of [/^Goblin/, /^Ogre/]) await fireballPicker.getByRole('checkbox', { name }).check()
@@ -2060,13 +2070,32 @@ for (const name of [/^Goblin/, /^Ogre/]) await fireballPicker.getByRole('checkbo
       `at 390, from the Combat tab, the toast's Roll damage opens the dialog over the page, out of the hidden sheet: its first box and Done are what a tap meets, the first box focused (${JSON.stringify(look)}, ${focused})`)
   }
   check(same(await groupsOf(entry.dialog), [{ name: '8d6 Fire', boxes: Array.from({ length: 8 }, (_, i) => `d6 ${i + 1} of 8`) }]), "a tap opens 8 boxes of 8d6 Fire")
+  // Cancelled, it's still owed, and since v0.63 (item 190) the line under Fireball's row, which was
+  // never opened, has it to roll too: the same boxes. The page has moved up for all of the line.
+  await entry.dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await entry.dialog.waitFor({ state: 'hidden' })
+  await alice.character()
+  const line = panel(alice).locator('[data-row-roll]')
+  const lineWords = async () => (await line.locator('p').textContent()).replaceAll('\u00A0', ' ')
+  const waiting = await lineWords()
+  const owed = line.getByRole('button', { name: 'Roll damage for Fireball', exact: true })
+  const cut = await line.evaluate(el => Math.round(el.getBoundingClientRect().bottom - el.closest('[data-scroller]').getBoundingClientRect().bottom))
+  entry = await asked(alice, () => owed.click(), "Fireball's damage, from its row", { clear: false })
+  check(waiting === 'Cast at the table, its damage to follow' && (await fireToast.textContent()).includes(waiting) && (await groupsOf(entry.dialog))[0]?.boxes.length === 8 && offFoot === 0 && cut <= 0,
+    `cancelled, the line under Fireball's row, cast from the foot of the page (${offFoot} px off it), says "${waiting}", as its toast does, and has Roll damage, all above the foot (${cut}), which opens the same 8 boxes`)
   await keys(entry.dialog, '1', '2', '3', '4', '5', '6', '1', '2')
   check(await totalOf(entry.dialog) === 'Total 24', `eight keys fill them: ${await totalOf(entry.dialog)}`)
   made = await done(alice, entry)
   const roll = MIDI ? W.midi.made.at(-1)?.damageRolls?.[0] : madeAllFor(made.request.id).at(-1)?.rolls[0]
   check(made.body?.typed === true && made.request.payload.typed === true && same(made.request.payload.dice, [{ faces: 6, results: [1, 2, 3, 4, 5, 6, 1, 2] }]) && same(roll?.dice[0].results.map(r => r.result), [1, 2, 3, 4, 5, 6, 1, 2]),
     "Done posts them typed, and the card's dice are those eight")
-  await alice.character()
+  await until(async () => await lineWords() === '24 Fire · At the table', "the line under Fireball's row to say what it came to", 15_000).catch(() => {})
+  const after = {
+    line: await lineWords(), owed: await owed.count(), offered: await offered.count(),
+    focused: await alice.page.evaluate(() => [document.activeElement.textContent.slice(0, 40), document.activeElement.getAttribute('aria-expanded')]),
+  }
+  check(after.line === '24 Fire · At the table' && after.owed === 0 && after.offered === 0 && /^Fireball/.test(after.focused[0]) && after.focused[1] === 'false',
+    `and the line says what it came to, Roll damage gone from it and from the toast, focus on Fireball's name (${JSON.stringify(after)})`)
 }
 // The same at 768, from the tablet's Combat tab: Fireball at the goblin alone, its damage tapped in
 // its toast there.

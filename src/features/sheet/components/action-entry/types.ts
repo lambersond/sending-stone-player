@@ -1,6 +1,8 @@
 import type { ActivityInfo } from '../action-info/types'
 import type { LinkMenus } from '../description-link/types'
 import type {
+  DamageChoice,
+  DamageSubject,
   MenuPoint,
   DueDamage,
   RollActions,
@@ -8,6 +10,7 @@ import type {
 import type { AloneChoice } from '@/features/sheet/utils/types'
 import type { ShownCounter } from '@/types/counters'
 import type {
+  AttackSource,
   SheetDamageRoll,
   AloneRow,
   SheetFormulaRoll,
@@ -17,11 +20,12 @@ import type {
   SheetActivity,
   SheetUses,
   SheetAction,
+  SheetConcentrationEffect,
   SheetCounter,
   SheetSpellSection,
   CastIndex,
 } from '@/types/sending-stone'
-import type { ReactNode, Ref } from 'react'
+import type { ReactNode, RefObject } from 'react'
 
 /**
  * An action's damage or healing, ready to roll, with its formula as dnd5e shows it; and from module
@@ -33,8 +37,15 @@ export type DamageTarget = SheetDamageRoll & {
 }
 
 export type DamageActions = {
-  /** Rolls it, from the chip tapped, which a choice of its kind opens from where one's asked. */
-  onRoll: (target: DamageTarget, anchor: HTMLElement) => void
+  /**
+   * Rolls it, from the chip tapped, which a choice of its kind opens from where one's asked; the
+   * way chosen from its menu, where a description's dice open that themselves.
+   */
+  onRoll: (
+    target: DamageTarget,
+    anchor: HTMLElement,
+    way?: DamageChoice,
+  ) => void
   /**
    * Offers other ways to roll it; or, for the damage of a spell or feature used in the game, to
    * use it with its damage changed.
@@ -45,11 +56,15 @@ export type DamageActions = {
     point?: MenuPoint,
     use?: DamageUse,
   ) => void
+  /** What its menu offers, rolling it; none where that would offer nothing. */
+  menuOf: (target: DamageTarget) => Omit<DamageSubject, 'onChoose'> | undefined
   /**
    * Whether it will go to the table on its own, from module 0.36.0, for its chip to say so: this
-   * device sends damage so, the game plans it, and no attack of its own waits for it.
+   * device sends damage so, the game makes it so, and no attack of its own waits for it.
    */
   goesAlone: (target: DamageTarget) => boolean
+  /** Whether the game waits for an attack's or a use's damage now, by its item and activity. */
+  owes: (source: AttackSource) => boolean
 }
 
 /** A spell or feature used in the game, its damage to follow, as its damage chip's menu uses it. */
@@ -63,6 +78,8 @@ type DamageUse = {
 export type UseActions = {
   /** Uses it, its damage changed as the player chose, if they did. */
   onUse: (action: SheetAction, modifiers?: DamageModifiers) => void
+  /** Told as an enchantment is ended from the row itself, by its switch or its End (item 190). */
+  onEnd?: () => void
   /**
    * Whether damage rolled here goes to the table on its own, from module 0.36.0: a damage or
    * healing chip then rolls it so, rather than using its spell or feature.
@@ -73,12 +90,6 @@ export type UseActions = {
    * 139): this seat's switch on this device, with Send to the table on.
    */
   castOff?: boolean
-  /**
-   * The items the character concentrates on, from module 0.29.0, by id: while the switch greys a
-   * concentration spell, its damage stays bright only while it's among them. None where the sheet
-   * says nothing of concentration.
-   */
-  concentrating?: readonly string[]
 }
 
 /** What the Gamemaster's game does with damage rolled from the sheet, while it takes damage. */
@@ -90,8 +101,9 @@ export type TableDamage = {
   /** Whether damage rolled here goes to it on its own, from module 0.36.0. */
   sendsAlone: boolean
   /**
-   * Whether it takes damage on its own from here whatever the switch for it, where a use's Cast is
-   * turned off (item 139), its damage going so with nothing spent.
+   * Whether it takes damage on its own from here whatever the switch for it, as that of a use whose
+   * Cast is turned off goes (item 139), or a held spell's rolled again (items 191 and 192), with
+   * nothing spent.
    */
   takesAlone?: boolean
   /** Whether it takes a spent recharge rolled here, from module 0.36.0. */
@@ -114,7 +126,10 @@ export type AlonePick = {
   action: SheetAction
   healing: boolean
   choice: AloneChoice
-  /** A use's whose Cast is turned off, spending nothing (item 139). */
+  /**
+   * A use's whose Cast is turned off (item 139), or a held spell's own rolled again (items 191 and
+   * 192), spending nothing.
+   */
   free?: true
   anchor: HTMLElement
   onPicked: (picks: AloneChoice, shown: AloneRow) => void
@@ -131,6 +146,13 @@ export type ActionRows = {
   casts: CastIndex
   d20: RollActions
   damage: DamageActions
+  /**
+   * What the character concentrates on, by the id of the spell or other item it's on, whether or
+   * not the game takes uses: from module 0.63.0, with the level a spell is held at, and which of
+   * its later parts spend a slot when it isn't. None where the sheet says nothing of concentration,
+   * as before module 0.29.0.
+   */
+  held?: ReadonlyMap<string, SheetConcentrationEffect>
   use?: UseActions
   /** Rolls an activity's own formula, such as a light's radius. */
   formula?: (roll: SheetFormulaRoll) => void
@@ -148,6 +170,11 @@ export type ActionRows = {
    * 0.58.0: what a row's menu restores is found by it.
    */
   counter?: (counter: SheetCounter) => ShownCounter | undefined
+  /**
+   * Whether it's the sheet of a creature with legendary actions, from module 0.36.0: using some of
+   * its rows spends them, which the sheet doesn't count among what a row spends.
+   */
+  legendary?: boolean
 }
 
 /**
@@ -187,7 +214,7 @@ export type EntryLook = {
    */
   onMenu?: (anchor: HTMLElement, point?: MenuPoint) => void
   /** Its name, the row's own button: for focus to be handed on as the row goes (item 85). */
-  rowRef?: Ref<HTMLElement>
+  rowRef?: RefObject<HTMLElement | null>
 }
 
 /** One of an action's other activities, beneath it. */

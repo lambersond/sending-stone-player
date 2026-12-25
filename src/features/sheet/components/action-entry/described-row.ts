@@ -1,0 +1,215 @@
+import {
+  actionTitle,
+  againTarget,
+  castNote,
+  forwardNote,
+  spellCopyOf,
+  verbOf,
+  viewOf,
+} from './utils'
+import { choicesOf } from '@/features/rolling/utils/damage-due'
+import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
+import { noSlotLeft, ordinal, slotPools } from '@/utils/action-groups'
+import { castOf } from '@/utils/casts'
+import { sameCounter } from '@/utils/requests/status'
+import type { ActionRows, DamageTarget } from './types'
+import type {
+  DescribedPress,
+  DescribedRoll,
+  DescribedRow,
+} from '../description-actions/types'
+import type {
+  SheetAction,
+  SheetForward,
+  SheetSpellSection,
+} from '@/types/sending-stone'
+
+/*
+ * What a row hands the description it opens to, for the dice in it that are the same as the row's
+ * number (ROADMAP item 191): what a press on them does, and what casting or using the row costs, as
+ * the menu they open says it.
+ */
+
+/** What of all a row needs says what its dice do. */
+type Rows = Pick<
+  ActionRows,
+  'spellbook' | 'casts' | 'held' | 'damage' | 'counter' | 'legendary'
+>
+
+/**
+ * A row's damage or healing, for its description, and what a press on the same dice there does; and
+ * for a cantrip, its own roll, as its text's dice may be fewer. None for a row with none, or one
+ * whose player chooses its kind, which no dice in a text stand for.
+ * @param spellId - For an item's that casts a spell, the spell's copy.
+ */
+export function describedRow(
+  action: SheetAction,
+  view: ReturnType<typeof viewOf>,
+  rows: Rows,
+  spellId: string | null | undefined = action.spellId,
+): DescribedRow | undefined {
+  // An item's row has none of its spell's plans, and it's the spell that's concentrated on.
+  const copy = spellId ? spellCopyOf(spellId, rows.spellbook) : undefined
+  const spell = action.type === 'spell' ? action : copy
+  const plan = (action.tableDamage ?? spell?.tableDamage)?.normal
+  if (!view.formula || (plan && choicesOf(plan).length > 0)) return undefined
+  const held = !!spell && !!rows.held?.has(spell.id)
+  const cantrip = (action.cast ?? action).level === 0
+  const target =
+    held || cantrip ? againTarget(spell ?? action, rows) : undefined
+  // None where the game can't make its damage on its own, as before module 0.36.0: the text's own
+  // dice are rolled then, which it can make.
+  const roll = target?.alone && describedRoll(target, spell, rows)
+  return {
+    formula: view.formula,
+    healing: view.healing,
+    parts: action.damage,
+    press:
+      owedPress(action, view, rows) ??
+      (held ? { kind: 'rolls', roll } : askPress(action, view, rows)),
+    ...(cantrip && { cantrip: roll }),
+  }
+}
+
+/**
+ * A press while an attack or a use of the row still owes the dice at the table: what the row's
+ * number does then. None while nothing's owed.
+ */
+function owedPress(
+  { id, activity }: SheetAction,
+  { target, uses }: ReturnType<typeof viewOf>,
+  { damage }: Rows,
+): DescribedPress | undefined {
+  if (target?.source && damage.owes(target.source)) {
+    return { kind: 'owed', onRoll: anchor => damage.onRoll(target, anchor) }
+  }
+  const onUse = uses.damage
+  return onUse && activity && damage.owes({ item: id, activity: activity.id })
+    ? { kind: 'owed', onRoll: () => onUse() }
+    : undefined
+}
+
+/**
+ * A press with nothing owed or held: asks whether to cast or use the row, where its number does, or
+ * to roll the dice alone; or rolls them, where its number only rolls.
+ */
+function askPress(
+  action: SheetAction,
+  { uses }: ReturnType<typeof viewOf>,
+  rows: Rows,
+): DescribedPress {
+  const onUse = uses.damage
+  if (!onUse) return { kind: 'rolls' }
+  return {
+    kind: 'asks',
+    name: actionTitle(action),
+    verb: verbOf(action),
+    cost: costNote(action, rows),
+    alone: aloneNote(action, rows.spellbook),
+    onUse: () => onUse(),
+  }
+}
+
+/** A row's own damage or healing on its own, for nothing, as its description's dice roll it. */
+function describedRoll(
+  target: DamageTarget,
+  spell: SheetAction | undefined,
+  { spellbook, damage }: Rows,
+): DescribedRoll {
+  const slot = target.alone?.slot
+  const pool =
+    spell && slotPools(spell, spellbook)?.find(({ id }) => id === slot)
+  const level = pool?.level ?? 0
+  return {
+    ...(level > (spell?.level ?? 0) && { level: ordinal(level) }),
+    menu: damage.menuOf(target),
+    onRoll: (anchor, way) => damage.onRoll(target, anchor, way),
+  }
+}
+
+/**
+ * What casting or using a row costs, such as "Spends a spell slot", "Spends 1–3 charges" or "Spends
+ * 1 use"; or that not as many are left. "Spends nothing" only where the sheet says so of its damage
+ * on its own, which counts all that using it spends, such as Hit Dice, but a creature's legendary
+ * actions, so never where it has any. None where it costs what the sheet can't count; but beside
+ * uses, or a feature's spell slot, that's left unsaid, as the sheet doesn't tell it from those.
+ */
+function costNote(
+  action: SheetAction,
+  { spellbook, casts, counter, legendary }: Rows,
+): string | undefined {
+  if (noSlotLeft(action, spellbook)) return NO_SLOTS_LEFT
+  // One of a spell's used after it's cast costs none of what casting it from its item does.
+  const cast = action.consumesSlot === false ? undefined : castOf(action, casts)
+  if (cast) return spending([castNote(cast)])
+  const uses = action.forward ?? usesSpent(action, counter)
+  if (!uses) return undefined
+  const nothing = !legendary && action.tableDamage?.spends?.length === 0
+  return (
+    spending([slotsSpent(action, spellbook), forwardNote(uses)]) ??
+    (nothing ? 'Spends nothing' : undefined)
+  )
+}
+
+/** Costs in one line, such as "Spends 1 use"; or the note of one that's short, "No uses left". */
+function spending(notes: (string | undefined)[]): string | undefined {
+  const costs = notes.filter(note => note !== undefined)
+  if (costs.length === 0) return undefined
+  return (
+    costs.find(cost => cost.endsWith(' left')) ??
+    `Spends ${costs.join(' and ')}`
+  )
+}
+
+/** The spell slots that casting a spell takes, or using anything else that spends any, if any. */
+function slotsSpent(
+  action: SheetAction,
+  spellbook: SheetSpellSection[],
+): string | undefined {
+  // With no slot left, a spell with a use of its own left is cast with that.
+  const spell =
+    action.consumesSlot !== false &&
+    slotPools(action, spellbook)?.some(({ value }) => value > 0)
+  const amount = spell ? 1 : action.activity?.spellSlot?.amount
+  if (!amount) return undefined
+  return amount === 1 ? 'a spell slot' : `${amount} spell slots`
+}
+
+/**
+ * How many uses a row spends, its own and others', and whether any has fewer left than that. One
+ * that an item counts twice, on itself and on its activity, is one. None where the sheet can't
+ * count them: a formula's, or something only its damage on its own says it spends, such as Hit
+ * Dice, which that says of a feature's spell slot too.
+ */
+function usesSpent(
+  { activity, tableDamage, uses: own }: SheetAction,
+  counter: ActionRows['counter'],
+): SheetForward | undefined {
+  const spends = activity?.spends ?? []
+  if (spends.some(({ amount }) => amount === null)) return undefined
+  const told = spends.length > 0 || !!activity?.spellSlot
+  if (!told && tableDamage?.spends?.includes('uses')) return undefined
+  const costs = new Map<string, number>()
+  let short = false
+  for (const { counter: spent, amount } of spends) {
+    // One it gives some back of costs nothing.
+    const cost = Math.max(amount ?? 0, 0)
+    const uses = sameCounter(spent, own?.counter) ? own : counter?.(spent)?.uses
+    const from = 'item' in spent ? spent.item : spent.resource
+    costs.set(from, Math.max(costs.get(from) ?? 0, cost))
+    short ||= !!uses && uses.value < cost
+  }
+  const charges = [...costs.values()].reduce((all, cost) => all + cost, 0)
+  return { charges, short }
+}
+
+/** What rolling a row's dice alone doesn't do. */
+function aloneNote(
+  action: SheetAction,
+  spellbook: SheetSpellSection[],
+): string {
+  if (verbOf(action) === 'Use') return 'Nothing used or spent'
+  return slotPools(action, spellbook)
+    ? 'Nothing cast, no slot spent'
+    : 'Nothing cast or spent'
+}

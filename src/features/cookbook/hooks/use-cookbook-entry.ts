@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { CookbookEntryDialogs } from '../components/cookbook-entry/cookbook-entry-dialogs'
 import { useCookbookView } from '@/features/cookbook/hooks/use-cookbook-view'
+import { focusBack } from '@/utils/focus-beside'
 import type { CookbookPlace } from '@/types/cookbook'
 
 /** Nowhere: where no Magical Recipe Book is offered, its hooks read nothing. */
@@ -20,7 +21,8 @@ const NO_PLACE = ''
  * game takes dishes or the character has a link, so no one makes a code before their Gamemaster
  * takes dishes, and dishes turned on mid-session show it the next time the cog opens. The modal,
  * which reads every poll while it's open, stays mounted while it's open whatever `shown` says, as
- * after a revoke while the game takes no dishes; closed, it gives focus back to what opened it.
+ * after a revoke while the game takes no dishes; closed, it gives focus back to what opened it, or
+ * to the cog where the no-sheet view's button has gone, the sheet come.
  * @param place - The player's own seat's character and its actions; none, as at a creature's pane
  *   or the Gamemaster's page, for nothing.
  */
@@ -61,19 +63,12 @@ export function useCookbookEntry(place?: CookbookPlace): {
     setOpen(true)
   }, [])
   const close = useCallback(() => setOpen(false), [])
-  // Once its dialog has closed: the browser gives focus back as it does, and this does where it
-  // didn't, focus left on the page or in the dialog, as where what had focus was gone meanwhile.
+  // Once its dialog has closed, or gone with the no-sheet view it was drawn in.
   useEffect(() => {
     const back = opener.current
     if (isOpen || !back) return
     opener.current = undefined
-    const active = document.activeElement
-    if (
-      back.isConnected &&
-      (!active || active === document.body || active.closest('dialog'))
-    ) {
-      back.focus()
-    }
+    focusBack(back)
   }, [isOpen])
 
   const modal =

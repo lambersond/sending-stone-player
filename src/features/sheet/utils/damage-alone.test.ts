@@ -1,4 +1,5 @@
 import { aloneRollOf } from './damage-alone'
+import { dealing } from '@/mocks/later-rolls'
 import {
   aloneSpells,
   battleaxeAction,
@@ -128,10 +129,13 @@ describe('utils/damage-alone', () => {
     })
   })
 
-  it('makes none where the game said nothing of its dice', () => {
+  it('makes none where the game said nothing of its dice, or can’t', () => {
+    const { normal } = mockTableDamage()
+    const plan = { normal: { ...normal, plannable: false }, critical: null }
     expect(
       aloneRollOf('Bite', { item: 'wolfBite', activity: 'biteAttack' }),
     ).toBeUndefined()
+    expect(aloneRollOf('Bite', { ...bite, plan })).toBeUndefined()
   })
 })
 
@@ -479,6 +483,30 @@ describe('utils/damage-alone, its choices, from module 0.41.0', () => {
         consume: true,
       })
       expect(fired?.parts).toHaveLength(2)
+    })
+
+    it('rolls a number alone picked, but as nothing of the game’s, which wouldn’t make it', () => {
+      const [one, two] = ['1', '2'].map(
+        formula => dealing(formula, 'Piercing').tableDamage!.normal,
+      )
+      const blowgun = {
+        ...bow,
+        tableDamage: {
+          normal: one,
+          critical: null,
+          choices: [{ ammunition: 'arrows', normal: two, critical: null }],
+        },
+      }
+      const roll = aloneRollOf(
+        'Blowgun',
+        aloneOf(blowgun),
+        { ammunition: 'arrows' },
+        rowOf(blowgun),
+      )
+      expect(roll?.parts).toEqual([
+        { type: 'Piercing', terms: [{ flat: 2, sign: 1 }] },
+      ])
+      expect(roll).not.toHaveProperty('alone')
     })
 
     it('spends only where its use spends anything, and names nothing without the row', () => {

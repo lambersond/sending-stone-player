@@ -77,19 +77,32 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # kind, cast at the goblin and finished from its card, "You finish" at the Gamemaster's seat
 # (item 174); above Fireball's tick list, at both seats, that who the area catches can be checked in
 # Foundry (item 175). And a fourth run, with module 0.59.0 (below).
-run uses 220 SHOTS=$O/shots-uses
-run uses 218 MIDI=1 SHOTS=$O/shots-uses
+# v0.63 (item 190): what a use came to, in a line under its row, the row still closed: Cure Wounds'
+# at 390, in view with no sideways scroll, its total the one on Chat's card; Bless's in its place,
+# all of it in view though its row was at the foot of the page; Bless turned down by the game, why
+# said in the tray's words, and its × handing focus to its name; Hex's under the flame's name, then
+# its damage's, nothing beneath it moved from one to the other; Second Wind, among his favorites,
+# tapped twice in one spot in its own list, its row at the foot: used once, all of its line in view;
+# and at 1280 in the Table layout, a row of its own across the table.
+# Item 192: a line's kinds of damage pressed twice in one spot, no row moving until the roll is made;
+# Hex's damage kept beneath the flame's closed row, used from there and folded away again after the
+# wand's use; and, only with the module's present version, which says the level a spell is held at,
+# "Damage again" of Moonbeam at the 3rd, by itself and as a favorite too, and of a homebrew spell at
+# the very end of the Actions tab and in the Table layout, pressed twice for no slot, never moving,
+# and gone with the concentration.
+run uses 238 TIMEOUT=600 SHOTS=$O/shots-uses
+run uses 236 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned
 # down; and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text; the
 # transformation Foundry's, in a table too; and of batch 20 only Fireball's picker, saying nothing
 # of the area, as 0.42.0 spends no slot from the app.
-run uses 142 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
+run uses 154 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 # Module 0.59.0, from before batch 20: all of it, the app's answers of format 2 turning nothing of
 # 0.59.0's off (Wild Companion's slot way, Shape of the Wolf used as it is), its tray naming no
 # Wolf, as 0.59.0 sends no `form`, and the app keeping no feature 0.61.0 says: Font of Magic's 1st
 # given back as 0.59.0 gives it, Vine Lash with nothing to cast, as 0.59.0 offers no use of a kind
 # it doesn't know, no area line. And the switch, the app's alone, as in the plain run.
-run uses 213 SKEW=059 MODULE=$O/module-0.59.0 SHOTS=$O/shots-uses
+run uses 225 SKEW=059 MODULE=$O/module-0.59.0 TIMEOUT=600 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts
 run prompts 25 MIDI=1 SHOTS=$O/shots-prompts
 run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027
@@ -97,7 +110,11 @@ run midi 10 SKEW=026 MODULE=$O/module-0.26.0 SHOTS=$O/shots-027
 # v0.52.0 (items 64 and 65): part 13, Honor and Sanity, in the plain run; and with module 0.51.0,
 # which sends saves on any ability but checks on the six alone, that part alone, its Sanity save
 # rolled and made by that module.
-run links 126 SHOTS=$O/shots-links
+# v0.63 (item 191): part 14, 15 more in the plain run: a text's dice that its row's number casts ask
+# first, False Life's, a cantrip's at 5th level, a staff's Fireball in its dialog, and in a table;
+# owed by a cast, they're its; of a spell held, they roll at its level, Heroism's number alone with
+# no dice.
+run links 141 SHOTS=$O/shots-links
 run links 143 MIDI=1 SHOTS=$O/shots-links
 run links 11 SKEW=051 MODULE=$O/module-0.51.0 SHOTS=$O/shots-links
 run activities 100 SHOTS=$O/shots-activities
@@ -126,9 +143,12 @@ run manualdice 18 SKEW=031 MODULE=$O/module-0.31.0 SHOTS=$O/shots-032
 # bring the plain and Midi-QOL runs to 260-330 seconds alone, near the usual limit of 400.
 # Module 0.44.0 (item 11): step 7b's exploding 1d6x has its die more asked under dnd5e 5, one check
 # more in the plain and Midi-QOL runs; under dnd5e 6 it's Foundry's, as before.
-run typed 160 TIMEOUT=600 SHOTS=$O/shots-032
-run typed 61 DND5E6=1 SHOTS=$O/shots-032
-run typed 164 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-032
+# v0.63 (item 190): Fireball's damage, cancelled in the dialog its toast opened, rolled from the
+# line under its row instead, at 390, its button in view though the row was at the foot of the page,
+# focus on Fireball's name after.
+run typed 162 TIMEOUT=600 SHOTS=$O/shots-032
+run typed 63 DND5E6=1 SHOTS=$O/shots-032
+run typed 166 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-032
 run typed 7 SKEW=031 MODULE=$O/module-0.31.0 SHOTS=$O/shots-032
 # Module 0.42.0: the dice effects add, typed or skipped, and rerolls kept at the table;
 # and module 0.41.0 (none of it; since app 0.42.1, Elven Accuracy's Skip, and no offer).
@@ -441,9 +461,12 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # at the level held, one more in each run that reads it (all but SKEW=053 and SKEW=057); with
 # module 0.58.0, 3d8. Item 182: the app's answer's inFoundry: 3, a value in a check already counted,
 # so no count changes.
-run summons 81 SHOTS=$O/shots-summons
-run summons 71 MIDI=1
-run summons 80 DND5E6=1
+# Batch 23 (module 0.63.0), item 192: the app's answer's heldAt: 2, in that same check. And Conjure
+# Animals' save kept beneath its name while Thorin concentrates on it, its row closed, one more in
+# each run that uses it held (all but SKEW=053, 057 and 058).
+run summons 82 SHOTS=$O/shots-summons
+run summons 72 MIDI=1
+run summons 81 DND5E6=1
 run summons 6 SKEW=053 MODULE=$O/module-0.53.0
 run summons 38 SKEW=057 MODULE=$O/module-0.57.0
 run summons 63 SKEW=058 MODULE=$O/module-0.58.0

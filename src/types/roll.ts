@@ -12,6 +12,7 @@ import type {
   WildShapeOutcome,
   CriticalRule,
   TableDamagePlan,
+  SheetConcentrationEffect,
   SheetEffectDie,
   SheetAction,
   SheetSpellSection,
@@ -757,6 +758,8 @@ export type SheetRoll = {
    * item offers, rather than with a spell slot.
    */
   itemCast?: boolean
+  /** For a spell's attack, which spell, and the slot it's cast with (ROADMAP item 192). */
+  cast?: SpellCast
   /**
    * dnd5e gives this attack Elven Accuracy, as its sheet says: a third d20 with advantage, typed
    * in, from 0.42.1 on its own line, which may be skipped for the game to roll where the roll goes
@@ -827,7 +830,11 @@ export type SheetDamageRoll = {
    * dice, and whether this is a critical hit's; and from module 0.41.0, where the game sends its
    * choices, the slot, attack mode and ammunition it's rolled with, and whether it spends what its
    * use would. From item 139, `free`: a use's whose Cast "Turn off Cast with no slots left" greys,
-   * sent so with nothing spent whatever Damage on its own's switch says, and never sent itself.
+   * or a held spell's own rolled again (items 191 and 192), sent so with nothing spent whatever
+   * Damage on its own's switch says, and never sent itself. And `again`: rolled as "Damage again",
+   * from beneath its spell's row, which then says what came of it (item 192), nor sent either. And
+   * `held`: what the sheet says of its spell while it's held, which says whether the game makes a
+   * number alone (`madeAlone`), nor sent.
    */
   alone?: {
     item: string
@@ -839,6 +846,8 @@ export type SheetDamageRoll = {
     ammunition?: string
     consume?: true
     free?: true
+    again?: true
+    held?: SheetConcentrationEffect
   }
 }
 
@@ -1368,6 +1377,13 @@ export type MovedPart =
 export type AttackSource = { item: string; activity: string }
 
 /**
+ * The spell an attack or a use is of, by its id, or its copy's where an item casts it; and where it
+ * casts it, the slot it's cast with, such as "spell3", or for an item's the level it's cast at,
+ * written the same: the one chosen, or else the one the game takes (ROADMAP item 192).
+ */
+export type SpellCast = { spell: string; slot?: string }
+
+/**
  * A roll's way to the Gamemaster's game, as its player is told: as the app has it, or refused,
  * when the app didn't take it for the game at all, saying why. An attack's or a use's also keeps
  * its id at the table and what it was made with, so that its damage can be rolled there too, once.
@@ -1398,6 +1414,24 @@ export type TableRollState = Omit<
   modifiers?: DamageModifiers
   /** For an attack or a use, whether its damage has been sent, and may be made by the game. */
   damaged?: boolean
+  /**
+   * For damage or healing the game waited for, the id at the table of the attack or use it follows
+   * (`requestId`), so that a row can say what came of its use (ROADMAP item 190).
+   */
+  follows?: string
+  /**
+   * For a spell's later roll, its item and activity, so that it takes no other row's line away
+   * (ROADMAP item 192): a use that's one, such as Hex's damage on each hit, or a held spell's own
+   * damage rolled again. Kept as it's pressed, as the sheet can't say it after: Wall of Fire's
+   * Create Ring casts the spell when it's pressed, and is a free roll once the spell is held.
+   */
+  later?: AttackSource
+  /**
+   * For a spell's attack or use, which spell, and the slot it was cast with, for its row to tell
+   * whether its first roll is made and what was used since, and its later rolls to start at that
+   * slot (ROADMAP item 192).
+   */
+  cast?: SpellCast
   /** For a saving throw the game asked for, the prompt it answers. */
   prompt?: string
   /** For an area attack, the names of the combatants it was made at, by their ids. */

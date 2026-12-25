@@ -5,7 +5,7 @@
 // Sea spirit, an Air one from the 3rd level; Conjure Animals, by Challenge Rating; a Find Familiar
 // of dnd5e's fourteen creatures; and Pack of Wolves, a feature summoning two wolves once a day.
 // 1. The hello's rolls carry summons and the app answers summons: 2 and transforms: 2; since v0.61
-//    featureSlots: 2 and heldAt: 1 too; and since v0.62 inFoundry: 3.
+//    featureSlots: 2 too; since v0.62 inFoundry: 3; and since v0.63 heldAt: 2.
 // 2. Find Familiar has Cast, not "Used in Foundry"; its picker offers the creatures and types and
 //    says who places it; Owl, Fey, Cast: a 1st-level slot spent, the tray's line, the card's
 //    "Chosen on Sending Stone: Owl (Fey)".
@@ -29,8 +29,9 @@
 //    Gamemaster's seat "You finish", "You finish it in Foundry from the card." and "…you finish it
 //    from its card in Foundry". With module 0.53.0, "Used in Foundry" and no Cast.
 // 8b. Since v0.61 (item 174, Q2), its save while Thorin concentrates on it at the 4th: held at the
-//    4th on his sheet; opened in a fight with Gorrak, the page read afresh, its picker saying "As
-//    cast at the 4th level · no slot spent" in place of the slot row, the fight's creatures listed;
+//    4th on his sheet; in a fight with Gorrak, the page read afresh, kept beneath the spell's name,
+//    its row closed (since v0.63, item 192), and opened from there, its picker saying "As cast at
+//    the 4th level · no slot spent" in place of the slot row, the fight's creatures listed;
 //    used at no one as a save, no slot spent, no concentration begun again; with every slot spent
 //    and "Turn off Cast with no slots left" on, its chip still bright. With module 0.58.0, its
 //    picker's slot row, and a slot spent. Since v0.61 (item 181), its damage on its own (the 2024
@@ -410,6 +411,7 @@ part('1. the hello')
     // Changed on purpose (batch 20): and inFoundry: 2 (item 174), featureSlots: 2 (item 144) and
     // heldAt: 1 (item 174, Q2), whichever module.
     // Changed on purpose (module 0.62.0, item 182): and inFoundry: 3, whichever module.
+    // Changed on purpose (module 0.63.0, items 191 and 192): and heldAt: 2, whichever module.
     const keys = Object.keys(data.features.rolls)
     const kinds = data.features.rolls.kinds ?? []
     const listed = NEW ? kinds.indexOf('summonCreatures') === kinds.indexOf('endEnchantment') + 1 : !kinds.includes('summonCreatures')
@@ -417,8 +419,8 @@ part('1. the hello')
     check(data.features?.rolls?.summons === true && same(keys.slice(-last.length), last)
       && (!TRANSFORMS || (data.features.rolls.transforms === true && data.features.rolls.gmCreatures === true && data.features.rolls.asIsTargets === true && data.features.rolls.areaCheck === true))
       && listed && answer.features?.summons === 2 && answer.features?.transforms === 2
-      && answer.features?.inFoundry === 3 && answer.features?.featureSlots === 2 && answer.features?.heldAt === 1,
-      `the hello's rolls end with ${last.join(', ')}, ${NEW ? 'its kinds listing summonCreatures after endEnchantment' : 'module 0.57.0\'s kinds no summonCreatures'}, and the app answers summons: 2, transforms: 2, inFoundry: 3, featureSlots: 2 and heldAt: 1 (${JSON.stringify(keys.slice(-last.length))}; ${['summons', 'transforms', 'inFoundry', 'featureSlots', 'heldAt'].map(key => answer.features?.[key]).join(', ')})`)
+      && answer.features?.inFoundry === 3 && answer.features?.featureSlots === 2 && answer.features?.heldAt === 2,
+      `the hello's rolls end with ${last.join(', ')}, ${NEW ? 'its kinds listing summonCreatures after endEnchantment' : 'module 0.57.0\'s kinds no summonCreatures'}, and the app answers summons: 2, transforms: 2, inFoundry: 3, featureSlots: 2 and heldAt: 2 (${JSON.stringify(keys.slice(-last.length))}; ${['summons', 'transforms', 'inFoundry', 'featureSlots', 'heldAt'].map(key => answer.features?.[key]).join(', ')})`)
   } else {
     check(!('summons' in (data.features?.rolls ?? {})) && answer.features?.summons === 2,
       `module 0.53.0's hello says nothing of summons, the app answering summons: 2 all the same (${answer.features?.summons})`)
@@ -814,6 +816,13 @@ part('8. a summoning whose creature is lost')
       await alice.page.reload()
       await alice.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
       await alice.tab('Spells')
+      // New (item 192): while he concentrates on the spell its row keeps the save beneath its name.
+      const keeps = alice.page.getByRole('tabpanel').getByRole('list', { name: 'Conjure Animals (2024): its later rolls', exact: true })
+      await keeps.waitFor({ timeout: 10_000 }).catch(() => {})
+      const closed = await alice.page.getByRole('tabpanel').getByRole('button', { name: /^Conjure Animals \(2024\)/, expanded: false }).count()
+      check(closed === 1 && await keeps.getByRole('listitem').count() === 1 && await keeps.getByRole('button', { name: /saving throw/ }).count() === 1,
+        `read afresh, the spell's row keeps its save beneath its name, though closed (${closed}, ${JSON.stringify(await keeps.getByRole('listitem').allTextContents())})`)
+      if (PLAIN) await shootBoth(alice, 'summons-held-kept', keeps)
       await showSave()
       await saveChip.click()
       await savePicker.waitFor({ timeout: 10_000 })

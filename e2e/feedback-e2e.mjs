@@ -390,13 +390,14 @@ function deletable(effect) {
   return effect
 }
 /**
- * Start concentrating on a spell, as casting it does, with what it keeps up on others as its
- * dependents: deleted with it on the active Gamemaster's client, as dnd5e's ActiveEffect5e
- * _onDelete does (active-effect.mjs:666-670); then Foundry tells every client of the new effect.
+ * Start concentrating on a spell, as casting it at its own level does, which dnd5e notes on the
+ * effect (mixin.mjs:244), with what it keeps up on others as its dependents: deleted with it on the
+ * active Gamemaster's client, as dnd5e's ActiveEffect5e _onDelete does (active-effect.mjs:666-670);
+ * then Foundry tells every client of the new effect.
  */
 async function concentrate(actor, name, id, dependents = []) {
   const effect = effectLook(actor.concentrateOn(name, { id }), { description: `<p>Concentrating on ${name}.</p>` })
-  effect.flags.dnd5e.dependents = dependents.map(({ uuid }) => ({ uuid }))
+  Object.assign(effect.flags.dnd5e, { scaling: 0, dependents: dependents.map(({ uuid }) => ({ uuid })) })
   const own = effect.delete.bind(effect)
   effect.delete = async function () {
     await own()
@@ -875,7 +876,10 @@ let blessing = await concentrate(thorin, 'Bless', 'bless', [vexBless])
 await chipOf(phone).waitFor({ timeout: 15_000 })
 await until(() => sheetOf('vex')?.effects?.some(section => section.effects.some(effect => effect.name === 'Bless')), "Vex's Bless in the app", 15_000)
 if (NEW) {
-  check(sameJson(sheetOf('thorin').concentration, { effects: [{ id: blessing.id, name: 'Bless', item: 'bless' }] }),
+  // Changed on purpose (module 0.63.0, items 191 and 192): from module 0.63.0, the level it's held at
+  // too, and which of its later parts spend a slot while it isn't: Bless has none.
+  const held = SKEW042 ? {} : { level: 1, spendsSlot: [] }
+  check(sameJson(sheetOf('thorin').concentration, { effects: [{ id: blessing.id, name: 'Bless', item: 'bless', ...held }] }),
     `the module sends what Thorin concentrates on, by its effect, named for its item (${JSON.stringify(sheetOf('thorin').concentration)})`)
 } else if (SKEW) {
   check(!('concentration' in sheetOf('thorin')), 'module 0.28.0 sends nothing of what he concentrates on but the Concentrating condition')

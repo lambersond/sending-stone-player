@@ -4,6 +4,7 @@ import clsx from 'clsx'
 import { HeartPulse, Swords } from 'lucide-react'
 import { PILL } from './constants'
 import { LinkPill } from './link-pill'
+import { pressRowLink, rowLinkOf } from './row-link'
 import { damageRequest, damageWays, thrownBy, typeLabel } from './utils'
 import { RollButton } from '@/features/rolling/components/roll-button/roll-button'
 import { EVERY_DIE_TWICE, criticalOffered } from '@/utils/damage-modifiers'
@@ -28,7 +29,9 @@ import type { DamageLink } from '@/types/sending-stone'
  * one, where the sheet says how and they take what it adds, and changed where the game takes it
  * so, as a module before 0.21.0, which changes its first die whatever its sign, does only where
  * that's one it adds; where the player alone rolls it, a critical hit's is as dnd5e makes one by
- * default. One whose formula the app can't read is only its text.
+ * default. Dice that are the very ones of the row it's opened from do what `rowLinkOf` says at a
+ * tap, their menu for the roll alone (ROADMAP item 191). One whose formula the app can't read is
+ * only its text.
  */
 export function DamageButton({
   link,
@@ -58,6 +61,7 @@ export function DamageButton({
   // rolls it too, or else as dnd5e does by default.
   const adds = criticalOffered(link, table ? rule : EVERY_DIE_TWICE)
   const ways = damageWays(read, table, adds)
+  const row = rowLinkOf(link, label, origin.row)
   const roll = (chosen: string | undefined, way: DamageChoice = {}) => {
     actions.rollDamage(
       damageRequest(link, { name, hash, read, rule, adds }, chosen, way),
@@ -99,20 +103,44 @@ export function DamageButton({
       onChoose: type => roll(type, way),
     })
   }
+  const press = (anchor: HTMLElement) => {
+    if (row) pressRowLink(row, anchor, menus, () => rollFrom(anchor))
+    else rollFrom(anchor)
+  }
+  // Alone, the text's own dice, or those its row's press rolls in their place, any way chosen.
+  const rollAlone: typeof rollFrom = row?.roll?.onRoll ?? rollFrom
+  const menu = row?.roll
+    ? row.roll.menu
+    : {
+        label: name,
+        formula,
+        // As thrown unchanged, each part as the kind it is, where it offers no choice.
+        parts: read.map((part, index) => {
+          const { types } = link.parts[index]
+          return {
+            terms: part,
+            type: types.length === 1 ? typeLabel(types[0]) : null,
+          }
+        }),
+        healing: link.healing,
+        choices: ways,
+        ...(rule && { criticalRule: rule }),
+        ...(adds && { criticalAdds: adds }),
+      }
   const tint = link.healing
     ? 'bg-primary/12 text-primary-text hover:bg-primary/20'
     : 'bg-damage/15 text-damage hover:bg-damage/25'
   const props = {
-    label: `${label}, roll ${kind}`,
+    label: `${label}, ${row?.doing ?? `roll ${kind}`}`,
     className: clsx(PILL, tint),
   }
-  if (ways.length === 0) {
+  if (!menu?.choices.length) {
     return (
       <LinkPill
         label={props.label}
-        popup={!!choice}
+        popup={!!choice || row?.press.kind === 'asks'}
         tint={tint}
-        onClick={event => rollFrom(event.currentTarget)}
+        onClick={event => press(event.currentTarget)}
       >
         {label}
       </LinkPill>
@@ -121,26 +149,13 @@ export function DamageButton({
   return (
     <RollButton
       target={link}
-      onRoll={(_link, anchor) => rollFrom(anchor)}
+      onRoll={(_link, anchor) => press(anchor)}
       onMenu={(anchor, _link, point) =>
         menus.damage(
           anchor,
           {
-            label: name,
-            formula,
-            // As thrown unchanged, each part as the kind it is, where it offers no choice.
-            parts: read.map((part, index) => {
-              const { types } = link.parts[index]
-              return {
-                terms: part,
-                type: types.length === 1 ? typeLabel(types[0]) : null,
-              }
-            }),
-            healing: link.healing,
-            choices: ways,
-            ...(rule && { criticalRule: rule }),
-            ...(adds && { criticalAdds: adds }),
-            onChoose: way => rollFrom(anchor, way, point),
+            ...menu,
+            onChoose: way => rollAlone(anchor, way, point),
           },
           point,
         )

@@ -6,19 +6,48 @@ import type {
   AloneRow,
 } from '@/types/roll'
 import type {
+  DamagePreview,
   SheetAction,
+  SheetConcentrationEffect,
   SheetSpellSection,
   TableDamagePlan,
 } from '@/types/sending-stone'
 
 /*
- * The choices of an action's damage on its own, from module 0.41.0: the spell slot it's rolled at,
- * the weapon's attack mode and its ammunition, and the plan of its dice they pick, by the one rule
- * the module sends its plans by, which the page, the server's check and the module share: a plan is
- * looked up by the picks that change its dice, a slot's level where it's above the spell's own, the
- * attack mode, the ammunition; the plan named by exactly those, else the row's own. Kept apart from
- * the page's rolling, damage-alone.ts, so that the server reads the same rule.
+ * What of an action's damage the game makes on its own; and its choices, from module 0.41.0: the
+ * spell slot it's rolled at, the weapon's attack mode and its ammunition, and the plan of its dice
+ * they pick, by the one rule the module sends its plans by, which the page, the server's check and
+ * the module share: a plan is looked up by the picks that change its dice, a slot's level where
+ * it's above the spell's own, the attack mode, the ammunition; the plan named by exactly those,
+ * else the row's own. Kept apart from the page's rolling, damage-alone.ts, so that the server reads
+ * the same rules.
  */
+
+/**
+ * Does the game make this damage or healing on its own? Any it can say the dice of; but of a number
+ * alone, which throws none, such as the 2024 Heroism's temporary hit points, only a held spell's
+ * whose entry has `spendsSlot`. Only a module from 0.63.0 sends that, and one before it refuses a
+ * number alone.
+ * @param held - What the sheet says of its spell, while the character concentrates on it.
+ */
+export function madeAlone(
+  { plannable, rolls }: DamagePreview,
+  held?: SheetConcentrationEffect,
+): boolean {
+  const thrown = rolls.some(({ dice }) => dice.length > 0)
+  return plannable && (thrown || held?.spendsSlot !== undefined)
+}
+
+/** May a row's damage go on its own, picked one way or another, or as a critical hit's? */
+export function mayGoAlone(
+  plan: TableDamagePlan,
+  held?: SheetConcentrationEffect,
+): boolean {
+  return [plan, ...(plan.choices ?? [])].some(
+    ({ normal, critical }) =>
+      madeAlone(normal, held) || (!!critical && madeAlone(critical, held)),
+  )
+}
 
 /**
  * The picks that change damage on its own's dice: the chosen slot's level, where it's above the

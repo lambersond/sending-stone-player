@@ -17,6 +17,7 @@ import {
 import { Modal } from '@/components/modal/modal'
 import type { ActivityInfo } from './types'
 import type {
+  DescribedRow,
   DescriptionActions,
   DescriptionOrigin,
 } from '../description-actions/types'
@@ -33,12 +34,13 @@ import type { SheetSpell, SlotPool } from '@/types/sending-stone'
  * The dialog `useActionInfo` opens: what there is to read of one of an item's activities folded
  * beneath it, titled with its spell's name, where it casts one, or its own, and the item it's
  * from. Its description's links act as they do on the sheet, closing the dialog once one throws
- * dice or asks the table.
+ * dice, casts or uses it, or asks the table.
  */
 export function ActionInfo({
   info,
   spell,
   pools,
+  row,
   characterId,
   actions,
   onClose,
@@ -47,6 +49,8 @@ export function ActionInfo({
   spell?: SheetSpell
   /** From module 0.59.0, the spell slots it may spend, where it spends one. */
   pools?: SlotPool[] | null
+  /** Its own damage or healing, if any, for its description's dice (ROADMAP item 191). */
+  row?: DescribedRow
   characterId: string
   actions?: DescriptionActions
   onClose: () => void
@@ -67,6 +71,7 @@ export function ActionInfo({
             info={info}
             spell={spell}
             pools={pools}
+            row={row}
           />
         </DescriptionLinks>
       )}
@@ -85,11 +90,13 @@ function ActivityAbout({
   info,
   spell,
   pools,
+  row,
 }: Readonly<{
   characterId: string
   info: ActivityInfo
   spell?: SheetSpell
   pools?: SlotPool[] | null
+  row?: DescribedRow
 }>) {
   const headingId = useId()
   const { activity, action, item, foundry } = info
@@ -116,16 +123,14 @@ function ActivityAbout({
   }
   const text = spell?.text ?? cast?.text ?? textOf(activity)
   // A spell's description is the spell's, cast from the item; an activity's own is the item's.
-  const origin: DescriptionOrigin =
-    spell || cast?.text
-      ? {
-          name: spellOrigin({
-            name: spell?.name ?? activity.name,
-            castFrom: item,
-          }),
-          item: item.id,
-        }
-      : { name: action.name, item: item.id }
+  const origin: DescriptionOrigin = {
+    name:
+      spell || cast?.text
+        ? spellOrigin({ name: spell?.name ?? activity.name, castFrom: item })
+        : action.name,
+    item: item.id,
+    row,
+  }
   return (
     <div className='flex flex-col gap-3'>
       {marks.length > 0 && (

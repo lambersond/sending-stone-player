@@ -1,6 +1,7 @@
 import { joinParts } from '../../utils/join-parts'
 import {
   activityDetail,
+  againTarget,
   finishingOf,
   formOf,
   inFoundryNote,
@@ -8,9 +9,11 @@ import {
   otherActivities,
   rowNotes,
   slotNote,
+  spellCopyOf,
   viewOf,
   waysOf,
 } from './utils'
+import { activityOf, dealing, spellOf } from '@/mocks/later-rolls'
 import {
   burningHandsAction,
   sheetAction,
@@ -20,12 +23,17 @@ import {
   utilityUse,
   wildCompanionAction,
 } from '@/mocks/sending-stone'
-import type { UseActions } from './types'
+import { spellAction } from '@/utils/sheet-actions'
+import type { ActionRows, UseActions } from './types'
 import type {
+  DamagePreview,
   SheetAction,
   SheetActivity,
+  SheetConcentrationEffect,
   SheetSpellSection,
 } from '@/types/sending-stone'
+
+type PlannedRoll = DamagePreview['rolls'][number]
 
 // A feature with more than one way to use it leads with the way that spends a use (ROADMAP item
 // 127): Wild Companion's Use summons with Wild Shape, its spell-slot way beneath it.
@@ -182,11 +190,13 @@ describe('slotNote and viewOf for a feature’s spell slot', () => {
   })
 
   it('is spent with none left at any level it may spend, and not with one left at a higher', () => {
-    const view = viewOf(companion, book(0, 1))
+    const view = viewOf(companion, { spellbook: book(0, 1) })
     expect(view.pools?.map(({ id }) => id)).toEqual(['spell1', 'spell2'])
     expect(view.spent).toBe(false)
-    expect(viewOf(companion, book(0, 0)).spent).toBe(true)
-    expect(viewOf(ledAction(companion), book(0, 0))).toMatchObject({
+    expect(viewOf(companion, { spellbook: book(0, 0) }).spent).toBe(true)
+    expect(
+      viewOf(ledAction(companion), { spellbook: book(0, 0) }),
+    ).toMatchObject({
       pools: null,
       spent: false,
     })
@@ -211,7 +221,7 @@ describe('slotNote and viewOf for a feature’s spell slot', () => {
       book(0, 0),
     ],
   ])('is spent by the slots it spends: %s', (_name, action, spellbook) => {
-    expect(viewOf(action, spellbook).spent).toBe(true)
+    expect(viewOf(action, { spellbook }).spent).toBe(true)
   })
 })
 
@@ -239,12 +249,19 @@ describe('slotNote and viewOf for a slot given back', () => {
   ])(
     'lists the slots it gives back, and is not spent, with %s',
     (_name, spellbook) => {
-      const view = viewOf(fontOfMagic, spellbook)
+      const view = viewOf(fontOfMagic, { spellbook })
       expect(view.pools?.map(({ id }) => id)).toEqual(['spell1', 'spell2'])
       expect(view.spent).toBe(false)
     },
   )
 })
+
+/** What's concentrated on, as every row has it: one spell or other item. */
+const holding = (
+  item: string,
+  fields: Partial<SheetConcentrationEffect> = {},
+): ActionRows['held'] =>
+  new Map([[item, { id: 'effect', name: 'A spell', item, ...fields }]])
 
 /** Her slots, as `book` has them, with Burning Hands listed at the 1st. */
 const handsBook = (first: number, second: number) =>
@@ -257,6 +274,24 @@ const handsBook = (first: number, second: number) =>
       : section,
   )
 
+/** What's rolled again of a spell held at `level`, by default where the game takes it. */
+const again = (
+  spell: SheetAction,
+  level?: number,
+  { spellbook = handsBook(0, 1), goesAlone = true } = {},
+) =>
+  againTarget(spell, {
+    spellbook,
+    held: holding(spell.id, { level }),
+    damage: {
+      onRoll: jest.fn(),
+      onMenu: jest.fn(),
+      menuOf: jest.fn(),
+      goesAlone: () => goesAlone,
+      owes: () => false,
+    },
+  })
+
 // Item 139: while "Turn off Cast with no slots left" is on, a use with no slot left for it uses
 // nothing: the chips that would are greyed, and its damage goes on its own with nothing spent.
 describe('viewOf while Cast is turned off with no slots left', () => {
@@ -268,7 +303,10 @@ describe('viewOf while Cast is turned off with no slots left', () => {
   })
 
   it('greys the save of a spell with no slot left, its damage going free', () => {
-    const view = viewOf(burningHandsAction(), handsBook(0, 0), using())
+    const view = viewOf(burningHandsAction(), {
+      spellbook: handsBook(0, 0),
+      use: using(),
+    })
     expect(view.spent).toBe(true)
     expect(view.uses.save).toBeUndefined()
     expect(view.off).toEqual({ save: true, chip: false, damage: false })
@@ -290,7 +328,7 @@ describe('viewOf while Cast is turned off with no slots left', () => {
       {},
     ],
   ])('greys nothing %s', (_name, action, spellbook, fields) => {
-    const view = viewOf(action, spellbook, using(fields))
+    const view = viewOf(action, { spellbook, use: using(fields) })
     expect(view.uses.save).toBeDefined()
     expect(view.off).toEqual({ save: false, chip: false, damage: false })
     expect(view.target?.alone).not.toHaveProperty('free')
@@ -305,13 +343,13 @@ describe('viewOf while Cast is turned off with no slots left', () => {
         slotBack: { levels: [1, 2], costs: [2, 3] },
       },
     })
-    const view = viewOf(fontOfMagic, book(0, 0), using())
+    const view = viewOf(fontOfMagic, { spellbook: book(0, 0), use: using() })
     expect(view.uses.chip).toBeDefined()
     expect(view.off.chip).toBe(false)
   })
 
   it('greys a feature’s own chip with no slot of its way left', () => {
-    const view = viewOf(companion, book(0, 0), using())
+    const view = viewOf(companion, { spellbook: book(0, 0), use: using() })
     expect(view.uses.chip).toBeUndefined()
     expect(view.off.chip).toBe(true)
   })
@@ -334,7 +372,7 @@ describe('viewOf while Cast is turned off with no slots left', () => {
           }
         : section,
     )
-    const view = viewOf(command, spellbook, using())
+    const view = viewOf(command, { spellbook, use: using() })
     expect(view.off.chip).toBe(true)
     expect(
       rowNotes(command, {
@@ -346,22 +384,174 @@ describe('viewOf while Cast is turned off with no slots left', () => {
   })
 
   // A concentration spell's later damage is rolled while it's held, which no slot is spent on.
-  it.each<[string, boolean, readonly string[] | undefined, boolean]>([
-    ['held', true, ['hands'], false],
-    ['no longer held', true, [], true],
+  it.each<[string, boolean, ActionRows['held'], boolean]>([
+    ['held', true, holding('hands'), false],
+    ['no longer held', true, new Map(), true],
     ['where the sheet says nothing of concentration', true, undefined, false],
-    ['that takes no concentration', false, [], false],
+    ['that takes no concentration', false, new Map(), false],
   ])(
     'greys the damage of a concentration spell %s',
-    (_name, concentration, concentrating, greyed) => {
-      const view = viewOf(
-        burningHandsAction({ concentration }),
-        handsBook(0, 0),
-        using({ concentrating }),
-      )
+    (_name, concentration, held, greyed) => {
+      const view = viewOf(burningHandsAction({ concentration }), {
+        spellbook: handsBook(0, 0),
+        use: using(),
+        held,
+      })
       expect(view.off.damage).toBe(greyed)
     },
   )
+})
+
+// Only a held spell's number alone may go to the table on its own, as `madeAlone` has it.
+describe('viewOf of a number alone, of a spell not held', () => {
+  it.each<[string, Record<number, string>, boolean]>([
+    ['never goes on its own, though the game plans it', {}, false],
+    ['may, where it throws dice cast higher', { 2: '1d6' }, true],
+  ])('%s', (_name, higher, alone) => {
+    const spell = spellOf('spell', 'Spell', [
+      activityOf('cast', 'Cast', 'save', dealing('4', 'Fire', higher)),
+    ])
+    const { target } = viewOf(spellAction(spell)!, { spellbook: [] })
+    expect(target?.formula).toBe('4')
+    expect(!!target?.alone).toBe(alone)
+  })
+})
+
+// Items 191 and 192: a held spell's own damage again. That nothing's asked, or the level where it
+// can't be known, is action-entry.alone.integration.test.tsx's.
+describe('againTarget', () => {
+  /** Burning Hands, its dice at the 1st and at the 2nd changed so in the game's plans. */
+  const planned = (
+    [first, second]: Partial<PlannedRoll>[],
+    fields: Partial<SheetAction> = {},
+  ) => {
+    const plan = burningHandsAction().tableDamage!
+    const [higher] = plan.choices!
+    const changed = (damage: DamagePreview, roll: Partial<PlannedRoll>) => ({
+      ...damage,
+      rolls: [{ ...damage.rolls[0], ...roll }],
+    })
+    return burningHandsAction({
+      tableDamage: {
+        ...plan,
+        normal: changed(plan.normal, first),
+        choices: [{ ...higher, normal: changed(higher.normal, second) }],
+      },
+      ...fields,
+    })
+  }
+
+  /** As homebrew's (2 + @item.level)d6, which its plans leave for the game alone to read. */
+  const homebrew = planned([{ formula: '(2 + 1)d6' }, { formula: '(2 + 2)d6' }])
+
+  const pactBook: SheetSpellSection[] = [
+    {
+      id: 'pact',
+      label: 'Pact Magic',
+      slots: { value: 0, max: 1, level: 2 },
+      spells: [sheetSpell({ id: 'hands', name: 'Burning Hands' })],
+    },
+  ]
+
+  it.each([
+    [
+      'at its own level, in its row’s words',
+      again(homebrew, 1),
+      '3d6',
+      'spell1',
+    ],
+    [
+      'at a pact slot’s level',
+      again(burningHandsAction(), 2, { spellbook: pactBook }),
+      '4d6',
+      'pact',
+    ],
+    [
+      'at its own, where their slots are all above the level held',
+      again(burningHandsAction(), 1, { spellbook: pactBook }),
+      '3d6',
+      undefined,
+    ],
+    [
+      'at a level whose dice only the game can read',
+      again(homebrew, 2),
+      '(2 + 2)d6',
+      'spell2',
+    ],
+    [
+      'at its own instead, where such dice are rolled here',
+      again(homebrew, 2, { goesAlone: false }),
+      '3d6',
+      undefined,
+    ],
+    [
+      'at its own, naming no slot, where the sheet sends no choices',
+      again(
+        burningHandsAction({
+          tableDamage: {
+            ...burningHandsAction().tableDamage!,
+            choices: undefined,
+          },
+        }),
+        2,
+      ),
+      '3d6',
+      undefined,
+    ],
+    [
+      'at its own, where the sheet plans no damage on its own',
+      again(burningHandsAction({ tableDamage: undefined }), 2),
+      '3d6',
+      undefined,
+    ],
+  ])('is %s', (_name, target, formula, slot) => {
+    expect(target?.formula).toBe(formula)
+    expect(target?.alone?.slot).toBe(slot)
+  })
+
+  it('names the kinds its roller chooses among, as its row does', () => {
+    const type = 'Fire or Cold'
+    const types = [
+      { key: 'fire', label: 'Fire' },
+      { key: 'cold', label: 'Cold' },
+    ]
+    const spell = planned(
+      [
+        { type: null, types },
+        { type: null, types },
+      ],
+      { damage: [{ formula: '3d6', type, healing: false }] },
+    )
+    expect(again(spell, 2)?.parts).toEqual([
+      { type, terms: [{ count: 4, sides: 6, sign: 1 }] },
+    ])
+  })
+
+  it('is an item’s copy’s own dice, free, with no slot named', () => {
+    const { activity, damage, tableDamage } = burningHandsAction()
+    const copy = sheetSpell({
+      id: 'copy',
+      name: 'Burning Hands',
+      castFrom: { id: 'wand', name: 'Wand of Burning Hands' },
+      activity,
+      damage,
+      tableDamage: { ...tableDamage!, choices: [], spends: [] },
+    })
+    const spellbook: SheetSpellSection[] = [
+      ...handsBook(1, 1),
+      { id: 'item', label: 'Additional Spells', slots: null, spells: [copy] },
+    ]
+    const spell = spellCopyOf('copy', spellbook)!
+    const target = again(spell, undefined, { spellbook })
+    expect(target?.formula).toBe('3d6')
+    expect(target?.alone).toEqual({
+      item: 'copy',
+      activity: 'handsSave',
+      plan: copy.tableDamage,
+      held: expect.objectContaining({ item: 'copy' }),
+      free: true,
+    })
+  })
 })
 
 // Module 0.58.0 (item 129): what a row says of a use made as it is, and what the tray says is left.
@@ -442,9 +632,9 @@ describe('inFoundryNote and finishingOf', () => {
       damage: [{ formula: '2d6', type: 'Fire', healing: false }],
       activity: { ...marked('order'), inFoundry },
     })
-    const { uses } = viewOf(action, [], {
-      onUse: jest.fn(),
-      sendsAlone: false,
+    const { uses } = viewOf(action, {
+      spellbook: [],
+      use: { onUse: jest.fn(), sendsAlone: false },
     })
     expect([!!uses.damage, !!uses.chip]).toEqual([damage, !damage])
   })

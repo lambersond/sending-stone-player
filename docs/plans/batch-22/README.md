@@ -19,6 +19,11 @@ CLAUDE.md says whose. The module's scripts and PROTOCOL.md are cited at cdc24f2,
 lane moves no line; ROADMAP.md is cited as the rename lane leaves it (8e37ccf, unchanged at
 4c57026), the app's other files at e601969.
 
+Changed on 2026-12-23, after the merge: both pull requests were merged that day, the module's at
+2461072 and the app's at 6b99d9d, and module v0.62.0 was tagged and released. This plan's text is
+kept: its `## v0.62.0-rc` reads as v0.62.0 in CHANGELOG.md, dated 2026-12-23, and ROADMAP.md's v0.62
+as released.
+
 **The items, as you set them:**
 
 - On 2026-12-21, your word: "Start the fix-up batch", with "until we get to a major version (1+) we

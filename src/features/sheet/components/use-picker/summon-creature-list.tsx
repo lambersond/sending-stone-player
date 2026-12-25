@@ -78,7 +78,7 @@ export function SummonCreatureList({
   const stop = ids.includes(checked ?? '') ? checked : ids[0]
   const sources = new Set(creatures.map(({ source }) => source)).size > 1
   return (
-    <div className='flex flex-col gap-3'>
+    <div data-creature-list className='flex flex-col gap-3'>
       <SearchField
         value={query}
         onChange={setQuery}

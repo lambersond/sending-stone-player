@@ -1387,6 +1387,12 @@ const sheetSchema: z.ZodType<CharacterSheet | null | undefined> = z
             id: z.string().regex(DOCUMENT_ID),
             name: z.string().trim().min(1).max(200),
             item: orNull(z.string().regex(DOCUMENT_ID)),
+            // From module 0.63.0, to an app that reads them: of a leveled spell, the level it was
+            // cast at, where the game can tell, and which of its later parts spend a slot when it
+            // isn't held, left out whole where one can't be read, so that none passes for free by
+            // the spell's own data.
+            level: leftOut(slotLevelSchema),
+            spendsSlot: leftOut(z.array(z.string().min(1))),
           }),
         ),
       }),

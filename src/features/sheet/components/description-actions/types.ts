@@ -1,4 +1,5 @@
 import type { ShowConditions } from '../conditions/types'
+import type { DamageChoice, DamageSubject } from '@/features/rolling/types'
 import type {
   TextLink,
   SheetRoll,
@@ -9,6 +10,7 @@ import type {
 import type {
   CriticalRule,
   SheetAbility,
+  SheetAction,
   SheetSkill,
   SheetTool,
   SheetCondition,
@@ -20,6 +22,60 @@ export type DescriptionOrigin = {
   name: string
   /** The item it's an item's description of, by its id. */
   item?: string
+  /**
+   * The damage or healing of the row it's opened from, for dice in it that are the same as the
+   * row's number (ROADMAP item 191); none where that has none, or it's opened from no row.
+   */
+  row?: DescribedRow
+}
+
+/** The damage or healing of the row a description is opened from (ROADMAP item 191). */
+export type DescribedRow = {
+  /** As its number shows it, such as "1d4 + 4". */
+  formula: string
+  healing: boolean
+  /** Each of its parts, as the sheet has it, none with a choice of kinds. */
+  parts: SheetAction['damage']
+  /** What a press on the same dice in the text does. */
+  press: DescribedPress
+  /**
+   * For a cantrip, its own roll, with nothing cast: its number grows as its character does, while
+   * its text goes on saying its 1st-level dice, which stand for the number's then. None where the
+   * game can't make the number's on their own, as before module 0.36.0: the text's are rolled then.
+   */
+  cantrip?: DescribedRoll
+}
+
+/** What a press on dice in a description that are the same as its row's number does. */
+export type DescribedPress =
+  /** Rolls what an attack or a use of it still owes, as the row's number does. */
+  | { kind: 'owed'; onRoll: (anchor: HTMLElement) => void }
+  /** Asks whether to cast or use it, as the row's number does, or to roll the dice alone. */
+  | {
+      kind: 'asks'
+      /** What's cast or used, such as "False Life". */
+      name: string
+      verb: 'Cast' | 'Use'
+      /** What that costs, such as "Spends a spell slot"; none where the sheet can't count it. */
+      cost?: string
+      /** What rolling the dice alone doesn't do, such as "Nothing cast, no slot spent". */
+      alone: string
+      onUse: () => void
+    }
+  /**
+   * Rolls the dice: for a spell the character concentrates on, its own at the level it's held at
+   * (`roll`), where the game can make them on their own; else the text's.
+   */
+  | { kind: 'rolls'; roll?: DescribedRoll }
+
+/** A row's own damage or healing, rolled on its own with nothing cast or spent. */
+export type DescribedRoll = {
+  /** The level it's rolled at, where that's above its spell's own, such as "3rd". */
+  level?: string
+  /** The other ways its menu offers to roll it; none where it would offer nothing. */
+  menu?: Omit<DamageSubject, 'onChoose'>
+  /** Rolls it, from the link pressed, in the way chosen from its menu, if any. */
+  onRoll: (anchor: HTMLElement, way?: DamageChoice) => void
 }
 
 /** What the table is asked for, from a description's link. */

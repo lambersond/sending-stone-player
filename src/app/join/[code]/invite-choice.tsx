@@ -53,7 +53,7 @@ export async function InviteChoice({
       </h1>
       <p className='mt-1 text-sm text-text-secondary'>{details.join(' · ')}</p>
       {yours.length > 0 && (
-        <p className='mt-6 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm'>
+        <p className='mt-6 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm wrap-break-word'>
           You&apos;re already playing{' '}
           {yours.map(({ characterId, name }, index) => (
             <span key={characterId}>

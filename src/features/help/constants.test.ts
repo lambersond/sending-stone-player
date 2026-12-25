@@ -119,6 +119,22 @@ describe('features/help/constants', () => {
     )
   })
 
+  it('says when a number rolls just that and when it casts or uses, and where what came of a use is said (item 190)', () => {
+    const rolling = textOf('Rolling')
+    expect(rolling).toContain(
+      'Tap a damage or healing number on its own to roll just that. Where your Gamemaster’s game casts your spells and uses your features and items, the number casts or uses it instead, unless its row has an attack bonus, or Cast or Use, beside it, or Damage on its own is on in Settings.',
+    )
+    expect(rolling).toContain(
+      'After a use, a line under its row says what came of it, with Roll damage or Roll healing while that’s still yours to roll; it stays until you use something else or close it.',
+    )
+  })
+
+  it('says that a description’s dice that are the row’s own ask first, and which don’t (item 191)', () => {
+    expect(textOf('Hold for more')).toContain(
+      'Dice there that are the same as the row’s own button, where that casts the spell or uses the feature or item, ask first: cast or use it, or roll the dice alone. While you concentrate on that spell, they roll at once and spend nothing. A cantrip’s text goes on saying its 1st-level dice as you level up; its button’s are rolled instead.',
+    )
+  })
+
   it('says in Spells and features how a way that spends a spell slot is used, and that it needs module 0.59.0 (item 131)', () => {
     expect(textOf('Rolling')).toContain(
       'A way that spends a spell slot says which, and where Foundry lets it spend a higher one, Use asks which.',
@@ -131,6 +147,12 @@ describe('features/help/constants', () => {
   it('says in Spells and features’ module line that a slot given back at the level chosen needs module 0.61.0 (item 144)', () => {
     expect(textOf('What your Gamemaster turns on')).toContain(
       'a feature’s spell slot (0.59.0), and a spell slot given back at the level you choose (0.61.0).',
+    )
+  })
+
+  it('says in Spells and features which rolls stay under a spell’s row, and until when (item 192)', () => {
+    expect(textOf('Rolling')).toContain(
+      'While you concentrate on a spell, up to two rolls it can make again for nothing stay under its row. Damage again rolls its damage alone, asking nobody to save, for your Gamemaster to apply. A spell that needs no concentration keeps its later rolls only until you use something else.',
     )
   })
 

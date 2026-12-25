@@ -48,6 +48,7 @@ export function UsingChip({
         action={action}
         enchant={enchant}
         onUse={view.uses.chip}
+        onEnd={rows.use?.onEnd}
         uses={uses}
       />
     )

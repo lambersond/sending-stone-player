@@ -56,6 +56,8 @@ describe('components/companions/companion-ask-notice', () => {
       'Bat 2 is asked for an Intelligence saving throw',
       'Brakka is asked for a Concentration check (Wisdom)',
     ])
+    // A name too long for a line is broken to fit, which only this class does here (item 168).
+    expect(lines[0].querySelector('p')).toHaveClass('wrap-anywhere')
     expect(
       within(list)
         .getAllByRole('button')

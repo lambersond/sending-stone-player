@@ -1,15 +1,9 @@
 import { createElement, useEffect, useRef, useState } from 'react'
 import { LoanConfirm } from '@/features/loans/components/loan-confirm/loan-confirm'
 import { lentCogWords, lentOutCogWords } from '@/features/loans/utils'
-import { firstPanel } from '@/utils/focus-beside'
+import { firstPanel, focusBack } from '@/utils/focus-beside'
 import type { LoanEntry } from '@/features/table/types'
 import type { LentTo } from '@/types/loans'
-
-/** The cog of the character's own pane, which offers the loan once its sheet has come. */
-const ownCog = () =>
-  document.querySelector<HTMLElement>(
-    '#creature-panel-self button[aria-label="Settings"]',
-  )
 
 /**
  * A character's loan at its page (item 107). At the guest's page for a character lent to them, in
@@ -20,10 +14,9 @@ const ownCog = () =>
  * it opened, so that a read bringing another meanwhile doesn't change which it ends; once done, the
  * view read again at once, so the line goes, and focus to the panel under the notices, as a
  * dismissed notice gives it. Each asks first, Cancel focused. What opened it, the cog or the
- * button, has focus as the confirm opens, and the browser gives it back once it closes; this does
- * where it didn't, focus left on the page or in the dialog: to what opened it, or where that has
- * gone, as the button under why there's no sheet once the sheet comes, to the cog that offers the
- * loan in its place. Nothing where nothing is lent.
+ * button, has focus as the confirm opens, and gets it back once it closes (`focusBack`), or the cog
+ * does where the button under why there's no sheet has gone, the sheet come. Nothing where nothing
+ * is lent.
  * @param name - The character's name.
  * @param giveBack - Gives the character back and leaves its page, at a character lent to the
  *   seat's user alone.
@@ -62,9 +55,7 @@ export function useLoanEntry({
       firstPanel(panels)?.focus()
       return
     }
-    const active = document.activeElement
-    if (active && active !== document.body && !active.closest('dialog')) return
-    ;(back.isConnected ? back : ownCog())?.focus()
+    focusBack(back)
   }, [open, panels, taken])
   const ask = (what: LentTo | 'give') => {
     opener.current =

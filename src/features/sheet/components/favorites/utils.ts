@@ -1,4 +1,4 @@
-import { rowControlOf } from '@/utils/focus-beside'
+import { isFocusLost, rowControlOf } from '@/utils/focus-beside'
 
 /**
  * Gives a favorite's row focus where focus was lost, as it is with the row it was on, drawn anew
@@ -10,7 +10,5 @@ import { rowControlOf } from '@/utils/focus-beside'
  * @param row - The favorite's row, by its place among the card's rows.
  */
 export function focusRowIfLost(row: Element | undefined): void {
-  const active = document.activeElement
-  if (active && active !== document.body && active.isConnected) return
-  rowControlOf(row)?.focus()
+  if (isFocusLost()) rowControlOf(row)?.focus()
 }

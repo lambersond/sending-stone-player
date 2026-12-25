@@ -54,7 +54,7 @@ export function WildShapeEnded({
       className='flex shrink-0 items-start gap-2 border-b border-warning/40 bg-warning/10 px-4 py-2.5 text-sm md:px-8'
     >
       <Clock aria-hidden className='mt-0.5 size-4 shrink-0 text-warning' />
-      <p className='min-w-0 flex-1'>{words}</p>
+      <p className='min-w-0 flex-1 wrap-break-word'>{words}</p>
       <button
         type='button'
         aria-label='Dismiss'

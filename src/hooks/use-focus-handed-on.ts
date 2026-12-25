@@ -1,7 +1,7 @@
 'use client'
 
 import { useLayoutEffect, type RefObject } from 'react'
-import { placesBeside } from '@/utils/focus-beside'
+import { isFocusLost, placesBeside } from '@/utils/focus-beside'
 
 /**
  * Hands focus on as an element goes from the page with focus on it or in its row: once the page
@@ -26,9 +26,7 @@ export function useFocusHandedOn(
       const beside = placesBeside(own)
       // Once what goes with it has gone, and only where focus went with it.
       queueMicrotask(() => {
-        const active = document.activeElement
-        if (active && active !== document.body && active.isConnected) return
-        beside.find(place => place.isConnected)?.focus()
+        if (isFocusLost()) beside.find(place => place.isConnected)?.focus()
       })
     }
   }, [ref, on])

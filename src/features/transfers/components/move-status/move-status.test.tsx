@@ -42,6 +42,8 @@ describe('components/transfers/move-status', () => {
     expect(screen.getByRole('status').querySelector('svg')).toHaveClass(
       'text-primary',
     )
+    // A name too long for a line is broken to fit, which only this class does here (item 168).
+    expect(screen.getByRole('status')).toHaveClass('wrap-anywhere')
     await act(async () => {
       await jest.advanceTimersByTimeAsync(MADE_SHOWN_FOR - 1)
     })

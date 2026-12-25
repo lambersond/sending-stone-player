@@ -1183,6 +1183,18 @@ describe('hooks/use-table-rolls', () => {
       extras: [],
     })
 
+    // ROADMAP item 192: as a use's is kept, for the rolls its spell's row keeps.
+    it('keeps which spell an attack casts, and its slot, sending neither', () => {
+      jest.mocked(fetch).mockResolvedValueOnce(respond(202, { id: 'req-1' }))
+      const { result } = render(['attack'])
+      const cast = { spell: 'longsword', slot: 'spell3' }
+      act(() => result.current.send({ ...longsword, cast }, attackCheck))
+      expect(result.current.states.get('r1')).toMatchObject({ cast })
+      expect(
+        JSON.parse(String(jest.mocked(fetch).mock.lastCall?.[1]?.body)),
+      ).not.toHaveProperty('cast')
+    })
+
     it('sends an attack, then rolls its damage at the table once, with the dice the game said', async () => {
       jest
         .mocked(fetch)
@@ -1233,7 +1245,11 @@ describe('hooks/use-table-rolls', () => {
         signal: expect.any(AbortSignal),
       })
       expect(result.current.states.get('r1')).toMatchObject({ damaged: true })
-      expect(result.current.states.get('r2')).toEqual({ status: 'sending' })
+      // Which says whose damage it is (ROADMAP item 190).
+      expect(result.current.states.get('r2')).toEqual({
+        status: 'sending',
+        follows: 'req-1',
+      })
       // Its damage is on its way: it isn't offered again.
       expect(result.current.dueDamage('req-1')).toBeUndefined()
       expect(
@@ -1269,6 +1285,7 @@ describe('hooks/use-table-rolls', () => {
         expect(result.current.states.get('r2')).toEqual({
           status: 'refused',
           reason,
+          follows: 'req-1',
         })
         const again = offered ? due : undefined
         expect(result.current.dueDamage('req-1')).toEqual(again)
@@ -1619,6 +1636,28 @@ describe('hooks/use-table-rolls', () => {
         dice: [{ faces: 6, results: [6, 6, 6, 6, 6, 6, 6, 6] }],
         modifiers: { maximize: true },
       })
+    })
+
+    // ROADMAP item 192: they're the page's alone, for the lines beneath the sheet's rows and the
+    // rolls those keep.
+    it('keeps that a use is a spell’s later roll, and what it casts, sending neither', () => {
+      jest.mocked(fetch).mockResolvedValueOnce(respond(202, { id: 'req-1' }))
+      const { result } = render(['use'])
+      const kept = {
+        later: { item: 'fireball', activity: 'blast' },
+        cast: { spell: 'fireball', slot: 'spell5' },
+      }
+      act(() => result.current.sendUse(fireball, cast, undefined, kept))
+      expect(result.current.states.get('u1')).toMatchObject({
+        status: 'sending',
+        source: kept.later,
+        ...kept,
+      })
+      const sent = JSON.parse(
+        String(jest.mocked(fetch).mock.lastCall?.[1]?.body),
+      )
+      expect(sent).not.toHaveProperty('later')
+      expect(sent).not.toHaveProperty('cast')
     })
 
     it("sends the game's own slot for none chosen, and no use the game doesn't take", () => {
@@ -3680,6 +3719,20 @@ describe('hooks/use-table-rolls, damage on its own and recharges, from module 0.
       status: 'sending',
       alone: true,
     })
+  })
+
+  // ROADMAP item 192: for its spell's row to say what came of it. Other damage on its own, above,
+  // is of no row's.
+  it('keeps whose damage was rolled again, sending nothing of that', () => {
+    const { result } = render(['itemDamage'])
+    const again = aloneRollOf('Bite', { ...bite, free: true, again: true })
+    act(() => result.current.sendDamage(again as SheetDamageRoll, bitten()))
+    expect(result.current.states.get('b1')).toMatchObject({
+      alone: true,
+      later: { item: 'wolfBite', activity: 'biteAttack' },
+    })
+    expect(sent()).not.toHaveProperty('again')
+    expect(sent()).not.toHaveProperty('later')
   })
 
   it("says a critical hit's, the kinds chosen, the changes made and dice typed in, each only where so", () => {

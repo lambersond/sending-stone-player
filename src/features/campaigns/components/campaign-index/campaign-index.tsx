@@ -178,7 +178,7 @@ function CampaignList({
       {needs.length > 0 && group('needs', 'Needs you', needs, true)}
       {rest.length > 0 && group('rest', 'Campaigns', rest, needs.length > 0)}
       {shown.length === 0 && (
-        <p className='rounded-2xl border border-dashed border-border p-6 text-center text-sm text-text-secondary'>
+        <p className='rounded-2xl border border-dashed border-border p-6 text-center text-sm wrap-break-word text-text-secondary'>
           No campaign matches “{typed}”.
         </p>
       )}

@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { SPEND_CHOICES } from './constants'
-import { aloneChoicesOf, alonePicksOf, movedOff, spendLabel } from './utils'
+import {
+  aloneChoicesOf,
+  alonePicksOf,
+  movedOff,
+  spendLabel,
+  startSlot,
+} from './utils'
 import { useStoredChoice } from '@/hooks/use-stored'
 import type { Picking } from './types'
 import type { AloneSelection } from '@/types/roll'
@@ -24,9 +30,13 @@ export function useAloneChoices({
 }) {
   const { action, choice, free } = picking
   const spends = action.tableDamage?.spends ?? []
-  const { pools, ammunition, modes } = aloneChoicesOf(action, spellbook)
+  const offered = aloneChoicesOf(action, spellbook)
+  const { pools, ammunition, modes } = offered
   const [picks, setPicks] = useState(() =>
-    alonePicksOf(action, spellbook, choice),
+    alonePicksOf(action, spellbook, {
+      slot: startSlot(picking, offered),
+      ...choice,
+    }),
   )
   const [stored, store] = useStoredChoice(spendKey, SPEND_CHOICES, 'on')
   const on = !free && stored === 'on'

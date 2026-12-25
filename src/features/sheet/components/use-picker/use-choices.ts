@@ -12,6 +12,7 @@ import {
   poolChips,
   poolRow,
   selfTarget,
+  startSlot,
   whomOf,
 } from './utils'
 import { enchantOf, offeredProfiles } from '@/features/sheet/utils/enchantments'
@@ -87,7 +88,10 @@ export function useChoices({
   // From module 0.61.0, what's left to pay for a slot given back with, such as Sorcery Points.
   const slotBack = slotBackOf(action)
   const left = slotBack && backPoints(action, counters)
-  const [slot, setSlot] = useState(defaultSlot(action, spellbook, casts, left))
+  const [slot, setSlot] = useState(
+    startSlot(picking, { pools, levels }) ??
+      defaultSlot(action, spellbook, casts, left),
+  )
   const [ammo, setAmmo] = useState(
     ammunition.find(({ quantity }) => quantity > 0)?.id,
   )

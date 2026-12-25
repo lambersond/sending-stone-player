@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode, type RefObject } from 'react'
 import clsx from 'clsx'
 import { ChevronDown, Sparkles } from 'lucide-react'
 import { joinParts } from '../../utils/join-parts'
@@ -30,8 +30,13 @@ import {
 } from '../action-entry/utils'
 import { EnchantedMark } from '../enchantments/enchanted-mark'
 import { useFavorite } from '../favorite-mark/use-favorite'
+import { useKeptRolls } from '../kept-rolls/use-kept-rolls'
 import { usePressMenu } from '../press-menu/press-menu'
 import { RowName } from '../row-name/row-name'
+import { RowRollLine } from '../row-roll/row-roll-line'
+import { useFocusToName } from '../row-roll/use-focus-to-name'
+import { useOwnRows } from '../row-roll/use-own-rows'
+import { useRowUse } from '../row-roll/use-row-use'
 import { SheetHeading } from '../sheet-heading/sheet-heading'
 import { SlotCount } from '../spell-slots/slot-count'
 import { WildShapeNote } from '../wild-shape/wild-shape-note'
@@ -48,10 +53,12 @@ import { castOf } from '@/utils/casts'
 import type { GroupedSection, Groups } from './types'
 import type {
   ActionRows,
+  DamageActions,
   OtherActivity,
   TableDamage,
 } from '../action-entry/types'
 import type { Layout } from '../actions-layout/types'
+import type { AgainRoll } from '../kept-rolls/types'
 import type {
   SheetDamageRoll,
   SheetFormulaRoll,
@@ -439,13 +446,15 @@ function ActionTable({
 
 /**
  * An action in a table: its name, opening to the rest below, and its range, what it rolls and its
- * uses, each in its column; once it's open, each of its other activities, in a row of its own, and
- * all there is to know of it. From module 0.37.0, its name opens a menu, Add to favorites or Remove
- * from favorites, where the pane offers them, and, for a spell, from module 0.42.1, Unprepare.
+ * uses, each in its column; while its spell lasts, each roll it keeps, in a row of its own (ROADMAP
+ * item 192); once it's used, what came of it, in a row across them (item 190); once it's open, the
+ * rest of its activities, each in a row of its own, and all there is to know of it. From module
+ * 0.37.0, its name opens a menu, Add to favorites or Remove from favorites, where the pane offers
+ * them, and, for a spell, from module 0.42.1, Unprepare.
  */
 function ActionTableRow({
   action: given,
-  rows,
+  rows: paneRows,
   hidden,
   section,
 }: Readonly<{
@@ -458,11 +467,15 @@ function ActionTableRow({
   const action = ledAction(given)
   const [open, setOpen] = useState(false)
   const body = useId()
+  const nameRef = useRef<HTMLButtonElement>(null)
+  const rows = useOwnRows(paneRows, nameRef)
   const favorite = useFavorite(`item:${action.id}`)
-  const view = viewOf(action, rows.spellbook, rows.use)
+  const view = viewOf(action, rows)
   const cast = castOf(action, rows.casts)
   const { uses } = action
   const others = otherActivities(action, rows.spellbook)
+  const { kept, rest } = useKeptRolls(action, others, rows)
+  const used = useRowUse(action, others)
   const role = useTableRole()
   // Its range has a column of its own; how it's used is said as a list's row says it.
   const detail = joinParts(
@@ -473,7 +486,7 @@ function ActionTableRow({
       foundry: firstInFoundry(action),
       role,
     }),
-    !open && moreNote(others.length),
+    !open && moreNote(rest.length),
   )
   // A spell listed here can be cast, so it's prepared: Unprepare, or none if always (0.42.1).
   const { onMenu, menu } = useActionMenu(
@@ -490,6 +503,7 @@ function ActionTableRow({
         {/* As wide as the table leaves it, and no wider, so that a long name is cut short. */}
         <td className='w-full max-w-0 py-0.5 pr-2 pl-1.5'>
           <button
+            ref={nameRef}
             type='button'
             aria-expanded={open}
             aria-controls={open ? body : undefined}
@@ -566,9 +580,38 @@ function ActionTableRow({
           </span>
         </td>
       </tr>
-      {/* Its other activities, folded away with the rest until it's opened. */}
+      {/* The rolls it keeps, before what came of its last use, as a list's row has them. */}
+      {kept.map(roll =>
+        'target' in roll ? (
+          <AgainTableRow
+            key={roll.key}
+            again={roll}
+            damage={rows.damage}
+            hidden={hidden}
+            nameRef={nameRef}
+          />
+        ) : (
+          <ActivityTableRow
+            key={roll.key}
+            other={roll}
+            parent={action}
+            rows={rows}
+            hidden={hidden}
+            section={section}
+            nameRef={nameRef}
+          />
+        ),
+      )}
+      {used && (
+        <tr hidden={hidden}>
+          <td colSpan={5} className='pr-4 pb-1.5 pl-[2.75rem]'>
+            <RowRollLine used={used} nameRef={nameRef} above={kept.length} />
+          </td>
+        </tr>
+      )}
+      {/* The rest of its activities, folded away until it's opened. */}
       {open &&
-        others.map(other => (
+        rest.map(other => (
           <ActivityTableRow
             key={other.key}
             other={other}
@@ -582,12 +625,7 @@ function ActionTableRow({
         <tr id={body} hidden={hidden}>
           <td colSpan={5} className='px-4 pt-1 pb-3 pl-[3.375rem]'>
             <div className='flex flex-col gap-2'>
-              <ActionDetails
-                action={action}
-                pools={view.pools}
-                characterId={rows.characterId}
-                spellbook={rows.spellbook}
-              />
+              <ActionDetails action={action} view={view} rows={rows} />
             </div>
           </td>
         </tr>
@@ -609,15 +647,20 @@ function ActivityTableRow({
   rows,
   hidden,
   section,
+  nameRef,
 }: Readonly<{
   other: OtherActivity
   parent: SheetAction
   rows: ActionRows
   hidden: boolean
   section: string
+  /** For a roll its row keeps (item 192), the row's name, which has focus as it goes. */
+  nameRef?: RefObject<HTMLElement | null>
 }>) {
+  const own = useRef<HTMLTableRowElement>(null)
+  useFocusToName(own, nameRef)
   const { activity, action } = other
-  const view = viewOf(action, rows.spellbook, rows.use)
+  const view = viewOf(action, rows)
   const cast = castOf(action, rows.casts)
   const { name } = action
   const uses = ownUses(activity, parent)
@@ -634,7 +677,7 @@ function ActivityTableRow({
   const { onMenu, menu } = useActivityMenu(other, rows.counter)
   const press = usePressMenu(onMenu)
   return (
-    <tr hidden={hidden}>
+    <tr ref={own} hidden={hidden}>
       <td className='w-full max-w-0 py-0.5 pr-2 pl-[3.375rem]'>
         <span
           tabIndex={onMenu ? 0 : undefined}
@@ -710,6 +753,52 @@ function ActivityTableRow({
         )}
         {menu}
       </td>
+    </tr>
+  )
+}
+
+/**
+ * A held spell's own damage or healing in a table, beneath its row, to roll again with nothing cast
+ * or spent (ROADMAP item 192), its dice in the damage's column.
+ */
+function AgainTableRow({
+  again: { name, detail, spell, target },
+  damage,
+  hidden,
+  nameRef,
+}: Readonly<{
+  again: AgainRoll
+  damage: DamageActions
+  hidden: boolean
+  /** The row's name, which has focus as it goes. */
+  nameRef: RefObject<HTMLElement | null>
+}>) {
+  const own = useRef<HTMLTableRowElement>(null)
+  useFocusToName(own, nameRef)
+  return (
+    <tr ref={own} hidden={hidden}>
+      <td className='w-full max-w-0 py-0.5 pr-2 pl-[3.375rem]'>
+        <span className='block border-l border-border py-0.5 pl-2.5'>
+          <span className='block truncate'>{name}</span>
+          <span className='block truncate text-xs text-text-secondary'>
+            {detail}
+          </span>
+        </span>
+      </td>
+      <td colSpan={2} />
+      <td className='px-2'>
+        <span className='flex'>
+          <DamageChip
+            name={spell}
+            formula={target.formula}
+            healing={target.healing === true}
+            target={target}
+            damage={damage}
+            again
+          />
+        </span>
+      </td>
+      <td />
     </tr>
   )
 }

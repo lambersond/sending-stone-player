@@ -24,16 +24,17 @@ import type { TableCombat, TableSheet } from '@/types/table'
 /**
  * What the pane's tabs and favorites roll and use, once for all of them: each roll, an attack at a
  * combatant picked first where the game makes it; a use, at those picked, or its damage while
- * it's due; damage and formulas; and what the game takes of damage. Nothing rolls once the pane's
- * rolls are locked, as a gone companion's are (module 0.36.0). From item 139, while "Turn off Cast
- * with no slots left" greys a use with none left (`castOff`), its attack is rolled here.
+ * it's due; damage and formulas; and what the game takes of damage. Nothing rolls or is used once
+ * the pane's rolls are locked, as a gone companion's are (module 0.36.0). From item 139, while
+ * "Turn off Cast with no slots left" greys a use with none left (`castOff`), its attack is rolled
+ * here.
  * @param picking - The picker: `ask` opens it where there's anything to pick, saying whether it
  *   did.
  */
 export function rollActions({
   table,
   roller: { roll, rollFormula },
-  picking: { ask, makeUse, pickAlone },
+  picking: { castWith, ask, makeUse, pickAlone },
   unlessLocked,
   rollDue,
   onRollDamage,
@@ -77,7 +78,11 @@ export function rollActions({
     }
     const action = table.takes('attack') ? attack : undefined
     if (action && ask({ kind: 'attack', action, request })) return
-    void roll(action ? { ...request, ...itemCastOf(action) } : request)
+    void roll(
+      action
+        ? { ...request, ...itemCastOf(action), cast: castWith(action) }
+        : request,
+    )
   })
   // A spell or feature the game uses: at the combatants the player picks, in a combat, and with
   // the slot they choose, its damage changed as they chose, if they did; or, while its damage is
@@ -119,7 +124,7 @@ export function rollActions({
     onRollFormula: unlessLocked((request: SheetFormulaRoll) => {
       void rollFormula(request)
     }),
-    onUse: table.takes('use') ? onUse : undefined,
+    onUse: table.takes('use') ? unlessLocked(onUse) : undefined,
     tableDamage,
   }
 }

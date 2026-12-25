@@ -17,6 +17,7 @@ export function EndButton({
   itemName,
   enchantment,
   source,
+  onEnd,
   className = 'shrink-0 rounded-lg border border-border px-2 py-1 text-xs font-semibold transition-colors hover:bg-primary/5',
 }: Readonly<{
   item: string
@@ -24,6 +25,8 @@ export function EndButton({
   enchantment: Pick<SheetEnchantment, 'id' | 'name'>
   /** The enchant activity it's ended from, if any. */
   source?: AttackSource
+  /** Told as it's ended (ROADMAP item 190). */
+  onEnd?: () => void
   className?: string
 }>) {
   const { end } = useEnchanting()
@@ -38,6 +41,7 @@ export function EndButton({
       confirmLabel='End'
       cancelLabel='Keep'
       onConfirm={async () => {
+        onEnd?.()
         end(item, enchantment, source)
       }}
     >

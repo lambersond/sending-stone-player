@@ -1,0 +1,719 @@
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { CharacterPane } from '../components/character-pane/character-pane'
+import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
+import { longsword, usedBy } from '@/mocks/alone'
+import {
+  activityOf,
+  bookOf,
+  dealing,
+  heroism,
+  spellOf,
+} from '@/mocks/later-rolls'
+import { atTheFoot } from '@/mocks/page-foot'
+import { DONE_HEAD } from '@/mocks/results'
+import {
+  characterSheet,
+  mockCreature,
+  sheetAction,
+  sheetSpell,
+  TEXTS,
+} from '@/mocks/sending-stone'
+import { spellAction } from '@/utils/sheet-actions'
+import { toTableSheet } from '@/utils/table-view'
+import type { RollKind } from '@/types/roll'
+import type {
+  CharacterSheet,
+  DamagePreview,
+  SheetAction,
+  SheetConcentrationEffect,
+} from '@/types/sending-stone'
+import type { ComponentProps } from 'react'
+
+/*
+ * Dice in a description that are its row's own (ROADMAP item 191), pressed through Thorin's whole
+ * pane: what goes to the game as the menu they open is answered, from an opened row's text and from
+ * the dialog that tells of one of an item's activities.
+ */
+
+// Without WebGL the renderer is never ready, so rolls resolve at once, without dice.
+jest.mock(
+  '@lambersond/3d-dice-react',
+  () => jest.requireActual('@/mocks/dice-renderer').NO_DICE_RENDERER,
+)
+
+const GAME = 'https://my-game.forge-vtt.com'
+
+/** What the game takes from the player: uses, a description's damage, and damage on its own. */
+const KINDS: RollKind[] = [
+  'attack',
+  'damage',
+  'use',
+  'textDamage',
+  'itemDamage',
+]
+
+/** Each spell's description, by its hash. */
+const HTML: Record<string, string> = {
+  [TEXTS.secondWind]:
+    '<p>You gain <span class="ss-damage roll" data-n="0" data-formulas="1d4 + 4" data-types="temphp" data-healing="true">1d4 + 4 temporary hit points</span>.</p>',
+  [TEXTS.bless]:
+    '<p>It takes <span class="ss-damage roll" data-n="0" data-formulas="1d8" data-types="radiant">1d8 radiant damage</span>.</p>',
+  [TEXTS.ring]:
+    '<p>Each creature takes <span class="ss-damage roll" data-n="0" data-formulas="8d6" data-types="fire">8d6 fire damage</span>.</p>',
+  [TEXTS.warhammer]:
+    '<p>It deals <span class="ss-damage roll" data-n="0" data-formulas="1d8 + 4" data-types="slashing">1d8 + 4 slashing damage</span>.</p>',
+  [TEXTS.shield]:
+    '<p>It takes <span class="ss-damage roll" data-n="0" data-formulas="2d10" data-types="radiant">2d10 radiant damage</span>.</p>',
+  [TEXTS.actionSurge]:
+    '<p>It gains <span class="ss-damage roll" data-n="0" data-formulas="4" data-types="temphp" data-healing="true">4 temporary hit points</span>.</p>',
+}
+
+/** One roll, as the game plans it. */
+const plan = (
+  formula: string,
+  type: string,
+  count: number,
+  faces: number,
+): DamagePreview => ({
+  critical: false,
+  plannable: true,
+  rolls: [{ formula, type, dice: [{ faces, number: count }] }],
+})
+
+const falseLife = sheetAction({
+  id: 'falseLife',
+  name: 'False Life',
+  type: 'spell',
+  level: 1,
+  activity: usedBy('falseHeal', 'heal'),
+  damage: [{ formula: '1d4 + 4', type: 'Temporary Hit Points', healing: true }],
+  tableDamage: {
+    normal: plan('1d4 + 4', 'Temporary Hit Points', 1, 4),
+    critical: null,
+    choices: [],
+    spends: ['slot'],
+  },
+  text: TEXTS.secondWind,
+})
+
+/** Sacred Flame at 5th level: 2d8, where its text says 1d8. */
+const sacredFlame = sheetAction({
+  id: 'flame',
+  name: 'Sacred Flame',
+  type: 'spell',
+  level: 0,
+  activity: usedBy('flameSave', 'save'),
+  save: { ability: 'DEX', dc: 13 },
+  damage: [{ formula: '2d8', type: 'Radiant', healing: false }],
+  tableDamage: {
+    normal: plan('2d8', 'Radiant', 2, 8),
+    critical: null,
+    choices: [],
+    spends: [],
+  },
+  text: TEXTS.bless,
+})
+
+/**
+ * A Staff of Fire, a weapon first, which casts Fireball for 3 of its charges, or hasn't enough; and
+ * Sacred Flame for none.
+ */
+const staffOfFire = (short = false): SheetAction => {
+  const staff = longsword({
+    id: 'staff',
+    name: 'Staff of Fire',
+    attackId: 'staffAttack',
+    text: TEXTS.warhammer,
+  })
+  const casting = { ...staff, type: 'cast', toHit: null, attackId: null }
+  return {
+    ...staff,
+    activities: [
+      {
+        ...staff,
+        id: 'staffAttack',
+        name: 'Attack',
+        type: 'attack',
+        attackId: 'staffAttack',
+      },
+      {
+        ...casting,
+        id: 'castFireball',
+        name: 'Fireball',
+        activity: usedBy('castFireball', 'save'),
+        damage: [{ formula: '8d6', type: 'Fire', healing: false }],
+        tableDamage: null,
+        cast: { level: 3, concentration: false, charges: 3, short },
+        spellId: 'fireball',
+      },
+      {
+        ...casting,
+        id: 'castFlame',
+        name: 'Sacred Flame',
+        activity: usedBy('castFlame', 'save'),
+        damage: sacredFlame.damage,
+        tableDamage: null,
+        cast: { level: 0, concentration: false, charges: null, short: false },
+        spellId: 'flameCopy',
+      },
+    ],
+  }
+}
+
+/** Thorin with these, a 1st-level slot or two, and what the staff casts among his spells. */
+const thorin = (staff = staffOfFire()): CharacterSheet =>
+  characterSheet({
+    actions: [
+      {
+        id: 'action',
+        label: 'Actions',
+        actions: [falseLife, sacredFlame, staff],
+      },
+    ],
+    spells: [
+      {
+        id: 'spell0',
+        label: 'Cantrips',
+        slots: null,
+        spells: [sheetSpell({ id: 'flame', name: 'Sacred Flame', level: 0 })],
+      },
+      {
+        id: 'spell1',
+        label: '1st Level',
+        slots: { value: 2, max: 2, level: 1 },
+        spells: [sheetSpell({ id: 'falseLife', name: 'False Life' })],
+      },
+      {
+        id: 'item',
+        label: 'Staff of Fire',
+        slots: null,
+        spells: [
+          sheetSpell({
+            id: 'fireball',
+            name: 'Fireball',
+            level: 3,
+            castFrom: { id: 'staff', name: 'Staff of Fire' },
+            text: TEXTS.ring,
+          }),
+          sheetSpell({
+            id: 'flameCopy',
+            name: 'Sacred Flame',
+            level: 0,
+            activity: sacredFlame.activity,
+            damage: sacredFlame.damage,
+            tableDamage: sacredFlame.tableDamage,
+            castFrom: { id: 'staff', name: 'Staff of Fire' },
+            text: TEXTS.bless,
+          }),
+        ],
+      },
+    ],
+  })
+
+/** Moonbeam, his own or the copy a staff of his casts for two of its charges. */
+const moonbeam = (id: string, castFrom?: { id: string; name: string }) =>
+  spellOf(
+    id,
+    'Moonbeam',
+    [
+      activityOf(
+        'beam',
+        'Cast',
+        'save',
+        dealing('2d10', 'Radiant', { 3: '3d10' }),
+      ),
+    ],
+    { level: 2, concentration: true, castFrom, text: TEXTS.shield },
+  )
+
+/** Thorin with Sacred Flame, and with Moonbeam, his own or his staff's, held at the 3rd. */
+const holding = (staffs: boolean): CharacterSheet => {
+  const own = moonbeam('moonbeam')
+  const staff = staffOfFire()
+  const copy = moonbeam('moonCopy', { id: 'staff', name: staff.name })
+  const [attack] = staff.activities ?? []
+  const casting: SheetAction = {
+    ...staff,
+    activities: [
+      attack,
+      {
+        ...attack,
+        id: 'castMoonbeam',
+        name: 'Moonbeam',
+        type: 'cast',
+        toHit: null,
+        attackId: null,
+        activity: usedBy('castMoonbeam', 'save'),
+        damage: copy.damage ?? [],
+        tableDamage: null,
+        cast: { level: 2, concentration: true, charges: 2, short: false },
+        spellId: copy.id,
+      },
+    ],
+  }
+  return characterSheet({
+    actions: [
+      {
+        id: 'action',
+        label: 'Actions',
+        actions: [sacredFlame, spellAction(own)!, casting],
+      },
+    ],
+    spells: bookOf([own, copy], [2, 3]),
+    concentration: {
+      effects: [
+        {
+          id: 'effect',
+          name: own.name,
+          item: staffs ? copy.id : own.id,
+          level: 3,
+        },
+      ],
+    },
+  })
+}
+
+/**
+ * The game, with each description, taking whatever's sent, and answering a request, by its id, with
+ * what's `made` of it, where that's said here: everything posted, in order.
+ */
+const taking = (made: Record<string, object> = {}) => {
+  const posted: Record<string, unknown>[] = []
+  globalThis.fetch = jest.fn(async (url: string, init?: RequestInit) => {
+    const hash = /\/texts\/(\w+)$/.exec(String(url))?.[1]
+    if (hash) {
+      return { ok: true, json: async () => ({ html: HTML[hash] }) } as Response
+    }
+    let id = String(url).split('/').at(-1) ?? ''
+    if (init?.method === 'POST') {
+      posted.push(JSON.parse(String(init.body)) as Record<string, unknown>)
+      id = `req-${posted.length}`
+    }
+    return {
+      ok: true,
+      status: 202,
+      json: async () => ({ id, status: 'pending', ...made[id] }),
+    } as Response
+  }) as typeof fetch
+  return posted
+}
+
+const pane = (
+  sheet: CharacterSheet,
+  props?: Partial<ComponentProps<typeof CharacterPane>>,
+) => (
+  <CharacterPane
+    characterId='char-1'
+    name='Thorin Oakenshield'
+    sheet={toTableSheet(sheet, GAME)}
+    rollsToTable={KINDS}
+    rollFeatures={['modifiers', 'aloneChoices']}
+    {...props}
+  />
+)
+
+/** Dice thrown, whatever they came up. */
+const thrown = (faces: number, count: number) => ({
+  faces,
+  results: Array.from({ length: count }, () => expect.any(Number)),
+})
+
+/** Opens the Actions tab at Thorin's sheet, then what each of these buttons does in turn. */
+const opening = (...names: (string | RegExp)[]) =>
+  openingAt(pane(thorin()), ...names)
+/** Opens the Actions tab at this pane, then what each of these buttons does in turn. */
+const openingAt = async (
+  shown: ReturnType<typeof pane>,
+  ...names: (string | RegExp)[]
+) => {
+  const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
+  const { rerender } = render(shown)
+  await user.click(screen.getByRole('tab', { name: /^Actions/ }))
+  const press = async (each: (string | RegExp)[]) => {
+    for (const name of each) {
+      await user.click(screen.getByRole('button', { name }))
+    }
+  }
+  await press(names)
+  return {
+    user,
+    press,
+    /** Presses these dice, then chooses this of the menu they open. */
+    choose: async (link: string, title: string, choice: string) => {
+      await user.click(await screen.findByRole('button', { name: link }))
+      const menu = screen.getByRole('menu', { name: title })
+      await user.click(within(menu).getByRole('menuitem', { name: choice }))
+    },
+    /** The sheet as it comes to be while it's open. */
+    become: (sheet: CharacterSheet) => rerender(pane(sheet)),
+  }
+}
+
+/** What opens the dialog that tells of the staff's Fireball. */
+const FIREBALL = [/^Staff of Fire Action/, 'About Staff of Fire (Fireball)']
+
+/** What each line under a row says of what was used there (item 190), its spaces plain. */
+const said = () =>
+  [...document.querySelectorAll('[data-row-roll] p')].map(line =>
+    line.textContent?.replaceAll('\u00A0', ' '),
+  )
+/** The rolls that rows keep while a spell lasts (item 192). */
+const kept = () => screen.queryAllByRole('button', { name: /damage again/ })
+
+// The game is asked after a request once a second.
+const SOON = { timeout: 5000 }
+
+describe('components/character-sheet/sheet-text, dice that are the row’s own', () => {
+  const Observer = globalThis.ResizeObserver
+  beforeEach(() => {
+    jest.useFakeTimers()
+    globalThis.localStorage.setItem(TOASTS_KEY, 'off')
+  })
+  afterEach(() => {
+    jest.useRealTimers()
+    jest.restoreAllMocks()
+    globalThis.ResizeObserver = Observer
+    globalThis.localStorage.clear()
+  })
+
+  it('casts False Life from its text, or rolls its healing alone, spending nothing', async () => {
+    const posted = taking()
+    const { choose } = await opening(/^False Life Action/)
+    const link = '1d4 + 4 temporary hit points, cast False Life or roll healing'
+
+    await choose(link, 'False Life · 1d4 + 4', 'Cast False Life')
+    await waitFor(() => expect(posted).toHaveLength(1))
+    expect(posted[0]).toMatchObject({
+      kind: 'use',
+      item: 'falseLife',
+      activity: 'falseHeal',
+    })
+
+    await choose(link, 'False Life · 1d4 + 4', 'Roll 1d4 + 4 alone')
+    await waitFor(() => expect(posted).toHaveLength(2))
+    expect(posted[1]).toMatchObject({
+      kind: 'textDamage',
+      text: TEXTS.secondWind,
+      link: 0,
+      dice: [thrown(4, 1)],
+    })
+  })
+
+  it('rolls the 2d8 a cantrip has grown to, where its text says 1d8, with nothing cast', async () => {
+    const posted = taking()
+    const { choose } = await opening(/^Sacred Flame Action/)
+
+    await choose(
+      '1d8 radiant damage, cast Sacred Flame or roll 2d8 damage',
+      'Sacred Flame · 2d8',
+      'Roll 2d8 alone',
+    )
+
+    await waitFor(() => expect(posted).toHaveLength(1))
+    expect(posted[0]).toEqual({
+      kind: 'itemDamage',
+      item: 'flame',
+      activity: 'flameSave',
+      mode: 0,
+      explicit: false,
+      extras: [],
+      dice: [thrown(8, 2)],
+    })
+  })
+
+  it.each([
+    ['casts it from the staff', 'Cast Staff of Fire (Fireball)', 'use'],
+    ['rolls its damage alone', 'Roll 8d6 alone', 'textDamage'],
+  ])(
+    '%s, from the dialog that tells of a staff’s Fireball, which closes',
+    async (_name, choice, kind) => {
+      const posted = taking()
+      const { choose } = await opening(...FIREBALL)
+      expect(screen.getByRole('dialog', { name: 'Fireball' })).toBeVisible()
+
+      await choose(
+        '8d6 fire damage, cast Staff of Fire (Fireball) or roll damage',
+        'Staff of Fire (Fireball) · 8d6',
+        choice,
+      )
+
+      expect(screen.queryByRole('dialog')).toBeNull()
+      await waitFor(() => expect(posted).toHaveLength(1))
+      expect(posted[0]).toMatchObject({ kind })
+    },
+  )
+
+  it('rolls another way what a cantrip a staff casts has grown to, from that dialog, which closes', async () => {
+    const posted = taking()
+    const { user } = await opening(
+      /^Staff of Fire Action/,
+      'About Staff of Fire (Sacred Flame)',
+    )
+
+    fireEvent.contextMenu(
+      await screen.findByRole('button', {
+        name: '1d8 radiant damage, cast Staff of Fire (Sacred Flame) or roll 2d8 damage',
+      }),
+    )
+    await user.click(
+      within(
+        screen.getByRole('menu', { name: 'Sacred Flame damage 2d8' }),
+      ).getByRole('menuitem', { name: 'Roll maximum damage' }),
+    )
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await waitFor(() => expect(posted).toHaveLength(1))
+    expect(posted[0]).toMatchObject({
+      kind: 'itemDamage',
+      item: 'flameCopy',
+      modifiers: { maximize: true },
+      dice: [thrown(8, 2)],
+    })
+  })
+
+  it('rolls the damage an attack still owes, on that attack', async () => {
+    const posted = taking({
+      'req-1': {
+        status: 'done',
+        visible: true,
+        total: 19,
+        attack: { critical: false, fumble: false, outcome: 'hit' },
+        damage: plan('1d8 + 4', 'Slashing', 1, 8),
+      },
+    })
+    const { user } = await opening(
+      /^Staff of Fire Action/,
+      'Staff of Fire attack, +7',
+    )
+    await screen.findByRole(
+      'button',
+      { name: 'Roll damage' },
+      { timeout: 3000 },
+    )
+
+    await user.click(
+      screen.getByRole('button', {
+        name: '1d8 + 4 slashing damage, roll damage',
+      }),
+    )
+
+    await waitFor(() => expect(posted).toHaveLength(2))
+    expect(posted[1]).toMatchObject({ kind: 'damage', use: 'req-1' })
+  })
+
+  /** What the game says of a use it has made, and of dice it's been sent. */
+  const USED = { ...DONE_HEAD, visible: true, rolls: [], use: { type: 'heal' } }
+  const TOTAL = { ...DONE_HEAD, visible: true, total: 7 }
+  /** Sacred Flame's number, which casts it: what's used before the text is read. */
+  const FLAME = 'Sacred Flame damage, 2d8'
+
+  it.each([
+    [
+      'its opened row',
+      [/^False Life Action/],
+      '1d4 + 4 temporary hit points, cast False Life or roll healing',
+      'False Life · 1d4 + 4',
+      'Cast False Life',
+    ],
+    [
+      'the dialog that tells of it',
+      FIREBALL,
+      '8d6 fire damage, cast Staff of Fire (Fireball) or roll damage',
+      'Staff of Fire (Fireball) · 8d6',
+      'Cast Staff of Fire (Fireball)',
+    ],
+  ])(
+    'has the line of what it casts brought into view under its own row, never the row used before, from %s',
+    async (_name, names, link, title, choice) => {
+      atTheFoot()
+      const posted = taking()
+      const { press, choose } = await opening(FLAME)
+      const page = document.querySelector('[data-scroller]') as HTMLElement
+      expect(page.scrollTop).toBe(36)
+
+      // Scrolled back since, and no second tap, nor one in the dialog as that opens.
+      page.scrollTop = 0
+      act(() => jest.advanceTimersByTime(500))
+      await press(names)
+      act(() => jest.advanceTimersByTime(500))
+      const flame = screen.getByRole('button', { name: /^Sacred Flame Action/ })
+      jest.spyOn(flame, 'focus')
+      await choose(link, title, choice)
+      await waitFor(() => expect(posted).toHaveLength(2))
+      expect(said()).toHaveLength(1)
+      expect(page.scrollTop).toBe(36)
+      expect(flame.focus).not.toHaveBeenCalled()
+    },
+  )
+
+  it('rolls what a use still owes, as its line then says', async () => {
+    const posted = taking({
+      'req-1': {
+        ...USED,
+        damage: {
+          ...plan('1d4 + 4', 'Temporary Hit Points', 1, 4),
+          healing: true,
+        },
+      },
+      'req-2': TOTAL,
+    })
+    const { user } = await openingAt(
+      pane(thorin(), {
+        rollFeatures: ['modifiers', 'aloneChoices', 'manualDice'],
+        manualDice: { on: true, onChange: jest.fn() },
+      }),
+      'False Life healing, 1d4 + 4',
+      /^False Life Action/,
+    )
+    const link = '1d4 + 4 temporary hit points, roll healing'
+    await user.click(await screen.findByRole('button', { name: link }, SOON))
+    const entry = screen.getByRole('dialog', { name: 'False Life healing' })
+    await user.type(within(entry).getByRole('textbox'), '3')
+    await user.click(within(entry).getByRole('button', { name: 'Done' }))
+
+    await waitFor(
+      () => expect(said()).toEqual(['7 Temporary Hit Points · At the table']),
+      SOON,
+    )
+    expect(posted[1]).toMatchObject({ kind: 'damage', use: 'req-1' })
+  })
+
+  it.each<
+    [string, CharacterSheet, number, (string | RegExp)[], string, string[]]
+  >([
+    [
+      'held, from its opened row',
+      holding(false),
+      1,
+      [/^Moonbeam 1 Action/],
+      '2d10 radiant damage, roll damage at the 3rd level',
+      [],
+    ],
+    [
+      'held, from the dialog that tells of an item’s',
+      holding(true),
+      1,
+      [/^Staff of Fire Action/, 'About Staff of Fire (Moonbeam)'],
+      '2d10 radiant damage, roll damage',
+      [],
+    ],
+    [
+      'not held, from its opened row',
+      thorin(),
+      0,
+      [/^False Life Action/],
+      '1d4 + 4 temporary hit points, cast False Life or roll healing',
+      ['False Life · 1d4 + 4', 'Roll 1d4 + 4 alone'],
+    ],
+    [
+      'not held, from that dialog',
+      thorin(),
+      0,
+      FIREBALL,
+      '8d6 fire damage, cast Staff of Fire (Fireball) or roll damage',
+      ['Staff of Fire (Fireball) · 8d6', 'Roll 8d6 alone'],
+    ],
+  ])(
+    'gives no line, takes none away and leaves the rolls rows keep, as they’re rolled alone for a spell %s',
+    async (_name, sheet, keeps, names, link, [title, choice]) => {
+      const posted = taking({ 'req-1': USED, 'req-2': TOTAL })
+      const { user, press, choose } = await openingAt(pane(sheet), FLAME)
+      const line = ['Cast at the table']
+      await waitFor(() => expect(said()).toEqual(line), SOON)
+      const rolls = kept()
+      expect(rolls).toHaveLength(keeps)
+
+      await press(names)
+      await (choice
+        ? choose(link, title, choice)
+        : user.click(await screen.findByRole('button', { name: link })))
+      await waitFor(() => expect(posted).toHaveLength(2))
+      const banner = screen.getByRole('region', { name: /rolls$/ })
+      await waitFor(
+        () => expect(banner).toHaveTextContent('At the table'),
+        SOON,
+      )
+      expect(said()).toEqual(line)
+      expect(kept()).toEqual(rolls)
+    },
+  )
+
+  // Module 0.63.0 makes one with no dice, and is the first to say which parts spend a slot.
+  it.each<[string, Partial<SheetConcentrationEffect>, object]>([
+    [
+      'on its own where the game makes it',
+      { level: 1, spendsSlot: [] },
+      { kind: 'itemDamage', item: 'heroism', slot: 'spell1' },
+    ],
+    [
+      'as the text’s to an older module, which refuses it on its own',
+      {},
+      { kind: 'textDamage', text: TEXTS.actionSurge, link: 0 },
+    ],
+  ])('sends a held spell’s number alone %s', async (_name, held, sent) => {
+    const posted = taking()
+    const spell = { ...heroism, text: TEXTS.actionSurge }
+    const sheet = characterSheet({
+      actions: [
+        { id: 'action', label: 'Actions', actions: [spellAction(spell)!] },
+      ],
+      spells: bookOf([spell]),
+      concentration: {
+        effects: [{ id: 'effect', name: 'Heroism', item: 'heroism', ...held }],
+      },
+    })
+    const { user } = await openingAt(pane(sheet), /^Heroism 1 Action/)
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: '4 temporary hit points, roll healing',
+      }),
+    )
+
+    await waitFor(() => expect(posted).toHaveLength(1))
+    expect(posted[0]).toMatchObject({ ...sent, dice: [] })
+  })
+
+  it('says what casting it costs as the sheet has it now, in a dialog opened before', async () => {
+    taking()
+    const { user, become } = await opening(...FIREBALL)
+    const link = await screen.findByRole('button', { name: /^8d6 fire damage/ })
+
+    become(thorin(staffOfFire(true)))
+    await user.click(link)
+
+    expect(
+      screen.getByRole('menuitem', { name: 'Cast Staff of Fire (Fireball)' }),
+    ).toHaveAccessibleDescription('No charges left')
+  })
+
+  // Using some of its rows spends them, which the sheet doesn't count among what a row spends.
+  it('never says that a creature with legendary actions spends nothing', async () => {
+    taking()
+    const { user, become } = await opening(/^Sacred Flame Action/)
+    const link = await screen.findByRole('button', {
+      name: /^1d8 radiant damage/,
+    })
+    const cast = { name: 'Cast Sacred Flame' }
+    await user.click(link)
+    expect(screen.getByRole('menuitem', cast)).toHaveAccessibleDescription(
+      'Spends nothing',
+    )
+    await user.keyboard('{Escape}')
+
+    become({
+      ...thorin(),
+      creature: mockCreature({ legendary: { value: 3, max: 3 } }),
+    })
+    await user.click(link)
+    expect(screen.getByRole('menuitem', cast)).not.toHaveAccessibleDescription()
+  })
+})

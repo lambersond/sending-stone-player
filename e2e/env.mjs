@@ -9,6 +9,8 @@
 import { execFileSync } from 'node:child_process'
 import { webcrypto } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
+// Every suite's presses, no faster in one spot than a player's.
+import './player-pace.mjs'
 
 const needs = name =>
   `${name} is unset: run the suites through e2e/lanes/checks-lanes.sh, e2e/checks-cycle.sh or e2e/rerun.sh (e2e/README.md), which set it`

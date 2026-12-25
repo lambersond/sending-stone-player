@@ -1023,7 +1023,8 @@ describe('components/character-sheet/spells-tab, Wild Shape, from module 0.40.0'
     const note = screen.getByText(
       'Elowen can’t cast spells as a Wolf. The spell slots wait: 4 of 4 1st level, 3 of 3 2nd level.',
     )
-    expect(note).toHaveClass('border-dashed')
+    // A name too long for a line is broken to fit, in every tab's note (ROADMAP item 168).
+    expect(note).toHaveClass('border-dashed', 'wrap-break-word')
     expect((container.firstElementChild as HTMLElement).firstElementChild).toBe(
       note,
     )

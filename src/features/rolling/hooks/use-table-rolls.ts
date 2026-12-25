@@ -261,6 +261,7 @@ export function useTableRolls(
           source: { item: source.item, activity: source.activity },
           ...(roll.targetNames && { targetNames: roll.targetNames }),
           ...(roll.itemCast && { itemCast: true }),
+          ...(roll.cast && { cast: roll.cast }),
         }
       } else if ('prompt' in source && source.prompt) {
         kept = { prompt: source.prompt }
@@ -275,8 +276,8 @@ export function useTableRolls(
       const { use, text, alone } = roll
       // An action's damage or healing on its own, from module 0.36.0, where the player sends it so:
       // no attack or use made, for the Gamemaster to apply from dnd5e's card; and from item 139 a
-      // use's whose Cast the switch greys (`free`), whatever Damage on its own's switch, wherever
-      // the game takes it. Otherwise, it's the player's alone.
+      // use's whose Cast the switch greys, or a held spell's rolled again (`free`), whatever Damage
+      // on its own's switch, wherever the game takes it. Otherwise, it's the player's alone.
       if (alone) {
         const going =
           latest.current.sendsAlone ||
@@ -290,8 +291,15 @@ export function useTableRolls(
           damage.id,
           toAloneRequest(roll, damage, alone, { choosing, consume }),
           // So that the tray words it as on its own, its kind not being in its state, and says
-          // what it spent where it asked to.
-          { alone: true, ...(consume && { consumes: true as const }) },
+          // what it spent where it asked to; and that its spell's row says what came of it, for a
+          // held spell's rolled again (item 192).
+          {
+            alone: true,
+            ...(consume && { consumes: true as const }),
+            ...(alone.again && {
+              later: { item: alone.item, activity: alone.activity },
+            }),
+          },
           roll.label,
         )
         return
@@ -318,7 +326,7 @@ export function useTableRolls(
       start(
         damage.id,
         toDamageRequest(roll, damage, use),
-        {},
+        { follows: use },
         roll.label,
         state => {
           if (damageUnmade(state)) {
@@ -331,7 +339,14 @@ export function useTableRolls(
   )
 
   const sendUse = useCallback(
-    (used: LocalUse, use: UseSource, modifiers?: DamageModifiers) => {
+    (
+      used: LocalUse,
+      use: UseSource,
+      modifiers?: DamageModifiers,
+      // For a spell's, told as it's pressed (item 192) and never sent: where it's a later roll of
+      // it, and which spell it is, with the slot it's cast with.
+      { later, cast }: Pick<TableRollState, 'later' | 'cast'> = {},
+    ) => {
       if (!takes(latest.current, 'use')) return
       const { item, activity, targets } = use
       start(
@@ -357,6 +372,8 @@ export function useTableRolls(
           name: used.label,
           ...(used.itemCast && { itemCast: true }),
           ...(modifiers && changes(modifiers) && { modifiers }),
+          ...(later && { later }),
+          ...(cast && { cast }),
         },
         used.label,
       )

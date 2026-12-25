@@ -42,11 +42,11 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         lead: 'Damage.',
-        text: ' When the game waits for your damage, Roll damage shows with the attack’s result, in its toast or in the banner at the foot of the sheet: tap it. Tap a damage or healing number on its own to roll just that.',
+        text: ' When the game waits for your damage, Roll damage shows with the attack’s result, in its toast or in the banner at the foot of the sheet: tap it. Tap a damage or healing number on its own to roll just that. Where your Gamemaster’s game casts your spells and uses your features and items, the number casts or uses it instead, unless its row has an attack bonus, or Cast or Use, beside it, or Damage on its own is on in Settings.',
       },
       {
         lead: 'Spells and features.',
-        text: ' Tap a spell’s saving throw, such as DEX 14, to cast it: the game asks its targets for their saves. A spell or feature that rolls nothing, such as Bless, has a button that uses it. Where a feature can be used more than one way, such as Wild Companion, its button uses the way that spends a use; the others are listed beneath it. A way that spends a spell slot says which, and where Foundry lets it spend a higher one, Use asks which. On the Spells tab, and in Spell slots at the top of the Actions tab, tap a filled spell slot dot to spend it, or a hollow one to get it back; it asks first.',
+        text: ' Tap a spell’s saving throw, such as DEX 14, to cast it: the game asks its targets for their saves. After a use, a line under its row says what came of it, with Roll damage or Roll healing while that’s still yours to roll; it stays until you use something else or close it. A spell or feature that rolls nothing, such as Bless, has a button that uses it. Where a feature can be used more than one way, such as Wild Companion, its button uses the way that spends a use; the others are listed beneath it. A way that spends a spell slot says which, and where Foundry lets it spend a higher one, Use asks which. On the Spells tab, and in Spell slots at the top of the Actions tab, tap a filled spell slot dot to spend it, or a hollow one to get it back; it asks first. While you concentrate on a spell, up to two rolls it can make again for nothing stay under its row. Damage again rolls its damage alone, asking nobody to save, for your Gamemaster to apply. A spell that needs no concentration keeps its later rolls only until you use something else.',
       },
       {
         text: 'Hold a spell’s, feature’s or item’s row or its button, such as Use or Cast, or right-click either, to restore a use it spent. A summoning whose creature isn’t in Foundry, a transformation into one creature, or any spell Sending Stone can’t use itself, such as one another module adds (Sending Stone 0.61.0 or later), has a button too: your Gamemaster finishes it in Foundry from its card. A transformation such as Polymorph, where it has Cast, is cast from here too: choose its form and, by Challenge Rating, its creature, and your Gamemaster transforms them from the card, or under Midi-QOL the game as it’s cast.',
@@ -116,7 +116,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         lead: 'A description’s links',
-        text: ', such as a saving throw it names, open their menu with a tap: roll it yourself, or Ask the table, where your Gamemaster’s game takes it.',
+        text: ', such as a saving throw it names, open their menu with a tap: roll it yourself, or Ask the table, where your Gamemaster’s game takes it. Dice there that are the same as the row’s own button, where that casts the spell or uses the feature or item, ask first: cast or use it, or roll the dice alone. While you concentrate on that spell, they roll at once and spend nothing. A cantrip’s text goes on saying its 1st-level dice as you level up; its button’s are rolled instead.',
       },
     ],
   },

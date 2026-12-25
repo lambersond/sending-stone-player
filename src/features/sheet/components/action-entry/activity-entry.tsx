@@ -1,10 +1,12 @@
 'use client'
 
+import { useRef, type RefObject } from 'react'
 import clsx from 'clsx'
 import { joinParts } from '../../utils/join-parts'
 import { ActionChips } from '../action-chips/action-chips'
 import { UsesChips } from '../action-chips/uses-chips'
 import { usePressMenu } from '../press-menu/press-menu'
+import { useFocusToName } from '../row-roll/use-focus-to-name'
 import { ActivityInfoButton } from './activity-info-button'
 import { useActivityMenu } from './use-activity-menu'
 import {
@@ -35,15 +37,20 @@ export function ActivityEntry({
   rows,
   muted,
   section,
+  nameRef,
 }: Readonly<{
   other: OtherActivity
   parent: SheetAction
   rows: ActionRows
   muted?: boolean
   section?: string
+  /** For a roll its row keeps (item 192), the row's name, which has focus as it goes. */
+  nameRef?: RefObject<HTMLElement | null>
 }>) {
+  const own = useRef<HTMLLIElement>(null)
+  useFocusToName(own, nameRef)
   const { activity, action } = other
-  const view = viewOf(action, rows.spellbook, rows.use)
+  const view = viewOf(action, rows)
   const cast = castOf(action, rows.casts)
   const uses = ownUses(activity, parent)
   const role = useTableRole()
@@ -54,7 +61,10 @@ export function ActivityEntry({
   const press = usePressMenu(onMenu)
   return (
     // Its chips wrap under its name where both don't fit, as an action's row's do.
-    <li className='flex flex-wrap items-center gap-x-2 gap-y-0 py-0.5 pr-1.5'>
+    <li
+      ref={own}
+      className='flex flex-wrap items-center gap-x-2 gap-y-0 py-0.5 pr-1.5'
+    >
       <span
         tabIndex={onMenu ? 0 : undefined}
         {...press.props}

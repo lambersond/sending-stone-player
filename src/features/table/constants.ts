@@ -44,9 +44,11 @@ export const TABLE_NAME = 'truncate text-lg leading-tight font-semibold'
 
 /**
  * The Gamemaster's note under the header (#156), where their rolls go: its box, the same whatever
- * it says, and its skeleton's while the table is read. Its colours are its own.
+ * it says, and its skeleton's while the table is read, a name too long for a line broken to fit.
+ * Its colours are its own.
  */
-export const GM_NOTE = 'shrink-0 border-b px-4 py-2.5 text-sm md:px-8'
+export const GM_NOTE =
+  'shrink-0 border-b px-4 py-2.5 text-sm wrap-break-word md:px-8'
 
 /**
  * Why there's no table in its place, as for a character in no campaign (`NoCampaign`) or from item

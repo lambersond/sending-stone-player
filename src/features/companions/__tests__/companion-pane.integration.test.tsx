@@ -268,11 +268,12 @@ describe('CompanionPane', () => {
   it('says so, and offers nothing, once the companion is no longer its character’s', async () => {
     routes([brakkaView({ connected: false, rollsToTable: undefined })])
     render(pane())
-    expect(
-      await screen.findByText(
-        'Brakka is no longer with Thorin in your Gamemaster’s game. Its sheet is as it was; nothing more can be rolled for it here.',
-      ),
-    ).toHaveAttribute('role', 'note')
+    const note = await screen.findByText(
+      'Brakka is no longer with Thorin in your Gamemaster’s game. Its sheet is as it was; nothing more can be rolled for it here.',
+    )
+    expect(note).toHaveAttribute('role', 'note')
+    // A name too long for a line is broken to fit (item 168). The away note's box is this one.
+    expect(note).toHaveClass('wrap-break-word')
     expect(
       screen.getByRole('button', { name: 'Strength check, +4' }),
     ).toBeDisabled()
@@ -588,9 +589,10 @@ describe('CompanionPane', () => {
         }),
     ) as unknown as typeof fetch
     render(pane({ name: 'Bat 2' }))
-    expect(
-      screen.getByText('Bat 2’s sheet hasn’t arrived yet.'),
-    ).toBeInTheDocument()
+    // A name too long for a line is broken to fit, which only this class does here (item 168).
+    expect(screen.getByText('Bat 2’s sheet hasn’t arrived yet.')).toHaveClass(
+      'wrap-anywhere',
+    )
     expect(
       screen.queryByRole('tablist', { name: 'Character sheet' }),
     ).toBeNull()

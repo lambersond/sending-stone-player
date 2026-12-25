@@ -45,7 +45,7 @@ export function HelpPanel({
     >
       <div className='flex flex-col gap-5'>
         {note && (
-          <p className='rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm leading-normal'>
+          <p className='rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm leading-normal wrap-break-word'>
             {note}
           </p>
         )}

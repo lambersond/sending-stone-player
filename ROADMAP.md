@@ -12,9 +12,9 @@ full when work on it starts. Open questions stay with their version until then. 
 gain items from feedback or bugs. Done work moves to [CHANGELOG.md](CHANGELOG.md), under its
 version.
 
-Released: module v0.61.0 and its app, with v0.60.0, v0.59.0, v0.58.0, v0.57.0, v0.56.0, v0.55.0,
-v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0 and v0.44.0
-before it.
+Released: module v0.62.0 and its app, with v0.61.0, v0.60.0, v0.59.0, v0.58.0, v0.57.0, v0.56.0,
+v0.55.0, v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0
+and v0.44.0 before it.
 
 ## v0.46 (released, to check at the table)
 
@@ -751,22 +751,23 @@ nine batch 20's:
     and rolls 4d10; with Spend on, no slot goes and the concentration stays. Its row's chip still
     shows 3d10, the spell's own level's (item 184).
 
-## v0.62 (release candidate)
+## v0.62 (released, to check at the table)
 
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc entry, batch
-22's work, the module's and the app's together. These checks are made at a real table before module
-v0.62.0 is tagged. The first three, items 178, 180 and 179, the toasts' holds, are the app's alone,
-made with the module Foundry has, and module 0.62.0 changes none of them; the other five are made
-with module 0.62.0 in Foundry, which each of their items needs, item 182's picker an app that reads
-its mark too. Of batch 22, only where the roll results and the turn's card lie under a press, a
-resting pointer and a resize, what a transformation Midi-QOL makes only at its targets asks and
-posts, an attack's Hit or Miss under dnd5e 6, a held part's damage chip, a constant companion's tabs
-and the words and places in Foundry's settings window change anything at the table. The tests, the
-e2e and the module's harness add no check. With module 0.62.0, v0.61's check 15 ends otherwise: the
-row's chip shows 4d10, the level held's, as check 6 says.
+Released on 2026-12-23: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0 entry, batch 22's
+work, the module's and the app's together. v0.62 is the release candidate for v1.0 after v0.61: it
+runs at the table for a while before v1.0 is tagged. Of its checks, the first three, items 178, 180
+and 179, the toasts' holds, are the app's alone, made with the module Foundry has, and module 0.62.0
+changes none of them; the other five are made with module 0.62.0 in Foundry, which each of their
+items needs, item 182's picker an app that reads its mark too. Of batch 22, only where the roll
+results and the turn's card lie under a press, a resting pointer and a resize, what a transformation
+Midi-QOL makes only at its targets asks and posts, an attack's Hit or Miss under dnd5e 6, a held
+part's damage chip, a constant companion's tabs and the words and places in Foundry's settings
+window change anything at the table. The tests, the e2e and the module's harness add no check. With
+module 0.62.0, v0.61's check 15 ends otherwise: the row's chip shows 4d10, the level held's, as
+check 6 says.
 
-**To check at the table before module v0.62.0 is tagged** (built and tested in Chromium against
-stand-ins only), with dnd5e 5.3.3, and 6.0.5 or Midi-QOL v14.0.x where a check says so:
+**To check at the table** (built and tested in Chromium against stand-ins only), with dnd5e 5.3.3,
+and 6.0.5 or Midi-QOL v14.0.x where a check says so:
 
 1. **A press on a stepped roll result** (item 178): on a laptop with Chrome, Tab onto a control
    under a waiting roll result, so that the results step below it; then click its Roll damage, and
@@ -818,11 +819,71 @@ stand-ins only), with dnd5e 5.3.3, and 6.0.5 or Midi-QOL v14.0.x where a check s
    Player actions tab: one list and one box, at your window's width, each setting as you had it.
    Change one, save, and open it again: it's kept.
 
+## v0.63 (release candidate)
+
+Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc entry, batch
+23's work, the module's and the app's together. These checks are made at a real table before module
+v0.63.0 is tagged. Checks 1, 2, 6, 7, 8 and 9 need nothing new of the module, and can be made as
+soon as the app has deployed; 3, 4 and 5 are made with module 0.63.0 in Foundry, installed from its
+branch, as the manifest's address brings 0.62.0 until the tag.
+
+**To check at the table before module v0.63.0 is tagged** (built and tested in Chromium against
+stand-ins only), with dnd5e 5.3.3 or 6.0.5, and Midi-QOL where a check says so:
+
+1. **What a use came to, under its row** (item 190): on a phone, cast a healing spell such as Cure
+   Wounds from its row's number, and leave the row closed: the line under it says it's being sent,
+   then what it healed, as "9 Healing · At the table", the number on its card in Foundry. Use
+   something else: the line goes with it. With Enter dice results manually on, cast a spell whose
+   damage isn't an attack's, such as Fireball: the line says "Cast at the table, its damage to
+   follow" and has Roll damage, and no dialog opens by itself. Press it, then Cancel in the dialog:
+   the button is still there, and opens the dialog again. A phone has no room for that button beside
+   the words, so the line is taller while it's there, and the rows beneath move up once as the
+   damage is rolled.
+2. **Dice in a spell's text** (item 191): open the False Life whose text has its dice and press
+   them: the menu offers to cast it, for a slot, or to roll them alone. Try each: the first spends a
+   slot, the second spends nothing and says so. Then, with a character of 5th to 10th level, press
+   the 1d8 in Sacred Flame's text: the menu offers to cast it, or to roll 2d8 alone.
+3. **A spell's later rolls** (item 192): cast the 2024 Moonbeam with a 3rd-level slot and roll its
+   damage. Its closed row then has Damage again, 3d10. Press it twice in one spot: it rolls both
+   times, no slot is spent, and it goes when the concentration ends. Then cast Hex and roll its 1d6
+   from the closed row. End the concentration: the roll goes. Then cast the 2024 Heroism, and press
+   Healing again in its closed row: its temporary hit points are on a card in Foundry, and no slot
+   is spent. With Midi-QOL on, cast the Moonbeam with a 3rd-level slot again: Damage again says
+   3d10. Then delete the spell's card in Foundry's chat: Damage again says the spell's own 2d10, and
+   asks the level.
+4. **A constant companion marked by its copy** (item 189): mark dnd5e's copy of a Steel Defender
+   summoned from a compendium (its row on your campaign's Companions tab, in Sending Stone's
+   settings, says "dnd5e's copy for a summon"), then drag onto the map the world's own NPC of that
+   entry, of the same name, which its player owns: one tab, on that token. Then, with a companion
+   made in the world, Link Actor Data on in its prototype token, that a character summons with an
+   item from the Items sidebar: summon it, mark dnd5e's copy of it, take the item off the character,
+   give it again from the sidebar and summon: one tab, on the new summon. And with another such
+   companion, one its character's player doesn't own in Foundry, as one they own keeps a tab of its
+   own beside the Duplicate: Duplicate it, mark the Duplicate without renaming it, and summon the
+   original: one tab. Rename the Duplicate, put it on the map, and summon the original again: two.
+5. **A held spell's later part's own roll** (item 187): in Foundry, make a 1st-level spell with the
+   Concentration property and two activities, a Utility that spends the slot, then a Utility with
+   the formula `1d8 + @item.level`, and give it to a character with a 3rd-level slot. Its second
+   part's chip says 1d8 + 1. Cast it from the app with the 3rd-level slot: the chip says 1d8 + 3,
+   and a tap on it rolls 1d8 + 3 on Foundry's card, with the die thrown in the app. End the
+   concentration: the chip says 1d8 + 1 again.
+6. **A long name on a phone** (item 168): on a phone, open the sheet of a character whose name is
+   one unbroken word of 60 letters at the Gamemaster's seat: the note under the header breaks it,
+   none of it past the screen's edge. The same of a companion named so, in its note while it is on
+   another scene; and of a party named so, in the line over its sheet once an item is taken from it.
+7. **Curly apostrophes** (item 169): a character whose sheet hasn't come: the title and the line
+   under it have curly apostrophes.
+8. **Three buttons that ask first** (item 171): with a screen reader, reach Heroic Inspiration, a
+   spell slot's dot and a journal note's Delete: each is said to open a dialog.
+9. **The Magical Recipe Book as the sheet comes** (item 172): with a character whose sheet hasn't
+   come, open Configure Magical Cookbook, then have the Gamemaster's game send the sheet: the book
+   closes, and Enter opens the cog.
+
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
-needed may change it as it goes. Batches 1 to 6, 8 to 17, 19, 20 and 22 are done (14 as reset on
+needed may change it as it goes. Batches 1 to 6, 8 to 17, 19, 20, 22 and 23 are done (14 as reset on
 2026-12-01); 7 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03,
 15 one more on 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the
 owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, and on
@@ -831,7 +892,7 @@ owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its ite
 2026-12-15, so the batches left were to come 19, 20 and then 18, as usage allows. On 2026-12-21, on
 the owner's word, 22 was set, the fix-ups found building 19 and 20, to be built next; 18 waits on
 the owner's calls. Item 188 joined 22 that day, and item 194 on 2026-12-23, each on the owner's
-word.
+word. That day too, with 22 released, 23 was set on the owner's word, to be built next, ahead of 18.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -921,7 +982,17 @@ word.
     planned in [docs/plans/batch-22/constant-tab.md](docs/plans/batch-22/constant-tab.md). Item 194
     (the Foundry settings' words short, the Player actions tab one list) joined it on 2026-12-23, on
     the owner's word, once its pull requests were open. Done, in [CHANGELOG.md](CHANGELOG.md)'s
-    v0.62.0-rc.
+    v0.62.0.
+23. Items 190, 191 and 192, what a spell does after it's pressed: a use's result kept under the row
+    it was used from, a description's roll link that repeats its row's own roll, and a rolling
+    activity kept behind the expand; items 187 and 189, what batch 22 left of a held spell's later
+    parts and of a constant companion's one tab; and items 168, 169, 171 and 172, four small fixes:
+    a long name running off a phone's screen, straight apostrophes, three buttons that ask first and
+    don't say so, and focus as the Magical Recipe Book closes. Set on 2026-12-23, on the owner's
+    word ("Start batch 23"), ahead of 18, planned in
+    [docs/plans/batch-23/](docs/plans/batch-23/README.md). On 2026-12-23 the owner chose how 191 and
+    192 work ("1A and 2A") and added cantrips to 191 ("Include cantrips"). Done, in
+    [CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc.
 
 **Found while untangling the module's imports**
 
@@ -1318,27 +1389,17 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      Seen in batch 19's final checks too, on 2026-12-16 at 011404a, under `MIDI=1`: 138 of its 147
      oks, on the loading loop's third fresh page at 768 by 1024, the same `choose()` call and
      message, with three lanes running and the load average 8.8 to 9.1; it passed run again alone,
-     147 of 147. e2e/README.md lists it now among its known load races. In no batch yet.
+     147 of 147. Seen three times building batch 23, on 2026-12-23 and 2026-12-24: on the loading
+     loop's page at 1280, in the plain run and under `DND5E6=1`, and once, in the plain run, in the
+     loop after, whose sheets are too large to send; each passed run again. e2e/README.md lists it
+     now among its known load races. In no batch yet.
 
 **Found while building Batch 17**
 
-168. **The Gamemaster's note and Not connected don't break a long name:** two of the notices under a
-     character page's header, the Gamemaster's note at their seat (`GmNote`,
-     `src/features/table/components/gm-note/gm-note.tsx`) and Not connected
-     (`src/features/table/components/not-connected/not-connected.tsx:10`), lack `wrap-break-word`,
-     which batch 17 gave the absent player's line (`LOAN_WORDS`, `src/features/loans/constants.ts`),
-     drawn above Not connected (the Gamemaster's note never shows with it), so a character's or a
-     campaign's name with no space to break at, too long for a phone's line, runs past the screen's
-     edge, as the line's did before it. In a Chromium check of that line, an unbroken name of 33
-     characters ran 27 px past without the class and fit with it; the two notices weren't measured.
-     Older than batch 17. Found reviewing item 107's line. In no batch yet.
-169. **Straight apostrophes under why there's no sheet and in Not connected:** the titles drawn
-     while a character's sheet hasn't come, "Thorin's sheet is too large to send" and "Thorin's
-     sheet hasn't arrived" (`src/features/table/components/no-sheet/no-sheet.tsx:140` and `:148`),
-     and Not connected's "Erebor's characters" (`not-connected.tsx:11`) keep a straight apostrophe,
-     where the app's words have a curly one (’). On the absent player's page with no sheet yet, the
-     title sits under the line's "Vex’s". Left for a sweep of the app's words. Older than batch 17.
-     Found reviewing item 107's line. In no batch yet.
+Items 168 and 169, a long name running off a phone's screen in two notices, and straight apostrophes
+under why there's no sheet and in Not connected, are done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.63.0-rc.
+
 170. **Jest's companions integration file past its timeout under load:**
      `src/features/table/__tests__/game-table.companions.integration.test.tsx`, which batch 17
      didn't change, has cases that run past Jest's 5 s timeout on a loaded machine. In a stress run
@@ -1353,24 +1414,11 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      5000 ms". It passes in every ordinary run, the batch's landings among them, but makes a stress
      run of the whole machine noisy. Older than batch 17. Seen in the owner lane's stress runs on
      2026-12-11. In no batch yet.
-171. **Three buttons that ask first don't say they open a dialog:** Heroic Inspiration's button on a
-     character's sheet (`Inspiration`,
-     `src/features/sheet/components/character-sheet/character-sheet.tsx:335`), the spell slots' dots
-     (`SlotDots`, `src/features/sheet/components/spell-slots/spell-slots.tsx:168`) and a journal
-     note's Delete (`src/features/notes/components/note-pane/note-pane.tsx:113`) each open a confirm
-     of their own (`ConfirmModal`) before they act, but lack `aria-haspopup='dialog'`, which batch
-     17 gave every `ConfirmDialog` button and which the concentration chip and an effect's Delete
-     already carry. So a screen reader doesn't say they open a dialog, as it does of the rest. Older
-     than batch 17. Found checking batch 17's documents against the code. In no batch yet.
-172. **The Magical Recipe Book opened without a sheet drops focus as the sheet comes:** while a
-     character's sheet hasn't arrived, its player opens the book from Configure Magical Cookbook
-     under why there's no sheet (`useCookbookEntry(view.sheet ? undefined : cookbook)`,
-     `src/features/table/components/game-table/game-table.tsx:157`). Once the sheet comes, that view
-     and its button go, and the book closes with them
-     (`src/features/cookbook/hooks/use-cookbook-entry.ts:38`), but focus goes back only to a button
-     still on the page (`:66-77`), so it's left on the page, where Give back's confirm, opened from
-     the same view, gives it to the cog since batch 17. Older than batch 17. Found in batch 17's
-     documents pass, from a note of the lane that built Take back. In no batch yet.
+
+Items 171 and 172, three buttons that ask first and didn't say they open a dialog, and focus dropped
+as the sheet comes under the Magical Recipe Book, are done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.63.0-rc.
+
 173. **Focus after Give back from the lent page is left to the navigation:** a guest's Give back
      from a lent character's page, in its cog or under why there's no sheet, ends the loan and
      leaves by `giveBackAndLeave`'s redirect, replacing the page's address with their own
@@ -1425,13 +1473,13 @@ Item 176, a use's card under dnd5e 6 without Midi-QOL naming the Gamemaster's ta
 
 Item 183, under dnd5e 6 a roll's kind lost where the module's own dnd5e flags are on its message,
 seen while planning too and held by batch 20's plan for its documents pass
-(`docs/plans/batch-20/README.md:430-435`), is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+(`docs/plans/batch-20/README.md:430-435`), is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0.
 
 **Found while building Batch 19**
 
 Items 178, 179 and 180, a mouse's press on a stepped roll result lost, what comes under the turn's
 card while it holds left under it, and a press the moment the pointer reaches a stepped card sending
-it back, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+it back, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.62.0.
 
 **Found while building Batch 20**
 
@@ -1441,12 +1489,12 @@ found in review of item 174's later parts (`docs/plans/batch-20/cast.md`'s risks
 2026-12-17 (Eastern), "Fix it in batch 20", is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 
 Item 182, a transformation finished from its card refused at no one under Midi-QOL, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0.
 
 Item 183, seen while planning batch 20, is under "Found while planning Batch 20".
 
 Item 184, a held part's row showing its damage chip at the spell's own level, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0.
 
 **Found while planning Batch 22**
 
@@ -1464,67 +1512,29 @@ Item 184, a held part's row showing its damage chip at the spell's own level, is
      from those flags in the harness, not from `system` as under real dnd5e 6, and no case can show
      item 183's `system` path for it. Under `DND5E6=1` its `use` should write only `system`, as
      6.0.5 does. Found planning item 183 (`docs/plans/batch-22/roll-kinds.md`). In no batch yet.
-187. **A held utility part's own roll at the spell's own level:** while a spell is held at a higher
-     level, a later utility part's own roll (`rollFormula`) is sent at the spell's own level, as
-     item 184's damage chip was. Found planning item 184 (`docs/plans/batch-22/held-damage.md`). In
-     no batch yet.
+
+Item 187, a held spell's later part's own roll sent at the spell's own level, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc.
 
 **Asked for on 2026-12-21, after the last session**
 
 Item 188, a constant companion given a second tab when another token of it is placed, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0.
 
 **Found while planning item 188**
 
-189. **A constant companion's rarer lineages:** batch 22 folds into a constant companion's one tab
-     the tokens of the NPC marked and of dnd5e's copies of it (item 188). Three setups still give a
-     second tab: dnd5e's copy marked, then the NPC it was made from dragged onto a scene (or dnd5e's
-     linked copy of a linked NPC a player owns marked, the NPC then listed as owned); where dnd5e's
-     copy is the one marked, a sibling copy dnd5e makes of the same NPC once the summoning item is
-     granted again (with the NPC itself marked, one tab); and where the NPC marked is a sidebar
-     Duplicate of the homebrew NPC the summon names, dnd5e's copy of that NPC, whose source is that
-     NPC rather than the one marked. The fix reads the lineage either way round where one end is
-     dnd5e's copy, sibling copies of one NPC with it, and counts a token reached only that way where
-     one of its characters' players owns it in Foundry; with a harness case of its own, about a day.
-     The owner chose on 2026-12-21 to leave it to a later batch ("Later batch (Recommended)"). Found
-     planning item 188 (`docs/plans/batch-22/constant-tab.md`). In no batch yet.
+Item 189, three rarer setups in which a constant companion still got a second tab, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc.
 
 **Asked for on 2026-12-21, after the last session, about a spell row**
 
-190. **A use's result kept under the row it was used from:** in the owner's words, "we had a player
-     cast a spell with `use` but didn't realize they needed to expand it to get to the dice roll.
-     The confusion was that he needed to expand the spell to see the dice roll." It was False Life,
-     from its row on the sheet. On a closed row the green number ("1d4 + 4") is the cast where the
-     game takes `use` (`chipsOf`, `src/features/sheet/components/action-entry/utils.ts:141-157`).
-     After the cast the app rolls the healing itself, or offers Roll healing where it can't, only in
-     a toast that leaves after 4 s (`TOAST_FOR`, `src/features/rolling/utils/roll-toasts.ts:15`), so
-     nothing on the row says what came of it; the roll is in Chat and behind the history button. The
-     owner chose on 2026-12-21 a line under the row ("Line under the row (Recommended)"), over
-     "Cast" written on the chip and a result kept beside every chip: after a use from a row, one
-     line straight under it, the row still closed, says what came of it (on its way; the total and
-     the toast's words; the toast's Roll button while its roll is owed; a refusal and its reason; or
-     the use alone), one line a pane, until another row is used or its × is pressed, on every row
-     that makes a use, the Table layout's too, wrapping at 390 px. Attacks and checks keep their
-     toasts alone. App only, with nothing new from the module. Help's "Tap a damage or healing
-     number on its own to roll just that" (`src/features/help/constants.ts:45`), untrue of a number
-     that casts, is reworded with it. About 2 days. The owner chose on 2026-12-21 to leave it to a
-     later batch ("A later batch (Recommended)"). In no batch yet.
+Item 190, a use's result kept under the row it was used from, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc.
 
 **Found while looking into item 190**
 
-191. **A description's roll link that repeats its row's own roll:** a spell's or feature's text may
-     carry a roll of its own, a dnd5e enricher such as `[[/heal 1d4 + 4 temphp]]`, which the module
-     marks (`ss-damage`, `scripts/sheet-links.mjs`) and the app draws as a green link in the opened
-     row. It rolls the healing or damage its row's use already rolls, on its own, with no slot spent
-     and nothing used. The standard packs' False Life has none, but imported, premium and homebrew
-     items may. The owner's table met one on 2026-12-21: asked what was green to press in that False
-     Life's opened row, the owner answered "Green in the text", so its healing was likely rolled
-     twice, the second time without the cast. Found looking into item 190. In no batch yet.
-192. **A rolling activity kept behind the expand:** a row's chip is its first activity's; its other
-     activities (`otherActivities`, `src/features/sheet/components/action-entry/utils.ts:184`), a
-     damage activity after a spell's cast for one, are drawn only in the opened row, so a roll among
-     them is hidden as item 190's player thought False Life's was. Found looking into item 190. In
-     no batch yet.
+Items 191 and 192, a description's roll link that repeats its row's own roll, and a rolling activity
+kept behind the expand, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc.
 
 **Found while building Batch 22**
 
@@ -1549,7 +1559,95 @@ Item 188, a constant companion given a second tab when another token of it is pl
 
 Item 194, the module's settings window made concise, a campaign's Player actions tab one list with
 one box for its creatures and nothing changed in what can be set, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.62.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.62.0.
+
+**Found while building Batch 23**
+
+195. **Text that says fewer dice than its row's number, where it isn't a cantrip's:** a press on
+     such dice rolls just those, at once, with nothing used, as before batch 23, where a cantrip's
+     text now rolls its number's (item 191). In dnd5e's own packs that's 13 features, which ask
+     until their dice have grown with the character: the 2014 Dragonborn's ten Breath Weapons from
+     6th level (2d6 in the text, 3d6 on the button), the 2014 Sneak Attack from 3rd and Divine
+     Strike from 14th, and the 2024 Land's Aid from 10th; and the Fireball and Lightning Bolt that
+     the Staffs of Power and of the Magi cast above their own level. A row whose kind its player
+     chooses never asks, and its text's dice roll as they're written at every level, as the 2024
+     Sneak Attack's and Breath Weapon's do. Fewer dice can be another roll altogether, as Wall of
+     Ice's later 5d6 are to its 10d6, and nothing the sheet says tells the two apart. The module
+     could say which rolls grow with level, as those made of a scale value do, for the app to match
+     them as it does a cantrip's. Found building item 191 (`docs/plans/batch-23/later-rolls.md`). In
+     no batch yet.
+196. **A number of dice that's worked out can't be rolled from the app:** the 2024 Mirror Image's
+     `(@flags.dnd-players-handbook.mirrorImages)d6kh`, the 2014 Sleep's and Color Spray's, in both
+     releases, and a homebrew `(@item.level)d6` are shown and can't be rolled: the app reads no
+     brackets (`formulaTerms`, `src/utils/formulas.ts:33`), and the module refuses a formula while a
+     number of its dice isn't known (`plannedDice`, `scripts/dice-plan.mjs:970`). Older than this
+     batch. Found planning item 187 (`docs/plans/batch-23/held-roll.md`). In no batch yet.
+197. **A casting part's own roll at the level it was cast at:** dnd5e's card rolls 7d8 in all for
+     the 2014 Sleep cast at the 2nd level; the sheet's number stays the spell's own, 5d8. Its level
+     is known only once it's cast. Older than this batch. Found planning item 187
+     (`docs/plans/batch-23/held-roll.md`). In no batch yet.
+198. **Five rarer setups of a constant companion's one tab:** each is as 0.62.0 had it, and was left
+     by item 189, which mended three others. A renamed Duplicate of an NPC that came from a
+     compendium loses its tab to the summon; so does a renamed Duplicate of dnd5e's marked copy,
+     whose tab then acts on it; a player's linked NPC, marked for another player's character, leaves
+     its own player's row once its copy is another creature; with the NPC itself marked, a pack
+     placed by a one-use item takes the constant one's tab; and with it marked, the summons of two
+     items still there share the one tab. Steps for each are in `docs/plans/batch-23/lineage.md`'s
+     "Found, for the roadmap". In no batch yet.
+199. **An enchantment's switch says On again once its tab is left and come back to,** though it has
+     been ended since: set a Flame Tongue alight by its switch, end Ablaze from the item's list, go
+     to another tab and back, and the switch is on, while the sheet says nothing is applied. It's
+     the same where Foundry ends it meanwhile. The switch holds what the game left it as until the
+     sheet changes (`useHeld`, `src/features/sheet/components/action-chips/use-held.ts`), and as
+     it's drawn anew it takes up the last use's "applied" again. Older than this batch. Found
+     reviewing item 190 (`docs/plans/batch-23/row-line.md`). In no batch yet.
+200. **What batch 23's four small fixes left:** a long name still runs off a phone's screen in Wild
+     Shape's ribbon over the tabs, whose button never wraps, so that an ordinary name of some 30
+     letters does too, spaces and all, and in some titles, plain lines and what opens over the page
+     (item 168); 67 lines of the app's words still have a straight apostrophe (item 169); no menu
+     item that opens a dialog says so (item 171); and where the Magical Recipe Book is opened from
+     the cog and the sheet then goes, focus is left on the page (item 172's other way round). Each
+     is listed in `docs/plans/batch-23/fixes.md`. In no batch yet.
+201. **Enter held down on a row's own number casts it again and again:** where the number casts at
+     once, the key's own repeat presses it for as long as it's held, 17 times in a second, until the
+     slots run out. Batch 23 has it choose nothing in the menu that a description's dice open
+     (item 191), and takes no second tap where a line or a dialog has come or gone under the finger,
+     or a menu has been chosen from (item 190), but a key held on the number is left as it was.
+     Older than this batch. Found reviewing item 191 (`docs/plans/batch-23/row-line.md`). In no
+     batch yet.
+202. **"Damage on its own" of a number alone, where no spell is held:** an Unarmed Strike's 1 +
+     Strength, or a flat number of healing, throws no dice. From module 0.63.0 the game makes one on
+     its own, and the app sends a held spell's so, as the 2024 Heroism's temporary hit points; any
+     other, with "Damage on its own" on, is rolled in the app alone and doesn't reach the table,
+     where before batch 23 it was refused. The app can tell a module that takes it only by what the
+     sheet says of a held spell (`madeAlone`, `src/utils/alone-choices.ts`); a word in the module's
+     hello would say it for every row. Found building item 191
+     (`docs/plans/batch-23/later-rolls.md`). In no batch yet.
+203. **A later roll pressed just as its spell ends casts the spell anew:** a held spell's later roll
+     that's free only while the spell is held, such as Call Lightning's in Stormy Conditions, goes
+     to the game as any use does. Pressed after the concentration has ended in Foundry and before
+     the page hears of it, some three seconds, it's a use of a spell no longer held: a slot is spent
+     and the concentration begins again, though its button said that no slot is spent. "Damage
+     again" spends nothing then. It's been so in an opened row since module 0.61.0; from batch 23
+     the button is under the closed row too (item 192). The app could say with such a use that the
+     spell is held, and the module turn it down where it isn't; the app has the words for that
+     ("that concentration has already ended"). Found reviewing item 192
+     (`docs/plans/batch-23/later-rolls.md`). In no batch yet.
+204. **A row's number rolls the first kind where the damage its use owes has a choice of kinds:**
+     once a use owes damage of a kind the player chooses, such as Spirit Guardians' radiant or
+     necrotic, the line under its row and the dice tray offer each kind, but pressing the row's own
+     number, or its save, rolls the first without asking (`rollActions` and `useDueDamage`,
+     `src/features/sheet/components/character-pane/`). The row names the first kind alone too,
+     "Necrotic" for the 2024 Spirit Guardians, as the sheet does. Older than this batch. Found
+     joining items 190, 191 and 192. In no batch yet.
+205. **What the reviews of batch 23 left besides:** the Roll damage button falls under 4.5 to 1 in
+     contrast while the pointer is on it, 3.92 in a row's line (item 190) and, as before, 4.17 in
+     the dice tray (`DAMAGE_BUTTONS`,
+     `src/features/rolling/components/damage-due/damage-button.tsx`); a cast chosen from a menu left
+     open as the game goes out of touch puts the spell's name in the tray though nothing is sent
+     (`makeUse`, `src/features/sheet/components/character-pane/use-picking.ts`); and no e2e check
+     marks dnd5e's copy as the constant companion (`e2e/constant-e2e.mjs`, item 189) or reads a held
+     part's own roll (`e2e/summons-e2e.mjs`, part 8b, item 187). In no batch yet.
 
 ## v1.0
 
@@ -1850,20 +1948,32 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   owns the creature marked but plays none of the characters it's marked for has it on their
   character's row too, and there it can be two tabs: the constant one, and one for each token of it
   listed for their character, their character's summon of it or an unlinked token of it they own.
-  With a module before 0.62.0, a constant companion with tokens on several scenes uses one, on the
-  active scene first, and its other tokens show as companions of their own only where they would
-  anyway.
+  From 0.63.0, where dnd5e's copy of it is the one marked, for the character who summoned it, the
+  NPC that copy was made from and dnd5e's other copies of that NPC fold in too, and where a
+  Duplicate of an NPC is marked, not renamed, so do dnd5e's copies of that NPC, though not the NPC
+  itself, which keeps a tab of its own where the character's player owns it. With either of these
+  marked, and the NPC made in the world, what may be another creature keeps a tab of its own too,
+  such as what a one-use item summons, the second of two items' summons, or the NPC's summon beside
+  a renamed Duplicate; dnd5e's copies of one that came from a compendium share the one tab in each
+  of these, as in 0.62.0 (item 198 has the setups still left, where one that may be another creature
+  loses its tab). With a module before 0.62.0, a constant companion with tokens on several scenes
+  uses one, on the active scene first, and its other tokens show as companions of their own only
+  where they would anyway.
 - A summon whose profile names another creature than the NPC marked as a constant companion (a
   compendium's entry while the NPC marked was made by hand or from another compendium, or a
   Challenge Rating card's pick) isn't a token of it: it shows as a summoned tab of its own beside
-  the constant one, not as its token. For a profile naming a creature, point it at the NPC marked,
-  or mark the NPC imported from the pack entry it names. A Challenge Rating summon picks from a
-  compendium each time, so a hand-made NPC marked for it stays two tabs; mark the NPC imported from
-  the pack entry it picks.
+  the constant one, not as its token. From 0.63.0 there's one exception: where the one marked is a
+  Duplicate, not renamed, of an NPC made in the world whose token is linked, dnd5e's copy of that
+  NPC is a token of it. For a profile naming a creature, point it at the NPC marked, or mark the NPC
+  imported from the pack entry it names. A Challenge Rating summon picks from a compendium each
+  time, so a hand-made NPC marked for it stays two tabs; mark the NPC imported from the pack entry
+  it picks.
 - A copy of a constant companion Foundry makes alone, a sidebar Duplicate of the NPC marked or a
   compendium drag of its creature, isn't a token of it: where a player is given Owner of it, it
   shows as that player's own tab beside the constant one. Drag the NPC marked from the Actors
-  sidebar instead.
+  sidebar instead. From 0.63.0, where the one marked is dnd5e's copy straight from the compendium, a
+  compendium drag folds in where it has that copy's name and the character's player alone owns it,
+  while no other NPC in the world is of that entry and name.
 - An NPC and dnd5e's copy of it for a summon, both marked for a character, are two constant
   companions: a token of the copy goes to the copy first, its linked token before any unlinked one,
   whatever the scene; the NPC takes a token of its own or an unlinked token of the copy, else shows
@@ -1872,7 +1982,16 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   constant companion's; its row on the Companions tab says whose that token is.
 - Constant companions need Sending Stone 0.54.0 in Foundry, under D&D Fifth Edition.
 - Damage on its own from a spell an item casts, such as a wand's Magic Missile, isn't offered: Cast
-  it for its damage.
+  it for its damage. Only while the character concentrates on one, such as the Insect Plague of a
+  2024 Staff of Swarming Insects, does the item's row have its Damage again (item 192).
+- Damage again (item 192) rolls a held spell's damage or healing alone: nobody is asked to save
+  again, the Gamemaster applies it, and it's offered for damage dealt once, as Wind Wall's, as it is
+  for damage dealt each turn. It's left out where the spell has a later roll of its own that's
+  always free, as the 2024 Wall of Fire has. The attack a spell is cast with, such as the 2024
+  Vampiric Touch's, made again each turn, isn't kept under its closed row, as an attack from the app
+  would spend another slot; nor are a feature's later rolls.
+- The line under a row that says what a use came to (item 190) goes as the page is loaded again, as
+  the dice tray's rolls do.
 - Damage on its own never spends the action itself, and with Spend off it counts nothing.
 - Damage rolled with no attack asks whether to spend its spell slot, uses or charges only with
   "Damage on its own" on (in the cog; off on each device until it's turned on). Off, a spell's,

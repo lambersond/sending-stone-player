@@ -323,7 +323,7 @@ describe('features/sheet/components/character-pane/utils, seatedSheet', () => {
     // Its row says so, as any used only in Foundry, with no Cast, which it has as it came.
     const using = { onUse: jest.fn(), sendsAlone: false }
     const shown = (row: SheetAction) => {
-      const view = viewOf(row, [], using)
+      const view = viewOf(row, { spellbook: [], use: using })
       return [
         firstInFoundry(row),
         entryDetail(row, {

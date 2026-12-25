@@ -1,4 +1,9 @@
-import { firstPanel, placesBeside, rowControlOf } from './focus-beside'
+import {
+  firstPanel,
+  focusBack,
+  placesBeside,
+  rowControlOf,
+} from './focus-beside'
 
 /** The page, as drawn: each element of note with an id. */
 const page = (html: string) => {
@@ -7,10 +12,8 @@ const page = (html: string) => {
     ...[...parsed.body.childNodes].map(node => document.adoptNode(node)),
   )
 }
-const ids = (from: string) =>
-  placesBeside(document.querySelector<HTMLElement>(`#${from}`)!).map(
-    place => place.id,
-  )
+const byId = (id: string) => document.querySelector<HTMLElement>(`#${id}`)!
+const ids = (from: string) => placesBeside(byId(from)).map(place => place.id)
 
 /** Three rows of a tab's list: A closed, B open with its Give…, C a row that takes focus. */
 const LIST = `
@@ -136,5 +139,53 @@ describe('utils/focus-beside, the panel under a table’s notices', () => {
     page('<div id="chat-pane"></div>')
 
     expect(firstPanel(['sheet-panel', 'creature-panel-self'])).toBeUndefined()
+  })
+})
+
+describe('utils/focus-beside, as a dialog closes', () => {
+  /** What opened the dialog, a companion's cog and the character's own, and a field elsewhere. */
+  const PAGE = `
+    <button id="opener">Open</button>
+    <div id="creature-panel-Actor.wolf"><button id="wolf-cog" aria-label="Settings"></button></div>
+    <div id="creature-panel-self"><button id="own-cog" aria-label="Settings"></button></div>
+    <input id="field">
+    <dialog><button id="cancel">Cancel</button></dialog>`
+
+  afterEach(() => document.body.replaceChildren())
+
+  it.each([
+    ['from the page to what opened it', undefined, false, 'opener'],
+    ['from inside the dialog to what opened it', 'cancel', false, 'opener'],
+    [
+      'to the character’s own cog where that has gone',
+      undefined,
+      true,
+      'own-cog',
+    ],
+    [
+      'to nothing, something else having taken it meanwhile',
+      'field',
+      true,
+      'field',
+    ],
+  ])('gives focus back %s', (_, on, gone, to) => {
+    page(PAGE)
+    const opener = byId('opener')
+    if (gone) opener.remove()
+    if (on) byId(on).focus()
+
+    focusBack(opener)
+
+    expect(byId(to)).toHaveFocus()
+  })
+
+  it('leaves it on the page where neither is there', () => {
+    page('<button id="opener">Open</button>')
+    const opener = byId('opener')
+    opener.remove()
+
+    focusBack(opener)
+
+    expect(document.body).toHaveFocus()
   })
 })

@@ -118,8 +118,10 @@ const FEATURES = {
   // 0.61.0, at 2, a transformation into set creatures said, and the creature of one used as it is
   // named.
   transforms: 2,
-  // Module 0.61.0 (Q2): a held spell's later parts, the level they're used at.
-  heldAt: 1,
+  // Module 0.61.0 (Q2): a held spell's later parts, the level they're used at. Changed on purpose
+  // (items 191 and 192): from module 0.63.0, at 2, that level and which of them spend a slot when
+  // it isn't held, said of what's concentrated on.
+  heldAt: 2,
 }
 const world = { id: 'erebor', title: 'Return to Erebor' }
 const campaign = { id: 'camp-a', title: 'The Lonely Mountain' }
@@ -1321,8 +1323,9 @@ describe('app/api/events', () => {
           'heldAt',
         ])
         // The module sends a held spell's later parts' `heldAt` only to a listener whose answer
-        // says `"heldAt": 1`, a whole number of 1 or more.
-        expect(features.heldAt).toBe(1)
+        // says `"heldAt": 1`, a whole number of 1 or more. Changed on purpose (items 191 and 192):
+        // from module 0.63.0, at 2, a concentration's `level` and `spendsSlot` too.
+        expect(features.heldAt).toBe(2)
         expect(Number.isInteger(features.heldAt)).toBe(true)
       }
     })

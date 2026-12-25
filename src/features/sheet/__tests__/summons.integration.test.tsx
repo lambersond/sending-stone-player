@@ -266,9 +266,16 @@ describe('a summoning’s creature chosen at the table, from module 0.58.0 (item
         { timeout: 5000 },
       ),
     )
+    // Laid out, as jsdom lays nothing out: a second tap in one spot isn't put to Cast.
+    const rect = jest.spyOn(Element.prototype, 'getBoundingClientRect')
+    rect.mockReturnValue(DOMRect.fromRect({ height: 700 }))
     await user.click(
       within(picker).getByRole('button', { name: 'Choose Boar' }),
     )
+    rect.mockRestore()
+    await user.click(within(picker).getByRole('button', { name: 'Cast' }))
+    expect(posted).toHaveLength(1)
+    await new Promise(resolve => setTimeout(resolve, 500))
     await user.click(within(picker).getByRole('button', { name: 'Cast' }))
 
     expect(posted[1]).toMatchObject({

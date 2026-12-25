@@ -146,7 +146,7 @@ function WhyNoSheet({
     return (
       <EmptyState
         icon={UserRound}
-        title={`${name}'s sheet is too large to send`}
+        title={`${name}’s sheet is too large to send`}
       >
         {tooLargeLine(withheld)}
         {told}
@@ -154,7 +154,7 @@ function WhyNoSheet({
     )
   }
   return (
-    <EmptyState icon={UserRound} title={`${name}'s sheet hasn't arrived`}>
+    <EmptyState icon={UserRound} title={`${name}’s sheet hasn’t arrived`}>
       {coming}
     </EmptyState>
   )

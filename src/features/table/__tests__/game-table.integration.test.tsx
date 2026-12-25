@@ -605,7 +605,7 @@ describe('components/game-table/game-table', () => {
 
     expect(
       screen.getByText(
-        /Thorin is no longer one of The Lonely Mountain's characters/,
+        /Thorin is no longer one of The Lonely Mountain’s characters/,
       ),
     ).toBeInTheDocument()
   })
@@ -1123,7 +1123,12 @@ describe('components/game-table/game-table', () => {
       )
       expect(subtitle()).toHaveTextContent('The Lonely Mountain')
       expect(
-        screen.getByRole('heading', { name: "Thorin's sheet hasn't arrived" }),
+        screen.getByRole('heading', { name: 'Thorin’s sheet hasn’t arrived' }),
+      ).toBeInTheDocument()
+      expect(
+        screen.getByText(
+          'Your Gamemaster’s Sending Stone module sends it under D&D Fifth Edition, from version 0.5.0. It arrives the next time their game connects.',
+        ),
       ).toBeInTheDocument()
     })
 
@@ -1142,7 +1147,7 @@ describe('components/game-table/game-table', () => {
 
         expect(
           screen.getByRole('heading', {
-            name: "Thorin's sheet is too large to send",
+            name: 'Thorin’s sheet is too large to send',
           }),
         ).toBeInTheDocument()
         expect(explanation()).toHaveTextContent(
@@ -1198,7 +1203,7 @@ describe('components/game-table/game-table', () => {
 
         expect(
           screen.getByRole('heading', {
-            name: "Thorin's sheet is too large to send",
+            name: 'Thorin’s sheet is too large to send',
           }),
         ).toBeInTheDocument()
         expect(explanation()).toHaveTextContent(
@@ -1216,7 +1221,7 @@ describe('components/game-table/game-table', () => {
 
         expect(
           screen.getByRole('heading', {
-            name: "Thorin's sheet hasn't arrived",
+            name: 'Thorin’s sheet hasn’t arrived',
           }),
         ).toBeInTheDocument()
         expect(screen.queryByText(/has been told/)).not.toBeInTheDocument()

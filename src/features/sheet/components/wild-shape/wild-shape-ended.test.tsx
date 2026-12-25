@@ -96,6 +96,14 @@ describe('components/character-sheet/wild-shape: the banner when the game ends i
     expect(screen.getByRole('button', { name: 'Dismiss' })).toBeVisible()
   })
 
+  it('breaks a name too long for a line to fit (ROADMAP item 168)', () => {
+    renderBanner()
+
+    expect(screen.getByText(/Elowen is no longer/)).toHaveClass(
+      'wrap-break-word',
+    )
+  })
+
   it('makes Dismiss a finger’s height on a phone and from sm up (v0.44)', () => {
     renderBanner()
 

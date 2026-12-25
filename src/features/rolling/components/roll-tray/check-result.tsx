@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { savedHere } from '../../utils/tray-words'
-import { DamageDue } from './damage-due'
+import { DamageDue } from '../damage-due/damage-due'
 import { Dice } from './dice'
 import { OnlyYou } from './only-you'
 import { SpentLines } from './spent-lines'

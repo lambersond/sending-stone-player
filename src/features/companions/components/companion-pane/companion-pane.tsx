@@ -20,10 +20,11 @@ import type { SheetWithheld } from '@/types/sending-stone'
 import type { CreatureFacts, RowCompanion } from '@/types/table'
 
 /**
- * The box of a note under a companion's sheet's tabs: that it's gone, on no scene, or on another.
+ * The box of a note under a companion's sheet's tabs: that it's gone, on no scene, or on another. A
+ * name too long for a line, the companion's or its character's, is broken to fit.
  */
 const NOTE =
-  'shrink-0 border-b border-warning/40 bg-warning/10 px-4 py-2.5 text-sm md:px-8'
+  'shrink-0 border-b border-warning/40 bg-warning/10 px-4 py-2.5 text-sm wrap-break-word md:px-8'
 
 /**
  * A companion's pane beside its character's, as its tab's panel (module 0.36.0): its own sheet,
@@ -253,7 +254,8 @@ function AwayNote({ words }: Readonly<{ words: string }>) {
 
 /**
  * In place of a companion's sheet, while it hasn't come; or for one the module held back, as too
- * large to send, how large it was, where it said.
+ * large to send, how large it was, where it said. Its line, centred, is as wide as its longest
+ * word under `wrap-break-word`: only `wrap-anywhere` breaks a long name to fit.
  */
 function NoCreatureSheet({
   name,
@@ -281,7 +283,9 @@ function NoCreatureSheet({
           />
         </span>
       )}
-      <p className={clsx('font-semibold', large && 'max-w-sm')}>{words}</p>
+      <p className={clsx('font-semibold wrap-anywhere', large && 'max-w-sm')}>
+        {words}
+      </p>
     </div>
   )
 }

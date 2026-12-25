@@ -26,16 +26,26 @@ export function EnchantChip({
   action,
   enchant,
   onUse,
+  onEnd,
   uses,
 }: Readonly<{
   action: SheetAction
   enchant: SheetEnchant
   onUse: (modifiers?: DamageModifiers) => void
+  /** Told as it's ended from here (ROADMAP item 190). */
+  onEnd?: () => void
   uses?: SheetUses | null
 }>) {
   const { belongings } = useEnchanting()
   if (enchant.toggle) {
-    return <EnchantSwitch action={action} enchant={enchant} onUse={onUse} />
+    return (
+      <EnchantSwitch
+        action={action}
+        enchant={enchant}
+        onUse={onUse}
+        onEnd={onEnd}
+      />
+    )
   }
   const [applied] = enchant.applied
   if (applied && action.activity && allApplied(enchant)) {
@@ -48,6 +58,7 @@ export function EnchantChip({
           name: profileName(enchant, applied.profile, action),
         }}
         source={{ item: action.id, activity: action.activity.id }}
+        onEnd={onEnd}
         className='shrink-0 rounded-lg bg-primary/10 px-2 py-1 text-sm font-semibold text-primary-text transition-colors hover:bg-primary/20'
       />
     )

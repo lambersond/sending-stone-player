@@ -26,7 +26,11 @@
 // dnd5e's Honor and Sanity on (v0.52.0, items 64 and 65), his Oathbound Signet's Sanity save, its
 // Honor check, their choices with Wisdom and his Etiquette, a skill on Honor, are buttons named as
 // his sheet names them, a choice whole; SKEW=051 (module 0.51.0), that part alone, its Sanity save
-// made by that module. MIDI=1
+// made by that module. Last, without Midi-QOL (v0.63.0, item 191), dice that are their row's own
+// roll: his False Life's, his Sacred Flame's, which has grown past its text, and in its dialog his
+// Staff of Fire's Fireball's, ask whether to cast it or to roll them alone; the healing a cast
+// still waits for is that cast's; and the Moonbeam he concentrates on just rolls, as the Heroism he
+// turns to does, whose temporary hit points are a number alone, sent with no dice. MIDI=1
 // puts the stand-in Midi-QOL in the world (fvtt/midi-fake.mjs), with its settings for saves and
 // concentration, its dnd5e.preRollDamage hook, a Gamemaster's Midi damage roll left open on its
 // dnd5e.rollDamage hook, and its rules for a critical hit's damage, as fvtt/texts.mjs has them:
@@ -65,6 +69,11 @@ const shoot = async (page, name) => {
   if (!SHOTS) return
   await page.waitForTimeout(350)
   await page.screenshot({ path: `${SHOTS}/${name}${MIDI ? '-midi' : ''}.png` })
+}
+/** Opens Thorin's sheet, and waits until it takes a press: Full screen is drawn only once it does. */
+const openSheet = async page => {
+  await page.goto(`${BASE}/characters/sheet-thorin`)
+  await page.getByRole('button', { name: 'Full screen', exact: true }).waitFor({ timeout: 20_000 })
 }
 
 // Foundry's hooks: callAll and call run their handlers at once, as Foundry's do; once runs once.
@@ -458,8 +467,9 @@ const REFERENCE = (status, name) => {
   const uuid = conditionTypes[status].reference
   return `<span class="reference-link"><a class="content-link" draggable="true" data-link="" data-uuid="${uuid}" data-id="${uuid.split('.').at(-1)}" data-type="JournalEntryPage" data-tooltip="Text Page"><i class="fas fa-book-open"></i>${name}</a><a class="enricher-action" data-action="applyStatus" data-status="${status}" data-tooltip="" aria-label="Apply Status to Selected Tokens"><i class="fas fa-fw fa-reply-all fa-flip-horizontal"></i></a></span>`
 }
-// enrichDamage's healing, [[/heal 2d4 + 2]]: its type healing, and rolled as healing.
-const HEAL_LINK = formula => `<a class="roll-link-group" data-action="roll" data-type="damage" data-formulas="${formula}" data-damage-types="healing" data-roll-type="healing"><span class="roll-link">${ICON}${formula}</span> Healing</a>`
+// enrichDamage's healing, [[/heal 2d4 + 2]]: its type healing, unless it says temporary hit points,
+// as [[/heal 1d4 + 4 temp]] does; and rolled as healing.
+const HEAL_LINK = (formula, type = 'healing', label = 'Healing') => `<a class="roll-link-group" data-action="roll" data-type="damage" data-formulas="${formula}" data-damage-types="${type}" data-roll-type="healing"><span class="roll-link">${ICON}${formula}</span> ${label}</a>`
 const INLINE_ROLL = (formula, mode = 'roll') => `<a class="inline-roll ${mode}" data-mode="${mode}" data-flavor="" data-formula="${formula}"><i class="fas fa-dice-d20"></i>${formula}</a>`
 
 // The wand: a save, its damage, a condition by its rules' link, a save whose DC its author hid, an
@@ -620,7 +630,7 @@ page.on('response', async response => {
     console.log('refused:', response.status(), await response.text().catch(() => ''), response.request().postData())
   }
 })
-await page.goto(`${BASE}/characters/sheet-thorin`)
+await openSheet(page)
 const nav = page.getByRole('navigation', { name: 'Table' })
 const panel = page.getByRole('tabpanel')
 const tray = page.getByRole('region', { name: 'Your rolls' })
@@ -1538,7 +1548,7 @@ await desktop.addCookies([cookie])
 await desktop.route(`${GAME}/**`, route => route.fulfill({ contentType: 'text/html', body: '' }))
 const wide = await desktop.newPage()
 wide.on('pageerror', e => problems.push(`pageerror: ${e.message}`))
-await wide.goto(`${BASE}/characters/sheet-thorin`)
+await openSheet(wide)
 await wide.getByRole('tab', { name: 'Inventory' }).click()
 const wideRow = wide.getByRole('tabpanel').locator('li', { has: wide.locator('summary', { hasText: 'Wand of Frost' }) })
 await wideRow.locator('summary').click()
@@ -1566,7 +1576,10 @@ check(same(wideItems, ['Roll critical damage', 'Roll maximum damage', 'Modify da
   `on a desktop, the context menu key opens the wand's damage menu, ${JSON.stringify(wideItems)}, and Escape gives the link back its focus`)
 await desktop.close()
 
-if (!MIDI) await honorAndSanity()
+if (!MIDI) {
+  await honorAndSanity()
+  await rowsOwnDice()
+}
 await finish()
 
 /** The ending: nothing in all of it prompted anyone, and no page errors. */
@@ -1693,4 +1706,261 @@ async function honorAndSanity() {
     `Etiquette's Ask the table posts dnd5e's card, its button Honor (Etiquette), and the chat reads "Thorin asks for an Honor (Etiquette) check" (${await bubble.count()})`)
   await bubble.scrollIntoViewIfNeeded().catch(() => {})
   await shoot(page, 'phone-chat-honor-ask')
+}
+
+// ---- 14. Dice that are their row's own roll (v0.63.0, item 191) ----
+// Thorin at 5th level, with spells and slots: a homebrew False Life, its text's healing as
+// [[/heal 1d4 + 4 temp]] writes it, beside a plain [[/r 1d6]]; Sacred Flame, whose text goes on
+// saying 1d8 as its number rolls 2d8; Moonbeam; Heroism, whose 4 temporary hit points throw no
+// dice; and a Staff of Fire, which strikes, and casts Fireball for 3 of its 10 charges. Where a
+// text's dice are what its row's number casts, a tap asks first: to cast it, as the number does, or
+// to roll them alone. While he concentrates on that spell they roll at once, at the level it's held
+// at; and while a cast still waits for them, as while Alice types in her own dice, they're that
+// cast's.
+async function rowsOwnDice() {
+  await giveSpells()
+  const slots = () => [1, 2, 3].map(level => thorin.system.spells[`spell${level}`].value)
+  const uses = () => Number(sql(`select count(*) from roll_request where kind = 'use'`))
+  /** What a text's links are called, each with what a tap on it says it opens. */
+  const linksIn = text => text.getByRole('button').evaluateAll(buttons => buttons.map(b => [b.getAttribute('aria-label') ?? b.textContent, b.getAttribute('aria-haspopup')]))
+  /** What a menu offers, each with the words beneath it. */
+  const offered = async menu => {
+    await menu.waitFor({ timeout: 10_000 })
+    return menu.getByRole('menuitem').evaluateAll(items => items.map(item => [item.getAttribute('aria-label') ?? item.textContent, document.getElementById(item.getAttribute('aria-describedby'))?.textContent ?? null]))
+  }
+  /** The damage or healing of a use, sent once it's made, as the game rolled it. */
+  const followed = async (use, what) => {
+    const roll = () => requestRow(`where payload->>'use' = '${use.id}'`)
+    await until(() => settled(roll()), `${what} to follow and be made`)
+    return roll()
+  }
+  /** A spell's description, its row opened on the Spells tab. */
+  const spellText = async name => {
+    await page.getByRole('tab', { name: 'Spells' }).click()
+    const row = panel.locator('li', { has: page.locator('button[aria-expanded]', { hasText: name }) })
+    const opener = row.locator('button[aria-expanded]').first()
+    await opener.waitFor({ timeout: 30_000 })
+    if (await opener.getAttribute('aria-expanded') === 'false') await opener.click()
+    await row.locator('.sheet-text').getByRole('button').first().waitFor({ timeout: 15_000 })
+    return row.locator('.sheet-text')
+  }
+
+  // False Life's: cast, or rolled alone.
+  await nav.getByRole('button', { name: /^Character/ }).click().catch(() => {})
+  const lifeText = await spellText('False Life')
+  const named = await linksIn(lifeText)
+  check(same(named, [['1d4 + 4 Temporary HP, cast False Life or roll healing', 'menu'], ['1d6, roll it', null]]),
+    `False Life's text says of its number's 1d4 + 4 what a tap offers, and of the 1d6 beside them only that it rolls it: ${JSON.stringify(named)}`)
+  const life = lifeText.getByRole('button', { name: /^1d4 \+ 4 / })
+  const before = requests()
+  await life.tap()
+  const ask = page.getByRole('menu', { name: 'False Life · 1d4 + 4' })
+  let choices = await offered(ask)
+  await shoot(page, 'phone-own-dice-menu')
+  check(same(choices, [['Cast False Life', 'Spends a spell slot'], ['Roll 1d4 + 4 alone', 'Nothing cast, no slot spent']]) && requests() === before,
+    `a tap on them asks first, sending nothing: ${JSON.stringify(choices)}`)
+  let { request, made, message } = await sent(() => ask.getByRole('menuitem', { name: 'Roll 1d4 + 4 alone' }).tap(), "False Life's healing alone")
+  check(request.kind === 'textDamage' && request.payload.link === 0 && made.status === 'done' && message?.rolls[0]?.formula === '1d4 + 4' && uses() === 0 && same(slots(), [4, 3, 2]),
+    `rolled alone, they're the text's own healing, as ever, with nothing cast and no slot spent (${JSON.stringify([request.payload, slots()])})`)
+  await life.tap()
+  await ask.getByRole('menuitem', { name: 'Cast False Life' }).tap()
+  const picker = page.getByRole('dialog', { name: 'False Life' })
+  ;({ request, made } = await sent(() => picker.getByRole('button', { name: 'Cast', exact: true }).tap(), 'False Life'))
+  let roll = await followed(request, 'its healing')
+  check(request.kind === 'use' && request.payload.item === 'falseLife' && request.payload.slot === 'spell1' && made.status === 'done' && same(slots(), [3, 3, 2]) && roll.result.rolls[0].formula === '1d4 + 4',
+    `cast, as its number casts it: at the slot picked, which is spent, its healing rolled after (${JSON.stringify([request.payload.slot, slots(), roll.result.rolls[0].total])})`)
+
+  // Sacred Flame's 1d8, of a number that has grown to 2d8: cast, rolled alone, or another way.
+  const flame = (await spellText('Sacred Flame')).getByRole('button', { name: /^1d8 / })
+  const flameName = await flame.getAttribute('aria-label')
+  await flame.tap()
+  const askFlame = page.getByRole('menu', { name: 'Sacred Flame · 2d8' })
+  choices = await offered(askFlame)
+  await shoot(page, 'phone-own-dice-cantrip')
+  check(flameName === '1d8 Radiant, cast Sacred Flame or roll 2d8 damage' && same(choices, [['Cast Sacred Flame', 'Spends nothing'], ['Roll 2d8 alone', 'Nothing cast or spent']]),
+    `Sacred Flame's text says 1d8, and a tap on it asks of the 2d8 its number rolls at 5th level: "${flameName}", ${JSON.stringify(choices)}`)
+  ;({ request, made, message } = await sent(() => askFlame.getByRole('menuitem', { name: 'Roll 2d8 alone' }).tap(), "Sacred Flame's damage alone"))
+  check(request.kind === 'itemDamage' && request.payload.item === 'flame' && made.status === 'done' && message?.rolls[0]?.formula === '2d8' && uses() === 1,
+    `rolled alone, it's the 2d8, in the game, with nothing cast (${JSON.stringify(request.payload)})`)
+  await flame.tap()
+  ;({ request, made } = await sent(() => askFlame.getByRole('menuitem', { name: 'Cast Sacred Flame' }).tap(), 'Sacred Flame'))
+  roll = await followed(request, 'its damage')
+  check(request.kind === 'use' && request.payload.item === 'flame' && made.status === 'done' && roll.result.rolls[0].formula === '2d8' && same(slots(), [3, 3, 2]),
+    `cast, its 2d8 follows, no slot spent (${roll.result.rolls[0].total})`)
+  const ways = page.getByRole('menu', { name: 'Sacred Flame damage 2d8' })
+  const held = await longPress(flame, ways)
+  choices = held ? await offered(ways) : []
+  await page.keyboard.press('Escape')
+  await ways.waitFor({ state: 'hidden', timeout: 5000 })
+  check(same(choices, [['Roll maximum damage', null], ['Modify damage…', null]]),
+    `a long-press offers its other ways to roll the 2d8 alone: ${JSON.stringify(choices)}`)
+
+  // Moonbeam's, once he concentrates on it, cast with a 3rd-level slot; its effect with an id such
+  // as Foundry gives, of letters and digits alone, as the app takes no other.
+  const beam = thorin.items.get('moonbeam').system.activities.get('beam')
+  const holding = await thorin.beginConcentrating(beam, { 'flags.dnd5e.scaling': 1 })
+  await Hooks.callAll('createActiveEffect', Object.assign(holding, { id: 'heldMoonbeam0000' }), {}, 'gm')
+  const again = (await spellText('Moonbeam')).getByRole('button', { name: '2d10 Radiant, roll damage at the 3rd level' })
+  await again.waitFor({ timeout: 30_000 })
+  await shoot(page, 'phone-own-dice-held')
+  ;({ request, made, message } = await sent(() => again.tap(), "Moonbeam's damage"))
+  check(request.kind === 'itemDamage' && request.payload.item === 'moonbeam' && request.payload.slot === 'spell3' && made.status === 'done' && message?.rolls[0]?.formula === '3d10'
+    && await page.getByRole('menu').count() === 0 && uses() === 2 && same(slots(), [3, 3, 2]) && thorin.concentration.effects.size === 1,
+    `while he holds Moonbeam at the 3rd, a tap on its text's 2d10 rolls 3d10 at once, with nothing asked, cast, spent or ended (${JSON.stringify([request.payload, slots()])})`)
+
+  // Heroism's, once he concentrates on that instead: a number alone, which the game makes with no
+  // dice of a spell held, from module 0.63.0.
+  for (const effect of [...thorin.concentration.effects.keys()]) await thorin.endConcentration(effect)
+  const hearten = thorin.items.get('heroism').system.activities.get('hearten')
+  const brave = await thorin.beginConcentrating(hearten, { 'flags.dnd5e.scaling': 0 })
+  await Hooks.callAll('createActiveEffect', Object.assign(brave, { id: 'heldHeroism00000' }), {}, 'gm')
+  const four = (await spellText('Heroism')).getByRole('button', { name: '4 Temporary HP, roll healing' })
+  await four.waitFor({ timeout: 30_000 })
+  ;({ request, made, message } = await sent(() => four.tap(), "Heroism's healing"))
+  check(request.kind === 'itemDamage' && request.payload.item === 'heroism' && request.payload.slot === 'spell1' && same(request.payload.dice, []) && made.status === 'done'
+    && same(message?.rolls.map(({ formula, total }) => [formula, total]), [['4', 4]]) && uses() === 2 && same(slots(), [3, 3, 2]) && thorin.concentration.effects.size === 1,
+    `while he holds Heroism, a tap on its text's 4 gives them again at the table with no dice, nothing cast, spent or ended (${JSON.stringify([request.payload, slots()])})`)
+
+  // The Staff of Fire's Fireball, in the dialog that tells of it.
+  await page.getByRole('tab', { name: 'Actions' }).click()
+  await panel.getByRole('button', { name: /^Staff of Fire/, expanded: false }).click()
+  await panel.getByRole('button', { name: 'About Staff of Fire (Fireball)' }).click()
+  const about = page.getByRole('dialog', { name: 'Fireball' })
+  const fire = about.getByRole('button', { name: '8d6 Fire, cast Staff of Fire (Fireball) or roll damage' })
+  await fire.tap({ timeout: 15_000 })
+  const askStaff = page.getByRole('menu', { name: 'Staff of Fire (Fireball) · 8d6' })
+  choices = await offered(askStaff)
+  await shoot(page, 'phone-own-dice-staff')
+  check(same(choices, [['Cast Staff of Fire (Fireball)', 'Spends 3 charges'], ['Roll 8d6 alone', 'Nothing cast or spent']]),
+    `the dialog about the staff's Fireball asks the same of its 8d6: ${JSON.stringify(choices)}`)
+  ;({ request, made } = await sent(() => askStaff.getByRole('menuitem', { name: 'Cast Staff of Fire (Fireball)' }).tap(), "the staff's Fireball"))
+  const open = await about.count()
+  roll = await followed(request, 'its damage')
+  check(open === 0 && request.kind === 'use' && request.payload.item === 'staff' && made.status === 'done' && thorin.items.get('staff').system.uses.spent === 3 && same(slots(), [3, 3, 2])
+    && roll.result.rolls[0].formula === '8d6',
+    `cast from there, the dialog closes, 3 of the staff's charges are spent, no slot, and its 8d6 follows (${JSON.stringify([request.payload, roll.result.rolls[0].total])})`)
+
+  // On a desktop, in the Actions tab's Table layout, by the keyboard: Sacred Flame's.
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' })
+  await context.addCookies([cookie])
+  await context.route(`${GAME}/**`, route => route.fulfill({ contentType: 'text/html', body: '' }))
+  const desk = await context.newPage()
+  desk.on('pageerror', e => problems.push(`pageerror: ${e.message}`))
+  await openSheet(desk)
+  await desk.getByRole('tab', { name: 'Actions' }).click()
+  await desk.getByRole('button', { name: 'Settings', exact: true }).click()
+  const cog = desk.getByRole('dialog', { name: 'Settings' })
+  await cog.getByRole('radiogroup', { name: 'Actions layout' }).getByRole('radio', { name: 'Table', exact: true }).click()
+  await desk.keyboard.press('Escape')
+  await cog.waitFor({ state: 'detached' })
+  const table = desk.getByRole('table', { name: 'Actions', exact: true })
+  await table.getByRole('button', { name: /^Sacred Flame/, expanded: false }).click()
+  const deskFlame = table.getByRole('button', { name: flameName })
+  await deskFlame.focus({ timeout: 15_000 })
+  await desk.keyboard.press('Enter')
+  const deskAsk = desk.getByRole('menu', { name: 'Sacred Flame · 2d8' })
+  choices = await offered(deskAsk)
+  await shoot(desk, 'desktop-own-dice-table')
+  await desk.keyboard.press('Escape')
+  await deskAsk.waitFor({ state: 'hidden', timeout: 5000 })
+  check(same(choices.map(([label]) => label), ['Cast Sacred Flame', 'Roll 2d8 alone']) && await deskFlame.evaluate(button => button === document.activeElement),
+    `on a desktop, in a table, Enter on Sacred Flame's opens the same menu, and Escape gives them back their focus: ${JSON.stringify(choices)}`)
+  await context.close()
+
+  // False Life's again, while Alice types in her own dice: its healing waits for them once cast.
+  await typeDice()
+  await spellText('False Life')
+  await panel.getByRole('button', { name: /^False Life healing/ }).tap()
+  ;({ request } = await sent(() => picker.getByRole('button', { name: 'Cast', exact: true }).tap(), 'False Life'))
+  const owed = lifeText.getByRole('button', { name: '1d4 + 4 Temporary HP, roll healing' })
+  await owed.waitFor({ timeout: 15_000 })
+  const cast = uses()
+  await owed.tap()
+  const entry = page.getByRole('dialog', { name: 'False Life healing' })
+  await entry.getByRole('group', { name: 'Keypad' }).getByRole('button', { name: '3', exact: true }).tap()
+  await shoot(page, 'phone-own-dice-owed')
+  const { request: typed, made: typedMade } = await sent(() => entry.getByRole('button', { name: 'Done', exact: true }).tap(), 'the healing owed')
+  check(typed.kind === 'damage' && typed.payload.use === request.id && same(typed.payload.dice, [{ faces: 4, results: [3] }]) && typedMade.status === 'done' && uses() === cast && same(slots(), [2, 3, 2]),
+    `while False Life's healing is still owed, a tap on its text rolls that, with nothing asked or cast again (${JSON.stringify([typed.payload, slots()])})`)
+  await lifeText.getByRole('button', { name: named[0][0] }).tap({ timeout: 15_000 })
+  choices = await offered(ask)
+  await page.keyboard.press('Escape')
+  check(same(choices[0], ['Cast False Life', 'Spends a spell slot']), `and once it's rolled, a tap asks again, casting it again being another slot: ${JSON.stringify(choices)}`)
+}
+
+/** Thorin's spells, slots and staff, for part 14, told to the app as Foundry tells of them. */
+async function giveSpells() {
+  thorin.system.attributes.spellcasting = 'wis'
+  thorin.system.attributes.spell = { dc: 13, attack: 5, mod: 2 }
+  for (const [at, max] of [4, 3, 2].entries()) {
+    const key = `spell${at + 1}`
+    thorin.system.spells[key] = { type: 'leveled', label: key, value: max, max, level: at + 1 }
+  }
+  // Foundry tells every client of a slot or a charge spent; the module then sends his sheet again.
+  const { update, updateEmbeddedDocuments: updateItems } = thorin
+  thorin.update = async changes => {
+    await update.call(thorin, changes)
+    await Hooks.callAll('updateActor', thorin, changes, {}, 'gm')
+  }
+  thorin.updateEmbeddedDocuments = async (type, updates) => {
+    await updateItems.call(thorin, type, updates)
+    for (const { _id, ...changes } of updates) await Hooks.callAll('updateItem', thorin.items.get(_id), changes, {}, 'gm')
+  }
+  const spell = (id, name, level, text, activity, { flags, ...system } = {}) => ({
+    id, name, type: 'spell', flags,
+    system: { level, method: 'spell', prepared: 1, canPrepare: true, properties: [], duration: { units: 'inst' }, description: { value: `<p>${text}</p>` }, ...system },
+    activities: [activity],
+  })
+  const save = (id, ability, dice, formula, type) => ({ id, type: 'save', save: [ability], dc: 13, damage: [{ ...dice, types: [type] }], labels: { damage: [hits(formula, type)] } })
+  const gear = [
+    spell('falseLife', 'False Life', 1, `You gain ${wrap(HEAL_LINK('1d4 + 4', 'temphp', 'Temporary HP'))}, and dream of the grave for ${INLINE_ROLL('1d6')} nights.`, {
+      id: 'vigor', type: 'heal', affects: 'self', range: 'self', healing: { number: 1, denomination: 4, bonus: '4', types: ['temphp'] },
+      labels: { damage: [{ formula: '1d4 + 4', damageType: 'temphp', label: '1d4 + 4 Temporary HP' }] },
+    }),
+    spell('flame', 'Sacred Flame', 0, `The target must succeed on a Dexterity saving throw or take ${wrap(DAMAGE_LINK('1d8', 'radiant', 'Radiant'))} damage.`,
+      { ...save('descend', 'dex', { number: 2, denomination: 8 }, '2d8', 'radiant'), onSave: 'none' }),
+    spell('moonbeam', 'Moonbeam', 2, `On a failed save, a creature takes ${wrap(DAMAGE_LINK('2d10', 'radiant', 'Radiant'))} damage.`,
+      { ...save('beam', 'con', { number: 2, denomination: 10, scaling: 1 }, '2d10', 'radiant'), template: 'cylinder' },
+      { properties: ['concentration'], duration: { units: 'minute', value: 1 } }),
+    spell('heroism', 'Heroism', 1, `At the start of each of its turns, the creature gains ${wrap(HEAL_LINK('4', 'temphp', 'Temporary HP'))}.`, {
+      id: 'hearten', type: 'heal', healing: { custom: '4', types: ['temphp'] }, labels: { damage: [{ formula: '4', damageType: 'temphp', label: '4 Temporary HP' }] },
+    }, { properties: ['concentration'], duration: { units: 'minute', value: 1 } }),
+    {
+      id: 'staff', name: 'Staff of Fire', type: 'weapon',
+      system: {
+        properties: ['mgc'], quantity: 1, attackType: 'melee', equipped: true, uses: { max: 10, spent: 0, recovery: [{ period: 'dawn' }] },
+        description: { value: '<p>It is warm to the touch.</p>' },
+      },
+      activities: [
+        { id: 'swing', damage: [{ number: 1, denomination: 6, bonus: '@mod', types: ['bludgeoning'] }], labels: { modifier: '+7', damage: [hits('1d6 + 4', 'bludgeoning')] } },
+        { id: 'castFireball', type: 'cast', name: 'Fireball', spell: { level: 3 }, consumption: [{ type: 'itemUses', value: '3' }], labels: { range: '150 ft' } },
+      ],
+    },
+    spell('fireball', 'Fireball', 3, `Each creature in the area takes ${wrap(DAMAGE_LINK('8d6', 'fire', 'Fire'))} damage on a failed save, or half as much on a success.`,
+      { ...save('blast', 'dex', { number: 8, denomination: 6, scaling: 1 }, '8d6', 'fire'), template: 'sphere' },
+      { flags: { dnd5e: { cachedFor: '.Item.staff.Activity.castFireball' } } }),
+  ]
+  for (const data of gear) thorin.items.set(data.id, new Item5e(thorin, data))
+  for (const { id } of gear) await Hooks.callAll('createItem', thorin.items.get(id), {}, 'gm')
+}
+
+/**
+ * Alice, a Trusted player, types in her own dice from here: Manual Dice in the world and on, as
+ * world-030.mjs stands it in, the campaign letting its players, and the switch in her sheet's
+ * settings.
+ */
+async function typeDice() {
+  alice.role = 2
+  const { get } = game.settings
+  game.settings.get = (module, key) => ((module === 'manual-dice') ? true : get.call(game.settings, module, key))
+  game.settings.settings ??= new Map()
+  game.settings.settings.set('manual-dice.enabled', {})
+  game.modules.set('manual-dice', { id: 'manual-dice', title: 'Manual Dice', version: '1.0.0', active: true, authors: [] })
+  await game.settings.set('sending-stone', 'campaigns', settings.get('campaigns').map(campaign => ({ ...campaign, manualDice: true })))
+  await page.getByRole('button', { name: 'Settings', exact: true }).tap()
+  const cog = page.getByRole('dialog', { name: 'Settings' })
+  await cog.locator('label').filter({ hasText: 'Enter dice results manually' }).tap({ timeout: 30_000 })
+  await until(() => cog.getByRole('switch', { name: 'Enter dice results manually', exact: true }).isChecked(), 'the switch on')
+  await page.keyboard.press('Escape')
+  await cog.waitFor({ state: 'hidden' })
 }

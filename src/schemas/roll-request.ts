@@ -1200,16 +1200,11 @@ function rechargeRules(request: RollRequestInput, issue: Issue) {
 
 /**
  * Damage, a hit die, a formula and a description's roll throw their own dice, as they are, each
- * one the dice throw; damage on its own the dice the game said, one at least; a hit die its one.
+ * one the dice throw; a hit die its one.
  */
 function ownDiceRules(request: RollRequestInput, issue: Issue) {
-  const alone = request.kind === 'itemDamage'
   const plain =
-    request.mode === 0 &&
-    !request.explicit &&
-    request.extras.length === 0 &&
-    // Damage on its own throws the dice the game said, one at least.
-    (!alone || request.dice.length > 0)
+    request.mode === 0 && !request.explicit && request.extras.length === 0
   const dice = request.dice.every(
     ({ faces, results }) => isDieSides(faces) && inFaces(results, faces),
   )

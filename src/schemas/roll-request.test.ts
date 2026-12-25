@@ -2079,6 +2079,9 @@ describe('schemas/roll-request, damage on its own and recharges, from module 0.3
       typed: true,
     }
     expect(parseAlone(critical).data).toEqual({ ...alone, ...critical })
+    // Changed on purpose (item 191's review): none of a number alone, which the check then holds
+    // to the sheet's plan.
+    expect(parseAlone({ dice: [] }).success).toBe(true)
   })
 
   it.each([
@@ -2099,7 +2102,6 @@ describe('schemas/roll-request, damage on its own and recharges, from module 0.3
     ['what the game asks', { prompt: 'm1-actor' }],
     ['no activity', { activity: undefined }],
     ['no item', { item: undefined }],
-    ['no dice', { dice: [] }],
     ['a d20 thrown as advantage', { mode: 1 }],
     ['terms added', { extras: [{ sign: 1, flat: 2 }] }],
   ])('refuses damage on its own with %s', (_, fields) => {

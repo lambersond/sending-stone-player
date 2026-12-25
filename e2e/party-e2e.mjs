@@ -430,14 +430,14 @@ post(buildEnvelope('character.updated', { character: { ...thorinEntry, sheet: nu
   { campaign: settings.get('campaigns')[0] }))
 await until(() => postsOf('character.updated').length > before && postsOf('character.updated').at(-1).status < 300, 'the withheld sheet taken')
 const pane = phone.page.getByRole('region', { name: 'Character', exact: true })
-await pane.getByText("Thorin's sheet is too large to send").waitFor({ timeout: 15_000 })
+await pane.getByText('Thorin’s sheet is too large to send').waitFor({ timeout: 15_000 })
 {
   const list = pane.getByRole('region', { name: /^Part(y|ies)$/ })
   await list.waitFor({ timeout: 15_000 })
   const names = await list.getByRole('button').evaluateAll(buttons => buttons.map(b => b.textContent))
   check(await phone.page.getByRole('tablist', { name: 'Character sheet' }).count() === 0
     && same(names, ['Wardens of the Vale Primary party', 'The Iron Company Party sheet']),
-    `his sheet withheld, at 390 the Character tab says "Thorin's sheet is too large to send", and under it lists the parties (${JSON.stringify(names)})`)
+    `his sheet withheld, at 390 the Character tab says "Thorin’s sheet is too large to send", and under it lists the parties (${JSON.stringify(names)})`)
   await shootBoth(phone, 'party-no-sheet')
   await list.getByRole('button', { name: 'The Iron Company Party sheet', exact: true }).click()
   panel = panelOf(phone, 'The Iron Company')
@@ -465,7 +465,7 @@ await until(() => postsOf('character.updated').slice(before).some(p => p.data.ch
 await phone.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 15_000 })
 await phone.tab('Inventory')
 await PARTIES.waitFor({ timeout: 15_000 })
-check(same(await rowNames(phone), ['Wardens of the Vale Primary party', 'The Iron Company Party sheet']) && await phone.page.getByText("Thorin's sheet is too large to send").count() === 0,
+check(same(await rowNames(phone), ['Wardens of the Vale Primary party', 'The Iron Company Party sheet']) && await phone.page.getByText('Thorin’s sheet is too large to send').count() === 0,
   "his sheet sent again, its Inventory lists the parties as before, and nothing says it's too large")
 
 // =================================================================================================

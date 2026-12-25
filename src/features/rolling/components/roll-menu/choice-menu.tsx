@@ -89,7 +89,12 @@ export function ChoiceMenu<T extends string>({
           style={floatingStyles}
           aria-label={title}
           className='z-[100002] flex max-h-[calc(100dvh-1rem)] max-w-[calc(100vw-1rem)] min-w-56 flex-col overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-1 text-text-primary shadow-xl'
-          {...getFloatingProps()}
+          {...getFloatingProps({
+            // Enter held down repeats, and the press that opened the menu may be it: none chosen.
+            onKeyDown: event => {
+              if (event.repeat && event.key === 'Enter') event.preventDefault()
+            },
+          })}
           {...(nothing && { 'aria-describedby': nothing })}
         >
           <p

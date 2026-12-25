@@ -13,7 +13,12 @@ import {
   slotBackPools,
   slotPools,
 } from '@/utils/action-groups'
-import { alonePicks, alonePlan, aloneSelection } from '@/utils/alone-choices'
+import {
+  alonePicks,
+  alonePlan,
+  aloneSelection,
+  mayGoAlone,
+} from '@/utils/alone-choices'
 import { rechargeWords } from '@/utils/creature-words'
 import {
   damageChanges,
@@ -24,7 +29,12 @@ import { formulaTerms } from '@/utils/formulas'
 import { seatWords } from '@/utils/seat-words'
 import { activityAction, spellAction } from '@/utils/sheet-actions'
 import { finishedFromCard } from '@/utils/uses'
-import type { DamageTarget, OtherActivity, UseActions } from './types'
+import type {
+  ActionRows,
+  DamageTarget,
+  OtherActivity,
+  UseActions,
+} from './types'
 import type { AloneChoice } from '../../utils/types'
 import type { DescriptionOrigin } from '../description-actions/types'
 import type { DueDamage, MenuItem, RollChoice } from '@/features/rolling/types'
@@ -34,6 +44,7 @@ import type {
   TableDamagePlan,
   SheetActivity,
   SheetCast,
+  SheetConcentrationEffect,
   SheetForward,
   SheetSpell,
   SheetSpellSection,
@@ -91,8 +102,11 @@ const KINDS: Record<string, string> = {
  */
 export function viewOf(
   action: SheetAction,
-  spellbook: SheetSpellSection[],
-  using?: UseActions,
+  {
+    spellbook,
+    use: using,
+    held,
+  }: Pick<ActionRows, 'spellbook' | 'use' | 'held'>,
 ) {
   const healing =
     action.damage.length > 0 && action.damage.every(part => part.healing)
@@ -113,7 +127,7 @@ export function viewOf(
   return {
     healing,
     formula,
-    target: damageTarget(action, healing, off),
+    target: damageTarget(action, healing, off, held?.get(action.id)),
     types: [
       ...new Set(action.damage.flatMap(part => (part.type ? [part.type] : []))),
     ],
@@ -129,7 +143,7 @@ export function viewOf(
     off: {
       save: off && save,
       chip: off && chip,
-      damage: off && concentrationGone(action, using?.concentrating),
+      damage: off && concentrationGone(action, held),
     },
   }
 }
@@ -144,7 +158,8 @@ function chipsOf(action: SheetAction, formula: string, using?: UseActions) {
   const save = !!use && use.type === 'save' && !!action.save
   // An enchant activity is used through a chip of its own, as a utility is, its damage rolled here;
   // and so is one used as it is, from module 0.61.0 of any kind, as Cast. Damage this device sends
-  // on its own, from module 0.36.0, goes so rather than using it.
+  // on its own, from module 0.36.0, goes so rather than using it; and a number alone the game
+  // wouldn't make so (`madeAlone`) is rolled here, using nothing either.
   const damage =
     !!use &&
     use.type !== 'utility' &&
@@ -163,13 +178,9 @@ function chipsOf(action: SheetAction, formula: string, using?: UseActions) {
  */
 function concentrationGone(
   action: SheetAction,
-  concentrating: readonly string[] | undefined,
+  held: ActionRows['held'],
 ): boolean {
-  return (
-    action.concentration &&
-    !!concentrating &&
-    !concentrating.includes(action.id)
-  )
+  return action.concentration && !!held && !held.has(action.id)
 }
 
 /**
@@ -210,15 +221,26 @@ function spellActivities(
   spellbook: SheetSpellSection[],
 ): Omit<OtherActivity, 'key'>[] {
   if (!spellId) return []
-  const copy = spellbook
-    .flatMap(section => section.spells)
-    .find(spell => spell.id === spellId && spell.castFrom?.usable !== false)
-  const spell = copy && spellAction(copy)
+  const spell = spellCopyOf(spellId, spellbook)
   if (!spell) return []
   return (spell.activities ?? []).slice(1).map(activity => {
     const used = activityAction(spell, activity)
     return { activity, action: used, name: used.name, spellId }
   })
+}
+
+/**
+ * A spell an item casts, as an action of its own: the copy of it the Spells tab lists under the
+ * item. None while the item can't cast it.
+ */
+export function spellCopyOf(
+  spellId: string,
+  spellbook: SheetSpellSection[],
+): SheetAction | undefined {
+  const copy = spellbook
+    .flatMap(section => section.spells)
+    .find(spell => spell.id === spellId && spell.castFrom?.usable !== false)
+  return copy && spellAction(copy)
 }
 
 /**
@@ -639,13 +661,16 @@ function kindOf(action: SheetAction): string | undefined {
  * An action's damage or healing, read for rolling: each part's formula as dice and numbers, its
  * dice with what Foundry does with them, such as Great Weapon Fighting's 2d6r<=2. Unset when
  * there's none, or a formula is beyond reading, such as one with a function in it. From module
- * 0.36.0, where the game plans it on its own, its item and activity and that plan too; and from
- * item 139 that it goes so with nothing spent where its use's Cast is turned off (`free`).
+ * 0.36.0, where the game makes it on its own (`mayGoAlone`), its item and activity, its plan, and
+ * what the sheet says of its spell while it's held; and from item 139 that it goes so with nothing
+ * spent where its use's Cast is turned off (`free`).
+ * @param held - What the sheet says of the spell it is, while the character concentrates on it.
  */
 function damageTarget(
   action: SheetAction,
   healing: boolean,
   free: boolean,
+  held?: SheetConcentrationEffect,
 ): DamageTarget | undefined {
   if (action.damage.length === 0) return undefined
   const parts: DamageTarget['parts'] = []
@@ -657,6 +682,7 @@ function damageTarget(
   }
   // Its attack's activity, or else the one its row uses.
   const activity = action.attackId ?? action.activity?.id
+  const plan = action.tableDamage
   return {
     label: `${actionTitle(action)} ${healing ? 'healing' : 'damage'}`,
     parts,
@@ -665,18 +691,67 @@ function damageTarget(
     ...(action.attackId && {
       source: { item: action.id, activity: action.attackId },
     }),
-    ...(action.tableDamage &&
-      activity && {
+    ...(plan &&
+      activity &&
+      mayGoAlone(plan, held) && {
         alone: {
           item: action.id,
           activity,
-          plan: action.tableDamage,
+          plan,
+          ...(held && { held }),
           ...(free && { free: true as const }),
         },
         // Its row, for its choices, from module 0.41.0.
         action,
       }),
   }
+}
+
+/**
+ * A held spell's own damage or healing, to roll again with nothing cast or spent (ROADMAP items 191
+ * and 192): on its own wherever the game takes it (`free`), by the dice the game plans for the
+ * level the spell is held at, naming a slot of that level, left or not, which the game reads the
+ * level from and doesn't spend. So nothing is left to ask but a kind; and where it doesn't go to
+ * the game, the same dice are rolled here. Where the sheet doesn't say the level, as before module
+ * 0.63.0, or the character has no slots of it, it's the row's own dice, the level asked as ever.
+ * So it is where the level's dice would be rolled here and only the game can read them, as
+ * homebrew's (@item.level)d8. A cantrip and an item's copy have their own dice, and name no slot.
+ * @param spell - A spell the character concentrates on, as its row has it; of one an item casts,
+ *   its copy (`spellCopyOf`), as the item's row has none of its dice.
+ */
+export function againTarget(
+  spell: SheetAction,
+  {
+    spellbook,
+    held,
+    damage,
+  }: Pick<ActionRows, 'spellbook' | 'held' | 'damage'>,
+): DamageTarget | undefined {
+  const { target } = viewOf(spell, { spellbook, held })
+  const plan = target?.alone?.plan
+  if (!target?.alone || !plan) return target
+  const own = { ...target, alone: { ...target.alone, free: true as const } }
+  const level = held?.get(spell.id)?.level
+  const pool = slotPools(spell, spellbook)?.find(each => each.level === level)
+  if (!plan.choices || !pool) return own
+  const at = alonePlan(plan, alonePicks(spell, spellbook, { slot: pool.id }))
+  const alone = { ...own.alone, plan: at, slot: pool.id }
+  if (at.normal === plan.normal) return { ...own, alone }
+  const { parts, gameTotal } = damageRollOf(spell.name, {
+    use: '',
+    damage: at.normal,
+  })
+  const higher = {
+    ...own,
+    formula: at.normal.rolls.map(({ formula }) => formula).join(' + '),
+    // One whose kind its roller chooses is named by all of them, as the row names it.
+    parts: parts.map(({ type, terms }, index) => ({
+      type: type ?? spell.damage[index]?.type ?? null,
+      terms,
+    })),
+    alone,
+  }
+  return gameTotal && !damage.goesAlone(higher) ? own : higher
 }
 
 /**

@@ -335,6 +335,7 @@ function Inspiration({ inspired }: Readonly<{ inspired: boolean }>) {
       <button
         type='button'
         aria-label={label}
+        aria-haspopup='dialog'
         title={label}
         onClick={() => {
           setAsked(inspired ? 'use' : 'gain')

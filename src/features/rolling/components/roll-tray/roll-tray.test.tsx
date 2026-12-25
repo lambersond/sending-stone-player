@@ -44,6 +44,10 @@ const roll = (fields: Partial<LocalCheck> = {}): LocalCheck => ({
 const latestTotal = () =>
   screen.getByRole('status').querySelector('.size-12') as HTMLElement
 
+/** The least the latest roll's place in the banner is kept to be; '' where it isn't kept. */
+const leastTall = () =>
+  screen.getByRole('status').parentElement?.style.minHeight
+
 const damage = (fields: Partial<LocalDamage> = {}): LocalDamage => ({
   kind: 'damage',
   id: 'd1',
@@ -597,11 +601,20 @@ describe('components/character-sheet/roll-tray', () => {
 
         const status = screen.getByRole('status')
         expect(status).toHaveTextContent('At the table: 17 · Hit 2 of 3')
+        const targets = within(status).getByRole('list', { name: 'Targets' })
         expect(
-          within(within(status).getByRole('list', { name: 'Targets' }))
+          within(targets)
             .getAllByRole('listitem')
             .map(item => item.textContent),
         ).toEqual(['Goblin: Hit', 'Hobgoblin: Miss', 'A target: Hit'])
+        // A name too long for a line is broken to fit, which only this class does here (item 168):
+        // in the line, where a move of an item writes one, and among the targets.
+        expect(
+          within(status)
+            .getByText(/At the table/)
+            .closest('p'),
+        ).toHaveClass('wrap-anywhere')
+        expect(targets).toHaveClass('wrap-anywhere')
       })
 
       it('says nothing of whom an area attack hit where the Gamemaster shows no hits', () => {
@@ -1491,6 +1504,36 @@ describe('components/character-sheet/roll-tray', () => {
         use: { type: 'save' },
         damage: fire,
         ...fields,
+      })
+
+      // ROADMAP item 192: the banner is at the foot of the sheet, which comes down as it's shorter.
+      it('has the latest’s place as tall as it was while dice roll, or a use is on its way or yet to roll its damage', () => {
+        const tall = jest
+          .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+          .mockReturnValue(76)
+        const banner = (state: TableRollState, rolling = false) => (
+          <RollTray
+            rolls={[fireball]}
+            rolling={rolling}
+            table={table([[fireball.id, state]])}
+          />
+        )
+        const offered = used({ offer: true })
+        const { rerender } = render(banner(offered))
+        const seen = [leastTall()]
+        for (const each of [
+          banner(offered, true),
+          banner({ status: 'sending' }),
+          banner({ status: 'rolling' }),
+          banner(used()),
+          banner(offered),
+          banner(used({ damaged: true })),
+        ]) {
+          rerender(each)
+          seen.push(leastTall())
+        }
+        expect(seen).toEqual(['', '76px', '76px', '76px', '76px', '', ''])
+        tall.mockRestore()
       })
 
       it.each<[string, LocalUse, TableRollState, string]>([

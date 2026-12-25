@@ -1,4 +1,8 @@
 import type {
+  DescribedPress,
+  DescribedRoll,
+} from '../description-actions/types'
+import type {
   DamageSubject,
   MenuItem,
   MenuPoint,
@@ -49,4 +53,19 @@ export type CheckFrom = TextLink | ActivityRef
 export type Modifying = {
   target: RollTarget
   dc?: number
+}
+
+/** Dice in a description that are its row's own roll (ROADMAP item 191), as a press takes them. */
+export type RowLink = {
+  press: DescribedPress
+  /** The row's dice, as its number shows them, such as "1d4 + 4". */
+  formula: string
+  /**
+   * What rolls with nothing cast or used, where that isn't the text's own dice: a held spell's at
+   * the level it's held at, or a cantrip's number where it has grown past its text. Never for a
+   * plain roll.
+   */
+  roll?: DescribedRoll
+  /** What a press does, as its name ends with it, such as "cast False Life or roll healing". */
+  doing: string
 }

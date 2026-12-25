@@ -4,41 +4,37 @@ import { Facts } from '../action-info/facts'
 import { castAs, spellFacts } from '../action-info/utils'
 import { EnchantmentList } from '../enchantments/enchantment-list'
 import { SheetText } from '../sheet-text/sheet-text'
-import { metaOf, originOf } from './utils'
+import { describedRow } from './described-row'
+import { metaOf, originOf, viewOf } from './utils'
 import { itemSpellOf } from '@/utils/sheet-actions'
-import type { EntryLook } from './types'
+import type { ActionRows, EntryLook } from './types'
 import type { UsesSpending } from '../action-info/types'
-import type {
-  SheetAction,
-  SheetSpellSection,
-  SlotPool,
-} from '@/types/sending-stone'
+import type { SheetAction } from '@/types/sending-stone'
 
 /**
- * All there is to know of an action once it's open: what it is, its facts, its description. An
- * item listed for a spell it casts opens to the spell: in full, as the Spells tab has it, where it
- * lists it under the item.
+ * All there is to know of an action once it's open: what it is, its facts, its description, whose
+ * dice do as its row's number does where they're the same (ROADMAP item 191). An item listed for a
+ * spell it casts opens to the spell: in full, as the Spells tab has it, where it lists it under the
+ * item.
  */
 export function ActionDetails({
   action,
-  pools,
-  characterId,
-  spellbook,
+  view,
+  rows,
   look = {},
   spending,
 }: Readonly<{
   action: SheetAction
-  pools: SlotPool[] | null
-  characterId: string
-  /** The character's spells, among which the spell an item is listed for is found. */
-  spellbook: SheetSpellSection[]
+  /** As its row shows it. */
+  view: ReturnType<typeof viewOf>
+  rows: ActionRows
   look?: EntryLook
   /** Where its row's count is folded away in a narrow list, how its uses are spent from here. */
   spending?: UsesSpending
 }>) {
   const { cast } = action
   const spell = cast?.text
-    ? itemSpellOf(spellbook, action.id, {
+    ? itemSpellOf(rows.spellbook, action.id, {
         name:
           action.activityName ?? action.activities?.[0]?.name ?? action.name,
         text: cast.text,
@@ -55,7 +51,7 @@ export function ActionDetails({
       <Facts
         action={spell ? castAs(action, spell) : action}
         uses={look.uses}
-        pools={pools}
+        pools={view.pools}
         spending={spending}
         casting={!!spell}
         more={[
@@ -71,9 +67,12 @@ export function ActionDetails({
       {look.moves}
       {text && (
         <SheetText
-          characterId={characterId}
+          characterId={rows.characterId}
           hash={text}
-          origin={originOf(action, spell)}
+          origin={{
+            ...originOf(action, spell),
+            row: describedRow(action, view, rows),
+          }}
         />
       )}
     </>

@@ -140,6 +140,12 @@ const cureWounds = (fields: Partial<SheetUse['targets']> = {}) =>
     }),
   })
 
+/** A spell's save each turn, such as Spirit Guardians', after it's cast at its 1st-level slots. */
+const aura = spell('shield', 'Shield (Emanation Save)', 1, {
+  activity: use('save', { count: 1 }),
+  consumesSlot: false,
+})
+
 const warhammer = sheetAction({
   id: 'warhammer',
   name: 'Warhammer',
@@ -396,11 +402,6 @@ describe('components/character-sheet/use-picker', () => {
 
   it('uses an activity that spends no slot at the level chosen, one with none left too', async () => {
     const user = userEvent.setup()
-    // A spell's save each turn, such as Spirit Guardians', after it's cast at its 1st-level slots.
-    const aura = spell('shield', 'Shield (Emanation Save)', 1, {
-      activity: use('save', { count: 1 }),
-      consumesSlot: false,
-    })
     const { onPick } = renderPicker(using(aura))
 
     const levels = screen.getByRole('radiogroup', { name: 'At level' })
@@ -430,6 +431,19 @@ describe('components/character-sheet/use-picker', () => {
       targets: [fight.combatants[0]],
       slot: 'spell2',
     })
+  })
+
+  // ROADMAP item 192: a later roll, at the slot its spell was cast with, while it has it still.
+  it.each([
+    ['at the slot it’s told to', 'spell3', '3rd'],
+    ['as ever, told one it doesn’t offer', 'spell9', '1st'],
+  ])('starts %s', (_, startAt, level) => {
+    renderPicker({ ...using(aura), startAt })
+    expect(chips('At level').find(([, chosen]) => chosen === 'true')).toEqual([
+      level,
+      'true',
+      false,
+    ])
   })
 
   /** Every slot of a spellbook spent. */
@@ -1457,6 +1471,17 @@ describe('components/character-sheet/use-picker', () => {
       )
       await user.click(screen.getByRole('button', { name: 'Cast' }))
       expect(onPick).toHaveBeenCalledWith({ targets: [], slot: 'spell2' })
+    })
+
+    // ROADMAP item 192: such as a later roll of it, at the level it was cast at.
+    it('starts at the level it’s told to', () => {
+      const picking = { ...using(wand), startAt: 'spell2' }
+      renderPicker(picking, { combat: null, casts })
+      expect(chips('Cast at').map(([, checked]) => checked)).toEqual([
+        'false',
+        'true',
+        'false',
+      ])
     })
 
     it('casts at its own level unless another is chosen, saying so', async () => {

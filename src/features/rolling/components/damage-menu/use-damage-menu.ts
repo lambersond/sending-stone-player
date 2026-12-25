@@ -13,11 +13,15 @@ import type {
  */
 export function useDamageMenu(): {
   open: (anchor: HTMLElement, subject: DamageSubject, point?: MenuPoint) => void
+  close: () => void
   dialogs: ReactNode
 } {
   const [menu, setMenu] = useState<DamageMenu>()
   const [modifying, setModifying] = useState<DamageSubject>()
   const choose = (subject: DamageSubject, choice: RollChoice) => {
+    // Focus goes back to what it was opened from, as an item's menu gives it back (`ItemMenu`),
+    // for what goes from the page with it to hand it on.
+    menu?.anchor.focus({ preventScroll: true })
     setMenu(undefined)
     switch (choice) {
       case 'critical': {
@@ -45,6 +49,7 @@ export function useDamageMenu(): {
   })
   return {
     open: (anchor, subject, point) => setMenu({ anchor, subject, point }),
+    close: () => setMenu(undefined),
     dialogs,
   }
 }
