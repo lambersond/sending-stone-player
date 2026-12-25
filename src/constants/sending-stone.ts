@@ -743,6 +743,11 @@ export const ATTACK_MODE = /^[A-Za-z][\w-]{0,31}$/
 export const COMMANDS_HOLD = 20_000
 export const COMMANDS_CHECK_EVERY = 500
 export const COMMANDS_COLD_WAIT = 10_000
+/**
+ * How long a held fetch waits before it checks again where what it found can't be handed over: that
+ * took several statements to learn, and may stay for hours, as a dish the module can't read does.
+ */
+export const COMMANDS_CHECK_AGAIN = 1000
 /** When rolls are turned off for the campaign, how long before the module asks again. */
 export const COMMANDS_OFF_WAIT = 60_000
 /**

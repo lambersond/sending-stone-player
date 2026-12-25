@@ -1,6 +1,7 @@
 import { isQuietLook, quietWaitFor } from './utils'
 import { BRIDGE_SWITCHES } from '@/constants/features'
 import {
+  COMMANDS_CHECK_AGAIN,
   COMMANDS_CHECK_EVERY,
   COMMANDS_COLD_WAIT,
   COMMANDS_HOLD,
@@ -298,7 +299,8 @@ function claimAll(
  * comes, so it reaches the game at once, or until the hold is over; answered early, with none,
  * where a character opened or closed meanwhile, another page has said hello since this one, or the
  * fetch was given up on. Each time round it only looks whether any of that has happened, and nearly
- * always nothing has.
+ * always nothing has. After a look that found something, but nothing to answer with, the next waits
+ * longer.
  * @param began - The characters open as the fetch began.
  */
 async function holdForCommands(
@@ -315,10 +317,8 @@ async function holdForCommands(
       waits && (await answerWaiting(request, headers, held, began))
     if (answered) return answered
     if (Date.now() >= until) break
-    await pause(
-      Math.min(COMMANDS_CHECK_EVERY, until - Date.now()),
-      request.signal,
-    )
+    const next = waits ? COMMANDS_CHECK_AGAIN : COMMANDS_CHECK_EVERY
+    await pause(Math.min(next, until - Date.now()), request.signal)
   }
   return answer(headers, [], began)
 }
