@@ -1,6 +1,7 @@
 import { follow } from './lifecycle'
 import { CHECK_EVERY, FOLLOW_FOR } from '@/constants/lifecycle'
-import { advance, respond } from '@/utils/test-utils'
+import { POLL_GIVE_UP } from '@/constants/polling'
+import { advance, hanging, respond } from '@/utils/test-utils'
 import type { RollRequestInput } from '@/types/roll'
 
 const api = '/api/characters/char-1'
@@ -118,6 +119,54 @@ describe('utils/lifecycle, follow', () => {
       status: 'lost',
       requestId: 'req-ice',
     })
+  })
+  it('gives up on a question about a roll whose answer never ends, and asks again', async () => {
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(202, { id: 'req-hp' }))
+      .mockImplementationOnce(async (_, init) => ({
+        ...respond(200),
+        json: () => hanging(init?.signal),
+      }))
+      .mockResolvedValue(respond(200, { id: 'req-hp', status: 'done' }))
+    const update = jest.fn()
+
+    void follow(api, fall, new AbortController().signal, update, jest.fn())
+    await advance(CHECK_EVERY + POLL_GIVE_UP + CHECK_EVERY - 1)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(update).not.toHaveBeenCalled()
+
+    await advance(1)
+    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(update.mock.calls).toEqual([
+      [{ id: 'req-hp', status: 'done', requestId: 'req-hp' }],
+    ])
+  })
+  it('never gives up on sending a roll, however long the app takes to answer', async () => {
+    let answer: ((response: Response) => void) | undefined
+    jest
+      .mocked(fetch)
+      .mockImplementationOnce((_, init) =>
+        Promise.race([
+          hanging(init?.signal),
+          new Promise<Response>(resolve => {
+            answer = resolve
+          }),
+        ]),
+      )
+      .mockResolvedValue(respond(200, { id: 'req-hp', status: 'done' }))
+    const update = jest.fn()
+
+    void follow(api, fall, new AbortController().signal, update, jest.fn())
+    await advance(POLL_GIVE_UP * 20)
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(update).not.toHaveBeenCalled()
+
+    answer?.(respond(202, { id: 'req-hp' }))
+    await advance(CHECK_EVERY)
+    expect(update.mock.calls).toEqual([
+      [{ id: 'req-hp', status: 'done', requestId: 'req-hp' }],
+    ])
   })
   it('settles a request the game answered though its callback throws on it, asked after once, not once a second (ROADMAP item 44)', async () => {
     jest

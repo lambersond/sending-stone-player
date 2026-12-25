@@ -5,6 +5,7 @@ import {
   SETTLED,
 } from '@/constants/lifecycle'
 import { MAX_ROLL_LABEL } from '@/constants/sending-stone'
+import { questionSignal } from '@/utils/polling'
 import type {
   RollRequestInput,
   TableRollState,
@@ -85,7 +86,8 @@ export async function follow(
  * Send a roll to the game: the id the app took it under, as its answer gives it; or, where the
  * app didn't take it, or couldn't be reached, nothing, with why told to `update`; or, where it
  * took it but its answer names no id, nothing, with it told as made, unfollowed: it went to the
- * game, and there's no id to follow it by.
+ * game, and there's no id to follow it by. However long the app takes to answer, it's never given
+ * up on: it may have been taken, and its player, told it wasn't, would send it twice.
  */
 async function post(
   api: string,
@@ -130,8 +132,8 @@ async function takenId(response: Response): Promise<string | undefined> {
  * Ask once after a roll sent, telling `update` where it stands: whether it's made, or given up on
  * (`settled`); one this page can't see any more (`gone`); one the game took too long to make,
  * which may still be made (`late`); from module 0.44.0, one the game holds asking for the dice of
- * a later roll in its run (`held`); or else, or where the app couldn't be asked, one to ask after
- * again (`again`).
+ * a later roll in its run (`held`); or else, or where the app couldn't be asked or hasn't answered
+ * for too long (`questionSignal`), one to ask after again (`again`).
  */
 async function look(
   api: string,
@@ -139,10 +141,11 @@ async function look(
   signal: AbortSignal,
   update: (state: TableRollState) => void,
 ): Promise<'settled' | 'gone' | 'late' | 'held' | 'again'> {
+  const question = questionSignal(signal, 0)
   try {
     const response = await fetch(`${api}/rolls/${id}`, {
       cache: 'no-store',
-      signal,
+      signal: question.signal,
     })
     // A roll this page can't see any more, such as once signed out, is given up on.
     if (response.status === 401 || response.status === 404) return 'gone'
@@ -175,6 +178,8 @@ async function look(
   } catch {
     // Asked again next time.
     return 'again'
+  } finally {
+    question.over()
   }
 }
 
