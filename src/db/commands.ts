@@ -50,6 +50,14 @@ export function madeBy(seat: RollSeat): Prisma.RollRequestWhereInput {
   return { characterId: seat.characterId ?? '' }
 }
 
+/** The rolls, and all else a seat sends, that wait for the module's fetch and haven't run out. */
+export function rollsWaiting(now: number): Prisma.RollRequestWhereInput {
+  return {
+    status: 'pending',
+    createdAt: { gt: ago(now, ROLL_PENDING_FOR) },
+  }
+}
+
 /**
  * A seat's rolls and moves on their way: waiting to be fetched, or fetched and not answered. Its
  * removals too, from module 0.33.0.
@@ -57,7 +65,7 @@ export function madeBy(seat: RollSeat): Prisma.RollRequestWhereInput {
 export function onItsWay(now: number): Prisma.RollRequestWhereInput {
   return {
     OR: [
-      { status: 'pending', createdAt: { gt: ago(now, ROLL_PENDING_FOR) } },
+      rollsWaiting(now),
       { status: 'claimed', claimedAt: { gt: ago(now, ROLL_ANSWER_WITHIN) } },
     ],
   }

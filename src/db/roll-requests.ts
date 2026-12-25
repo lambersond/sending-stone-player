@@ -8,14 +8,21 @@ import {
   OPEN_WITHIN,
   PLAYERS_PRESENT_FOR,
   PLAYERS_SEEN_EVERY,
-  ROLL_PENDING_FOR,
   ROLLS_IN_FLIGHT,
   ROLLS_PER_MINUTE,
   TABLE_SEEN_EVERY,
 } from '@/constants/sending-stone'
 import { closePrompt } from '@/db/campaign-events'
 import { createCoinsRequest } from '@/db/coins'
-import { ago, COUNTED, due, holdCommand, madeBy, onItsWay } from '@/db/commands'
+import {
+  ago,
+  COUNTED,
+  due,
+  holdCommand,
+  madeBy,
+  onItsWay,
+  rollsWaiting,
+} from '@/db/commands'
 import { FOUNDRY_ID } from '@/db/constants'
 import { recordDishResult } from '@/db/cookbook'
 import { rollDiceAsks, withHeldTime } from '@/db/dice-asks'
@@ -496,14 +503,6 @@ export async function getRollRequestView(
     held: heldTime(asks, now),
     waiting: waitsOnDice(asks, now),
   })
-}
-
-/** The rolls, and all else a seat sends, that wait for the module's fetch and haven't run out. */
-export function rollsWaiting(now: number): Prisma.RollRequestWhereInput {
-  return {
-    status: 'pending',
-    createdAt: { gt: ago(now, ROLL_PENDING_FOR) },
-  }
 }
 
 /**
