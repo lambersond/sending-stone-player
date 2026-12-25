@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { useRouter } from 'next/navigation'
 import { useTableView } from './use-table-view'
-import { POLL_INTERVAL, READ_AGAIN_AFTER } from '@/constants/polling'
+import { POLL_BUSY_INTERVAL, READ_AGAIN_AFTER } from '@/constants/polling'
 import { advance, respond } from '@/utils/test-utils'
 import type { TableView } from '@/types/table'
 
@@ -50,7 +50,7 @@ describe('hooks/use-table-view', () => {
       connection: 'live',
       readAgain: expect.any(Function),
     })
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
 
     expect(fetch).toHaveBeenCalledWith(
       '/api/characters/char-1/table?version=3&live=1',
@@ -62,7 +62,7 @@ describe('hooks/use-table-view', () => {
     expect(result.current.view).toBe(newer)
 
     jest.mocked(fetch).mockResolvedValueOnce(respond(204))
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
 
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=4&live=0',
@@ -82,14 +82,14 @@ describe('hooks/use-table-view', () => {
       }),
     )
 
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1&rolls=skill%2Csave',
       expect.anything(),
     )
 
     jest.mocked(fetch).mockResolvedValueOnce(respond(204))
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=4&live=0',
       expect.anything(),
@@ -111,14 +111,14 @@ describe('hooks/use-table-view', () => {
     )
 
     // Without it the server, which compares it too, never says nothing is new.
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/campaigns/c1/characters/balin/table?version=3&live=1&rolls=skill&gm=made',
       expect.anything(),
     )
 
     jest.mocked(fetch).mockResolvedValueOnce(respond(204))
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/campaigns/c1/characters/balin/table?version=4&live=0&gm=update',
       expect.anything(),
@@ -137,12 +137,12 @@ describe('hooks/use-table-view', () => {
     )
 
     // Without it the server, which compares it too, never says nothing is new.
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1&gmrolls=key-1',
       expect.anything(),
     )
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=4&live=0&gmrolls=key-2',
       expect.anything(),
@@ -155,18 +155,18 @@ describe('hooks/use-table-view', () => {
     renderHook(() => useTableView('/api/characters/char-1', initial))
 
     // Without it the server, which compares it too, never says nothing is new once moves are on.
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1',
       expect.anything(),
     )
     jest.mocked(fetch).mockResolvedValueOnce(respond(200, newer))
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=4&live=0&moves=1',
       expect.anything(),
     )
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=4&live=0',
       expect.anything(),
@@ -189,7 +189,7 @@ describe('hooks/use-table-view', () => {
       useTableView('/api/characters/char-1', start),
     )
 
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
 
     expect(fetch).toHaveBeenCalledWith(
       '/api/characters/char-1/table?version=3&live=1&sheet=2026-10-05T12%3A00%3A00.000Z',
@@ -211,13 +211,13 @@ describe('hooks/use-table-view', () => {
         sheetVersion: 'v2',
       }),
     )
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(result.current.view.sheet).toBe(changed)
 
     jest
       .mocked(fetch)
       .mockResolvedValueOnce(respond(200, { ...newer, version: 6 }))
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=5&live=0&sheet=v2',
       expect.anything(),
@@ -235,16 +235,16 @@ describe('hooks/use-table-view', () => {
       useTableView('/api/characters/char-1', initial),
     )
 
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(result.current.connection).toBe('reconnecting')
 
-    await advance(POLL_INTERVAL * 2 - 1)
+    await advance(POLL_BUSY_INTERVAL * 2 - 1)
     expect(fetch).toHaveBeenCalledTimes(1)
     await advance(1)
     expect(fetch).toHaveBeenCalledTimes(2)
     expect(result.current.connection).toBe('reconnecting')
 
-    await advance(POLL_INTERVAL * 4)
+    await advance(POLL_BUSY_INTERVAL * 4)
     expect(fetch).toHaveBeenCalledTimes(3)
     expect(result.current.connection).toBe('live')
   })
@@ -253,8 +253,8 @@ describe('hooks/use-table-view', () => {
     jest.mocked(fetch).mockResolvedValue(respond(status))
     renderHook(() => useTableView('/api/characters/char-1', initial))
 
-    await advance(POLL_INTERVAL)
-    await advance(POLL_INTERVAL * 10)
+    await advance(POLL_BUSY_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL * 10)
 
     expect(refresh).toHaveBeenCalledTimes(1)
     expect(fetch).toHaveBeenCalledTimes(1)
@@ -266,13 +266,13 @@ describe('hooks/use-table-view', () => {
       useTableView('/api/characters/char-1', initial),
     )
 
-    await advance(POLL_INTERVAL - 1)
+    await advance(POLL_BUSY_INTERVAL - 1)
     act(() => result.current.readAgain())
     await advance(0)
     expect(fetch).toHaveBeenCalledTimes(1)
     await advance(READ_AGAIN_AFTER)
     expect(fetch).toHaveBeenCalledTimes(2)
-    await advance(POLL_INTERVAL - 1)
+    await advance(POLL_BUSY_INTERVAL - 1)
     expect(fetch).toHaveBeenCalledTimes(2)
     await advance(1)
     expect(fetch).toHaveBeenCalledTimes(3)
@@ -285,7 +285,7 @@ describe('hooks/use-table-view', () => {
           answer = resolve
         }),
     )
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenCalledTimes(4)
     act(() => result.current.readAgain())
     await advance(0)
@@ -300,7 +300,7 @@ describe('hooks/use-table-view', () => {
     renderHook(() => useTableView('/api/characters/char-1', initial))
 
     visibility = 'hidden'
-    await advance(POLL_INTERVAL * 3)
+    await advance(POLL_BUSY_INTERVAL * 3)
     expect(fetch).not.toHaveBeenCalled()
 
     visibility = 'visible'
@@ -320,7 +320,7 @@ describe('hooks/use-table-view', () => {
       useTableView('/api/characters/char-1', initial),
     )
 
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     unmount()
 
     expect(request?.signal?.aborted).toBe(true)
@@ -339,7 +339,7 @@ describe('hooks/use-table-view', () => {
       useTableView('/api/characters/char-1', initial),
     )
 
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     unmount()
     await advance(0)
 
@@ -373,12 +373,12 @@ describe('hooks/use-table-view, typing in their own dice, from module 0.32.0', (
       .mockResolvedValueOnce(respond(204))
     renderHook(() => useTableView('/api/characters/char-1', typing))
 
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1&typed=1',
       expect.anything(),
     )
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1',
       expect.anything(),
@@ -408,17 +408,17 @@ describe('hooks/use-table-view, removing items, from module 0.33.0', () => {
     renderHook(() => useTableView('/api/characters/char-1', initial))
 
     // Without it the server, which compares it too, never says nothing is new once removals are.
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1',
       expect.anything(),
     )
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1&removes=1',
       expect.anything(),
     )
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1',
       expect.anything(),
@@ -449,17 +449,17 @@ describe('hooks/use-table-view, favorites, from module 0.37.0', () => {
 
     // Without it, a page answered 204 would go on offering favorites once its game stopped
     // fetching.
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1',
       expect.anything(),
     )
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1&favorites=1',
       expect.anything(),
     )
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1',
       expect.anything(),
@@ -475,8 +475,8 @@ describe('hooks/use-table-view, favorites, from module 0.37.0', () => {
       .mockResolvedValueOnce(respond(204))
     renderHook(() => useTableView('/api/characters/char-1', initial))
 
-    await advance(POLL_INTERVAL)
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1&removes=1&favorites=1',
       expect.anything(),
@@ -507,17 +507,17 @@ describe("hooks/use-table-view, a player's own effects, from module 0.39.0", () 
 
     // Without it, a page answered 204 would go on offering the controls once its game stopped
     // fetching, or its campaign's switch went off.
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1',
       expect.anything(),
     )
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1&effects=1',
       expect.anything(),
     )
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1',
       expect.anything(),
@@ -533,8 +533,8 @@ describe("hooks/use-table-view, a player's own effects, from module 0.39.0", () 
       .mockResolvedValueOnce(respond(204))
     renderHook(() => useTableView('/api/characters/char-1', initial))
 
-    await advance(POLL_INTERVAL)
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1&favorites=1&effects=1',
       expect.anything(),
@@ -551,17 +551,17 @@ describe("hooks/use-table-view, a player's own effects, from module 0.39.0", () 
 
     // Without it, a page answered 204 would go on offering Change and Return once its game
     // stopped fetching, or its campaign's switch went off.
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1',
       expect.anything(),
     )
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1&wildshape=1',
       expect.anything(),
     )
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1',
       expect.anything(),
@@ -579,8 +579,8 @@ describe("hooks/use-table-view, a player's own effects, from module 0.39.0", () 
 
     // Without it, a page answered 204 would go on offering the hit points' editor once its game
     // stopped fetching, or its campaign's switch went off.
-    await advance(POLL_INTERVAL)
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1&wildshape=1&hitpoints=1',
       expect.anything(),
@@ -602,8 +602,8 @@ describe("hooks/use-table-view, a player's own effects, from module 0.39.0", () 
 
     // Without it, a page answered 204 would go on offering Add or remove once its game stopped
     // fetching, or its campaign's switch went off.
-    await advance(POLL_INTERVAL)
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1&hitpoints=1&coins=1',
       expect.anything(),
@@ -619,8 +619,8 @@ describe("hooks/use-table-view, a player's own effects, from module 0.39.0", () 
       .mockResolvedValueOnce(respond(204))
     renderHook(() => useTableView('/api/characters/char-1', initial))
 
-    await advance(POLL_INTERVAL)
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       '/api/characters/char-1/table?version=3&live=1&effects=1&wildshape=1',
       expect.anything(),

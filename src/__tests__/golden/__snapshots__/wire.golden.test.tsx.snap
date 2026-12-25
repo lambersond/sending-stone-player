@@ -125,6 +125,14 @@ exports[`rolls from the pane a companion's own view, then its attack, at its own
     "headers": {},
     "method": "GET",
     "signal": true,
+    "url": "/api/characters/char-1/companions/wolfBrakka/table?version=7&live=1&rolls=attack%2Cdamage%2Cuse%2CitemDamage%2Crecharge%3Bmodifiers",
+  },
+  {
+    "body": undefined,
+    "cache": "no-store",
+    "headers": {},
+    "method": "GET",
+    "signal": true,
     "url": "/api/characters/char-1/companions/wolfBrakka/rolls/req-1",
   },
 ]
@@ -623,11 +631,11 @@ exports[`the journal backs off while reads fail, and stops once the book is gone
   ],
   "times": [
     0,
+    1000,
     3000,
-    9000,
-    21000,
-    45000,
-    75000,
+    7000,
+    15000,
+    31000,
   ],
 }
 `;
@@ -975,12 +983,12 @@ exports[`the table poll backs off while the server fails, then stops and refresh
 {
   "refreshed": 1,
   "times": [
+    1000,
     3000,
-    9000,
-    21000,
-    45000,
-    75000,
-    105000,
+    7000,
+    15000,
+    31000,
+    61000,
   ],
 }
 `;

@@ -1,9 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { POLL_INTERVAL, POLL_MOST_DELAY } from '@/constants/polling'
 import { useReadAgain } from '@/hooks/use-read-again'
-import { retryDelay } from '@/utils/polling'
+import { pollDelay, questionSignal } from '@/utils/polling'
 import { rollsKey } from '@/utils/requests/availability'
 import { seenQuery } from '@/utils/seen-query'
 import type { CompanionView, Connection } from '@/types/table'
@@ -29,8 +28,9 @@ function queryOf(view: CompanionView | undefined): URLSearchParams {
 
 /**
  * Keep a companion's view current for its pane (module 0.36.0), as a character's table view is
- * kept: asked for once as the pane mounts, at once whenever the pane is shown again, then every few
- * seconds while it's shown, and never while it's hidden, nor while the page is in the background.
+ * kept: asked for once as the pane mounts, at once whenever the pane is shown again, then at the
+ * table's own pace while it's shown (`pollDelay`), and never while it's hidden, nor while the page
+ * is in the background.
  * While the server can't be reached it says it's reconnecting, and backs off as the table's poll
  * does. A sheet left out is the one the pane has already. Once its API answers 404, the companion
  * is no longer the seat's character's, or the seat's own: it's gone, and asked for no more, its
@@ -66,13 +66,16 @@ export function useCompanionView(
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
+    // When the view last changed, or the pane was shown or its page come back to.
+    let changedAt = Date.now()
 
     const poll = async () => {
+      const question = questionSignal(controller.signal, failures)
       try {
         const query = queryOf(held.current).toString()
         const response = await fetch(
           query ? `${api}/table?${query}` : `${api}/table`,
-          { cache: 'no-store', signal: controller.signal },
+          { cache: 'no-store', signal: question.signal },
         )
         answered.current = true
         if (response.status === 404) {
@@ -94,6 +97,7 @@ export function useCompanionView(
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
         if (response.status === 200) {
           const next = (await response.json()) as CompanionView
+          changedAt = Date.now()
           const kept =
             next.sheet === undefined && next.sheetVersion !== undefined
               ? { ...next, sheet: held.current?.sheet }
@@ -108,6 +112,8 @@ export function useCompanionView(
         if (controller.signal.aborted) return
         failures += 1
         setConnection('reconnecting')
+      } finally {
+        question.over()
       }
     }
 
@@ -115,7 +121,7 @@ export function useCompanionView(
       timer = undefined
       if (document.visibilityState !== 'hidden') await poll()
       if (!active || stopped.current || controller.signal.aborted) return
-      const wait = paced(retryDelay(POLL_INTERVAL, failures, POLL_MOST_DELAY))
+      const wait = paced(pollDelay(Date.now() - changedAt, failures))
       timer = setTimeout(tick, wait)
     }
 
@@ -129,7 +135,9 @@ export function useCompanionView(
     const paced = pace(controller.signal, readNow)
 
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') readNow()
+      if (document.visibilityState !== 'visible') return
+      changedAt = Date.now()
+      readNow()
     }
 
     void tick()

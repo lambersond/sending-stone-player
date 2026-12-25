@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { useCompanionView } from './use-companion-view'
-import { POLL_INTERVAL, READ_AGAIN_AFTER } from '@/constants/polling'
+import { POLL_BUSY_INTERVAL, READ_AGAIN_AFTER } from '@/constants/polling'
 import { mockCompanionSheet, mockCompanionView } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
 import { advance, respond } from '@/utils/test-utils'
@@ -45,7 +45,7 @@ describe('hooks/use-companion-view', () => {
       signal: expect.any(AbortSignal),
     })
 
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
 
     const url = new URL(
       jest.mocked(fetch).mock.lastCall?.[0] as string,
@@ -76,7 +76,7 @@ describe('hooks/use-companion-view', () => {
       ),
     )
     renderHook(() => useCompanionView(API, { active: true }))
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
 
     expect(fetch).toHaveBeenLastCalledWith(
       `${API}/table?version=7&live=0`,
@@ -93,7 +93,7 @@ describe('hooks/use-companion-view', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(result.current.view?.version).toBe(7)
 
-    await advance(POLL_INTERVAL * 4)
+    await advance(POLL_BUSY_INTERVAL * 4)
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
@@ -109,13 +109,13 @@ describe('hooks/use-companion-view', () => {
     await advance(0)
     expect(fetch).toHaveBeenCalledTimes(2)
 
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenCalledTimes(3)
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenCalledTimes(4)
 
     rerender({ active: false })
-    await advance(POLL_INTERVAL * 3)
+    await advance(POLL_BUSY_INTERVAL * 3)
     expect(fetch).toHaveBeenCalledTimes(4)
   })
 
@@ -132,12 +132,12 @@ describe('hooks/use-companion-view', () => {
     expect(fetch).toHaveBeenCalledTimes(2)
     await advance(READ_AGAIN_AFTER)
     expect(fetch).toHaveBeenCalledTimes(3)
-    await advance(POLL_INTERVAL - 1)
+    await advance(POLL_BUSY_INTERVAL - 1)
     expect(fetch).toHaveBeenCalledTimes(3)
 
     rerender({ active: false })
     act(() => result.current.readAgain())
-    await advance(POLL_INTERVAL * 2)
+    await advance(POLL_BUSY_INTERVAL * 2)
     expect(fetch).toHaveBeenCalledTimes(3)
   })
 
@@ -147,7 +147,7 @@ describe('hooks/use-companion-view', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
 
     visibility = 'hidden'
-    await advance(POLL_INTERVAL * 2)
+    await advance(POLL_BUSY_INTERVAL * 2)
     expect(fetch).toHaveBeenCalledTimes(1)
 
     visibility = 'visible'
@@ -172,7 +172,7 @@ describe('hooks/use-companion-view', () => {
     await advance(0)
     expect(result.current.view?.sheet).toEqual(sheet)
 
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
 
     expect(result.current.view?.version).toBe(8)
     expect(result.current.view?.sheet).toEqual(sheet)
@@ -187,7 +187,7 @@ describe('hooks/use-companion-view', () => {
     await advance(0)
     expect(result.current.gone).toBe(false)
 
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
 
     expect(result.current.gone).toBe(true)
     expect(result.current.view).toMatchObject({
@@ -197,14 +197,14 @@ describe('hooks/use-companion-view', () => {
     })
     expect(result.current.view?.rollsToTable).toBeUndefined()
 
-    await advance(POLL_INTERVAL * 3)
+    await advance(POLL_BUSY_INTERVAL * 3)
     expect(fetch).toHaveBeenCalledTimes(2)
   })
 
   it('asks no more once signed out', async () => {
     jest.mocked(fetch).mockResolvedValueOnce(respond(401))
     const { result } = renderHook(() => useCompanionView(API, { active: true }))
-    await advance(POLL_INTERVAL * 3)
+    await advance(POLL_BUSY_INTERVAL * 3)
     // Nor as a roll ends.
     act(() => result.current.readAgain())
     await advance(READ_AGAIN_AFTER)
@@ -228,13 +228,13 @@ describe('hooks/use-companion-view', () => {
     expect(result.current.connection).toBe('reconnecting')
     expect(result.current.view).toBeUndefined()
 
-    await advance(POLL_INTERVAL * 2 - 1)
+    await advance(POLL_BUSY_INTERVAL * 2 - 1)
     expect(fetch).toHaveBeenCalledTimes(1)
     await advance(1)
     expect(fetch).toHaveBeenCalledTimes(2)
     expect(result.current.connection).toBe('reconnecting')
 
-    await advance(POLL_INTERVAL * 4)
+    await advance(POLL_BUSY_INTERVAL * 4)
     expect(fetch).toHaveBeenCalledTimes(3)
     expect(result.current.connection).toBe('live')
     expect(result.current.view?.version).toBe(7)
@@ -253,7 +253,7 @@ describe('hooks/use-companion-view', () => {
       await advance(0)
       expect(result.current.connection).toBe('reconnecting')
 
-      await advance(POLL_INTERVAL * 20)
+      await advance(POLL_BUSY_INTERVAL * 20)
 
       expect(fetch).toHaveBeenCalledTimes(2)
       expect(result.current.connection).toBe('live')

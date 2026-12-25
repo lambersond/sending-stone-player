@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { POLL_INTERVAL, POLL_MOST_DELAY } from '@/constants/polling'
+import { POLL_BUSY_INTERVAL } from '@/constants/polling'
 import { seenOf, tableQuery } from '@/features/table/utils/table-query'
 import { useReadAgain } from '@/hooks/use-read-again'
-import { retryDelay } from '@/utils/polling'
+import { pollDelay, questionSignal } from '@/utils/polling'
 import type { TableView, Connection } from '@/types/table'
 
 /**
  * Keep a character's view of its campaign current by polling for changes, including the
- * Gamemaster's game going offline or coming back. Polling pauses while the
- * page is in the background and catches up as soon as it is back. As a roll the game answered
+ * Gamemaster's game going offline or coming back: more often while the table is busy (`pollDelay`).
+ * Polling pauses while the page is in the background and catches up as soon as it is back, and a
+ * question that hangs is given up on and asked again. As a roll the game answered
  * ends (ROADMAP item 39), or a move sent from the party sheet over it (item 43), `readAgain` reads
  * it at once, or as soon as a read on its way has come, and once more a moment later, for the sheet
  * the game sends a moment after its answer.
@@ -28,14 +29,17 @@ export function useTableView(api: string, initial: TableView) {
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
+    // When the view last changed, or the page was opened or come back to.
+    let changedAt = Date.now()
     let stopped = false
 
     const poll = async () => {
+      const question = questionSignal(controller.signal, failures)
       try {
         const query = tableQuery(seen.current)
         const response = await fetch(`${api}/table?${query}`, {
           cache: 'no-store',
-          signal: controller.signal,
+          signal: question.signal,
         })
         if (response.status === 401 || response.status === 404) {
           // Signed out, the character was removed, or it left the Gamemaster's campaign: let the
@@ -47,6 +51,7 @@ export function useTableView(api: string, initial: TableView) {
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
         if (response.status === 200) {
           const next = (await response.json()) as TableView
+          changedAt = Date.now()
           seen.current = seenOf(next)
           // A sheet left out is the one this page already has.
           setView(held =>
@@ -61,6 +66,8 @@ export function useTableView(api: string, initial: TableView) {
         if (controller.signal.aborted) return
         failures += 1
         setConnection('reconnecting')
+      } finally {
+        question.over()
       }
     }
 
@@ -68,7 +75,7 @@ export function useTableView(api: string, initial: TableView) {
       timer = undefined
       if (document.visibilityState !== 'hidden') await poll()
       if (stopped || controller.signal.aborted) return
-      const wait = paced(retryDelay(POLL_INTERVAL, failures, POLL_MOST_DELAY))
+      const wait = paced(pollDelay(Date.now() - changedAt, failures))
       timer = setTimeout(tick, wait)
     }
 
@@ -82,10 +89,12 @@ export function useTableView(api: string, initial: TableView) {
     const paced = pace(controller.signal, readNow)
 
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') readNow()
+      if (document.visibilityState !== 'visible') return
+      changedAt = Date.now()
+      readNow()
     }
 
-    timer = setTimeout(tick, POLL_INTERVAL)
+    timer = setTimeout(tick, POLL_BUSY_INTERVAL)
     document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
       controller.abort()

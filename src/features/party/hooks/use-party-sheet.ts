@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { POLL_INTERVAL, POLL_MOST_DELAY } from '@/constants/polling'
-import { retryDelay } from '@/utils/polling'
+import { POLL_BUSY_INTERVAL } from '@/constants/polling'
+import { pollDelay, questionSignal } from '@/utils/polling'
 import { seenQuery } from '@/utils/seen-query'
 import type { PartyState } from '@/features/party/types'
 import type { PartyView } from '@/types/party'
@@ -43,13 +43,16 @@ export function usePartySheet(
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
+    // When the view last changed, or the sheet was opened or its page come back to.
+    let changedAt = Date.now()
     let stopped = false
 
     const poll = async () => {
+      const question = questionSignal(controller.signal, failures)
       try {
         const response = await fetch(`${api}${queryOf(seen.current)}`, {
           cache: 'no-store',
-          signal: controller.signal,
+          signal: question.signal,
         })
         if (response.status === 401) {
           // Signed out, as in another tab, or once the session lapsed: nothing was taken away in
@@ -68,6 +71,7 @@ export function usePartySheet(
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
         if (response.status === 200) {
           const next = (await response.json()) as PartyView
+          changedAt = Date.now()
           const held = seen.current
           // A sheet left out is the one this page already has.
           const merged =
@@ -85,6 +89,8 @@ export function usePartySheet(
         if (controller.signal.aborted) return
         failures += 1
         setConnection('reconnecting')
+      } finally {
+        question.over()
       }
     }
 
@@ -92,21 +98,20 @@ export function usePartySheet(
       timer = undefined
       if (document.visibilityState !== 'hidden') await poll()
       if (stopped || controller.signal.aborted) return
-      timer = setTimeout(
-        tick,
-        retryDelay(POLL_INTERVAL, failures, POLL_MOST_DELAY),
-      )
+      timer = setTimeout(tick, pollDelay(Date.now() - changedAt, failures))
     }
 
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible' && timer) {
+      if (document.visibilityState !== 'visible') return
+      changedAt = Date.now()
+      if (timer) {
         clearTimeout(timer)
         void tick()
       }
     }
 
     // Without a view to show, it's fetched at once; with one, it's asked after in a while.
-    timer = setTimeout(tick, seen.current ? POLL_INTERVAL : 0)
+    timer = setTimeout(tick, seen.current ? POLL_BUSY_INTERVAL : 0)
     document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
       controller.abort()

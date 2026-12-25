@@ -8,14 +8,14 @@ import {
   type RefObject,
 } from 'react'
 import { useRouter } from 'next/navigation'
-import { POLL_INTERVAL, POLL_MOST_DELAY } from '@/constants/polling'
+import { POLL_BUSY_INTERVAL } from '@/constants/polling'
 import {
   answerOf,
   bodyOf,
   idsOf,
   madeFrom,
 } from '@/features/notes/utils/answers'
-import { retryDelay } from '@/utils/polling'
+import { pollDelay, questionSignal } from '@/utils/polling'
 import { seenQuery } from '@/utils/seen-query'
 import type {
   Book,
@@ -131,9 +131,9 @@ export function forgetNotes(): void {
 }
 
 /**
- * Reads a book while it's active: at once without a view kept, else after POLL_INTERVAL, then
- * every POLL_INTERVAL while the page is visible, backing off on failures; one read at a time, and
- * one asked for meanwhile once it's done. 404 is gone, and nothing of it stays on the page. 401
+ * Reads a book while it's active: at once without a view kept, else after a while, then at the
+ * table's own pace (`pollDelay`) while the page is visible, backing off on failures; one read at a
+ * time, and one asked for meanwhile once it's done. 404 is gone, and nothing of it stays. 401
  * stops it, as no failure, and the page is rendered again, as the table's poll does.
  * @returns whether the seat may no longer see the book, whether reading it failed since it was
  * mounted, and `refresh`, which reads it at once while it's polled.
@@ -162,6 +162,8 @@ function useBookReads(
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
+    // When the book last changed, or it was opened or its page come back to.
+    let changedAt = Date.now()
     let stopped = false
     let running: Promise<void> | undefined
     let again = false
@@ -171,10 +173,11 @@ function useBookReads(
       const query = held
         ? `?${seenQuery({ version: held.version, live: held.live })}`
         : ''
+      const question = questionSignal(controller.signal, failures)
       try {
         const response = await fetch(`${api}/notes${query}`, {
           cache: 'no-store',
-          signal: controller.signal,
+          signal: question.signal,
         })
         // Read for a section since unmounted, or no longer in view: nothing of it is kept.
         if (controller.signal.aborted) return
@@ -195,6 +198,7 @@ function useBookReads(
         if (response.status === 200) {
           const view = (await response.json()) as NotesView
           if (controller.signal.aborted) return
+          changedAt = Date.now()
           put(api, { ...books.get(api), view })
         }
         failures = 0
@@ -203,6 +207,8 @@ function useBookReads(
         if (controller.signal.aborted) return
         failures += 1
         setFailing(true)
+      } finally {
+        question.over()
       }
     }
 
@@ -229,10 +235,7 @@ function useBookReads(
     const schedule = () => {
       clearTimeout(timer)
       if (stopped || controller.signal.aborted) return
-      timer = setTimeout(
-        tick,
-        retryDelay(POLL_INTERVAL, failures, POLL_MOST_DELAY),
-      )
+      timer = setTimeout(tick, pollDelay(Date.now() - changedAt, failures))
     }
 
     const tick = async () => {
@@ -249,7 +252,9 @@ function useBookReads(
     }
 
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible' && timer) {
+      if (document.visibilityState !== 'visible') return
+      changedAt = Date.now()
+      if (timer) {
         clearTimeout(timer)
         void tick()
       }
@@ -257,7 +262,7 @@ function useBookReads(
 
     // Without a view to show, it's read at once; with one kept from before, it's asked after in
     // a while, from the version it has.
-    timer = setTimeout(tick, books.get(api)?.view ? POLL_INTERVAL : 0)
+    timer = setTimeout(tick, books.get(api)?.view ? POLL_BUSY_INTERVAL : 0)
     document.addEventListener('visibilitychange', onVisibilityChange)
     return () => {
       controller.abort()
@@ -272,7 +277,7 @@ function useBookReads(
 
 /**
  * A book of notes through a seat's API (its base + '/notes'): fetched when first active, then
- * polled every POLL_INTERVAL while active and the page is visible, with ?version=&live= for 204
+ * polled as the table is while active and the page is visible, with ?version=&live= for 204
  * while nothing changed; at once after each change sent. 404 is 'gone'. Backs off on failures as
  * useTableView does. What it last held of the book, and what's being written in it, are kept in
  * the page's store by book, so a card mounted again starts from them; and so is whether its journal

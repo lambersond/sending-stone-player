@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { forgetNotes, hasDraft, journalOpen, useNotes } from './use-notes'
-import { POLL_INTERVAL } from '@/constants/polling'
+import { POLL_BUSY_INTERVAL } from '@/constants/polling'
 import { JournalCard } from '@/features/notes/components/journal-card/journal-card'
 import { mockNotesView } from '@/mocks/sending-stone'
 import type { NoteDraft } from '@/features/notes/types'
@@ -118,7 +118,7 @@ describe('hooks/use-notes', () => {
       ({ active }) => useNotes(API, { active }),
       { initialProps: { active: false } },
     )
-    await pass(POLL_INTERVAL * 3)
+    await pass(POLL_BUSY_INTERVAL * 3)
     expect(fetch).not.toHaveBeenCalled()
     expect(result.current.state).toBe('loading')
 
@@ -143,14 +143,14 @@ describe('hooks/use-notes', () => {
     await pass()
     const first = result.current.view
 
-    await pass(POLL_INTERVAL)
+    await pass(POLL_BUSY_INTERVAL)
     expect(reads().at(-1)).toBe(`${API}/notes?version=3&live=1`)
     expect(result.current.view).toBe(first)
 
     server.view = mockNotesView({ version: 4, live: false })
-    await pass(POLL_INTERVAL)
+    await pass(POLL_BUSY_INTERVAL)
     expect(result.current.view?.version).toBe(4)
-    await pass(POLL_INTERVAL)
+    await pass(POLL_BUSY_INTERVAL)
     expect(reads().at(-1)).toBe(`${API}/notes?version=4&live=0`)
   })
 
@@ -163,7 +163,7 @@ describe('hooks/use-notes', () => {
     rerender({ active: false })
     jest.mocked(fetch).mockClear()
 
-    await pass(POLL_INTERVAL * 5)
+    await pass(POLL_BUSY_INTERVAL * 5)
     expect(fetch).not.toHaveBeenCalled()
   })
 
@@ -176,7 +176,7 @@ describe('hooks/use-notes', () => {
       configurable: true,
     })
     jest.mocked(fetch).mockClear()
-    await pass(POLL_INTERVAL * 5)
+    await pass(POLL_BUSY_INTERVAL * 5)
     expect(fetch).not.toHaveBeenCalled()
 
     Object.defineProperty(document, 'visibilityState', {
@@ -200,7 +200,7 @@ describe('hooks/use-notes', () => {
     expect(hasDraft(API)).toBe(true)
 
     server.status = 404
-    await pass(POLL_INTERVAL)
+    await pass(POLL_BUSY_INTERVAL)
 
     expect(result.current.state).toBe('gone')
     expect(result.current.view).toBeUndefined()
@@ -208,7 +208,7 @@ describe('hooks/use-notes', () => {
     expect(hasDraft(API)).toBe(false)
     // And it asks no more.
     jest.mocked(fetch).mockClear()
-    await pass(POLL_INTERVAL * 5)
+    await pass(POLL_BUSY_INTERVAL * 5)
     expect(fetch).not.toHaveBeenCalled()
     unmount()
 
@@ -226,7 +226,7 @@ describe('hooks/use-notes', () => {
     expect(mockRefresh).toHaveBeenCalledTimes(1)
     expect(result.current.state).toBe('loading')
 
-    await pass(POLL_INTERVAL * 5)
+    await pass(POLL_BUSY_INTERVAL * 5)
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
@@ -238,10 +238,10 @@ describe('hooks/use-notes', () => {
     expect(result.current.state).toBe('failed')
 
     server.status = 401
-    await pass(POLL_INTERVAL * 2)
+    await pass(POLL_BUSY_INTERVAL * 2)
     expect(mockRefresh).toHaveBeenCalledTimes(1)
     expect(result.current.state).toBe('loading')
-    await pass(POLL_INTERVAL * 5)
+    await pass(POLL_BUSY_INTERVAL * 5)
     expect(fetch).toHaveBeenCalledTimes(2)
   })
 
@@ -253,16 +253,16 @@ describe('hooks/use-notes', () => {
     expect(result.current.state).toBe('failed')
     expect(fetch).toHaveBeenCalledTimes(1)
 
-    await pass(POLL_INTERVAL * 2 - 1)
+    await pass(POLL_BUSY_INTERVAL * 2 - 1)
     expect(fetch).toHaveBeenCalledTimes(1)
     await pass(1)
     expect(fetch).toHaveBeenCalledTimes(2)
-    await pass(POLL_INTERVAL * 4)
+    await pass(POLL_BUSY_INTERVAL * 4)
     expect(fetch).toHaveBeenCalledTimes(3)
 
     // Read again, it's ready.
     serve()
-    await pass(POLL_INTERVAL * 8)
+    await pass(POLL_BUSY_INTERVAL * 8)
     expect(result.current.state).toBe('ready')
   })
 
@@ -579,7 +579,7 @@ describe('hooks/use-notes', () => {
       const { result } = renderHook(() => useNotes(API, { active: true }))
       expect(result.current.state).toBe('ready')
       expect(result.current.view?.version).toBe(3)
-      await pass(POLL_INTERVAL - 1)
+      await pass(POLL_BUSY_INTERVAL - 1)
       expect(fetch).not.toHaveBeenCalled()
       await pass(1)
       expect(reads()).toEqual([`${API}/notes?version=3&live=1`])
@@ -665,7 +665,7 @@ describe('hooks/use-notes', () => {
       act(() => result.current.setOpen(true))
       act(() => result.current.setPick({ note: 'goblinCaveNote01' }))
       server.status = 404
-      await pass(POLL_INTERVAL)
+      await pass(POLL_BUSY_INTERVAL)
       expect(result.current.state).toBe('gone')
       expect(result.current.open).toBeUndefined()
       expect(journalOpen(API)).toBe(false)
@@ -718,7 +718,7 @@ describe('hooks/use-notes', () => {
       act(() => result.current.setDraft(draft({ title: 'Wolves' })))
       expect(leaving()).toBe(true)
       server.status = 404
-      await pass(POLL_INTERVAL)
+      await pass(POLL_BUSY_INTERVAL)
       expect(leaving()).toBe(false)
     })
 
@@ -763,7 +763,7 @@ describe('hooks/use-notes', () => {
       }
       return held(url, init)
     }) as typeof fetch)
-    await pass(POLL_INTERVAL)
+    await pass(POLL_BUSY_INTERVAL)
     server.view = mockNotesView({ version: 5 })
     let done = false
     act(() => {

@@ -51,7 +51,7 @@ const view = {
   private: true as const,
 }
 
-const respond = (status: number, body: unknown) =>
+const respond = (status: number, body?: unknown) =>
   ({ status, ok: true, json: async () => body }) as Response
 
 const props = (id: string, group: string) => ({
@@ -190,13 +190,16 @@ describe('app/campaigns/[id]/party/[group]/page', () => {
       jest
         .mocked(fetch)
         .mockResolvedValueOnce(respond(202, { id: 'req-1' }))
-        .mockResolvedValue(
-          respond(200, {
-            id: 'req-1',
-            status: 'done',
-            visible: true,
-            rolls: [],
-          }),
+        // The page's own questions, a second apart, find nothing new.
+        .mockImplementation(async url =>
+          String(url).endsWith('/rolls/req-1')
+            ? respond(200, {
+                id: 'req-1',
+                status: 'done',
+                visible: true,
+                rolls: [],
+              })
+            : respond(204),
         )
       const user = userEvent.setup()
       render(await GmPartyPage(props('c1', 'groupIronCo01')))
