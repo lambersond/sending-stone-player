@@ -17,8 +17,8 @@ export const POLL_MOST_DELAY = 30_000
  * longer after each in a row that failed, up to POLL_MOST_DELAY, so a slow line gets its answer.
  * The first is short for Midi-QOL's sake. Each question a player's page asks marks their character
  * open, at most every TABLE_SEEN_EVERY, and the mark stands for OPEN_WITHIN; once it has run out,
- * Foundry takes back a save it held for that player. After one question that hangs, the next must
- * still come in time to renew it.
+ * Foundry takes back a save it held for that player. While the table is busy, the next question
+ * after one that hangs must still come in time to renew it.
  */
 export const POLL_GIVE_UP = 6000
 

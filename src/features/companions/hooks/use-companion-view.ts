@@ -32,7 +32,7 @@ function queryOf(view: CompanionView | undefined): URLSearchParams {
  * kept: asked for once as the pane mounts, at once whenever the pane is shown again, then every few
  * seconds while it's shown, and never while it's hidden, nor while the page is in the background.
  * Its table asks more often while busy, and as it hears of a change, the pane is read at once: so
- * it's as quick as its table, and asks no more often itself.
+ * it's as quick as its table, though it asks less often by itself.
  * While the server can't be reached it says it's reconnecting, and backs off as the table's poll
  * does, until the browser finds its network again. A sheet left out is the one the pane has
  * already. Once its API answers 404, the companion is no longer the seat's character's, or the

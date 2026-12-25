@@ -12,7 +12,7 @@ const PLACE_EVERY = 60_000
  * read on another of their devices, is saved already, and never saved back.
  * @param place - How far they've read now.
  * @param saved - How far their character says they have, as the view has it: what this page saves
- *   comes there a moment later. None on a first visit.
+ *   comes there only with the next change at the table. None on a first visit.
  * @param chatInView - Whether the chat is in view now.
  * @param save - Saves it. None where it's not theirs to move.
  */
