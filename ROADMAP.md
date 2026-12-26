@@ -951,8 +951,8 @@ Midi-QOL the table uses:
     place of the journal's "Synced". Off again, it goes within several more. Then open a companion's
     tab and cut the router's internet for half a minute, its Wi-Fi left on: the header's
     "Reconnecting" goes about as soon as on the character's own tab. Cut it once more with a journal
-    left open for some minutes: "Reconnecting" goes from the journal as it goes from the page's
-    header behind it.
+    left open for some minutes on a computer: "Reconnecting" goes from the journal as it goes from
+    the page's header behind it.
 13. **A party hidden, then shown again:** with a player at the party's page or panel, take away that
     player's permission on the party in Foundry: the app says "This party sheet isn't available".
     Give it back: the sheet is there again by itself within half a minute, or at once as they unlock
@@ -964,8 +964,8 @@ Midi-QOL the table uses:
     row over the sheet is empty for a moment, then shows the creatures as they stay: tap one the
     moment it's seen, and it opens.
 16. **A druid's bar, on a phone:** in Wild Shape, the bar over the tabs takes two or three lines,
-    however long the druid's name, and its button says "Return". Tapped, it asks whom to return to
-    by name.
+    however long the druid's name, and its button says "Return". Tapped, its question says by name
+    whom they return to.
 17. **Signing in:** open one character in two tabs, sign out in one, and sign in again in the other,
     which goes to Sign in by itself: it comes back to that character. Then, on a computer in Chrome,
     at least a day after signing in, load a character's page and open F12, Application, Cookies: the
@@ -1763,17 +1763,17 @@ companion's tab that went on saying so, is done, in [CHANGELOG.md](CHANGELOG.md)
      pointer (worked out from the theme's colors, on a card). A tint that stays, with a ring around
      it, as damage's buttons have since v0.64.0-rc, would do for the pointer. Older than batch 24.
      Found building item 205's part of it. In no batch yet.
-216. **What batch 24 left besides:** the dice tray's own Roll button, on the Combat tab, rolls again
-     at each repeat of a held Enter; "Ask the table", chosen from a menu that a description's dice
-     had opened before the game stopped taking asks, does nothing and doesn't say so (`ask`,
-     `src/features/sheet/components/character-pane/link-actions.ts`); the 2024 Sorcerous Burst's 1d8
-     in its text rolls 1d8 at every level, and leaves a hit's damage owed, as its number's dice
-     explode and so aren't taken as the same; the menu of a spell's or a feature's number, while its
-     damage is owed, still offers "Cast with maximum damage", though it then rolls what's owed and
-     casts nothing; and three pages that say a sheet isn't open here, a party's at both seats and a
-     character's at the Gamemaster's, draw a second main landmark, and could share one component
-     with the fourth, a character's at its player's (`src/app/characters/[id]/not-found.tsx`). All
-     are older than batch 24. In no batch yet.
+216. **What batch 24 left besides:** the dice tray's own Roll button, under the chat, rolls again at
+     each repeat of a held Enter; "Ask the table", chosen from the menu of a saving throw or a check
+     in a description, opened before the game stopped taking asks, does nothing and doesn't say so
+     (`ask`, `src/features/sheet/components/character-pane/link-actions.ts`); the 2024 Sorcerous
+     Burst's 1d8 in its text rolls 1d8 at every level, and leaves a hit's damage owed, as its
+     number's dice explode and so aren't taken as the same; the menu of a spell's or a feature's
+     number, while its damage is owed, still offers "Cast with maximum damage", though it then rolls
+     what's owed and casts nothing; and three pages that say a sheet isn't open here, a party's at
+     both seats and a character's at the Gamemaster's, draw a second main landmark, and could share
+     one component with the fourth, a character's at its player's
+     (`src/app/characters/[id]/not-found.tsx`). All are older than batch 24. In no batch yet.
 217. **Two quick taps on a creature's picture choose the creature beside it:** where the row over
      the sheet has no room for its names, the creature chosen is given its name and the one chosen
      before loses its own, so another stands under the finger as it taps again, or under the mouse

@@ -82,9 +82,9 @@ mended the next time that the character changes in Foundry too, not only as Foun
 
 Where a hit or a use owes damage whose kind the player chooses, the pop-up and the tray offer each
 kind, but the row's own number, its save and its Cast roll the kind last used, or else the first,
-without asking, and the game rolls it once only. In dnd5e's own packs that's the 2024 Chromatic Orb,
-Sorcerous Burst, Spirit Guardians, Dragon's Breath, Divine Spark and more, and any weapon under
-Shillelagh, True Strike, Pact of the Blade or Sacred Weapon.
+without asking, and it can't be rolled again from the app as another kind. In dnd5e's own packs
+that's the 2024 Chromatic Orb, Sorcerous Burst, Spirit Guardians, Dragon's Breath, Divine Spark and
+more, and any weapon under Shillelagh, True Strike, Pact of the Blade or Sacred Weapon.
 
 - Any press in the row that would roll the damage owed opens the menu that damage on its own already
   asks its kind in (`aloneKindMenu`), at the button pressed: titled with the name and the dice as

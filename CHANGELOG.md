@@ -67,12 +67,13 @@ so an item from it is named with its number when it was built, which may since b
   player chooses the kind, as for the 2024 Chromatic Orb, Spirit Guardians or Divine Spark, or a
   weapon under Shillelagh or True Strike, the pop-up and the tray had a button for each kind, but
   the row's own number, its save and its Cast or Use rolled the kind used last, or the first,
-  without a word, and the game rolls it only once. The same dice in the row's description were
-  rolled apart, as no kind, and the damage stayed owed. Now each of these rolls what's owed and
-  opens a menu of the kinds first, where it was pressed, and so do Roll maximum damage and Modify
-  damage… once chosen. Dice in a description that name just one of the kinds are rolled as that at
-  once. Closed with nothing chosen, it's still owed. Where there is one kind, it's rolled at once,
-  as before. With any module. (app, item 204)
+  without a word, and it couldn't be rolled again from the app as another kind. The same dice in the
+  row's description were rolled apart, as no kind, and the damage stayed owed. Now each of these
+  rolls what's owed and opens a menu of the kinds first, where it was pressed, and so do Roll
+  maximum damage and Modify damage… once chosen. Dice in a description that name just one of the
+  kinds are rolled as that at once. Closed with nothing chosen, it's still owed. Where there is one
+  kind, it's rolled at once, as before. With any module; the dice in a description, with module
+  0.36.0 or newer. (app, item 204)
 - **A critical hit isn't offered where the game can't be asked for one.** After a hit, with Foundry
   closed or "Send to the table" turned off since, a right-click on the damage's number offered "Roll
   critical damage", and rolled it plain, as only the game knows whether the hit was one. It's no
@@ -231,20 +232,21 @@ so an item from it is named with its number when it was built, which may since b
   fails none for being slow; the six suites that had asked for as much no longer need to (items 170
   and 193). New: `campaign-events.names.test.ts`, that a rename, however Foundry tells of it,
   reaches the player's copy of the name after the event is saved, and that nothing is written where
-  it's the same; `owed-kinds.integration`, each way that a row rolls what it owes, with one kind to
-  choose and with several; `use-no-repeat.test.tsx`, what a held Enter presses and what it doesn't;
-  and `read-description.test.ts`, the dice and links found in a description. Among those that gain
+  it's the same; `owed-kinds.integration`, each way that a row rolls what it owes, where its player
+  chooses the kind; `use-no-repeat.test.tsx`, what a held Enter presses and what it doesn't; and
+  `read-description.test.ts`, the dice and links found in a description. Among those that gain
   cases: `session.test.ts`, which reader of who is signed in moves its end on;
   `later-rolls.integration`, a held spell's later part whose spell has ended;
   `text-rolls.integration` and `row-link.test.ts`, a feature's fewer dice;
   `party-sheet.integration`, a party hidden and shown again; and `use-companion-view.test.tsx`, a
-  companion's tab as its table comes back. The tests of keys that choose among tabs say in their
-  titles where each key goes (item 165), and one of lending waits for the page's redraw (item 107).
-  The routes golden's snapshot has the way back to a character's page, and the words golden's has
-  the refusal's new words and three reasons more, all on purpose. (app)
-- **ESLint holds each kind of code to its own reader of who is signed in.** Only a Route Handler or
-  a Server Action may move a sign-in's end on, as only they can tell the browser of it, so a page, a
-  Route Handler and a Server Action each have a reader of their own, and naming another's is
+  companion's tab as its table comes back. The tests of the arrow keys that choose a theme, a chip
+  or where roll results show say in their titles where each key goes (item 165), and one of lending
+  waits for the page's redraw (item 107). The routes golden's snapshot has the way back to a
+  character's page, and the words golden's has the refusal's new words and three reasons more, all
+  on purpose. (app)
+- **ESLint holds each kind of code to its own reader of who is signed in.** Only a Route Handler
+  moves a sign-in's end on: a page can't tell the browser of it, and a Server Action leaves it. So a
+  page, a Route Handler and a Server Action each have a reader of their own, and naming another's is
   refused. (app, with v1.x's item 4)
 - **Prettier passes on the whole tree.** Five files are laid out as it writes them. It leaves out
   the module's fixture, which the module's own script writes in one line, and CLAUDE.md, the owner's
