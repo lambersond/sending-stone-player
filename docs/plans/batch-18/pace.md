@@ -280,6 +280,11 @@ Changed on December 25, 2026 to match the build: `src/__tests__/page-polls.integ
 new, holds a question's own end for all four polls at once: it's given up on, the page says so, the
 next one has longer, and none leaves a clock running once it's answered.
 
+Changed on December 25, 2026 to match the build: `src/utils/lifecycle.test.ts` has more than its row
+says. A page hears of its roll on a line whose every answer takes longer than its first question
+waits, and after a sleep, three ways; and where no question is ever answered, it still says in time
+that the roll was lost.
+
 **The whole e2e** (152 runs, about 96 minutes; 80 on the throwaway) must pass but for the lines
 above. Read again each check that waits a fixed time to see that something does _not_ happen (`grep
 -n 'await wait(' e2e/*.mjs`). **Then measure one table again.**
