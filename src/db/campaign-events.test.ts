@@ -1248,6 +1248,7 @@ describe('db/campaign-events', () => {
   it("character.updated keeps what the hello said of whether the character enters its own dice results, where it doesn't say, from module 0.26.0", async () => {
     prismaMock.campaign.findUnique.mockResolvedValue({
       characters: [{ ...roster[0], manualDice: true }, roster[1]],
+      _count: { players: 0 },
     } as any)
 
     await apply({
@@ -1562,6 +1563,7 @@ describe('db/campaign-events', () => {
       }
       prismaMock.campaign.findUnique.mockResolvedValue({
         characters: roster,
+        _count: { players: 0 },
       } as any)
 
       await apply({ type: 'character.updated', data: { character: withheld } })
@@ -1584,6 +1586,7 @@ describe('db/campaign-events', () => {
           { ...roster[0], sheetWithheld: withheld.sheetWithheld },
           roster[1],
         ],
+        _count: { players: 0 },
       } as any)
       prismaMock.campaign.update.mockClear()
       const sheet = characterSheet()
@@ -1976,6 +1979,7 @@ describe('db/campaign-events', () => {
     it('character.updated says whether its sheet refers to one not held', async () => {
       prismaMock.campaign.findUnique.mockResolvedValue({
         characters: roster,
+        _count: { players: 0 },
       } as any)
       prismaMock.sheetText.count.mockResolvedValue(4)
 
@@ -1990,6 +1994,7 @@ describe('db/campaign-events', () => {
     it('a sheet that refers to none, or no sheet, lacks none', async () => {
       prismaMock.campaign.findUnique.mockResolvedValue({
         characters: roster,
+        _count: { players: 0 },
       } as any)
 
       const plain = await apply({
@@ -2012,6 +2017,7 @@ describe('db/campaign-events', () => {
   it('character.updated replaces the character in the roster and saves its sheet', async () => {
     prismaMock.campaign.findUnique.mockResolvedValue({
       characters: roster,
+      _count: { players: 0 },
     } as any)
     const sheet = characterSheet()
     await apply({
@@ -2038,6 +2044,7 @@ describe('db/campaign-events', () => {
   it('character.updated adds a character the roster lacks, and without a sheet drops any held', async () => {
     prismaMock.campaign.findUnique.mockResolvedValue({
       characters: [roster[0]],
+      _count: { players: 0 },
     } as any)
     await apply({
       type: 'character.updated',
@@ -2991,6 +2998,7 @@ describe('db/campaign-events, Wild Shape, from module 0.40.0', () => {
   it("keeps a form's sheet, sent under the character's own id, as that character's: its roster entry replaced, never one added", async () => {
     prismaMock.campaign.findUnique.mockResolvedValue({
       characters: roster,
+      _count: { players: 0 },
     } as any)
     const event = parseGameEvent('character.updated', {
       character: { ...roster[0], sheet: shapedSheet() },

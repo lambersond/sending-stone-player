@@ -1,7 +1,7 @@
 import { applyCampaignEvent } from './campaign-events'
 import { characterSheet, combat, roster } from '@/mocks/sending-stone'
 import { parseGameEvent } from '@/schemas/sending-stone'
-import { prismaFake, queriesMade } from '@/utils/test-utils-node'
+import { prismaFake, prismaMock, queriesMade } from '@/utils/test-utils-node'
 import type { GameEvent } from '@/types/sending-stone'
 
 // A character renamed in Foundry (ROADMAP item 206): its player's own holds the name it was chosen
@@ -104,11 +104,42 @@ describe('db/campaign-events, a character renamed in Foundry (item 206)', () => 
     expect(names(db)).toEqual({ ...ONLY_THORIN, vex: 'Vex of Mirkwood' })
   })
 
-  it('has it by the next hello where it was renamed before the app kept up, its campaign listing it so already', async () => {
-    const db = database(RENAMED)
+  it.each([
+    ['hello', hello],
+    ['change', change],
+  ])(
+    'has it by the next %s where its campaign lists it so already, as one renamed before the app kept up',
+    async (_, send) => {
+      const db = database(RENAMED)
 
-    await hello(RENAMED)
+      await send(RENAMED)
+      expect(names(db)).toEqual(ONLY_THORIN)
+    },
+  )
+
+  it('has it by the event sent again where its write failed', async () => {
+    const db = database()
+    prismaMock.character.update.mockRejectedValueOnce(new Error('No answer'))
+
+    await expect(change(RENAMED)).rejects.toThrow('No answer')
+    expect(names(db)).toEqual({ ...ONLY_THORIN, thorin: THORIN })
+    await change(RENAMED)
     expect(names(db)).toEqual(ONLY_THORIN)
+  })
+
+  it('is let be where it has gone meanwhile, and the next has its own', async () => {
+    const db = database()
+    prismaMock.character.findMany.mockResolvedValueOnce([
+      { actorId: 'actor-0', name: 'Gone since' },
+      { actorId: 'actor-vex', name: 'Vex' },
+    ] as never)
+
+    await hello(THORIN, [others[0], ...listed(THORIN, 'Vex the Bold')])
+    expect(names(db)).toEqual({
+      ...ONLY_THORIN,
+      thorin: THORIN,
+      vex: 'Vex the Bold',
+    })
   })
 
   it.each([
@@ -116,7 +147,7 @@ describe('db/campaign-events, a character renamed in Foundry (item 206)', () => 
     [
       'a change that does',
       () => change(RENAMED),
-      ['character.findMany', 'character.updateMany'],
+      ['character.findMany', 'character.update'],
     ],
     [
       'a hello of forty that brings none',
@@ -126,22 +157,27 @@ describe('db/campaign-events, a character renamed in Foundry (item 206)', () => 
     [
       'a hello of forty that does',
       () => hello(RENAMED, [...listed(RENAMED), ...others]),
-      ['character.findMany', 'character.updateMany'],
+      ['character.findMany', 'character.update'],
     ],
   ])(
-    'asks for %s only what it must, before the campaign’s own row is written',
+    'asks for %s only what it must, once the event’s own transaction is over',
     async (_, send, asked) => {
       database()
+      let inIt = 0
+      prismaMock.$transaction.mockImplementation(async (run: any) => {
+        const answer = await run(prismaMock)
+        inIt = queriesMade().length
+        return answer
+      })
 
       await send()
+      const made = queriesMade()
       expect(
-        queriesMade().filter(query => /^(campaign|character)\./.test(query)),
-      ).toEqual([
-        'campaign.findUnique',
-        ...asked,
-        'campaign.update',
-        'campaign.update',
-      ])
+        made
+          .slice(0, inIt)
+          .filter(query => /^(campaign|character)\./.test(query)),
+      ).toEqual(['campaign.findUnique', 'campaign.update', 'campaign.update'])
+      expect(made.slice(inIt)).toEqual(asked)
     },
   )
 })
