@@ -385,8 +385,9 @@ describe('rowLinkOf', () => {
       ['one of them, as that', damage(['1d6', 'cold']), '3d6', 'cold'],
       ['both, to be asked', damage(['1d6', 'cold', 'fire']), '3d6', undefined],
     ])('is dice that name %s', (_name, link, number, type) => {
-      const roll = chosen(link, number)?.roll
-      roll?.onRoll(anchor, { critical: true })
+      const alone = chosen(link, number)
+      expect(alone?.popup).toBe(!type)
+      alone?.roll?.onRoll(anchor, { critical: true })
       expect(jest.mocked(own.onRoll).mock.calls).toEqual([
         [anchor, { critical: true, ...(type && { type }) }],
       ])

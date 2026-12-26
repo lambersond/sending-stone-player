@@ -71,8 +71,8 @@ export type RowLink = {
   /** What a press does, as its name ends with it, such as "cast False Life or roll healing". */
   doing: string
   /**
-   * Whether a press opens a menu: whether to cast or use the row, or which kind it still owes,
-   * where the text names none.
+   * Whether a press opens a menu: whether to cast or use the row, or which kind it rolls, where its
+   * player chooses it and the text doesn't name it.
    */
   popup: boolean
 }

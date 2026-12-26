@@ -57,15 +57,18 @@ export function rowLinkOf(
   const type = kindNamed(link, row)
   const roll = link.kind === 'damage' ? ownRoll(row, match, type) : undefined
   if (press.kind === 'rolls' && !roll) return undefined
+  // Which kind, of its own roll or of what it owes, where its player chooses it.
+  const asksKind =
+    press.kind === 'owed'
+      ? press.asksKind
+      : row.parts.some(({ kinds }) => kinds)
   return {
     press,
     formula,
     roll,
     type,
     doing: doingOf(link, row, match, roll),
-    popup:
-      press.kind === 'asks' ||
-      (press.kind === 'owed' && press.asksKind === true && !type),
+    popup: press.kind === 'asks' || (!type && asksKind === true),
   }
 }
 
@@ -234,8 +237,8 @@ function doingOf(
 
 /**
  * A press on a row's own dice: rolls what's owed, as the row's number does, which may ask its kind
- * first, where the text names none; opens a menu that asks whether to cast or use the row, or to
- * roll its dice alone; or rolls them alone.
+ * first, where the text doesn't name it; opens a menu that asks whether to cast or use the row, or
+ * to roll its dice alone; or rolls them alone, which may ask their kind so too.
  * @param rollOwn - Rolls the text's own dice, as any other link's.
  */
 export function pressRowLink(
