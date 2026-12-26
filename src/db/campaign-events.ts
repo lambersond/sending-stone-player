@@ -629,7 +629,7 @@ async function saveCharacter(
   await tx.campaign.update({
     where: { id: campaignId },
     data: {
-      characters: roster.some(({ id }) => id === character.id)
+      characters: before
         ? roster.map(held => (held.id === character.id ? entry : held))
         : [...roster, entry],
     },
