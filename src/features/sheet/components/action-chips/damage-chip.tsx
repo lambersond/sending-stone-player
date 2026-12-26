@@ -2,6 +2,7 @@
 
 import clsx from 'clsx'
 import { RollButton } from '@/features/rolling/components/roll-button/roll-button'
+import { DAMAGE_HOVERS, DAMAGE_TINTS } from '@/features/rolling/constants'
 import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
 import type {
   DamageActions,
@@ -46,16 +47,14 @@ export function DamageChip({
   /** Whether it rolls a held spell's own again, from beneath its row (item 192). */
   again?: boolean
 }>) {
+  const kind = healing ? 'healing' : 'damage'
   const chip = clsx(
     'max-w-36 shrink-0 truncate rounded-lg px-2 py-1 text-sm font-semibold tabular-nums',
-    healing ? 'bg-primary/10 text-primary-text' : 'bg-damage/15 text-damage',
+    DAMAGE_TINTS[kind],
   )
   const alone = !!target && damage.goesAlone(target)
-  const label = `${name} ${healing ? 'healing' : 'damage'}${again ? ' again' : ''}, ${formula}${alone ? ', goes to the table on its own' : ''}`
-  const hover = clsx(
-    'transition-colors',
-    healing ? 'hover:bg-primary/20' : 'hover:bg-damage/25',
-  )
+  const label = `${name} ${kind}${again ? ' again' : ''}, ${formula}${alone ? ', goes to the table on its own' : ''}`
+  const hover = DAMAGE_HOVERS[kind]
   if (turnedOff) {
     return (
       <button

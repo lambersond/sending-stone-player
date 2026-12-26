@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { HeartPulse, Swords } from 'lucide-react'
 import { useDamageMenu } from '../damage-menu/use-damage-menu'
 import { RollButton } from '../roll-button/roll-button'
+import { DAMAGE_HOVERS, DAMAGE_TINTS } from '@/features/rolling/constants'
 import { choicesOf, damageRollOf } from '@/features/rolling/utils/damage-due'
 import { useRollsLocked } from '@/hooks/use-rolls-locked'
 import {
@@ -18,8 +19,8 @@ import type { DamageModifiers, TableRollState } from '@/types/roll'
  * their words to read as clearly.
  */
 const DAMAGE_BUTTONS = {
-  damage: 'bg-damage/15 text-damage hover:bg-damage/25',
-  healing: 'bg-primary/10 text-primary-text hover:bg-primary/20',
+  damage: clsx(DAMAGE_TINTS.damage, DAMAGE_HOVERS.damage),
+  healing: clsx(DAMAGE_TINTS.healing, DAMAGE_HOVERS.healing),
   damageOnTint: 'bg-card text-damage ring-1 ring-damage/40 hover:ring-damage',
   healingOnTint:
     'bg-card text-primary ring-1 ring-primary/40 hover:ring-primary',
@@ -62,7 +63,7 @@ export function DamageButton({
   const Icon = damage.healing ? HeartPulse : Swords
   const kind = damage.healing ? 'healing' : 'damage'
   const button = clsx(
-    'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors',
+    'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold',
     DAMAGE_BUTTONS[`${kind}${onTint ? 'OnTint' : ''}`],
   )
   // Its dice as the game will throw them, for its menu to change them. Damage the game rolls itself
