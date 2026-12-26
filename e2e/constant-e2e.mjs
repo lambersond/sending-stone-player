@@ -293,9 +293,10 @@ if (NEW) {
       below: document.querySelector('#creature-panel-self').getBoundingClientRect().top,
     }
   })
-  // Not `load`, which waits for the scripts held.
+  // Not `load`, which waits for the scripts held; the sheet, put in its skeleton's place by the
+  // page's own markup, says when the row is in its own.
   await late.page.goto(`${BASE}/characters/sheet-thorin`, { waitUntil: 'commit' })
-  await tabOf(late, STEEL).waitFor({ state: 'attached', timeout: 20_000 })
+  await late.page.locator('#creature-panel-self').waitFor({ timeout: 20_000 })
   await late.page.evaluate(() => document.fonts.ready)
   await wait(500)
   const before = await row()
