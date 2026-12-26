@@ -28,7 +28,7 @@ import {
 } from './world-030.mjs'
 import {
   addChapter, button, contentsPane, editorOf, header, journalCard, notesIn, openJournal, pickNote, reader, readerShows, reorder,
-  writeNote,
+  said, writeNote,
 } from './journal-ui.mjs'
 
 const OLD = fileURLToPath(new URL('./.out/module-0.33.0', import.meta.url))
@@ -519,7 +519,7 @@ const DAY = ['D one', 'D two', 'D three']
   await until(async () => (await bookOf(alice, API.alice)).live === false, 'the game closed', 15_000)
   check(await reorder(aliceJ, 'Not in a chapter', ['L two', 'Twice', 'L one'], { by: 'buttons' }) === null, 'with Foundry closed, Alice reorders her notes in no chapter')
   check(await reorder(aliceJ, 'Day two', ['D three', 'D one', 'D two'], { by: 'keys' }) === null, 'and the chapter Day two')
-  const words = (await header(aliceJ).locator('[aria-live="polite"]').textContent()).trim()
+  const words = (await said(aliceJ).textContent()).trim()
   await reader(aliceJ).getByText('Order waiting for the game', { exact: true }).waitFor({ timeout: 10_000 })
   await until(async () => /Game closed · 2 waiting/.test(await headerLine(aliceJ)), 'the header', 10_000)
   const mark = await contentsPane(aliceJ).locator('nav').evaluate(nav => {

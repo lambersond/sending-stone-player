@@ -9,7 +9,7 @@ import {
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { JournalCard } from '../components/journal-card/journal-card'
-import { POLL_INTERVAL } from '@/constants/polling'
+import { POLL_INTERVAL, POLL_MOST_DELAY } from '@/constants/polling'
 import { useKeyboardInset } from '@/features/notes/hooks/use-keyboard-inset'
 import {
   forgetNotes,
@@ -24,7 +24,7 @@ import {
   serveNotes,
   tidyJournal,
 } from '@/mocks/notes-server'
-import { minutesAgo as ago } from '@/utils/test-utils'
+import { advance, hearing, minutesAgo as ago } from '@/utils/test-utils'
 import type { NotesView } from '@/types/notes'
 
 // The journal's poll refreshes the page once signed out, as the table's does.
@@ -424,6 +424,73 @@ describe('components/notes/journal-modal', () => {
         'Up to date with Foundry',
       )
     })
+
+    it('says in its place, at both widths, that it’s reconnecting while it can’t be read, heard once (ROADMAP item 211)', async () => {
+      jest.useFakeTimers()
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
+      serveNotes({ [API]: book() })
+      const served = globalThis.fetch
+      renderCard()
+      const dialog = await openJournal(user)
+      await within(dialog).findByText('Up to date with Foundry')
+
+      const heard = hearing(dialog)
+      globalThis.fetch = jest.fn().mockRejectedValue(new Error('offline'))
+      await advance(60_000)
+      expect(jest.mocked(fetch).mock.calls.length).toBeGreaterThan(4)
+      expect(
+        within(header(dialog)).getByText('Reconnecting'),
+      ).toBeInTheDocument()
+      expect(within(dialog).queryByText('Up to date with Foundry')).toBeNull()
+      expect(within(dialog).queryByText('Synced')).toBeNull()
+      expect(heard).toEqual([
+        'Reconnecting. Sending Stone cannot be reached. Trying again.',
+      ])
+
+      globalThis.fetch = served
+      await advance(POLL_MOST_DELAY)
+      expect(
+        within(dialog).getByText('Up to date with Foundry'),
+      ).toBeInTheDocument()
+      expect(within(dialog).queryByText('Reconnecting')).toBeNull()
+      expect(heard).toHaveLength(1)
+    })
+
+    it.each([
+      ['the game closed', { live: false }, 'Game closed'],
+      [
+        'a change on its way',
+        { entries: [noteEntry({ state: 'saving' as const })] },
+        'Saving to the game…',
+      ],
+      [
+        'an order waiting',
+        {
+          orders: false,
+          groups: [
+            { chapterId: null, state: 'waiting' as const, stamp: 'g:1' },
+          ],
+        },
+        '1 waiting',
+      ],
+    ])(
+      'goes on saying so with %s, though it can’t be read',
+      async (_, fields, words) => {
+        jest.useFakeTimers()
+        const user = userEvent.setup({
+          advanceTimers: jest.advanceTimersByTime,
+        })
+        serveNotes({ [API]: book(fields) })
+        renderCard()
+        const dialog = await openJournal(user)
+        await within(header(dialog)).findByText(words)
+
+        globalThis.fetch = jest.fn().mockRejectedValue(new Error('offline'))
+        await advance(60_000)
+        expect(within(header(dialog)).getByText(words)).toBeInTheDocument()
+        expect(within(dialog).queryByText('Reconnecting')).toBeNull()
+      },
+    )
   })
 
   it('says who changed anything in it last, and when, with what that counts as its title', async () => {
@@ -491,7 +558,10 @@ describe('components/notes/journal-modal', () => {
         'Wolves',
       )
       await user.click(within(dialog).getByRole('button', { name: 'Save' }))
-      const live = dialog.querySelector('[aria-live="polite"]') as HTMLElement
+      // The last of its live regions, as another says it's reconnecting (ROADMAP item 211).
+      const live = [
+        ...header(dialog).querySelectorAll<HTMLElement>('[aria-live]'),
+      ].at(-1)!
       await waitFor(() => expect(live).toHaveTextContent('Sending…'))
       expect(
         dialog.querySelector(

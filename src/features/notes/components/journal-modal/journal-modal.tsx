@@ -35,6 +35,7 @@ import { NoteTime } from '../note-time/note-time'
 import { Pane } from '../pane/pane'
 import { ReorderPane } from '../reorder-pane/reorder-pane'
 import { TidyReader } from '../tidy-reader/tidy-reader'
+import { Reconnecting } from '@/components/live-status/reconnecting'
 import { ConfirmModal } from '@/components/modal/confirm-modal'
 import { InPortalRoot } from '@/components/modal/in-portal-root'
 import { useDialogRoot } from '@/components/modal/use-dialog-root'
@@ -163,7 +164,7 @@ function Journal({
   titleId,
   onClose,
 }: Readonly<Omit<JournalModalProps, 'open'> & { titleId: string }>) {
-  const { view, state, draft, setDraft, setPick } = notes
+  const { view, failing, draft, setDraft, setPick } = notes
   const pick = notes.open?.pick
   const ids = useId()
   const contentsId = `${ids}-contents`
@@ -549,7 +550,7 @@ function Journal({
         party={kind === 'party'}
         view={view}
         role={role}
-        failing={state === 'failed'}
+        failing={failing}
         sending={sending > 0}
         said={said}
         onClose={onClose}
@@ -697,7 +698,7 @@ function Header({
   party: boolean
   view?: NotesView
   role: SeatRole
-  /** Reading it fails before it was ever read. */
+  /** Reading it fails, whether or not it was ever read. */
   failing: boolean
   sending: boolean
   said?: Said
@@ -780,7 +781,7 @@ function Header({
               )}
               {who}
             </span>
-            {view && <SyncStatus view={view} role={role} />}
+            {view && <SyncStatus view={view} role={role} failing={failing} />}
             {view?.lastChange && (
               <span
                 title='The last change to anything in this journal, by anyone: a note or chapter added, changed, moved, reordered or deleted'
@@ -824,11 +825,16 @@ function Header({
   )
 }
 
-/** Whether the journal is up to date with Foundry, or what keeps it from being. */
+/**
+ * Whether the journal is up to date with Foundry, or what keeps it from being.
+ * @param failing - Whether reading it fails: it says it's reconnecting where it would say it's up
+ *   to date, which it can't tell (ROADMAP item 211). What waits on Foundry it goes on saying.
+ */
 function SyncStatus({
   view,
   role,
-}: Readonly<{ view: NotesView; role: SeatRole }>) {
+  failing,
+}: Readonly<{ view: NotesView; role: SeatRole; failing: boolean }>) {
   const { game } = seatWords(role)
   const notes = [...view.entries, ...view.chapters]
   const waiting =
@@ -872,14 +878,19 @@ function SyncStatus({
     )
   }
   return (
-    <span
-      title='Up to date with Foundry'
-      className='inline-flex items-center gap-1'
-    >
-      <Cloud aria-hidden className='size-3.5' />
-      <span className='@max-[479px]:hidden'>Up to date with Foundry</span>
-      <span className='@min-[480px]:hidden'>Synced</span>
-    </span>
+    <>
+      {!failing && (
+        <span
+          title='Up to date with Foundry'
+          className='inline-flex items-center gap-1'
+        >
+          <Cloud aria-hidden className='size-3.5' />
+          <span className='@max-[479px]:hidden'>Up to date with Foundry</span>
+          <span className='@min-[480px]:hidden'>Synced</span>
+        </span>
+      )}
+      <Reconnecting on={failing} />
+    </>
   )
 }
 

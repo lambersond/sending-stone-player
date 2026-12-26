@@ -305,6 +305,8 @@ export function useNotes(
 ): {
   view?: NotesView
   state: NotesState
+  /** Whether it can't be read now, though what was last read of it may show (ROADMAP item 211). */
+  failing: boolean
   create(input: NoteInput): Promise<NoteWriteAnswer>
   change(id: string, change: NoteChange): Promise<NoteWriteAnswer>
   remove(id: string, stamp: string): Promise<NoteWriteAnswer>
@@ -461,6 +463,7 @@ export function useNotes(
   return {
     view,
     state,
+    failing,
     create,
     change,
     remove,
