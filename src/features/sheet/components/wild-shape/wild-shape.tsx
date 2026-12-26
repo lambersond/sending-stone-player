@@ -82,7 +82,7 @@ function Ribbon({
           </p>
         )}
       </div>
-      {returnable && <ReturnButton label={`Return to ${name}`} />}
+      {returnable && <ReturnButton to={name} />}
     </section>
   )
 }

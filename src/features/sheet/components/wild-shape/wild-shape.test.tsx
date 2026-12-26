@@ -48,6 +48,7 @@ type Props = {
   on?: boolean
   pane?: boolean
   role?: SeatRole
+  name?: string
   sheet?: CharacterSheet
   states?: ReadonlyMap<string, TableRollState>
   tab?: 'actions' | 'features'
@@ -78,6 +79,7 @@ const renderPane = (
     on = true,
     pane = true,
     role = 'player',
+    name = 'Elowen',
     sheet = druidSheet(),
     states = new Map(),
     tab = 'actions',
@@ -87,7 +89,7 @@ const renderPane = (
       on,
       pane,
       role,
-      name: 'Elowen',
+      name,
       sheet: table,
       characterId: 'char-1',
       effects: true,
@@ -825,6 +827,19 @@ describe('components/character-sheet/wild-shape: the ribbon, from module 0.40.0'
       within(ribbon).getByRole('button', { name: 'Return to Elowen' }),
     ).toHaveAttribute('aria-haspopup', 'dialog')
     expect(within(ribbon).queryByText('It ends in Foundry.')).toBeNull()
+  })
+
+  // With the name in it, a long one left the form's own words so little room on a phone that they
+  // ran to three lines and more.
+  it('says "Return" alone on a phone, to whom left to a screen reader, however long their name (item 200)', () => {
+    renderPane({ name: 'Thorin Oakenshield', sheet: shapedSheet() })
+
+    const button = within(
+      screen.getByRole('region', { name: 'Wild Shape' }),
+    ).getByRole('button', { name: 'Return to Thorin Oakenshield' })
+    expect(button).toHaveTextContent(/^Return to Thorin Oakenshield$/)
+    button.querySelector(String.raw`.max-sm\:sr-only`)?.remove()
+    expect(button).toHaveTextContent(/^Return$/)
   })
 
   it.each([
