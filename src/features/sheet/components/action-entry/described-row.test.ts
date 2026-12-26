@@ -31,12 +31,15 @@ const plan = (count: number, faces: number, type = 'Radiant') => ({
   ],
 })
 
-/** A roll of the game's plan whose player chooses its kind, such as 1d6 fire or cold. */
+/**
+ * A roll of the game's plan whose player chooses its kind, such as 1d6 fire or cold: the game names
+ * the first all the same.
+ */
 const chosen = (formula: string, ...kinds: string[]) => {
   const [number, faces] = formula.split('d').map(Number)
   return {
     formula,
-    type: null,
+    type: kinds[0],
     types: kinds.map(key => ({ key, label: key })),
     dice: [{ faces, number }],
   }
