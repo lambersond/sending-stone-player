@@ -887,6 +887,8 @@ describe('components/game-table/game-table, with companions', () => {
     })
   })
 
+  // Ten minutes each: their time runs from when this file is read, over a minute before their test
+  // on a busy machine.
   it.each<[string, Partial<TableView>]>([
     [
       'a save',
@@ -906,7 +908,7 @@ describe('components/game-table/game-table, with companions', () => {
       {
         diceAsks: [
           tableIceKnife({
-            expiresAt: new Date(Date.now() + 60_000).toISOString(),
+            expiresAt: new Date(Date.now() + 600_000).toISOString(),
           }),
         ],
       },

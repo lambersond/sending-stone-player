@@ -126,9 +126,6 @@ const twoConcentrations: SheetConcentration = {
   ],
 }
 
-// The game is asked after a request twice a second, which a busy machine may be slow to get to.
-jest.setTimeout(20_000)
-
 beforeEach(() => {
   globalThis.localStorage.clear()
   // These test the tray, whose words a roll's toast would say again.
