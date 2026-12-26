@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react'
 import { SQUARE_ICON_BUTTON } from '@/constants/buttons'
 import type { ReorderRowProps } from './types'
 
-/** A row's arrows, dimmed where it can't move so. */
+/** A row's arrows, dimmed where it can't move so; Enter held down on one moves it on and on. */
 const ARROW = `${SQUARE_ICON_BUTTON} disabled:opacity-40 disabled:hover:bg-transparent`
 
 /**
@@ -41,6 +41,7 @@ export function ReorderRow({
       {children}
       <button
         type='button'
+        data-steps
         aria-label={`Move ${name} up`}
         disabled={handles.first || locked}
         onClick={handles.up}
@@ -50,6 +51,7 @@ export function ReorderRow({
       </button>
       <button
         type='button'
+        data-steps
         aria-label={`Move ${name} down`}
         disabled={handles.last || locked}
         onClick={handles.down}

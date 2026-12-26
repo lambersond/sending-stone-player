@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { useNoRepeat } from './use-no-repeat'
 import { useNoSecondTap } from './use-no-second-tap'
 import { lastUse, laterRolls, madeLast } from './utils'
 import type { PressedRow, RowRolls } from './types'
@@ -36,6 +37,7 @@ export function useRowRolls({
   // The newest of them, whose line came in last.
   const [newest = used.last] = used.later
   useNoSecondTap(newest?.use.id)
+  useNoRepeat()
   return {
     ...used,
     closed,
