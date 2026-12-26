@@ -23,8 +23,11 @@ const apply = (type: string, data: unknown) =>
     '2026-12-26T19:00:00.000Z',
   )
 
-/** The game's characters, Thorin by the name given. */
-const listed = (thorin: string) => [{ ...roster[0], name: thorin }, roster[1]]
+/** The game's characters, by the names given: Thorin, and Vex. */
+const listed = (thorin: string, vex = roster[1].name) => [
+  { ...roster[0], name: thorin },
+  { ...roster[1], name: vex },
+]
 /** Thirty-eight more of them, whom no one plays. */
 const others = Array.from({ length: 38 }, (_, index) => ({
   id: `actor-${index}`,
@@ -39,7 +42,13 @@ const hello = (thorin: string, characters = listed(thorin)) =>
   apply('bridge.hello', { sheetsApart: true, characters, combats: [combat()] })
 /** A hello from a module before 0.22.0, its characters' sheets in it. */
 const olderHello = (thorin: string) =>
-  apply('bridge.hello', { characters: listed(thorin), combats: [] })
+  apply('bridge.hello', {
+    characters: listed(thorin).map(each => ({
+      ...each,
+      sheet: characterSheet(),
+    })),
+    combats: [],
+  })
 
 /**
  * A campaign that lists Thorin by the name given, and those who play: its Thorin and its Vex, one
@@ -80,6 +89,19 @@ describe('db/campaign-events, a character renamed in Foundry (item 206)', () => 
 
     await send(RENAMED)
     expect(names(db)).toEqual(ONLY_THORIN)
+  })
+
+  it('each has its own by one hello, whether the first it lists keeps its name or is renamed too', async () => {
+    const db = database()
+
+    await hello(THORIN, listed(THORIN, 'Vex the Bold'))
+    expect(names(db)).toEqual({
+      ...ONLY_THORIN,
+      thorin: THORIN,
+      vex: 'Vex the Bold',
+    })
+    await hello(RENAMED, listed(RENAMED, 'Vex of Mirkwood'))
+    expect(names(db)).toEqual({ ...ONLY_THORIN, vex: 'Vex of Mirkwood' })
   })
 
   it('has it by the next hello where it was renamed before the app kept up, its campaign listing it so already', async () => {
