@@ -48,6 +48,23 @@ const gm: NotesSeat = {
   name: 'Gamemaster',
 }
 
+/** Why a book says Foundry sends none of it, and whether it takes notes, by its last post. */
+const withheldBy = (
+  last: NonNullable<HeldBook['row']>['withheld'],
+  book: Partial<HeldBook['book']> = {},
+) => {
+  const held = heldBook()
+  const { view } = viewOf(
+    {
+      ...held,
+      book: { ...held.book, ...book },
+      row: { ...held.row!, withheld: last },
+    },
+    gm,
+  )
+  return { withheld: view.withheld, canAdd: view.canAdd }
+}
+
 describe('utils/notes/view', () => {
   describe('noteRights', () => {
     const book = { kind: 'personal' as const, private: false, connected: true }
@@ -513,27 +530,34 @@ describe('utils/notes/view', () => {
       ).toMatchObject({ state: 'failed', reason: 'error' })
     })
 
-    it('says why Foundry sends none of the book', () => {
-      const party = heldBook()
+    it('says that a journal is too large to send, by its last post', () => {
       expect(
-        viewOf(
-          { ...party, book: { ...party.book, kind: 'party', private: true } },
-          gm,
-        ).view.withheld,
-      ).toEqual({ reason: 'private' })
-      const withheld = (value: NonNullable<HeldBook['row']>['withheld']) =>
-        viewOf(heldBook({ row: { ...party.row!, withheld: value } }), thorin)
-          .view.withheld
-      expect(withheld({ reason: 'private' })).toEqual({ reason: 'private' })
-      expect(withheld({ reason: 'tooLarge', bytes: 9, limit: 4 })).toEqual({
-        reason: 'tooLarge',
-        bytes: 9,
-        limit: 4,
-      })
-      expect(withheld({ reason: 'tooLarge', bytes: '9' })).toEqual({
+        withheldBy({ reason: 'tooLarge', bytes: 9, limit: 4 }).withheld,
+      ).toEqual({ reason: 'tooLarge', bytes: 9, limit: 4 })
+      expect(withheldBy({ reason: 'tooLarge', bytes: '9' }).withheld).toEqual({
         reason: 'tooLarge',
       })
-      expect(withheld(null)).toBeUndefined()
+      expect(withheldBy(null).withheld).toBeUndefined()
+    })
+
+    it.each([
+      ['with no word of it yet', null],
+      ['too large to send', { reason: 'tooLarge' }],
+      ['private too', { reason: 'private' }],
+    ])(
+      'says that no player may see a hidden party, its journal last posted %s',
+      (_name, last) => {
+        expect(withheldBy(last, { kind: 'party', private: true })).toEqual({
+          withheld: { reason: 'private' },
+          canAdd: false,
+        })
+      },
+    )
+
+    it('says nothing of the kind of a party shown again, though its journal was last posted private (206)', () => {
+      expect(
+        withheldBy({ reason: 'private' }, { kind: 'party', private: false }),
+      ).toEqual({ withheld: undefined, canAdd: true })
     })
 
     it("says the book's own last change where it is the latest, and none in a book never written in", () => {

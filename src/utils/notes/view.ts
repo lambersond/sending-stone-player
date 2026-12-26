@@ -334,15 +334,15 @@ export function noteIds(held: HeldBook): string[] {
   return [...new Set([...held.notes.keys(), ...held.writes.keys()])]
 }
 
-/** Why Foundry sends none of the book now, as the view says it. */
+/**
+ * Why Foundry sends none of the book now, as the view says it. Whether no player may see a party is
+ * the party's own word alone, never its journal's last post: Foundry says either first, and a party
+ * shown again would read as hidden until its journal is posted next (ROADMAP item 206).
+ */
 function withheldOf(held: HeldBook): NotesView['withheld'] {
-  // A party no player may see is said so wherever its book is read, before the module says so.
-  if (held.book.kind === 'party' && held.book.private) {
-    return { reason: 'private' }
-  }
+  if (held.book.private) return { reason: 'private' }
   const withheld = held.row?.withheld as
     { reason?: unknown; bytes?: unknown; limit?: unknown } | null | undefined
-  if (withheld?.reason === 'private') return { reason: 'private' }
   if (withheld?.reason === 'tooLarge') {
     return {
       reason: 'tooLarge',

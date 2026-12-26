@@ -131,6 +131,19 @@ export function forgetNotes(): void {
 }
 
 /**
+ * What the page says it holds of a book, to be told only of what's new: its version, whether its
+ * game was live, and of a party's whether it was hidden from every player, which changes what may
+ * be done in its journal with no new version of it (ROADMAP item 206).
+ */
+function seenOf({ version, live, kind, withheld }: NotesView) {
+  return {
+    version,
+    live,
+    ...(kind === 'party' && { private: withheld?.reason === 'private' }),
+  }
+}
+
+/**
  * Reads a book while it's active: at once without a view kept, else after a while, then at the
  * table's own pace (`pollDelay`) while the page is visible, backing off on failures until the
  * browser finds its network again; one read at a time, and one asked for meanwhile once it's done.
@@ -171,9 +184,7 @@ function useBookReads(
 
     const poll = async () => {
       const held = books.get(api)?.view
-      const query = held
-        ? `?${seenQuery({ version: held.version, live: held.live })}`
-        : ''
+      const query = held ? `?${seenQuery(seenOf(held))}` : ''
       const question = questionSignal(controller.signal, failures)
       try {
         const response = await fetch(`${api}/notes${query}`, {
@@ -292,12 +303,12 @@ function useBookReads(
 
 /**
  * A book of notes through a seat's API (its base + '/notes'): fetched when first active, then
- * polled as the table is while active and the page is visible, with ?version=&live= for 204
- * while nothing changed; at once after each change sent. 404 is 'gone'. Backs off on failures as
- * useTableView does. What it last held of the book, and what's being written in it, are kept in
- * the page's store by book, so a card mounted again starts from them; and so is whether its journal
- * is open, with what its reader shows, so a card mounted again, as when the sheet arrives, shows it
- * open again where it was.
+ * polled as the table is while active and the page is visible, with ?version=&live=, and a party's
+ * &private=, for 204 while nothing changed; at once after each change sent. 404 is 'gone'. Backs
+ * off on failures as useTableView does. What it last held of the book, and what's being written in
+ * it, are kept in the page's store by book, so a card mounted again starts from them; and so is
+ * whether its journal is open, with what its reader shows, so a card mounted again, as when the
+ * sheet arrives, shows it open again where it was.
  */
 export function useNotes(
   api: string,

@@ -324,6 +324,38 @@ describe('lib/notes-routes', () => {
       }
     })
 
+    it.each([
+      ['saw it shown, now that no player may see it', '&private=0', true, 200],
+      ['saw it hidden, now that it’s shown again', '&private=1', false, 200],
+      ['saw it shown, as it is', '&private=0', false, 204],
+      ['saw it hidden, as it is', '&private=1', true, 204],
+      // Compared, it would be sent the whole journal at every question.
+      ['is from before this and says neither, it hidden', '', true, 204],
+      ['is from before this and says neither, it shown', '', false, 204],
+    ])(
+      'answers for a party’s journal a page that %s (206)',
+      async (_name, said, hidden, status) => {
+        const answer = await notesResponse(
+          request(undefined, {
+            query: `?version=3&live=1${said}`,
+            method: 'GET',
+          }),
+          {
+            seat: gmPlace.seat,
+            book: {
+              campaignId: 'c1',
+              kind: 'party',
+              actorId: 'company',
+              private: hidden,
+            },
+          },
+        )
+
+        expect(answer.status).toBe(status)
+        expect(getNotesView).toHaveBeenCalledTimes(status === 200 ? 1 : 0)
+      },
+    )
+
     it('answers 404 where the campaign is gone', async () => {
       jest.mocked(getNotesStatus).mockResolvedValue(undefined)
       jest.mocked(getNotesView).mockResolvedValue(undefined)

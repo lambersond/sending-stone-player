@@ -158,6 +158,31 @@ describe('hooks/use-notes', () => {
     expect(reads().at(-1)).toBe(`${API}/notes?version=4&live=0`)
   })
 
+  it.each([
+    ['shown to its players', {}, '&private=0'],
+    [
+      'hidden from every player',
+      { withheld: { reason: 'private' as const }, canAdd: false },
+      '&private=1',
+    ],
+    [
+      'shown, its journal too large to send',
+      { withheld: { reason: 'tooLarge' as const } },
+      '&private=0',
+    ],
+  ])(
+    'says with a party’s journal that the party was %s as last seen (206)',
+    async (_name, fields, said) => {
+      serve({ kind: 'party', ...fields })
+      renderHook(() => useNotes(OTHER, { active: true }))
+      await pass()
+      expect(reads()).toEqual([`${OTHER}/notes`])
+
+      await pass(POLL_BUSY_INTERVAL)
+      expect(reads().at(-1)).toBe(`${OTHER}/notes?version=3&live=1${said}`)
+    },
+  )
+
   it('stops polling once it’s no longer active', async () => {
     serve()
     const { rerender } = renderHook(({ active }) => useNotes(API, { active }), {
