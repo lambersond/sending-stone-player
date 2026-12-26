@@ -285,7 +285,7 @@ describe('components/notes/note-editor', () => {
       expect(save()).toBeDisabled()
     })
 
-    it('is disabled, with a spinner, while it’s saving', async () => {
+    it('sends nothing more, with a spinner, while it’s saving, but keeps its focus, as what’s sent may be refused', async () => {
       const user = userEvent.setup()
       let answer: ((answered: NoteWriteAnswer) => void) | undefined
       const onSave = jest.fn(
@@ -296,12 +296,16 @@ describe('components/notes/note-editor', () => {
       )
       render(<Harness initial={draftOf({ title: 'Wolves' })} onSave={onSave} />)
       await user.click(save())
-      expect(save()).toBeDisabled()
+      // Off, a browser would take its focus from it.
+      expect(save()).toBeEnabled()
+      expect(save()).toHaveAttribute('aria-disabled', 'true')
       expect(save().querySelector('svg')).toHaveClass(
         'motion-safe:animate-spin',
       )
+      await user.click(save())
+      expect(onSave).toHaveBeenCalledTimes(1)
       await act(async () => answer?.({ ok: true }))
-      expect(save()).toBeEnabled()
+      expect(save()).not.toHaveAttribute('aria-disabled')
     })
 
     it('holds its fields still, with Cancel off, till what was sent is answered, the mark in the draft', async () => {
@@ -1052,7 +1056,9 @@ describe('components/notes/note-editor, in the journal', () => {
       unmount()
       renderCard()
       await screen.findByRole('dialog', { name: 'My Journal' })
-      await waitFor(() => expect(save()).toBeDisabled())
+      await waitFor(() =>
+        expect(save()).toHaveAttribute('aria-disabled', 'true'),
+      )
       expect(title()).toHaveAttribute('readonly')
       expect(cancelButton()).toBeDisabled()
       await user.click(save())

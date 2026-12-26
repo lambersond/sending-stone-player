@@ -371,8 +371,9 @@ part('6. saving while claimed')
   await button(form, 'Save').click()
   const alert = form.getByRole('alert')
   await alert.waitFor({ timeout: 10_000 })
-  check(await alert.textContent() === 'Your last change is still on its way to the game. Try again in a moment.' && await form.getByLabel('Note', { exact: true }).inputValue() === 'A second change, too soon.',
-    `a second change while the first is being made: refused, 409 saving, "${await alert.textContent()}", its text kept`)
+  const focused = await button(form, 'Save').evaluate(save => save === document.activeElement)
+  check(await alert.textContent() === 'Your last change is still on its way to the game. Try again in a moment.' && await form.getByLabel('Note', { exact: true }).inputValue() === 'A second change, too soon.' && focused,
+    `a second change while the first is being made: refused, 409 saving, "${await alert.textContent()}", its text kept, and focus still on Save`)
   const crafted = await call(alice.page, `${API.alice}/notes/${kept.id}`, { method: 'PATCH', body: { title: 'Kept', body: 'x', chapterId: flagsOf(kept).chapter, stamp: entryIn(await bookOf(alice, API.alice), 'Kept').stamp } })
   check(crafted.status === 409 && crafted.json?.reason === 'saving', `and through the API, 409 saving (${crafted.status} ${crafted.text})`)
   held.release()
