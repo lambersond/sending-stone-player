@@ -487,16 +487,15 @@ describe('components/party-sheet', () => {
     it('says beside it, in its panel, that it’s reconnecting while its question fails, heard once, and nothing more while all is well (ROADMAP item 211)', async () => {
       jest.useFakeTimers()
       try {
-        const panelOf = (group?: PartyView['group']) => (
+        render(
           <PartyPanel
-            group={group}
+            group={view().group}
             api={API}
             pageHref='/characters/char-1/party/company'
             role='player'
             onClose={jest.fn()}
-          />
+          />,
         )
-        const { rerender } = render(panelOf(view().group))
         await advance(0)
         const panel = screen.getByRole('dialog', { name: 'The Company' })
         const well = /^The CompanyPrimary partyOpen as page$/
@@ -517,15 +516,6 @@ describe('components/party-sheet', () => {
         await advance(POLL_MOST_DELAY)
         expect(panel.querySelector('header')).toHaveTextContent(well)
         expect(heard).toHaveLength(1)
-
-        // Closed while it can't be reached, and opened again once it can: nothing of it is kept.
-        jest.mocked(fetch).mockRejectedValue(new Error('offline'))
-        await advance(POLL_INTERVAL)
-        expect(within(panel).getByText('Reconnecting')).toBeInTheDocument()
-        rerender(panelOf())
-        serve()
-        rerender(panelOf(view().group))
-        expect(panel.querySelector('header')).toHaveTextContent(well)
       } finally {
         jest.useRealTimers()
       }

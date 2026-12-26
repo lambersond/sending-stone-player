@@ -59,8 +59,8 @@ export function PartyPanel({
 
 /**
  * The sheet inside the panel, which polls only while it's shown.
- * @param onReconnecting - Told whether it can't be read, for the panel's header to say; and as it
- *   goes, that nothing is.
+ * @param onReconnecting - Told whether it can't be read, for the panel's header to say: at once as
+ *   the sheet is shown too, so that nothing said of the one before stays.
  */
 function PartyPanelSheet({
   api,
@@ -77,7 +77,6 @@ function PartyPanelSheet({
   const reconnecting = connection === 'reconnecting'
   useEffect(() => {
     onReconnecting(reconnecting)
-    return () => onReconnecting(false)
   }, [reconnecting, onReconnecting])
   return (
     <PartySheetFor
