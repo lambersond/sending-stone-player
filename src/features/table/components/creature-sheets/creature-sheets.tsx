@@ -19,11 +19,12 @@ import type { Character, TableSeat } from '@/types/character'
 import type { CookbookPlace } from '@/types/cookbook'
 import type { TableGroup } from '@/types/party'
 import type { SeatWords } from '@/types/seats'
-import type { TableView } from '@/types/table'
+import type { Connection, TableView } from '@/types/table'
 
 /**
  * The character's own pane, and the companions' mounted, in the row's order, with the row of tabs
  * that switches between them above, from module 0.36.0, where the character has companions.
+ * @param connection - Whether the table can be read, by its own poll alone, not a companion's.
  * @param companions - The row of companions, as `useCompanionRow` keeps it.
  * @param asking - Whether the game asks a save of the character, or its player's dice, that still
  *   waits.
@@ -41,6 +42,7 @@ export function CreatureSheets({
   character,
   seat,
   view,
+  connection,
   companions,
   words,
   asking,
@@ -58,6 +60,7 @@ export function CreatureSheets({
   character: Character
   seat: TableSeat
   view: TableView
+  connection: Connection
   companions: CompanionRow
   words: SeatWords
   asking: boolean
@@ -177,6 +180,7 @@ export function CreatureSheets({
             character={character.name}
             shown={chosen === companion.key}
             version={view.version}
+            tableConnection={connection}
             switcher={switcher}
             gone={companion.gone === true}
             {...reportersOf(companion.key)}

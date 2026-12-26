@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { GameTable } from '../components/game-table/game-table'
+import { POLL_INTERVAL } from '@/constants/polling'
 import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
 import { useTableView } from '@/features/table/hooks/use-table-view'
 import { tableIceKnife } from '@/mocks/dice-asks'
@@ -16,6 +17,7 @@ import {
   withCombats,
 } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
+import { advance } from '@/utils/test-utils'
 import type { Character } from '@/types/character'
 import type {
   CompanionView,
@@ -735,6 +737,37 @@ describe('components/game-table/game-table, with companions', () => {
 
     await user.click(creatureTab('Thorin'))
     expect(live()).toHaveTextContent('Live')
+  })
+
+  it('reads the shown companion’s view at once as the page is answered again after it couldn’t be, and asks nothing more as the companion’s own question alone is (ROADMAP item 211)', async () => {
+    jest.useFakeTimers()
+    try {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
+      const shown = view({ companions: [BRAKKA] })
+      companionViews.set(BRAKKA.key, 500)
+      const { rerender } = renderTable(shown)
+      await user.click(creatureTab('Brakka'))
+      await advance(0)
+      expect(live()).toHaveTextContent('Reconnecting')
+
+      // Its own question answered, the page's never having failed: nothing more is asked.
+      companionViews.set(BRAKKA.key, companionView(BRAKKA))
+      const before = tableAsks('wolfBrakka')
+      await advance(POLL_INTERVAL * 2)
+      expect(live()).toHaveTextContent('Live')
+      expect(tableAsks('wolfBrakka')).toBe(before + 1)
+
+      current.connection = 'reconnecting'
+      poll(shown, rerender)
+      await advance(0)
+      expect(tableAsks('wolfBrakka')).toBe(before + 1)
+      current.connection = 'live'
+      poll(shown, rerender)
+      await advance(0)
+      expect(tableAsks('wolfBrakka')).toBe(before + 2)
+    } finally {
+      jest.useRealTimers()
+    }
   })
 
   it('mounts afresh a companion listed again after its route said it was gone', async () => {
