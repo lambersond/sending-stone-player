@@ -950,7 +950,9 @@ Midi-QOL the table uses:
     airplane mode on: within several seconds "Reconnecting" stands under the party's name, or in
     place of the journal's "Synced". Off again, it goes within several more. Then open a companion's
     tab and cut the router's internet for half a minute, its Wi-Fi left on: the header's
-    "Reconnecting" goes about as soon as on the character's own tab.
+    "Reconnecting" goes about as soon as on the character's own tab. Cut it once more with a journal
+    left open for some minutes: "Reconnecting" goes from the journal as it goes from the page's
+    header behind it.
 13. **A party hidden, then shown again:** with a player at the party's page or panel, take away that
     player's permission on the party in Foundry: the app says "This party sheet isn't available".
     Give it back: the sheet is there again by itself within half a minute, or at once as they unlock
@@ -1732,11 +1734,19 @@ companion's tab that went on saying so, is done, in [CHANGELOG.md](CHANGELOG.md)
      question after six seconds, then twelve and more, and an answer starts that over, so that about
      every other question is given up on. Such a page says "Reconnecting" more than half the time,
      and shows a change later than it did: after 20.8 seconds on average, not 13.7, at 13 an answer
-     (worked out in simulated time). With a companion's tab open it says so nearly all the time, as
-     the tab is asked again each time its table is answered (item 211). Where an answer takes more
-     than 30, nothing new is shown at all, where it still was. `questionSignal`
-     (`src/utils/polling.ts`) could keep, for each of a page's polls, the longer limit that its last
-     answer needed, until one comes within six seconds: an idea, not tried. In no batch yet.
+     (worked out in simulated time). With a companion's tab open it says so nearly all the time,
+     where it was nine tenths of it before batch 24, as the tab is asked again each time its table
+     is answered (item 211). From 12 seconds an answer on, the tab is also read less often than
+     before that batch (25 times in half an hour at 12, where it was 37); and on a weak line, where
+     questions are lost besides, a sheet that takes 20 seconds to come opens there after 95 to 179
+     seconds on average, where it was 69 to 97. Where an answer takes more than 30, nothing new is
+     shown at all, where it still was. `questionSignal` (`src/utils/polling.ts`) could keep, for
+     each of a page's polls, the longer limit that its last answer needed, until one comes within
+     six seconds: an idea, not tried. Another, tried in simulated time and not built: the tab told
+     by the window that its page is answered again, as an open journal is (`ANSWERED_AGAIN`), its
+     question given up only where nothing of its answer has come. It then opened sooner than before
+     batch 24 on every weak line tried, but was well again later where the question asked as its
+     page came back was lost too. In no batch yet.
 
 **Found while building Batch 24**
 

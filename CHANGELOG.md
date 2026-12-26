@@ -91,9 +91,9 @@ so an item from it is named with its number when it was built, which may since b
 - **A party's panel, an open journal and a companion's tab say truly whether they've lost the app.**
   A party's side panel went on showing what it had without a word, and on a phone it covers the
   page's own header; a journal went on saying "Up to date with Foundry", or "Synced". Both now say
-  "Reconnecting" until they're read again, which is as soon as the app is back. And with a
-  companion's tab open, the page stops saying it as soon as the app is back, as it does on the
-  character's own tab, where it could go on for half a minute. With any module. (app, item 211)
+  "Reconnecting" until they're read again, an open journal as soon as the page under it is. And with
+  a companion's tab open, the page stops saying it as soon as it does on the character's own tab,
+  where it could go on for half a minute more. With any module. (app, item 211)
 - **A party hidden from a player in Foundry, then shown to them again, comes back by itself,** on an
   open page or panel, within half a minute, or at once as they come back to it. It said "This party
   sheet isn't available" until the page was loaded again. Notes deleted or hidden meanwhile aren't
