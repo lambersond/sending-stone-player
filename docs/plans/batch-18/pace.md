@@ -232,6 +232,12 @@ waits for `paced(19)` too, and the 8 seconds of `partynotes-e2e.mjs:308` came do
 `page.test.tsx` two cases look for what was posted, not for the first request: on a busy machine the
 page's own question, now a second in, came before it.
 
+Changed on December 25, 2026 to match the build: one more check rested on the old pace, in
+`uses-e2e.mjs`: one of that suite's four runs failed by it. It read Witch Bolt's menu once, as soon
+as the new sheet was on the page, whose entry is greyed until the page has heard the game's answer
+too, up to about half a second later. The menu is now opened again until the entry isn't greyed, as
+it already was for Chromatic Orb and Bless.
+
 **The frozen lists.** In the throwaway three of the 64 cases of what pages send changed
 (`src/__tests__/golden/wire.golden.test.tsx`): when the table's poll and the journal's back off (now
 after 1, 3, 7, 15, 31 and 61 seconds), and one question more after a roll turned away as busy. Its

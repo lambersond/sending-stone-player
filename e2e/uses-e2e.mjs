@@ -1899,6 +1899,26 @@ preparing: {
     await menu.waitFor({ timeout: 10_000 })
     return menu
   }
+  /**
+   * A row's menu once it offers `item`, enabled, and what it says then. The sheet comes before the
+   * game's answer to what changed it, and the page asks after each apart: till it has heard the
+   * answer, the item waits, "on its way". So the menu is opened again until then, for up to 15 s;
+   * one never offered, or never enabled, is given as last seen.
+   */
+  const menuOffering = async (anchor, name, item) => {
+    let menu
+    let look
+    await until(async () => {
+      menu = await menuFor(anchor, name)
+      look = await menuLook(menu)
+      const at = look.items.indexOf(item)
+      if (at !== -1 && !look.disabled[at]) return true
+      await page.keyboard.press('Escape')
+      await menu.waitFor({ state: 'hidden' }).catch(() => {})
+      return false
+    }, `${name}'s menu to offer ${item}, enabled`, 15_000).catch(() => {})
+    return { menu, look }
+  }
   /** A right-click on a row's name: what the menu that opens offers, or null where none opens. */
   const offeredBy = async anchor => {
     await anchor.evaluate(el => el.scrollIntoView({ block: 'center' }))
@@ -2214,17 +2234,7 @@ preparing: {
     await showAll.click()
     await orb.waitFor({ timeout: 10_000 })
     const orbLook = await looksOf(orb)
-    let orbAgain
-    let orbAgainLook
-    await until(async () => {
-      orbAgain = await menuFor(orb, 'Chromatic Orb')
-      orbAgainLook = await menuLook(orbAgain)
-      const at = orbAgainLook.items.indexOf('Prepare')
-      if (at !== -1 && !orbAgainLook.disabled[at]) return true
-      await page.keyboard.press('Escape')
-      await orbAgain.waitFor({ state: 'hidden' }).catch(() => {})
-      return false
-    }, "Chromatic Orb's menu to offer Prepare, enabled", 15_000).catch(() => {})
+    const { menu: orbAgain } = await menuOffering(orb, 'Chromatic Orb', 'Prepare')
     const orbOn = await sent(() => orbAgain.getByRole('menuitem', { name: 'Prepare', exact: true }).click(), 'Chromatic Orb prepared again')
     await until(() => countReads(5), 'the count back at 5 / 10', 20_000).catch(() => {})
     check(orbLook?.marks === 1 && sameJson(orbOn.request.payload.prepare, { op: 'prepare', id: 'orb' }) && orbOn.made.status === 'done' && preparedIn('orb') === 1
@@ -2244,21 +2254,7 @@ preparing: {
   await until(async () => { const look = await looksOf(bless); return look?.tag === 'SUMMARY' && look.marks === 1 && countReads(4) }, 'Bless redrawn unprepared', 20_000).catch(() => {})
   const blessNow = await looksOf(bless)
   const blessCount = await preparedFact()
-  // The page hears the game's answer to the Unprepare a moment after the game makes it, and till
-  // then its Prepare waits, "on its way": the menu is opened again until it offers Prepare enabled,
-  // as Witch Bolt's waited for the tray, with a deadline; one never offered or never enabled fails
-  // the check below.
-  let blessAgain
-  let blessAgainLook
-  await until(async () => {
-    blessAgain = await menuFor(bless, 'Bless')
-    blessAgainLook = await menuLook(blessAgain)
-    const at = blessAgainLook.items.indexOf('Prepare')
-    if (at !== -1 && !blessAgainLook.disabled[at]) return true
-    await page.keyboard.press('Escape')
-    await blessAgain.waitFor({ state: 'hidden' }).catch(() => {})
-    return false
-  }, "Bless's menu to offer Prepare, enabled", 15_000).catch(() => {})
+  const { menu: blessAgain, look: blessAgainLook } = await menuOffering(bless, 'Bless', 'Prepare')
   check(blessNow?.tag === 'SUMMARY' && blessNow.marks === 1 && blessNow.visible && blessNow.opacity === '0.6' && same(blessCount, countIs(4))
     && same(blessAgainLook?.items, ['Add to favorites', 'Prepare']) && same(blessAgainLook?.disabled, [false, false]),
     `unprepared, Bless is a row of its own, faded and marked "Not prepared", the count "4 / 10", and its summary's menu offers Prepare (${JSON.stringify({ blessNow, blessCount, ...blessAgainLook })})`)
@@ -2312,9 +2308,8 @@ preparing: {
     `Prepare there prepares it in the game (${JSON.stringify(made8.request.payload)})`)
   await until(async () => listedOnActions('witch') && (await looksOf(starred))?.marks === 0, 'the next sheet to draw the favorite as an action', 20_000).catch(() => {})
   const asAction = await looksOf(starred)
-  const actionMenu = await menuFor(starred, 'Witch Bolt')
-  const actionLook = await menuLook(actionMenu)
-  check(listedOnActions('witch') && asAction?.marks === 0 && asAction.opacity === '1' && same(actionLook.items, ['Remove from favorites', 'Unprepare']) && same(actionLook.disabled, [false, false]),
+  const { menu: actionMenu, look: actionLook } = await menuOffering(starred, 'Witch Bolt', 'Unprepare')
+  check(listedOnActions('witch') && asAction?.marks === 0 && asAction.opacity === '1' && same(actionLook?.items, ['Remove from favorites', 'Unprepare']) && same(actionLook?.disabled, [false, false]),
     `once the next sheet lists it on the Actions tab, the favorite is drawn as an action, and its menu offers Remove from favorites, then Unprepare (${JSON.stringify({ asAction, ...actionLook })})`)
   const back8 = await sent(() => actionMenu.getByRole('menuitem', { name: 'Unprepare', exact: true }).click(), 'Witch Bolt unprepared from the favorites')
   check(sameJson(back8.request.payload, { kind: 'prepare', prepare: { op: 'unprepare', id: 'witch' }, ...PLAIN }) && back8.made.status === 'done' && preparedIn('witch') === 0,
