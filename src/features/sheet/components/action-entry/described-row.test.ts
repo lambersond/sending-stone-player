@@ -175,6 +175,7 @@ const DAMAGE: ActionRows['damage'] = {
   menuOf: jest.fn(),
   goesAlone: () => true,
   owes: () => false,
+  asksKind: () => false,
 }
 
 const USING: UseActions = { onUse: jest.fn(), sendsAlone: false }
@@ -214,8 +215,12 @@ describe('describedRow, what a press does', () => {
       verb: 'Cast',
       name: 'Burning Hands',
     })
-    if (press.kind === 'asks') press.onUse()
-    expect(USING.onUse).toHaveBeenCalledWith(burningHandsAction())
+    if (press.kind === 'asks') press.onUse(document.body)
+    expect(USING.onUse).toHaveBeenCalledWith(
+      burningHandsAction(),
+      document.body,
+      undefined,
+    )
   })
 
   // Where the row's number only rolls, so does its text, as it did.
@@ -244,7 +249,11 @@ describe('describedRow, what a press does', () => {
 
     expect(press.kind).toBe('owed')
     if (press.kind === 'owed') press.onRoll(document.body)
-    expect(USING.onUse).toHaveBeenCalledWith(moonbeam())
+    expect(USING.onUse).toHaveBeenCalledWith(
+      moonbeam(),
+      document.body,
+      undefined,
+    )
     expect(DAMAGE.onRoll).not.toHaveBeenCalled()
   })
 

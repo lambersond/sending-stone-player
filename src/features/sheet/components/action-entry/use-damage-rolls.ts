@@ -2,17 +2,19 @@ import { aloneRollOf } from '../../utils/damage-alone'
 import {
   aloneKindMenu,
   damageMenuChoices,
+  owedKindMenu,
   pickedPlan,
   pickedTarget,
 } from './utils'
 import { useDamageMenu } from '@/features/rolling/components/damage-menu/use-damage-menu'
 import { choicesOf } from '@/features/rolling/utils/damage-due'
+import { useRollsLocked } from '@/hooks/use-rolls-locked'
 import { changes, damageChanges } from '@/utils/damage-modifiers'
-import type { DamageActions, DamageTarget, TableDamage } from './types'
+import type { AskKind, DamageActions, DamageTarget, TableDamage } from './types'
 import type { AloneChoice } from '../../utils/types'
 import type { LinkMenus } from '../description-link/types'
 import type { RollChoice } from '@/features/rolling/types'
-import type { AloneRow, SheetDamageRoll } from '@/types/roll'
+import type { AloneRow, AttackSource, SheetDamageRoll } from '@/types/roll'
 import type { SheetSpellSection } from '@/types/sending-stone'
 import type { ReactNode } from 'react'
 
@@ -30,7 +32,9 @@ import type { ReactNode } from 'react'
  * sends a row's, its choices are asked first, after the menu's where it was long-pressed, and it's
  * rolled from the plan they pick, its kind asked from that plan. From item 139, damage of a use
  * whose Cast is turned off goes on its own wherever the game takes it, spending nothing, as a held
- * spell's rolled again does (`againTarget`).
+ * spell's rolled again does (`againTarget`). What an attack or a use still owes asks which kind
+ * first too, where its player has a choice (ROADMAP item 204): by `askKind`, for whatever else
+ * rolls it, such as a use.
  * @param menus - Where a choice of its kind is asked, from the chip.
  * @param spellbook - The slots a spell's damage on its own may be rolled at.
  */
@@ -41,12 +45,29 @@ export function useDamageRolls(
   spellbook: SheetSpellSection[] = [],
 ): {
   actions: DamageActions
+  askKind: AskKind
   dialogs: ReactNode
 } {
   const { open, dialogs } = useDamageMenu()
+  const locked = useRollsLocked()
   // Damage due on an attack made at the table goes on that attack, whatever the switch.
   const dueOf = (target: DamageTarget) =>
     target.source && table?.dueFor(target.source)
+  // What an attack or a use owes, where its player is to choose its kind.
+  const toChoose = (source?: AttackSource) => {
+    const due = !locked && source && table?.dueFor(source)
+    return due && choicesOf(due.damage).length > 0 ? due : undefined
+  }
+  const askKind: AskKind = (name, source, anchor, modifiers) => {
+    const due = toChoose(source)
+    if (!table || !due) return false
+    menus.open({
+      anchor,
+      ...owedKindMenu(name, due, modifiers),
+      onChoose: type => table.rollDue(name, due, type, modifiers),
+    })
+    return true
+  }
   // On its own where this device sends it so, or, where the game takes it, whatever the switch for
   // it, from item 139 where its use's Cast is turned off, or a held spell's rolled again (`free`).
   const sendsAlone = (target: DamageTarget) =>
@@ -71,14 +92,16 @@ export function useDamageRolls(
       ...(modifiers && changes(modifiers) && { modifiers }),
     }
     const { alone } = target
-    // Due damage first, which the pane rolls on its attack whatever the switch; then damage on
-    // its own; else as ever, rolled here, or using its spell or feature.
+    // As the action's name, which the roll's label adds "damage" or "healing" to again.
+    const name = target.label.replace(/ (damage|healing)$/, '')
+    // Due damage first, which the pane rolls on its attack whatever the switch, its kind asked
+    // where there's a choice; then damage on its own; else as ever, rolled here, or using its spell
+    // or feature.
+    if (askKind(name, target.source, anchor, request.modifiers)) return
     if (!table || !alone?.plan || !goesAlone(target)) {
       onRollDamage(request)
       return
     }
-    // As the action's name, which the roll's label adds "damage" or "healing" to again.
-    const name = target.label.replace(/ (damage|healing)$/, '')
     // Its choices, from module 0.41.0, where the game takes them and sends the row's: asked first,
     // once, where there's anything to ask; then its plan is the one they pick (round 0.41.0
     // §2.3.7-§2.3.9).
@@ -129,7 +152,7 @@ export function useDamageRolls(
   const menuOf: DamageActions['menuOf'] = target => {
     const menu = damageMenuChoices(target, {
       modifies: table?.modifies === true,
-      due: dueOf(target) || undefined,
+      due: (table?.takes && dueOf(target)) || undefined,
       alone: goesAlone(target),
     })
     return menu && { ...subjectOf(target), ...menu }
@@ -165,8 +188,10 @@ export function useDamageRolls(
       onMenu,
       menuOf,
       goesAlone,
-      owes: source => !!table?.dueFor(source),
+      owes: source => !!table?.takes && !!table.dueFor(source),
+      asksKind: source => !!toChoose(source),
     },
+    askKind,
     dialogs,
   }
 }

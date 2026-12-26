@@ -586,6 +586,67 @@ describe('components/character-sheet/sheet-text, dice that are the row’s own',
     expect(posted[1]).toMatchObject({ kind: 'damage', use: 'req-1' })
   })
 
+  it.each([
+    [
+      'an attack, from its opened row',
+      'Staff of Fire attack, +7',
+      plan('1d8 + 4', 'Slashing', 1, 8),
+      [],
+      '1d8 + 4 slashing damage, roll damage',
+      'Staff of Fire 1d8 + 4',
+    ],
+    [
+      'a use, from the dialog that tells of it, which closes once it’s rolled',
+      'Staff of Fire (Fireball) damage, 8d6',
+      plan('8d6', 'Fire', 8, 6),
+      ['About Staff of Fire (Fireball)'],
+      '8d6 fire damage, roll damage',
+      'Staff of Fire (Fireball) 8d6',
+    ],
+  ])(
+    'asks which kind first of what’s still owed by %s, where its player chooses it',
+    async (_name, used, damage, names, link, title) => {
+      const types = ['Fire', 'Cold'].map(label => ({
+        key: label.toLowerCase(),
+        label,
+      }))
+      const rolls = damage.rolls.map(roll => ({ ...roll, types }))
+      const posted = taking({
+        'req-1': { ...USED, damage: { ...damage, rolls } },
+      })
+      const { user, press } = await opening(/^Staff of Fire Action/, used)
+      await waitFor(
+        () =>
+          expect(screen.getByRole('status')).toHaveTextContent(
+            /Choose its kind of damage/,
+          ),
+        SOON,
+      )
+      await press(names)
+
+      // Beside its dice, in the dialog where they're in one, the page behind it being inert.
+      const dice = await screen.findByRole('button', { name: link })
+      expect(dice).toHaveAttribute('aria-haspopup', 'menu')
+      await user.click(dice)
+      const menu = screen.getByRole('menu', { name: title })
+      expect(menu.closest('dialog')).toBe(dice.closest('dialog'))
+      // Escape closes only the menu: the key is cancelled, which the browser would otherwise take
+      // to close the dialog too.
+      expect(fireEvent.keyDown(menu, { key: 'Escape' })).toBe(false)
+      expect(screen.queryByRole('menu')).toBeNull()
+      expect(dice).toBeVisible()
+
+      await user.click(dice)
+      expect(posted).toHaveLength(1)
+      await user.click(
+        screen.getByRole('menuitem', { name: 'Roll Cold damage' }),
+      )
+      expect(screen.queryByRole('dialog')).toBeNull()
+      await waitFor(() => expect(posted).toHaveLength(2))
+      expect(posted[1]).toMatchObject({ use: 'req-1', types: ['cold'] })
+    },
+  )
+
   it.each<
     [string, CharacterSheet, number, (string | RegExp)[], string, string[]]
   >([

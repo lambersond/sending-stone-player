@@ -138,7 +138,7 @@ export function DamageButton({
     return (
       <LinkPill
         label={props.label}
-        popup={!!choice || row?.press.kind === 'asks'}
+        popup={!!choice || row?.popup}
         tint={tint}
         onClick={event => press(event.currentTarget)}
       >

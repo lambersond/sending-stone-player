@@ -14,8 +14,7 @@ import { askBlocked, tableUseHint } from './utils'
 import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
 import { useRollsLocked } from '@/hooks/use-rolls-locked'
 import { checkTitle } from '@/utils/description-links'
-import type { ActionRows } from '../action-entry/types'
-import type { DamageModifiers } from '@/types/roll'
+import type { ActionRows, UsePress } from '../action-entry/types'
 import type { SheetAction, SheetCheck } from '@/types/sending-stone'
 
 /**
@@ -42,7 +41,7 @@ export function CheckChip({
   check: SheetCheck
   rows: ActionRows
   /** Uses it in the game, while the game takes spells and features. */
-  onUse?: (modifiers?: DamageModifiers) => void
+  onUse?: UsePress
   /** Whether the switch greys it, no spell slot being left for it (item 139). */
   turnedOff?: boolean
 }>) {
@@ -87,7 +86,7 @@ export function CheckChip({
               actions,
             ),
             choose: id => {
-              if (id === 'ask') onUse?.()
+              if (id === 'ask') onUse?.(anchor)
               else if (id === 'send') actions?.sendRolls?.()
             },
           },
@@ -124,8 +123,8 @@ export function CheckChip({
         aria-label={named}
         aria-disabled={turnedOff || undefined}
         title={turnedOff ? NO_SLOTS_LEFT : title}
-        onClick={() => {
-          if (!turnedOff) onUse?.()
+        onClick={({ currentTarget }) => {
+          if (!turnedOff) onUse?.(currentTarget)
         }}
         className={clsx(
           chip,

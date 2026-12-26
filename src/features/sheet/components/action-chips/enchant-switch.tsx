@@ -6,7 +6,7 @@ import { useHeld } from './use-held'
 import { profileName } from './utils'
 import { SwitchTrack } from '@/components/switch-track/switch-track'
 import { onItsWay } from '@/utils/lifecycle'
-import type { DamageModifiers } from '@/types/roll'
+import type { UsePress } from '../action-entry/types'
 import type { SheetAction, SheetEnchant } from '@/types/sending-stone'
 
 /**
@@ -24,7 +24,7 @@ export function EnchantSwitch({
 }: Readonly<{
   action: SheetAction
   enchant: SheetEnchant
-  onUse: (modifiers?: DamageModifiers) => void
+  onUse: UsePress
   /** Told as it's turned off (ROADMAP item 190). */
   onEnd?: () => void
 }>) {
@@ -47,9 +47,9 @@ export function EnchantSwitch({
   )
   const [applied] = enchant.applied
   const effect = told?.effect ?? applied?.effect
-  const turn = () => {
+  const turn = (anchor: HTMLElement) => {
     if (!on) {
-      onUse()
+      onUse(anchor)
       return
     }
     if (!effect) return
@@ -72,7 +72,7 @@ export function EnchantSwitch({
       aria-label={actionTitle(action)}
       title={on ? 'On: tap to end it' : 'Off: tap to use it'}
       disabled={pending || (on && (!end || !effect))}
-      onClick={turn}
+      onClick={({ currentTarget }) => turn(currentTarget)}
       className='flex shrink-0 items-center rounded-lg p-1.5 transition-colors hover:bg-primary/5 disabled:opacity-40'
     >
       <SwitchTrack on={on} />

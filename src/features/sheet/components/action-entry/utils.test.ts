@@ -7,6 +7,7 @@ import {
   inFoundryNote,
   ledAction,
   otherActivities,
+  owedKindMenu,
   rowNotes,
   slotNote,
   spellCopyOf,
@@ -25,6 +26,8 @@ import {
 } from '@/mocks/sending-stone'
 import { spellAction } from '@/utils/sheet-actions'
 import type { ActionRows, UseActions } from './types'
+import type { DueDamage } from '@/features/rolling/types'
+import type { DamageModifiers } from '@/types/roll'
 import type {
   DamagePreview,
   SheetAction,
@@ -289,8 +292,96 @@ const again = (
       menuOf: jest.fn(),
       goesAlone: () => goesAlone,
       owes: () => false,
+      asksKind: () => false,
     },
   })
+
+// What an attack or a use still owes, as the menu that asks its kind first has it (ROADMAP item
+// 204): its dice as the game will throw them, not as the row has them.
+describe('owedKindMenu', () => {
+  /** What Chromatic Orb owes, unless said: so many d8s, of a kind its player chooses. */
+  const orb = (
+    fields: Partial<DamagePreview> = {},
+    roll: Partial<PlannedRoll> = {},
+  ): DueDamage => ({
+    use: 'req-1',
+    damage: {
+      critical: false,
+      plannable: true,
+      rolls: [
+        {
+          formula: '3d8',
+          type: 'Acid',
+          types: [
+            { key: 'acid', label: 'Acid' },
+            { key: 'fire', label: 'Fire' },
+          ],
+          dice: [{ faces: 8, number: 3 }],
+          ...roll,
+        },
+      ],
+      ...fields,
+    },
+  })
+  /** The same of a critical hit, each of its dice already doubled. */
+  const critical = orb(
+    { critical: true },
+    { formula: '6d8', dice: [{ faces: 8, number: 6 }], perDie: 2 },
+  )
+
+  it.each<[string, DueDamage, DamageModifiers | undefined, string, string]>([
+    ['the game’s dice', orb(), undefined, '3d8', 'Roll Acid damage'],
+    [
+      'a critical hit’s, already doubled',
+      critical,
+      undefined,
+      '6d8 · Critical hit',
+      'Roll critical Acid damage',
+    ],
+    [
+      'a die more of a critical hit’s, which is two',
+      critical,
+      { extra: 1 },
+      '8d8 · Critical hit',
+      'Roll critical Acid damage',
+    ],
+    [
+      'their highest',
+      orb(),
+      { maximize: true },
+      '3d8 · Maximum',
+      'Roll maximum Acid damage',
+    ],
+    [
+      'dice changed as it was used',
+      { ...orb(), modifiers: { faces: 10 } },
+      undefined,
+      '3d10',
+      'Roll Acid damage',
+    ],
+    [
+      'dice only the game can read, as it writes them',
+      orb({ plannable: false }, { formula: '(2 + 1)d8' }),
+      { extra: 1 },
+      '(2 + 1)d8',
+      'Roll Acid damage',
+    ],
+    [
+      'numbers the app can’t read, as the game writes them',
+      orb({}, { formula: '3d8 + floor(9 / 2)' }),
+      { extra: 1 },
+      '3d8 + floor(9 / 2)',
+      'Roll Acid damage',
+    ],
+    ['healing', orb({ healing: true }), undefined, '3d8', 'Roll Acid'],
+  ])('asks of %s', (_name, due, modifiers, dice, first) => {
+    const menu = owedKindMenu('Chromatic Orb', due, modifiers)
+
+    expect(menu.title).toBe(`Chromatic Orb ${dice}`)
+    expect(menu.items.map(({ id }) => id)).toEqual(['acid', 'fire'])
+    expect(menu.items[0].label).toBe(first)
+  })
+})
 
 // Item 139: while "Turn off Cast with no slots left" is on, a use with no slot left for it uses
 // nothing: the chips that would are greyed, and its damage goes on its own with nothing spent.

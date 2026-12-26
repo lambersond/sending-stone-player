@@ -58,6 +58,7 @@ export function UsingChip({
       <PlainUseChip
         action={action}
         onUse={view.uses.chip}
+        asksKind={view.asksKind}
         uses={uses}
         onMenu={onMenu}
         turnedOff={view.off.chip}

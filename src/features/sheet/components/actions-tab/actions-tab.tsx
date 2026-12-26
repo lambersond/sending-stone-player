@@ -111,7 +111,7 @@ export function ActionsTab({
   onRollFormula?: (roll: SheetFormulaRoll) => void
   /** Uses a spell or feature in the Gamemaster's game, while it takes them. */
   onUse?: (action: SheetAction, modifiers?: DamageModifiers) => void
-  /** What the game does with damage, while it takes it. */
+  /** What the game does with damage, and what it still waits for. */
   tableDamage?: TableDamage
   /** Shown first, such as the character's favorites. */
   favorites?: ReactNode
@@ -559,6 +559,7 @@ function ActionTableRow({
                 target={view.target}
                 damage={rows.damage}
                 onUse={view.uses.damage}
+                asksKind={view.asksKind}
                 verb={verbOf(action)}
                 turnedOff={view.off.damage}
               />
@@ -736,6 +737,7 @@ function ActivityTableRow({
               target={view.target}
               damage={rows.damage}
               onUse={view.uses.damage}
+              asksKind={view.asksKind}
               verb={verbOf(action)}
               turnedOff={view.off.damage}
             />

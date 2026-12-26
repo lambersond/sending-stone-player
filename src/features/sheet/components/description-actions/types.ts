@@ -49,7 +49,12 @@ export type DescribedRow = {
 /** What a press on dice in a description that are the same as its row's number does. */
 export type DescribedPress =
   /** Rolls what an attack or a use of it still owes, as the row's number does. */
-  | { kind: 'owed'; onRoll: (anchor: HTMLElement) => void }
+  | {
+      kind: 'owed'
+      /** Whether that asks which kind first, its player having a choice of them (item 204). */
+      asksKind?: boolean
+      onRoll: (anchor: HTMLElement) => void
+    }
   /** Asks whether to cast or use it, as the row's number does, or to roll the dice alone. */
   | {
       kind: 'asks'
@@ -60,7 +65,7 @@ export type DescribedPress =
       cost?: string
       /** What rolling the dice alone doesn't do, such as "Nothing cast, no slot spent". */
       alone: string
-      onUse: () => void
+      onUse: (anchor: HTMLElement) => void
     }
   /**
    * Rolls the dice: for a spell the character concentrates on, its own at the level it's held at

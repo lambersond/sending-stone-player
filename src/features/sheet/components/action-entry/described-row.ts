@@ -81,11 +81,20 @@ function owedPress(
   { damage }: Rows,
 ): DescribedPress | undefined {
   if (target?.source && damage.owes(target.source)) {
-    return { kind: 'owed', onRoll: anchor => damage.onRoll(target, anchor) }
+    return {
+      kind: 'owed',
+      asksKind: damage.asksKind(target.source),
+      onRoll: anchor => damage.onRoll(target, anchor),
+    }
   }
   const onUse = uses.damage
-  return onUse && activity && damage.owes({ item: id, activity: activity.id })
-    ? { kind: 'owed', onRoll: () => onUse() }
+  const source = activity && { item: id, activity: activity.id }
+  return onUse && source && damage.owes(source)
+    ? {
+        kind: 'owed',
+        asksKind: damage.asksKind(source),
+        onRoll: anchor => onUse(anchor),
+      }
     : undefined
 }
 
@@ -106,7 +115,7 @@ function askPress(
     verb: verbOf(action),
     cost: costNote(action, rows),
     alone: aloneNote(action, rows.spellbook),
-    onUse: () => onUse(),
+    onUse: anchor => onUse(anchor),
   }
 }
 

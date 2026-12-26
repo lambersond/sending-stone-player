@@ -110,7 +110,7 @@ export function useTableRolls(
   // The pane's view read again as the game answers a roll (ROADMAP item 39), so that what the
   // roll changed on the sheet, such as a recharge's chip, goes as the tray says it's made.
   const readAgain = useTableRead()
-  // As the latest render has them, for `send` to stay the same function.
+  // As the latest render has them, for `send` to stay the same function, and `dueDamage` too.
   const latest = useRef({
     api,
     kinds,
@@ -120,6 +120,7 @@ export function useTableRolls(
     sendsAlone,
     takesAlone,
     readAgain,
+    states,
   })
   useEffect(() => {
     latest.current = {
@@ -131,6 +132,7 @@ export function useTableRolls(
       sendsAlone,
       takesAlone,
       readAgain,
+      states,
     }
   })
   const followRoll = useFollow()
@@ -796,6 +798,13 @@ export function useTableRolls(
   const offerDamage = useCallback((localId: string) => {
     setStates(held => rollStates(held, { type: 'offer', id: localId }))
   }, [])
+  // The attack or use at the table with this id, if its damage is still to roll there as it's
+  // asked: a menu opened before may ask, once the damage has been rolled from the tray (item 204).
+  const dueDamage = useCallback(
+    (use: string) =>
+      dueOf(latest.current.states, state => state.requestId === use),
+    [],
+  )
   return {
     send,
     sendDamage,
@@ -821,6 +830,7 @@ export function useTableRolls(
     sendRecharge,
     sendDiceAnswer,
     offerDamage,
+    dueDamage,
     states,
     /** Whether the game takes any of the player's rolls now. */
     available: kinds.length > 0,
@@ -916,8 +926,6 @@ export function useTableRolls(
      * the game or made there: not to be answered again.
      */
     answering: answeringOf(states),
-    /** The attack or use at the table with this id, if its damage is still to roll there. */
-    dueDamage: (use: string) => dueOf(states, state => state.requestId === use),
     /**
      * The latest use at the table made with this item and activity, or enchantment ended from it,
      * as it stands, if any: for an enchant activity's switch.

@@ -3,8 +3,11 @@
 import clsx from 'clsx'
 import { RollButton } from '@/features/rolling/components/roll-button/roll-button'
 import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
-import type { DamageActions, DamageTarget } from '../action-entry/types'
-import type { DamageModifiers } from '@/types/roll'
+import type {
+  DamageActions,
+  DamageTarget,
+  UsePress,
+} from '../action-entry/types'
 
 /**
  * The damage or healing an action rolls, as a button that rolls it, which a right-click or
@@ -23,6 +26,7 @@ export function DamageChip({
   target,
   damage,
   onUse,
+  asksKind = false,
   verb = 'Use',
   turnedOff = false,
   again = false,
@@ -32,7 +36,9 @@ export function DamageChip({
   healing: boolean
   target: DamageTarget | undefined
   damage: DamageActions
-  onUse?: (modifiers?: DamageModifiers) => void
+  onUse?: UsePress
+  /** Whether using it asks first which kind of damage a use of it still owes (item 204). */
+  asksKind?: boolean
   /** What using it is called, such as "Cast" for a spell. */
   verb?: string
   /** Whether the switch greys it, its spell no longer held (item 139). */
@@ -67,9 +73,12 @@ export function DamageChip({
     return (
       <RollButton
         target={target}
-        onRoll={() => onUse()}
+        onRoll={(_at, anchor) => onUse(anchor)}
         onMenu={(anchor, at, point) =>
-          damage.onMenu(anchor, at, point, { verb, onUse })
+          damage.onMenu(anchor, at, point, {
+            verb,
+            onUse: modifiers => onUse(anchor, modifiers),
+          })
         }
         label={label}
         className={clsx(chip, hover)}
@@ -83,8 +92,9 @@ export function DamageChip({
       <button
         type='button'
         aria-label={label}
+        aria-haspopup={asksKind ? 'menu' : undefined}
         title={formula}
-        onClick={() => onUse()}
+        onClick={({ currentTarget }) => onUse(currentTarget)}
         className={clsx(chip, hover)}
       >
         {formula}

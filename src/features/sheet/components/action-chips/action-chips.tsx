@@ -51,6 +51,7 @@ export function ActionChips({
           name={name}
           save={save}
           onUse={view.uses.save}
+          asksKind={view.asksKind}
           turnedOff={view.off.save}
         />
       )}
@@ -62,6 +63,7 @@ export function ActionChips({
           target={view.target}
           damage={rows.damage}
           onUse={view.uses.damage}
+          asksKind={view.asksKind}
           verb={verbOf(action)}
           turnedOff={view.off.damage}
         />

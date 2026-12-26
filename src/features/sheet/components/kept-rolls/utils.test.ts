@@ -13,7 +13,6 @@ import { characterSheet, sheetAction } from '@/mocks/sending-stone'
 import { castIndex } from '@/utils/casts'
 import { spellAction } from '@/utils/sheet-actions'
 import type { KeptRoll } from './types'
-import type { ActionRows } from '../action-entry/types'
 import type { LocalUse, SpellCast, TableRollState } from '@/types/roll'
 import type {
   SheetAction,
@@ -168,12 +167,16 @@ const rollsOf = (
       ...(sends !== 'nothing' && {
         use: { onUse: jest.fn(), sendsAlone: sends === 'alone' },
       }),
-      // What the rule asks of it alone.
       damage: {
+        onRoll: jest.fn(),
+        onMenu: jest.fn(),
+        menuOf: jest.fn(),
         goesAlone: ({ alone }) =>
           (sends === 'alone' || (sends === 'uses' && !!alone?.free)) &&
           !!alone?.plan,
-      } as ActionRows['damage'],
+        owes: () => false,
+        asksKind: () => false,
+      },
     },
     { takesDamage: true, closed: new Set(), ...rolls },
   )

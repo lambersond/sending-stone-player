@@ -1432,8 +1432,10 @@ describe('components/character-sheet/actions-tab', () => {
           // Changed on purpose (round 0.36.0 §12): `TableDamage` says whether damage goes on its
           // own and recharges are taken, neither here.
           tableDamage={{
+            takes: true,
             modifies: true,
             dueFor: jest.fn(),
+            rollDue: jest.fn(),
             sendsAlone: false,
             recharges: false,
           }}
@@ -3025,8 +3027,10 @@ describe('components/character-sheet/actions-tab: a recharge in the table, from 
         onRollDamage={jest.fn()}
         onRollFormula={jest.fn()}
         tableDamage={{
+          takes: true,
           modifies: true,
           dueFor: jest.fn(),
+          rollDue: jest.fn(),
           sendsAlone: false,
           recharges,
         }}

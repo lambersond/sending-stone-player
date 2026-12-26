@@ -36,7 +36,15 @@ export function rowLinkOf(
     press.kind === 'rolls' && link.kind === 'damage' ? press.roll : undefined
   const roll = match === 'less' ? cantrip : again
   if (press.kind === 'rolls' && !roll) return undefined
-  return { press, formula, roll, doing: doingOf(link, row, match, roll) }
+  return {
+    press,
+    formula,
+    roll,
+    doing: doingOf(link, row, match, roll),
+    popup:
+      press.kind === 'asks' ||
+      (press.kind === 'owed' && press.asksKind === true),
+  }
 }
 
 /**
@@ -154,8 +162,9 @@ function doingOf(
 }
 
 /**
- * A press on a row's own dice: rolls what's owed, as the row's number does; opens a menu that asks
- * whether to cast or use the row, or to roll its dice alone; or rolls them alone.
+ * A press on a row's own dice: rolls what's owed, as the row's number does, which may ask its kind
+ * first; opens a menu that asks whether to cast or use the row, or to roll its dice alone; or rolls
+ * them alone.
  * @param rollOwn - Rolls the text's own dice, as any other link's.
  */
 export function pressRowLink(
@@ -190,7 +199,7 @@ export function pressRowLink(
           hint: alone,
         },
       ],
-      onChoose: id => (id === 'use' ? onUse() : rollAlone()),
+      onChoose: id => (id === 'use' ? onUse(anchor) : rollAlone()),
     })
   }
 }

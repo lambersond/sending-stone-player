@@ -6,7 +6,7 @@ import { useEnchanting } from '../enchantments/use-enchanting'
 import { EnchantSwitch } from './enchant-switch'
 import { PlainUseChip } from './plain-use-chip'
 import { profileName } from './utils'
-import type { DamageModifiers } from '@/types/roll'
+import type { UsePress } from '../action-entry/types'
 import type {
   SheetAction,
   SheetEnchant,
@@ -31,7 +31,7 @@ export function EnchantChip({
 }: Readonly<{
   action: SheetAction
   enchant: SheetEnchant
-  onUse: (modifiers?: DamageModifiers) => void
+  onUse: UsePress
   /** Told as it's ended from here (ROADMAP item 190). */
   onEnd?: () => void
   uses?: SheetUses | null
