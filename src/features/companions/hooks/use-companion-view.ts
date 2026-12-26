@@ -77,6 +77,8 @@ export function useCompanionView(
   // below over, which gives up a question on its way and asks at once.
   const [tableBack, setTableBack] = useState(0)
   const [tableWas, setTableWas] = useState(tableConnection)
+  // The last of those that the pane was answered after, or that came while it was hidden.
+  const answeredAfter = useRef(0)
   if (tableConnection !== tableWas) {
     setTableWas(tableConnection)
     if (tableConnection === 'live') setTableBack(tableBack + 1)
@@ -84,21 +86,22 @@ export function useCompanionView(
 
   useEffect(() => {
     // After the first answer, asked only while shown.
-    if (stopped.current || (!active && answered.current)) return
+    if (stopped.current || (!active && answered.current)) {
+      answeredAfter.current = tableBack
+      return
+    }
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
-    // Once its table has failed and been answered again, the first question may take as long as any
-    // does. Where every answer is slow, the table is given up on and answered over and over, which
-    // starts this over each time: in a first question's usual time, the pane's would never come.
-    let patient = tableBack > 0
+    // How many times its table has been answered again since the pane was: what's asked first now
+    // may take as long as after as many failures. Where every answer is slow, the table is given up
+    // on and answered over and over, which starts this over each time: in a first question's usual
+    // time, or in a second's, the pane's would never come.
+    let patience = tableBack - answeredAfter.current
 
     const poll = async () => {
-      const question = questionSignal(
-        controller.signal,
-        patient ? Infinity : failures,
-      )
-      patient = false
+      const question = questionSignal(controller.signal, patience || failures)
+      patience = 0
       try {
         const query = queryOf(held.current).toString()
         const response = await fetch(
@@ -133,6 +136,7 @@ export function useCompanionView(
           setView(kept)
         }
         failures = 0
+        answeredAfter.current = tableBack
         setConnection('live')
       } catch {
         // The pane went; or unreachable for now: asked again, later each time.

@@ -381,8 +381,44 @@ describe('hooks/use-companion-view', () => {
     expect(fetch).toHaveBeenCalledTimes(4)
   })
 
-  it('gives what it asks as its table is answered again as long as any question, so it’s read where every answer is slow', async () => {
-    const SLOW = 10_000
+  it('gives what it asks as its table is answered again twice a question’s usual time, and what it asks next no more than that', async () => {
+    const { result, rerender } = renderPane(SHOWN)
+    // Its table fails and is answered again, twice: the first time the pane is answered too.
+    rerender(TABLE_FAILS)
+    rerender(SHOWN)
+    await advance(0)
+    jest.mocked(fetch).mockImplementation((_, init) => hanging(init?.signal))
+    rerender(TABLE_FAILS)
+    rerender(SHOWN)
+    await advance(POLL_GIVE_UP * 2 - 1)
+    expect(result.current.connection).toBe('live')
+    await advance(1)
+    expect(result.current.connection).toBe('reconnecting')
+
+    // Asked again six seconds later, and answered; then again in three, and not.
+    jest.mocked(fetch).mockResolvedValueOnce(respond(204))
+    await advance(POLL_INTERVAL * 2)
+    expect(result.current.connection).toBe('live')
+    await advance(POLL_INTERVAL + POLL_GIVE_UP)
+    expect(result.current.connection).toBe('reconnecting')
+  })
+
+  it('gives what it asks as it’s shown a question’s usual time, though its table was answered again while it was hidden', async () => {
+    const { result, rerender } = renderPane(HIDDEN)
+    await advance(0)
+    rerender({ ...HIDDEN, tableConnection: 'reconnecting' })
+    rerender(HIDDEN)
+    jest.mocked(fetch).mockImplementation((_, init) => hanging(init?.signal))
+    rerender(SHOWN)
+    await advance(POLL_GIVE_UP - 1)
+    expect(result.current.connection).toBe('live')
+    await advance(1)
+    expect(result.current.connection).toBe('reconnecting')
+  })
+
+  it('is read where every answer is slow, though its table fails and is answered over and over, which cuts what it asks short', async () => {
+    // Slower than a second question may wait; its table is answered again every 40 seconds.
+    const SLOW = POLL_GIVE_UP * 2.5
     jest.mocked(fetch).mockImplementation((_url, init) =>
       Promise.race([
         hanging(init?.signal),
@@ -392,16 +428,12 @@ describe('hooks/use-companion-view', () => {
       ]),
     )
     const { result, rerender } = renderPane(SHOWN)
-    // Its first question is given up on, as its table's is; its second is cut short.
-    await advance(POLL_GIVE_UP)
-    rerender(TABLE_FAILS)
-    await advance(POLL_GIVE_UP + SLOW / 2)
-    expect(fetch).toHaveBeenCalledTimes(2)
-    expect(result.current.connection).toBe('reconnecting')
-
-    rerender({ ...SHOWN, tableConnection: 'live' })
-    await advance(SLOW)
-    expect(fetch).toHaveBeenCalledTimes(3)
+    for (let times = 0; times < 2; times += 1) {
+      rerender(TABLE_FAILS)
+      await advance(40_000 - SLOW)
+      rerender(SHOWN)
+      await advance(SLOW)
+    }
     expect(result.current).toMatchObject({
       connection: 'live',
       view: { version: 7 },
