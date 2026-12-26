@@ -522,7 +522,7 @@ midi.saves.set(hobgoblin.token.id, true)
 // Foundry's escapeHTML (common/utils/helpers.mjs), which the lines charges spent and restored post
 // pass names through (v0.58).
 foundry.utils.escapeHTML = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;' })[ch])
-// Foundry's enricher, for Bardic Inspiration's description: plain text here.
+// Foundry's enricher, for the descriptions here: handed on as they are.
 foundry.applications.ux.TextEditor = { implementation: { async enrichHTML(html) { return html } } }
 
 await import(`${MODULE}/scripts/module.mjs`)

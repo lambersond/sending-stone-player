@@ -145,7 +145,7 @@ describe('db/campaign-events, a character renamed in Foundry (item 206)', () => 
   it.each([
     ['a change that brings no other name', () => change(THORIN), []],
     [
-      'a change that does',
+      'a change that brings another name',
       () => change(RENAMED),
       ['character.findMany', 'character.update'],
     ],
@@ -155,7 +155,7 @@ describe('db/campaign-events, a character renamed in Foundry (item 206)', () => 
       ['character.findMany'],
     ],
     [
-      'a hello of forty that does',
+      'a hello of forty that brings one',
       () => hello(RENAMED, [...listed(RENAMED), ...others]),
       ['character.findMany', 'character.update'],
     ],

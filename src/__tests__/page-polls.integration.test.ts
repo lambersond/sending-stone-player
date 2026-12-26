@@ -161,13 +161,18 @@ describe.each([POLLS[0], POLLS[2]])(
     }
 
     it.each([
-      ['fails', 25_000, refused, ''],
-      ['gets no answer', 40_000, unanswered, ''],
+      [25_000, 'fails', refused, ''],
+      [40_000, 'gets no answer', unanswered, ''],
       // Its page asks at once then, as this can't: its own question still hangs.
-      ['gets no answer', 23_000, unanswered, 'online'],
+      [
+        23_000,
+        'gets no answer until the browser is back on its network',
+        unanswered,
+        'online',
+      ],
     ])(
-      'is read as soon as its page is, once what they ask %s for %i ms, then as often as before',
-      async (_, outage, out, told) => {
+      'is read as soon as its page is, once for %i ms what they ask %s, then as often as before',
+      async (outage, _, out, told) => {
         const both = await openBoth()
         line = out
         await advance(outage)

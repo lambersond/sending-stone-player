@@ -68,8 +68,8 @@ export function usePartySheet(
           return
         }
         if (response.status === 404) {
-          // The sheet isn't the seat's to see now: say so, until it is again. Nor is its journal,
-          // where a note may be deleted before then.
+          // The sheet isn't the seat's to see now, nor is its journal: say so until it is again,
+          // and forget what was read of the journal, as a note may be deleted before then.
           failures = 0
           refused = true
           forgetRead(api)
@@ -112,7 +112,8 @@ export function usePartySheet(
       timer = undefined
       if (document.visibilityState !== 'hidden') await poll()
       if (stopped || controller.signal.aborted) return
-      // Seldom once it's answered so, but after a question that failed as soon as any page asks.
+      // Seldom while the sheet isn't the seat's to see; but after a question that failed, as soon
+      // as any page would ask again.
       const wait =
         refused && !failures
           ? POLL_MOST_DELAY

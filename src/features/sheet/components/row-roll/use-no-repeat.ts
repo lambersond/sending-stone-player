@@ -15,8 +15,9 @@ const isOnSheet = (on: Element) =>
  * on the sheet itself, where each would roll a row's number again, or cast it; on what another
  * would turn back; and once focus has gone from what it was first pressed on, as to a dialog that
  * has opened, which the next would answer or close, or back to the row from one that was answered.
- * Any other button in a dialog, or in a menu beside the sheet, still takes each, as a number's plus
- * or minus does; and so does a text box, wherever it is.
+ * Any other button in a dialog, or in a menu beside the sheet, is left to itself: a number's plus
+ * or minus takes each, and a menu's choices none (`ChoiceMenu`). A text box takes each, wherever it
+ * is.
  */
 export function useNoRepeat(): void {
   useEffect(() => {
