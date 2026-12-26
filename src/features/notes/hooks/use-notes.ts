@@ -125,6 +125,15 @@ export function journalOpen(api: string): boolean {
   return books.get(api)?.open !== undefined
 }
 
+/**
+ * Forgets what was read of a book its seat may no longer see: shown to them again, it's read anew
+ * before any of it shows. What's being written in it, and that its journal is open, are kept.
+ */
+export function forgetRead(api: string): void {
+  const held = books.get(api)
+  if (held?.view) put(api, { ...held, view: undefined })
+}
+
 /** Forgets every book the page holds, as a reload does. */
 export function forgetNotes(): void {
   for (const api of books.keys()) put(api)

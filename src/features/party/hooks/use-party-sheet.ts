@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { POLL_BUSY_INTERVAL, POLL_MOST_DELAY } from '@/constants/polling'
+import { forgetRead } from '@/features/notes/hooks/use-notes'
 import { pollDelay, questionSignal } from '@/utils/polling'
 import { seenQuery } from '@/utils/seen-query'
 import type { PartyState } from '@/features/party/types'
@@ -65,9 +66,11 @@ export function usePartySheet(
           return
         }
         if (response.status === 404) {
-          // The sheet isn't the seat's to see now: say so, until it is again.
+          // The sheet isn't the seat's to see now: say so, until it is again. Nor is its journal,
+          // where a note may be deleted before then.
           failures = 0
           refused = true
+          forgetRead(api)
           setGone(true)
           setConnection('live')
           return

@@ -25,6 +25,7 @@ jest.mock('@/features/table/hooks/use-table-view', () => ({
 // book is an empty one, ready and closed, so nothing of it is fetched and no banner or loading line
 // shows.
 jest.mock('@/features/notes/hooks/use-notes', () => ({
+  forgetRead: () => {},
   hasDraft: () => false,
   journalOpen: () => false,
   useNotes: (api: string) => ({
