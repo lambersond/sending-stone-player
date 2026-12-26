@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useNoRepeat } from './use-no-repeat'
-import { ReorderRow } from '@/components/sortable/reorder-row'
 
 /** Told of each press, by the words on what was pressed. */
 const pressed = jest.fn()
@@ -13,9 +12,10 @@ const goTo = (name: string) => screen.getByRole('button', { name }).focus()
  */
 function Page() {
   useNoRepeat()
-  const button = (name: string, onPress?: () => void) => (
+  const button = (name: string, onPress?: () => void, role?: 'checkbox') => (
     <button
       type='button'
+      role={role}
       onClick={() => {
         pressed(name)
         onPress?.()
@@ -29,24 +29,6 @@ function Page() {
       <div data-sheet>
         {button('Cast')}
         {button('Cast at', () => goTo('Goblin'))}
-        <ReorderRow
-          name='Bless'
-          index={1}
-          handles={{
-            dragging: false,
-            grip: {
-              'data-grip': 'bless',
-              onPointerDown: jest.fn(),
-              onKeyDown: jest.fn(),
-            },
-            up: () => pressed('Move Bless up'),
-            down: jest.fn(),
-            first: false,
-            last: false,
-          }}
-        >
-          Bless
-        </ReorderRow>
         <form
           onSubmit={event => {
             event.preventDefault()
@@ -58,6 +40,7 @@ function Page() {
         <dialog open>
           {button('Goblin', () => goTo('Cast at'))}
           {button('One die more')}
+          {button('Vex', undefined, 'checkbox')}
           {button('Choose', () => screen.getByRole('switch').focus())}
           <input
             type='checkbox'
@@ -72,10 +55,12 @@ function Page() {
   )
 }
 
+/** What isn't a button there, by its name. */
+const ROLES: Record<string, string> = { Search: 'textbox', Vex: 'checkbox' }
+
 /** Holds Enter on the thing of this name, which has focus, until it has repeated five times. */
 const hold = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
-  const { getByRole } = screen
-  getByRole(name === 'Search' ? 'textbox' : 'button', { name }).focus()
+  screen.getByRole(ROLES[name] ?? 'button', { name }).focus()
   await user.keyboard('{Enter>6/}')
 }
 
@@ -85,7 +70,7 @@ const presses = () => pressed.mock.calls.map(([name]) => name)
 describe('features/sheet/components/row-roll/use-no-repeat', () => {
   it.each([
     ['a button on the sheet once', 'Cast', 1],
-    ['an arrow of Reorder’s there each time', 'Move Bless up', 6],
+    ['a box to tick in a dialog over it once', 'Vex', 1],
     ['a text box there each time', 'Search', 6],
     ['a number’s plus in a dialog over it each time', 'One die more', 6],
     ['a number’s plus in a menu each time', 'One use more', 6],

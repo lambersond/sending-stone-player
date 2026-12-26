@@ -1,23 +1,22 @@
 import { useEffect } from 'react'
 
-/** What Enter presses: a button, or a switch, which the sheet's own turn by it too. */
+/** What Enter presses: a button, or a switch, which it turns here too. */
 const PRESSED = 'button, [role=switch]'
 
-/**
- * Whether something is on the sheet itself, not in a dialog opened over it; but not what steps, as
- * an arrow of Reorder's does.
- */
+/** What another press would turn back: a switch, a box to tick, or what opens and closes. */
+const TURNED = '[role=switch], [role=checkbox], [aria-expanded]'
+
+/** Whether something is on the sheet itself, not in a dialog opened over it. */
 const isOnSheet = (on: Element) =>
-  !on.matches('[data-steps]') &&
   on.closest('dialog, [data-sheet]')?.matches('[data-sheet]') === true
 
 /**
  * Takes Enter held down, which repeats for as long as it's held, as one press (ROADMAP item 201):
- * on the sheet itself, where each would roll a row's number again, or cast it; and anywhere once
- * focus has gone from what it was first pressed on, as to a dialog that has opened, which the next
- * would answer or close, or back to the row from one that was answered. Whatever keeps focus in a
- * dialog, or in a menu beside the sheet, still takes each, as a number's plus or minus does; and so
- * does a text box, wherever it is.
+ * on the sheet itself, where each would roll a row's number again, or cast it; on what another
+ * would turn back; and once focus has gone from what it was first pressed on, as to a dialog that
+ * has opened, which the next would answer or close, or back to the row from one that was answered.
+ * Any other button in a dialog, or in a menu beside the sheet, still takes each, as a number's plus
+ * or minus does; and so does a text box, wherever it is.
  */
 export function useNoRepeat(): void {
   useEffect(() => {
@@ -26,9 +25,8 @@ export function useNoRepeat(): void {
       const { key, repeat, target } = event
       if (key !== 'Enter' || !(target instanceof Element)) return
       const on = target.closest(PRESSED)
-      if (!repeat) {
-        first = on
-      } else if (on && (on !== first || isOnSheet(on))) {
+      if (!repeat) first = on
+      else if (on && (on !== first || on.matches(TURNED) || isOnSheet(on))) {
         event.preventDefault()
         event.stopPropagation()
       }
