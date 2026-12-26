@@ -160,6 +160,8 @@ describe('rowLinkOf', () => {
     ['dice the app can’t read', plain('(2)d6'), deals(['(2)d6', 'Fire'])],
   ])('is not %s', (_name, link, parts) => {
     expect(doingOf(link, parts)).toBeUndefined()
+    // Nor for a spell that's held, whose row has a roll of its own too.
+    expect(doingOf(link, parts, { own: rolling() })).toBeUndefined()
   })
 
   // A link's kind is the game's key; a row's is its name, in the game's language, as in the link's
