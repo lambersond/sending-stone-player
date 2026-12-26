@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useNoRepeat } from './use-no-repeat'
 
@@ -29,6 +29,9 @@ function Page() {
       <div data-sheet>
         {button('Cast')}
         {button('Cast at', () => goTo('Goblin'))}
+        <details>
+          <summary>Rope</summary>
+        </details>
         <form
           onSubmit={event => {
             event.preventDefault()
@@ -90,6 +93,14 @@ describe('features/sheet/components/row-roll/use-no-repeat', () => {
     render(<Page />)
     await hold(user, name)
     expect(presses()).toEqual([name])
+  })
+
+  // A browser's Enter clicks a row that's a summary, as it does a button; user-event's doesn't.
+  it('has it open a row once, and never close it again', () => {
+    render(<Page />)
+    const row = screen.getByText('Rope')
+    expect(fireEvent.keyDown(row, { key: 'Enter' })).toBe(true)
+    expect(fireEvent.keyDown(row, { key: 'Enter', repeat: true })).toBe(false)
   })
 
   it('has each press of its own count', async () => {

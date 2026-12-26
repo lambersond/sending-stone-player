@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
 
-/** What Enter presses: a button, or a switch, which it turns here too. */
-const PRESSED = 'button, [role=switch]'
+/** What Enter presses: a button, what opens a row, or a switch, which it turns here too. */
+const PRESSED = 'button, summary, [role=switch]'
 
 /** What another press would turn back: a switch, a box to tick, or what opens and closes. */
-const TURNED = '[role=switch], [role=checkbox], [aria-expanded]'
+const TURNED = 'summary, [role=switch], [role=checkbox], [aria-expanded]'
 
 /** Whether something is on the sheet itself, not in a dialog opened over it. */
 const isOnSheet = (on: Element) =>
