@@ -216,19 +216,27 @@ describe('hooks/use-party-sheet', () => {
     })
   })
 
-  it('once gone, says that it’s reconnecting while it can’t be asked, and asks no more often', async () => {
+  it('once gone, asks again as soon as any page does while it can’t be asked, and is live, asking seldom, once told that it’s gone still', async () => {
     jest
       .mocked(fetch)
-      .mockRejectedValue(new Error('offline'))
+      .mockResolvedValue(respond(404))
       .mockResolvedValueOnce(respond(404))
+      .mockRejectedValueOnce(new Error('offline'))
     const { result } = renderHook(() => usePartySheet(API, initial))
-    await advance(POLL_BUSY_INTERVAL + POLL_MOST_DELAY * 2)
-
-    expect(fetch).toHaveBeenCalledTimes(3)
+    await advance(POLL_BUSY_INTERVAL + POLL_MOST_DELAY)
+    expect(fetch).toHaveBeenCalledTimes(2)
     expect(result.current).toMatchObject({
       state: 'gone',
       connection: 'reconnecting',
     })
+
+    await advance(POLL_BUSY_INTERVAL * 2)
+    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(result.current).toMatchObject({ state: 'gone', connection: 'live' })
+    await advance(POLL_MOST_DELAY - 1)
+    expect(fetch).toHaveBeenCalledTimes(3)
+    await advance(1)
+    expect(fetch).toHaveBeenCalledTimes(4)
   })
 
   it('once signed out, renders the page again, which sends the viewer to sign in, and asks no more', async () => {

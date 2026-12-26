@@ -122,9 +122,11 @@ export function usePartySheet(
       timer = undefined
       if (document.visibilityState !== 'hidden') await poll()
       if (stopped || controller.signal.aborted) return
-      const wait = refused
-        ? POLL_MOST_DELAY
-        : pollDelay(Date.now() - changedAt, failures)
+      // Seldom once it's answered so, but after a question that failed as soon as any page asks.
+      const wait =
+        refused && !failures
+          ? POLL_MOST_DELAY
+          : pollDelay(Date.now() - changedAt, failures)
       timer = setTimeout(tick, wait)
     }
 
