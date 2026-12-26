@@ -445,8 +445,8 @@ const openingAt = async (
       const menu = screen.getByRole('menu', { name: title })
       await user.click(within(menu).getByRole('menuitem', { name: choice }))
     },
-    /** The sheet as it comes to be while it's open. */
-    become: (sheet: CharacterSheet) => rerender(pane(sheet)),
+    /** The pane as it comes to be while it's open. */
+    become: (...given: Parameters<typeof pane>) => rerender(pane(...given)),
   }
 }
 
@@ -847,6 +847,27 @@ describe('components/character-sheet/sheet-text, dice that are the row’s own',
       use: 'req-1',
       types: ['fire'],
     })
+  })
+
+  it('rolls the text’s own dice while the game takes no rolls, whatever’s still owed', async () => {
+    const orb = chromaticOrb({ text: TEXTS.backpack })
+    const { user, posted, become } = await owing(
+      orb,
+      'Chromatic Orb attack, +5',
+    )
+    become(acting(orb), { rollsToTable: [] })
+
+    await user.click(
+      screen.getByRole('button', { name: '3d8 damage, roll damage' }),
+    )
+
+    expect(screen.queryByRole('menu')).toBeNull()
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(
+        /Chromatic Orb damage3d8 \(\d, \d, \d\)Only you/,
+      ),
+    )
+    expect(posted).toHaveLength(1)
   })
 
   // The number would be the first of its kinds there, whichever its text says.

@@ -7,10 +7,12 @@ import {
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { LAYOUT_KEY } from '../components/actions-layout/use-actions-layout'
 import { CharacterPane } from '../components/character-pane/character-pane'
 import { ALONE_KEY } from '@/features/rolling/constants'
 import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
 import { usedBy } from '@/mocks/alone'
+import { activityOf } from '@/mocks/later-rolls'
 import { DONE_HEAD } from '@/mocks/results'
 import { characterSheet, sheetAction } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
@@ -62,9 +64,22 @@ const BLOWN: DamagePreview = {
   plannable: false,
 }
 
+/** A use whose number goes to the table on its own, so that it's used by its Use, once a day. */
+const ward = sheetAction({
+  id: 'ward',
+  name: 'Ward',
+  activity: {
+    ...usedBy('wardDamage', 'damage'),
+    spends: [{ counter: { item: 'ward' }, amount: 1 }],
+  },
+  uses: { value: 1, max: 1, recovery: 'Day', counter: { item: 'ward' } },
+  damage: [{ formula: '3d6', type: 'Cold or Fire', healing: false }],
+  tableDamage: { normal: WARDED, critical: null },
+})
+
 /**
- * Thorin, with an attack; a save; healing; a use whose number goes to the table on its own, so that
- * it's used by its Use; and one whose damage the app can't read.
+ * Thorin, with an attack; a save; healing by one of a feature's activities; that ward; and a mine
+ * whose damage the app can't read.
  */
 const thorin = characterSheet({
   actions: [
@@ -90,21 +105,23 @@ const thorin = characterSheet({
         sheetAction({
           id: 'prayer',
           name: 'Prayer',
+          activityName: 'Mend',
           activity: usedBy('prayerHeal', 'heal'),
           damage: [{ formula: '1d8 + 3', type: 'Healing', healing: true }],
         }),
-        sheetAction({
-          id: 'ward',
-          name: 'Ward',
-          activity: usedBy('wardDamage', 'damage'),
-          damage: [{ formula: '3d6', type: 'Cold or Fire', healing: false }],
-          tableDamage: { normal: WARDED, critical: null },
-        }),
+        ward,
         sheetAction({
           id: 'mine',
           name: 'Mine',
-          activity: usedBy('mineDamage', 'damage'),
+          activity: usedBy('mineBlast', 'damage'),
           damage: [{ formula: '(2)d6', type: 'Fire or Cold', healing: false }],
+          activities: ['Blast', 'Shards'].map(name =>
+            activityOf(`mine${name}`, name, 'damage', {
+              damage: [
+                { formula: '(2)d6', type: 'Fire or Cold', healing: false },
+              ],
+            }),
+          ),
         }),
       ],
     },
@@ -183,8 +200,9 @@ const ATTACK = 'Quarterstaff attack, +7'
 const STAFF = 'Quarterstaff damage, 1d8 + 4'
 const BREATH = 'Breath Weapon damage, 1d10'
 const SAVE = 'Breath Weapon, DEX saving throw DC 13'
-const PRAYER = 'Prayer healing, 1d8 + 3'
+const PRAYER = 'Prayer (Mend) healing, 1d8 + 3'
 const MINE = 'Mine damage, (2)d6'
+const SHARDS = 'Mine (Shards) damage, (2)d6'
 
 describe('components/character-sheet/action-entry, the kind of damage a row still owes', () => {
   beforeEach(() => {
@@ -194,6 +212,7 @@ describe('components/character-sheet/action-entry, the kind of damage a row stil
   })
   afterEach(() => {
     jest.useRealTimers()
+    jest.restoreAllMocks()
     globalThis.localStorage.clear()
   })
 
@@ -236,7 +255,7 @@ describe('components/character-sheet/action-entry, the kind of damage a row stil
       PRAYED,
       PRAYER,
       PRAYER,
-      ['Prayer 1d8 + 3', 'Roll Vitality'],
+      ['Prayer (Mend) 1d8 + 3', 'Roll Vitality'],
       'vitality',
     ],
     [
@@ -382,9 +401,17 @@ describe('components/character-sheet/action-entry, the kind of damage a row stil
   })
 
   it('says that a save or a Use opens a menu, only while it asks', async () => {
-    const { user, posted } = await owing(WARDED, 'Use Ward')
+    const { user, posted, rerender } = await owing(WARDED, 'Use Ward')
     expect(button('Use Ward')).toHaveAttribute('aria-haspopup', 'menu')
     expect(button(SAVE)).not.toHaveAttribute('aria-haspopup')
+
+    // Nor with none left of its uses, when a press does nothing.
+    const uses = { ...ward.uses!, value: 0 }
+    const actions = [{ ...thorin.actions[0], actions: [{ ...ward, uses }] }]
+    rerender(pane({ sheet: { ...thorin, actions } }))
+    expect(button('Use Ward')).toHaveAttribute('aria-disabled', 'true')
+    expect(button('Use Ward')).not.toHaveAttribute('aria-haspopup')
+    rerender(pane())
 
     await user.click(button('Use Ward'))
     await user.click(screen.getByRole('menuitem', { name: 'Roll Cold damage' }))
@@ -398,6 +425,30 @@ describe('components/character-sheet/action-entry, the kind of damage a row stil
       { timeout: 3000 },
     )
   })
+
+  it.each(['list', 'table'])(
+    'says so of a number only the game can read too, in a %s, its row’s or another activity’s',
+    async layout => {
+      globalThis.localStorage.setItem(LAYOUT_KEY, layout)
+      // Room for the table, as a browser would lay it out.
+      jest
+        .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+        .mockReturnValue(800)
+      const { user, posted } = await owing(BLOWN, MINE)
+      expect(button(MINE)).toHaveAttribute('aria-haspopup', 'menu')
+
+      await user.click(
+        screen.getByRole('button', { expanded: false, name: /^Mine/ }),
+      )
+      expect(button(SHARDS)).not.toHaveAttribute('aria-haspopup')
+      await user.click(button(SHARDS))
+      await waitFor(() => expect(posted).toHaveLength(2))
+      await waitFor(
+        () => expect(button(SHARDS)).toHaveAttribute('aria-haspopup', 'menu'),
+        { timeout: 3000 },
+      )
+    },
+  )
 
   it('asks it from a favorite’s number, as from its row’s', async () => {
     const sheet: CharacterSheet = {

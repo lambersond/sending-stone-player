@@ -353,6 +353,13 @@ describe('owedKindMenu', () => {
       'Roll maximum Acid damage',
     ],
     [
+      'their highest, as it was used',
+      { ...orb(), modifiers: { maximize: true } },
+      undefined,
+      '3d8 · Maximum',
+      'Roll maximum Acid damage',
+    ],
+    [
       'dice changed as it was used',
       { ...orb(), modifiers: { faces: 10 } },
       undefined,
