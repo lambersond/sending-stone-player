@@ -218,7 +218,7 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
   If a run fails only in lanes, read its FAIL line before blaming the lanes. Rerun it with `ONLY=name`,
   serially, or with `RETRY=1`. Never loosen the check.
 
-- **Three known load races**, each failed only on a loaded machine and passed when rerun alone:
+- **Two known load races**, each failed only on a loaded machine and passed when rerun alone:
   - **companions DND5E6=1**, "a portrait changed in Foundry after one failed: … never a broken image
     drawn": a count of animation frames watches Thorin's header as his new portrait, which the game
     answers no image for, is tried, and allows the broken image one frame before his initials take
@@ -231,17 +231,6 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
     game answering each check before the fourth lands; under load its answer came after. It runs alone
     already (`solo`), and failed so twice in a row there, straight after a pass's lanes, then passed
     when rerun with `ONLY=toasts`.
-  - **companions MIDI=1**, and `DND5E6=1` before it, part 16, "the pane's states", on the loading
-    loop's fresh page at 768 × 1024: `choose()` taps Bat 1's tab once, and its wait throws "Timed
-    out waiting for arena-bat6 chosen", ending the run. The server draws the creature switcher's row
-    as tabs; once hydrated, the row finds them wider than itself and draws avatars, moving Bat 1's
-    tab. React hydrates at the press, and where the row is redrawn before the release, as load makes
-    likelier, the press lands on Bat 1 and the release on another creature: no click is taken, so
-    nothing is chosen, and `choose()` doesn't tap again. It is ROADMAP item 167, seen in batch 16's
-    final checks and batch 19's, and three times building batch 23: on that loop's page at 1280, in
-    the plain run and under `DND5E6=1`, and, in the plain run, in the loop after, whose sheets are
-    too large to send. Its fix is one line in each `choose()`: wait for the header's Full screen
-    before the tap, as the next bullet asks.
 - **Five pages show a skeleton before their content** (v0.48.0): your characters, your campaigns, a
   character's sheet, the Gamemaster's seat at one and an invite link. Each sends what it knows at
   once (your characters' headings and invite form, a sheet's name in its skeleton's header), a
@@ -253,6 +242,9 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
   late-setup read pages straight after the navigation, and wait. What a page draws only once it has
   hydrated comes later still, as the header's Full screen does: wait for it too before reading the
   header or tapping, as help's `ready`, fullscreen, and phone's `open()` and reloads do (v0.55.0).
+  The row of a character's creatures is there from the first but unseen until then (item 167): a
+  `click()` on one of its tabs waits for it, as does a `waitFor()`, and `getByRole` finds none of it
+  before.
 - **Moments the suites had wrong under load** (v0.49.0), and what settles each:
   - A menu or popover takes focus a frame after it shows: floating-ui focuses it from the next
     animation frame. `focusInside(locator)` (`world-030.mjs`) waits until focus is in it, or 5 s

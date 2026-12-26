@@ -407,11 +407,12 @@ run quiet 12 TIMEOUT=600 SKEW=049 MODULE=$O/module-0.49.0
 # a token placed, moved to another scene and deleted, the placing and the deleting on the page by
 # its next read; since module 0.62.0 (item 188), a second token, of dnd5e's copy, summoned onto the
 # den while the arena's is the one it uses, no tab of its own by the next read, one more check in
-# each run that reaches part 6; the Gamemaster's card and seat, the keyboard and Help; and
-# module 0.53.0, which keeps none, skipping part 6.
-run constant 25 SHOTS=$O/shots-054
-run constant 25 MIDI=1 SHOTS=$O/shots-054
-run constant 25 DND5E6=1 SHOTS=$O/shots-054
+# each run that reaches part 6; the Gamemaster's card and seat, the keyboard and Help; at 390 the
+# creatures' row as its page loads, two checks in each run but 0.53.0's (item 167); and module
+# 0.53.0, which keeps none, skipping part 6.
+run constant 27 SHOTS=$O/shots-054
+run constant 27 MIDI=1 SHOTS=$O/shots-054
+run constant 27 DND5E6=1 SHOTS=$O/shots-054
 run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # Item 59 (module 0.54.0): summon activities cast from the app, in world-030's world with scenes:
 # the hello's summons and the app's summons: 1; Find Familiar's picker, its creatures, types and who
