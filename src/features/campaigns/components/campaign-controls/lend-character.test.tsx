@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Link from 'next/link'
 import { LendCharacter } from './lend-character'
@@ -24,7 +24,8 @@ const BRAM: LendOffer = {
 
 /**
  * Thorin's Lend on its campaign's page, beside its sheet link, with the page's toasts and its focus
- * to come; `redraw` draws the row's control as the refreshed page would.
+ * to come; `redraw` draws the row's control as the refreshed page would, to be awaited, as React
+ * draws it only once the form has done with its answer, which may be a moment after it closes.
  */
 const renderLend = (
   lend: LendCharacterProps['lend'],
@@ -62,7 +63,7 @@ const renderLend = (
   return {
     toast,
     focusNext,
-    redraw: (control?: ReactNode) => rerender(page(control)),
+    redraw: (control?: ReactNode) => act(async () => rerender(page(control))),
   }
 }
 
@@ -110,7 +111,7 @@ describe('components/campaigns/lend-character (item 107)', () => {
     const [[find]] = focusNext.mock.calls
     // Passed over while the page hasn't drawn what takes its place.
     expect(find()).toBeUndefined()
-    redraw(
+    await redraw(
       <button id='campaign-c1-loan-thorin' type='button'>
         Take back Thorin from Bob
       </button>,
@@ -119,7 +120,7 @@ describe('components/campaigns/lend-character (item 107)', () => {
       screen.getByRole('button', { name: 'Take back Thorin from Bob' }),
     )
     // The sheet link where the row has neither now.
-    redraw()
+    await redraw()
     expect(find()).toBe(screen.getByRole('link', { name: 'Thorin' }))
   })
 
@@ -136,7 +137,7 @@ describe('components/campaigns/lend-character (item 107)', () => {
       expect(screen.queryByRole('alert')).toBeNull()
       expect(toast).not.toHaveBeenCalled()
       const [[find]] = focusNext.mock.calls
-      redraw()
+      await redraw()
       expect(find()).toBe(screen.getByRole('link', { name: 'Thorin' }))
     },
   )
