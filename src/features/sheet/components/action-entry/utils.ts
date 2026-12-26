@@ -863,8 +863,8 @@ export function owedKindMenu(
  * What a damage chip's menu offers, of what dice, where it isn't using its spell or feature:
  * for damage due on an attack, as the game will throw it, a critical hit's dice as it doubled
  * them, its highest only where its formula takes no die away nor explodes one, and only where it
- * takes damage changed; for damage on its own, as `aloneMenu` has it; else a critical hit's, but
- * for healing, and its dice changed. None where it would offer nothing.
+ * may be changed (`modifies`); for damage on its own, as `aloneMenu` has it; else a critical
+ * hit's, but for healing, and its dice changed. None where it would offer nothing.
  * @param due - The damage due on its attack, if any.
  * @param alone - Whether it goes to the table on its own.
  */
