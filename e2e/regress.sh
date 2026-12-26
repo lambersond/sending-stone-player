@@ -317,8 +317,9 @@ run campaigns 54 SHOTS=$O/shots-039
 # and module 0.39.0 (none). Since module 0.49.0 its return keeps the effects others put on the form,
 # and takes off those taken off it; since module 0.54.0, known forms from anywhere, shared or not;
 # since module 0.59.0, a spell's card from Wild Shape hers after the return, under both releases.
-# What the ribbon's button shows on a phone, one check in the first run (item 200).
-run wildshape 112 TIMEOUT=900 SHOTS=$O/shots-040
+# What the ribbon's button shows on a phone, and its line of its own with large text, two checks in
+# the first run (item 200).
+run wildshape 113 TIMEOUT=900 SHOTS=$O/shots-040
 run wildshape 37 DND5E6=1 SHOTS=$O/shots-040
 run wildshape 8 SKEW=039 MODULE=$O/module-0.39.0 SHOTS=$O/shots-040
 # Module 0.41.0: the saves the game asks of companions, on their own panes; Midi-QOL's; dnd5e 6.0.5;

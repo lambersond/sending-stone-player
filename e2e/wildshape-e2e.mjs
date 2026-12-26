@@ -22,11 +22,11 @@
 // the Moon; a Polymorph made in Foundry; the Gamemaster's page; two taps; a Wild Shape made in Foundry
 // and returned from the app; a form deleted by hand; the Favorites strip; known forms put there in
 // Foundry outside the pool, and known forms from anywhere (module 0.54.0), shared or not; the
-// campaign page and the switch; phones, where the ribbon's button shows "Return" alone (ROADMAP
-// item 200), and both themes. DND5E6=1: dnd5e 6.0.5, steps 1, 3, 4, 10 and 14. SKEW=039 with
-// MODULE=module-0.39.0: no Wild Shape in the hello or on any sheet, a druid shaped in Foundry
-// keeping her own sheet with no End Turn, the campaign page's words, and a Wild Shape queued by
-// hand never handed over. Synthetic characters only.
+// campaign page and the switch; phones, where the ribbon's button shows "Return" alone and has a
+// line of its own with text twice as large (ROADMAP item 200), and both themes. DND5E6=1: dnd5e
+// 6.0.5, steps 1, 3, 4, 10 and 14. SKEW=039 with MODULE=module-0.39.0: no Wild Shape in the hello
+// or on any sheet, a druid shaped in Foundry keeping her own sheet with no End Turn, the campaign
+// page's words, and a Wild Shape queued by hand never handed over. Synthetic characters only.
 // Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
   BOB, CAROL, DND5E6, SKEW039, W, browse, call, check, companion, escapeRe, finish, focusInside, foundryWorld, launch, newCampaign,
@@ -1421,6 +1421,16 @@ part('19. phones and themes')
   shows.push(await returnShows(desk))
   check(same(shows, ['Return', 'Return', 'Return to Elowen']), `the ribbon's button, "Return to Elowen" to a screen reader, shows at 390, 360 and 1280: ${JSON.stringify(shows)}`)
   await phone.page.setViewportSize({ width: 390, height: 844 })
+  // With text twice as large, as a browser's setting may have it, the button takes a line of its own.
+  const large = await phone.page.addStyleTag({ content: 'html { font-size: 200% !important }' })
+  await wait(400)
+  const words = await ribbon(phone).getByRole('heading').boundingBox()
+  const back = await ribbon(phone).getByRole('button', { name: 'Return to Elowen' }).boundingBox()
+  check(back.y >= words.y + words.height && back.x + back.width <= 390 && words.width >= 256,
+    `at 390 with text twice as large, the ribbon's words have the line, ${Math.round(words.width)} px, and its button the next (${JSON.stringify({ words, back })})`)
+  await shootBoth(phone, 'wildshape-large-text', ribbon(phone))
+  await large.evaluate(style => style.remove())
+  await wait(400)
   tooShort.push(...(await heights(ribbon(phone))).filter(each => each.h < 44))
   await ribbon(phone).getByRole('button', { name: 'Return to Elowen' }).click()
   await popover(phone).waitFor({ timeout: 10_000 })
