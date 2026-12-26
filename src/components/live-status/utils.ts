@@ -1,3 +1,4 @@
+import { RECONNECTING } from './constants'
 import type { LiveState } from './types'
 import type { SeatWords } from '@/types/seats'
 
@@ -19,11 +20,7 @@ export const statesOf = ({
     dot: 'bg-text-secondary',
     hint: unheard,
   },
-  reconnecting: {
-    label: 'Reconnecting',
-    dot: 'bg-warning',
-    hint: 'Sending Stone cannot be reached. Trying again.',
-  },
+  reconnecting: RECONNECTING,
   waiting: {
     label: 'Waiting',
     dot: 'bg-text-secondary',

@@ -21,6 +21,7 @@ export function SidePanel({
   onClose,
   title,
   subtitle,
+  status,
   actions,
   focusTitle = false,
   children,
@@ -61,8 +62,13 @@ export function SidePanel({
                 >
                   {title}
                 </h2>
-                {subtitle && (
-                  <p className='text-xs text-text-secondary'>{subtitle}</p>
+                {(subtitle || status) && (
+                  <div className='flex flex-wrap items-center gap-x-2 text-xs'>
+                    {subtitle && (
+                      <p className='text-text-secondary'>{subtitle}</p>
+                    )}
+                    {status}
+                  </div>
                 )}
               </div>
               {actions && (

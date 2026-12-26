@@ -5,7 +5,7 @@ import { PartyPage } from '../components/party-page/party-page'
 import { PartyPanel } from '../components/party-panel/party-panel'
 import { PartySheet } from '../components/party-sheet/party-sheet'
 import { PartySheetFor } from '../components/party-sheet-for/party-sheet-for'
-import { POLL_INTERVAL } from '@/constants/polling'
+import { POLL_INTERVAL, POLL_MOST_DELAY } from '@/constants/polling'
 import { forgetNotes } from '@/features/notes/hooks/use-notes'
 import { Charging } from '@/features/sheet/components/charging/charging'
 import { Concentrating } from '@/features/sheet/components/concentration/concentrating'
@@ -31,6 +31,7 @@ import {
   sendingPartyView,
 } from '@/mocks/sending-stone'
 import { inventoryView } from '@/utils/table-view'
+import { advance, hearing } from '@/utils/test-utils'
 import type { DescriptionActions } from '@/features/sheet/components/description-actions/types'
 import type { PartyView } from '@/types/party'
 
@@ -477,6 +478,53 @@ describe('components/party-sheet', () => {
       expect(
         screen.getByRole('dialog', { name: 'The Company' }),
       ).toHaveTextContent(/^The CompanyParty/)
+    })
+
+    it('says beside it, in its panel, that it’s reconnecting while its question fails, heard once, and nothing more while all is well (ROADMAP item 211)', async () => {
+      jest.useFakeTimers()
+      try {
+        const panelOf = (group?: PartyView['group']) => (
+          <PartyPanel
+            group={group}
+            api={API}
+            pageHref='/characters/char-1/party/company'
+            role='player'
+            onClose={jest.fn()}
+          />
+        )
+        const { rerender } = render(panelOf(view().group))
+        await advance(0)
+        const panel = screen.getByRole('dialog', { name: 'The Company' })
+        const well = /^The CompanyPrimary partyOpen as page$/
+        expect(panel.querySelector('header')).toHaveTextContent(well)
+
+        const heard = hearing(panel)
+        jest.mocked(fetch).mockClear().mockRejectedValue(new Error('offline'))
+        await advance(60_000)
+        expect(jest.mocked(fetch).mock.calls.length).toBeGreaterThan(4)
+        expect(panel.querySelector('header')).toHaveTextContent(
+          /^The CompanyPrimary partyReconnecting\b.*Open as page$/,
+        )
+        expect(heard).toEqual([
+          'Reconnecting. Sending Stone cannot be reached. Trying again.',
+        ])
+
+        serve()
+        await advance(POLL_MOST_DELAY)
+        expect(panel.querySelector('header')).toHaveTextContent(well)
+        expect(heard).toHaveLength(1)
+
+        // Closed while it can't be reached, and opened again once it can: nothing of it is kept.
+        jest.mocked(fetch).mockRejectedValue(new Error('offline'))
+        await advance(POLL_INTERVAL)
+        expect(within(panel).getByText('Reconnecting')).toBeInTheDocument()
+        rerender(panelOf())
+        serve()
+        rerender(panelOf(view().group))
+        expect(panel.querySelector('header')).toHaveTextContent(well)
+      } finally {
+        jest.useRealTimers()
+      }
     })
 
     it('asks for nothing while closed', () => {
