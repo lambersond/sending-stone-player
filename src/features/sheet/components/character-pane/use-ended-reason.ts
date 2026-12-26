@@ -4,9 +4,9 @@ import type { PressedPart } from './types'
 import type { TableSheet } from '@/types/table'
 
 /**
- * Why what was pressed isn't made, where it's one of a held spell's later parts and its spell has
- * ended since (`endedReason`), by the sheet as it is at each call: a list of targets, a menu or the
- * dice's dialog left open holds the part as it was when it was pressed (ROADMAP item 203).
+ * Why what was pressed isn't made, where it's one of a held spell's later parts that would cast its
+ * spell anew, ended since (`endedReason`), by the sheet as it is at each call: a list of targets, a
+ * menu or the dice's dialog left open holds the part as it was when pressed (ROADMAP item 203).
  */
 export function useEndedReason(
   sheet: TableSheet,

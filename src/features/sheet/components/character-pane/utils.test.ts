@@ -130,6 +130,12 @@ describe('features/sheet/components/character-pane/utils, endedReason', () => {
   it.each<[string, SheetAction[], string | undefined]>([
     ['it’s held', [part('lightning', 'boltSave', 3)], undefined],
     ['it’s held no more', [part('lightning', 'boltSave')], 'concentration'],
+    // As the 2024 Delayed Blast Fireball's Trigger Explosion, which is made as its spell ends.
+    [
+      'it’s held no more, and spends no slot, held or not',
+      [{ ...part('lightning', 'boltSave'), consumesSlot: false }],
+      undefined,
+    ],
     // As an item that casts both may be.
     [
       'another part of its item is held in its place',

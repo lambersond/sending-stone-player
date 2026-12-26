@@ -15,7 +15,7 @@ import type { TablePrompt, TableSheet } from '@/types/table'
 
 /**
  * The pane's rolls (`roller`), thrown as the player's dice say where they type them in. A held
- * spell's attack isn't sent once the spell has ended since it was pressed (`useEndedReason`), as
+ * spell's attack that would cast it anew, as it has ended since (`useEndedReason`), isn't sent, as
  * from its list of targets, or its dice's dialog, left open: it's thrown here, and says why. A
  * recharge's d6, from module 0.36.0, goes to the game as one; any other formula as ever. While the
  * player types in their dice, from module 0.42.0, where the game takes them: the dice the

@@ -71,9 +71,10 @@ export function pressedPart(
 /**
  * Why one of a held spell's later parts isn't made, by its key in `reasons`, where its spell has
  * ended since it was pressed (ROADMAP item 203): it spent no slot then, as its list said, and would
- * now cast the spell anew. Nothing for anything else, nor where the sheet doesn't surely say so, by
- * every row it has of the part: one it no longer lists, as while a druid is in a form without the
- * spell, is the game's to answer.
+ * now cast the spell anew. Nothing for one that never spends a slot, such as what a spell does once
+ * it ends; nor for anything else, nor where the sheet doesn't surely say so, by every row it has of
+ * the part: one it no longer lists, as while a druid is in a form without the spell, is the game's
+ * to answer.
  */
 export function endedReason(
   pressed: PressedPart | undefined,
@@ -84,7 +85,9 @@ export function endedReason(
     ({ id, attackId, activity }) =>
       id === pressed.item && (attackId ?? activity?.id) === pressed.activity,
   )
-  const ended = rows.length > 0 && rows.every(({ heldAt }) => !heldAt)
+  const ended =
+    rows.length > 0 &&
+    rows.every(({ heldAt, consumesSlot }) => !heldAt && consumesSlot !== false)
   return ended ? 'concentration' : undefined
 }
 
