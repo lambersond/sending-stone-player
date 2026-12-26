@@ -10,6 +10,13 @@ export const CHECK_EVERY = 500
 export const FOLLOW_FOR = 110_000
 
 /**
+ * A wait and its question that take longer than this, in milliseconds, were held up: the phone
+ * slept, as its clock went on, or the tab was hidden, whose timers may run but once a minute. Awake
+ * and in view, they take half a minute at most (`POLL_MOST_DELAY`).
+ */
+export const ASLEEP_AFTER = 45_000
+
+/**
  * How long to go on asking after a roll the game took too long to make, in milliseconds: an
  * attack can wait on the Gamemaster for up to five minutes, then be made after all.
  */

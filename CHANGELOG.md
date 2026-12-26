@@ -33,6 +33,14 @@ so an item from it is named with its number when it was built, which may since b
   app's host says that the old page has gone, as `vercel.json`, new, asks it to for this one
   question: that's still to be seen on the live site. A roll that Foundry had already taken as its
   page closed is still lost. With any module. (app, item 106)
+- **A roll made while its player's phone slept isn't said to be lost.** A page asks after a roll for
+  nearly two minutes, and the time that a phone slept was counted too. So one that was locked just
+  after the press, and woken later than that, asked once more at most. Where that question failed,
+  as while its Wi-Fi came back, or one on its way as it fell asleep brought nothing, the page said
+  "Not made at the table: no answer from your Gamemaster's game" of a roll that the game had made,
+  and its player might send it again. Now a sleep of more than 45 seconds isn't counted, and the
+  page goes on asking once it's woken. The same goes for an End Turn, an Undo and a move of items or
+  coins. With any module. (app, item 106)
 - **A party's journal that no player can see is read only, as it says.** Once the last player who
   could see a party in Foundry no longer can, the journal that the Gamemaster has open in the app
   says so, and can only be read. Now and then it said so but went on offering New note, Edit and

@@ -163,6 +163,19 @@ twice. Unlike a page's own, one that fails at once doesn't count, as they come e
 three in a row, with no network, would leave the next half a minute. Nor does an answer start the
 count over, so that the rest of that roll's questions have as long.
 
+Changed on December 25, 2026 to match the build: the time a page sleeps isn't counted against its
+roll (`ASLEEP_AFTER`, `src/constants/lifecycle.ts`). The 110 seconds a roll is followed for went on
+while a phone slept, so one locked a second or so after the press, and woken two minutes later,
+asked once more at most. Where that question was given up on, as while the phone's network came
+back, or one on its way as it fell asleep brought nothing, its player was told that a roll the game
+had made was lost (seen in a browser, its page frozen for 120 seconds). Today's app says so too,
+less often, as it asks half as often and waits for each answer however long it takes. Now a wait and
+its question that take more than 45 seconds aren't counted: awake and in view, they take half a
+minute at most. In 36 kinds of sleep, of 20 seconds to 20 minutes, once or three times over, the
+build says so no more often than today's app in any (worked out: both apps' own `follow`, run in
+simulated time). In a hidden tab, whose timers may run but once a minute, that minute isn't counted
+either: where no answer comes, it goes on asking until someone comes back to it.
+
 ### 4. Players who left a while ago
 
 - `PLAYERS_PRESENT_FOR` (`src/constants/sending-stone.ts:756`) becomes 900,000: 15 minutes, not 2.

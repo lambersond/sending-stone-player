@@ -1,4 +1,5 @@
 import {
+  ASLEEP_AFTER,
   FOLLOW_FOR,
   CHECK_EVERY,
   LATE_FOLLOW,
@@ -72,9 +73,11 @@ export async function follow(
     // made was lost, might send it again.
     unheard += Number(heard === 'unheard')
     // While the game asks for the dice of a later roll in its run (module 0.44.0), the time it has
-    // to be made stands still, as the game's own does.
+    // to be made stands still, as the game's own does. So it does while the page sleeps, as on a
+    // locked phone: else it would ask once more at most as it wakes and, where that failed, say
+    // that a roll the game had made was lost.
     const now = Date.now()
-    if (heard === 'held') until += now - asked
+    if (heard === 'held' || now - asked > ASLEEP_AFTER) until += now - asked
     asked = now
     if (heard === 'gone') break
     if (heard === 'settled') return

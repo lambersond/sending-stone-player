@@ -1,6 +1,6 @@
 import { follow } from './lifecycle'
 import { CHECK_EVERY, FOLLOW_FOR } from '@/constants/lifecycle'
-import { POLL_GIVE_UP } from '@/constants/polling'
+import { POLL_GIVE_UP, POLL_MOST_DELAY } from '@/constants/polling'
 import { advance, hanging, respond } from '@/utils/test-utils'
 import type { RollRequestInput } from '@/types/roll'
 
@@ -167,6 +167,54 @@ describe('utils/lifecycle, follow', () => {
     view = { id: 'req-ice', status: 'done' }
     await advance(3 * POLL_GIVE_UP)
     expect(update).toHaveBeenLastCalledWith({ ...view, requestId: 'req-ice' })
+  })
+  it.each([
+    ['two minutes, between two questions', CHECK_EVERY, 0, 120_000],
+    ['two minutes, with a question on its way', 0, CHECK_EVERY, 120_000],
+    ['a minute, once a minute has gone by', 60_000, 0, 60_000],
+  ])(
+    'hears of a roll the game made while the page slept, as on a locked phone: %s',
+    async (_, before, onItsWay, asleep) => {
+      jest
+        .mocked(fetch)
+        .mockResolvedValueOnce(respond(202, { id: 'req-hp' }))
+        .mockImplementation(async () =>
+          respond(200, { id: 'req-hp', status: 'rolling' }),
+        )
+      const update = jest.fn()
+
+      void follow(api, fall, new AbortController().signal, update, jest.fn())
+      await advance(before)
+      // The question on its way, or else the first as it wakes, is never answered.
+      jest
+        .mocked(fetch)
+        .mockImplementationOnce((_url, init) => hanging(init?.signal))
+        .mockResolvedValue(respond(200, { id: 'req-hp', status: 'done' }))
+      await advance(onItsWay)
+      // Asleep, its clock goes on and its timers don't.
+      jest.setSystemTime(Date.now() + asleep)
+      await advance(2 * CHECK_EVERY + POLL_GIVE_UP)
+
+      expect(update).toHaveBeenLastCalledWith({
+        id: 'req-hp',
+        status: 'done',
+        requestId: 'req-hp',
+      })
+    },
+  )
+  it('tells a roll lost in time where no question about it is ever answered', async () => {
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(202, { id: 'req-hp' }))
+      .mockImplementation((_, init) => hanging(init?.signal))
+    const update = jest.fn()
+
+    void follow(api, fall, new AbortController().signal, update, jest.fn())
+    await advance(FOLLOW_FOR + CHECK_EVERY + POLL_MOST_DELAY)
+
+    expect(update.mock.calls).toEqual([
+      [{ status: 'lost', requestId: 'req-hp' }],
+    ])
   })
   it('never gives up on sending a roll, however long the app takes to answer', async () => {
     let answer: ((response: Response) => void) | undefined
