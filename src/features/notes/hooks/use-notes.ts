@@ -154,10 +154,10 @@ function seenOf({ version, live, kind, withheld }: NotesView) {
 
 /**
  * Reads a book while it's active: at once without a view kept, else after a while, then at the
- * table's own pace (`pollDelay`) while the page is visible, backing off on failures until the
- * browser finds its network again or its page is answered again (`ANSWERED_AGAIN`); one read at a
- * time, and one asked for meanwhile once it's done. 404 is gone, and nothing of it stays. 401 stops
- * it, as no failure, and the page is rendered again, as the table's poll does.
+ * table's own pace (`pollDelay`) while the page is visible, backing off on failures, but at once as
+ * the browser finds its network again or its page is answered again (`ANSWERED_AGAIN`); one read at
+ * a time, and one asked for meanwhile once it's done. 404 is gone, and nothing of it stays. 401
+ * stops it, as no failure, and the page is rendered again, as the table's poll does.
  * @returns whether the seat may no longer see the book, whether its last read failed, and
  * `refresh`, which reads it at once while it's polled.
  */

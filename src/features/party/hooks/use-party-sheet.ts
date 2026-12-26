@@ -50,7 +50,7 @@ export function usePartySheet(
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
-    // Whether one has failed since the last that was answered, whatever made the waits start over.
+    // Whether one has failed since the sheet was last read, whatever made the waits start over.
     let lost = false
     // When the view last changed, or the sheet was opened or its page come back to.
     let changedAt = Date.now()
