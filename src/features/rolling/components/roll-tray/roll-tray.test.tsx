@@ -1645,7 +1645,7 @@ describe('components/character-sheet/roll-tray', () => {
 
       it.each([
         ['activity', 'it can’t be used from Sending Stone'],
-        ['target', 'a target can’t be picked, or there are too many'],
+        ['target', 'it had no target, too many, or one that can’t be picked'],
         ['type', 'it can’t deal that kind of damage'],
         ['mode', 'the weapon can’t attack that way'],
         ['ammo', 'you have none of that ammunition left'],

@@ -29,7 +29,7 @@ function reasonsOf(role: SeatRole): Record<string, string> {
     area: `${game} can’t make that area attack from here`,
     ammo: 'you have none of that ammunition left',
     mode: 'the weapon can’t attack that way',
-    target: 'a target can’t be picked, or there are too many',
+    target: 'it had no target, too many, or one that can’t be picked',
     scene: `${notViewing} that target’s level or scene`,
     consume: 'there’s nothing left to use it with',
     slots: 'you have no spell slots left for it',
