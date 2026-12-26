@@ -54,8 +54,13 @@ export async function CharacterTable({ seat }: Readonly<{ seat: SheetSeat }>) {
         // The page sends the loan it shows, while it's lent.
         takeBack: takeBackAction.bind(undefined, character.id),
       }
+  // A table goes on from the view it began with. Once its player has chosen who the character is,
+  // its key has it begin again, from the view read here: what it had was of one that plays nobody,
+  // and a question on its way as they chose may have brought that with the campaign's newest
+  // version, after which nothing would be new (item 106).
   return (
     <GameTable
+      key={actorId}
       character={character}
       initialView={view}
       choice={choice}

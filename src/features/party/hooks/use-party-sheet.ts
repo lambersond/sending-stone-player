@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { POLL_INTERVAL, POLL_MOST_DELAY } from '@/constants/polling'
-import { retryDelay } from '@/utils/polling'
+import { POLL_BUSY_INTERVAL } from '@/constants/polling'
+import { pollDelay, questionSignal } from '@/utils/polling'
 import { seenQuery } from '@/utils/seen-query'
 import type { PartyState } from '@/features/party/types'
 import type { PartyView } from '@/types/party'
@@ -23,9 +23,9 @@ function queryOf(view: PartyView | undefined): string {
 /**
  * Keep a party sheet current by polling for changes, as a character's view is kept (module
  * 0.30.0): from the view its page was rendered with, or fetched at once, as for its side panel.
- * Polling pauses while the page is in the background, catches up as soon as it is back, and stops
- * once the sheet is no longer the seat's to see, or once the viewer is signed out, when the page
- * is rendered again to send them to sign in.
+ * Polling pauses while the page is in the background, catches up as soon as it is back or the
+ * browser finds its network again, and stops once the sheet is no longer the seat's to see, or
+ * once the viewer is signed out, when the page is rendered again to send them to sign in.
  * @param api - The party sheet's API, such as `/api/characters/<id>/party/<group>`.
  * @param initial - The view its page was rendered with, if any.
  */
@@ -43,13 +43,16 @@ export function usePartySheet(
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
+    // When the view last changed, or the sheet was opened or its page come back to.
+    let changedAt = Date.now()
     let stopped = false
 
     const poll = async () => {
+      const question = questionSignal(controller.signal, failures)
       try {
         const response = await fetch(`${api}${queryOf(seen.current)}`, {
           cache: 'no-store',
-          signal: controller.signal,
+          signal: question.signal,
         })
         if (response.status === 401) {
           // Signed out, as in another tab, or once the session lapsed: nothing was taken away in
@@ -69,6 +72,8 @@ export function usePartySheet(
         if (response.status === 200) {
           const next = (await response.json()) as PartyView
           const held = seen.current
+          // Only another version is a change, as for the table's view.
+          if (next.version !== held?.version) changedAt = Date.now()
           // A sheet left out is the one this page already has.
           const merged =
             next.sheet === undefined &&
@@ -85,6 +90,8 @@ export function usePartySheet(
         if (controller.signal.aborted) return
         failures += 1
         setConnection('reconnecting')
+      } finally {
+        question.over()
       }
     }
 
@@ -92,26 +99,38 @@ export function usePartySheet(
       timer = undefined
       if (document.visibilityState !== 'hidden') await poll()
       if (stopped || controller.signal.aborted) return
-      timer = setTimeout(
-        tick,
-        retryDelay(POLL_INTERVAL, failures, POLL_MOST_DELAY),
-      )
+      timer = setTimeout(tick, pollDelay(Date.now() - changedAt, failures))
     }
 
-    const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible' && timer) {
+    // Read at once, unless a read is on its way.
+    const readNow = () => {
+      if (timer) {
         clearTimeout(timer)
         void tick()
       }
     }
 
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== 'visible') return
+      changedAt = Date.now()
+      readNow()
+    }
+
+    // The browser has found its network again: the waits start over.
+    const onOnline = () => {
+      failures = 0
+      readNow()
+    }
+
     // Without a view to show, it's fetched at once; with one, it's asked after in a while.
-    timer = setTimeout(tick, seen.current ? POLL_INTERVAL : 0)
+    timer = setTimeout(tick, seen.current ? POLL_BUSY_INTERVAL : 0)
     document.addEventListener('visibilitychange', onVisibilityChange)
+    globalThis.addEventListener('online', onOnline)
     return () => {
       controller.abort()
       clearTimeout(timer)
       document.removeEventListener('visibilitychange', onVisibilityChange)
+      globalThis.removeEventListener('online', onOnline)
     }
   }, [api, router])
 

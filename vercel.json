@@ -1,0 +1,5 @@
+{
+  "functions": {
+    "src/app/api/bridge/commands/route.ts": { "supportsCancellation": true }
+  }
+}

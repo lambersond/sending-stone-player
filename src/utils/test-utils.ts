@@ -27,6 +27,17 @@ export const respond = (status: number, body?: unknown) =>
 export const responding = (status: number, body?: unknown) =>
   Promise.resolve(respond(status, body))
 
+/**
+ * What never comes, as on a line gone quiet: an answer, or an answer's body, asked for with
+ * `signal`. It fails only once that aborts, as fetch's own does.
+ */
+export const hanging = (signal?: AbortSignal | null) =>
+  new Promise<never>((_, reject) => {
+    signal?.addEventListener('abort', () =>
+      reject(new DOMException('Aborted', 'AbortError')),
+    )
+  })
+
 /** Fake timers moved on by `ms`, with what they set off settled inside `act`. */
 export const advance = (ms: number) =>
   act(async () => {

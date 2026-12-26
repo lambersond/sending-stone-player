@@ -51,8 +51,12 @@ const view = {
   private: true as const,
 }
 
-const respond = (status: number, body: unknown) =>
+const respond = (status: number, body?: unknown) =>
   ({ status, ok: true, json: async () => body }) as Response
+
+/** What the page sent to the game: its own questions, a second apart, left out. */
+const sent = () =>
+  jest.mocked(fetch).mock.calls.filter(([, init]) => init?.method === 'POST')
 
 const props = (id: string, group: string) => ({
   params: Promise.resolve({ id, group }),
@@ -155,7 +159,7 @@ describe('app/campaigns/[id]/party/[group]/page', () => {
       const take = within(dialog).getByRole('button', { name: 'Take' })
       expect(take).toHaveAttribute('aria-disabled', 'true')
       await user.click(take)
-      expect(fetch).not.toHaveBeenCalled()
+      expect(sent()).toEqual([])
 
       await user.click(within(to).getByRole('radio', { name: 'Vex' }))
       expect(
@@ -164,9 +168,8 @@ describe('app/campaigns/[id]/party/[group]/page', () => {
       await user.click(take)
 
       expect(screen.queryByRole('dialog')).toBeNull()
-      const [url, init] = jest.mocked(fetch).mock.calls[0]
+      const [[url, init]] = sent()
       expect(url).toBe('/api/campaigns/c1/characters/actorVex0001/rolls')
-      expect(init?.method).toBe('POST')
       expect(JSON.parse(String(init?.body))).toEqual({
         kind: 'transfer',
         transfer: {
@@ -187,17 +190,19 @@ describe('app/campaigns/[id]/party/[group]/page', () => {
     })
 
     it('tells inline who took it, once taken', async () => {
-      jest
-        .mocked(fetch)
-        .mockResolvedValueOnce(respond(202, { id: 'req-1' }))
-        .mockResolvedValue(
-          respond(200, {
+      jest.mocked(fetch).mockImplementation(async (url, init) => {
+        if (init?.method === 'POST') return respond(202, { id: 'req-1' })
+        if (String(url).endsWith('/rolls/req-1')) {
+          return respond(200, {
             id: 'req-1',
             status: 'done',
             visible: true,
             rolls: [],
-          }),
-        )
+          })
+        }
+        // The page's own questions, a second apart, find nothing new.
+        return respond(204)
+      })
       const user = userEvent.setup()
       render(await GmPartyPage(props('c1', 'groupIronCo01')))
       const { PartyPage } = jest.requireActual<

@@ -31,6 +31,14 @@ export function canSee(entry: GroupEntry, actorId: string | null): boolean {
 }
 
 /**
+ * Is the group hidden from the player of every one of the campaign's characters in Foundry? Only
+ * the Gamemaster may open it then, and its journal can't be changed.
+ */
+export function hiddenFromPlayers(entry: Pick<GroupEntry, 'access'>): boolean {
+  return Object.keys(entry.access ?? {}).length === 0
+}
+
+/**
  * Has this campaign character's player Owner on the group in Foundry, as Foundry needs to change
  * its inventory (module 0.31.0)? Observer can see it, and moves nothing.
  */

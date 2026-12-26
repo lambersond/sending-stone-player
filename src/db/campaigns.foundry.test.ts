@@ -69,6 +69,7 @@ const listed = async (fields: object) => {
  * what a query that asked for them all would be handed.
  */
 const stored = {
+  _count: {},
   id: 'c1',
   origin: ORIGIN,
   title: 'The Lonely Mountain',

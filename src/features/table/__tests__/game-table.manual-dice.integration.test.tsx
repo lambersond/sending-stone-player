@@ -131,7 +131,7 @@ describe('components/game-table, typing in their own dice', () => {
     expect(switchOf()).not.toBeChecked()
   })
 
-  it('takes up a view that disagrees once more than a poll has passed since the save settled', async () => {
+  it('takes up a view that disagrees once more than a slow poll has passed since the save settled', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
     const { save, settle } = saving()
     const { rerender } = render(table(save))

@@ -13,7 +13,7 @@ import {
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CHECK_EVERY } from '@/constants/lifecycle'
-import { POLL_INTERVAL } from '@/constants/polling'
+import { POLL_BUSY_INTERVAL, POLL_INTERVAL } from '@/constants/polling'
 import { ROLL_KINDS } from '@/constants/sending-stone'
 import { CompanionPane } from '@/features/companions/components/companion-pane/companion-pane'
 import { useCompanionView } from '@/features/companions/hooks/use-companion-view'
@@ -429,6 +429,7 @@ describe('rolls from the pane', () => {
         name='Brakka'
         character='Thorin'
         shown
+        version={7}
         gone={false}
       />,
     )
@@ -1045,7 +1046,7 @@ describe('the table poll', () => {
   ])('asks with %s', async (name, api, initial) => {
     globalThis.fetch = jest.fn(async () => respond(204)) as typeof fetch
     renderHook(() => useTableView(api, initial))
-    await advance(POLL_INTERVAL * 2)
+    await advance(POLL_BUSY_INTERVAL * 2)
     expect(sent()).toMatchSnapshot(`table ${name}`)
   })
 
@@ -1122,7 +1123,7 @@ describe("the table's page", () => {
       />,
     )
     await user.click(screen.getByRole('button', { name: /^Chat/ }))
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect({ read: markChatRead.mock.calls, sent: sent() }).toMatchSnapshot(
       `table page ${name}`,
     )
@@ -1229,7 +1230,7 @@ describe('the party sheet, companion view and cookbook polls', () => {
     const { result } = renderHook(() =>
       usePartySheet(`${PLAYER_API}/party/company`, initial as never),
     )
-    await advance(POLL_INTERVAL * 3)
+    await advance(POLL_BUSY_INTERVAL * 3)
     expect({
       sent: sent(),
       state: result.current.state,
@@ -1250,7 +1251,10 @@ describe('the party sheet, companion view and cookbook polls', () => {
       async () => answers.shift() ?? respond(204),
     ) as typeof fetch
     const { result } = renderHook(() =>
-      useCompanionView(`${PLAYER_API}/companions/wolfBrakka`, { active: true }),
+      useCompanionView(`${PLAYER_API}/companions/wolfBrakka`, {
+        active: true,
+        version: 7,
+      }),
     )
     await advance(POLL_INTERVAL * 3)
     expect({ sent: sent(), gone: result.current.gone }).toMatchSnapshot(

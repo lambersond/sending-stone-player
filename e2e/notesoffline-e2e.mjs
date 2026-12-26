@@ -104,8 +104,9 @@ async function noted(who, api, title, { state = 'synced', chapter = false, ms = 
 const chipOf = (dialog, words) => reader(dialog).locator('article').getByText(words, { exact: true })
 /**
  * Until the reader's note is as the page last heard it from Foundry: no chip saying it's on its way. A
- * page polls every 3 s, so a change made just now in Foundry is shown a moment later; one acted on
- * before then is refused as changed meanwhile (its stamp is the earlier one's).
+ * page polls each second, or every 3 s once nothing in the book has changed for five minutes, so a
+ * change made just now in Foundry is shown a moment later; one acted on before then is refused as
+ * changed meanwhile (its stamp is the earlier one's).
  */
 const quiet = dialog => until(async () => (await reader(dialog).locator('article').getByText(/^(Saving to the game…|Waiting for the game|Deleted here, waiting for the game)$/).count()) === 0, 'the note to show it made', 15_000)
 /** A note changed from its Edit, the note picked first: its text, and its title if said; from a note as made, unless `waiting`. */

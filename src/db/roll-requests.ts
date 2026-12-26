@@ -8,14 +8,21 @@ import {
   OPEN_WITHIN,
   PLAYERS_PRESENT_FOR,
   PLAYERS_SEEN_EVERY,
-  ROLL_PENDING_FOR,
   ROLLS_IN_FLIGHT,
   ROLLS_PER_MINUTE,
   TABLE_SEEN_EVERY,
 } from '@/constants/sending-stone'
 import { closePrompt } from '@/db/campaign-events'
 import { createCoinsRequest } from '@/db/coins'
-import { ago, COUNTED, due, holdCommand, madeBy, onItsWay } from '@/db/commands'
+import {
+  ago,
+  COUNTED,
+  due,
+  holdCommand,
+  madeBy,
+  onItsWay,
+  rollsWaiting,
+} from '@/db/commands'
 import { FOUNDRY_ID } from '@/db/constants'
 import { recordDishResult } from '@/db/cookbook'
 import { rollDiceAsks, withHeldTime } from '@/db/dice-asks'
@@ -24,6 +31,7 @@ import { createFavoriteRequest } from '@/db/favorites'
 import { createHitPointsRequest } from '@/db/hit-points'
 import { recordNoteResult } from '@/db/note-sync'
 import { createRemoveRequest } from '@/db/removals'
+import { ifThere } from '@/db/taken'
 import { createTransferRequest } from '@/db/transfers'
 import { createWildShapeRequest, shapedRefusal } from '@/db/wild-shape'
 import { sheetLinks } from '@/lib/sheet-html'
@@ -552,8 +560,7 @@ export async function claimRollRequests(
   const waiting = await prisma.rollRequest.findMany({
     where: {
       campaignId,
-      status: 'pending',
-      createdAt: { gt: ago(now, ROLL_PENDING_FOR) },
+      ...rollsWaiting(now),
       OR: [
         { role: 'player', ...notWithheld },
         ...(gmRolls
@@ -601,7 +608,8 @@ export async function claimRollRequests(
  * of hit dice spent at once, that some of them were before it stopped. A save that answered what
  * the game asked, or found it no longer waits, closes it. The chat messages the Gamemaster's roll
  * as a character made (#156), which the module lists from 0.25.0, are marked as theirs: those
- * held already now, and any yet to come as they come.
+ * held already now, and any yet to come as they come. And whatever became of the Gamemaster's roll
+ * moves the campaign's version, for the character's player to be shown it, late or not.
  */
 export async function recordCommandResult(
   campaignId: string,
@@ -641,24 +649,24 @@ export async function recordCommandResult(
 
 /**
  * What a roll's result, once recorded, marks: the chat messages the Gamemaster's roll made as
- * theirs, and what the game asked that a save answered, closed. The campaign's pages are told only
- * when that changes what they show.
+ * theirs, and what the game asked that a save answered, closed. The campaign's pages are told of a
+ * player's roll only when that changes what they show; of the Gamemaster's always, as nothing else
+ * tells the character's player of an answer to a roll that had ended (`gmRollsKey`).
  */
 async function recordRollResult(
   campaignId: string,
   result: CommandResult,
 ): Promise<void> {
-  const listed = result.messages ?? []
-  const answers = result.status === 'done' || result.reason === 'prompt'
-  if (!answers && listed.length === 0) return
   const request = await prisma.rollRequest.findFirst({
     where: { id: result.id, campaignId },
     select: { payload: true, role: true },
   })
-  const marked = await markGmMessages(campaignId, request?.role, listed)
+  const byGm = request?.role === 'gm'
+  if (byGm) await markGmMessages(campaignId, result.messages ?? [])
+  const answers = result.status === 'done' || result.reason === 'prompt'
   const closed =
     answers && (await closeAnsweredPrompt(campaignId, request?.payload, result))
-  if (marked || closed) {
+  if (byGm || closed) {
     await prisma.campaign.update({
       where: { id: campaignId },
       data: { version: { increment: 1 } },
@@ -666,22 +674,16 @@ async function recordRollResult(
   }
 }
 
-/**
- * Mark as the Gamemaster's the chat messages the module said a roll handed over as theirs made;
- * never a player's.
- * @returns Whether any was marked.
- */
+/** Mark as the Gamemaster's the chat messages the module said a roll of theirs made. */
 async function markGmMessages(
   campaignId: string,
-  role: string | undefined,
   listed: string[],
-): Promise<boolean> {
-  if (role !== 'gm' || listed.length === 0) return false
-  const marked = await prisma.chatMessage.updateMany({
+): Promise<void> {
+  if (listed.length === 0) return
+  await prisma.chatMessage.updateMany({
     where: { campaignId, messageId: { in: listed }, byGm: false },
     data: { byGm: true },
   })
-  return marked.count > 0
 }
 
 /**
@@ -706,7 +708,7 @@ async function closeAnsweredPrompt(
  * notes, from module 0.37.0 their characters' favorites, from module 0.38.0 dishes from the
  * Magical Recipe Book, from module 0.39.0 changes to their characters' own effects, from module
  * 0.40.0 Wild Shape, and from module 0.44.0 hit points set, and whether any of its players have
- * their table open, so that one may be coming.
+ * their table open or had it open lately, so that one may be coming.
  */
 export async function markBridgePolled(
   campaignId: string,
@@ -774,22 +776,19 @@ const noted = new Map<string, number>()
 
 /**
  * Note that one of a campaign's players has their table open, so the module's fetches are held
- * open for their rolls. Written at most once every half minute.
+ * open for their rolls, now and for PLAYERS_PRESENT_FOR after. Each of the app's servers writes it
+ * at most once every half minute.
  */
 export async function notePlayersSeen(campaignId: string): Promise<void> {
   const now = Date.now()
   if (!due(noted, campaignId, PLAYERS_SEEN_EVERY, now)) return
-  await prisma.campaign.updateMany({
-    where: {
-      id: campaignId,
-      OR: [
-        // Prisma's filter for an unset field.
-        { playersSeenAt: null },
-        { playersSeenAt: { lt: ago(now, PLAYERS_SEEN_EVERY) } },
-      ],
-    },
-    data: { playersSeenAt: new Date(now) },
-  })
+  await ifThere(
+    prisma.campaign.update({
+      where: { id: campaignId },
+      data: { playersSeenAt: new Date(now) },
+      select: { id: true },
+    }),
+  )
 }
 
 /** When this server last noted each character's table open. */
@@ -797,47 +796,44 @@ const tablesNoted = new Map<string, number>()
 
 /**
  * Note that a player has their character's table open, so that the module waits for their answers
- * to what Midi-QOL asks of it (module 0.27.0): and from item 107 every character lent to them
- * through it, so that either of a guest's pages counts both as at the table. Written at most once
+ * to what Midi-QOL asks of it (module 0.27.0). Each of the app's servers writes it at most once
  * every few seconds, in the database, as the module's fetches that read it may be answered by
- * another of this app's servers.
- * @param characterId - The player's own character; never the Gamemaster's seat, which has none.
+ * another of them.
+ * @param characterId - The player's own character: at the page of one lent to them too (item 107),
+ *   which counts as open with it (`tableOpen`). Never the Gamemaster's seat's, which has none.
  */
 export async function noteTableOpen(characterId: string): Promise<void> {
   const now = Date.now()
   if (!due(tablesNoted, characterId, TABLE_SEEN_EVERY, now)) return
-  await prisma.character.updateMany({
-    where: {
-      AND: [
-        {
-          OR: [
-            { id: characterId },
-            { loan: { is: { guestCharacterId: characterId } } },
-          ],
-        },
-        {
-          OR: [
-            // Prisma's filter for an unset field.
-            { tableSeenAt: null },
-            { tableSeenAt: { lt: ago(now, TABLE_SEEN_EVERY) } },
-          ],
-        },
-      ],
-    },
-    data: { tableSeenAt: new Date(now) },
-  })
+  await ifThere(
+    prisma.character.update({
+      where: { id: characterId },
+      data: { tableSeenAt: new Date(now) },
+      select: { id: true },
+    }),
+  )
 }
 
 /**
- * The campaign's characters open in the app now, by their actors' ids, sorted: those whose
- * player's page asked for their table lately. The module waits only for their answers.
+ * The characters open in the app at a moment: those whose player's page asked for their table
+ * lately, and from item 107 those lent to another player whose own character's is open, so that
+ * either of a guest's pages counts both as at the table.
+ */
+export function tableOpen(now: number): Prisma.CharacterWhereInput {
+  const lately = { tableSeenAt: { gt: ago(now, OPEN_WITHIN) } }
+  return { OR: [lately, { loan: { is: { guestCharacter: { is: lately } } } }] }
+}
+
+/**
+ * The campaign's characters open in the app now, by their actors' ids, sorted. The module waits
+ * only for their players' answers.
  */
 export async function openActorIds(campaignId: string): Promise<string[]> {
   const characters = await prisma.character.findMany({
     where: {
       campaignId,
       actorId: { not: null },
-      tableSeenAt: { gt: ago(Date.now(), OPEN_WITHIN) },
+      ...tableOpen(Date.now()),
     },
     orderBy: { actorId: 'asc' },
     take: MOST_OPEN,

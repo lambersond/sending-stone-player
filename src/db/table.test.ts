@@ -33,6 +33,14 @@ const character = playerSeat(
 )
 const recently = () => new Date(Date.now() - 30_000)
 const campaign = {
+  // Something of each kind that's there only now and then, so that each is read.
+  _count: {
+    combats: 1,
+    rollPrompts: 1,
+    rollRequests: 1,
+    diceAsks: 1,
+    loans: 1,
+  },
   id: 'c1',
   origin: 'https://my-game.forge-vtt.com',
   title: 'The Lonely Mountain',
@@ -293,6 +301,8 @@ describe('db/table', () => {
           // Changed on purpose (item 128): whether its module restores uses spent from here, for
           // Help.
           restoresUses: true,
+          // How much there is of what's there only now and then.
+          _count: { select: expect.objectContaining({ combats: true }) },
         },
       })
       expect(prismaMock.chatMessage.findMany).toHaveBeenCalledWith({
@@ -1106,7 +1116,8 @@ describe("db/table, the Gamemaster's rolls as the player's character (#156)", ()
       // Sent before the Gamemaster's page said what it's called: called by its kind.
       expect.objectContaining({ id: 'req-gm-older', label: 'A check' }),
     ])
-    expect(view.gmRollsKey).toEqual(expect.any(String))
+    // Changed on purpose (item 106): each has ended, so nothing need tell them apart.
+    expect(view).not.toHaveProperty('gmRollsKey')
   })
 
   // Item 135: from module 0.61.0 the Gamemaster lists a summoning's creatures at their seat, which
@@ -1466,22 +1477,28 @@ describe("db/table, the Gamemaster's rolls as the player's character (#156)", ()
       }),
     )
 
-    // Not fetched in time: it no longer goes to the game, though nothing was written.
+    // Changed on purpose (item 106): fetched but never answered, its answer may still come.
+    rolls[0] = held({
+      status: 'claimed',
+      claimedAt: ago(76_000),
+      completedAt: null,
+      createdAt: ago(80_000),
+    })
+    const lost = await getCampaignStatus(character)
+    expect(lost.gmRollsKey).toEqual(expect.any(String))
+    expect(lost.gmRollsKey).not.toBe(view.gmRollsKey)
+
+    // Not fetched in time: it no longer goes to the game, though nothing was written. Changed on
+    // purpose (item 106): it has ended, as one made has, and neither says anything of its own.
     rolls[0] = held({
       status: 'pending',
       claimedAt: null,
       completedAt: null,
       createdAt: ago(31_000),
     })
-    const expired = await getCampaignStatus(character)
-    expect(expired.gmRollsKey).not.toBe(view.gmRollsKey)
-
-    // Made after all, late: what the game said changed.
+    expect(await getCampaignStatus(character)).not.toHaveProperty('gmRollsKey')
     rolls[0] = held({})
-    const made = await getCampaignStatus(character)
-    rolls[0] = held({ completedAt: ago(1000) })
-    const late = await getCampaignStatus(character)
-    expect(late.gmRollsKey).not.toBe(made.gmRollsKey)
+    expect(await getCampaignStatus(character)).not.toHaveProperty('gmRollsKey')
   })
 
   it('says nothing of them where there are none', async () => {
@@ -2912,9 +2929,11 @@ describe('db/table, the characters a seat also plays, from item 107', () => {
   const held = (
     features: string[] = ['prompts', 'manualDice', 'diceAsks'],
     rollKinds = ['save', 'dice'],
+    counts: object = {},
   ) =>
     prismaMock.campaign.findUnique.mockResolvedValue({
       ...campaign,
+      _count: { ...campaign._count, ...counts },
       origin: ORIGIN,
       characters: [
         { id: PARTY.thorin, name: 'Thorin' },
@@ -3013,27 +3032,44 @@ describe('db/table, the characters a seat also plays, from item 107', () => {
     })
   })
 
-  it("reads no link's saves or dice where the campaign takes neither the saves the game asks nor typed dice, though a link's switch types them: their turns alone", async () => {
-    held([], ['save'])
-    prismaMock.characterLoan.findMany.mockResolvedValue([
-      thorinLent,
-      vexLent,
-    ] as any)
+  it.each([
+    [
+      'takes neither the saves the game asks nor typed dice',
+      () => held([], ['save']),
+    ],
+    [
+      'has neither, as its own read counts them',
+      () => held(undefined, undefined, { rollPrompts: 0, diceAsks: 0 }),
+    ],
+  ])(
+    "reads no link's saves or dice where the campaign %s, though a link's switch types them: their turns alone",
+    async (_, hold) => {
+      hold()
+      prismaMock.characterLoan.findMany.mockResolvedValue([
+        thorinLent,
+        vexLent,
+      ] as any)
 
-    const view = await getTableView(bilbo)
+      const view = await getTableView(bilbo)
 
-    expect(view.alsoPlaying).toEqual([
-      { characterId: 'char-thorin', name: 'Thorin', status: 'lent', news: [] },
-      {
-        characterId: 'char-vex',
-        name: 'Vex',
-        status: 'lent',
-        news: [{ kind: 'turn' }],
-      },
-    ])
-    expect(prismaMock.rollPrompt.findMany).not.toHaveBeenCalled()
-    expect(prismaMock.diceAsk.findMany).not.toHaveBeenCalled()
-  })
+      expect(view.alsoPlaying).toEqual([
+        {
+          characterId: 'char-thorin',
+          name: 'Thorin',
+          status: 'lent',
+          news: [],
+        },
+        {
+          characterId: 'char-vex',
+          name: 'Vex',
+          status: 'lent',
+          news: [{ kind: 'turn' }],
+        },
+      ])
+      expect(prismaMock.rollPrompt.findMany).not.toHaveBeenCalled()
+      expect(prismaMock.diceAsk.findMany).not.toHaveBeenCalled()
+    },
+  )
 
   it('reads no news where the seat has no loans either way', async () => {
     held()

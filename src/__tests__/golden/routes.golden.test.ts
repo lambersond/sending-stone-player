@@ -59,6 +59,8 @@ import * as charactersPage from '@/app/characters/page'
 import * as joinPage from '@/app/join/[code]/page'
 import * as rootLayout from '@/app/layout'
 import * as loginPage from '@/app/login/page'
+import { anythingWaits } from '@/db/bridge-look'
+import { holdCommand } from '@/db/commands'
 import { claimDishes } from '@/db/cookbook'
 import { claimNoteWrites } from '@/db/note-sync'
 import { notePlayersSeen, noteTableOpen } from '@/db/roll-requests'
@@ -80,6 +82,7 @@ import {
 } from '@/mocks/sending-stone'
 import { atFixedTime, ordered, streamed } from '@/utils/test-utils'
 import { prismaFake, resetPrisma, routeCall } from '@/utils/test-utils-node'
+import type { SheetSeat } from '@/types/character'
 import type { ReactNode } from 'react'
 
 // The server's random ids, as a fixed sequence, so that what it writes is the same every run.
@@ -178,6 +181,15 @@ const world = () => ({
   ],
   campaign: [
     {
+      // As the page's check asks whose table it is (src/db/table-check.ts).
+      players: [
+        {
+          id: 'char-1',
+          userId: THORIN.id,
+          actorId: PARTY.thorin,
+          manualDice: false,
+        },
+      ],
       id: 'c1',
       origin: GAME,
       foundryId: 'camp-a',
@@ -214,7 +226,8 @@ const world = () => ({
       effectsEnabled: true,
       wildShapeEnabled: false,
       bridgePolledAt: ago(5000),
-      playersSeenAt: ago(600_000),
+      // Long enough ago that no roll is awaited, and the module's fetches are answered at once.
+      playersSeenAt: ago(960_000),
       refusedAt: null,
       refusalReason: null,
       refusalStatus: null,
@@ -417,18 +430,33 @@ const fixedRandomness = () => {
     })
 }
 
+/** Each seat that sends a roll below, and as whom: Thorin's player's, and the Gamemaster's. */
+const SENT: [SheetSeat, string][] = [
+  [{ role: 'player', characterId: 'char-1' } as SheetSeat, PARTY.thorin],
+  [{ role: 'gm', characterId: null } as SheetSeat, PARTY.thorin],
+  [{ role: 'gm', characterId: null } as SheetSeat, 'wolfBrakka'],
+]
+
 beforeEach(async () => {
   atFixedTime(NOW)
   fixedRandomness()
   resetPrisma()
-  fake = prismaFake(world())
+  prismaFake(world())
   // The server's own throttles, noted once at this time, so that no test's calls hang on which
-  // ran before it: each test then finds the campaign's players, Thorin's table and its dishes'
-  // and notes' pruning noted a moment ago, as a server running for a while would.
+  // ran before it: each test then finds the campaign's players, Thorin's table, a held fetch's
+  // claims, its dishes' and notes' pruning and each seat's older rolls noted a moment ago, as a
+  // server running for a while would.
   await notePlayersSeen('c1')
   await noteTableOpen('char-1')
+  await anythingWaits('c1', [])
   await claimDishes('c1', 's1', null)
   await claimNoteWrites('c1', 's1', null)
+  for (const [seat, actorId] of SENT) {
+    const roll = { campaignId: 'c1', actorId, kind: 'skill', payload: {} }
+    await holdCommand(seat, roll, Date.now())
+  }
+  // The test's own, without what those wrote.
+  fake = prismaFake(world())
   jest.clearAllMocks()
   signedIn(THORIN)
 })
@@ -1719,13 +1747,17 @@ const MODULE_ROUTES: Case[] = [
       }),
     undefined,
     rows => {
-      rows.campaign[0].playersSeenAt = ago(5000)
       Object.assign(rows.rollRequest[0], {
         createdAt: ago(5000),
         status: 'pending',
         result: null,
         claimedAt: null,
         session: null,
+      })
+      Object.assign(rows.campaign[0], {
+        playersSeenAt: ago(5000),
+        // As the fetch's look asks whether any waits (src/db/bridge-look.ts).
+        rollRequests: rows.rollRequest,
       })
     },
   ],

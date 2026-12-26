@@ -770,21 +770,22 @@ describe('db/companions', () => {
       })
     })
 
-    it('changes with the Gamemaster’s rolls as it', async () => {
+    // Changed on purpose (item 106): only while one of them may still change.
+    it('changes with the Gamemaster’s rolls as it, until each has ended', async () => {
       const seat = await seatAt(thorin, 'wolfBrakka')
       held()
-      prismaMock.rollRequest.findMany.mockResolvedValue([
-        {
-          id: 'gm-1',
-          status: 'done',
-          createdAt: new Date(),
-          claimedAt: new Date(),
-          completedAt: new Date(),
-        },
-      ] as any)
+      const roll = { id: 'gm-1', createdAt: new Date(), claimedAt: new Date() }
+      prismaMock.rollRequest.findMany
+        .mockResolvedValueOnce([
+          { ...roll, status: 'claimed', completedAt: null },
+        ] as any)
+        .mockResolvedValueOnce([
+          { ...roll, status: 'done', completedAt: new Date() },
+        ] as any)
 
       const status = await getCompanionStatus(seat)
       expect(status.gmRollsKey).toEqual(expect.any(String))
+      expect(await getCompanionStatus(seat)).not.toHaveProperty('gmRollsKey')
     })
 
     it('is version 0 for a campaign gone', async () => {

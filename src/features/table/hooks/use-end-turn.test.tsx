@@ -324,7 +324,7 @@ describe('hooks/use-end-turn', () => {
     expect(posted()).toHaveLength(2)
   })
 
-  it('offers a turn again two polls after the game said it ended, where the view shown already had it back', async () => {
+  it('offers a turn again two slow polls after the game said it ended, where the view shown already had it back', async () => {
     answering({ status: 'rolling' }, { status: 'done', visible: true })
     const { result, rerender } = render()
     await untilOffered()
@@ -368,7 +368,7 @@ describe('hooks/use-end-turn', () => {
       // The poll shows Brakka's turn, still the seat's, before the game answers Thorin's.
       rerender({ combat: mockTurnCombat({ currentId: 'c-brakka' }) })
       expect(result.current.way).toBeUndefined()
-      await advance(CHECK_EVERY)
+      await untilOffered()
       expect(result.current.sent?.turn).toEqual(thorins)
       expect(result.current.sent?.way).toMatchObject({
         ...late,
@@ -387,7 +387,11 @@ describe('hooks/use-end-turn', () => {
 
   it('tells the last End Turn sent alone, though an earlier one is answered after it', async () => {
     answeringEach({
-      'req-1': [{ status: 'rolling' }, { status: 'done', visible: true }],
+      'req-1': [
+        { status: 'rolling' },
+        { status: 'rolling' },
+        { status: 'done', visible: true },
+      ],
       'req-2': [{ status: 'rolling' }],
     })
     const { result, rerender } = render()
@@ -399,12 +403,12 @@ describe('hooks/use-end-turn', () => {
     await ending(() => result.current.end(brakkas))
 
     // Thorin's is answered; Brakka's is the last sent, still on its way.
-    await advance(CHECK_EVERY - END_TURN_ARMS_AFTER)
+    await advance(CHECK_EVERY - 1)
     expect(result.current.sent).toEqual({
       turn: brakkas,
       way: { status: 'sending' },
     })
-    await advance(END_TURN_ARMS_AFTER)
+    await advance(1)
     expect(result.current.sent?.turn).toEqual(brakkas)
     expect(result.current.sent?.way).toMatchObject({
       status: 'rolling',
@@ -414,7 +418,11 @@ describe('hooks/use-end-turn', () => {
 
   it('sends one for the turn shown from two calls at once, though an earlier turn’s End Turn is answered between them', async () => {
     answeringEach({
-      'req-1': [{ status: 'rolling' }, { status: 'failed', reason: 'error' }],
+      'req-1': [
+        { status: 'rolling' },
+        { status: 'rolling' },
+        { status: 'failed', reason: 'error' },
+      ],
       'req-2': [{ status: 'rolling' }],
     })
     const { result, rerender } = render()
@@ -427,7 +435,7 @@ describe('hooks/use-end-turn', () => {
     // A tap and a hold on Brakka's turn, with Thorin's refused between them.
     await act(async () => {
       result.current.end(brakkas)
-      await jest.advanceTimersByTimeAsync(CHECK_EVERY - END_TURN_ARMS_AFTER)
+      await jest.advanceTimersByTimeAsync(CHECK_EVERY - 1)
       result.current.end(brakkas)
     })
     expect(posted()).toHaveLength(2)

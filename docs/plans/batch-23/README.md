@@ -10,6 +10,11 @@ Code is cited as path:line in the repository its root names: `scripts/`, `test/`
 are the module's (fvtt-sending-stone); `src/`, `e2e/`, `docs/`, `ROADMAP.md` and `CHANGELOG.md` the
 app's (sending-stone-player).
 
+Changed on 2026-12-25, after the merge: both pull requests were merged on the evening of 2026-12-24
+(Eastern), the module's at cb10cec and the app's at bd9e543, and module v0.63.0 was tagged and
+released on 2026-12-25. This plan's text is kept: its `## v0.63.0-rc` reads as v0.63.0 in
+CHANGELOG.md, dated 2026-12-25, and ROADMAP.md's v0.63 as released.
+
 ## The items
 
 - **190, a use's result kept under its row,** which the batch is named for. In the owner's words:

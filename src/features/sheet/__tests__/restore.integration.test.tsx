@@ -72,7 +72,7 @@ const menuOf = (element: HTMLElement) => {
     .filter(name => name.startsWith('Restore'))
 }
 
-// The game is asked after a request once a second, which a busy machine may be slow to get to.
+// The game is asked after a request twice a second, which a busy machine may be slow to get to.
 jest.setTimeout(20_000)
 
 beforeEach(() => {

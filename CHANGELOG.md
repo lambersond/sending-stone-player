@@ -19,7 +19,114 @@ one. ROADMAP.md began with v0.34, so the versions before it have none, and an it
 version's list names that version, such as v0.44 item 4. v1.x's list is renumbered as it changes,
 so an item from it is named with its number when it was built, which may since be another's.
 
-## v0.63.0-rc
+## v0.64.0-rc
+
+### Fixes
+
+- **A roll sent just after Foundry is loaded again is made.** The app hands a roll, or a change made
+  on a sheet, to Foundry once: to the page whose question it finds open, and it holds each question
+  open for up to 20 seconds. A Foundry page that was closed or loaded again left its last question
+  behind, and a roll sent meanwhile could be handed to it, so that nobody made it, and its player
+  was told that there was no answer only 75 seconds later. Now, as soon as the new page says hello
+  to the app, the question that the old one left is answered with nothing, and the roll goes to the
+  new one. One sent sooner, while Foundry is still loading, waits for it up to 30 seconds where the
+  app's host says that the old page has gone, as `vercel.json`, new, asks it to for this one
+  question: that's still to be seen on the live site. A roll that Foundry had already taken as its
+  page closed is still lost. With any module. (app, item 106)
+- **A roll made while its player's phone slept isn't said to be lost.** A page asks after a roll for
+  nearly two minutes, and the time that a phone slept was counted too. So one that was locked just
+  after the press, and woken later than that, asked once more at most. Where that question failed,
+  as while its Wi-Fi came back, or one on its way as it fell asleep brought nothing, the page said
+  "Not made at the table: no answer from your Gamemaster's game" of a roll that the game had made,
+  and its player might send it again. Now a sleep of more than 45 seconds isn't counted, and the
+  page goes on asking once it's woken. The same goes for an End Turn, an Undo and a move of items or
+  coins. With any module. (app, item 106)
+- **A party's journal that no player can see is read only, as it says.** Once the last player who
+  could see a party in Foundry no longer can, the journal that the Gamemaster has open in the app
+  says so, and can only be read. Now and then it said so but went on offering New note, Edit and
+  Delete, which the app then refused, until something in the journal changed; and once a player
+  could see the party again, it could stay read only just as long. A party with no journal yet can
+  still be shown as it was, where that changed while Foundry and the app were out of touch. With any
+  module. (app, item 206)
+
+### Enhancements
+
+- **The table hears of a change about a second sooner while people play.** The page of a character,
+  its player's or the Gamemaster's, now asks the app what's new each second, where it was every
+  three. So damage dealt in Foundry, a turn ended or a line in the chat is on it within about a
+  second, where it was one and a half and up to three. A party's sheet and the journal go by the
+  same rule, and a companion's tab is read again as its character's page hears of a change, a
+  moment after it. Once five minutes have passed with nothing new, a page asks every three seconds
+  again, until something is, or someone comes back to it. A roll from the app is in Foundry after
+  about a third of a second, where it was half of one and up to one, and its player is told what
+  came of it in just under a second, where it was nearly one and a half. That holds after a break
+  too: the app waits for a roll for 15 minutes after the last of a campaign's pages is closed or
+  its phone put away, where it was two; after a longer one, as at an evening's first roll, the
+  first may still take up to 20 seconds. A roll's total is now usually on the other pages, and in
+  the roller's own Chat, before its dice have stopped on the roller's screen, and a phone may use
+  up to twice the data it did. Where a question gets no answer, as on weak Wi-Fi, a page now gives
+  it up after 6 seconds, says that it's reconnecting, and asks again two seconds later while people
+  play, six at a page at rest, and longer after each more that fails, or as soon as the device
+  finds its network again; before, it waited however long that took, and stood still saying
+  nothing. On a line where every answer takes longer than 6 seconds, a page does worse than before:
+  for more than half the time it says that it's reconnecting, and it shows changes later (item
+  213). How far a player has read their chat is saved at most once a minute and as they leave it,
+  not at every line, so the same character open on a second device, or on the first again once its
+  tab was closed, may count up to a minute's lines too many as unread, never too few. Most
+  questions now cost the app's database far less, so that an evening mostly takes fewer calls to it
+  than before, though many more are asked. With any module; a page left open from before has to be
+  loaded again once. (app, item 106)
+
+### Maintenance
+
+- **End-to-end checks.** `guests` goes from 57 to 58: with the lent Thorin's table open on his own
+  player's page alone, and his guest's own never noted open, Foundry is told within 25 seconds of
+  that page's closing that nobody has Thorin open, by the fetch the app holds then. The rest keep
+  their counts, and hold the pages to the new pace. A page asks each second now, so in `alone` and
+  `transfers` a sheet that comes soon no longer proves that the page read its table again as it
+  heard the game's answer: `table-reads.mjs`, new, for both, watches the reads that the page makes
+  and the waits it sets. `quiet` puts a player's leaving 16 minutes back, where it was three.
+  `endturn`, whose toast stands for 8 seconds, leaves room under the app's 20 rolls a minute for its
+  Undo alone, as on a quicker page it came to wait for more room than it needed until the toast had
+  gone. `partynotes` waits for the Gamemaster's journal to say that it's read only, as Foundry tells
+  of a party and its journal in two posts. `uses` opens a row's menu again until the entry it wants
+  can be pressed, as it did for two spells and now does for a third: the page may draw the new sheet
+  before it has heard the game's answer, and greys the entry until it has. `constant`, `party`,
+  `notesorder`, `partynotes` and, in two checks, `transfers` give a change two seconds less to show.
+  `e2e/README.md` still counts 64 suites and 152 runs. At the landing, on a fresh build of 6ae0251
+  with the module at cb10cec, v0.63.0's, all 152 runs met their counts in one pass of 79 minutes.
+  (app, item 106)
+- **Jest tests.** New for item 106: `table-check.test.ts`, that a page is told in one statement that
+  nothing is new, that each thing it's compared by, changed alone, tells it otherwise, and that
+  nobody without the right to look is told anything; `bridge-look.test.ts`, what a held fetch's one
+  statement sees, and that the claims it goes before are made unasked at first and every ten
+  minutes; `table.counts.test.ts`, that a table's whole read asks only for what its campaign has,
+  over a database that counts its own rows, so that a count that missed something would show;
+  `table-query.test.ts`, what a page says of itself as it asks; `use-chat-place.test.ts`, how far
+  the chat was read, saved at most once a minute and never put back; `page-polls.integration`, that
+  the table, a companion's pane, a party's sheet and the journal each give up on a question whose
+  answer doesn't come; and `held-fetch.integration`, Foundry's pages and the fetch the app holds for
+  each, as one is loaded again and as the campaign passes between Gamemasters. `lifecycle.test.ts`
+  gains that a page hears what became of its roll where every answer is slow to come, and after its
+  phone has slept, and still says in time that a roll was lost where no answer ever comes. The
+  routes golden's snapshot reads 16 of its 141 cases otherwise, on purpose, only in what each asks
+  of the database: no status, header or body changed. The storage golden's has the campaign's
+  version move with the two rows that the Gamemaster writes, and the wire golden's the new pace. In
+  all, 485 suites and 13,242 tests, where v0.63.0 had 478 and 13,073, the snapshots 617 as before.
+  (app, items 106 and 206)
+- **Docs for v0.64.** Batch 18's plan is in `docs/plans/batch-18/`: what an evening costs and what
+  was chosen, the two stages built, with dated lines for what was built otherwise, and the third,
+  Ably, which waits. `e2e/README.md` says how `table-reads.mjs` judges a page's reads. README.md's
+  supported-versions table gains no row, as no module is released. (app, item 106)
+- **ROADMAP kept current.** ROADMAP.md gains a v0.64 section, a release candidate, with eight checks
+  to make on its first evening at the table, its v0.63 section reads as released, and v0.50's check
+  of a table with nobody in the app waits a quarter of an hour, as the app now does. Under "Before
+  v1.0", batch 18's first two stages read as done, on the owner's answers of 2026-12-25, and Ably as
+  waiting until enough tables play. v1.x's quick wins say which of them are done and what's left,
+  item 206 which of its misses were mended and which are new, and "Found while building Batch 18",
+  new, has items 210 to 213, what the reviews of the batch left. (app)
+
+## v0.63.0 — 2026-12-25
 
 ### Features
 

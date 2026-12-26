@@ -33,6 +33,7 @@ import {
   group, holdWrite, launch, newCampaign, note, part, posted, postsOf, same, sameJson, settings, settled, shoot, shootBoth, sideways, sql,
   startModule, theme, until, wait, writes,
 } from './world-030.mjs'
+import { pageNow, readAgain, watchReads } from './table-reads.mjs'
 
 const GAME = 'https://iron-hills.forge-vtt.com'
 const SECRET = 'iron-hills-transfers-31'
@@ -307,7 +308,7 @@ let at = Date.now()
 panel = await openParty(alice)
 await panel.getByRole('button', { name: 'Take Rope' }).waitFor({ timeout: 15_000 })
 await panel.getByRole('button', { name: 'Take coins from The Iron Company' }).waitFor({ timeout: 5_000 })
-check(Date.now() - at < 3000 + 5000 && await takes(panel).count() >= 5,
+check(Date.now() - at < 1000 + 5000 && await takes(panel).count() >= 5,
   `within a poll, Alice's party rows each have Take ("Take Rope"), and her coin "Take coins from The Iron Company" (${Date.now() - at} ms)`)
 await shootBoth(alice, 'party-take', panel)
 await panel.getByRole('button', { name: 'Close' }).click()
@@ -351,23 +352,13 @@ check(await dialog.getByRole('button', { name: 'Take 2' }).isVisible() && await 
 await shootBoth(alice, 'take-dialog', dialog)
 // Item 43 (v0.47): the page reads the table again as the game answers a move sent from the party
 // panel, so Thorin's sheet behind it shows his 3 potions within about a second of the panel's
-// "Took", where it waited for the table's next poll, up to 3 s later. Tapped as a read of the table
-// comes, its next poll is 3 s away. How long the move and the reads take moves with the machine's
-// load, so the check also holds the page to its own part, which load doesn't move: it asks for the
-// table as the game's answer comes (or has a read on its way then), where the poll asks only at its
-// own pace; and where that read itself is slow, the sheet is held to the time it came.
+// "Took", or half a second of the read that brought them, where that was slow. A page asks each
+// second while its table is busy (item 106), so a sheet that comes soon doesn't prove it: the reads
+// themselves do (`readAgain`), whatever the machine's load. Watched from here, for item 46's too.
+await watchReads(alice, ALICE_API)
 let before = posted.length
+let made
 {
-  await alice.page.waitForResponse(response => response.url().includes(`${ALICE_API}/table`), { timeout: 10_000 })
-  /** The page's reads of the table, as each is asked and comes; and when the answers to its asks after the move come. */
-  const reads = []
-  const answers = []
-  const onRequest = request => { if (request.url().includes(`${ALICE_API}/table`)) reads.push({ request, asked: Date.now() }) }
-  const onFinished = request => { const read = reads.find(r => r.request === request); if (read) read.came = Date.now() }
-  const onResponse = response => { if (response.url().includes(`${ALICE_API}/rolls/`)) answers.push(Date.now()) }
-  alice.page.on('request', onRequest)
-  alice.page.on('requestfinished', onFinished)
-  alice.page.on('response', onResponse)
   await dialog.getByRole('button', { name: 'Take 2' }).click()
   check(await dialog.count() === 0 || !(await dialog.isVisible()), 'the dialog closes at once')
   /** How many Potions of Healing Thorin's sheet lists: its row's "×n", 1 where it shows none. */
@@ -376,25 +367,18 @@ let before = posted.length
     return row ? Number(/×(\d+)/.exec(row.textContent)?.[1] ?? 1) : null
   })
   await statusIn(panel).filter({ hasText: 'Took 2 Potion of Healing from The Iron Company' }).waitFor({ timeout: 30_000 })
-  const said = Date.now()
+  const said = await pageNow(alice)
   // Polled past the second, so the check says when they came; and held to it by the time taken,
   // not by the poll's deadline, which a last poll can overrun.
-  const shown = await until(async () => (await potions()) === 3, "Thorin's sheet to show 3 Potions of Healing", 5_000).then(() => Date.now() - said, () => null)
-  alice.page.off('request', onRequest)
-  alice.page.off('requestfinished', onFinished)
-  alice.page.off('response', onResponse)
-  // The game's answer, the last the page heard before "Took"; the first read asked after it, or on
-  // its way as it came.
-  const answer = answers.filter(at => at <= said).at(-1)
-  const read = answer === undefined ? undefined : reads.find(r => r.asked >= answer || !(r.came < answer))
-  const asked = read && Math.max(0, read.asked - answer)
-  const came = read?.came === undefined ? undefined : read.came - said
-  const bound = Math.max(1_000, (came ?? 0) + 300)
-  check(shown !== null && shown <= bound && asked !== undefined && asked <= 500,
-    `Thorin's sheet shows his 3 Potions of Healing ${shown === null ? `not within 5 s (it lists ${await potions()})` : `${shown} ms`} after the panel's "Took" (held to ${bound} ms); `
-    + (asked === undefined ? 'the page read no table after the game answered' : `the page asked for the table ${asked} ms after the game's answer came, and the read came ${came === undefined ? 'not' : came < 0 ? `${-came} ms before "Took"` : `${came} ms after "Took"`}`))
+  const shown = await until(async () => (await potions()) === 3, "Thorin's sheet to show 3 Potions of Healing", 5_000).then(() => pageNow(alice), () => null)
+  made = await answered(1, 'the take of two potions')
+  const { right, words, came } = await readAgain(alice, made.id, 'the reads of the table after the take of two potions')
+  const after = shown === null ? null : Math.round(shown - said)
+  const bound = Math.round(Math.max(1_000, (came ?? 0) - said + 500))
+  check(after !== null && after <= bound && right,
+    `Thorin's sheet shows his 3 Potions of Healing ${after === null ? `not within 5 s (it lists ${await potions()})` : `${after} ms`} after the panel's "Took" (held to ${bound} ms); `
+    + `the page read the table as the game answered the take ${words}`)
 }
-let made = await answered(1, 'the take of two potions')
 {
   const thorinPotions = holding(thorin, 'Potion of Healing')
   check(made.status === 'done' && company.items.get('potion').system.quantity === 1 && thorinPotions.length === 1 && thorinPotions[0].id === 'flask' && thorinPotions[0].system.quantity === 3
@@ -449,50 +433,26 @@ let writesBefore = writes.length
 // Item 46 (v0.47): the panel closed before the game answers, the page still reads the table again
 // as it does, so Thorin's sheet shows the Backpack within about a second of the answer, at 390,
 // where the panel covers the sheet and is closed to see it. The game's first write is held until
-// the panel is closed, then let go as a read of the table comes, so its next poll is 3 s away: the
-// page asks after the move with the panel closed, and asks for the table as its answer comes.
+// the panel is closed, then let go: the page asks after the move with the panel closed, and reads
+// the table as its answer comes (`readAgain`).
 {
   const hold = holdWrite((kind, target) => [target.id, target.actor?.id].some(id => ['company', 'thorin'].includes(id)))
-  /** The page's reads of the table, as each is asked and comes; and its asks after the move, as each answer comes and what it says. */
-  const reads = []
-  const answers = []
-  const onRequest = request => { if (request.url().includes(`${ALICE_API}/table`)) reads.push({ request, asked: Date.now() }) }
-  const onFinished = request => { const read = reads.find(r => r.request === request); if (read) read.came = Date.now() }
-  const onResponse = async response => {
-    if (!response.url().includes(`${ALICE_API}/rolls/`)) return
-    const at = Date.now()
-    answers.push({ at, status: await response.json().then(body => body?.status, () => undefined) })
-  }
-  alice.page.on('request', onRequest)
-  alice.page.on('requestfinished', onFinished)
-  alice.page.on('response', onResponse)
   await dialog.getByRole('button', { name: 'Take', exact: true }).click()
   const held = await Promise.race([hold.held.then(() => true), wait(20_000).then(() => false)])
   await panel.getByRole('button', { name: 'Close' }).click()
   await panel.waitFor({ state: 'hidden', timeout: 5_000 })
-  const closed = Date.now()
-  await alice.page.waitForResponse(response => response.url().includes(`${ALICE_API}/table`), { timeout: 10_000 })
   /** Whether Thorin's sheet lists a Backpack, which he had none of: watched from the write let go, so it says when it came. */
   const listsPack = () => alice.page.evaluate(() => document.getElementById('character-pane')?.textContent.includes('Backpack') ?? false)
-  const showing = until(listsPack, "Thorin's sheet to list the Backpack", 10_000).then(() => Date.now(), () => null)
+  const showing = until(listsPack, "Thorin's sheet to list the Backpack", 10_000).then(() => pageNow(alice), () => null)
   hold.release()
   made = await answered(2, 'the take of the Backpack')
-  // The page's answer from the game, the first after the panel closed that says it's made.
-  const heard = () => answers.find(a => a.at > closed && a.status === 'done')
-  const answer = await until(heard, 'the page to hear the game made the take', 5_000).then(() => heard().at, () => undefined)
+  const { right, words, answered: heard, came } = await readAgain(alice, made.id, 'the reads of the table after the take of the Backpack')
   const shown = await showing
-  alice.page.off('request', onRequest)
-  alice.page.off('requestfinished', onFinished)
-  alice.page.off('response', onResponse)
-  const read = answer === undefined ? undefined : reads.find(r => r.asked >= answer || !(r.came < answer))
-  const asked = read && Math.max(0, read.asked - answer)
-  const came = read?.came === undefined ? undefined : read.came - answer
-  const after = shown === null || answer === undefined ? undefined : shown - answer
-  const bound = Math.max(1_000, (came ?? 0) + 300)
-  check(held && answer !== undefined && after !== undefined && after <= bound && asked !== undefined && asked <= 500,
-    `with the panel closed before the game answered (${held ? 'its first write held until then' : 'its first write never reached'}), `
-    + (answer === undefined ? 'the page asked after the move no more' : `the page asked for the table ${asked === undefined ? 'never' : `${asked} ms`} after the game's answer came, `
-      + `and Thorin's sheet lists the Backpack ${after === undefined ? 'not within 10 s of the write let go' : `${after} ms after it`} (held to ${bound} ms)`))
+  const after = shown === null || heard === undefined ? undefined : Math.round(shown - heard)
+  const bound = Math.round(Math.max(1_000, (came ?? 0) - (heard ?? 0) + 500))
+  check(held && after !== undefined && after <= bound && right,
+    `with the panel closed before the game answered (${held ? 'its first write held until then' : 'its first write never reached'}), the page read the table as it answered the take ${words}; `
+    + `and Thorin's sheet lists the Backpack ${after === undefined ? 'not within 10 s of the write let go' : `${Math.abs(after)} ms ${after < 0 ? 'before' : 'after'} that answer`} (held to ${bound} ms)`)
 }
 {
   const pack = holding(thorin, 'Backpack')[0]
@@ -849,7 +809,7 @@ await game.settings.set('sending-stone', 'campaigns', [campaign({ transfers: fal
 await until(() => postsOf('bridge.hello').length > hellos && !enabled(), 'the switch off to reach the app', 15_000)
 at = Date.now()
 await until(async () => (await takes(panel).count()) === 0, 'the Take buttons to go', 15_000)
-check(Date.now() - at < 3000 + 5000 && await dialog.isVisible(), `the Take buttons go within a poll (${Date.now() - at} ms), and the open dialog stays`)
+check(Date.now() - at < 1000 + 5000 && await dialog.isVisible(), `the Take buttons go within a poll (${Date.now() - at} ms), and the open dialog stays`)
 await dialog.getByRole('button', { name: 'Take', exact: true }).click()
 await statusIn(panel).filter({ hasText: 'Not taken: your Gamemaster’s game isn’t taking moves now' }).waitFor({ timeout: 15_000 })
 check(holding(company, 'Fire Opal')[0]?.system.quantity === 5, 'its Take says "Not taken: your Gamemaster’s game isn’t taking moves now"')

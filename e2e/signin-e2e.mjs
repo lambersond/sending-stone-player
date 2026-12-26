@@ -6,7 +6,7 @@
 // touched, no token is read from the database, and no cookie's value is printed.
 // 1. The page's first read of the app sets the cookie: HttpOnly, SameSite Lax, Path /, for a
 //    minute; sealed. (Those are the journal's and the recipe card's, as the page loads; the table's
-//    first poll comes 3 s later and takes the cookie.)
+//    first poll comes a second later and takes the cookie.)
 // 2. Signed out in another tab: the session and both cookies gone, Thorin's tab to Sign in.
 // 3. A session deleted from the database still reads Thorin's table while its cookie lasts, but
 //    deleting Thorin asks the database: sent to Sign in, Thorin kept, both cookies gone.

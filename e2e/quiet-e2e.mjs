@@ -164,12 +164,13 @@ if (SKEW049) {
 part('3. Everyone leaves; a dish comes')
 const left = Date.now()
 await bob.view.close()
-// A poll already on its way when the page closed notes him present as it lands: then he leaves.
+// A poll already on its way when the page closed notes him present as it lands: then he leaves. The
+// app awaits a roll of his for 15 minutes more (PLAYERS_PRESENT_FOR), which are put behind him.
 await wait(2_000)
-sql(`update campaign set "playersSeenAt" = now() - interval '3 minutes' where id = '${A}'`)
+sql(`update campaign set "playersSeenAt" = now() - interval '16 minutes' where id = '${A}'`)
 await until(() => fetches(left).some(f => f.answer.quiet === QUIET), 'an answer saying quiet', 40_000)
 const quietAgain = fetches(left).find(f => f.answer.quiet === QUIET)
-check(quietAgain.at - left <= 35_000, `within 35 s of his leaving an answer says quiet (${((quietAgain.at - left) / 1000).toFixed(1)} s)`)
+check(quietAgain.at - left <= 35_000, `within 35 s of his having left 16 minutes ago an answer says quiet (${((quietAgain.at - left) / 1000).toFixed(1)} s)`)
 await until(() => fetches(quietAgain.at + 1).some(f => f.look === true), 'looks again', 30_000)
 check(true, 'and looks follow')
 const code = await linkCode('sheet-vex', A, 'vex')
@@ -195,7 +196,7 @@ const written = await call(writer.page, `${API}/notes`, { method: 'POST', body: 
 check(written.status >= 200 && written.status < 300, `Bob writes a note in Vex's journal while Foundry is closed: ${written.status}`)
 await writer.view.close()
 await wait(2_000)
-sql(`update campaign set "playersSeenAt" = now() - interval '3 minutes' where id = '${A}'`)
+sql(`update campaign set "playersSeenAt" = now() - interval '16 minutes' where id = '${A}'`)
 await reloadFoundry()
 const session = lastHello('erebor').session
 const released = Date.now()

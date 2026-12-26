@@ -5,7 +5,7 @@ import { createRemoveRequest } from './removals'
 import { createRollRequest } from './roll-requests'
 import { playerSeat } from './seats'
 import { characterSheet, removalInventory } from '@/mocks/sending-stone'
-import { prismaMock } from '@/utils/test-utils-node'
+import { prismaMock, runTransactions } from '@/utils/test-utils-node'
 import type { SheetSeat } from '@/types/character'
 import type { RemoveInput, RollRequestInput, TransferInput } from '@/types/roll'
 
@@ -127,6 +127,9 @@ const give = (id: string, from = THORIN): Held => ({
 })
 /** What was stored for the module to fetch. */
 const created = () => prismaMock.rollRequest.create.mock.calls[0][0].data
+
+// A roll of the Gamemaster's is held in one step with its campaign's version (`holdCommand`).
+beforeEach(runTransactions)
 
 describe('db/removals, createRemoveRequest', () => {
   beforeEach(() => {

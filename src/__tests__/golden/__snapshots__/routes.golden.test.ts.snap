@@ -899,7 +899,36 @@ exports[`the pages name their sheets, and say which are not open here, for the G
     "initiativeAnywhere": true,
     "companionsAway": true,
     "companionsConstant": true,
-    "restoresUses": true
+    "restoresUses": true,
+    "_count": {
+     "select": {
+      "combats": true,
+      "rollPrompts": {
+       "where": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "closedAt": null,
+          "expiresAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         },
+         {
+          "closedAt": {
+           "gt": "2026-10-04T19:29:54.000Z"
+          },
+          "closedReason": {
+           "in": [
+            "rolled",
+            "expired"
+           ]
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
    }
   }
  },
@@ -959,45 +988,6 @@ exports[`the pages name their sheets, and say which are not open here, for the G
    "select": {
     "data": true,
     "updatedAt": true
-   }
-  }
- },
- {
-  "model": "rollPrompt",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": "thorin",
-    "OR": [
-     {
-      "closedAt": null,
-      "expiresAt": {
-       "gt": "2026-10-04T19:29:45.000Z"
-      }
-     },
-     {
-      "closedAt": {
-       "gt": "2026-10-04T19:29:54.000Z"
-      },
-      "closedReason": {
-       "in": [
-        "rolled",
-        "expired"
-       ]
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "openedAt": "asc"
-   },
-   "select": {
-    "promptId": true,
-    "data": true,
-    "expiresAt": true,
-    "closedAt": true,
-    "closedReason": true
    }
   }
  },
@@ -1380,7 +1370,70 @@ exports[`the pages name their sheets, and say which are not open here, for the p
     "initiativeAnywhere": true,
     "companionsAway": true,
     "companionsConstant": true,
-    "restoresUses": true
+    "restoresUses": true,
+    "_count": {
+     "select": {
+      "combats": true,
+      "rollPrompts": {
+       "where": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "closedAt": null,
+          "expiresAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         },
+         {
+          "closedAt": {
+           "gt": "2026-10-04T19:29:54.000Z"
+          },
+          "closedReason": {
+           "in": [
+            "rolled",
+            "expired"
+           ]
+          }
+         }
+        ]
+       }
+      },
+      "rollRequests": {
+       "where": {
+        "campaignId": "c1",
+        "actorId": "thorin",
+        "role": "gm",
+        "kind": {
+         "not": "summonCreatures"
+        },
+        "createdAt": {
+         "gt": "2026-10-03T19:30:00.000Z"
+        }
+       }
+      },
+      "diceAsks": {
+       "where": {
+        "campaignId": "c1",
+        "closedAt": null,
+        "expiresAt": {
+         "gt": "2026-10-04T19:30:00.000Z"
+        }
+       }
+      },
+      "loans": {
+       "where": {
+        "OR": [
+         {
+          "guestCharacterId": "char-1"
+         },
+         {
+          "characterId": "char-1"
+         }
+        ]
+       }
+      }
+     }
+    }
    }
   }
  },
@@ -1440,113 +1493,6 @@ exports[`the pages name their sheets, and say which are not open here, for the p
    "select": {
     "data": true,
     "updatedAt": true
-   }
-  }
- },
- {
-  "model": "rollPrompt",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": "thorin",
-    "OR": [
-     {
-      "closedAt": null,
-      "expiresAt": {
-       "gt": "2026-10-04T19:29:45.000Z"
-      }
-     },
-     {
-      "closedAt": {
-       "gt": "2026-10-04T19:29:54.000Z"
-      },
-      "closedReason": {
-       "in": [
-        "rolled",
-        "expired"
-       ]
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "openedAt": "asc"
-   },
-   "select": {
-    "promptId": true,
-    "data": true,
-    "expiresAt": true,
-    "closedAt": true,
-    "closedReason": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": "thorin",
-    "role": "gm",
-    "kind": {
-     "not": "summonCreatures"
-    },
-    "createdAt": {
-     "gt": "2026-10-03T19:30:00.000Z"
-    }
-   },
-   "orderBy": {
-    "createdAt": "desc"
-   },
-   "take": 10,
-   "select": {
-    "id": true,
-    "status": true,
-    "createdAt": true,
-    "claimedAt": true,
-    "completedAt": true,
-    "actorId": true,
-    "role": true,
-    "kind": true,
-    "label": true,
-    "payload": true,
-    "useId": true,
-    "result": true
-   }
-  }
- },
- {
-  "model": "characterLoan",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "OR": [
-     {
-      "guestCharacterId": "char-1"
-     },
-     {
-      "characterId": "char-1"
-     }
-    ]
-   },
-   "select": {
-    "id": true,
-    "characterId": true,
-    "guestCharacterId": true,
-    "actorId": true,
-    "manualDice": true,
-    "character": {
-     "select": {
-      "name": true
-     }
-    },
-    "guestCharacter": {
-     "select": {
-      "name": true
-     }
-    }
    }
   }
  },
@@ -5473,19 +5419,29 @@ exports[`the routes of a companion companion rolls POST, gm: companion rolls POS
   }
  },
  {
-  "model": "rollRequest",
-  "method": "deleteMany",
+  "model": "campaign",
+  "method": "update",
   "args": {
    "where": {
-    "campaignId": "c1",
-    "actorId": "wolfBrakka",
-    "role": "gm",
-    "requestedById": "u-gm",
-    "createdAt": {
-     "lt": "2026-10-03T19:30:00.000Z"
+    "id": "c1"
+   },
+   "data": {
+    "version": {
+     "increment": 1
     }
+   },
+   "select": {
+    "id": true
    }
   }
+ },
+ {
+  "model": "$transaction",
+  "method": "",
+  "args": [
+   {},
+   {}
+  ]
  }
 ]",
   "headers": {
@@ -5646,18 +5602,6 @@ exports[`the routes of a companion companion rolls POST, player: companion rolls
    },
    "select": {
     "id": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "deleteMany",
-  "args": {
-   "where": {
-    "characterId": "char-1",
-    "createdAt": {
-     "lt": "2026-10-03T19:30:00.000Z"
-    }
    }
   }
  }
@@ -7571,19 +7515,29 @@ exports[`the routes of a sheet rolls POST, gm, labelled: rolls POST, gm, labelle
   }
  },
  {
-  "model": "rollRequest",
-  "method": "deleteMany",
+  "model": "campaign",
+  "method": "update",
   "args": {
    "where": {
-    "campaignId": "c1",
-    "actorId": "thorin",
-    "role": "gm",
-    "requestedById": "u-gm",
-    "createdAt": {
-     "lt": "2026-10-03T19:30:00.000Z"
+    "id": "c1"
+   },
+   "data": {
+    "version": {
+     "increment": 1
     }
+   },
+   "select": {
+    "id": true
    }
   }
+ },
+ {
+  "model": "$transaction",
+  "method": "",
+  "args": [
+   {},
+   {}
+  ]
  }
 ]",
   "headers": {
@@ -7797,18 +7751,6 @@ exports[`the routes of a sheet rolls POST, player, a favorite: rolls POST, playe
     "id": true
    }
   }
- },
- {
-  "model": "rollRequest",
-  "method": "deleteMany",
-  "args": {
-   "where": {
-    "characterId": "char-1",
-    "createdAt": {
-     "lt": "2026-10-03T19:30:00.000Z"
-    }
-   }
-  }
  }
 ]",
   "headers": {
@@ -8014,18 +7956,6 @@ exports[`the routes of a sheet rolls POST, player: rolls POST, player 1`] = `
     "id": true
    }
   }
- },
- {
-  "model": "rollRequest",
-  "method": "deleteMany",
-  "args": {
-   "where": {
-    "characterId": "char-1",
-    "createdAt": {
-     "lt": "2026-10-03T19:30:00.000Z"
-    }
-   }
-  }
  }
 ]",
   "headers": {
@@ -8201,20 +8131,6 @@ exports[`the routes of a sheet table GET, gm, unchanged: table GET, gm, unchange
    },
    "select": {
     "id": true,
-    "title": true,
-    "origin": true,
-    "characters": true
-   }
-  }
- },
- {
-  "model": "campaign",
-  "method": "findUnique",
-  "args": {
-   "where": {
-    "id": "c1"
-   },
-   "select": {
     "version": true,
     "lastSeenAt": true,
     "rollsEnabled": true,
@@ -8228,6 +8144,22 @@ exports[`the routes of a sheet table GET, gm, unchanged: table GET, gm, unchange
     "wildShapeEnabled": true,
     "hitPointsEnabled": true,
     "coinsEnabled": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "ownerId": "u-gm"
+   },
+   "select": {
+    "id": true,
+    "title": true,
+    "origin": true,
+    "characters": true
    }
   }
  },
@@ -8269,7 +8201,36 @@ exports[`the routes of a sheet table GET, gm, unchanged: table GET, gm, unchange
     "initiativeAnywhere": true,
     "companionsAway": true,
     "companionsConstant": true,
-    "restoresUses": true
+    "restoresUses": true,
+    "_count": {
+     "select": {
+      "combats": true,
+      "rollPrompts": {
+       "where": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "closedAt": null,
+          "expiresAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         },
+         {
+          "closedAt": {
+           "gt": "2026-10-04T19:29:54.000Z"
+          },
+          "closedReason": {
+           "in": [
+            "rolled",
+            "expired"
+           ]
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
    }
   }
  },
@@ -8329,45 +8290,6 @@ exports[`the routes of a sheet table GET, gm, unchanged: table GET, gm, unchange
    "select": {
     "data": true,
     "updatedAt": true
-   }
-  }
- },
- {
-  "model": "rollPrompt",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": "thorin",
-    "OR": [
-     {
-      "closedAt": null,
-      "expiresAt": {
-       "gt": "2026-10-04T19:29:45.000Z"
-      }
-     },
-     {
-      "closedAt": {
-       "gt": "2026-10-04T19:29:54.000Z"
-      },
-      "closedReason": {
-       "in": [
-        "rolled",
-        "expired"
-       ]
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "openedAt": "asc"
-   },
-   "select": {
-    "promptId": true,
-    "data": true,
-    "expiresAt": true,
-    "closedAt": true,
-    "closedReason": true
    }
   }
  }
@@ -8438,7 +8360,36 @@ exports[`the routes of a sheet table GET, gm: table GET, gm 1`] = `
     "initiativeAnywhere": true,
     "companionsAway": true,
     "companionsConstant": true,
-    "restoresUses": true
+    "restoresUses": true,
+    "_count": {
+     "select": {
+      "combats": true,
+      "rollPrompts": {
+       "where": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "closedAt": null,
+          "expiresAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         },
+         {
+          "closedAt": {
+           "gt": "2026-10-04T19:29:54.000Z"
+          },
+          "closedReason": {
+           "in": [
+            "rolled",
+            "expired"
+           ]
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
    }
   }
  },
@@ -8500,45 +8451,6 @@ exports[`the routes of a sheet table GET, gm: table GET, gm 1`] = `
     "updatedAt": true
    }
   }
- },
- {
-  "model": "rollPrompt",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": "thorin",
-    "OR": [
-     {
-      "closedAt": null,
-      "expiresAt": {
-       "gt": "2026-10-04T19:29:45.000Z"
-      }
-     },
-     {
-      "closedAt": {
-       "gt": "2026-10-04T19:29:54.000Z"
-      },
-      "closedReason": {
-       "in": [
-        "rolled",
-        "expired"
-       ]
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "openedAt": "asc"
-   },
-   "select": {
-    "promptId": true,
-    "data": true,
-    "expiresAt": true,
-    "closedAt": true,
-    "closedReason": true
-   }
-  }
  }
 ]",
   "headers": {
@@ -8553,6 +8465,40 @@ exports[`the routes of a sheet table GET, player, its sheet known: table GET, pl
 {
   "body": "{"version":7,"live":true,"campaign":{"title":"The Lonely Mountain","worldTitle":"Erebor","lastSeenAt":"2026-10-04T19:29:55.000Z"},"connected":true,"messages":[{"id":"m1","sentAt":"2026-10-04T19:28:00.000Z","speaker":"Gamemaster","side":"other","whisper":false,"kind":"text","text":"Roll initiative!","rolls":[],"targets":[],"byGm":true}],"combat":{"id":"cmbt1","name":null,"underWay":true,"active":true,"round":1,"currentId":"c-boss","combatants":[{"id":"c-boss","name":"Goblin Boss","initiative":19,"defeated":false,"side":"other"},{"id":"c-thorin","name":"Thorin Oakenshield","initiative":17,"defeated":false,"side":"me","hp":{"value":31,"max":44,"temp":0}}]},"combats":[{"id":"cmbt1","name":null,"underWay":true,"active":true,"round":1,"currentId":"c-boss","combatants":[{"id":"c-boss","name":"Goblin Boss","initiative":19,"defeated":false,"side":"other"},{"id":"c-thorin","name":"Thorin Oakenshield","initiative":17,"defeated":false,"side":"me","hp":{"value":31,"max":44,"temp":0}}]}],"sheetVersion":"2026-10-04T19:29:00.000Z","chatReadAt":"2026-10-04T19:29:00.000Z","rollsToTable":["skill","save","attack","damage","transfer","remove"],"rollFeatures":["modifiers","prompts"],"prompts":[],"groups":[{"id":"company","name":"The Company","portrait":"https://my-game.forge-vtt.com/worlds/erebor/company.webp","primary":true}],"companions":[{"key":"wolfBrakka","name":"Wolf","portrait":"https://my-game.forge-vtt.com/worlds/frost-road/wolf.webp","kind":"owned"}],"moves":{"parties":[{"id":"company","name":"The Company","portrait":"https://my-game.forge-vtt.com/worlds/erebor/company.webp","primary":true}],"characters":[{"id":"vex","name":"Vex","portrait":"https://my-game.forge-vtt.com/worlds/erebor/vex.webp"}]},"removes":true,"favorites":true,"effects":true,"manualDice":{"offered":false,"on":false}}",
   "calls": "[
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "players": {
+     "some": {
+      "id": "char-1",
+      "userId": "u-thorin",
+      "actorId": {
+       "not": null
+      },
+      "manualDice": false
+     }
+    }
+   },
+   "select": {
+    "id": true,
+    "version": true,
+    "lastSeenAt": true,
+    "rollsEnabled": true,
+    "rollKinds": true,
+    "rollFeatures": true,
+    "bridgePolledAt": true,
+    "transfersEnabled": true,
+    "removalsEnabled": true,
+    "favoritesEnabled": true,
+    "effectsEnabled": true,
+    "wildShapeEnabled": true,
+    "hitPointsEnabled": true,
+    "coinsEnabled": true
+   }
+  }
+ },
  {
   "model": "character",
   "method": "findFirst",
@@ -8576,58 +8522,6 @@ exports[`the routes of a sheet table GET, player, its sheet known: table GET, pl
       "origin": true
      }
     }
-   }
-  }
- },
- {
-  "model": "campaign",
-  "method": "findUnique",
-  "args": {
-   "where": {
-    "id": "c1"
-   },
-   "select": {
-    "version": true,
-    "lastSeenAt": true,
-    "rollsEnabled": true,
-    "rollKinds": true,
-    "rollFeatures": true,
-    "bridgePolledAt": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": "thorin",
-    "role": "gm",
-    "kind": {
-     "not": "summonCreatures"
-    },
-    "createdAt": {
-     "gt": "2026-10-03T19:30:00.000Z"
-    }
-   },
-   "orderBy": {
-    "createdAt": "desc"
-   },
-   "take": 10,
-   "select": {
-    "id": true,
-    "status": true,
-    "createdAt": true,
-    "claimedAt": true,
-    "completedAt": true
    }
   }
  },
@@ -8669,7 +8563,70 @@ exports[`the routes of a sheet table GET, player, its sheet known: table GET, pl
     "initiativeAnywhere": true,
     "companionsAway": true,
     "companionsConstant": true,
-    "restoresUses": true
+    "restoresUses": true,
+    "_count": {
+     "select": {
+      "combats": true,
+      "rollPrompts": {
+       "where": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "closedAt": null,
+          "expiresAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         },
+         {
+          "closedAt": {
+           "gt": "2026-10-04T19:29:54.000Z"
+          },
+          "closedReason": {
+           "in": [
+            "rolled",
+            "expired"
+           ]
+          }
+         }
+        ]
+       }
+      },
+      "rollRequests": {
+       "where": {
+        "campaignId": "c1",
+        "actorId": "thorin",
+        "role": "gm",
+        "kind": {
+         "not": "summonCreatures"
+        },
+        "createdAt": {
+         "gt": "2026-10-03T19:30:00.000Z"
+        }
+       }
+      },
+      "diceAsks": {
+       "where": {
+        "campaignId": "c1",
+        "closedAt": null,
+        "expiresAt": {
+         "gt": "2026-10-04T19:30:00.000Z"
+        }
+       }
+      },
+      "loans": {
+       "where": {
+        "OR": [
+         {
+          "guestCharacterId": "char-1"
+         },
+         {
+          "characterId": "char-1"
+         }
+        ]
+       }
+      }
+     }
+    }
    }
   }
  },
@@ -8731,113 +8688,6 @@ exports[`the routes of a sheet table GET, player, its sheet known: table GET, pl
     "updatedAt": true
    }
   }
- },
- {
-  "model": "rollPrompt",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": "thorin",
-    "OR": [
-     {
-      "closedAt": null,
-      "expiresAt": {
-       "gt": "2026-10-04T19:29:45.000Z"
-      }
-     },
-     {
-      "closedAt": {
-       "gt": "2026-10-04T19:29:54.000Z"
-      },
-      "closedReason": {
-       "in": [
-        "rolled",
-        "expired"
-       ]
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "openedAt": "asc"
-   },
-   "select": {
-    "promptId": true,
-    "data": true,
-    "expiresAt": true,
-    "closedAt": true,
-    "closedReason": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": "thorin",
-    "role": "gm",
-    "kind": {
-     "not": "summonCreatures"
-    },
-    "createdAt": {
-     "gt": "2026-10-03T19:30:00.000Z"
-    }
-   },
-   "orderBy": {
-    "createdAt": "desc"
-   },
-   "take": 10,
-   "select": {
-    "id": true,
-    "status": true,
-    "createdAt": true,
-    "claimedAt": true,
-    "completedAt": true,
-    "actorId": true,
-    "role": true,
-    "kind": true,
-    "label": true,
-    "payload": true,
-    "useId": true,
-    "result": true
-   }
-  }
- },
- {
-  "model": "characterLoan",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "OR": [
-     {
-      "guestCharacterId": "char-1"
-     },
-     {
-      "characterId": "char-1"
-     }
-    ]
-   },
-   "select": {
-    "id": true,
-    "characterId": true,
-    "guestCharacterId": true,
-    "actorId": true,
-    "manualDice": true,
-    "character": {
-     "select": {
-      "name": true
-     }
-    },
-    "guestCharacter": {
-     "select": {
-      "name": true
-     }
-    }
-   }
-  }
  }
 ]",
   "headers": {
@@ -8853,39 +8703,23 @@ exports[`the routes of a sheet table GET, player, unchanged: table GET, player, 
   "body": "",
   "calls": "[
  {
-  "model": "character",
+  "model": "campaign",
   "method": "findFirst",
   "args": {
    "where": {
-    "id": "char-1",
-    "userId": "u-thorin"
+    "players": {
+     "some": {
+      "id": "char-1",
+      "userId": "u-thorin",
+      "actorId": {
+       "not": null
+      },
+      "manualDice": false
+     }
+    }
    },
    "select": {
     "id": true,
-    "name": true,
-    "gameUrl": true,
-    "campaignTitle": true,
-    "campaignId": true,
-    "actorId": true,
-    "chatReadAt": true,
-    "manualDice": true,
-    "campaign": {
-     "select": {
-      "title": true,
-      "origin": true
-     }
-    }
-   }
-  }
- },
- {
-  "model": "campaign",
-  "method": "findUnique",
-  "args": {
-   "where": {
-    "id": "c1"
-   },
-   "select": {
     "version": true,
     "lastSeenAt": true,
     "rollsEnabled": true,
@@ -8899,34 +8733,6 @@ exports[`the routes of a sheet table GET, player, unchanged: table GET, player, 
     "wildShapeEnabled": true,
     "hitPointsEnabled": true,
     "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": "thorin",
-    "role": "gm",
-    "kind": {
-     "not": "summonCreatures"
-    },
-    "createdAt": {
-     "gt": "2026-10-03T19:30:00.000Z"
-    }
-   },
-   "orderBy": {
-    "createdAt": "desc"
-   },
-   "take": 10,
-   "select": {
-    "id": true,
-    "status": true,
-    "createdAt": true,
-    "claimedAt": true,
-    "completedAt": true
    }
   }
  }
@@ -9006,7 +8812,70 @@ exports[`the routes of a sheet table GET, player: table GET, player 1`] = `
     "initiativeAnywhere": true,
     "companionsAway": true,
     "companionsConstant": true,
-    "restoresUses": true
+    "restoresUses": true,
+    "_count": {
+     "select": {
+      "combats": true,
+      "rollPrompts": {
+       "where": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "closedAt": null,
+          "expiresAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         },
+         {
+          "closedAt": {
+           "gt": "2026-10-04T19:29:54.000Z"
+          },
+          "closedReason": {
+           "in": [
+            "rolled",
+            "expired"
+           ]
+          }
+         }
+        ]
+       }
+      },
+      "rollRequests": {
+       "where": {
+        "campaignId": "c1",
+        "actorId": "thorin",
+        "role": "gm",
+        "kind": {
+         "not": "summonCreatures"
+        },
+        "createdAt": {
+         "gt": "2026-10-03T19:30:00.000Z"
+        }
+       }
+      },
+      "diceAsks": {
+       "where": {
+        "campaignId": "c1",
+        "closedAt": null,
+        "expiresAt": {
+         "gt": "2026-10-04T19:30:00.000Z"
+        }
+       }
+      },
+      "loans": {
+       "where": {
+        "OR": [
+         {
+          "guestCharacterId": "char-1"
+         },
+         {
+          "characterId": "char-1"
+         }
+        ]
+       }
+      }
+     }
+    }
    }
   }
  },
@@ -9066,113 +8935,6 @@ exports[`the routes of a sheet table GET, player: table GET, player 1`] = `
    "select": {
     "data": true,
     "updatedAt": true
-   }
-  }
- },
- {
-  "model": "rollPrompt",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": "thorin",
-    "OR": [
-     {
-      "closedAt": null,
-      "expiresAt": {
-       "gt": "2026-10-04T19:29:45.000Z"
-      }
-     },
-     {
-      "closedAt": {
-       "gt": "2026-10-04T19:29:54.000Z"
-      },
-      "closedReason": {
-       "in": [
-        "rolled",
-        "expired"
-       ]
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "openedAt": "asc"
-   },
-   "select": {
-    "promptId": true,
-    "data": true,
-    "expiresAt": true,
-    "closedAt": true,
-    "closedReason": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": "thorin",
-    "role": "gm",
-    "kind": {
-     "not": "summonCreatures"
-    },
-    "createdAt": {
-     "gt": "2026-10-03T19:30:00.000Z"
-    }
-   },
-   "orderBy": {
-    "createdAt": "desc"
-   },
-   "take": 10,
-   "select": {
-    "id": true,
-    "status": true,
-    "createdAt": true,
-    "claimedAt": true,
-    "completedAt": true,
-    "actorId": true,
-    "role": true,
-    "kind": true,
-    "label": true,
-    "payload": true,
-    "useId": true,
-    "result": true
-   }
-  }
- },
- {
-  "model": "characterLoan",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "OR": [
-     {
-      "guestCharacterId": "char-1"
-     },
-     {
-      "characterId": "char-1"
-     }
-    ]
-   },
-   "select": {
-    "id": true,
-    "characterId": true,
-    "guestCharacterId": true,
-    "actorId": true,
-    "manualDice": true,
-    "character": {
-     "select": {
-      "name": true
-     }
-    },
-    "guestCharacter": {
-     "select": {
-      "name": true
-     }
-    }
    }
   }
  }
@@ -10095,9 +9857,26 @@ exports[`the routes of the module commands POST, cold: commands POST, cold 1`] =
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:45.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:45.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -10383,9 +10162,190 @@ exports[`the routes of the module commands POST, held, a roll waiting: commands 
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:45.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:45.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
+   },
+   "orderBy": {
+    "actorId": "asc"
+   },
+   "take": 200,
+   "select": {
+    "actorId": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:30.000Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:45.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:45.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:45.000Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:45.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "character",
+  "method": "findMany",
+  "args": {
+   "where": {
+    "campaignId": "c1",
+    "actorId": {
+     "not": null
+    },
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:45.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -10720,9 +10680,26 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:45.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:45.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"
@@ -10735,4744 +10712,5124 @@ exports[`the routes of the module commands POST, held, nothing comes: commands P
  },
  {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:28:45.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:45.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:30.000Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:45.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:45.000Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:45.000Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:30.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:45.000Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:45.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:46.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:28:46.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:46.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:30.500Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:46.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:45.500Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:45.500Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:31.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:45.500Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:45.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:45.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:47.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:28:47.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:47.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:31.000Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:47.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:46.000Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:46.000Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:32.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:46.000Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:46.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:46.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:48.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:28:48.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:48.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:31.500Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:48.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:46.500Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:46.500Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:33.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:46.500Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:46.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:46.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:49.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:28:49.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:49.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:32.000Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:49.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:47.000Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:47.000Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:34.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:47.000Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:47.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:47.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:50.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:28:50.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:50.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:32.500Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:50.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:47.500Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:47.500Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:35.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:47.500Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:47.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:47.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:51.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:28:51.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:51.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:33.000Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:51.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:48.000Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:48.000Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:36.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:48.000Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:48.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:48.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:52.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:28:52.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:52.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:33.500Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:52.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:48.500Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:48.500Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:37.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:48.500Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:48.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:48.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:53.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:28:53.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:53.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:34.000Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:53.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:49.000Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:49.000Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:38.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:49.000Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:49.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:49.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:54.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:28:54.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:54.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:34.500Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:54.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:49.500Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:49.500Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:39.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:49.500Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:49.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:49.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:55.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:28:55.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:55.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:35.000Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:55.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:50.000Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:50.000Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:40.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:50.000Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:50.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:50.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:56.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:28:56.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:56.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:35.500Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:56.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:50.500Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:50.500Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:41.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:50.500Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:50.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:50.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:57.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:28:57.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:57.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:36.000Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:57.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:51.000Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:51.000Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:42.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:51.000Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:51.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:51.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:58.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:28:58.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:58.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:36.500Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:58.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:51.500Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:51.500Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:43.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:51.500Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:51.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:51.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:59.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:28:59.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:59.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:37.000Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:28:59.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:52.000Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:52.000Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:44.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:52.000Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:52.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:52.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:30:00.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:29:00.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:29:00.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:37.500Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:29:00.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:52.500Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:52.500Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:45.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:52.500Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:52.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:52.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:30:01.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:29:01.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:29:01.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:38.000Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:29:01.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:53.000Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:53.000Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:46.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:53.000Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:53.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:53.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:30:02.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:29:02.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:29:02.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:38.500Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:29:02.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:53.500Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:53.500Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:47.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:53.500Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:53.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:53.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:30:03.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:29:03.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:29:03.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:39.000Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:29:03.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:54.000Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:54.000Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:48.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:54.000Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:54.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:54.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:30:04.000Z"
-    }
-   },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
-   "select": {
-    "actorId": true
-   }
-  }
- },
- {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
-     },
-     {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:29:04.000Z"
-      }
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "attempts": true
-   }
-  }
- },
- {
-  "model": "journalWrite",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:29:04.000Z"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:39.500Z"
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:29:04.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:54.500Z"
+            }
+           }
+          ]
+         }
         }
        }
-      ]
+      }
      },
      {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:54.500Z"
+            }
+           }
+          ]
+         }
+        }
        }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:49.000Z"
-    },
-    "OR": [
-     {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:54.500Z"
+          }
+         }
+        ]
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:54.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:54.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
-   },
-   "take": 10,
    "select": {
     "id": true
    }
   }
  },
  {
-  "model": "character",
-  "method": "findMany",
+  "model": "campaign",
+  "method": "findFirst",
   "args": {
    "where": {
-    "campaignId": "c1",
-    "actorId": {
-     "not": null
-    },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:30:05.000Z"
-    }
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:40.000Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:55.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:55.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:55.000Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:55.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:55.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
    },
-   "orderBy": {
-    "actorId": "asc"
-   },
-   "take": 200,
    "select": {
-    "actorId": true
+    "id": true
    }
   }
  },
  {
   "model": "campaign",
-  "method": "findUnique",
+  "method": "findFirst",
   "args": {
    "where": {
-    "id": "c1"
-   },
-   "select": {
-    "helloSession": true,
-    "ownerId": true,
-    "dishesEnabled": true,
-    "dishVersions": true,
-    "notesEnabled": true,
-    "noteFeatures": true,
-    "rollFeatures": true,
-    "transfersEnabled": true,
-    "removalsEnabled": true,
-    "favoritesEnabled": true,
-    "effectsEnabled": true,
-    "wildShapeEnabled": true,
-    "hitPointsEnabled": true,
-    "coinsEnabled": true
-   }
-  }
- },
- {
-  "model": "cookbookDish",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "version": {
-     "in": [
-      1
-     ]
-    },
+    "id": "c1",
     "OR": [
      {
-      "status": "queued"
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:40.500Z"
+        }
+       }
+      }
      },
      {
-      "status": "claimed",
-      "claimedAt": {
-       "lt": "2026-10-04T19:29:05.000Z"
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:55.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:55.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:55.500Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:55.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:55.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
       }
      }
     ]
    },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
    "select": {
-    "id": true,
-    "attempts": true
+    "id": true
    }
   }
  },
  {
-  "model": "journalWrite",
-  "method": "findMany",
+  "model": "campaign",
+  "method": "findFirst",
   "args": {
    "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:29:05.000Z"
-        }
-       }
-      ]
-     },
-     {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "title": true,
-    "body": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "journalOrder",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "AND": [
-     {
-      "OR": [
-       {
-        "status": "pending"
-       },
-       {
-        "status": "claimed",
-        "claimedAt": {
-         "lt": "2026-10-04T19:29:05.000Z"
-        }
-       }
-      ]
-     },
-     {
-      "OR": [
-       {
-        "seat": "player"
-       },
-       {
-        "seat": "gm",
-        "requestedById": "u-gm"
-       }
-      ]
-     }
-    ]
-   },
-   "orderBy": {
-    "queuedAt": "asc"
-   },
-   "take": 5,
-   "select": {
-    "id": true,
-    "seq": true,
-    "queuedAt": true
-   }
-  }
- },
- {
-  "model": "rollRequest",
-  "method": "findMany",
-  "args": {
-   "where": {
-    "campaignId": "c1",
-    "status": "pending",
-    "createdAt": {
-     "gt": "2026-10-04T19:29:50.000Z"
-    },
+    "id": "c1",
     "OR": [
      {
-      "role": "player",
-      "kind": {
-       "notIn": [
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:41.000Z"
+        }
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": {
-       "notIn": [
-        "transfer",
-        "remove",
-        "favorite",
-        "effect",
-        "wildShape",
-        "hitPoints",
-        "coins"
-       ]
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:56.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
       }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "transfer"
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:56.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
      },
      {
-      "role": "gm",
-      "requestedById": "u-gm",
-      "kind": "remove"
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:56.000Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:56.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:56.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
      }
     ]
    },
-   "orderBy": {
-    "createdAt": "asc"
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:41.500Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:56.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:56.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:56.500Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:56.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:56.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
    },
-   "take": 10,
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:42.000Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:57.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:57.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:57.000Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:57.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:57.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:42.500Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:57.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:57.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:57.500Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:57.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:57.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:43.000Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:58.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:58.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:58.000Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:58.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:58.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:43.500Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:58.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:58.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:58.500Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:58.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:58.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:44.000Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:59.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:59.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:59.000Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:59.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:59.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:44.500Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:59.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:28:59.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:28:59.500Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:59.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:29:59.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:45.000Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:00.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:00.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:29:00.000Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:00.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:30:00.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:45.500Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:00.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:00.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:29:00.500Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:00.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:30:00.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:46.000Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:01.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:01.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:29:01.000Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:01.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:30:01.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:46.500Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:01.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:01.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:29:01.500Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:01.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:30:01.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:47.000Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:02.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:02.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:29:02.000Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:02.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:30:02.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:47.500Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:02.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:02.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:29:02.500Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:02.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:30:02.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:48.000Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:03.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:03.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:29:03.000Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:03.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:30:03.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:48.500Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:03.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:03.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:29:03.500Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:03.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:30:03.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:49.000Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:04.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:04.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:29:04.000Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:04.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:30:04.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:49.500Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:04.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:04.500Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:29:04.500Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:04.500Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:30:04.500Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
+   "select": {
+    "id": true
+   }
+  }
+ },
+ {
+  "model": "campaign",
+  "method": "findFirst",
+  "args": {
+   "where": {
+    "id": "c1",
+    "OR": [
+     {
+      "rollRequests": {
+       "some": {
+        "status": "pending",
+        "createdAt": {
+         "gt": "2026-10-04T19:29:50.000Z"
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "journalBooks": {
+       "some": {
+        "writes": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:05.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "notesEnabled": true,
+      "noteFeatures": {
+       "has": "orders"
+      },
+      "journalBooks": {
+       "some": {
+        "orders": {
+         "some": {
+          "OR": [
+           {
+            "status": "pending"
+           },
+           {
+            "status": "claimed",
+            "claimedAt": {
+             "lt": "2026-10-04T19:29:05.000Z"
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     },
+     {
+      "dishesEnabled": true,
+      "cookbookDishes": {
+       "some": {
+        "campaignId": "c1",
+        "OR": [
+         {
+          "status": "queued"
+         },
+         {
+          "status": "claimed",
+          "claimedAt": {
+           "lt": "2026-10-04T19:29:05.000Z"
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "players": {
+       "some": {
+        "actorId": {
+         "not": null,
+         "notIn": []
+        },
+        "OR": [
+         {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:30:05.000Z"
+          }
+         },
+         {
+          "loan": {
+           "is": {
+            "guestCharacter": {
+             "is": {
+              "tableSeenAt": {
+               "gt": "2026-10-04T19:30:05.000Z"
+              }
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     },
+     {
+      "helloSession": {
+       "not": "s1"
+      }
+     }
+    ]
+   },
    "select": {
     "id": true
    }
@@ -15582,9 +15939,26 @@ exports[`the routes of the module commands POST, off: commands POST, off 1`] = `
     "actorId": {
      "not": null
     },
-    "tableSeenAt": {
-     "gt": "2026-10-04T19:29:45.000Z"
-    }
+    "OR": [
+     {
+      "tableSeenAt": {
+       "gt": "2026-10-04T19:29:45.000Z"
+      }
+     },
+     {
+      "loan": {
+       "is": {
+        "guestCharacter": {
+         "is": {
+          "tableSeenAt": {
+           "gt": "2026-10-04T19:29:45.000Z"
+          }
+         }
+        }
+       }
+      }
+     }
+    ]
    },
    "orderBy": {
     "actorId": "asc"

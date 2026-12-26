@@ -31,6 +31,9 @@ export function seenOf(view: TableView): ViewSeen {
     hitPoints: view.hitPoints === true,
     // From module 0.49.0: whether the seat may add and take away its character's coins.
     coins: view.coins !== undefined,
+    // Whether its campaign no longer lists the player's character: it's shown none of what the
+    // campaign lets a listed one do, which the server would else take for something new.
+    out: !!view.campaign && !view.gm && !view.connected,
   }
 }
 
@@ -53,6 +56,7 @@ export function tableQuery({
   wildShape,
   hitPoints,
   coins,
+  out,
 }: ViewSeen): URLSearchParams {
   return seenQuery({
     version,
@@ -68,6 +72,7 @@ export function tableQuery({
     wildshape: wildShape,
     hitpoints: hitPoints,
     coins,
+    out,
     sheet: sheetVersion,
   })
 }

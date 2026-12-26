@@ -1416,9 +1416,9 @@ part('15. five companions visited')
   release()
   await until(() => requests() > before && rowsSince(before).every(r => ['done', 'failed'].includes(r.status)), 'Battle Cry to be made', 30_000)
   await alice.page.unroute('**/companions/brakka/rolls')
-  // Its pane, hidden, hears the use is made, as a page asks after a roll each second, and offers its
-  // damage, its tab marked so; only then are more visited, so that what keeps it is its damage to
-  // roll, not its use still on its way. One shown before it hears rolls the damage, as it should
+  // Its pane, hidden, hears the use is made, as a page asks after a roll twice a second, and offers
+  // its damage, its tab marked so; only then are more visited, so that what keeps it is its damage
+  // to roll, not its use still on its way. One shown before it hears rolls the damage, as it should
   // (§8.2): the use's result reaching it only once it's shown again isn't what's checked here.
   const marked = await until(async () => (await tabOf(alice, 'brakka').getAttribute('aria-label')) === 'Brakka, damage to roll', 'Brakka\'s hidden pane to offer its damage', 20_000)
     .then(() => true, () => false)

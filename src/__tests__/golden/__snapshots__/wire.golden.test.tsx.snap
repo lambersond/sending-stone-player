@@ -623,11 +623,11 @@ exports[`the journal backs off while reads fail, and stops once the book is gone
   ],
   "times": [
     0,
+    1000,
     3000,
-    9000,
-    21000,
-    45000,
-    75000,
+    7000,
+    15000,
+    31000,
   ],
 }
 `;
@@ -975,12 +975,12 @@ exports[`the table poll backs off while the server fails, then stops and refresh
 {
   "refreshed": 1,
   "times": [
+    1000,
     3000,
-    9000,
-    21000,
-    45000,
-    75000,
-    105000,
+    7000,
+    15000,
+    31000,
+    61000,
   ],
 }
 `;
@@ -1980,6 +1980,14 @@ exports[`what useTableRolls sends sends a roll the game turned away as busy agai
     "method": "POST",
     "signal": true,
     "url": "/api/characters/char-1/rolls",
+  },
+  {
+    "body": undefined,
+    "cache": "no-store",
+    "headers": {},
+    "method": "GET",
+    "signal": true,
+    "url": "/api/characters/char-1/rolls/req-2",
   },
   {
     "body": undefined,

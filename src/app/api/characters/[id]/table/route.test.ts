@@ -8,6 +8,7 @@ import { heldLoan } from '@/db/loans'
 import { notePlayersSeen, noteTableOpen } from '@/db/roll-requests'
 import { playerSeat } from '@/db/seats'
 import { getCampaignStatus, getTableView } from '@/db/table'
+import { checkPlayerTable } from '@/db/table-check'
 import { getCurrentUser } from '@/lib/session'
 import { guardNoDb } from '@/utils/test-utils-node'
 import type { RollKind } from '@/types/roll'
@@ -25,6 +26,7 @@ jest.mock('@/db/table', () => ({
   getCampaignStatus: jest.fn(),
   getTableView: jest.fn(),
 }))
+jest.mock('@/db/table-check', () => ({ checkPlayerTable: jest.fn() }))
 jest.mock('@/lib/session', () => ({ getCurrentUser: jest.fn() }))
 
 const character = {
@@ -70,6 +72,12 @@ describe('app/api/characters/[id]/table', () => {
       hitPoints: false,
       coins: false,
     })
+    // The check of a page that says what it last saw finds the campaign's status as its seat does.
+    jest.mocked(checkPlayerTable).mockImplementation(async () => ({
+      campaignId: 'c1',
+      characterId: 'char-1',
+      status: await getCampaignStatus(seat),
+    }))
     jest.mocked(getTableView).mockResolvedValue(view)
   })
 
@@ -83,6 +91,8 @@ describe('app/api/characters/[id]/table', () => {
     expect(getTableView).toHaveBeenCalledWith(seat, {
       sheetVersion: undefined,
     })
+    // A page with nothing yet has nothing to check.
+    expect(checkPlayerTable).not.toHaveBeenCalled()
   })
 
   it('passes on the version of the sheet the viewer has, to leave it out if unchanged', async () => {
@@ -91,13 +101,17 @@ describe('app/api/characters/[id]/table', () => {
     expect(getTableView).toHaveBeenCalledWith(seat, {
       sheetVersion: '2026-10-05T12:00:00.000Z',
     })
+    // Asked for by the check alone, which has said already that something is new.
+    expect(getCampaignStatus).toHaveBeenCalledTimes(1)
   })
 
   it('has nothing new for a viewer already up to date', async () => {
     const response = await get('?version=7&live=1')
 
     expect(response.status).toBe(204)
-    expect(getCampaignStatus).toHaveBeenCalledWith(seat)
+    // By the check alone: no seat is looked up.
+    expect(checkPlayerTable).toHaveBeenCalledWith('user-1', 'char-1', false)
+    expect(getCharacter).not.toHaveBeenCalled()
     expect(getTableView).not.toHaveBeenCalled()
 
     jest.mocked(getCampaignStatus).mockResolvedValue({
@@ -146,6 +160,46 @@ describe('app/api/characters/[id]/table', () => {
     expect(without.status).toBe(200)
   })
 
+  it('finds the seat once the check says that something is new, and sends the view without asking the status again', async () => {
+    const response = await get('?version=6&live=1')
+
+    await expect(response.json()).resolves.toEqual(view)
+    expect(getCharacter).toHaveBeenCalledWith('user-1', 'char-1')
+    // The check's own.
+    expect(getCampaignStatus).toHaveBeenCalledTimes(1)
+  })
+
+  it('has nothing new for a viewer who says that their campaign no longer lists their character, whatever it lets those it lists, until its version moves', async () => {
+    jest.mocked(getCampaignStatus).mockResolvedValue({
+      version: 7,
+      live: true,
+      rollsToTable: ['skill'],
+      rollFeatures: [],
+      moves: true,
+      typed: false,
+      removes: true,
+      favorites: true,
+      effects: true,
+      wildShape: true,
+      hitPoints: true,
+      coins: true,
+    })
+    const known = 'live=1&rolls=skill'
+
+    expect(await get(`?version=7&${known}&out=1`)).toHaveProperty('status', 204)
+    // By the check alone, the player noted at the table all the same.
+    expect(getCharacter).not.toHaveBeenCalled()
+    expect(noteTableOpen).toHaveBeenCalledWith('char-1')
+
+    // Listed again, which moved the version; or listed, and yet to be told what it's let.
+    expect(await get(`?version=6&${known}&out=1`)).toHaveProperty('status', 200)
+    expect(await get(`?version=7&${known}`)).toHaveProperty('status', 200)
+
+    // By the seat, as for a guest, alike.
+    jest.mocked(checkPlayerTable).mockResolvedValue(undefined)
+    expect(await get(`?version=7&${known}&out=1`)).toHaveProperty('status', 204)
+  })
+
   it("sends the view to a viewer who missed a roll of the Gamemaster's as their character moving on (#156)", async () => {
     const status = {
       version: 7,
@@ -173,11 +227,13 @@ describe('app/api/characters/[id]/table', () => {
       // Or the Gamemaster's first.
       await get('?version=7&live=1'),
     ]
-    // And one who has one, once there are none to show.
+    // And one who has one, once nothing tells them apart: each has ended (item 106).
     jest.mocked(getCampaignStatus).mockResolvedValue(status)
     answers.push(await get('?version=7&live=1&gmrolls=key-now'))
 
     expect(answers.map(({ status }) => status)).toEqual([204, 200, 200, 200])
+    // Those that have seen one go by the seat: the check knows none of the Gamemaster's rolls.
+    expect(checkPlayerTable).toHaveBeenCalledTimes(1)
   })
 
   it.each<[string, string, boolean?, RollKind[]?]>([
@@ -513,6 +569,16 @@ describe('app/api/characters/[id]/table', () => {
     consoleError.mockRestore()
   })
 
+  it('goes by the seat where the check finds nothing: not found once they no longer play it', async () => {
+    jest.mocked(checkPlayerTable).mockResolvedValue(undefined)
+
+    expect(await get('?version=7&live=1')).toHaveProperty('status', 204)
+    expect(getCampaignStatus).toHaveBeenCalledWith(seat)
+
+    jest.mocked(getCharacter).mockResolvedValue(undefined)
+    expect(await get('?version=7&live=1')).toHaveProperty('status', 404)
+  })
+
   it('refuses someone not signed in', async () => {
     jest.mocked(getCurrentUser).mockResolvedValue(undefined)
 
@@ -584,7 +650,7 @@ describe('app/api/characters/[id]/table, a guest at a character lent to them, fr
       },
       { sheetVersion: undefined },
     )
-    // Noted through the guest's own character, so either of their pages notes both.
+    // Noted through the guest's own character, so either of their pages counts both.
     expect(noteTableOpen).toHaveBeenCalledWith('char-bilbo')
 
     jest.mocked(heldLoan).mockResolvedValue(undefined)
@@ -621,6 +687,8 @@ describe('app/api/characters/[id]/table, typing in their own dice, from module 0
       ...character,
       manualDice: true,
     })
+    // The check finds only a character typed for as the page says: here its seat decides.
+    jest.mocked(checkPlayerTable).mockResolvedValue(undefined)
     jest.mocked(getTableView).mockResolvedValue(view)
   })
 
@@ -645,5 +713,9 @@ describe('app/api/characters/[id]/table, typing in their own dice, from module 0
       ...seat,
       manualDice: true,
     })
+    // Each checked as its page last saw it.
+    expect(jest.mocked(checkPlayerTable).mock.calls).toEqual(
+      [true, false, false, true].map(typed => ['user-1', 'char-1', typed]),
+    )
   })
 })

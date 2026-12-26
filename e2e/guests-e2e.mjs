@@ -14,9 +14,11 @@
 // open. G6: Bob's page, cog and list while Thorin is lent, and Delete's words; Alice, the
 // Gamemaster, no seat at Thorin's page. G7: Bob takes Thorin back with Carol's roll on its way: the
 // roll dropped, her made roll kept, her page's taken-back words, Vex's page told. G8: lent again,
-// taken back by the Gamemaster on a phone, its toast at 390. G9: lent again, and Balin lent to
-// Carol too; Carol gives Thorin back, which ends his loan alone, then Balin from her list. G10:
-// lent again, the all-campaigns list's words. G11: Carol removed, locked out. G12: no page errors.
+// with no page of Carol's open; Bob closes his, and the module hears within 25 seconds that no one
+// has Thorin open; taken back by the Gamemaster on a phone, its toast at 390. G9: lent again, and
+// Balin lent to Carol too; Carol gives Thorin back, which ends his loan alone, then Balin from her
+// list. G10: lent again, the all-campaigns list's words. G11: Carol removed, locked out. G12: no
+// page errors.
 // Dice fixed at sixes where a roll is made. Phones are 390 wide, the Gamemaster's page 1280, and
 // 390 in G1 and G8 too. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs
 // --import ./fvtt/dnd5e-register.mjs. Screenshots, with manifest.json saying what each shows, to
@@ -91,8 +93,13 @@ const loans = () => JSON.parse(sql(`select coalesce(json_agg(l)::text, '[]') fro
 const ends = () => JSON.parse(sql(`select coalesce(json_agg(e)::text, '[]') from (select "characterId", "guestCharacterId", "byGm" from character_loan_end where "characterId" = '${THORIN}') e`))
 const requests = () => Number(sql(`select count(*) from roll_request where "campaignId" = '${A}'`))
 const rollRow = id => JSON.parse(sql(`select row_to_json(r)::text from (select id, kind, status, role, "characterId", "requestedById", "loanId" from roll_request ${id ? `where id = '${id}'` : `where "campaignId" = '${A}' order by "createdAt" desc limit 1`}) r`) || 'null')
-/** Whether a character's table was noted open in the last 15 seconds, as the module counts it at the table. */
-const fresh = id => sql(`select coalesce(("tableSeenAt" > now() - interval '15 seconds')::text, 'false') from "character" where id = '${id}'`) === 'true'
+/** Whether a character's table was noted open in the last 15 seconds, or its guest's own character's, as the module counts it at the table. */
+const fresh = id => sql(`select coalesce((greatest(c."tableSeenAt", g."tableSeenAt") > now() - interval '15 seconds')::text, 'false') from "character" c
+  left join character_loan l on l."characterId" = c.id left join "character" g on g.id = l."guestCharacterId" where c.id = '${id}'`) === 'true'
+/** When a character's own table was last noted open; empty where it never was. */
+const markOf = id => sql(`select coalesce("tableSeenAt"::text, '') from "character" where id = '${id}'`)
+/** Whose tables the app last told the module are open, by their actors' ids. */
+const lastOpen = () => JSON.parse(postsOf('fetch').findLast(p => p.status === 200)?.body ?? '{}').open ?? []
 const madeFor = id => W.messages.contents.find(m => m.flags?.['sending-stone']?.request === id)
 const force = (who, value) => who.page.evaluate(v => { globalThis.__random ??= Math.random; Math.random = () => (v - 0.5) / 20 }, value)
 /** What has focus: its accessible name where it has one, else its words. */
@@ -341,7 +348,7 @@ check(readOf('character_loan') !== carolRead && readOf('character_loan') !== '' 
 // and Vex's page isn't open, so either of her pages counts both (G5 has the other way round).
 sql(`update "character" set "tableSeenAt" = now() - interval '1 hour' where id = '${VEX}'`)
 await until(() => fresh(VEX), 'Vex\'s table to be noted open from Thorin\'s page', 20_000).catch(() => {})
-check(fresh(VEX) && fresh(THORIN), 'Vex\'s tableSeenAt kept fresh with only Thorin\'s page open, as Thorin\'s is')
+check(fresh(VEX) && fresh(THORIN), 'Vex counted open with only Thorin\'s page open, as Thorin is')
 await carol.character()
 
 // =================================================================================================
@@ -427,7 +434,7 @@ await snap(said, 'g5-strip-turn', strip(said), ['Thorin', 'Asked for a Dexterity
 await carol.page.goto('about:blank')
 sql(`update "character" set "tableSeenAt" = now() - interval '1 hour' where id = '${THORIN}'`)
 await until(() => fresh(THORIN), 'Thorin\'s table to be noted open', 20_000).catch(() => {})
-check(fresh(THORIN) && fresh(VEX), 'Thorin\'s tableSeenAt kept fresh with only Vex\'s page open, as Vex\'s is')
+check(fresh(THORIN) && fresh(VEX), 'Thorin counted open with only Vex\'s page open, as Vex is')
 // The save and the fight over, for the pages that follow.
 await W.cards.deleteMessage(card)
 game.combats.delete('fight')
@@ -540,6 +547,22 @@ check(!madeFor(pending.id) && postsOf('command.result').every(p => p.data?.id !=
 // =================================================================================================
 begin('G8. the Gamemaster lends again, and takes back')
 await lendAgain(gm)
+// Thorin's table open on Bob's page alone, and Vex's never noted open, as before a guest first comes:
+// both of Carol's pages are closed, a read on its way let land, and her mark emptied. Bob closes his:
+// his mark runs out at most 15 seconds later, and the fetch held then is answered early, saying that
+// no one has Thorin open. Were that missed, only the fetch after it would say so, as it ended, some
+// 30 to 55 seconds after he left.
+await said.view.close()
+await carol.page.goto('about:blank')
+await wait(2_000)
+sql(`update "character" set "tableSeenAt" = null where id = '${VEX}'`)
+await until(() => lastOpen().includes('thorin'), 'the module to hear that Thorin\'s table is open', 30_000)
+const bobLeft = Date.now()
+await bob.view.close()
+await until(() => !lastOpen().includes('thorin'), 'the module to hear that Thorin\'s is open no more', 60_000).catch(() => {})
+const heardIn = Date.now() - bobLeft
+check(loans().length === 1 && markOf(VEX) === '' && !lastOpen().includes('thorin') && heardIn <= 25_000,
+  `Thorin lent, Vex's table never noted open: within 25 s of Bob's closing his page the module's list is without Thorin (${(heardIn / 1000).toFixed(1)} s: ${JSON.stringify(lastOpen())})`)
 await carol.page.goto(`${BASE}${THORIN_PAGE}`)
 await ready(carol)
 await carol.page.locator('h1 + span').first().waitFor({ timeout: 20_000 })

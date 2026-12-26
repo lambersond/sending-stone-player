@@ -1,7 +1,9 @@
 /**
  * @jest-environment node
  */
+import { existsSync, readFileSync } from 'node:fs'
 import { OPTIONS, POST } from './route'
+import { anythingWaits } from '@/db/bridge-look'
 import { findEventCampaign } from '@/db/campaigns'
 import { anyDishDue, claimDishes } from '@/db/cookbook'
 import { claimNoteWrites } from '@/db/note-sync'
@@ -20,6 +22,7 @@ import type { RollCommand } from '@/utils/requests/types'
 
 guardNoDb()
 
+jest.mock('@/db/bridge-look', () => ({ anythingWaits: jest.fn() }))
 jest.mock('@/db/campaigns', () => ({ findEventCampaign: jest.fn() }))
 jest.mock('@/db/cookbook', () => ({
   anyDishDue: jest.fn(),
@@ -135,6 +138,8 @@ describe('app/api/bridge/commands', () => {
       .mocked(findEventCampaign)
       .mockResolvedValue({ id: 'c1', helloSession: 's1' })
     given(true, false)
+    // Something may wait at each look, so each has the claims themselves say.
+    jest.mocked(anythingWaits).mockResolvedValue(true)
     jest.mocked(findClaimCampaign).mockResolvedValue(read)
     jest.mocked(claimRollRequests).mockResolvedValue([])
     jest.mocked(claimNoteWrites).mockResolvedValue([])
@@ -628,6 +633,21 @@ describe('app/api/bridge/commands', () => {
     })
   })
 
+  it('hands rolls to a fetch answered at once, though another page has said hello since', async () => {
+    jest
+      .mocked(findClaimCampaign)
+      .mockResolvedValue({ ...read, helloSession: 's2' })
+    jest.mocked(claimRollRequests).mockResolvedValue([command])
+
+    const response = await post()
+
+    await expect(response.json()).resolves.toEqual({
+      commands: [command],
+      wait: 10_000,
+      open: ['thorin'],
+    })
+  })
+
   it('answers at once, with the minute’s wait, only while the game takes no rolls, moves, removals nor notes', async () => {
     // Changed on purpose (round 0.39.0 §1.10): favorites, dishes and effects off too, said.
     given(false, true, false, false, false, false, false, false)
@@ -722,8 +742,66 @@ describe('app/api/bridge/commands', () => {
       expect(claimRollRequests).toHaveBeenCalledTimes(21)
       // The campaign is read once a check, for all its claims.
       expect(findClaimCampaign).toHaveBeenCalledTimes(21)
-      // Which characters are open is read again each time it's checked, as rolls are.
-      expect(openActorIds).toHaveBeenCalledTimes(21)
+      // Which characters are open is read as it begins, and again before each claim.
+      expect(openActorIds).toHaveBeenCalledTimes(22)
+    })
+
+    it('looks 41 times in its twenty seconds, and claims nothing, while nothing waits', async () => {
+      jest.mocked(anythingWaits).mockResolvedValue(false)
+      let answered: Response | undefined
+      void post().then(response => (answered = response))
+
+      await jest.advanceTimersByTimeAsync(19_900)
+      expect(answered).toBeUndefined()
+
+      await jest.advanceTimersByTimeAsync(100)
+      await expect(answered?.json()).resolves.toEqual({
+        commands: [],
+        open: ['thorin'],
+      })
+      expect(anythingWaits).toHaveBeenCalledTimes(41)
+      expect(findClaimCampaign).not.toHaveBeenCalled()
+      expect(claimRollRequests).not.toHaveBeenCalled()
+      expect(openActorIds).toHaveBeenCalledTimes(1)
+    })
+
+    it('waits a whole second after a look that found nothing to hand over, as a dish it can’t read, but never past its twenty', async () => {
+      const began = Date.now()
+      const looks: number[] = []
+      jest.mocked(anythingWaits).mockImplementation(async () => {
+        const at = Date.now() - began
+        looks.push(at)
+        return at === 500 || at === 19_500
+      })
+      let answered: Response | undefined
+      void post().then(response => (answered = response))
+
+      await jest.advanceTimersByTimeAsync(19_900)
+      expect(looks.slice(0, 4)).toEqual([0, 500, 1500, 2000])
+      expect(claimRollRequests).toHaveBeenCalledTimes(2)
+      expect(answered).toBeUndefined()
+
+      await jest.advanceTimersByTimeAsync(100)
+      expect(looks.slice(-3)).toEqual([19_000, 19_500, 20_000])
+      expect(answered?.status).toBe(200)
+    })
+
+    it('hands over what comes at its next look, half a second later at most', async () => {
+      jest.mocked(anythingWaits).mockResolvedValue(false)
+      jest.mocked(claimRollRequests).mockResolvedValue([command])
+      let answered: Response | undefined
+      void post().then(response => (answered = response))
+
+      await jest.advanceTimersByTimeAsync(1000)
+      jest.mocked(anythingWaits).mockResolvedValue(true)
+      await jest.advanceTimersByTimeAsync(499)
+      expect(answered).toBeUndefined()
+
+      await jest.advanceTimersByTimeAsync(1)
+      await expect(answered?.json()).resolves.toEqual({
+        commands: [command],
+        open: ['thorin'],
+      })
     })
 
     it('answers early, with no rolls, once a character opens or closes, saying which are open now', async () => {
@@ -735,7 +813,7 @@ describe('app/api/bridge/commands', () => {
       let answered: Response | undefined
       void post().then(response => (answered = response))
 
-      await jest.advanceTimersByTimeAsync(1500)
+      await jest.advanceTimersByTimeAsync(500)
       expect(answered).toBeUndefined()
 
       await jest.advanceTimersByTimeAsync(500)
@@ -744,7 +822,7 @@ describe('app/api/bridge/commands', () => {
         open: ['balin'],
       })
       // None is handed over once it's seen to change, which the answer would carry.
-      expect(claimRollRequests).toHaveBeenCalledTimes(2)
+      expect(claimRollRequests).toHaveBeenCalledTimes(1)
     })
 
     it('answers early when one character closes as another opens, though as many are open', async () => {
@@ -763,22 +841,82 @@ describe('app/api/bridge/commands', () => {
       })
     })
 
-    it('asks for a retry, handing over nothing, when it cannot read again which characters are open', async () => {
-      const consoleError = jest
-        .spyOn(console, 'error')
-        .mockImplementation(() => {})
+    it.each([
+      [
+        'look whether anything waits',
+        () =>
+          jest.mocked(anythingWaits).mockRejectedValue(new Error('db down')),
+      ],
+      [
+        'read again which characters are open',
+        () =>
+          jest
+            .mocked(openActorIds)
+            .mockResolvedValueOnce(['thorin'])
+            .mockRejectedValueOnce(new Error('db down')),
+      ],
+    ])(
+      'asks for a retry, handing over nothing, when it cannot %s',
+      async (_, fail) => {
+        const consoleError = jest
+          .spyOn(console, 'error')
+          .mockImplementation(() => {})
+        fail()
+        let answered: Response | undefined
+        void post().then(response => (answered = response))
+
+        await jest.advanceTimersByTimeAsync(1000)
+
+        expect(answered?.status).toBe(500)
+        expect(claimRollRequests).not.toHaveBeenCalled()
+        consoleError.mockRestore()
+      },
+    )
+
+    it('answers at once, taking nothing, once another page has said hello since it began', async () => {
+      jest.mocked(anythingWaits).mockResolvedValueOnce(false)
       jest
-        .mocked(openActorIds)
-        .mockResolvedValueOnce(['thorin'])
-        .mockRejectedValueOnce(new Error('db down'))
+        .mocked(findClaimCampaign)
+        .mockResolvedValue({ ...read, helloSession: 's2' })
+      dishesOn(true)
       let answered: Response | undefined
       void post().then(response => (answered = response))
 
-      await jest.advanceTimersByTimeAsync(1000)
+      await jest.advanceTimersByTimeAsync(400)
+      expect(answered).toBeUndefined()
 
-      expect(answered?.status).toBe(500)
-      expect(claimRollRequests).toHaveBeenCalledTimes(1)
-      consoleError.mockRestore()
+      await jest.advanceTimersByTimeAsync(100)
+      await expect(answered?.json()).resolves.toEqual({
+        commands: [],
+        open: ['thorin'],
+      })
+      // The look asks it, and the claim again, before anything is taken.
+      expect(anythingWaits).toHaveBeenLastCalledWith('c1', ['thorin'], 's1')
+      for (const claim of [claimDishes, claimNoteWrites, claimRollRequests]) {
+        expect(claim).not.toHaveBeenCalled()
+      }
+    })
+
+    it.each([
+      [
+        'whose page wasn’t the last to say hello, as the older of two tabs',
+        { id: 'c1', helloSession: 's2' },
+      ],
+      ['for a campaign only just bound, with no hello held', { id: 'c1' }],
+    ])('hands rolls to a fetch %s, whoever says hello', async (_, found) => {
+      jest.mocked(findEventCampaign).mockResolvedValue(found)
+      jest
+        .mocked(findClaimCampaign)
+        .mockResolvedValue({ ...read, helloSession: 's3' })
+      jest.mocked(claimRollRequests).mockResolvedValue([command])
+
+      const response = await post()
+
+      await expect(response.json()).resolves.toEqual({
+        commands: [command],
+        open: ['thorin'],
+      })
+      expect(anythingWaits).toHaveBeenCalledWith('c1', ['thorin'], undefined)
     })
 
     it('hands over nothing to a fetch given up on, which would lose it', async () => {
@@ -798,7 +936,37 @@ describe('app/api/bridge/commands', () => {
         open: ['thorin'],
       })
       expect(claimRollRequests).toHaveBeenCalledTimes(3)
+      expect(anythingWaits).toHaveBeenCalledTimes(3)
     })
+
+    it('takes nothing for a fetch given up on since its look, which would lose it', async () => {
+      const controller = new AbortController()
+      jest
+        .mocked(openActorIds)
+        .mockResolvedValueOnce(['thorin'])
+        .mockImplementationOnce(async () => {
+          controller.abort()
+          return ['thorin']
+        })
+      jest.mocked(claimRollRequests).mockResolvedValue([command])
+
+      const response = await post(poll, {}, controller.signal)
+
+      await expect(response.json()).resolves.toEqual({
+        commands: [],
+        open: ['thorin'],
+      })
+      expect(findClaimCampaign).not.toHaveBeenCalled()
+    })
+  })
+
+  it('is the one route that vercel.json has the host cancel', () => {
+    const route = 'src/app/api/bridge/commands/route.ts'
+    const { functions } = JSON.parse(readFileSync('vercel.json', 'utf8'))
+
+    // Any other could be stopped midway through what it saves.
+    expect(functions).toEqual({ [route]: { supportsCancellation: true } })
+    expect(existsSync(route)).toBe(true)
   })
 
   const NO_SECRET = {

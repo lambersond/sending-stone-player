@@ -189,10 +189,10 @@ const textOrListPasses = (
       return !rows.some(row => matches(row, wanted as Row))
     }
     case 'is': {
-      return isObject(value) && matches(value, wanted as Row)
+      return relates(value, wanted)
     }
     case 'isNot': {
-      return !(isObject(value) && matches(value, wanted as Row))
+      return !relates(value, wanted)
     }
     default: {
       // `mode` (case) changes nothing here.
@@ -200,6 +200,12 @@ const textOrListPasses = (
     }
   }
 }
+
+/** Whether a relation to one row is as `is` asks: `null` for none, else a row it matches. */
+const relates = (value: unknown, wanted: unknown): boolean =>
+  wanted === null
+    ? !isObject(value)
+    : isObject(value) && matches(value, wanted as Row)
 
 /** Whether a row's field is as a `where` asks: equal, or as its filters or nested fields say. */
 const fieldMatches = (value: unknown, wanted: unknown): boolean => {
@@ -313,14 +319,75 @@ const modelMethods = (model: string, rows: Row[]) => {
   }
 }
 
+/** Has `$transaction` run what it's given over the mock: a callback, or a list of writes. */
+export const runTransactions = () => {
+  prismaMock.$transaction.mockImplementation((async (run: unknown) =>
+    typeof run === 'function'
+      ? run(prismaMock)
+      : Promise.all(run as Promise<unknown>[])) as never)
+}
+
+/** A model's name in the schema (`RollRequest`), as the client names it (`rollRequest`). */
+const clientName = (model: string) =>
+  `${model.charAt(0).toLowerCase()}${model.slice(1)}`
+
+/**
+ * Whose rows a relation to many holds, and the fields that say which are one row's, as the schema
+ * has them: a campaign's `rollRequests` are those whose `campaignId` is its `id`.
+ */
+const relationTo = (model: string, relation: string) => {
+  const { models } = Prisma.dmmf.datamodel
+  const field = models
+    .find(({ name }) => clientName(name) === model)
+    ?.fields.find(({ name }) => name === relation)
+  const key = models
+    .find(({ name }) => name === field?.type)
+    ?.fields.find(
+      ({ relationName, relationFromFields = [] }) =>
+        relationName === field?.relationName && relationFromFields.length > 0,
+    )
+  if (!field || !key) throw new Error(`${model} has no rows in ${relation}`)
+  const { relationFromFields: from = [], relationToFields: to = [] } = key
+  return {
+    model: clientName(field.type),
+    isOf: (each: Row, row: Row) =>
+      from.every((name, index) => same(each[name], row[to[index]])),
+  }
+}
+
+/**
+ * How many rows each relation a query counts (`_count: { select: {…} }`) holds of a row's, and only
+ * those that count's own `where` asks for; none of a model whose rows weren't given.
+ */
+const relationCounts = (
+  tables: Record<string, Row[]>,
+  model: string,
+  row: Row,
+  asked: Row,
+) =>
+  Object.fromEntries(
+    Object.entries(asked)
+      .filter(([, counted]) => !!counted)
+      .map(([relation, counted]) => {
+        const { model: other, isOf } = relationTo(model, relation)
+        const where = isObject(counted) ? (counted.where as Row) : undefined
+        const rows = tables[other] ?? []
+        return [
+          relation,
+          rows.filter(each => isOf(each, row) && matches(each, where)).length,
+        ]
+      }),
+  )
+
 /**
  * A small database for the real db modules to run over: for each model named in `rows` (as the
  * client names it, `rollRequest`), its find, count, create, update, upsert and delete methods
  * answer from those rows by `where` (`select`, `include` and `orderBy` aside: rows come back whole,
- * in the order given), and write to them; and `$transaction` runs its callback over the mock, or
- * awaits its list. `calls` is every call made of the mock, any model's, in order: `{model, method,
- * args}`, args being the query asked. Unique constraints aren't kept: a test that needs P2002 says
- * so with `mockRejectedValueOnce`.
+ * in the order given, with the counts of their relations that a `select` asks for), and write to
+ * them; and `$transaction` runs its callback over the mock, or awaits its list. `calls` is every
+ * call made of the mock, any model's, in order: `{model, method, args}`, args being the query
+ * asked. Unique constraints aren't kept: a test that needs P2002 says so with
+ * `mockRejectedValueOnce`.
  * @param rows - Each model's rows, as the database holds them.
  */
 export const prismaFake = (rows: Record<string, Row[]>) => {
@@ -330,17 +397,26 @@ export const prismaFake = (rows: Record<string, Row[]>) => {
       held.map(row => ({ ...row })),
     ]),
   )
+  /** An answer, each of its rows with the counts its query asks for. */
+  const counted = (model: string, args: Row | undefined, answer: unknown) => {
+    const { _count: asked } = (args?.select ?? {}) as { _count?: Row }
+    if (!isObject(asked?.select)) return answer
+    const { select } = asked
+    const withCounts = (row: Row) => ({
+      ...row,
+      _count: relationCounts(tables, model, row, select),
+    })
+    if (Array.isArray(answer)) return answer.map(row => withCounts(row as Row))
+    return isObject(answer) ? withCounts(answer) : answer
+  }
   for (const [model, held] of Object.entries(tables)) {
     for (const [method, answer] of Object.entries(modelMethods(model, held))) {
       models[model][method].mockImplementation(async (args?: Row) =>
-        answer(args as Row),
+        counted(model, args, answer(args as Row)),
       )
     }
   }
-  prismaMock.$transaction.mockImplementation((async (run: unknown) =>
-    typeof run === 'function'
-      ? run(prismaMock)
-      : Promise.all(run as Promise<unknown>[])) as never)
+  runTransactions()
   return {
     /** Each model's rows, as the calls left them. */
     tables,

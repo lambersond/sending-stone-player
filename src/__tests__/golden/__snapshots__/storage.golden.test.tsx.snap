@@ -700,6 +700,23 @@ exports[`golden C7: storage rows written, per command kind, over a small databas
    }
   },
   {
+   "model": "campaign",
+   "method": "update",
+   "args": {
+    "where": {
+     "id": "c1"
+    },
+    "data": {
+     "version": {
+      "increment": 1
+     }
+    },
+    "select": {
+     "id": true
+    }
+   }
+  },
+  {
    "model": "rollRequest",
    "method": "deleteMany",
    "args": {
@@ -855,6 +872,23 @@ exports[`golden C7: storage rows written, per command kind, over a small databas
       "key": "prc"
      },
      "createdAt": "2026-10-04T19:30:00.000Z"
+    },
+    "select": {
+     "id": true
+    }
+   }
+  },
+  {
+   "model": "campaign",
+   "method": "update",
+   "args": {
+    "where": {
+     "id": "c1"
+    },
+    "data": {
+     "version": {
+      "increment": 1
+     }
     },
     "select": {
      "id": true

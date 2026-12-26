@@ -209,7 +209,7 @@ const pruned = new Map<string, number>()
  * A campaign's dishes due to be handed over: waiting, or handed over and their answer overdue.
  * @param now - The time it's read at, in milliseconds.
  */
-function dishesDue(
+export function dishesDue(
   campaignId: string,
   now: number,
 ): Prisma.CookbookDishWhereInput {
@@ -243,8 +243,8 @@ export async function anyDishDue(campaignId: string): Promise<boolean> {
  * and those handed over whose answer is overdue, of a version its hello reads. Only to the
  * session whose hello is held, as notes are, and only while the campaign takes dishes, both as
  * the fetch's check read them, on every pass, so a newer hello's session takes over at once. A
- * dish handed over too many times unanswered fails for good. While nothing waits, a pass is one
- * read and no write, as a held fetch claims about once a second.
+ * dish handed over too many times unanswered fails for good. Where none can be handed over, a pass
+ * is one read and no write, as a held fetch makes one whatever it was that came, a roll or a note.
  * @param session - The module session that fetched them.
  * @param campaign - The campaign as the fetch's check read it, once for all its claims; null where
  * it's gone.

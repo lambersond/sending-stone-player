@@ -1,10 +1,12 @@
 import {
+  ASLEEP_AFTER,
   FOLLOW_FOR,
   CHECK_EVERY,
   LATE_FOLLOW,
   SETTLED,
 } from '@/constants/lifecycle'
 import { MAX_ROLL_LABEL } from '@/constants/sending-stone'
+import { questionSignal } from '@/utils/polling'
 import type {
   RollRequestInput,
   TableRollState,
@@ -61,14 +63,21 @@ export async function follow(
   let until = Date.now() + FOLLOW_FOR
   let late = false
   let asked = Date.now()
+  let unheard = 0
   while (Date.now() < until) {
     await pause(CHECK_EVERY, signal)
     if (signal.aborted) return
-    const heard = await look(api, id, signal, tell)
+    const heard = await look(api, id, signal, tell, unheard)
+    // Each question given up on leaves those after it longer. Else, where every answer takes longer
+    // than the first of them waits, none would be heard, and the player, told that a roll the game
+    // made was lost, might send it again.
+    unheard += Number(heard === 'unheard')
     // While the game asks for the dice of a later roll in its run (module 0.44.0), the time it has
-    // to be made stands still, as the game's own does.
+    // to be made stands still, as the game's own does. So it does while the page sleeps, as on a
+    // locked phone: else it would ask once more at most as it wakes and, where that failed, say
+    // that a roll the game had made was lost.
     const now = Date.now()
-    if (heard === 'held') until += now - asked
+    if (heard === 'held' || now - asked > ASLEEP_AFTER) until += now - asked
     asked = now
     if (heard === 'gone') break
     if (heard === 'settled') return
@@ -85,7 +94,8 @@ export async function follow(
  * Send a roll to the game: the id the app took it under, as its answer gives it; or, where the
  * app didn't take it, or couldn't be reached, nothing, with why told to `update`; or, where it
  * took it but its answer names no id, nothing, with it told as made, unfollowed: it went to the
- * game, and there's no id to follow it by.
+ * game, and there's no id to follow it by. However long the app takes to answer, it's never given
+ * up on: it may have been taken, and its player, told it wasn't, would send it twice.
  */
 async function post(
   api: string,
@@ -131,18 +141,22 @@ async function takenId(response: Response): Promise<string | undefined> {
  * (`settled`); one this page can't see any more (`gone`); one the game took too long to make,
  * which may still be made (`late`); from module 0.44.0, one the game holds asking for the dice of
  * a later roll in its run (`held`); or else, or where the app couldn't be asked, one to ask after
- * again (`again`).
+ * again (`again`), as is one whose answer was too long in coming (`unheard`).
+ * @param unheard - How many answers were too long in coming before this one, which has longer for
+ *   each (`questionSignal`).
  */
 async function look(
   api: string,
   id: string,
   signal: AbortSignal,
   update: (state: TableRollState) => void,
-): Promise<'settled' | 'gone' | 'late' | 'held' | 'again'> {
+  unheard: number,
+): Promise<'settled' | 'gone' | 'late' | 'held' | 'again' | 'unheard'> {
+  const question = questionSignal(signal, unheard)
   try {
     const response = await fetch(`${api}/rolls/${id}`, {
       cache: 'no-store',
-      signal,
+      signal: question.signal,
     })
     // A roll this page can't see any more, such as once signed out, is given up on.
     if (response.status === 401 || response.status === 404) return 'gone'
@@ -174,7 +188,9 @@ async function look(
     return SETTLED.has(view.status) ? 'settled' : 'again'
   } catch {
     // Asked again next time.
-    return 'again'
+    return question.signal.aborted ? 'unheard' : 'again'
+  } finally {
+    question.over()
   }
 }
 

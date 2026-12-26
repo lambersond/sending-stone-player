@@ -368,7 +368,7 @@ const said = () =>
 /** The rolls that rows keep while a spell lasts (item 192). */
 const kept = () => screen.queryAllByRole('button', { name: /damage again/ })
 
-// The game is asked after a request once a second.
+// The game is asked after a request twice a second.
 const SOON = { timeout: 5000 }
 
 describe('components/character-sheet/sheet-text, dice that are the row’s own', () => {

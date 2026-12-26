@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import { useChatPlace } from '@/features/table/hooks/use-chat-place'
 import { unreadCount } from '@/features/table/utils/unread'
 import type { TableView } from '@/types/table'
 
@@ -36,13 +37,11 @@ export function useChatRead({
   const readElsewhere = gm ? '' : (view.chatReadAt ?? '')
   if (readElsewhere > seenUpTo) setSeenUpTo(readElsewhere)
   if (chatInView && newest > seenUpTo) setSeenUpTo(newest)
-  const unread = chatInView ? 0 : unreadCount(view.messages, gm, seenUpTo)
-  const saved = useRef(gm ? seenUpTo : initialView.chatReadAt)
-  useEffect(() => {
-    if (gm || !markChatRead || seenUpTo === saved.current) return
-    saved.current = seenUpTo
-    // Failing to save only means those messages count as unread again on another visit.
-    markChatRead(seenUpTo).catch(() => {})
-  }, [gm, seenUpTo, markChatRead])
-  return unread
+  useChatPlace({
+    place: seenUpTo,
+    saved: view.chatReadAt,
+    chatInView,
+    save: gm ? undefined : markChatRead,
+  })
+  return chatInView ? 0 : unreadCount(view.messages, gm, seenUpTo)
 }

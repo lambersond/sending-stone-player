@@ -324,9 +324,11 @@ describe('components/game-table/game-table', () => {
         }),
       })
       rerender(table(view()))
-      expect(markChatRead).toHaveBeenLastCalledWith('2026-10-04T19:03:00.000Z')
+      // Within a minute of the last: saved once the chat goes out of view.
+      expect(markChatRead).toHaveBeenCalledTimes(1)
 
       await user.click(screen.getByRole('button', { name: /^Combat/ }))
+      expect(markChatRead).toHaveBeenLastCalledWith('2026-10-04T19:03:00.000Z')
       await user.click(screen.getByRole('button', { name: /^Chat/ }))
       expect(markChatRead).toHaveBeenCalledTimes(2)
     })
@@ -345,6 +347,8 @@ describe('components/game-table/game-table', () => {
       rerender(table(view()))
 
       expect(screen.getByRole('button', { name: 'Chat' })).toBeInTheDocument()
+      // It's saved there already.
+      expect(markChatRead).not.toHaveBeenCalled()
     })
 
     it('shows more than 99 as 99+', () => {

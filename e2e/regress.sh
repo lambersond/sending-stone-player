@@ -477,6 +477,7 @@ run summons 63 SKEW=058 MODULE=$O/module-0.58.0
 # counted at the table from Thorin's page; a save asked of Thorin and his turn on Vex's strip, each
 # said once; Thorin counted at the table from Vex's page; Bob's page, cog and list while it's lent,
 # Delete's words; Alice, the Gamemaster, no seat at Thorin's page; Bob's take back with a roll on
-# its way, dropped; the Gamemaster's take back; Carol's give back, with Bob's Balin lent to her too,
-# its loan kept; the all-campaigns list's words; Carol removed and locked out.
-run guests 57 SHOTS=$O/shots-guests
+# its way, dropped; the module told once no one has the lent Thorin open; the Gamemaster's take back;
+# Carol's give back, with Bob's Balin lent to her too, its loan kept; the all-campaigns list's words;
+# Carol removed and locked out.
+run guests 58 SHOTS=$O/shots-guests

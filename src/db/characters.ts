@@ -125,7 +125,7 @@ export async function chooseCharacter(
 ): Promise<true | 'missing' | Exclude<ChoiceProblem, 'invalid-invite'>> {
   const character = await prisma.character.findFirst({
     where: { id: characterId, userId },
-    select: { campaign: { select: { characters: true } } },
+    select: { campaign: { select: { id: true, characters: true } } },
   })
   if (!character?.campaign) return 'missing'
   const actor = findActor(character.campaign.characters, actorId)
@@ -144,6 +144,12 @@ export async function chooseCharacter(
       prisma.cookbookLink.deleteMany({ where: otherActor }),
       ...loanEndSteps(prisma, otherActor),
       prisma.characterLoan.deleteMany({ where: otherActor }),
+      // Its open pages show another character now. Where they had one its campaign no longer
+      // lists, they say so as they ask what's new, and nothing else would tell them.
+      prisma.campaign.updateMany({
+        where: { id: character.campaign.id },
+        data: { version: { increment: 1 } },
+      }),
     ])
     return true
   } catch (error) {

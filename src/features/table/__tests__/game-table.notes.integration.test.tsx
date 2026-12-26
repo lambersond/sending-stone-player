@@ -2,7 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useRouter } from 'next/navigation'
 import { GameTable } from '../components/game-table/game-table'
-import { POLL_INTERVAL } from '@/constants/polling'
+import { POLL_BUSY_INTERVAL } from '@/constants/polling'
 import { forgetNotes } from '@/features/notes/hooks/use-notes'
 import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
 import { useTableView } from '@/features/table/hooks/use-table-view'
@@ -290,7 +290,7 @@ describe('components/game-table, notes', () => {
       renderTable(view('none'))
       await pass(0)
       expect(reads()).toHaveLength(1)
-      await pass(POLL_INTERVAL)
+      await pass(POLL_BUSY_INTERVAL)
       expect(reads()).toHaveLength(2)
 
       await user.click(
@@ -304,7 +304,7 @@ describe('components/game-table, notes', () => {
         notesRegion(),
       )
       jest.mocked(fetch).mockClear()
-      await pass(POLL_INTERVAL * 4)
+      await pass(POLL_BUSY_INTERVAL * 4)
       expect(reads()).toEqual([])
 
       await user.click(
@@ -313,7 +313,7 @@ describe('components/game-table, notes', () => {
           { name: 'Character' },
         ),
       )
-      await pass(POLL_INTERVAL)
+      await pass(POLL_BUSY_INTERVAL)
       expect(reads()).toHaveLength(1)
     })
 
@@ -329,7 +329,7 @@ describe('components/game-table, notes', () => {
         ),
       )
       jest.mocked(fetch).mockClear()
-      await pass(POLL_INTERVAL)
+      await pass(POLL_BUSY_INTERVAL)
       expect(reads()).toHaveLength(1)
     })
 
@@ -347,11 +347,11 @@ describe('components/game-table, notes', () => {
         screen.getByRole('dialog', { name: 'The Company' }),
       ).toBeInTheDocument()
       jest.mocked(fetch).mockClear()
-      await pass(POLL_INTERVAL * 4)
+      await pass(POLL_BUSY_INTERVAL * 4)
       expect(reads()).toEqual([])
 
       await user.click(screen.getByRole('button', { name: 'Close' }))
-      await pass(POLL_INTERVAL)
+      await pass(POLL_BUSY_INTERVAL)
       expect(reads()).toHaveLength(1)
     })
   })

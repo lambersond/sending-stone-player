@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { POLL_INTERVAL, POLL_MOST_DELAY } from '@/constants/polling'
 import { useReadAgain } from '@/hooks/use-read-again'
-import { retryDelay } from '@/utils/polling'
+import { questionSignal, retryDelay } from '@/utils/polling'
 import { rollsKey } from '@/utils/requests/availability'
 import { seenQuery } from '@/utils/seen-query'
 import type { CompanionView, Connection } from '@/types/table'
@@ -31,19 +31,25 @@ function queryOf(view: CompanionView | undefined): URLSearchParams {
  * Keep a companion's view current for its pane (module 0.36.0), as a character's table view is
  * kept: asked for once as the pane mounts, at once whenever the pane is shown again, then every few
  * seconds while it's shown, and never while it's hidden, nor while the page is in the background.
+ * Its table asks more often while busy, and as it hears of a change, the pane is read at once,
+ * unless a read is on its way: so it shows the change soon after its table does, a few seconds at
+ * most, though it asks less often by itself.
  * While the server can't be reached it says it's reconnecting, and backs off as the table's poll
- * does. A sheet left out is the one the pane has already. Once its API answers 404, the companion
- * is no longer the seat's character's, or the seat's own: it's gone, and asked for no more, its
- * last view kept with nothing to roll and not connected. A 404 or a 401 is the server's answer, so
- * neither leaves it reconnecting. While it's shown, as a roll the game answered ends (ROADMAP item
- * 39), `readAgain` reads it at once, or as soon as a read on its way has come, and once more a
- * moment later, as the character's table is read.
+ * does, until the browser finds its network again. A sheet left out is the one the pane has
+ * already. Once its API answers 404, the companion is no longer the seat's character's, or the
+ * seat's own: it's gone, and asked for no more, its last view kept with nothing to roll and not
+ * connected. A 404 or a 401 is the server's answer, so neither leaves it reconnecting. While it's
+ * shown, as a roll the game answered ends (ROADMAP item 39), `readAgain` reads it at once, or as
+ * soon as a read on its way has come, and once more a moment later, as the character's table is
+ * read.
  * @param api - The companion's API base: the seat's own API and `/companions/<key>`.
  * @param active - Whether its pane is the one shown.
+ * @param version - The campaign's version, as its table's view has it, which the pane's own view
+ *   goes by too.
  */
 export function useCompanionView(
   api: string,
-  { active }: { active: boolean },
+  { active, version }: { active: boolean; version: number },
 ): {
   view?: CompanionView
   gone: boolean
@@ -59,6 +65,8 @@ export function useCompanionView(
   // Whether the server has answered yet: asked as it mounts, shown or not, until it has.
   const answered = useRef(false)
   const { readAgain, pace } = useReadAgain()
+  // Reads it at once while the poll waits for its next read; nothing while no poll runs.
+  const readAtOnce = useRef(() => {})
 
   useEffect(() => {
     // After the first answer, asked only while shown.
@@ -68,11 +76,12 @@ export function useCompanionView(
     let failures = 0
 
     const poll = async () => {
+      const question = questionSignal(controller.signal, failures)
       try {
         const query = queryOf(held.current).toString()
         const response = await fetch(
           query ? `${api}/table?${query}` : `${api}/table`,
-          { cache: 'no-store', signal: controller.signal },
+          { cache: 'no-store', signal: question.signal },
         )
         answered.current = true
         if (response.status === 404) {
@@ -108,6 +117,8 @@ export function useCompanionView(
         if (controller.signal.aborted) return
         failures += 1
         setConnection('reconnecting')
+      } finally {
+        question.over()
       }
     }
 
@@ -127,19 +138,35 @@ export function useCompanionView(
       }
     }
     const paced = pace(controller.signal, readNow)
+    readAtOnce.current = readNow
 
     const onVisibilityChange = () => {
       if (document.visibilityState === 'visible') readNow()
     }
 
+    // The browser has found its network again: the waits start over.
+    const onOnline = () => {
+      failures = 0
+      readNow()
+    }
+
     void tick()
     document.addEventListener('visibilitychange', onVisibilityChange)
+    globalThis.addEventListener('online', onOnline)
     return () => {
       controller.abort()
       clearTimeout(timer)
+      readAtOnce.current = () => {}
       document.removeEventListener('visibilitychange', onVisibilityChange)
+      globalThis.removeEventListener('online', onOnline)
     }
   }, [api, active, pace])
+
+  // The table has heard of a change the pane hasn't. As the pane mounts or is shown, the poll above
+  // is reading it already.
+  useEffect(() => {
+    if (active && version > (held.current?.version ?? 0)) readAtOnce.current()
+  }, [active, version])
 
   return { view, gone, connection, readAgain }
 }

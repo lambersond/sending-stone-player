@@ -18,9 +18,9 @@ import type { EndableTurn, TableCombat } from '@/types/table'
 
 /**
  * How long a turn whose End Turn says it's over is held back while the page still shows it in the
- * same view of the combat, in milliseconds: two of the table's polls, by which that view is the
- * latest, so the turn it shows is the turn now, as when the Gamemaster's Previous Turn came back
- * to it before the game's answer did.
+ * same view of the combat, in milliseconds: two of the table's polls at their slowest, by which
+ * that view is the latest, so the turn it shows is the turn now, as when the Gamemaster's Previous
+ * Turn came back to it before the game's answer did.
  */
 const OVER_FOR = 2 * POLL_INTERVAL
 
@@ -124,7 +124,7 @@ export function useEndTurn({
     })
   }, [key, serial, armed])
 
-  // A turn said to be over, still shown two polls on with no newer view: so it's the turn now, as
+  // A turn said to be over, still shown after OVER_FOR with no newer view: so it's the turn now, as
   // when a view the page had before the game's answer already showed it back.
   const over = now.overIn !== undefined
   useEffect(() => {

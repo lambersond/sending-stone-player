@@ -5,8 +5,8 @@ import type { TableView } from '@/types/table'
 
 /**
  * Whether the player types in their own dice, as they chose on any device (module 0.32.0): the
- * player's change, until a view agrees with it; one that disagrees, coming a poll after the
- * save settled, is another device's later choice.
+ * player's change, until a view agrees with it; one that disagrees, coming more than POLL_INTERVAL
+ * after the save settled, is another device's later choice.
  * @param setManualDice - Remembers the choice on every device. A player's page only.
  * @returns The switch for it, where the game lets the player type in their own dice: never on the
  *   Gamemaster's page, which has nowhere to remember it. Their companions' are the same.

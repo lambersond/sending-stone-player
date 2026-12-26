@@ -34,6 +34,7 @@ describe('utils/seen-query', () => {
       'every one, given in another order, sent in the table’s',
       {
         sheet: 's1',
+        out: true,
         coins: true,
         hitpoints: true,
         wildshape: true,
@@ -48,9 +49,9 @@ describe('utils/seen-query', () => {
         live: true,
         version: 12,
       },
-      // Changed on purpose (v0.44): hit points, from module 0.44.0, after Wild Shape; and (item
-      // 67) coins, from module 0.49.0, after them.
-      'version=12&live=1&rolls=r3&gm=made&gmrolls=g2&moves=1&typed=1&removes=1&favorites=1&effects=1&wildshape=1&hitpoints=1&coins=1&sheet=s1',
+      // Changed on purpose (v0.44): hit points, from module 0.44.0, after Wild Shape; (item 67)
+      // coins, from module 0.49.0, after them; and (item 106) a character no longer listed, last.
+      'version=12&live=1&rolls=r3&gm=made&gmrolls=g2&moves=1&typed=1&removes=1&favorites=1&effects=1&wildshape=1&hitpoints=1&coins=1&out=1&sheet=s1',
     ],
   ])('%s', (_, seen, query) => {
     expect(seenQuery(seen).toString()).toBe(query)

@@ -43,6 +43,8 @@ const NOTE =
  * @param name - Its name as the row says it, numbered where repeated, such as "Bat 2".
  * @param character - The character's name.
  * @param shown - Whether it's the pane shown.
+ * @param version - The campaign's version, as the table has it: the pane is read at once as the
+ *   table hears of a later one.
  * @param switcher - The companions' row of tabs above it.
  * @param gone - Whether the row marks it gone.
  * @param manualDice - The character's own way of typing in their dice, which a companion's follow.
@@ -53,6 +55,7 @@ export function CompanionPane({
   name,
   character,
   shown,
+  version,
   switcher = null,
   gone,
   onPending,
@@ -67,6 +70,7 @@ export function CompanionPane({
   name: string
   character: string
   shown: boolean
+  version: number
   switcher?: HTMLElement | null
   gone: boolean
   onPending?: (pending: boolean) => void
@@ -98,7 +102,7 @@ export function CompanionPane({
     gone: lost,
     connection,
     readAgain,
-  } = useCompanionView(api, { active: shown })
+  } = useCompanionView(api, { active: shown, version })
   const left = gone || lost || view?.connected === false
   // What a companion still its character's has made in the game; nothing once it's left.
   const live = left ? undefined : view

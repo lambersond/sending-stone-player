@@ -1,3 +1,4 @@
+import { useState, type ReactElement } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { notFound } from 'next/navigation'
@@ -23,7 +24,6 @@ import { streamed } from '@/utils/test-utils'
 import type { GameTableProps } from '@/features/table/types'
 import type { SheetSeat } from '@/types/character'
 import type { LoanEnd } from '@/types/loans'
-import type { ReactElement } from 'react'
 
 jest.mock('next/navigation', () => ({
   notFound: jest.fn(() => {
@@ -56,7 +56,9 @@ let given: GameTableProps | undefined
 jest.mock('@/features/table/components/game-table/game-table', () => ({
   GameTable: (props: any) => {
     given = props
-    return <Table {...props} />
+    // As the real one does, it keeps the view it began with.
+    const [initialView] = useState(props.initialView)
+    return <Table {...props} initialView={initialView} />
   },
 }))
 
@@ -140,6 +142,13 @@ const bound = () =>
     .filter(([, value]) => typeof value === 'function')
     .map(([name]) => name)
     .toSorted()
+
+/** The page as it's read while its table is at a version. */
+const readAt = async (version: number) => {
+  const view = { version, live: true, connected: true, messages: [] }
+  jest.mocked(getTableView).mockResolvedValue(view)
+  return streamed(await CharacterPage(props('char-1')))
+}
 
 describe('app/characters/[id]/page', () => {
   beforeEach(() => {
@@ -240,6 +249,21 @@ describe('app/characters/[id]/page', () => {
 
     await user.click(screen.getByRole('button', { name: 'Choose' }))
     expect(chooseActor).toHaveBeenCalledWith('char-1', {}, 'form')
+  })
+
+  it('begins its table again once its player has chosen who it is, and only then (item 106)', async () => {
+    jest
+      .mocked(getPlayerSeat)
+      .mockResolvedValueOnce(playerSeat({ ...thorin, actorId: null }, 'user-1'))
+      .mockResolvedValue(playerSeat(thorin, 'user-1'))
+    const { rerender } = render(await readAt(7))
+
+    // Read again as they've chosen: what it was answered before was for one that plays nobody.
+    rerender(await readAt(8))
+    expect(screen.getByText(/at version 8$/)).toBeInTheDocument()
+    // Read again for anything else, it goes on as it is.
+    rerender(await readAt(9))
+    expect(screen.getByText(/at version 8$/)).toBeInTheDocument()
   })
 
   it('deletes this character from its page', async () => {

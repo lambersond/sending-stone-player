@@ -455,10 +455,14 @@ function fillLook(press) {
     quietShares: quiet.map(f => `${Math.round(f.t)}:${f.w}`).join(' '),
   }
 }
-/** Undo, from the toast, as each device presses it; once Foundry is back on the turn it ended. */
+/**
+ * Undo, from the toast, as each device presses it; once Foundry is back on the turn it ended. Its
+ * card stands for 8 s, too short to wait in for the last minute's requests to fall below 14: so it
+ * waits for room for this one alone, under the app's own 20 a minute.
+ */
 async function undoFromToast(who, back, heading) {
   await undoButton(who).waitFor({ timeout: 20_000 })
-  await paced()
+  await paced(19)
   await press(who, undoButton(who))
   await until(() => current() === back, `the turn taken back to ${back}`, 30_000)
   await untilHeading(who, heading)
@@ -1174,7 +1178,8 @@ part('11. undo refused')
   await alice.gate.hold()
   await gmTurnTo('cbBat')
   const m = await mark(alice)
-  await paced()
+  // Room for this one alone, as its card stands for 8 s (`undoFromToast`).
+  await paced(19)
   await undoButton(alice).tap()
   const card = await cardOf(alice, m, 'kept', 'Undo\'s refusal in the toast')
   const answer = (await since(alice, m)).posts.find(x => x.kind === 'undoEndTurn')
@@ -1657,7 +1662,7 @@ const turned = await seat(844, 390, true)
   // A card on Thorin's tab: the turn ended by a hold of the rail's Combat tab, which stays there.
   await showTab(turned, 'Character')
   await until(async () => (await turned.page.locator('#creature-tab-self').getAttribute('aria-selected')) === 'true', 'Thorin\'s tab at 844', 5_000)
-  // The page hears of the turn gmTurnTo moved by its own poll, seconds later: until then the tab
+  // The page hears of the turn gmTurnTo moved by its own poll, a moment later: until then the tab
   // offers to end the Bat's turn, and a hold would end that.
   await until(async () => (await axOf(turned, COMBAT_BAR))?.description === 'Press and hold to end your turn', 'Thorin\'s turn offered at 844', 20_000)
   await armed(turned)

@@ -2084,6 +2084,37 @@ describe('db/campaign-events', () => {
     },
   )
 
+  it.each([
+    // As the database gives it back: its keys in another order, and none that was left undefined.
+    [
+      'says what is held',
+      {
+        data: Object.fromEntries(Object.entries(chatMessage()).toReversed()),
+      },
+      false,
+    ],
+    ['says something else', { data: chatMessage({ text: 'Other' }) }, true],
+    ['is of another time', { sentAt: new Date(0) }, true],
+    ['is for everyone to read now', { public: false }, true],
+    ['is for others to read', { readers: ['actor-thorin'] }, true],
+  ])(
+    'chat.message.updated that %s moves the version only where there is something new to show',
+    async (_, held, moved) => {
+      prismaMock.chatMessage.findUnique.mockResolvedValueOnce({
+        ...chatFields(chatMessage()),
+        byGm: false,
+        ...held,
+      } as any)
+      const message = chatMessage({ gmRoll: undefined })
+      await apply({ type: 'chat.message.updated', data: { message } })
+
+      expect(prismaMock.chatMessage.upsert).toHaveBeenCalledTimes(moved ? 1 : 0)
+      const { data } = prismaMock.campaign.update.mock.calls[0][0]
+      expect('version' in data).toBe(moved)
+      expect(data).toHaveProperty('lastSeenAt')
+    },
+  )
+
   describe("a message made for the Gamemaster's roll as a character (#156)", () => {
     type Roll = {
       id: string
@@ -2212,6 +2243,31 @@ describe('db/campaign-events', () => {
         }
       },
     )
+
+    it('marks one held unmarked by an update that says what is held, and leaves one marked already as it is, without a look at its roll', async () => {
+      const message = said('req-gm')
+      const holding = (byGm: boolean) =>
+        prismaMock.chatMessage.findUnique.mockResolvedValueOnce({
+          ...chatFields(message),
+          byGm,
+        } as any)
+
+      holding(false)
+      const marked = await saving('chat.message.updated', message)
+      expect(marked?.update).toEqual({ ...chatFields(message), byGm: true })
+
+      prismaMock.rollRequest.count.mockClear()
+      holding(true)
+      const left = await saving('chat.message.updated', message)
+      expect(left).toBeUndefined()
+      expect(prismaMock.rollRequest.count).not.toHaveBeenCalled()
+      // The first moved the campaign's version, as it marks the message; the second moved none.
+      expect(
+        prismaMock.campaign.update.mock.calls.map(
+          ([{ data }]) => 'version' in data,
+        ),
+      ).toEqual([true, false])
+    })
 
     it("doesn't look up a message that claims nothing, nor unmark it", async () => {
       const stored = await saving('chat.message.updated', chatMessage())

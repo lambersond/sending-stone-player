@@ -222,7 +222,7 @@ const owed = () =>
 const cast = (user: User, chip: string) =>
   user.click(screen.getByRole('button', { name: chip }))
 
-// The game is asked after a request once a second.
+// The game is asked after a request twice a second.
 const SOON = { timeout: 5000 }
 
 beforeEach(() => {

@@ -1,6 +1,7 @@
 import { follow } from './lifecycle'
 import { CHECK_EVERY, FOLLOW_FOR } from '@/constants/lifecycle'
-import { advance, respond } from '@/utils/test-utils'
+import { POLL_GIVE_UP, POLL_MOST_DELAY } from '@/constants/polling'
+import { advance, hanging, respond } from '@/utils/test-utils'
 import type { RollRequestInput } from '@/types/roll'
 
 const api = '/api/characters/char-1'
@@ -119,7 +120,154 @@ describe('utils/lifecycle, follow', () => {
       requestId: 'req-ice',
     })
   })
-  it('settles a request the game answered though its callback throws on it, asked after once, not once a second (ROADMAP item 44)', async () => {
+  it('gives up on a question about a roll whose answer never ends, and asks again', async () => {
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(202, { id: 'req-hp' }))
+      // One that fails at once, as with no network, leaves the next no longer.
+      .mockRejectedValueOnce(new TypeError('offline'))
+      .mockImplementationOnce(async (_, init) => ({
+        ...respond(200),
+        json: () => hanging(init?.signal),
+      }))
+      .mockResolvedValue(respond(200, { id: 'req-hp', status: 'done' }))
+    const update = jest.fn()
+
+    void follow(api, fall, new AbortController().signal, update, jest.fn())
+    await advance(2 * CHECK_EVERY + POLL_GIVE_UP + CHECK_EVERY - 1)
+    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(update).not.toHaveBeenCalled()
+
+    await advance(1)
+    expect(fetch).toHaveBeenCalledTimes(4)
+    expect(update.mock.calls).toEqual([
+      [{ id: 'req-hp', status: 'done', requestId: 'req-hp' }],
+    ])
+  })
+  it('hears of a roll though every answer takes longer than a question first waits: held for as long as the game holds it, then made', async () => {
+    const held = { id: 'req-ice', status: 'rolling', diceAsked: true }
+    let view: object = held
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(202, { id: 'req-ice' }))
+      .mockImplementation((_, init) =>
+        Promise.race([
+          hanging(init?.signal),
+          new Promise<Response>(resolve => {
+            setTimeout(() => resolve(respond(200, view)), POLL_GIVE_UP + 1000)
+          }),
+        ]),
+      )
+    const update = jest.fn()
+
+    void follow(api, fall, new AbortController().signal, update, jest.fn())
+    await advance(3 * FOLLOW_FOR)
+    expect(update).toHaveBeenLastCalledWith({ ...held, requestId: 'req-ice' })
+
+    view = { id: 'req-ice', status: 'done' }
+    await advance(3 * POLL_GIVE_UP)
+    expect(update).toHaveBeenLastCalledWith({ ...view, requestId: 'req-ice' })
+  })
+  it.each([
+    ['two minutes, between two questions', CHECK_EVERY, 0, 120_000],
+    ['two minutes, with a question on its way', 0, CHECK_EVERY, 120_000],
+    ['a minute, once a minute has gone by', 60_000, 0, 60_000],
+  ])(
+    'hears of a roll the game made while the page slept, as on a locked phone: %s',
+    async (_, before, onItsWay, asleep) => {
+      jest
+        .mocked(fetch)
+        .mockResolvedValueOnce(respond(202, { id: 'req-hp' }))
+        .mockImplementation(async () =>
+          respond(200, { id: 'req-hp', status: 'rolling' }),
+        )
+      const update = jest.fn()
+
+      void follow(api, fall, new AbortController().signal, update, jest.fn())
+      await advance(before)
+      // The question on its way, or else the first as it wakes, is never answered.
+      jest
+        .mocked(fetch)
+        .mockImplementationOnce((_url, init) => hanging(init?.signal))
+        .mockResolvedValue(respond(200, { id: 'req-hp', status: 'done' }))
+      await advance(onItsWay)
+      // Asleep, its clock goes on and its timers don't.
+      jest.setSystemTime(Date.now() + asleep)
+      await advance(2 * CHECK_EVERY + POLL_GIVE_UP)
+
+      expect(update).toHaveBeenLastCalledWith({
+        id: 'req-hp',
+        status: 'done',
+        requestId: 'req-hp',
+      })
+    },
+  )
+  it('hears of a roll the game made while the page slept, though the first question as it wakes fails at once', async () => {
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(202, { id: 'req-hp' }))
+      .mockImplementation(async () =>
+        respond(200, { id: 'req-hp', status: 'rolling' }),
+      )
+    const update = jest.fn()
+
+    void follow(api, fall, new AbortController().signal, update, jest.fn())
+    await advance(CHECK_EVERY)
+    // As before its network is back.
+    jest
+      .mocked(fetch)
+      .mockRejectedValueOnce(new TypeError('offline'))
+      .mockResolvedValue(respond(200, { id: 'req-hp', status: 'done' }))
+    jest.setSystemTime(Date.now() + 120_000)
+    await advance(2 * CHECK_EVERY)
+
+    expect(update).toHaveBeenLastCalledWith({
+      id: 'req-hp',
+      status: 'done',
+      requestId: 'req-hp',
+    })
+  })
+  it('tells a roll lost in time where no question about it is ever answered', async () => {
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(202, { id: 'req-hp' }))
+      .mockImplementation((_, init) => hanging(init?.signal))
+    const update = jest.fn()
+
+    void follow(api, fall, new AbortController().signal, update, jest.fn())
+    await advance(FOLLOW_FOR + CHECK_EVERY + POLL_MOST_DELAY)
+
+    expect(update.mock.calls).toEqual([
+      [{ status: 'lost', requestId: 'req-hp' }],
+    ])
+  })
+  it('never gives up on sending a roll, however long the app takes to answer', async () => {
+    let answer: ((response: Response) => void) | undefined
+    jest
+      .mocked(fetch)
+      .mockImplementationOnce((_, init) =>
+        Promise.race([
+          hanging(init?.signal),
+          new Promise<Response>(resolve => {
+            answer = resolve
+          }),
+        ]),
+      )
+      .mockResolvedValue(respond(200, { id: 'req-hp', status: 'done' }))
+    const update = jest.fn()
+
+    void follow(api, fall, new AbortController().signal, update, jest.fn())
+    await advance(POLL_GIVE_UP * 20)
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(update).not.toHaveBeenCalled()
+
+    answer?.(respond(202, { id: 'req-hp' }))
+    await advance(CHECK_EVERY)
+    expect(update.mock.calls).toEqual([
+      [{ id: 'req-hp', status: 'done', requestId: 'req-hp' }],
+    ])
+  })
+  it('settles a request the game answered though its callback throws on it, asked after once and no more (ROADMAP item 44)', async () => {
     jest
       .mocked(fetch)
       .mockResolvedValueOnce(respond(202, { id: 'req-hp' }))

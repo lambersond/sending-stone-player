@@ -12,9 +12,9 @@ full when work on it starts. Open questions stay with their version until then. 
 gain items from feedback or bugs. Done work moves to [CHANGELOG.md](CHANGELOG.md), under its
 version.
 
-Released: module v0.62.0 and its app, with v0.61.0, v0.60.0, v0.59.0, v0.58.0, v0.57.0, v0.56.0,
-v0.55.0, v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0
-and v0.44.0 before it.
+Released: module v0.63.0 and its app, with v0.62.0, v0.61.0, v0.60.0, v0.59.0, v0.58.0, v0.57.0,
+v0.56.0, v0.55.0, v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0,
+v0.45.0 and v0.44.0 before it.
 
 ## v0.46 (released, to check at the table)
 
@@ -134,11 +134,12 @@ Midi-QOL v14.0.x:
   hidden mid-fight loses what it showed; the party's own hit points follow damage and healing
   between turns.
 - **Quieter while nobody is in the app:** with Foundry open and no character or party open in the
-  app for a few minutes, the campaign's line in Sending Stone's settings window says the app is
-  asked every 20 seconds; a player who then opens their character is noticed within about 20
-  seconds, their first roll reaching the game then and the next at once, and the line goes back to
-  its usual words; a dish from the Magical Recipe Book reaches you within about 20 seconds. The same
-  with Foundry's tab in the background, where a browser slows a page's timers.
+  app for a quarter of an hour (before v0.64, a few minutes), the campaign's line in Sending Stone's
+  settings window says the app is asked every 20 seconds; a player who then opens their character is
+  noticed within about 20 seconds, their first roll reaching the game then and the next at once, and
+  the line goes back to its usual words; a dish from the Magical Recipe Book reaches you within
+  about 20 seconds. The same with Foundry's tab in the background, where a browser slows a page's
+  timers.
 - **Sign-in on the deployed app:** on the production address, signed in on a phone and on a
   computer, a table left open for several minutes keeps reading the game and its rolls go through;
   signing out in one tab sends the table open in another tab of that browser to Sign in at its next
@@ -819,16 +820,15 @@ and 6.0.5 or Midi-QOL v14.0.x where a check says so:
    Player actions tab: one list and one box, at your window's width, each setting as you had it.
    Change one, save, and open it again: it's kept.
 
-## v0.63 (release candidate)
+## v0.63 (released, to check at the table)
 
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc entry, batch
-23's work, the module's and the app's together. These checks are made at a real table before module
-v0.63.0 is tagged. Checks 1, 2, 6, 7, 8 and 9 need nothing new of the module, and can be made as
-soon as the app has deployed; 3, 4 and 5 are made with module 0.63.0 in Foundry, installed from its
-branch, as the manifest's address brings 0.62.0 until the tag.
+Released on 2026-12-25: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.63.0 entry, batch 23's
+work, the module's and the app's together. v0.63 is the release candidate for v1.0 after v0.62: it
+runs at the table for a while before v1.0 is tagged. Of its checks, 1, 2, 6, 7, 8 and 9 are the
+app's alone, made with the module Foundry has; 3, 4 and 5 are made with module 0.63.0 in Foundry.
 
-**To check at the table before module v0.63.0 is tagged** (built and tested in Chromium against
-stand-ins only), with dnd5e 5.3.3 or 6.0.5, and Midi-QOL where a check says so:
+**To check at the table** (built and tested in Chromium against stand-ins only), with dnd5e 5.3.3 or
+6.0.5, and Midi-QOL where a check says so:
 
 1. **What a use came to, under its row** (item 190): on a phone, cast a healing spell such as Cure
    Wounds from its row's number, and leave the row closed: the line under it says it's being sent,
@@ -879,20 +879,73 @@ stand-ins only), with dnd5e 5.3.3 or 6.0.5, and Midi-QOL where a check says so:
    come, open Configure Magical Cookbook, then have the Gamemaster's game send the sheet: the book
    closes, and Enter opens the cog.
 
+## v0.64 (release candidate)
+
+Built, in the app alone: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc entry, the
+first two stages of batch 18. No module is released for it, and it works with the one Foundry has. A
+page left open from before has to be loaded again once. To go back, deploy the version before, then
+load every open page again, as one left open goes on asking every second. No column, setting, stored
+value or message changes. v0.64 is the release candidate for v1.0 after v0.63: it runs at the table
+for a while before v1.0 is tagged.
+
+**To check at the table, on its first evening** (built and tested in Chromium against stand-ins
+only: never on the live site, with a real Foundry or on a real phone), with whatever dnd5e and
+Midi-QOL the table uses:
+
+1. **Changes come sooner:** with two devices side by side, make a roll on one: the other's chat has
+   it about a second after the press, now and then two, usually before the dice have stopped on the
+   first. Deal damage in Foundry: it's on the character's page within about a second.
+2. **"Reconnecting" on every page in one house at once,** while a phone with its Wi-Fi turned off
+   opens the app as usual, is the sign that the app's host takes six quick pages in one house for an
+   attack, which nobody could try beforehand. A page asks once a second while people play, and once
+   more for a party's panel and for a journal open over it. What to do then is in
+   [docs/plans/batch-18/](docs/plans/batch-18/README.md), under "The order of work, the release and
+   the first evening". Where that phone can't open it either, the app or its database is down
+   instead.
+3. **Foundry loaded again in the middle of play:** once it's back, make a save in the app at once:
+   it's made. Then load Foundry again, and make one within a few seconds, while it's still loading:
+   it should be made once Foundry is back, if that's within 30 seconds. Do each two or three times,
+   as either can pass by luck. The second needs the app's host to tell the app that the old page has
+   gone, which only the live site can show: if its player is told that there was no answer, over a
+   minute later, the host doesn't. Before, either could be lost so.
+4. **After a break:** with every phone locked and the app closed on every computer for ten minutes,
+   unlock one and roll: the roll is in Foundry at once, not after up to 20 seconds.
+5. **A phone put away, and weak Wi-Fi:** lock a phone while the others play, and unlock it a few
+   minutes later: its page shows what happened within a second or so. Lock one about a second after
+   a roll, and wake it two minutes later: the roll, in the list that the button beside the cog
+   opens, says "At the table" once the phone has its network back, and never "Not made at the table"
+   of a roll the game made. With its mobile data off, walk out of the Wi-Fi's reach and back: the
+   page says that it's reconnecting, then is current again within a few seconds of the phone finding
+   its network, or about half a minute at most. Try both on an iPhone and on an Android phone.
+6. **How far the chat was read, on two devices:** with one character open on a phone and a computer,
+   read the chat on one, then leave it: the other's unread count comes right with the next change at
+   the table, such as a roll, not before (item 206). On a wide screen, choose Combat to see a count.
+   Until the chat is left, the count may be up to a minute's lines too high, never too low. So may
+   that phone's own once its tab was closed and the page is opened again.
+7. **A party hidden from its players:** with a party's journal open at the Gamemaster's seat, take
+   every player's permission on the party away in Foundry: within a few seconds the journal says
+   that no player can see it and has no New note, Edit or Delete. Give one player theirs back: the
+   buttons are back too.
+8. **What an evening costs:** Prisma's count of that evening, beside one of an evening before the
+   release (0.3 to 0.5 million is what was worked out): a quarter to a third less, or only a little
+   less if someone had a character lent to them open all evening.
+
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
 needed may change it as it goes. Batches 1 to 6, 8 to 17, 19, 20, 22 and 23 are done (14 as reset on
-2026-12-01); 7 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on 2026-12-03,
-15 one more on 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were set, on the
-owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4 then, and on
-2026-12-10 one more, item 153, each on the owner's word. On 2026-12-14, on the owner's word, 19 to
-21 were moved ahead of 18, and then 21's items and item 174 joined 20, as did items 175 and 176 on
-2026-12-15, so the batches left were to come 19, 20 and then 18, as usage allows. On 2026-12-21, on
-the owner's word, 22 was set, the fix-ups found building 19 and 20, to be built next; 18 waits on
-the owner's calls. Item 188 joined 22 that day, and item 194 on 2026-12-23, each on the owner's
-word. That day too, with 22 released, 23 was set on the owner's word, to be built next, ahead of 18.
+2026-12-01), and so is what was to be built now of 18, whose third stage, Ably, waits until enough
+tables play (item 106); 7 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on
+2026-12-03, 15 one more on 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were
+set, on the owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4
+then, and on 2026-12-10 one more, item 153, each on the owner's word. On 2026-12-14, on the owner's
+word, 19 to 21 were moved ahead of 18, and then 21's items and item 174 joined 20, as did items 175
+and 176 on 2026-12-15, so the batches left were to come 19, 20 and then 18, as usage allows. On
+2026-12-21, on the owner's word, 22 was set, the fix-ups found building 19 and 20, to be built next;
+18 waited on the owner's calls. Item 188 joined 22 that day, and item 194 on 2026-12-23, each on the
+owner's word. That day too, with 22 released, 23 was set on the owner's word, to be built next,
+ahead of 18.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -955,7 +1008,12 @@ word. That day too, with 22 released, 23 was set on the owner's word, to be buil
     v0.61.0.
 18. Item 106, Ably, changes pushed to the pages and the module instead of polled: set on 2026-11-30,
     on the owner's word, before v1.0, and on 2026-12-14 moved after 19 to 21, on the owner's word,
-    while the owner weighs its calls.
+    while the owner weighs its calls. Begun on 2026-12-24, on the owner's word ("Both merged start
+    next batch of work"), and planned in [docs/plans/batch-18/](docs/plans/batch-18/README.md): the
+    app's own questions made cheaper and then asked sooner, which is most of what Ably would bring,
+    and Ably itself once enough tables play for it to pay. The owner answered its choices on
+    2026-12-25 (1A, 2A and 3A). The first two, the cheaper questions and their quicker pace, are
+    done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc; and Ably waits, on the owner's word.
 19. Items 147 and 148, the toasts and the layers: the turn's toast over the rows of tabs, and menus
     and popovers under the toasts: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 20. Items 150 and 135, a transformation's or a summoning's creature at each seat: the tray's words
@@ -992,7 +1050,7 @@ word. That day too, with 22 released, 23 was set on the owner's word, to be buil
     word ("Start batch 23"), ahead of 18, planned in
     [docs/plans/batch-23/](docs/plans/batch-23/README.md). On 2026-12-23 the owner chose how 191 and
     192 work ("1A and 2A") and added cantrips to 191 ("Include cantrips"). Done, in
-    [CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc.
+    [CHANGELOG.md](CHANGELOG.md)'s v0.63.0.
 
 **Found while untangling the module's imports**
 
@@ -1104,7 +1162,15 @@ in the list rather than in a toast, are done, in [CHANGELOG.md](CHANGELOG.md)'s 
 
 Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its item 5.
 
-106. **Ably, changes pushed to the pages and the module instead of polled:** the app publishes each
+106. **Ably, changes pushed to the pages and the module instead of polled.** Planned on 2026-12-25
+     in [docs/plans/batch-18/](docs/plans/batch-18/README.md), whose design and figures, measured on
+     working copies of the app, take the place of those below: in it Ably only says that something
+     changed, none of its scripts are needed, and the module stays as it is. On 2026-12-25 the owner
+     chose the cheaper questions, asked every second while people play, before v1.0, and Ably once
+     enough tables play for it to pay (1A, 2A and 3A there). The first two are done, in
+     [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc. What's left is Ably itself, that plan's third stage
+     ([docs/plans/batch-18/instant.md](docs/plans/batch-18/instant.md)), which would save money from
+     about 13 weekly tables in light play or 8 in heavy. As first designed, the app publishes each
      change to Ably after its database write, rendered for each seat on a channel only that seat's
      token may open, and the pages and the module are told instead of asking. Ably's presence (its
      list of who is connected) replaces the "seen" writes and the heartbeats' writes, though
@@ -1113,11 +1179,11 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its it
      to 14k / 46k to 61k; stage B, with leaner writes, 5k to 7k / 22k to 29k; stage C, with each
      roll as one read and one write and its result and chat line in one batch, 4k to 5k / 13k to
      19k. Each range runs from a session of saves alone, the profile the stand-in drove, to the
-     real-play estimate. These count Prisma calls: if Prisma bills statements (the baseline of
-     item 105, v1.x's item 5), stage A is about 1.3 times as much, and stage C built the plain
-     Prisma way about 28k to 31k at heavy. Under 25k a session at heavy in real play needs stage C,
-     though stage B with item 105's card-edit change comes near it; under 12k at heavy is not robust
-     with any transport, as the writes alone for 2,400 rolls come to about 10k. Since v0.61, these
+     real-play estimate. These count Prisma calls: if Prisma bills statements (the baseline of item
+     105, v1.x's item 5), stage A is about 1.3 times as much, and stage C built the plain Prisma way
+     about 28k to 31k at heavy. Under 25k a session at heavy in real play needs stage C, though
+     stage B with item 105's card-edit change comes near it; under 12k at heavy is not robust with
+     any transport, as the writes alone for 2,400 rolls come to about 10k. Since v0.61, these
      figures leave out what lending added: a player's seat's loans (`seatLoans`), read on each whole
      table read; a guest's loan (`heldLoan`), read at every poll; and the writes of a guest's own
      chat-read mark for a lent character. The design keeps these safeguards:
@@ -1149,13 +1215,14 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its it
      statements come after it, and keep stage C near its figures if statements are billed. The
      vendor and plan, settled on 2026-12-21 on the owner's word: Ably and Prisma Postgres, each on
      its Pro plan the owner already has (Prisma Pro's 10M operations a month), the owner weighing
-     use beyond their own table. The owner's calls still open: the module's rules; the chat-read
-     sign-in change, like item 105's; and whether it comes before or after v1.0. Weighed and not
-     taken: Vercel's Runtime Cache as a shared cache the pages read instead of the database, where
-     two changes at once can overwrite each other, entries are dropped, and on Vercel's free Hobby
-     plan it pauses at its limit, landing near Ably's figures without the push; and Cloudflare
-     Durable Objects (one live copy of each campaign's table, held by Cloudflare), which would go
-     lower (0.3k to 2k) but is the largest rewrite. In batch 18.
+     use beyond their own table. The owner's calls then open are settled by the plan: the module's
+     rules stay, as Ably needs no script; the chat-read mark keeps its sign-in check; and Ably comes
+     once enough tables play (3A). Weighed and not taken: Vercel's Runtime Cache as a shared cache
+     the pages read instead of the database, where two changes at once can overwrite each other,
+     entries are dropped, and on Vercel's free Hobby plan it pauses at its limit, landing near
+     Ably's figures without the push; and Cloudflare Durable Objects (one live copy of each
+     campaign's table, held by Cloudflare), which would go lower (0.3k to 2k) but is the largest
+     rewrite. In batch 18.
 
 Item 107, guest access to another player's character, is done, in [CHANGELOG.md](CHANGELOG.md)'s
 v0.61.0.
@@ -1398,7 +1465,7 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
 
 Items 168 and 169, a long name running off a phone's screen in two notices, and straight apostrophes
 under why there's no sheet and in Not connected, are done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.63.0-rc.
+v0.63.0.
 
 170. **Jest's companions integration file past its timeout under load:**
      `src/features/table/__tests__/game-table.companions.integration.test.tsx`, which batch 17
@@ -1417,7 +1484,7 @@ v0.63.0-rc.
 
 Items 171 and 172, three buttons that ask first and didn't say they open a dialog, and focus dropped
 as the sheet comes under the Magical Recipe Book, are done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.63.0-rc.
+v0.63.0.
 
 173. **Focus after Give back from the lent page is left to the navigation:** a guest's Give back
      from a lent character's page, in its cog or under why there's no sheet, ends the loan and
@@ -1514,7 +1581,7 @@ Item 184, a held part's row showing its damage chip at the spell's own level, is
      6.0.5 does. Found planning item 183 (`docs/plans/batch-22/roll-kinds.md`). In no batch yet.
 
 Item 187, a held spell's later part's own roll sent at the spell's own level, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.63.0.
 
 **Asked for on 2026-12-21, after the last session**
 
@@ -1524,17 +1591,17 @@ Item 188, a constant companion given a second tab when another token of it is pl
 **Found while planning item 188**
 
 Item 189, three rarer setups in which a constant companion still got a second tab, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.63.0.
 
 **Asked for on 2026-12-21, after the last session, about a spell row**
 
 Item 190, a use's result kept under the row it was used from, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.63.0.
 
 **Found while looking into item 190**
 
 Items 191 and 192, a description's roll link that repeats its row's own roll, and a rolling activity
-kept behind the expand, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc.
+kept behind the expand, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.63.0.
 
 **Found while building Batch 22**
 
@@ -1626,12 +1693,12 @@ one box for its creatures and nothing changed in what can be set, is done, in
 203. **A later roll pressed just as its spell ends casts the spell anew:** a held spell's later roll
      that's free only while the spell is held, such as Call Lightning's in Stormy Conditions, goes
      to the game as any use does. Pressed after the concentration has ended in Foundry and before
-     the page hears of it, some three seconds, it's a use of a spell no longer held: a slot is spent
-     and the concentration begins again, though its button said that no slot is spent. "Damage
-     again" spends nothing then. It's been so in an opened row since module 0.61.0; from batch 23
-     the button is under the closed row too (item 192). The app could say with such a use that the
-     spell is held, and the module turn it down where it isn't; the app has the words for that
-     ("that concentration has already ended"). Found reviewing item 192
+     the page hears of it, about a second (up to three on a page at rest), it's a use of a spell no
+     longer held: a slot is spent and the concentration begins again, though its button said that no
+     slot is spent. "Damage again" spends nothing then. It's been so in an opened row since module
+     0.61.0; from batch 23 the button is under the closed row too (item 192). The app could say with
+     such a use that the spell is held, and the module turn it down where it isn't; the app has the
+     words for that ("that concentration has already ended"). Found reviewing item 192
      (`docs/plans/batch-23/later-rolls.md`). In no batch yet.
 204. **A row's number rolls the first kind where the damage its use owes has a choice of kinds:**
      once a use owes damage of a kind the player chooses, such as Spirit Guardians' radiant or
@@ -1648,6 +1715,97 @@ one box for its creatures and nothing changed in what can be set, is done, in
      (`makeUse`, `src/features/sheet/components/character-pane/use-picking.ts`); and no e2e check
      marks dnd5e's copy as the constant companion (`e2e/constant-e2e.mjs`, item 189) or reads a held
      part's own roll (`e2e/summons-e2e.mjs`, part 8b, item 187). In no batch yet.
+
+**Found while planning Batch 18**
+
+206. **What an open page misses until something else changes.** Each of these is written without
+     moving the version a page compares, so the page is told that nothing is new: how far the chat
+     was read on another device (`markChatRead`, `src/db/characters.ts`); whether a character may
+     still write its notes, on an open journal, once it leaves or joins the campaign's list; which
+     character is marked as one's own on an open party sheet, once another is chosen on another
+     device (since batch 18 that moves the version, but an unchanged party sheet is left out of the
+     answer: `getGroupView`, `src/db/party.ts`); and, in the strip of characters also played, a
+     linked character's typed-dice switch, and an ask that waits as Foundry closes. Batch 18 mended
+     two more of the kind (v0.64.0-rc): a character given another actor in another tab; and a party
+     hidden from its players or shown to them, on its open journal at the Gamemaster's seat, where
+     Foundry tells of the party by itself. Where a hello tells of it (`applyHello`,
+     `src/db/campaign-events.ts`), as of a change made while Foundry and the app were out of touch,
+     the page hears of it from the party's journal, which Foundry sends after the hello; but a party
+     with no journal has none to send. That page goes on offering New note, which the app refuses,
+     or stays read only; and where one hidden as usual is shown again so, even a page opened anew
+     says that no player can see it. The page's question could say whether the party was hidden as
+     it last saw it, for `notesResponse` (`src/lib/routes/notes-routes.ts`) to compare with what it
+     has just read, at no more cost; and what a page says of it could go by the party alone, not by
+     its journal's last post too (`withheldOf`, `src/utils/notes/view.ts`). It mended none of the
+     others: a page that asks more often is told the same. Three more last until the page is loaded
+     again, whatever else changes: at the Gamemaster's seat, a character renamed in Foundry keeps
+     its old name in the header, the note and the avatar, as the page has it from when it was loaded
+     (`getGmSeat`, `src/db/seats.ts`); a party hidden from a player, then shown to them again, stays
+     "This party sheet isn't available" on a page left open, and on a panel until it's closed, as
+     its questions stop for good (`usePartySheet`, `src/features/party/hooks/use-party-sheet.ts`);
+     and a second device open at a character that plays nobody is sent the new table once its player
+     has chosen on the first, but goes on showing the choice. All of these are older than batch 18.
+     Two more come with it, at pages that were sent the whole table each time and are now told that
+     nothing is new: what runs out by time alone stays until the next change, such as other
+     characters' news at the page of a character Foundry no longer lists, and a roll the Gamemaster
+     made for a character once it's a day old. Found planning item 106. In no batch yet.
+207. **An answered save that stays on the page:** once the game answers a roll, its result is
+     written first, and then, in no transaction with it, the save that was asked is closed and the
+     campaign's version moved (`recordCommandResult` and `recordRollResult`,
+     `src/db/roll-requests.ts`). Where one of the later writes fails, the open pages aren't told,
+     and nothing makes up for it: the module sends the result again, but the roll is no longer
+     waiting, so nothing more is written. A Gamemaster's roll isn't marked as theirs then either.
+     Rare; read from the code, not tried. Found planning item 106. In no batch yet.
+208. **Two small ones:** rows of the very same millisecond can change places from one read to the
+     next, as each kind is put in order by its time alone. So can two chat messages (`readTable`,
+     `src/db/table.ts`), and two fights that one hello told of, which it writes at one time: where
+     both are under way at once, the one a sheet shows as current can change (`pickCombat`,
+     `src/utils/table-view.ts`; seen in a run of made-up campaigns, rarely); and a server started by
+     `next start` makes two database clients, as `src/clients/prisma.ts` keeps its one across
+     reloads only in development (read, not tried). Found planning item 106. In no batch yet.
+209. **dnd5e 6.1.x in the module's harness:** its runs under dnd5e 6 are at 6.0.5 (`DND5E6_TAG`, the
+     module's `test/pins.env`), and 6.1.2, of 2026-11-26, is the latest release. Its one breaking
+     change, that an activity's message is now set up asynchronously, was read to touch only the
+     harness's stand-ins. Moving the pin is a change to the module's tests alone, with nothing to
+     release. Told to the owner on 2026-12-21, beside item 106's questions. In no batch yet.
+
+**Found while building Batch 18**
+
+210. **Two sentences of the module's documents that app v0.64.0 makes untrue:** its README.md
+     (1488-1489) has Foundry ask the app less "a minute or two after the last page of a campaign in
+     the app closes or goes to the background", and PROTOCOL.md (3389-3391) has the app say `quiet`
+     where no page has asked "for a minute or two": it's a quarter of an hour now
+     (`PLAYERS_PRESENT_FOR`, `src/constants/sending-stone.ts`). No version of the module does
+     anything otherwise for it. To go with the module's next release, as none is made for it alone.
+     In no batch yet.
+211. **A party's side panel and an open journal don't say that they've lost the app.** Where their
+     own question fails or gets no answer, they go on showing what they had, and the journal goes on
+     saying "Up to date with Foundry"; on a phone the panel also covers the page's header, so that
+     with the network gone no "Reconnecting" is in view at all. The panel leaves out the
+     `connection` that `usePartySheet` gives it
+     (`src/features/party/components/party-panel/party-panel.tsx`), which the party's own page
+     shows, and `useNotes` says that it's failing only while it has nothing to show
+     (`src/features/notes/hooks/use-notes.ts`). Both catch up by themselves. Older than batch 18,
+     which made it better: such a question is given up after six seconds, where it hung. The other
+     way about, while a companion's pane is shown, the header goes on saying "Reconnecting" after
+     its table is live again, until the pane has been read again too: 13 seconds in one try, half a
+     minute at most (`pageConnection`, `src/features/table/utils/header.ts`). The pane could be read
+     as soon as its table is answered again, as it is once the table hears of a change
+     (`useCompanionView`). In no batch yet.
+212. **The Gamemaster's own rolls, with two of their Foundry tabs open:** once the tab that said
+     hello last is closed, a roll that the Gamemaster makes from the app waits until the other tab
+     says hello again: 23, 17 and 11 seconds in three tries. Only the last to say it is handed the
+     Gamemaster's rolls and whatever else waits on what a module takes (`claimRollRequests`,
+     `src/db/roll-requests.ts`); a player's plain rolls go to either. Older than batch 18. In no
+     batch yet.
+213. **A line on which every answer takes longer than six seconds:** batch 18's pages give up on a
+     question after six seconds, then twelve and more, and an answer starts that over, so that about
+     every other question is given up on. Such a page says "Reconnecting" more than half the time,
+     and shows a change later than it did: after 20.8 seconds on average, not 13.7, at 13 an answer
+     (worked out in simulated time). Where an answer takes more than 30, nothing new is shown at
+     all, where it still was. `questionSignal` (`src/utils/polling.ts`) could keep, for each of a
+     page's polls, the longer limit that its last answer needed, until one comes within six seconds:
+     an idea, not tried. In no batch yet.
 
 ## v1.0
 
@@ -1686,88 +1844,49 @@ campaigns, their secrets and every flag under it, and installs follow its manife
    Action no longer pushes the end back either (its read passes `disableRefresh`), and the table's
    polls still do. Found planning item 62.
 5. **The quick wins, fewer database calls without a new service** (item 105 before v1.0, moved on
-   2026-11-27, on the owner's word): the owner's figure is 400k to 1M Prisma Postgres operations for
-   a 4-hour session of six. Today's code, measured live against the stand-in Foundry with the real
-   module and projected to 4 hours, makes 207k Prisma calls light and 337k to 367k heavy (five
-   players' tables and the Gamemaster's seat page open all session, a party sheet for an hour; light
-   is 20 rolls a player and one group request an hour, heavy 120 and 10). Of those, about 177k at
-   either profile are asking for news while nothing happens: 77k is the module's wait for commands,
-   held open by the app while it checks the database every second, and 99k the pages' polls that
-   find nothing new. Real play, with about one more change a roll (attack and damage cards, uses
-   spent), combat, more follow reads, and at heavy extra phones, long waits and presence marks from
-   several running copies of the app, is estimated at about 245k light and 415k to 580k heavy. The
-   owner's figures fit code from before v0.48, whose real play projects to about 370k light and 540k
-   to 740k heavy. Since v0.61, a player's whole table read also reads its seat's loans (`seatLoans`,
-   one `characterLoan.findMany`, and up to two more where it has links), and a guest's seat at a
-   lent character's page its loan (`heldLoan`) on every poll: neither is in these figures. Before
-   this is planned, a real session at the table is to be baselined: the Prisma console's count for
-   it against its projection. That can also settle whether Prisma bills SQL statements (about 1.29 a
-   Prisma call, measured) or Prisma calls, as the app has been on the database's pooler since
-   v0.55.0's work went live (through Accelerate a Prisma call was one operation), but only if the
-   app counts its own calls, which it doesn't today; without that count, a baseline may only narrow
-   it. The changes take light from 207k to 68k, and heavy from 337k (367k at most) to 165k (187k at
-   most), projected; in real play about 100k light and 233k heavy, the heavy figure before extra
-   phones and long waits. Each change below gives its saving on top of those before it (light /
-   heavy, projected), then its cost to players:
+   2026-11-27, on the owner's word). Batch 18's first stage did most of it, some of it built
+   otherwise, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc
+   ([docs/plans/batch-18/questions.md](docs/plans/batch-18/questions.md)): the module's wait, a
+   table page's question and its open mark are one statement each; each running copy of the app
+   proves the module's secret once; how far the chat was read is saved at most once a minute; a
+   seat's old rows go at most every ten minutes; and a card's edit that changes nothing the app
+   shows tells nobody. Two parts were turned around on purpose: the app looks for what Foundry
+   should fetch, and a page asks after its own roll, twice as often, not less. What an evening takes
+   now is in [docs/plans/batch-18/](docs/plans/batch-18/README.md), counted in SQL statements, which
+   is what Prisma bills. What's left, each with its cost to players; what they would save was
+   projected from the app before batch 18, and has to be worked out again:
    - The session cookie cache at 15 minutes, not 60 s (`AUTH_CACHE_MAX_AGE=900`, an environment
-     variable read in `src/auth-session.ts`): 2.8k / 2.8k; a session ended elsewhere still reads
-     pages for up to 15 minutes, loosening v0.50's sign-in checks (owner's call).
-   - The module's wait checking the database in one SQL statement (`claimAll` and `holdForCommands`,
-     `src/app/api/bridge/commands/route.ts`): 60.7k / 62.2k; none to players, but the statement must
-     skip commands this game can't take, or while one waits (up to 30 s) every check costs what it
-     does today.
-   - That check every 2 s, not every second (`COMMANDS_CHECK_EVERY`, now 1000 ms, in
-     `src/constants/sending-stone.ts`): 7.2k / 7.2k; a roll reaches Foundry half a second later on
-     average, a second at worst.
-   - The module's secret check remembered 60 s by each running copy of the app (`findEventCampaign`,
-     `src/db/campaigns.ts`): 2.3k / 8.5k; a changed secret still works for up to 60 s.
+     variable read in `src/auth-session.ts`); a session ended elsewhere still reads pages for up to
+     15 minutes, loosening v0.50's sign-in checks (owner's call).
    - The module's heartbeat every 5 minutes, not 30 s, while the game is fetching, gated on the
-     app's `features` (`HEARTBEAT_AFTER`, the module's `scripts/heartbeat.mjs`): 0.5k / 0.5k; an app
-     deployed mid-session is noticed within 5 minutes, not 30 s.
-   - Table status and the Gamemaster's recent rolls in one SQL statement (`getCampaignStatus`,
-     `src/db/table.ts`): 24.0k / 24.0k; none.
+     app's `features` (`HEARTBEAT_AFTER`, the module's `scripts/heartbeat.mjs`), with its
+     `PROTOCOL.md` entry, in a later module release; an app deployed mid-session is noticed within 5
+     minutes, not 30 s.
    - The seat remembered 60 s by each running copy (`getPlayerSeat` and `getGmSeat`,
-     `src/db/seats.ts`): 27.8k / 31.7k; a removed player still sees the table for up to 60 s
-     (owner's call), and from v0.61 so does a guest whose loan has ended, its taken-back page, which
-     waits on the poll's 404, coming up to 60 s late (`heldLoan`, read by `getPlayerSeat`); and
-     another device's typed-dice switch and chat-read mark show up to 60 s late.
+     `src/db/seats.ts`). A table page told that nothing is new looks no seat up any more, so this is
+     left for whole reads and for the questions of a guest's page, a companion's, a party's and a
+     journal's; a removed player still sees the table for up to 60 s (owner's call), and so does a
+     guest whose loan has ended, its taken-back page, which waits on the poll's 404, coming up to 60
+     s late (`heldLoan`, read by `getPlayerSeat`); and another device's typed-dice switch and
+     chat-read mark show up to 60 s late.
    - The page's open mark and the players' present mark written less often (`TABLE_SEEN_EVERY` from
      5 s to 30 s, `OPEN_WITHIN` from 15 s to 75 s and `PLAYERS_SEEN_EVERY` from 30 s to 60 s, in
-     `src/constants/sending-stone.ts`), and the table marked closed as the page closes
-     (`pagehide`): 9.4k / 9.4k; Midi-QOL's saves and the dice asked of a player typing theirs wait
-     up to their full 60 s (`MIDI_PROMPT_WAIT`, the module's `scripts/midi-prompts.mjs`;
-     `DICE_ASK_WAIT`, `scripts/later-dice.mjs`), not about 15, for a page closed without that mark.
-   - The chat-read mark (`markChatReadUpTo`, `src/app/characters/actions.ts`, and from v0.61 a
-     guest's own for a lent character, `markLentChatReadUpTo`, whose writes aren't in these figures)
-     on the cookie cache and written at most every 15 s a page: 3.6k / 22.6k; another device's
-     unread count lags up to 15 s, and the mark leaves v0.50's rule that every Server Action checks
-     the session against the database (`requireCheckedUser`, `src/lib/session.ts`; owner's call).
-   - The 24-hour prune of a seat's rows every 10 minutes, not on every send (`holdCommand`,
-     `src/db/commands.ts`): 0.4k / 2.6k; none.
-   - A followed roll, checked every second (`follow`, `src/utils/lifecycle.ts`), backing off to
-     every 2 s after 5 s and every 5 s after 30 s: nothing at either profile but about 7k in heavy
-     real play; a roll that waits long shows its result up to 5 s late.
-   - The party poll reading the group's access once (`access`, `src/db/party.ts`, now read by
-     `getPartyStatus` and `getGroupView`): 0.1k / 0.5k; none.
+     `src/constants/sending-stone.ts`), and the table marked closed as the page closes (`pagehide`);
+     Midi-QOL's saves and the dice asked of a player typing theirs wait up to their full 60 s
+     (`MIDI_PROMPT_WAIT`, the module's `scripts/midi-prompts.mjs`; `DICE_ASK_WAIT`,
+     `scripts/later-dice.mjs`), not about 15, for a page closed without that mark. Batch 18 left it
+     out for that.
+   - A guest's page at a character lent to them asked in one statement, as its player's own is
+     (`checkPlayerTable`, `src/db/table-check.ts`): it goes by the seat, so each question takes
+     eight statements, where a player's takes one; none to players.
+   - The party poll reading the group's access once (`access`, `src/db/party.ts`, read by
+     `getPartyStatus` and `getGroupView`); none.
    - The companion and notes panes each read in one statement with the seat remembered, and the
      recipe card checking for a change before it reads its view (`getCompanionStatus`,
      `src/db/companions.ts`; `notesResponse`, `src/lib/routes/notes-routes.ts`;
-     `cookbookViewResponse`, `src/lib/routes/cookbook-routes.ts`): from about 82 calls a minute open
-     (measured), 62 and 16 (read from the code), to a projected 22, 22 and 4, outside the profiles;
-     none.
-   - Card edits that change nothing the app shows: making a use or an attack, and then rolling its
-     damage, each set a flag on its card (`storeUse` and `runDamageCommand`, the module's
-     `scripts/command-uses.mjs`), sent as `chat.message.updated` (`onUpdateMessage`,
-     `scripts/chat.mjs`) though the message sent reads neither flag, and each bumps the campaign's
-     version (`applyCampaignEvent`, `src/db/campaign-events.ts`), so every open page reads its table
-     again: about 45 calls an edit in all today. The module could leave them out, or the app skip
-     the bump for a message equal to the one it holds (`changeMessage`, the same file) with no
-     module release. Not measured: the rolls measured were saves, which edit no card. Read from the
-     code, not tried.
-
-   Raw SQL beside Prisma for the two single statements is the owner's call too. About one to two
-   weeks, in the app alone but for the heartbeat and a module-side cure for card edits, each with
-   its `PROTOCOL.md` entry, in a later module release. Item 106 comes after it.
+     `cookbookViewResponse`, `src/lib/routes/cookbook-routes.ts`); none. The card's own poll, every
+     15 s, is also the one that neither gives up a question whose answer doesn't come nor asks as
+     the browser finds its network again.
 
 ## v2.0
 

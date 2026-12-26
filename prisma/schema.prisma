@@ -174,9 +174,10 @@ model Character {
   // When its player last had the chat in view, or another device of theirs did: messages sent
   // after it are unread.
   chatReadAt     DateTime?
-  // When its player's page last asked for its table, at most every few seconds: within the last
-  // few, the character is open in the app, and the Gamemaster's module waits for its answers to
-  // what Midi-QOL asks of it (module 0.27.0). Never the Gamemaster's page's.
+  // When its player's page last asked for its table, or for that of a character lent to them
+  // through it (item 107), at most every few seconds. Within the last few, it's open in the app,
+  // and so is each lent to them through it: the Gamemaster's module waits for their answers to
+  // what Midi-QOL asks of them (module 0.27.0). Never the Gamemaster's page's.
   tableSeenAt    DateTime?
   // Whether its player types in what their own dice show for its rolls, on every device, as they
   // set it in the sheet's settings: offered only while its campaign's game lets them (module 0.32.0).

@@ -1,13 +1,20 @@
 import type { TableRollState } from '@/types/roll'
 
 /** How often to ask after a roll sent to the Gamemaster's game, in milliseconds. */
-export const CHECK_EVERY = 1000
+export const CHECK_EVERY = 500
 
 /**
  * How long to ask after it, in milliseconds: past the time the game has to fetch it and then to
  * answer, so that the app has said where it stands by then.
  */
 export const FOLLOW_FOR = 110_000
+
+/**
+ * A wait and its question that take longer than this, in milliseconds, were held up: the phone
+ * slept, as its clock went on, or the tab was hidden, whose timers may run but once a minute. Awake
+ * and in view, they take half a minute at most (`POLL_MOST_DELAY`).
+ */
+export const ASLEEP_AFTER = 45_000
 
 /**
  * How long to go on asking after a roll the game took too long to make, in milliseconds: an

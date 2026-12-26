@@ -1,6 +1,7 @@
 /**
  * @jest-environment node
  */
+import { Prisma } from '@prisma/client'
 import {
   claimRollRequests,
   createRollRequest,
@@ -44,9 +45,14 @@ import {
   shapedSheet,
 } from '@/mocks/sending-stone'
 import { toCommand } from '@/utils/requests/commands'
-import { prismaMock } from '@/utils/test-utils-node'
+import {
+  prismaMock,
+  queriesMade,
+  runTransactions,
+} from '@/utils/test-utils-node'
 import type { SheetSeat } from '@/types/character'
 import type { RollRequestInput } from '@/types/roll'
+import type { CommandResult } from '@/types/sending-stone'
 
 const NOW = Date.parse('2026-10-09T20:00:00Z')
 
@@ -191,6 +197,9 @@ const asked = (fields: object = {}) => ({
   closedAt: null,
   ...fields,
 })
+
+// A roll of the Gamemaster's is held in one step with its campaign's version (`holdCommand`).
+beforeEach(runTransactions)
 
 describe('db/roll-requests', () => {
   beforeEach(() => {
@@ -1832,8 +1841,10 @@ describe('db/roll-requests', () => {
         },
         data: { status: 'failed', result, completedAt: new Date(NOW) },
       })
-      // It answered nothing the game asked.
-      expect(prismaMock.rollRequest.findFirst).not.toHaveBeenCalled()
+      // Changed on purpose (item 106): whose it was is read first, as only a player's answer that
+      // closed nothing the game asked tells the campaign's pages nothing.
+      expect(prismaMock.rollPrompt.updateMany).not.toHaveBeenCalled()
+      expect(prismaMock.campaign.update).not.toHaveBeenCalled()
     })
 
     it('records hit dice the game spent none of only while they were still to be answered', async () => {
@@ -1951,16 +1962,40 @@ describe('db/roll-requests', () => {
           where: { id: 'c1' },
           data: { version: { increment: 1 } },
         })
+        // Told last, or a page that asks in between would show them unmarked.
+        expect(queriesMade()).toEqual([
+          'rollRequest.updateMany',
+          'rollRequest.findFirst',
+          'chatMessage.updateMany',
+          'campaign.update',
+        ])
       })
 
-      it('leaves its pages be where none was held, or all were marked already', async () => {
+      // Changed on purpose (item 106): once a roll has ended, only the version tells its player's
+      // page of an answer that comes after all, so every answer moves it, whatever it marked.
+      it.each<[string, Partial<CommandResult>]>([
+        ['made, none of its messages held yet', {}],
+        ['not made', { status: 'failed', reason: 'error', messages: [] }],
+        [
+          'of hit dice, late, some of them made before it stopped',
+          {
+            status: 'failed',
+            reason: 'timeout',
+            messages: [],
+            spent: { count: 3, made: 1 },
+          },
+        ],
+      ])("tells its campaign's pages of an answer %s", async (_, fields) => {
         heldAs('gm')
         prismaMock.chatMessage.updateMany.mockResolvedValue({ count: 0 })
 
-        await recordCommandResult('c1', { ...result, status: 'failed' })
+        await recordCommandResult('c1', { ...result, ...fields })
 
-        expect(prismaMock.chatMessage.updateMany).toHaveBeenCalled()
-        expect(prismaMock.campaign.update).not.toHaveBeenCalled()
+        expect(prismaMock.campaign.update).toHaveBeenCalledTimes(1)
+        expect(prismaMock.campaign.update).toHaveBeenCalledWith({
+          where: { id: 'c1' },
+          data: { version: { increment: 1 } },
+        })
       })
 
       it("never marks a player's roll's, whatever its result lists", async () => {
@@ -1979,9 +2014,10 @@ describe('db/roll-requests', () => {
         await recordCommandResult('c1', result)
 
         expect(prismaMock.chatMessage.updateMany).not.toHaveBeenCalled()
+        expect(prismaMock.campaign.update).not.toHaveBeenCalled()
       })
 
-      it('looks nothing up for a roll that made none', async () => {
+      it('marks nothing for a roll that made none', async () => {
         heldAs('gm')
 
         await recordCommandResult('c1', {
@@ -1990,7 +2026,6 @@ describe('db/roll-requests', () => {
           messages: [],
         })
 
-        expect(prismaMock.rollRequest.findFirst).not.toHaveBeenCalled()
         expect(prismaMock.chatMessage.updateMany).not.toHaveBeenCalled()
       })
     })
@@ -2262,9 +2297,11 @@ describe('db/roll-requests', () => {
     })
 
     it.each([
-      ['none has been', null],
-      ['none has been for two minutes', ago(120_000)],
-    ])('tells players are away when %s', async (_name, playersSeenAt) => {
+      ['away where none has been', null, false],
+      // Changed on purpose (item 106): for a quarter of an hour, no longer for two minutes.
+      ['away once none has been for fifteen minutes', ago(900_000), false],
+      ['here for fourteen minutes after the last', ago(840_000), true],
+    ])('tells players are %s', async (_name, playersSeenAt, playersPresent) => {
       prismaMock.campaign.update.mockResolvedValue({
         rollsEnabled: false,
         transfersEnabled: false,
@@ -2286,7 +2323,7 @@ describe('db/roll-requests', () => {
         dishesEnabled: false,
         effectsEnabled: false,
         wildShapeEnabled: false,
-        playersPresent: false,
+        playersPresent,
       })
     })
   })
@@ -2294,36 +2331,24 @@ describe('db/roll-requests', () => {
   describe('noteTableOpen', () => {
     it("notes a character's table open at most once every five seconds, in the database", async () => {
       await noteTableOpen('char-seen')
-      // With every character lent to its player through it (item 107), under one AND with the
-      // throttle's own OR, neither overwriting the other.
-      expect(prismaMock.character.updateMany).toHaveBeenCalledWith({
-        where: {
-          AND: [
-            {
-              OR: [
-                { id: 'char-seen' },
-                { loan: { is: { guestCharacterId: 'char-seen' } } },
-              ],
-            },
-            {
-              OR: [{ tableSeenAt: null }, { tableSeenAt: { lt: ago(5000) } }],
-            },
-          ],
-        },
+      // By its id, one statement: one lent to its player counts by this row too (`tableOpen`).
+      expect(prismaMock.character.update).toHaveBeenCalledWith({
+        where: { id: 'char-seen' },
         data: { tableSeenAt: new Date(NOW) },
+        select: { id: true },
       })
 
       jest.setSystemTime(NOW + 4900)
       await noteTableOpen('char-seen')
-      expect(prismaMock.character.updateMany).toHaveBeenCalledTimes(1)
+      expect(prismaMock.character.update).toHaveBeenCalledTimes(1)
 
       await noteTableOpen('char-other')
-      expect(prismaMock.character.updateMany).toHaveBeenCalledTimes(2)
+      expect(prismaMock.character.update).toHaveBeenCalledTimes(2)
 
       jest.setSystemTime(NOW + 5000)
       await noteTableOpen('char-seen')
-      expect(prismaMock.character.updateMany).toHaveBeenCalledTimes(3)
-      expect(prismaMock.character.updateMany).toHaveBeenLastCalledWith(
+      expect(prismaMock.character.update).toHaveBeenCalledTimes(3)
+      expect(prismaMock.character.update).toHaveBeenLastCalledWith(
         expect.objectContaining({
           data: { tableSeenAt: new Date(NOW + 5000) },
         }),
@@ -2347,7 +2372,17 @@ describe('db/roll-requests', () => {
         where: {
           campaignId: 'c1',
           actorId: { not: null },
-          tableSeenAt: { gt: ago(15_000) },
+          OR: [
+            { tableSeenAt: { gt: ago(15_000) } },
+            // One lent to another player, by that player's own character's page (item 107).
+            {
+              loan: {
+                is: {
+                  guestCharacter: { is: { tableSeenAt: { gt: ago(15_000) } } },
+                },
+              },
+            },
+          ],
         },
         orderBy: { actorId: 'asc' },
         take: 200,
@@ -2359,25 +2394,35 @@ describe('db/roll-requests', () => {
   describe('notePlayersSeen', () => {
     it('notes players present at most once every half minute', async () => {
       await notePlayersSeen('c-seen')
-      expect(prismaMock.campaign.updateMany).toHaveBeenCalledWith({
-        where: {
-          id: 'c-seen',
-          OR: [{ playersSeenAt: null }, { playersSeenAt: { lt: ago(30_000) } }],
-        },
+      expect(prismaMock.campaign.update).toHaveBeenCalledWith({
+        where: { id: 'c-seen' },
         data: { playersSeenAt: new Date(NOW) },
+        select: { id: true },
       })
 
       jest.setSystemTime(NOW + 29_000)
       await notePlayersSeen('c-seen')
-      expect(prismaMock.campaign.updateMany).toHaveBeenCalledTimes(1)
+      expect(prismaMock.campaign.update).toHaveBeenCalledTimes(1)
 
       await notePlayersSeen('c-other')
-      expect(prismaMock.campaign.updateMany).toHaveBeenCalledTimes(2)
+      expect(prismaMock.campaign.update).toHaveBeenCalledTimes(2)
 
       jest.setSystemTime(NOW + 30_000)
       await notePlayersSeen('c-seen')
-      expect(prismaMock.campaign.updateMany).toHaveBeenCalledTimes(3)
+      expect(prismaMock.campaign.update).toHaveBeenCalledTimes(3)
     })
+  })
+
+  it('notes neither a character nor a campaign deleted meanwhile, which is no failure', async () => {
+    const gone = new Prisma.PrismaClientKnownRequestError('Not found', {
+      code: 'P2025',
+      clientVersion: '6',
+    })
+    prismaMock.character.update.mockRejectedValueOnce(gone)
+    prismaMock.campaign.update.mockRejectedValueOnce(gone)
+
+    await expect(noteTableOpen('char-gone')).resolves.toBeUndefined()
+    await expect(notePlayersSeen('c-gone')).resolves.toBeUndefined()
   })
 })
 

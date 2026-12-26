@@ -1,4 +1,7 @@
-/** Run a database step, logging a failure, for the caller to answer with a retryable 500. */
+/**
+ * Run a database step, logging a failure, for the caller to answer with a retryable 500, or to
+ * carry on where nothing waits on it.
+ */
 export async function attempt<T>(
   step: () => Promise<T>,
   failure: string,

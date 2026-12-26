@@ -5,8 +5,13 @@ import {
   PROMPT_NOTICE_FOR,
   ROLLS_KEPT_FOR,
 } from '@/constants/sending-stone'
-import { companionDiceAsks, openDiceAsks, viewDiceAsks } from '@/db/dice-asks'
-import { seatLoans } from '@/db/loans'
+import {
+  companionDiceAsks,
+  openAsks,
+  openDiceAsks,
+  viewDiceAsks,
+} from '@/db/dice-asks'
+import { loansOf, seatLoans } from '@/db/loans'
 import { coinsAvailable } from '@/utils/coins'
 import { companionAsks } from '@/utils/companion-asks'
 import { companionRoster, tableCompanion } from '@/utils/companions'
@@ -39,7 +44,7 @@ import {
 } from '@/utils/table-view'
 import { transfersAvailable } from '@/utils/transfers'
 import { wildShapeAvailable } from '@/utils/wild-shape'
-import type { CampaignStatus } from './types'
+import type { CampaignStatus, CountedCampaign } from './types'
 import type { SheetSeat } from '@/types/character'
 import type { AlsoLink, LoanLink } from '@/types/loans'
 import type {
@@ -54,6 +59,9 @@ import type {
 import type { TableView, Viewer } from '@/types/table'
 import type { HeldRollRequest } from '@/utils/requests/types'
 import type { Prisma } from '@prisma/client'
+
+/** What a view says of loans where there are none. */
+const NO_LOANS: Awaited<ReturnType<typeof seatLoans>> = { links: [] }
 
 /** The most recent chat messages shown. */
 export const MESSAGE_LIMIT = 100
@@ -141,6 +149,18 @@ export const rollsSelect = {
   removalsEnabled: true,
 } as const
 
+/** What a campaign's status is worked out from (`statusOf`), beside the Gamemaster's rolls. */
+export const statusSelect = {
+  version: true,
+  lastSeenAt: true,
+  ...rollsSelect,
+  favoritesEnabled: true,
+  effectsEnabled: true,
+  wildShapeEnabled: true,
+  hitPointsEnabled: true,
+  coinsEnabled: true,
+} as const satisfies Prisma.CampaignSelect
+
 /**
  * The status of a seat's campaign, to tell cheaply whether a viewer is up to date.
  * @returns Version 0, not live, while the character is in no campaign.
@@ -169,16 +189,7 @@ export async function getCampaignStatus(
   const [campaign, made] = await Promise.all([
     prisma.campaign.findUnique({
       where: { id: seat.campaignId },
-      select: {
-        version: true,
-        lastSeenAt: true,
-        ...rollsSelect,
-        favoritesEnabled: true,
-        effectsEnabled: true,
-        wildShapeEnabled: true,
-        hitPointsEnabled: true,
-        coinsEnabled: true,
-      },
+      select: statusSelect,
     }),
     gmRolls
       ? prisma.rollRequest.findMany({
@@ -189,6 +200,21 @@ export async function getCampaignStatus(
         })
       : [],
   ])
+  return statusOf(seat, campaign, made, now)
+}
+
+/**
+ * Where a seat stands with its campaign, worked out from what was read of it: by its seat
+ * (`getCampaignStatus`), or by a page's check, which looks no seat up (src/db/table-check.ts).
+ * @param seat - Who asks. Of its actor, only whether it has one matters.
+ * @param made - The Gamemaster's rolls its player is shown, newest first.
+ */
+export function statusOf(
+  seat: Pick<SheetSeat, 'role' | 'actorId' | 'manualDice'>,
+  campaign: Prisma.CampaignGetPayload<{ select: typeof statusSelect }> | null,
+  made: Parameters<typeof gmRollsKey>[0],
+  now: number,
+): CampaignStatus {
   const gmRollsKeyNow = gmRollsKey(made, now)
   return {
     version: campaign?.version ?? 0,
@@ -236,6 +262,30 @@ export async function getCampaignStatus(
   }
 }
 
+/** Saves the game asks still open: Midi-QOL's a while after their time runs out. */
+const promptsOpen = (now: number) =>
+  ({
+    closedAt: null,
+    expiresAt: { gt: new Date(now - MIDI_PROMPT_GRACE) },
+  }) satisfies Prisma.RollPromptWhereInput
+
+/** The saves a view may show of a campaign's: those still open, and those that closed just now. */
+function promptsShown(
+  campaignId: string,
+  now: number,
+): Prisma.RollPromptWhereInput {
+  return {
+    campaignId,
+    OR: [
+      promptsOpen(now),
+      {
+        closedAt: { gt: new Date(now - PROMPT_NOTICE_FOR) },
+        closedReason: { in: ['rolled', 'expired'] },
+      },
+    ],
+  }
+}
+
 /**
  * The saves the game asks of one of a campaign's characters, or from module 0.41.0 of a companion
  * by its key, as its view shows them: those still open, Midi-QOL's a while after their time runs
@@ -243,20 +293,7 @@ export async function getCampaignStatus(
  */
 export function heldPrompts(campaignId: string, actorId: string, now: number) {
   return prisma.rollPrompt.findMany({
-    where: {
-      campaignId,
-      actorId,
-      OR: [
-        {
-          closedAt: null,
-          expiresAt: { gt: new Date(now - MIDI_PROMPT_GRACE) },
-        },
-        {
-          closedAt: { gt: new Date(now - PROMPT_NOTICE_FOR) },
-          closedReason: { in: ['rolled', 'expired'] },
-        },
-      ],
-    },
+    where: { ...promptsShown(campaignId, now), actorId },
     orderBy: { openedAt: 'asc' },
     select: {
       promptId: true,
@@ -275,12 +312,7 @@ export function heldPrompts(campaignId: string, actorId: string, now: number) {
  */
 function openPrompts(campaignId: string, actorIds: string[], now: number) {
   return prisma.rollPrompt.findMany({
-    where: {
-      campaignId,
-      actorId: { in: actorIds },
-      closedAt: null,
-      expiresAt: { gt: new Date(now - MIDI_PROMPT_GRACE) },
-    },
+    where: { campaignId, actorId: { in: actorIds }, ...promptsOpen(now) },
     orderBy: { openedAt: 'asc' },
     select: { actorId: true, data: true, expiresAt: true },
   })
@@ -322,6 +354,28 @@ const TABLE_CAMPAIGN = {
 } as const
 
 /**
+ * What a table shows only now and then, for its campaign's own read to count in the same statement,
+ * so that each is read only where there is any. A count may say too much, as of another character's
+ * saves, whose read then finds none; never too little, so each is of all its reads would find, at
+ * the same moment as they ask. What a seat is never shown isn't counted: at the Gamemaster's, none
+ * of the last three; and none of the Gamemaster's rolls for a character that plays nobody yet, as a
+ * count with nothing asked of it would be of everyone's.
+ */
+function countsFor(seat: SheetSeat, campaignId: string, now: number) {
+  const gmRolls = gmRollsOf(seat, now)
+  const loans = loansOf(seat)
+  return {
+    combats: true,
+    rollPrompts: { where: promptsShown(campaignId, now) },
+    ...(gmRolls && { rollRequests: { where: gmRolls } }),
+    ...(seat.role === 'player' && {
+      diceAsks: { where: openAsks(campaignId, now) },
+    }),
+    ...(loans && { loans: { where: loans } }),
+  } satisfies Prisma.CampaignCountOutputTypeSelect
+}
+
+/**
  * The encounters a character's view reads (item 36): its own under way, else the campaign's, for
  * its sheet; and every one under way the Combat tab shows, the seat's own first.
  * @param combats - Every combat held for the campaign, most recently changed first.
@@ -350,6 +404,10 @@ function encountersOf(
  * A character's view of its campaign: the chat its player may read, the encounter under way, and
  * its own sheet. The Gamemaster at its sheet (#156) sees the same, as its player does, but never
  * their place in the chat. The caller must already have resolved the seat for the signed-in user.
+ *
+ * Its version is the campaign's as first read, by the statement that also counts what else there is
+ * to read (`countsFor`): anything that comes after it has a later version, which the page finds at
+ * its next question.
  * @param seat - Who is at the sheet.
  * @param known - What the viewer already has: the sheet of this version is left out.
  */
@@ -357,10 +415,14 @@ export async function getTableView(
   seat: SheetSeat,
   known: { sheetVersion?: string } = {},
 ): Promise<TableView> {
+  const now = Date.now()
   const campaign = seat.campaignId
     ? await prisma.campaign.findUnique({
         where: { id: seat.campaignId },
-        select: TABLE_CAMPAIGN,
+        select: {
+          ...TABLE_CAMPAIGN,
+          _count: { select: countsFor(seat, seat.campaignId, now) },
+        },
       })
     : undefined
   if (!campaign) {
@@ -380,21 +442,23 @@ export async function getTableView(
   )
   const own = ownCompanions(seat, companions)
   const rolls = seatRolls(seat, campaign)
-  const now = Date.now()
   const [
-    [messages, combats, sheet, prompts, made, asked, diceAsks, diceAsked],
+    messages,
+    combats,
+    sheet,
+    prompts,
+    made,
+    asked,
+    diceAsks,
+    diceAsked,
     loans,
-  ] = await Promise.all([
-    readTable(seat, campaign.id, viewer, own, rolls, now),
-    // A player's other characters, from item 107: none read at the Gamemaster's seat.
-    seatLoans(seat),
-  ])
+  ] = await readTable(seat, campaign, viewer, own, rolls, now)
   const sheetVersion = sheet?.updatedAt.toISOString()
   // The game's names for its abilities and skills, as the seat's sheet, read already, has them.
   const names = gameNames(sheet?.data as unknown as CharacterSheet | undefined)
   const [heals, alsoPlaying] = await Promise.all([
     healingUses(made, seat),
-    linksWithNews(loans.links, campaign.id, rolls, combats, names, now),
+    linksWithNews(loans.links, campaign, rolls, combats, names, now),
   ])
   const waiting = companionAsks(asked, now, diceAsked, names)
 
@@ -474,7 +538,7 @@ export async function getTableView(
  */
 async function linksWithNews(
   links: LoanLink[],
-  campaignId: string,
+  { id: campaignId, _count: there }: CountedCampaign,
   rolls: ReturnType<typeof seatRolls>,
   combats: { data: unknown }[],
   names: GameNames,
@@ -485,14 +549,14 @@ async function linksWithNews(
     seesDiceAsks({ role: 'player', manualDice }, rolls.rollsToTable),
   )
   const [prompts, diceAsked] = await Promise.all([
-    rolls.rollFeatures.includes('prompts')
+    there.rollPrompts && rolls.rollFeatures.includes('prompts')
       ? openPrompts(
           campaignId,
           links.map(({ actorId }) => actorId),
           now,
         )
       : [],
-    typing.length > 0
+    there.diceAsks && typing.length > 0
       ? openDiceAsks(
           campaignId,
           typing.map(({ actorId }) => actorId),
@@ -549,12 +613,13 @@ function helpModule(campaign: {
 /**
  * What a table shows, read at once: the chat the seat may read, the combats, its sheet, the saves
  * the game asks of the character, the Gamemaster's rolls as it its player is shown, those its game
- * asks of its companions, and from module 0.44.0 the dice its game asks its player for, its own
- * and in its companions' runs.
+ * asks of its companions, from module 0.44.0 the dice its game asks its player for, its own and in
+ * its companions' runs, and from item 107 its loans. But for the chat and the sheet, each only
+ * where the campaign's read counted any (`countsFor`).
  */
 function readTable(
   seat: SheetSeat,
-  campaignId: string,
+  { id: campaignId, _count: there }: CountedCampaign,
   viewer: Viewer,
   own: CompanionEntry[],
   rolls: ReturnType<typeof seatRolls>,
@@ -563,10 +628,11 @@ function readTable(
   const features: string[] = rolls.rollFeatures
   // The saves the game asks of the character, while it takes their answers; and from module
   // 0.41.0, whether it asks any of its companions', which their own views show.
-  const prompted = viewer.actorId && features.includes('prompts')
+  const prompted =
+    !!there.rollPrompts && viewer.actorId && features.includes('prompts')
   const companionsAsked =
     !!prompted && features.includes('companionPrompts') && own.length > 0
-  const gmRolls = gmRollsOf(seat, now)
+  const gmRolls = there.rollRequests ? gmRollsOf(seat, now) : undefined
   return Promise.all([
     prisma.chatMessage.findMany({
       where: {
@@ -581,11 +647,13 @@ function readTable(
       take: MESSAGE_LIMIT,
       select: { messageId: true, data: true, byGm: true },
     }),
-    prisma.combat.findMany({
-      where: { campaignId },
-      orderBy: { updatedAt: 'desc' },
-      select: { data: true },
-    }),
+    there.combats
+      ? prisma.combat.findMany({
+          where: { campaignId },
+          orderBy: { updatedAt: 'desc' },
+          select: { data: true },
+        })
+      : [],
     viewer.actorId
       ? prisma.actorSheet.findUnique({
           where: {
@@ -622,12 +690,16 @@ function readTable(
           now,
         )
       : [],
-    viewDiceAsks(seat, rolls.rollsToTable, now),
-    companionDiceAsks(
-      seat,
-      own.map(({ key }) => key),
-      rolls.rollsToTable,
-      now,
-    ),
+    there.diceAsks ? viewDiceAsks(seat, rolls.rollsToTable, now) : {},
+    there.diceAsks
+      ? companionDiceAsks(
+          seat,
+          own.map(({ key }) => key),
+          rolls.rollsToTable,
+          now,
+        )
+      : [],
+    // A player's other characters, from item 107: none at the Gamemaster's seat.
+    there.loans ? seatLoans(seat) : NO_LOANS,
   ])
 }

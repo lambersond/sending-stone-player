@@ -312,7 +312,7 @@ check(true, 'and the description loads in the panel again')
 await panel.getByRole('tab', { name: 'Inventory' }).click()
 
 part('7. live')
-const poll = 3000
+const poll = 1000
 item(company, 'lantern', 'loot', 'Hooded Lantern')
 let at = Date.now()
 await Hooks.callAll('createItem', company.items.get('lantern'), {}, 'gm')

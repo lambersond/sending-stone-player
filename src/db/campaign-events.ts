@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import prisma from '@/clients/prisma'
 import { MIDI_PROMPT_WAIT, ROLL_ANSWER_WITHIN } from '@/constants/sending-stone'
 import { clearChat } from '@/db/chat'
@@ -23,6 +24,7 @@ import { companionRoster } from '@/utils/companions'
 import { asksLaterDice } from '@/utils/dice-asks'
 import { helloCampaignData, helloCompanionData } from '@/utils/hello-features'
 import { takesInitiativeAnywhere } from '@/utils/initiative'
+import { hiddenFromPlayers } from '@/utils/party'
 import { groupRoster } from '@/utils/roster'
 import { isRestoringModule } from '@/utils/sheet-counters'
 import { sortTurnOrder } from '@/utils/turn-order'
@@ -101,13 +103,8 @@ export async function applyCampaignEvent(
   // A journal's notes are drawn first: a large book's drawing would outlast the transaction.
   const drawings = await drawAhead(campaignId, event)
   return prisma.$transaction(async tx => {
-    const lacksTexts = await apply(event, {
-      tx,
-      campaignId,
-      session,
-      sentAt,
-      drawings,
-    })
+    const applying: Applying = { tx, campaignId, session, sentAt, drawings }
+    const lacksTexts = await apply(event, applying)
     const now = new Date()
     await tx.campaign.update({
       where: { id: campaignId },
@@ -116,9 +113,8 @@ export async function applyCampaignEvent(
         title: campaign.title,
         worldId: world.id,
         worldTitle: world.title,
-        ...(!VERSION_SILENT.has(event.type) && {
-          version: { increment: 1 },
-        }),
+        ...(!VERSION_SILENT.has(event.type) &&
+          !applying.nothingNew && { version: { increment: 1 } }),
         lastEventAt: now,
         lastSeenAt: now,
         // The campaign's state is now this session's.
@@ -136,6 +132,8 @@ type Applying = {
   session: string
   sentAt: string
   drawings?: JournalDrawings
+  /** Set by a handler that found all it was sent held already: no page has anything new to show. */
+  nothingNew?: boolean
 }
 
 /** Each event type's payload, a type that shares its union member with others included. */
@@ -278,12 +276,26 @@ async function keepMessage(
 /**
  * A message changed. An update is an upsert, as a blind roll the Gamemaster reveals arrives as one;
  * but one posted before the chat was cleared changes only what's still held (v0.44), so a dish card
- * cleared stays cleared once its Gamemaster serves it or sets it aside.
+ * cleared stays cleared once its Gamemaster serves it or sets it aside. One that leaves the message
+ * as it's held, as where only what the module leaves out of it changed, is nothing new.
  */
 async function changeMessage(
   { message }: EventData['chat.message.updated'],
-  { tx, campaignId, session }: Applying,
+  applying: Applying,
 ): Promise<boolean> {
+  const { tx, campaignId, session } = applying
+  const held = await tx.chatMessage.findUnique({
+    where: { campaignMessage: { campaignId, messageId: message.id } },
+    select: HELD_MESSAGE,
+  })
+  if (
+    held &&
+    saysTheSame(held, message) &&
+    (held.byGm || !(await madeForGm(tx, campaignId, message, session)))
+  ) {
+    applying.nothingNew = true
+    return false
+  }
   const campaign = await tx.campaign.findUnique({
     where: { id: campaignId },
     select: { chatClearedAt: true },
@@ -292,6 +304,31 @@ async function changeMessage(
     heldOnly: postedBeforeClear(message.timestamp, campaign?.chatClearedAt),
   })
   return false
+}
+
+/** What a message is held as, for `saysTheSame` and whether it's the Gamemaster's already. */
+const HELD_MESSAGE = {
+  sentAt: true,
+  public: true,
+  readers: true,
+  data: true,
+  byGm: true,
+} as const satisfies Prisma.ChatMessageSelect
+
+/** Whether a message held says all it's sent as now, whatever the order of its keys. */
+function saysTheSame(
+  held: Prisma.ChatMessageGetPayload<{ select: typeof HELD_MESSAGE }>,
+  message: SerializedMessage,
+): boolean {
+  const { sentAt, readers, data, ...fields } = messageFields(message)
+  // As it would be stored: what's left undefined isn't.
+  const stored = JSON.stringify(data)
+  return (
+    held.sentAt.getTime() === sentAt.getTime() &&
+    held.public === fields.public &&
+    isDeepStrictEqual(held.readers, readers) &&
+    isDeepStrictEqual(held.data, JSON.parse(stored))
+  )
 }
 
 /** A combat made, started, turned or changed: its snapshot held, in place of any before. */
@@ -654,10 +691,20 @@ async function saveGroup(
   })
   const roster = groupRoster(held?.groups)
   const entry = groupRosterEntry(group)
+  const before = roster.find(({ id }) => id === group.id)
+  // The journal of a party that no player can see can't be changed, and an open journal goes by a
+  // version of its own. Foundry posts the journal apart, before this or after: a page that read it
+  // between the two hears here that what may be done in it is no longer the same.
+  if (before && hiddenFromPlayers(before) !== hiddenFromPlayers(group)) {
+    await tx.journalBook.updateMany({
+      where: { campaignId, kind: 'party', actorId: group.id },
+      data: { version: { increment: 1 } },
+    })
+  }
   await tx.campaign.update({
     where: { id: campaignId },
     data: {
-      groups: roster.some(({ id }) => id === group.id)
+      groups: before
         ? roster.map(listed =>
             listed.id === group.id ? entry : toJson(listed),
           )
@@ -715,6 +762,16 @@ function rosterEntry(character: ConnectedCharacter) {
   return toJson(entry)
 }
 
+/** What a chat message is stored as, but for whose roll made it. */
+function messageFields(message: SerializedMessage) {
+  return {
+    sentAt: new Date(message.timestamp),
+    public: message.audience.public,
+    readers: message.audience.characters,
+    data: toJson(message),
+  }
+}
+
 /**
  * A chat message as the module now serializes it, marked as made for the Gamemaster's roll as a
  * character (#156) where this app knows it was (`madeForGm`). Once marked, it stays marked,
@@ -729,12 +786,7 @@ async function saveMessage(
   session: string,
   { heldOnly = false } = {},
 ) {
-  const fields = {
-    sentAt: new Date(message.timestamp),
-    public: message.audience.public,
-    readers: message.audience.characters,
-    data: toJson(message),
-  }
+  const fields = messageFields(message)
   const byGm = await madeForGm(tx, campaignId, message, session)
   const update = { ...fields, ...(byGm && { byGm: true }) }
   if (heldOnly) {

@@ -1,7 +1,11 @@
 import { act, renderHook } from '@testing-library/react'
 import { useRouter } from 'next/navigation'
 import { usePartySheet } from './use-party-sheet'
-import { POLL_INTERVAL } from '@/constants/polling'
+import {
+  POLL_BUSY_FOR,
+  POLL_BUSY_INTERVAL,
+  POLL_INTERVAL,
+} from '@/constants/polling'
 import { advance, respond } from '@/utils/test-utils'
 import type { PartyView } from '@/types/party'
 
@@ -58,7 +62,7 @@ describe('hooks/use-party-sheet', () => {
       state: 'ready',
       connection: 'live',
     })
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
 
     expect(fetch).toHaveBeenCalledWith(
       `${API}?version=3&live=1&sheet=2026-10-19T12%3A00%3A00.000Z`,
@@ -72,11 +76,11 @@ describe('hooks/use-party-sheet', () => {
     jest.mocked(fetch).mockResolvedValueOnce(respond(200, newer))
     const { result } = renderHook(() => usePartySheet(API, initial))
 
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
 
     expect(result.current.view).toEqual({ ...newer, sheet })
     jest.mocked(fetch).mockResolvedValueOnce(respond(204))
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       `${API}?version=4&live=0&sheet=2026-10-19T12%3A00%3A00.000Z`,
       expect.anything(),
@@ -89,13 +93,13 @@ describe('hooks/use-party-sheet', () => {
       .mockResolvedValueOnce(respond(200, { ...initial, version: 4 }))
     renderHook(() => usePartySheet(API, { ...initial, moves: {} }))
 
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       `${API}?version=3&live=1&moves=1&sheet=2026-10-19T12%3A00%3A00.000Z`,
       expect.anything(),
     )
     jest.mocked(fetch).mockResolvedValueOnce(respond(204))
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(fetch).toHaveBeenLastCalledWith(
       `${API}?version=4&live=1&sheet=2026-10-19T12%3A00%3A00.000Z`,
       expect.anything(),
@@ -112,7 +116,7 @@ describe('hooks/use-party-sheet', () => {
     jest.mocked(fetch).mockResolvedValueOnce(respond(200, changed))
     const { result } = renderHook(() => usePartySheet(API, initial))
 
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(result.current.view).toEqual(changed)
 
     const withheld = {
@@ -123,7 +127,7 @@ describe('hooks/use-party-sheet', () => {
       withheld: { reason: 'tooLarge' as const },
     }
     jest.mocked(fetch).mockResolvedValueOnce(respond(200, withheld))
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(result.current.view).toEqual(withheld)
     expect(result.current.view).not.toHaveProperty('sheet', sheet)
   })
@@ -151,9 +155,9 @@ describe('hooks/use-party-sheet', () => {
     jest.mocked(fetch).mockResolvedValueOnce(respond(404))
     const { result } = renderHook(() => usePartySheet(API, initial))
 
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(result.current.state).toBe('gone')
-    await advance(POLL_INTERVAL * 5)
+    await advance(POLL_BUSY_INTERVAL * 5)
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(refresh).not.toHaveBeenCalled()
   })
@@ -162,7 +166,7 @@ describe('hooks/use-party-sheet', () => {
     jest.mocked(fetch).mockResolvedValueOnce(respond(401))
     const { result } = renderHook(() => usePartySheet(API, initial))
 
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(refresh).toHaveBeenCalledTimes(1)
     // Nothing was taken away in Foundry: the sheet stays as it was until the page is rendered
     // again.
@@ -171,7 +175,7 @@ describe('hooks/use-party-sheet', () => {
       state: 'ready',
       connection: 'live',
     })
-    await advance(POLL_INTERVAL * 5)
+    await advance(POLL_BUSY_INTERVAL * 5)
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
@@ -183,14 +187,33 @@ describe('hooks/use-party-sheet', () => {
       .mockResolvedValueOnce(respond(204))
     const { result } = renderHook(() => usePartySheet(API, initial))
 
-    await advance(POLL_INTERVAL)
+    await advance(POLL_BUSY_INTERVAL)
     expect(result.current.connection).toBe('reconnecting')
     expect(result.current.view).toBe(initial)
-    await advance(POLL_INTERVAL * 2)
+    await advance(POLL_BUSY_INTERVAL * 2)
     expect(fetch).toHaveBeenCalledTimes(2)
-    await advance(POLL_INTERVAL * 4)
+    await advance(POLL_BUSY_INTERVAL * 4)
     expect(fetch).toHaveBeenCalledTimes(3)
     expect(result.current.connection).toBe('live')
+  })
+
+  it('asks at once as the browser finds its network again, its waits starting over', async () => {
+    jest.mocked(fetch).mockRejectedValue(new Error('offline'))
+    const { unmount } = renderHook(() => usePartySheet(API, initial))
+    // Asked, in vain, at 1, 3 and 7 seconds: next at 15.
+    await advance(POLL_BUSY_INTERVAL * 7)
+    expect(fetch).toHaveBeenCalledTimes(3)
+
+    await act(async () => {
+      globalThis.dispatchEvent(new Event('online'))
+    })
+    expect(fetch).toHaveBeenCalledTimes(4)
+    await advance(POLL_BUSY_INTERVAL * 2)
+    expect(fetch).toHaveBeenCalledTimes(5)
+
+    unmount()
+    globalThis.dispatchEvent(new Event('online'))
+    expect(fetch).toHaveBeenCalledTimes(5)
   })
 
   it('waits while the page is in the background, and catches up once it is back', async () => {
@@ -198,7 +221,7 @@ describe('hooks/use-party-sheet', () => {
     jest.mocked(fetch).mockResolvedValue(respond(204))
     renderHook(() => usePartySheet(API, initial))
 
-    await advance(POLL_INTERVAL * 3)
+    await advance(POLL_BUSY_INTERVAL * 3)
     expect(fetch).not.toHaveBeenCalled()
 
     visibility = 'visible'
@@ -208,11 +231,54 @@ describe('hooks/use-party-sheet', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
+  it('asks every three seconds once five minutes have passed with no other version, and each second again once one comes', async () => {
+    jest.mocked(fetch).mockResolvedValue(respond(204))
+    renderHook(() => usePartySheet(API, initial))
+    await advance(POLL_BUSY_FOR)
+    jest.mocked(fetch).mockClear()
+
+    // Sent the whole view with the version it had, it goes on resting.
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(200, { ...initial, live: false }))
+    await advance(POLL_INTERVAL * 2)
+    expect(fetch).toHaveBeenCalledTimes(2)
+
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(200, { ...initial, version: 4 }))
+    await advance(POLL_INTERVAL + POLL_BUSY_INTERVAL * 3)
+    expect(fetch).toHaveBeenCalledTimes(6)
+  })
+
+  it('asks each second again as the page is shown again, though a question was on its way', async () => {
+    jest.mocked(fetch).mockResolvedValue(respond(204))
+    renderHook(() => usePartySheet(API, initial))
+    await advance(POLL_BUSY_FOR)
+    let answer: ((response: Response) => void) | undefined
+    jest.mocked(fetch).mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          answer = resolve
+        }),
+    )
+    await advance(POLL_INTERVAL)
+    jest.mocked(fetch).mockClear()
+
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      answer?.(respond(204))
+    })
+    expect(fetch).not.toHaveBeenCalled()
+    await advance(POLL_BUSY_INTERVAL * 3)
+    expect(fetch).toHaveBeenCalledTimes(3)
+  })
+
   it('stops asking once it is gone from the page', async () => {
     const { unmount } = renderHook(() => usePartySheet(API, initial))
 
     unmount()
-    await advance(POLL_INTERVAL * 3)
+    await advance(POLL_BUSY_INTERVAL * 3)
     expect(fetch).not.toHaveBeenCalled()
   })
 })

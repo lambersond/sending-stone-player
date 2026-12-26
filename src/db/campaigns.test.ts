@@ -25,6 +25,8 @@ import { prismaMock, queriesMade } from '@/utils/test-utils-node'
 jest.mock('@/lib/campaign-secret', () => ({
   generateInviteCode: () => 'fresh-invite-code',
   hashSecret: async (secret: string) => `hash:${secret}`,
+  proveSecret: async (secret: string, hash: string) =>
+    hash === `hash:${secret}`,
   verifySecret: jest.fn(
     async (secret: string, hash: string) => hash === `hash:${secret}`,
   ),
@@ -1036,6 +1038,8 @@ describe('db/campaigns', () => {
         select: { id: true, secretHash: true, helloSession: true },
       })
       expect(prismaMock.campaign.findMany).not.toHaveBeenCalled()
+      // The secret goes with every post, so it's worked out in full only once (`proveSecret`).
+      expect(verifySecret).not.toHaveBeenCalled()
     })
 
     it('binds the campaign set up with its title on its first event', async () => {

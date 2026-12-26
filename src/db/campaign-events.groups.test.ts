@@ -5,6 +5,7 @@ import {
   GROUP_TEXTS,
   groupEntry,
   groupSheet,
+  PARTY,
   roster,
 } from '@/mocks/sending-stone'
 import { parseGameEvent } from '@/schemas/sending-stone'
@@ -189,6 +190,50 @@ describe('db/campaign-events, groups (module 0.30.0)', () => {
       })
 
       expect(savedGroups()).toEqual([scouts, groupEntry()])
+    })
+
+    // An open journal goes by a version of its own, and Foundry posts it apart from its party: a
+    // page may have read it between the two.
+    describe('and its journal, open on a page', () => {
+      const { access } = groupEntry()
+      const changed = async (before: object[], after: object) => {
+        prismaMock.campaign.findUnique.mockResolvedValue({
+          groups: before,
+        } as any)
+        await apply('group.updated', {
+          group: { ...groupEntry({ access: after as any }), sheet: null },
+        })
+      }
+
+      it.each([
+        ['no player can see it any more', access, {}],
+        ['a player can see it again', {}, access],
+      ])('is new once %s', async (_, before, after) => {
+        await changed([scouts, groupEntry({ access: before })], after)
+
+        expect(prismaMock.journalBook.updateMany.mock.calls).toEqual([
+          [
+            {
+              where: { campaignId: 'c1', kind: 'party', actorId: 'company' },
+              data: { version: { increment: 1 } },
+            },
+          ],
+        ])
+      })
+
+      it.each([
+        [
+          'one player of two can no longer see it',
+          [groupEntry()],
+          { [PARTY.thorin]: 'owner' },
+        ],
+        ['no player could see it before', [groupEntry({ access: {} })], {}],
+        ['the campaign had no such party', [scouts], {}],
+      ])('is as it was where %s', async (_, before, after) => {
+        await changed(before, after)
+
+        expect(prismaMock.journalBook.updateMany).not.toHaveBeenCalled()
+      })
     })
 
     it('says whether its sheet refers to a description not held, for the hello to be sent again', async () => {
