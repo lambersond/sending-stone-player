@@ -679,6 +679,17 @@ describe('hooks/use-table-rolls', () => {
         cold,
       ])
       expect(choicesOf(preview())).toEqual([])
+      // Still to choose, as its menu and its dialog have it: none is named.
+      const unchosen = damageRollOf('Chromatic Orb', {
+        use: 'req-1',
+        damage: orb,
+      })
+      expect(unchosen).not.toHaveProperty('types')
+      expect(unchosen.parts.map(part => part.type)).toEqual([
+        null,
+        null,
+        'Force',
+      ])
       const chosen = damageRollOf(
         'Chromatic Orb',
         { use: 'req-1', damage: orb },
