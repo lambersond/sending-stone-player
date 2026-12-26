@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ANSWERED_AGAIN, POLL_BUSY_INTERVAL } from '@/constants/polling'
+import { POLL_BUSY_INTERVAL } from '@/constants/polling'
 import { seenOf, tableQuery } from '@/features/table/utils/table-query'
 import { useReadAgain } from '@/hooks/use-read-again'
-import { pollDelay, questionSignal } from '@/utils/polling'
+import { pollDelay, questionSignal, returnTeller } from '@/utils/polling'
 import type { TableView, Connection } from '@/types/table'
 
 /**
@@ -31,8 +31,7 @@ export function useTableView(api: string, initial: TableView) {
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
-    // Whether one has failed since the last that was answered, whatever made the waits start over.
-    let lost = false
+    const back = returnTeller()
     // When the view last changed, or the page was opened or come back to.
     let changedAt = Date.now()
     let stopped = false
@@ -68,16 +67,11 @@ export function useTableView(api: string, initial: TableView) {
         }
         failures = 0
         setConnection('live')
-        if (lost) {
-          lost = false
-          globalThis.dispatchEvent(
-            new CustomEvent(ANSWERED_AGAIN, { detail: question.asked }),
-          )
-        }
+        back.answered(question.asked)
       } catch {
         if (controller.signal.aborted) return
         failures += 1
-        lost = true
+        back.failed()
         setConnection('reconnecting')
       } finally {
         question.over()

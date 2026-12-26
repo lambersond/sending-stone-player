@@ -1,12 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  ANSWERED_AGAIN,
-  POLL_BUSY_INTERVAL,
-  POLL_MOST_DELAY,
-} from '@/constants/polling'
+import { POLL_BUSY_INTERVAL, POLL_MOST_DELAY } from '@/constants/polling'
 import { forgetRead } from '@/features/notes/hooks/use-notes'
-import { pollDelay, questionSignal } from '@/utils/polling'
+import { pollDelay, questionSignal, returnTeller } from '@/utils/polling'
 import { seenQuery } from '@/utils/seen-query'
 import type { PartyState } from '@/features/party/types'
 import type { PartyView } from '@/types/party'
@@ -50,8 +46,7 @@ export function usePartySheet(
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
-    // Whether one has failed since the sheet was last read, whatever made the waits start over.
-    let lost = false
+    const back = returnTeller()
     // When the view last changed, or the sheet was opened or its page come back to.
     let changedAt = Date.now()
     // Whether its last answer was that it isn't the seat's to see.
@@ -102,16 +97,11 @@ export function usePartySheet(
         refused = false
         setGone(false)
         setConnection('live')
-        if (lost) {
-          lost = false
-          globalThis.dispatchEvent(
-            new CustomEvent(ANSWERED_AGAIN, { detail: question.asked }),
-          )
-        }
+        back.answered(question.asked)
       } catch {
         if (controller.signal.aborted) return
         failures += 1
-        lost = true
+        back.failed()
         setConnection('reconnecting')
       } finally {
         question.over()

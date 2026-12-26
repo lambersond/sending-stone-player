@@ -1,4 +1,5 @@
 import {
+  ANSWERED_AGAIN,
   POLL_BUSY_FOR,
   POLL_BUSY_INTERVAL,
   POLL_GIVE_UP,
@@ -49,6 +50,28 @@ export function questionSignal(poll: AbortSignal, failures: number) {
     over: () => {
       clearTimeout(timer)
       poll.removeEventListener('abort', giveUp)
+    },
+  }
+}
+
+/**
+ * Tells the window as a page's own poll is answered again after one of its questions failed
+ * (`ANSWERED_AGAIN`), whatever made its waits start over meanwhile.
+ * @returns `failed`, to call as a question fails, and `answered`, with when the one now answered
+ *   was asked.
+ */
+export function returnTeller() {
+  let lost = false
+  return {
+    failed: () => {
+      lost = true
+    },
+    answered: (asked: number) => {
+      if (!lost) return
+      lost = false
+      globalThis.dispatchEvent(
+        new CustomEvent(ANSWERED_AGAIN, { detail: asked }),
+      )
     },
   }
 }
