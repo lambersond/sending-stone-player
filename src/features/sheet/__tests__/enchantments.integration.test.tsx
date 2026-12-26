@@ -323,6 +323,61 @@ describe('enchant activities at the table, from module 0.21.0', () => {
       expect(flameSwitch()).not.toBeChecked()
     })
 
+    it('follows the sheet as its tab is come back to, whatever the game had said before (ROADMAP item 199)', async () => {
+      const user = userEvent.setup()
+      const posted = answering({
+        'req-1': made({
+          enchanted: { ...ABLAZE, itemName: 'Flame Tongue', name: 'Ablaze' },
+          ended: null,
+        }),
+      })
+      const { rerender } = render(pane(ariSheet()))
+      await show(user, 'Actions')
+      await user.click(flameSwitch())
+      await waitFor(() => expect(flameSwitch()).toBeChecked(), {
+        timeout: 5000,
+      })
+      // Alight on the sheet too, and then put out in the game.
+      rerender(pane(ariSheet({ alight: true })))
+      rerender(pane(ariSheet()))
+      await show(user, 'Inventory')
+      await show(user, 'Actions')
+      expect(flameSwitch()).not.toBeChecked()
+
+      // Set alight again in the game, by another effect: that's what it ends, not the one gone.
+      const again = ariSheet({ alight: true })
+      again.actions[1].actions[1].activity!.enchant!.applied = [
+        { ...ABLAZE, effect: 'ablazeEffect002' },
+      ]
+      rerender(pane(again))
+      expect(flameSwitch()).toBeChecked()
+      await user.click(flameSwitch())
+      expect(posted[1]).toMatchObject({
+        kind: 'endEnchantment',
+        enchantment: { item: 'flametongue', effect: 'ablazeEffect002' },
+      })
+    })
+
+    it('holds what the game says once it’s drawn again, its tab left while that was on its way', async () => {
+      const user = userEvent.setup()
+      const answers: Parameters<typeof answering>[0] = {}
+      answering(answers)
+      render(pane(ariSheet()))
+      await show(user, 'Actions')
+      await user.click(flameSwitch())
+      await show(user, 'Inventory')
+      await show(user, 'Actions')
+      expect(flameSwitch()).toBeDisabled()
+
+      answers['req-1'] = made({
+        enchanted: { ...ABLAZE, itemName: 'Flame Tongue', name: 'Ablaze' },
+        ended: null,
+      })
+      await waitFor(() => expect(flameSwitch()).toBeChecked(), {
+        timeout: 5000,
+      })
+    })
+
     it('puts it out, with nothing asked, as the switch is turned off', async () => {
       const user = userEvent.setup()
       const posted = answering({

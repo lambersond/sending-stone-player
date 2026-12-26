@@ -34,17 +34,14 @@ export function EnchantSwitch({
   const pending = onItsWay(latest)
   // What the game left it as: on where it applied it, off where it ended it.
   const outcome = latest?.status === 'done' ? latest.enchantment : undefined
-  const told = outcome?.enchanted ?? undefined
-  let said: boolean | undefined
-  if (told) said = true
-  else if (outcome?.ended) said = false
-  const sheetOn = enchant.applied.length > 0
-  const on = useHeld(
-    said === undefined ? undefined : `${latest?.requestId}:${said}`,
+  const said = outcome?.enchanted || outcome?.ended ? outcome : undefined
+  const left = useHeld(
+    said && latest?.requestId,
     said,
-    sheetOn,
     JSON.stringify(enchant.applied),
   )
+  const told = left?.enchanted ?? undefined
+  const on = left ? !!told : enchant.applied.length > 0
   const [applied] = enchant.applied
   const effect = told?.effect ?? applied?.effect
   const turn = (anchor: HTMLElement) => {
