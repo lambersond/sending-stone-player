@@ -23,12 +23,14 @@ export function PartyPanel({
   onClose,
 }: Readonly<PartyPanelProps>) {
   const [reconnecting, setReconnecting] = useState(false)
+  const kind = group?.primary ? 'Primary party' : 'Party'
   return (
     <SidePanel
       open={group !== undefined}
       onClose={onClose}
       title={group?.name ?? ''}
-      subtitle={group?.primary ? 'Primary party' : 'Party'}
+      // One or the other: a phone has no room for both, and what's below would move as it wraps.
+      subtitle={reconnecting ? undefined : kind}
       status={<Reconnecting on={reconnecting} />}
       actions={
         group && (

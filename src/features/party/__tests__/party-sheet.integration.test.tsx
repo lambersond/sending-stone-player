@@ -484,7 +484,7 @@ describe('components/party-sheet', () => {
       ).toHaveTextContent(/^The CompanyParty/)
     })
 
-    it('says beside it, in its panel, that it’s reconnecting while its question fails, heard once, and nothing more while all is well (ROADMAP item 211)', async () => {
+    it('says under its name, in its panel, that it’s reconnecting while its question fails, in place of what kind of party it is, heard once, and nothing more while all is well (ROADMAP item 211)', async () => {
       jest.useFakeTimers()
       try {
         render(
@@ -506,7 +506,7 @@ describe('components/party-sheet', () => {
         await advance(60_000)
         expect(jest.mocked(fetch).mock.calls.length).toBeGreaterThan(4)
         expect(panel.querySelector('header')).toHaveTextContent(
-          /^The CompanyPrimary partyReconnecting\b.*Open as page$/,
+          /^The CompanyReconnecting\b.*Open as page$/,
         )
         expect(heard).toEqual([
           'Reconnecting. Sending Stone cannot be reached. Trying again.',
