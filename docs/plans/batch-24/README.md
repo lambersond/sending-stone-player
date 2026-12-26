@@ -60,12 +60,23 @@ faked clock: played every week, the page opens signed out on day 35.
 - A visit that only opens the list of characters or the campaigns pushes nothing back, where it only
   seemed to.
 
+Changed on 2026-12-26 to match the build: ESLint refuses each place the others' reader, by name. The
+nine actions that only a character's page asks send someone signed out back to it too. And where
+whoever signs in there can't open that character, as on a shared tablet, the page says "This
+character isn't open here." and leads to their own list. It was Next's bare page with nothing to
+press, which the way back would have led more people to.
+
 **A renamed character (206).** The app stores a character's name as its player chooses it, and
 writes it nowhere else, so a rename in Foundry never reaches it: the header, the list and the words
 about a loan keep the old one, whatever is loaded again. Now, where a hello or a character's change
 brings another name, it's stored on the player's character too (`applyHello` and `saveCharacter`,
 `src/db/campaign-events.ts`), and written only where it differs. One renamed before this is mended
 the next time Foundry is loaded. An open page shows it once it's loaded again.
+
+Changed on 2026-12-26 to match the build: the names are written once the event's own transaction is
+over, each in a statement of its own. Tried against a real database, a rename inside it could stop a
+character, lent at the time, from being removed in the same instant. And one renamed before this is
+mended the next time that the character changes in Foundry too, not only as Foundry is loaded.
 
 ### Which kind of damage (204, and part of 205)
 
@@ -88,6 +99,11 @@ Shillelagh, True Strike, Pact of the Blade or Sacred Weapon.
   against its tint, where 4.5 is wanted. The tint stays as it is at rest and a ring marks the
   pointer, as on the pop-up's own; the same in a row's number and in a description's dice.
 
+Changed on 2026-12-26 to match the build: the dice in a description are rolled at once as the one
+kind that they name, where what's owed offers it, and ask otherwise. What there is to read about a
+row stays open under the menu of kinds, which opens inside it, and closes once the damage is rolled.
+Healing's buttons have the ring too, as they fell short in the dark theme.
+
 ### In the sheet's rows (195, 203, and parts of 185, 199, 201 and 205)
 
 **Dice in a feature's text (195).** From item 191, dice in a description that are the row's own roll
@@ -103,6 +119,12 @@ level.
 - A row whose kind its player chooses is taken so too, where the text's dice name no kind, as the
   2024 Sneak Attack's: rolled alone, it asks the kind as its number does.
 
+Changed on 2026-12-26 to match the build: of a feature's fewer dice, only the most that its text
+says stand for its number. Creatures' features do have a second, smaller roll of the same die, as
+the Water Elemental's Whelm has, 4d8 and then 2d8, and that one is rolled as it's written. A kind
+that the text names, of those the player may choose, is taken without asking. While nothing goes to
+the game, a text's dice roll as they're written where the kind is the player's to choose, as before.
+
 **A held spell that has just ended (203, and part of 205).** The list of targets is drawn from the
 row as it was when it was opened. So one opened for a held spell's later part goes on saying "no
 slot spent" after the concentration has ended, and the use it makes then casts the spell anew.
@@ -116,11 +138,21 @@ slot spent" after the concentration has ended, and the use it makes then casts t
 - The last second, before the page has heard that the spell ended, stays: only the module could
   refuse that one. It goes with the next release of the module that changes `command-uses.mjs`.
 
+Changed on 2026-12-26 to match the build: a use says "Not used at the table", and an attack, which
+is held to the same, "Not made at the table". A menu left open on an ended part opens no list of
+targets. A later part that never spends a slot is sent as before, as nothing is lost by it, and some
+are made for the moment the spell ends.
+
 **The small ones.** A held Enter presses a row's button once, not again and again (201), as the
 menus and End turn have it; a stepper's button and a text box still repeat. An enchantment's switch
 drawn anew follows the sheet, and takes nothing the game said before it was drawn (199). A use
 refused for its targets says what is true of all three ways it can be: none chosen, one that can't
 be picked, or too many (185).
+
+Changed on 2026-12-26 to match the build: a held Enter presses nothing twice on the sheet itself,
+nor turns a box, a switch or a row back, wherever it is; a plus or minus, in a dialog or a menu,
+counts on. The switch also ends the enchantment that is on now, where it asked the game to end the
+one that the game had named before.
 
 ### Out of touch with the app (211, and parts of 206)
 
@@ -139,6 +171,13 @@ be picked, or too many (185).
   with what it has read anyway, at no more cost. What a page says of a hidden party goes by the
   party alone, not by its journal's last post too.
 
+Changed on 2026-12-26 to match the build: a page or a panel whose party isn't its to see asks every
+half minute. Its journal is read anew before any of it shows again, as notes may have been deleted
+meanwhile. An open journal, as a companion's tab, is asked for at once as the page's own question is
+answered again. And the tab's first question after that may take longer each time that its table has
+come back since the tab was last answered, as on a slow line the table comes and goes, and would cut
+each short.
+
 ### As the page loads, and the tests (167, 200, 164, 165, 166, 170 and 193)
 
 - **The creatures' row (167)** is drawn as names by the server and turns to portraits once the
@@ -150,6 +189,11 @@ be picked, or too many (185).
   minute (170, 193); the titles that say the wrong way (165); the uses suite's world gets the reader
   of descriptions its siblings have (166); and the whole tree passes Prettier, the module's own
   generated fixture left out (164).
+
+Changed on 2026-12-26 to match the build: CLAUDE.md, the owner's own rules, is left out of
+Prettier's check too, not laid out anew. The row's pictures and initials leave a press to their
+button, as one of them took the press with it where the other came in its place. And with text twice
+as large, the button of Wild Shape's bar takes a line of its own, where it covered the form's words.
 
 ## Left out, and why
 
@@ -168,6 +212,11 @@ run whole: all of Jest, then all 152 end-to-end runs. Then the notes, and the ow
 a pull request is opened. They were told the merge is better held until v0.64 has been played once,
 so that a fault is easy to trace.
 
+Changed on 2026-12-26 to match the build: "which kind of damage" and "the sheet's rows" were joined
+first and mended as one, as they change the same files.
+
 ## To check at the table
 
 Written with the build, into ROADMAP.md's v0.64 section, whose checks these join.
+
+Changed on 2026-12-26 to match the build: they are its checks 9 to 17.
