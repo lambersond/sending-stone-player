@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { POLL_BUSY_INTERVAL, POLL_MOST_DELAY } from '@/constants/polling'
+import {
+  ANSWERED_AGAIN,
+  POLL_BUSY_INTERVAL,
+  POLL_MOST_DELAY,
+} from '@/constants/polling'
 import { forgetRead } from '@/features/notes/hooks/use-notes'
 import { pollDelay, questionSignal } from '@/utils/polling'
 import { seenQuery } from '@/utils/seen-query'
@@ -26,7 +30,8 @@ function queryOf(view: PartyView | undefined): string {
  * 0.30.0): from the view its page was rendered with, or fetched at once, as for its side panel.
  * Polling pauses while the page is in the background, catches up as soon as it is back or the
  * browser finds its network again, and stops once the viewer is signed out, when the page is
- * rendered again to send them to sign in. While the sheet isn't the seat's to see, it's asked for
+ * rendered again to send them to sign in. As it's answered again after failing, it tells the
+ * window, as a character's table does. While the sheet isn't the seat's to see, it's asked for
  * seldom, and is back by itself once it's shown to them again (ROADMAP item 206).
  * @param api - The party sheet's API, such as `/api/characters/<id>/party/<group>`.
  * @param initial - The view its page was rendered with, if any.
@@ -45,6 +50,8 @@ export function usePartySheet(
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
+    // Whether one has failed since the last that was answered, whatever made the waits start over.
+    let lost = false
     // When the view last changed, or the sheet was opened or its page come back to.
     let changedAt = Date.now()
     // Whether its last answer was that it isn't the seat's to see.
@@ -95,9 +102,16 @@ export function usePartySheet(
         refused = false
         setGone(false)
         setConnection('live')
+        if (lost) {
+          lost = false
+          globalThis.dispatchEvent(
+            new CustomEvent(ANSWERED_AGAIN, { detail: question.asked }),
+          )
+        }
       } catch {
         if (controller.signal.aborted) return
         failures += 1
+        lost = true
         setConnection('reconnecting')
       } finally {
         question.over()

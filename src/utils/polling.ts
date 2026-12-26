@@ -30,7 +30,8 @@ export function pollDelay(sinceChange: number, failures: number): number {
  * unanswered too long (`POLL_GIVE_UP`), as a line gone quiet leaves one waiting for minutes.
  * @param poll - The poll's own signal, aborted as it stops.
  * @param failures - How many of its questions in a row have failed.
- * @returns The signal, and `over`, to call once its answer has been read, or it failed.
+ * @returns The signal; when it was asked; `giveUp`, which gives it up at once; and `over`, to call
+ *   once its answer has been read, or it failed.
  */
 export function questionSignal(poll: AbortSignal, failures: number) {
   const question = new AbortController()
@@ -43,6 +44,8 @@ export function questionSignal(poll: AbortSignal, failures: number) {
   poll.addEventListener('abort', giveUp)
   return {
     signal: question.signal,
+    asked: Date.now(),
+    giveUp,
     over: () => {
       clearTimeout(timer)
       poll.removeEventListener('abort', giveUp)

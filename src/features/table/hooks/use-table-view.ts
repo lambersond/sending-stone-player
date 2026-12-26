@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { POLL_BUSY_INTERVAL } from '@/constants/polling'
+import { ANSWERED_AGAIN, POLL_BUSY_INTERVAL } from '@/constants/polling'
 import { seenOf, tableQuery } from '@/features/table/utils/table-query'
 import { useReadAgain } from '@/hooks/use-read-again'
 import { pollDelay, questionSignal } from '@/utils/polling'
@@ -11,10 +11,11 @@ import type { TableView, Connection } from '@/types/table'
  * Gamemaster's game going offline or coming back: more often while the table is busy (`pollDelay`).
  * Polling pauses while the page is in the background and catches up as soon as it is back, and a
  * question that hangs is given up on and asked again. As the browser finds its network again, it
- * asks at once, and its waits start over. As a roll the game answered ends (ROADMAP item 39), or a
- * move sent from the party sheet over it (item 43), `readAgain` reads it at once, or as soon as a
- * read on its way has come, and once more a moment later, for the sheet the game sends a moment
- * after its answer.
+ * asks at once, and its waits start over. As it's answered again after failing, it tells the
+ * window, for a journal open over the page (`ANSWERED_AGAIN`). As a roll the game answered ends
+ * (ROADMAP item 39), or a move sent from the party sheet over it (item 43), `readAgain` reads it at
+ * once, or as soon as a read on its way has come, and once more a moment later, for the sheet the
+ * game sends a moment after its answer.
  * @param api - The seat's API base: the character's, such as `/api/characters/<id>`, or the
  *   Gamemaster's at its sheet (#156).
  * @param initial - The view the page was rendered with.
@@ -30,6 +31,8 @@ export function useTableView(api: string, initial: TableView) {
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
+    // Whether one has failed since the last that was answered, whatever made the waits start over.
+    let lost = false
     // When the view last changed, or the page was opened or come back to.
     let changedAt = Date.now()
     let stopped = false
@@ -65,9 +68,16 @@ export function useTableView(api: string, initial: TableView) {
         }
         failures = 0
         setConnection('live')
+        if (lost) {
+          lost = false
+          globalThis.dispatchEvent(
+            new CustomEvent(ANSWERED_AGAIN, { detail: question.asked }),
+          )
+        }
       } catch {
         if (controller.signal.aborted) return
         failures += 1
+        lost = true
         setConnection('reconnecting')
       } finally {
         question.over()

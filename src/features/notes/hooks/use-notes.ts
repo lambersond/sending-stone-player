@@ -8,7 +8,7 @@ import {
   type RefObject,
 } from 'react'
 import { useRouter } from 'next/navigation'
-import { POLL_BUSY_INTERVAL } from '@/constants/polling'
+import { ANSWERED_AGAIN, POLL_BUSY_INTERVAL } from '@/constants/polling'
 import {
   answerOf,
   bodyOf,
@@ -155,9 +155,9 @@ function seenOf({ version, live, kind, withheld }: NotesView) {
 /**
  * Reads a book while it's active: at once without a view kept, else after a while, then at the
  * table's own pace (`pollDelay`) while the page is visible, backing off on failures until the
- * browser finds its network again; one read at a time, and one asked for meanwhile once it's done.
- * 404 is gone, and nothing of it stays. 401 stops it, as no failure, and the page is rendered
- * again, as the table's poll does.
+ * browser finds its network again or its page is answered again (`ANSWERED_AGAIN`); one read at a
+ * time, and one asked for meanwhile once it's done. 404 is gone, and nothing of it stays. 401 stops
+ * it, as no failure, and the page is rendered again, as the table's poll does.
  * @returns whether the seat may no longer see the book, whether reading it failed since it was
  * mounted, and `refresh`, which reads it at once while it's polled.
  */
@@ -190,11 +190,14 @@ function useBookReads(
     let stopped = false
     let running: Promise<void> | undefined
     let again = false
+    // The question on its way, unless it's been given up for another.
+    let onItsWay: ReturnType<typeof questionSignal> | undefined
 
     const poll = async () => {
       const held = books.get(api)?.view
       const query = held ? `?${seenQuery(seenOf(held))}` : ''
       const question = questionSignal(controller.signal, failures)
+      onItsWay = question
       try {
         const response = await fetch(`${api}/notes${query}`, {
           cache: 'no-store',
@@ -226,10 +229,12 @@ function useBookReads(
         failures = 0
         setFailing(false)
       } catch {
-        if (controller.signal.aborted) return
+        // The card went, or it was given up for another, asked at once: neither is a failure.
+        if (controller.signal.aborted || onItsWay !== question) return
         failures += 1
         setFailing(true)
       } finally {
+        onItsWay = undefined
         question.over()
       }
     }
@@ -293,17 +298,35 @@ function useBookReads(
       readNow()
     }
 
+    // The page's own question is answered again, as this one's may be: it's read at once. A read
+    // begun before the page asked, and not done yet, is taken to hang, and given up for another.
+    // Where every answer is slow, though, the page fails and is answered over and over, and no read
+    // would ever be done if each were cut short, or had only a first question's time: so one begun
+    // since is left to end, and the waits start over as after one failure.
+    const onAnsweredAgain = (event: Event) => {
+      const { detail: pageAsked } = event as CustomEvent<number>
+      failures = Math.min(failures, 1)
+      if (onItsWay && onItsWay.asked < pageAsked) {
+        onItsWay.giveUp()
+        onItsWay = undefined
+        again = true
+      }
+      readNow()
+    }
+
     // Without a view to show, it's read at once; with one kept from before, it's asked after in
     // a while, from the version it has.
     timer = setTimeout(tick, books.get(api)?.view ? POLL_BUSY_INTERVAL : 0)
     document.addEventListener('visibilitychange', onVisibilityChange)
     globalThis.addEventListener('online', onOnline)
+    globalThis.addEventListener(ANSWERED_AGAIN, onAnsweredAgain)
     return () => {
       controller.abort()
       clearTimeout(timer)
       refresh.current = undefined
       document.removeEventListener('visibilitychange', onVisibilityChange)
       globalThis.removeEventListener('online', onOnline)
+      globalThis.removeEventListener(ANSWERED_AGAIN, onAnsweredAgain)
     }
   }, [api, active, gone])
 

@@ -27,6 +27,15 @@ export const POLL_MOST_DELAY = 30_000
 export const POLL_GIVE_UP = 6000
 
 /**
+ * What the page's own poll, its table's or its party sheet's, tells the window as it's answered
+ * again after failing; its `detail` is when the question now answered was asked. A journal open
+ * over the page asks for its own news: by this it asks at once, rather than go on saying that it's
+ * reconnecting after its page no longer does (ROADMAP item 211). The window is told, as the browser
+ * tells it of its network (`online`), so that nothing between the two has to hand it down.
+ */
+export const ANSWERED_AGAIN = 'answered-again'
+
+/**
  * As a roll the game answered ends (ROADMAP item 39), how long a view's next read waits after the
  * one it then makes, in milliseconds: past the moment the game sends the sheet the roll changed,
  * which comes a moment after the roll's own answer, once its changes settle (the module waits
