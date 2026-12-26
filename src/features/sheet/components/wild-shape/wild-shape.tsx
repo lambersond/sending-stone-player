@@ -63,7 +63,7 @@ function Ribbon({
       className='flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-b border-wild/35 bg-wild-bg py-2 pr-2 pl-3.5 md:pl-6 lg:pl-7'
     >
       <PawPrint aria-hidden className='size-5 shrink-0 text-wild' />
-      <div className='min-w-0 grow basis-32'>
+      <div className='min-w-0 grow basis-30'>
         <h2
           ref={heading}
           tabIndex={-1}

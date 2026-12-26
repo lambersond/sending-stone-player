@@ -976,7 +976,16 @@ let begun5 = null
   await opener.click()
   await popover(desk).getByRole('button', { name: 'Return', exact: true }).click()
   await until(async () => (await ribbon(desk).getByRole('button').first().textContent()) === 'Returning…', 'Returning…', 10_000)
-  check(await ribbon(desk).getByRole('button').first().getAttribute('aria-disabled') === 'true', '"Returning…", aria-disabled')
+  // Wider than "Return", it still has room beside the ribbon's words on the narrowest phone, so that
+  // nothing below moves (item 200).
+  await desk.page.setViewportSize({ width: 320, height: 640 })
+  await wait(400)
+  const returning = ribbon(desk).getByRole('button').first()
+  const title = await ribbon(desk).getByRole('heading').boundingBox()
+  const box = await returning.boundingBox()
+  check(await returning.getAttribute('aria-disabled') === 'true' && box.y < title.y + title.height,
+    `"Returning…", aria-disabled, at 320 px still beside the ribbon's words (${JSON.stringify({ title, box })})`)
+  await desk.page.setViewportSize({ width: 1280, height: 800 })
   releaseResults()
   await answered(before + 1, 'the return')
   await until(() => !stored()?.form, 'her own sheet', 20_000)
