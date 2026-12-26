@@ -945,7 +945,8 @@ and 176 on 2026-12-15, so the batches left were to come 19, 20 and then 18, as u
 2026-12-21, on the owner's word, 22 was set, the fix-ups found building 19 and 20, to be built next;
 18 waited on the owner's calls. Item 188 joined 22 that day, and item 194 on 2026-12-23, each on the
 owner's word. That day too, with 22 released, 23 was set on the owner's word, to be built next,
-ahead of 18.
+ahead of 18. On 2026-12-26, with v0.64.0-rc merged, 24 was set on the owner's word, the leftovers
+players notice most, and v1.x's item 4 moved into it.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -1051,6 +1052,11 @@ ahead of 18.
     [docs/plans/batch-23/](docs/plans/batch-23/README.md). On 2026-12-23 the owner chose how 191 and
     192 work ("1A and 2A") and added cantrips to 191 ("Include cantrips"). Done, in
     [CHANGELOG.md](CHANGELOG.md)'s v0.63.0.
+24. Items 195, 203, 204, 211 and 167, one of item 206's misses (a character renamed in Foundry), and
+    v1.x's item 4 (sign-ins that end after 30 days, whatever the use): the leftovers players notice
+    most, with small ones in the same files (164, 165, 166, 170, 193, 199 and 201, and parts of 185,
+    200, 205 and 206). Set on 2026-12-26, on the owner's word ("Start batch 24"), the app alone,
+    planned in [docs/plans/batch-24/](docs/plans/batch-24/README.md).
 
 **Found while untangling the module's imports**
 
@@ -1892,8 +1898,9 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 
 1. **dnd5e system 6.x support.** Much already runs on dnd5e 6.0.5: critical damage, moving items,
    typed dice, removing items and party sheets. A known gap: the Gamemaster's "ask the table" save
-   and check cards aren't read under dnd5e 6. If dnd5e 6 becomes the stable release sooner, this
-   may move up.
+   and check cards aren't read under dnd5e 6. If dnd5e 6 becomes the stable release sooner, this may
+   move up. On 2026-12-26 the owner said when: "We will plan on dnd6 in a bit, probably towards the
+   end of end week", after the work at hand.
 2. **Dishes under dnd5e 6:** the Magical Recipe Book's dishes, which need dnd5e 5 for now.
 
 ## Known limits
