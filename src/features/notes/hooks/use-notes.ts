@@ -190,19 +190,20 @@ function useBookReads(
     let stopped = false
     let running: Promise<void> | undefined
     let again = false
-    // The question on its way, unless it's been given up for another.
-    let onItsWay: ReturnType<typeof questionSignal> | undefined
+    // The last question, until something of its answer comes.
+    let unanswered: ReturnType<typeof questionSignal> | undefined
 
     const poll = async () => {
       const held = books.get(api)?.view
       const query = held ? `?${seenQuery(seenOf(held))}` : ''
       const question = questionSignal(controller.signal, failures)
-      onItsWay = question
+      unanswered = question
       try {
         const response = await fetch(`${api}/notes${query}`, {
           cache: 'no-store',
           signal: question.signal,
         })
+        unanswered = undefined
         // Read for a section since unmounted, or no longer in view: nothing of it is kept.
         if (controller.signal.aborted) return
         if (response.status === 404) {
@@ -230,11 +231,15 @@ function useBookReads(
         setFailing(false)
       } catch {
         // The card went, or it was given up for another, asked at once: neither is a failure.
-        if (controller.signal.aborted || onItsWay !== question) return
+        if (
+          controller.signal.aborted ||
+          question.signal.reason === ANSWERED_AGAIN
+        ) {
+          return
+        }
         failures += 1
         setFailing(true)
       } finally {
-        onItsWay = undefined
         question.over()
       }
     }
@@ -298,18 +303,16 @@ function useBookReads(
       readNow()
     }
 
-    // The page's own question is answered again, as this one's may be: it's read at once. A read
-    // begun before the page asked, and not done yet, is taken to hang, and given up for another.
-    // Where every answer is slow, though, the page fails and is answered over and over, and no read
-    // would ever be done if each were cut short, or had only a first question's time: so one begun
-    // since is left to end, and the waits start over as after one failure.
+    // The page's own question is answered again, as this one's may be: it's read at once. If this
+    // one's last question was asked before the page's, and nothing of its answer has come yet, it's
+    // taken to hang, and given up for another. But on a weak line the page fails and is answered
+    // over and over, and a big book takes long to come: so a question whose answer has begun to
+    // come is left to, and the waits go on as they were, as each failure gives the next one longer.
     const onAnsweredAgain = (event: Event) => {
       const { detail: pageAsked } = event as CustomEvent<number>
-      failures = Math.min(failures, 1)
-      if (onItsWay && onItsWay.asked < pageAsked) {
-        onItsWay.giveUp()
-        onItsWay = undefined
+      if (unanswered && unanswered.asked < pageAsked) {
         again = true
+        unanswered.giveUp(ANSWERED_AGAIN)
       }
       readNow()
     }

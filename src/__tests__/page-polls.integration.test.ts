@@ -104,18 +104,22 @@ describe.each(POLLS)('the poll of $poll', ({ useFailing, view }) => {
   })
 })
 
-/** How an answer comes, or fails to, over the line as it is. */
-type Line = (answer: Response, signal?: AbortSignal | null) => Promise<Response>
+/** How an answer comes, or fails to, over the line as it is: the page's, or the journal's. */
+type Line = (
+  answer: Response,
+  signal: AbortSignal | null | undefined,
+  ofJournal: boolean,
+) => Promise<Response>
 
 const quick: Line = async answer => answer
 const refused: Line = () => Promise.reject(new TypeError('Failed to fetch'))
 const unanswered: Line = (_, signal) => hanging(signal)
-/** Slower than a question may wait until three in a row have failed. */
-const slow: Line = (answer, signal) =>
+/** `what`, once `ms` have passed, unless what's asked for with `signal` is given up on first. */
+const slowly = <T>(what: T, ms: number, signal?: AbortSignal | null) =>
   Promise.race([
     hanging(signal),
-    new Promise<Response>(resolve => {
-      setTimeout(resolve, 25_000, answer)
+    new Promise<T>(resolve => {
+      setTimeout(resolve, ms, what)
     }),
   ])
 
@@ -142,10 +146,11 @@ describe.each([POLLS[0], POLLS[2]])(
       let version = 1
       globalThis.fetch = jest.fn((url, init) => {
         version += 1
-        const answer = String(url).includes('/notes')
+        const ofJournal = String(url).includes('/notes')
+        const answer = ofJournal
           ? mockNotesView({ version: journalVersion })
           : { ...view, version }
-        return line(respond(200, answer), init?.signal)
+        return line(respond(200, answer), init?.signal, ofJournal)
       }) as typeof fetch
       const { result } = renderHook(() => ({
         pageFails: useFailing(),
@@ -185,11 +190,36 @@ describe.each([POLLS[0], POLLS[2]])(
       },
     )
 
-    it('is read where every answer is slow, though its page fails and is answered over and over', async () => {
+    it('is asked for once, where it and its page ask at the same time, as the browser finds its network again', async () => {
       const both = await openBoth()
-      line = slow
+      line = refused
+      await advance(POLL_INTERVAL * 2)
+      line = (answer, signal, ofJournal) =>
+        slowly(answer, ofJournal ? 200 : 100, signal)
+      const asks = journalAsks()
+      globalThis.dispatchEvent(new Event('online'))
+      await advance(200)
+      expect(both.current).toMatchObject({
+        pageFails: false,
+        journal: { failing: false },
+      })
+      expect(journalAsks()).toBe(asks + 1)
+    })
+
+    it('is read where its answer begins at once but takes long to come, though its page fails and is answered over and over', async () => {
+      const both = await openBoth()
+      let pageAsks = 0
+      line = async (answer, signal, ofJournal) => {
+        if (ofJournal) {
+          const book: unknown = await answer.json()
+          return { ...answer, json: () => slowly(book, 15_000, signal) }
+        }
+        pageAsks += 1
+        if (pageAsks % 2) throw new TypeError('Failed to fetch')
+        return answer
+      }
       journalVersion = 2
-      await advance(POLL_BUSY_FOR)
+      await advance(POLL_MOST_DELAY * 3)
       expect(both.current.journal.view?.version).toBe(2)
     })
   },

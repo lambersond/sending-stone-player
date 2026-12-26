@@ -354,10 +354,17 @@ describe('hooks/use-notes', () => {
   })
 
   it.each([
-    ['the browser finds its network again', 'online', 2],
-    // As after one failure: a first question's time might never do on a slow line.
-    ['its page is answered again (ROADMAP item 211)', ANSWERED_AGAIN, 4],
-  ])('reads at once as %s, its waits starting over', async (_, told, next) => {
+    [
+      'the browser finds its network again, its waits starting over',
+      'online',
+      2,
+    ],
+    [
+      'its page is answered again, its waits going on (ROADMAP item 211)',
+      ANSWERED_AGAIN,
+      16,
+    ],
+  ])('reads at once as %s', async (_, told, next) => {
     serve()
     jest.mocked(fetch).mockImplementation(() => respond(500))
     const { unmount } = renderHook(() => useNotes(API, { active: true }))
