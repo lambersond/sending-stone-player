@@ -291,9 +291,9 @@ function AvatarFace({
  * it has none or it won't load, always over the card, so that their tint reads the same on a
  * chosen tab: the character's in the accent, a companion's in a tint by its name, and a gone one's
  * muted, never dimmed, as its badge and description say it's gone. From module 0.54.0, ringed in
- * dashes for a constant companion on no scene, in place of its border. The portrait leaves a press
- * to its tab: one that won't load goes as its initials come, and a press begun on what has gone is
- * no click (ROADMAP item 167).
+ * dashes for a constant companion on no scene, in place of its border. Either leaves a press to its
+ * tab: a portrait that won't load goes as its initials come, and they as a new one does, and a
+ * mouse's press begun on what has gone is no click (ROADMAP item 167).
  * @param self - The character's own.
  * @param dashed - A constant companion on no scene.
  */
@@ -343,7 +343,10 @@ function CreatureAvatar({
   return (
     <span
       aria-hidden
-      className={clsx('flex shrink-0 rounded-full bg-card', dashed && ring)}
+      className={clsx(
+        'pointer-events-none flex shrink-0 rounded-full bg-card',
+        dashed && ring,
+      )}
     >
       <span
         className={clsx(

@@ -9,15 +9,16 @@
 // its sheet and the header's dashed portrait, and at 390 and 1280 its ring dashed and round with
 // nothing wider than the page; at 390 the row as its page loads, its room kept and none of its tabs
 // seen until the page's scripts run, then seen as it stays, and a creature chosen by a press on its
-// picture though that fails meanwhile (ROADMAP item 167); a check, an attack and a use made on the
-// NPC marked, the attack at no one with a fight on the arena, its chat card saying "No target", a
-// versatile one's picker, open for its mode, offering no one in the fight, and its hit points set
-// from the tile on it. The Gamemaster places a token of it: by the page's next read the same tab,
-// its ring solid, no note, the token's hit points; a second token, of dnd5e's copy, summoned onto
-// the den while the arena's is the one it uses: no tab of its own (module 0.62.0); moved to the
-// den, its pin then the struck pin and the away note; deleted, by the next read back to no token.
-// The Gamemaster's card and seat, the keyboard, and Help, each checked by what the campaign gives
-// it and where it's drawn, the words being the unit tests'.
+// picture though that fails meanwhile, or on its initials though its picture comes (ROADMAP item
+// 167); a check, an attack and a use made on the NPC marked, the attack at no one with a fight on
+// the arena, its chat card saying "No target", a versatile one's picker, open for its mode,
+// offering no one in the fight, and its hit points set from the tile on it. The Gamemaster places a
+// token of it: by the page's next read the same tab, its ring solid, no note, the token's hit
+// points; a second token, of dnd5e's copy, summoned onto the den while the arena's is the one it
+// uses: no tab of its own (module 0.62.0); moved to the den, its pin then the struck pin and the
+// away note; deleted, by the next read back to no token. The Gamemaster's card and seat, the
+// keyboard, and Help, each checked by what the campaign gives it and where it's drawn, the words
+// being the unit tests'.
 // MIDI=1: the attack through Midi-QOL's stand-in, its workflow at no one, whose own card stands for
 // it in chat in place of the roll card. DND5E6=1: dnd5e 6.0.5's dice. SKEW=053 with
 // MODULE=module-0.53.0: no constant tab, the card's row naming 0.54.0, Help without the part.
@@ -267,10 +268,13 @@ if (NEW) {
     if (route.request().resourceType() === 'script') await held
     await route.continue()
   })
-  // The creatures' pictures, on their way until they fail.
+  // The creatures' pictures, on their way until they fail; but for a new one of Brakka's, a dot.
+  const NEW_FACE = 'icons/brakka-new.png'
+  const DOT = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
   let fail
   const loading = new Promise(resolve => { fail = resolve })
   await late.page.route('https://*.forge-vtt.com/**', async route => {
+    if (route.request().url().endsWith(NEW_FACE)) return route.fulfill({ contentType: 'image/png', body: DOT })
     await loading
     await route.fulfill({ contentType: 'text/html', body: '' })
   })
@@ -327,6 +331,17 @@ if (NEW) {
   await late.page.mouse.up()
   await wait(500)
   check(await tabOf(late, 'brakka').getAttribute('aria-selected') === 'true', 'a creature pressed on its picture, which gave way to its initials before the mouse was let go, is chosen')
+  // And on her initials, a new picture of her from Foundry taking their place.
+  await tabOf(late, 'self').click()
+  const letters = await tabOf(late, 'brakka').getByText('B', { exact: true }).boundingBox()
+  await late.page.mouse.move(letters.x + letters.width / 2, letters.y + letters.height / 2)
+  await late.page.mouse.down()
+  brakka.img = NEW_FACE
+  await Hooks.callAll('updateActor', brakka, { img: NEW_FACE })
+  await picture.waitFor({ timeout: 20_000 })
+  await late.page.mouse.up()
+  await wait(500)
+  check(await tabOf(late, 'brakka').getAttribute('aria-selected') === 'true', 'and so is one pressed on its initials, which gave way to its new picture')
   await late.view.close()
 } else {
   // Its summoned tab shows gone until Alice leaves it, as it always has.
