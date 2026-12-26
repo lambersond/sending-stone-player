@@ -1264,8 +1264,8 @@ check(screen.notifications.length === 0 && !(globalThis.__dialogs ?? []).length,
 await status.getByText(`At the table: ${orbTotal}`).waitFor({ timeout: 30_000 })
 check(/3d8 \(\d, \d, \d\) Fire/.test(await status.textContent()), `the tray shows the damage as fire: "${await status.textContent()}"`)
 
-// Hit again, the "3d8 damage" in its description, which names no kind, asks which too, and rolls the
-// one chosen (item 204). Then the ogre's hit points and Thorin's slots are as they were.
+// Hit again, the "3d8 damage" in its description, which names no kind, asks which too, and rolls
+// the one chosen (item 204). Then the ogre's hit points and Thorin's slots are as they were.
 {
   const ogreHad = hp(ogre.actor)
   const slotsHad = [1, 2, 3, 4].map(level => thorin.system.spells[`spell${level}`].value)
