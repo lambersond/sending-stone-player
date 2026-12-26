@@ -31,6 +31,17 @@ const plan = (count: number, faces: number, type = 'Radiant') => ({
   ],
 })
 
+/** A roll of the game's plan whose player chooses its kind, such as 1d6 fire or cold. */
+const chosen = (formula: string, ...kinds: string[]) => {
+  const [number, faces] = formula.split('d').map(Number)
+  return {
+    formula,
+    type: null,
+    types: kinds.map(key => ({ key, label: key })),
+    dice: [{ faces, number }],
+  }
+}
+
 /** Sacred Flame as its character has it from 5th level, 2d8. */
 const sacredFlame = (fields: Partial<SheetAction> = {}): SheetAction =>
   sheetAction({
@@ -644,6 +655,33 @@ describe('describedRow, which dice are the row’s', () => {
     },
   )
 
+  // dnd5e's label adds up its rolls of one kind: the second's kinds are of no part of it.
+  it('gives no part the kinds of a roll that the label adds to another', () => {
+    const { normal } = longsword().tableDamage!
+    const row = described(
+      longsword({
+        damage: [
+          { formula: '1d8 + 1d6 + 4', type: 'Slashing', healing: false },
+          { formula: '1d4', type: 'Fire', healing: false },
+        ],
+        tableDamage: {
+          normal: {
+            ...normal,
+            rolls: [
+              ...normal.rolls,
+              chosen('1d6', 'slashing', 'fire'),
+              { formula: '1d4', type: 'Fire', dice: [{ faces: 4, number: 1 }] },
+            ],
+          },
+          critical: null,
+        },
+      }),
+      { damage: owing({ item: 'longsword', activity: 'longswordAttack' }) },
+    )
+
+    expect(row?.parts.map(({ kinds }) => kinds)).toEqual([undefined, undefined])
+  })
+
   it.each<[string, SheetAction, Partial<ActionRows>]>([
     [
       'a row that deals and heals nothing',
@@ -664,6 +702,28 @@ describe('describedRow, which dice are the row’s', () => {
       'an item’s spell whose player chooses its kind',
       moonRod({ spellId: 'orbCopy', damage: chromaticOrb().damage }),
       {},
+    ],
+    // Only the first's kind can be asked, or taken from a text: the text's own dice say each.
+    [
+      'two rolls owed, each of a kind its player chooses',
+      longsword({
+        damage: [
+          { formula: '1d8', type: 'Slashing', healing: false },
+          { formula: '1d6', type: 'Fire', healing: false },
+        ],
+        tableDamage: {
+          normal: {
+            critical: false,
+            plannable: true,
+            rolls: [
+              chosen('1d8', 'slashing', 'force'),
+              chosen('1d6', 'fire', 'cold'),
+            ],
+          },
+          critical: null,
+        },
+      }),
+      { damage: owing({ item: 'longsword', activity: 'longswordAttack' }) },
     ],
     // Its own roll would be the first of them, whichever its text names, or asks among.
     [

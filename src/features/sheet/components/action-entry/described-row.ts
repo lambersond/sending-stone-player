@@ -14,11 +14,13 @@ import { castOf } from '@/utils/casts'
 import { sameCounter } from '@/utils/requests/status'
 import type { ActionRows, DamageTarget } from './types'
 import type {
+  DescribedPart,
   DescribedPress,
   DescribedRoll,
   DescribedRow,
 } from '../description-actions/types'
 import type {
+  DamagePreview,
   SheetAction,
   SheetForward,
   SheetSpellSection,
@@ -40,7 +42,8 @@ type Rows = Pick<
  * A row's damage or healing, for its description, and what a press on the same dice there does; and
  * its own roll, for a cantrip or a feature, as its text's dice may be fewer, and for a spell that's
  * held. None for a row with none; nor for one whose player chooses its kind, but while what it owes
- * is rolled, or its own roll goes to the game: either asks it, where the text doesn't say.
+ * is rolled, or its own roll goes to the game: either asks it, where the text doesn't say. And none
+ * for one that rolls twice or more, each a kind they choose (`partsOf`).
  * @param spellId - For an item's that casts a spell, the spell's copy.
  */
 export function describedRow(
@@ -53,7 +56,8 @@ export function describedRow(
   const copy = spellId ? spellCopyOf(spellId, rows.spellbook) : undefined
   const spell = action.type === 'spell' ? action : copy
   const plan = (action.tableDamage ?? spell?.tableDamage)?.normal
-  if (!view.formula) return undefined
+  const parts = partsOf(action.damage, plan?.rolls)
+  if (!view.formula || !parts) return undefined
   const held = !!spell && !!rows.held?.has(spell.id)
   const grows = growing(action)
   const target = held || grows ? againTarget(spell ?? action, rows) : undefined
@@ -68,16 +72,32 @@ export function describedRow(
   return {
     formula: view.formula,
     healing: view.healing,
-    parts: action.damage.map((part, index) => {
-      const kinds = plan?.rolls[index]?.types?.map(({ key }) => key)
-      return kinds ? { ...part, kinds } : part
-    }),
+    parts,
     press:
       owed ??
       (held ? { kind: 'rolls', roll: own } : askPress(action, view, rows)),
     ...(grows && { grows }),
     ...(own && { own }),
   }
+}
+
+/**
+ * A row's parts, each with the kinds its player chooses among, where they do: only where there are
+ * as many as the game rolls, as dnd5e adds up those of one kind, and a roll's kinds are then no
+ * part's. None where two rolls or more have a kind to choose, as only the first's is asked, or read
+ * from a text: the text's own dice are rolled then, each as the kind it says.
+ */
+function partsOf(
+  damage: SheetAction['damage'],
+  rolls: DamagePreview['rolls'] = [],
+): DescribedPart[] | undefined {
+  const choices = rolls.filter(({ types }) => (types?.length ?? 0) > 1)
+  if (choices.length > 1) return undefined
+  if (rolls.length !== damage.length) return damage
+  return damage.map((part, index) => {
+    const kinds = rolls[index].types?.map(({ key }) => key)
+    return kinds ? { ...part, kinds } : part
+  })
 }
 
 /**
