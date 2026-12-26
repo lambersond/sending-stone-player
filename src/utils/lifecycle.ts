@@ -67,9 +67,9 @@ export async function follow(
     await pause(CHECK_EVERY, signal)
     if (signal.aborted) return
     const heard = await look(api, id, signal, tell, unheard)
-    // Each question given up on leaves those after it longer. On a line slower than the first
-    // waits, no answer would ever be heard otherwise, and its player, told that a roll the game
-    // made was lost, would send it twice.
+    // Each question given up on leaves those after it longer. Else, where every answer takes longer
+    // than the first of them waits, none would be heard, and the player, told that a roll the game
+    // made was lost, might send it again.
     unheard += Number(heard === 'unheard')
     // While the game asks for the dice of a later roll in its run (module 0.44.0), the time it has
     // to be made stands still, as the game's own does.

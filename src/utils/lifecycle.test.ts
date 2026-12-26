@@ -144,7 +144,7 @@ describe('utils/lifecycle, follow', () => {
       [{ id: 'req-hp', status: 'done', requestId: 'req-hp' }],
     ])
   })
-  it('hears of a roll on a line slower than a question first waits: held for as long as the game holds it, then made', async () => {
+  it('hears of a roll though every answer takes longer than a question first waits: held for as long as the game holds it, then made', async () => {
     const held = { id: 'req-ice', status: 'rolling', diceAsked: true }
     let view: object = held
     jest
