@@ -115,8 +115,9 @@ run midi 10 SKEW=026 MODULE=$O/module-0.26.0 SHOTS=$O/shots-027
 # v0.63 (item 191): part 14, 15 more in the plain run: a text's dice that its row's number casts ask
 # first, False Life's, a cantrip's at 5th level, a staff's Fireball in its dialog, and in a table;
 # owed by a cast, they're its; of a spell held, they roll at its level, Heroism's number alone with
-# no dice.
-run links 141 SHOTS=$O/shots-links
+# no dice. And v0.64, 2 more there: a feature's, whose number has grown past its text (item 195),
+# and Enter held down on a row's number, which casts it once (item 201).
+run links 143 SHOTS=$O/shots-links
 run links 143 MIDI=1 SHOTS=$O/shots-links
 run links 11 SKEW=051 MODULE=$O/module-0.51.0 SHOTS=$O/shots-links
 run activities 100 SHOTS=$O/shots-activities
@@ -470,9 +471,11 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # Batch 23 (module 0.63.0), item 192: the app's answer's heldAt: 2, in that same check. And Conjure
 # Animals' save kept beneath its name while Thorin concentrates on it, its row closed, one more in
 # each run that uses it held (all but SKEW=053, 057 and 058).
-run summons 82 SHOTS=$O/shots-summons
-run summons 72 MIDI=1
-run summons 81 DND5E6=1
+# Batch 24, item 203: that save's picker left open as the concentration ends in Foundry, Use sending
+# nothing, one more in the same runs.
+run summons 83 SHOTS=$O/shots-summons
+run summons 73 MIDI=1
+run summons 82 DND5E6=1
 run summons 6 SKEW=053 MODULE=$O/module-0.53.0
 run summons 38 SKEW=057 MODULE=$O/module-0.57.0
 run summons 63 SKEW=058 MODULE=$O/module-0.58.0

@@ -39,7 +39,9 @@
 //    slot named, rolled at the 4th, 4d8 = 24 with sixes, no slot spent, Thorin's concentration
 //    kept. With module 0.58.0, its picker's slot chips, rolled at the one preset with nothing
 //    spent. Since module 0.62.0 (item 184), its chip's name holds 4d8 at the 4th, as its row's
-//    damage is at the level held; with module 0.58.0, 3d8.
+//    damage is at the level held; with module 0.58.0, 3d8. Since v0.64 (item 203), its picker left
+//    open as the concentration ends in Foundry: it stays open, and Use sends nothing, the tray
+//    saying that the concentration has already ended.
 // 9. Since v0.58 (item 130), the creature of a summoning by Challenge Rating chosen in the app, from the
 //    campaign's compendium (transform5e.mjs's pack stand-in): Conjure Animals at the 3rd as "2 ×
 //    Challenge Rating of 1 or lower", Choose…, its six Beasts strongest first, searched and checked
@@ -781,18 +783,16 @@ part('8. a summoning whose creature is lost')
     const heldBefore = slots()
     const concentratingBefore = concentrations()
     let held
-    let endFight = async () => {}
-    if (SKEW058) {
-      await saveChip.click()
-      await savePicker.waitFor({ timeout: 10_000 })
-      const slotRow = await savePicker.getByRole('radiogroup', { name: 'Cast at', exact: true }).count()
-      check(heldAts().every(level => level === null) && slotRow === 1,
-        `with module 0.58.0 its save is held at no level and its picker has its slot row (${JSON.stringify(heldAts())}, ${slotRow})`)
-      held = await sent(() => savePicker.getByRole('button', { name: /^(Use|Cast)\b/ }).last().click(), 'its save')
-    } else {
-      await until(() => heldAts().includes(4), 'its save held at the 4th', 20_000).catch(() => {})
-      // Thorin and Gorrak's fight, begun and told to the app; the page read afresh, so that its first
-      // view holds the fight and the sheet with the save held, which its picker is opened from.
+    const fights = () => sql(`select count(*) from combat where "campaignId" = '${A}'`)
+    /** The spell's save kept beneath its name while it's held, its row closed. */
+    const keeps = alice.page.getByRole('tabpanel').getByRole('list', { name: 'Conjure Animals (2024): its later rolls', exact: true })
+    const heldWords = savePicker.getByText('As cast at the 4th level · no slot spent', { exact: true })
+    /**
+     * Thorin and Gorrak's fight, begun and told to the app; the page read afresh, so that its first
+     * view holds the fight and the sheet with the save held, which its picker is opened from.
+     * @returns what ends the fight.
+     */
+    const beginFight = async () => {
       const heldFight = combat('heldFight')
       const join = (id, actor, token, initiative) => combatant(heldFight, id, actor, { name: actor.name, initiative, token, tokenId: token.id })
       join('cbHeldThorin', thorin, thorinToken, 16)
@@ -803,22 +803,32 @@ part('8. a summoning whose creature is lost')
       heldFight.turn = 0
       const combatHad = Object.getOwnPropertyDescriptor(game, 'combat')
       Object.defineProperty(game, 'combat', { get: () => game.combats.get('heldFight'), configurable: true })
-      const fights = () => sql(`select count(*) from combat where "campaignId" = '${A}'`)
       await Hooks.callAll('createCombat', heldFight)
       await until(() => fights() === '1', 'the app to hear of the fight', 15_000)
-      endFight = async () => {
+      await alice.page.reload()
+      await alice.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
+      await alice.tab('Spells')
+      await keeps.waitFor({ timeout: 10_000 }).catch(() => {})
+      return async () => {
         game.combats.delete('heldFight')
         await Hooks.callAll('deleteCombat', heldFight)
         if (combatHad) Object.defineProperty(game, 'combat', combatHad)
         else delete game.combat
         await until(() => fights() === '0', 'the fight to end in the app', 15_000)
       }
-      await alice.page.reload()
-      await alice.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
-      await alice.tab('Spells')
+    }
+    let endFight = async () => {}
+    if (SKEW058) {
+      await saveChip.click()
+      await savePicker.waitFor({ timeout: 10_000 })
+      const slotRow = await savePicker.getByRole('radiogroup', { name: 'Cast at', exact: true }).count()
+      check(heldAts().every(level => level === null) && slotRow === 1,
+        `with module 0.58.0 its save is held at no level and its picker has its slot row (${JSON.stringify(heldAts())}, ${slotRow})`)
+      held = await sent(() => savePicker.getByRole('button', { name: /^(Use|Cast)\b/ }).last().click(), 'its save')
+    } else {
+      await until(() => heldAts().includes(4), 'its save held at the 4th', 20_000).catch(() => {})
+      endFight = await beginFight()
       // New (item 192): while he concentrates on the spell its row keeps the save beneath its name.
-      const keeps = alice.page.getByRole('tabpanel').getByRole('list', { name: 'Conjure Animals (2024): its later rolls', exact: true })
-      await keeps.waitFor({ timeout: 10_000 }).catch(() => {})
       const closed = await alice.page.getByRole('tabpanel').getByRole('button', { name: /^Conjure Animals \(2024\)/, expanded: false }).count()
       check(closed === 1 && await keeps.getByRole('listitem').count() === 1 && await keeps.getByRole('button', { name: /saving throw/ }).count() === 1,
         `read afresh, the spell's row keeps its save beneath its name, though closed (${closed}, ${JSON.stringify(await keeps.getByRole('listitem').allTextContents())})`)
@@ -826,13 +836,12 @@ part('8. a summoning whose creature is lost')
       await showSave()
       await saveChip.click()
       await savePicker.waitFor({ timeout: 10_000 })
-      const heldWords = 'As cast at the 4th level · no slot spent'
-      const heldSaid = await savePicker.getByText(heldWords, { exact: true }).waitFor({ timeout: 15_000 }).then(() => true, () => false)
+      const heldSaid = await heldWords.waitFor({ timeout: 15_000 }).then(() => true, () => false)
       const slotRow = await savePicker.getByRole('radiogroup').count()
       const listed = await savePicker.getByRole('checkbox').allTextContents()
       const pickerSaid = heldSaid ? undefined : await savePicker.innerText()
       check(heldAts().includes(4) && heldSaid && slotRow === 0 && listed.length > 0,
-        `its save is held at the 4th, as Thorin's sheet says (${JSON.stringify(heldAts())}): in the fight its picker lists ${JSON.stringify(listed)} and says "${heldWords}" in place of the slot row (chip rows ${slotRow}${pickerSaid ? `; ${JSON.stringify(pickerSaid)}` : ''})`)
+        `its save is held at the 4th, as Thorin's sheet says (${JSON.stringify(heldAts())}): in the fight its picker lists ${JSON.stringify(listed)} and says "As cast at the 4th level · no slot spent" in place of the slot row (chip rows ${slotRow}${pickerSaid ? `; ${JSON.stringify(pickerSaid)}` : ''})`)
       if (PLAIN) await shootBoth(alice, 'summons-held-picker', savePicker)
       held = await sent(() => savePicker.getByRole('button', { name: /^(Use|Cast)\b/ }).last().click(), 'its save, held')
     }
@@ -958,6 +967,32 @@ part('8. a summoning whose creature is lost')
       check(castGreyed === 'true' && chipLook === null && chipTitle !== 'No slots left'
         && await lostCast.getAttribute('aria-disabled') === null && !/No slots left/.test(after),
         `with every slot spent and "Turn off Cast with no slots left" on, the spell's Cast greys, its held save's chip stays bright; switched off and the slots back, its Cast bright again (${JSON.stringify({ castGreyed, chipLook, chipTitle })}; ${after})`)
+    }
+    if (!SKEW058) {
+      // New (v0.64, item 203): in a fight again, its picker opened while it's held, and left open as
+      // Thorin's concentration ends in Foundry. It stays as it was, saying that no slot is spent, and
+      // Use sends nothing, where it had cast the spell anew, for a slot; the tray says why.
+      const endAgain = await beginFight()
+      await showSave()
+      await saveChip.click()
+      await heldWords.waitFor({ timeout: 15_000 })
+      // The page has heard once the row behind the picker keeps the save no longer.
+      const kept = alice.page.getByRole('list', { name: 'Conjure Animals (2024): its later rolls', exact: true, includeHidden: true })
+      const had = { kept: await kept.count(), sent: requests(), slots: slots() }
+      for (const id of concentrations()) await thorin.endConcentration(id)
+      await until(() => heldAts().every(level => level === null), 'his sheet to hold it no longer', 20_000)
+      await kept.waitFor({ state: 'detached', timeout: 20_000 })
+      const stays = await heldWords.isVisible()
+      if (PLAIN) await shootBoth(alice, 'summons-held-ended', savePicker)
+      await savePicker.getByRole('button', { name: /^(Use|Cast)\b/ }).last().click()
+      const said = await trayShows(alice, 'that concentration has already ended')
+      const closed = await savePicker.count() === 0
+      await alice.page.waitForTimeout(1000)
+      check(had.kept === 1 && concentrations().length === 0 && stays && closed && requests() === had.sent && same(slots(), had.slots)
+        && /Not used at the table: that concentration has already ended$/.test(said),
+        `left open as the concentration ends in Foundry, its picker stays, and Use there sends nothing and spends nothing: the tray, "${said}" (${JSON.stringify({ kept: had.kept, stays, closed, sent: [had.sent, requests()], slots: [had.slots, slots()] })})`)
+      if (PLAIN) await shootBoth(alice, 'summons-held-ended-tray', tray(alice))
+      await endAgain()
     }
     // The Gamemaster's seat casts it for Thorin, at its own level: their tray says they finish it.
     // New (item 174, Q12): its row and its picker say so too, in their words.
