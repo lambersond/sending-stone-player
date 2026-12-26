@@ -14,7 +14,8 @@ export const POLL_MOST_DELAY = 30_000
 
 /**
  * How long a question may go unanswered, in milliseconds, before it's given up on and asked again:
- * longer after each in a row that failed, up to POLL_MOST_DELAY, so a slow line gets its answer.
+ * longer after each in a row that failed, up to POLL_MOST_DELAY, so a slow line gets its answers,
+ * but for one that takes longer than that.
  * The first is short for Midi-QOL's sake. Each question a player's page asks marks their character
  * open, at most every TABLE_SEEN_EVERY, and the mark stands for OPEN_WITHIN; once it has run out,
  * Foundry takes back a save it held for that player. While the table is busy, the next question

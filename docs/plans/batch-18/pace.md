@@ -217,9 +217,27 @@ average is one thing, and the last of a table's six another.
 | What fails                                                       | What happens                                                                                                                                                                                                                             |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The app can't be reached, or answers an error                    | "Reconnecting" from the first failure, as today; on weak Wi-Fi it may show more often. Asked again after 2 seconds, 4, 8, 16, then every 30, and at once as the browser finds its network again. A page at rest: 6, 12, 24, 30, as today |
-| A question hangs                                                 | Given up on after 6 seconds, "Reconnecting", and asked again 2 later (6 at a page at rest, whose mark has by then run out, for up to 5 seconds). The next has 12 seconds, then 24 and 30, so a slow line gets its answer in the end      |
+| A question hangs                                                 | Given up on after 6 seconds, "Reconnecting", and asked again 2 later (6 at a page at rest, whose mark has by then run out, for up to 5 seconds). The next has 12 seconds, then 24 and 30, so a slow line is answered, if in under 30     |
 | Vercel refuses a house's pages as too many                       | Every page there says "Reconnecting" at once, while Foundry is fine, and backs off. What to press is in [the README](README.md), under the first evening. If it goes on, a slower pace                                                   |
 | A later release adds a word to the question while pages are open | As today, each is sent the whole view at every question until it's reloaded, but now every second. Deploy such a release between evenings                                                                                                |
+
+Changed on December 25, 2026 to match the build: three things that the table leaves out.
+
+- **A line on which every answer takes longer than 6 seconds.** An answer starts the limits over, so
+  the question after it is given up on again. The page says "Reconnecting" more than half the time,
+  and shows a change later than today's app, which waits: after 10.7 seconds on average, not 9.2, at
+  8 an answer, and after 20.8, not 13.7, at 13. Up to 5.9 it never says that, and is as quick as
+  today's or quicker. Where an answer takes over 30, it's given up on each time, and nothing new is
+  shown; today's app still shows it. (Worked out: both apps' own `useTableView`, run in simulated
+  time.)
+- **A companion's pane, as the app is in reach again.** While the pane is shown, the header says
+  "Reconnecting" until the pane has been read again too. It's read at once as the browser finds its
+  network, as someone comes back to the page, or as its table hears of a change; else only once its
+  own wait ends, of 6, 12, 24 or 30 seconds. With the app out of reach for 20 seconds and the
+  network there, that was 13 seconds after its table (measured), and no later than in today's app.
+- **The Magical Recipe Book's card.** Its poll, a fifth, every 15 seconds (`use-cookbook-view.ts`),
+  keeps to none of this, as before. It never gives up on a question that hangs, and as the network
+  returns it asks only once its own wait ends, two minutes at most. It says nothing of either.
 
 ## Tests
 

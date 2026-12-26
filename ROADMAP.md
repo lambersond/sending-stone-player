@@ -1674,8 +1674,14 @@ one box for its creatures and nothing changed in what can be set, is done, in
      party was hidden as it last saw it, for `notesResponse` (`src/lib/routes/notes-routes.ts`) to
      compare with what it has just read, at no more cost; and what a page says of it could go by the
      party alone, not by its journal's last post too (`withheldOf`, `src/utils/notes/view.ts`).
-     Batch 18 mends none of the others: a page that asks more often is told the same. Older than
-     this batch. Found planning item 106. In no batch yet.
+     Batch 18 mends none of the others: a page that asks more often is told the same. Two more last
+     until the page is loaded again, whatever else changes: at the Gamemaster's seat, a character
+     renamed in Foundry keeps its old name in the header, the note and the avatar, as the page has
+     it from when it was loaded (`getGmSeat`, `src/db/seats.ts`); and a party hidden from a player,
+     then shown to them again, stays "This party sheet isn't available" on a page left open, and on
+     a panel until it's closed, as its questions stop for good (`usePartySheet`,
+     `src/features/party/hooks/use-party-sheet.ts`). Older than this batch. Found planning item 106.
+     In no batch yet.
 207. **An answered save that stays on the page:** once the game answers a roll, its result is
      written first, and then, in no transaction with it, the save that was asked is closed and the
      campaign's version moved (`recordCommandResult` and `recordRollResult`,
