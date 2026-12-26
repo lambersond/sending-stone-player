@@ -1693,8 +1693,10 @@ one box for its creatures and nothing changed in what can be set, is done, in
      its own, and the app sends a held spell's so, as the 2024 Heroism's temporary hit points; any
      other, with "Damage on its own" on, is rolled in the app alone and doesn't reach the table,
      where before batch 23 it was refused. The app can tell a module that takes it only by what the
-     sheet says of a held spell (`madeAlone`, `src/utils/alone-choices.ts`); a word in the module's
-     hello would say it for every row. Found building item 191
+     sheet says of a held spell (`madeAlone`, `src/utils/alone-choices.ts`), but it needs no word
+     from the module: it already goes by the module's version for other things (`applyHello`,
+     `src/db/campaign-events.ts`), so it could send a number alone to any from 0.63.0, or have the
+     tray say that it stayed in the app. Found building item 191
      (`docs/plans/batch-23/later-rolls.md`). In no batch yet.
 203. **A later roll pressed just as its spell ends casts the spell anew:** a held spell's later roll
      that's free only while the spell is held, such as Call Lightning's in Stormy Conditions, goes
@@ -1798,12 +1800,18 @@ one box for its creatures and nothing changed in what can be set, is done, in
      minute at most (`pageConnection`, `src/features/table/utils/header.ts`). The pane could be read
      as soon as its table is answered again, as it is once the table hears of a change
      (`useCompanionView`). In no batch yet.
-212. **The Gamemaster's own rolls, with two of their Foundry tabs open:** once the tab that said
-     hello last is closed, a roll that the Gamemaster makes from the app waits until the other tab
-     says hello again: 23, 17 and 11 seconds in three tries. Only the last to say it is handed the
-     Gamemaster's rolls and whatever else waits on what a module takes (`claimRollRequests`,
-     `src/db/roll-requests.ts`); a player's plain rolls go to either. Older than batch 18. In no
-     batch yet.
+212. **Only one of a Gamemaster's open Foundry tabs should speak for the table.** With Foundry open
+     twice as the same user, both tabs send and fetch, but only the last to say hello is handed the
+     Gamemaster's rolls and whatever else waits on what a module takes, such as players' items,
+     coins and effects (`claimRollRequests`, `src/db/roll-requests.ts`); a player's plain rolls go
+     to either. So each tab says hello again every half minute for as long as both are open, sending
+     every sheet again (20 hellos each in ten minutes, in a try with the module's own code and a
+     stand-in for the second tab), and a save or typed dice that one tab asked for are closed on the
+     player's page by the other's hello until the first says its own again (read, not tried). Once
+     the tab that said hello last is closed, a roll that the Gamemaster makes from the app waits
+     until the other says hello: 23, 17 and 11 seconds in three tries. A second window signed in as
+     another user has none of this. Older than batch 18. Found building it, and read again on
+     2026-12-26. In no batch yet.
 213. **A line on which every answer takes longer than six seconds:** batch 18's pages give up on a
      question after six seconds, then twelve and more, and an answer starts that over, so that about
      every other question is given up on. Such a page says "Reconnecting" more than half the time,
@@ -1897,10 +1905,20 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 ## v2.0
 
 1. **dnd5e system 6.x support.** Much already runs on dnd5e 6.0.5: critical damage, moving items,
-   typed dice, removing items and party sheets. A known gap: the Gamemaster's "ask the table" save
-   and check cards aren't read under dnd5e 6. If dnd5e 6 becomes the stable release sooner, this may
-   move up. On 2026-12-26 the owner said when: "We will plan on dnd6 in a bit, probably towards the
-   end of end week", after the work at hand.
+   typed dice, removing items and party sheets. The known gaps, read and tried again on 2026-12-26
+   against 6.0.5: nobody is asked in the app for a save that one of dnd5e's own cards calls for, be
+   it the Gamemaster's "ask the table", the concentration check after damage, or a monster's spell
+   or feature, and the app's chat doesn't say what was asked, as dnd5e 6 keeps a card's buttons in
+   the message's own data and the module looks for them in its text (its `scripts/chat-data.mjs` and
+   `scripts/prompts.mjs`); without Midi-QOL, special ammunition adds nothing to the damage rolled
+   from the app, as the module reads which arrow was shot from dnd5e 5's marks (`ammunitionOf`,
+   `scripts/command-uses.mjs`); and what the module leaves off there: effects' dice and later dice
+   asked of a player who types in their own, a description's damage and rolls, checks an item or
+   feature makes, and dishes. Midi-QOL's own saves under dnd5e 6 were never tried. The module's runs
+   under dnd5e 6 pass as their stand-ins post dnd5e 5's cards (item 186), and none is at 6.1.x yet
+   (item 209), which is what pressing Update in Foundry installs from 5.3.3. If dnd5e 6 becomes the
+   stable release sooner, this may move up. On 2026-12-26 the owner said when: "We will plan on dnd6
+   in a bit, probably towards the end of end week", after the work at hand.
 2. **Dishes under dnd5e 6:** the Magical Recipe Book's dishes, which need dnd5e 5 for now.
 
 ## Known limits
@@ -1993,6 +2011,9 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   at its own level, is a single tap: it can't be used at two from the app, though Foundry takes
   more.
 - Moving several items at once isn't planned unless it's asked for.
+- Under dnd5e 6, players aren't asked in the app for the saves that dnd5e's own cards and the
+  Gamemaster's requests call for (v2.0's item 1): they roll them from the sheet, and the Gamemaster
+  compares them.
 - Under dnd5e 6, in a world that shows a coin's decimals, dnd5e floors each coin to them as it reads
   the sheet, so a few amounts stored as written read a hundredth low, in Foundry and in the
   app: 4.56 gp reads 4.55.
@@ -2022,13 +2043,14 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   selects the tokens and presses Transform on its card, as when it's cast in Foundry. Under
   Midi-QOL, Midi transforms the targets as it's cast, so one by Challenge Rating isn't cast without
   its creature.
-- A transformation's creature is chosen in the app at the player's own seat alone. At the
-  Gamemaster's seat, at a companion's pane and from an item, one by Challenge Rating is cast with
-  its form alone, the Gamemaster choosing the creature from the card, and Midi-QOL's own by
-  Challenge Rating is used in Foundry (item 135).
+- A transformation's creature is chosen in the app at the player's own seat and, with Sending Stone
+  0.61.0 in Foundry, at the Gamemaster's. At a companion's pane and from an item, one by Challenge
+  Rating is cast with its form alone, the Gamemaster choosing the creature from the card, and
+  Midi-QOL's own by Challenge Rating is used in Foundry (item 177).
 - Midi-QOL's own transformation on its user alone is cast at the character's token, and refused
   where the Gamemaster's Foundry doesn't show that token, or there's none.
-- Under dnd5e, the tray doesn't name a set creature chosen as a transformation's Form (item 150).
+- Under dnd5e, with a module before 0.61.0, the tray doesn't name a set creature chosen as a
+  transformation's Form.
 - A spell's transformation into one creature, cast from the app at a level where it offers none, is
   turned down, and with Sending Stone 0.58.0 at one where it offers several too: cast it in Foundry.
 - An activity that uses another the app can't make is still used in Foundry.
