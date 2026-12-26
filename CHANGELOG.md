@@ -37,7 +37,9 @@ so an item from it is named with its number when it was built, which may since b
   could see a party in Foundry no longer can, the journal that the Gamemaster has open in the app
   says so, and can only be read. Now and then it said so but went on offering New note, Edit and
   Delete, which the app then refused, until something in the journal changed; and once a player
-  could see the party again, it could stay read only just as long. With any module. (app, item 206)
+  could see the party again, it could stay read only just as long. A party with no journal yet can
+  still be shown as it was, where that changed while Foundry and the app were out of touch. With any
+  module. (app, item 206)
 
 ### Enhancements
 
@@ -55,13 +57,14 @@ so an item from it is named with its number when it was built, which may since b
   the first may still take up to 20 seconds. A roll's total is now usually on the other pages, and
   in the roller's own Chat, before its dice have stopped on the roller's screen, and a phone may use
   up to twice the data it did. Where a question gets no answer, as on weak Wi-Fi, a page now gives
-  it up after 6 seconds, says that it's reconnecting, and asks again two seconds later, or as soon
-  as the device finds its network again; before, it waited however long that took, and stood still
-  saying nothing. How far a player has read their chat is saved at most once a minute and as they
-  leave it, not at every line, so the same character open on a second device may count up to a
-  minute's lines too many as unread, never too few. Each question now costs the app's database far
-  less, so that an evening mostly takes fewer calls to it than before, though many more are asked.
-  With any module; a page left open from before has to be loaded again once. (app, item 106)
+  it up after 6 seconds, says that it's reconnecting, and asks again two seconds later while people
+  play, six at a page at rest, and longer after each more that fails, or as soon as the device finds
+  its network again; before, it waited however long that took, and stood still saying nothing. How
+  far a player has read their chat is saved at most once a minute and as they leave it, not at every
+  line, so the same character open on a second device may count up to a minute's lines too many as
+  unread, never too few. Each question now costs the app's database far less, so that an evening
+  mostly takes fewer calls to it than before, though many more are asked. With any module; a page
+  left open from before has to be loaded again once. (app, item 106)
 
 ## v0.63.0-rc
 

@@ -100,7 +100,8 @@ player can see it, and went on offering New, Edit and Delete, as the party's pos
 campaign's version. It's one of the misses that ROADMAP item 206 listed, older than this batch, and
 three times as likely for a page that asks each second. An end-to-end run met it
 (`partynotes-e2e.mjs`, part 8), whose check now waits for "Read only" too: the page may have the
-second post only a question later.
+second post only a question later. A hello that brings such a change moves only the campaign's
+version still, as the same item says.
 
 **A companion's pane keeps its 3 seconds, and is read at once as its table hears of a change.** So
 it's as quick as its table, for about what it costs today. The table draws the pane, and holds the

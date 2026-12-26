@@ -1660,25 +1660,32 @@ one box for its creatures and nothing changed in what can be set, is done, in
 
 206. **What an open page misses until something else changes.** Each of these is written without
      moving the version a page compares, so the page is told that nothing is new: how far the chat
-     was read on another device (`markChatRead`, `src/db/characters.ts:186`); whether a character
-     may still write its notes, on an open journal, once it leaves or joins the campaign's list;
-     and, in the strip of characters also played, a linked character's typed-dice switch, and an ask
-     that waits as Foundry closes. Batch 18 mends two more of the kind: a character given another
-     actor in another tab; and a party hidden from its players or shown to them, on its open journal
-     at the Gamemaster's seat. It mends none of these: a page that asks more often is told the same.
-     Older than this batch. Found planning item 106. In no batch yet.
+     was read on another device (`markChatRead`, `src/db/characters.ts`); whether a character may
+     still write its notes, on an open journal, once it leaves or joins the campaign's list; and, in
+     the strip of characters also played, a linked character's typed-dice switch, and an ask that
+     waits as Foundry closes. Batch 18 mends two more of the kind: a character given another actor
+     in another tab; and a party hidden from its players or shown to them, on its open journal at
+     the Gamemaster's seat, where Foundry tells of the party by itself. Where a hello tells of it
+     (`applyHello`, `src/db/campaign-events.ts`), as of a change made while Foundry and the app were
+     out of touch, the page hears of it from the party's journal, which Foundry sends after the
+     hello; but a party with no journal has none to send. That page goes on offering New note, which
+     the app refuses, or stays read only; and of a party shown again so, even a page opened anew
+     says that no player can see it. The page's question could say whether the party was hidden as
+     it last saw it, for `notesResponse` (`src/lib/routes/notes-routes.ts`) to compare with what it
+     has just read, at no more cost. Batch 18 mends none of the others: a page that asks more often
+     is told the same. Older than this batch. Found planning item 106. In no batch yet.
 207. **An answered save that stays on the page:** once the game answers a roll, its result is
      written first, and then, in no transaction with it, the save that was asked is closed and the
      campaign's version moved (`recordCommandResult` and `recordRollResult`,
-     `src/db/roll-requests.ts:606-668`). Where one of the later writes fails, the open pages aren't
-     told, and nothing makes up for it: the module sends the result again, but the roll is no longer
+     `src/db/roll-requests.ts`). Where one of the later writes fails, the open pages aren't told,
+     and nothing makes up for it: the module sends the result again, but the roll is no longer
      waiting, so nothing more is written. A Gamemaster's roll isn't marked as theirs then either.
      Rare; read from the code, not tried. Found planning item 106. In no batch yet.
 208. **Two small ones, read and not tried:** two chat messages of the very same millisecond can
      change places from one read to the next, as the chat is put in order by its time alone
-     (`src/db/table.ts:580`); and a server started by `next start` makes two database clients, as
-     `src/clients/prisma.ts` keeps its one across reloads only in development. Found planning
-     item 106. In no batch yet.
+     (`readTable`, `src/db/table.ts`); and a server started by `next start` makes two database
+     clients, as `src/clients/prisma.ts` keeps its one across reloads only in development. Found
+     planning item 106. In no batch yet.
 209. **dnd5e 6.1.x in the module's harness:** its runs under dnd5e 6 are at 6.0.5 (`DND5E6_TAG`, the
      module's `test/pins.env`), and 6.1.2, of 2026-11-26, is the latest release. Its one breaking
      change, that an activity's message is now set up asynchronously, was read to touch only the
