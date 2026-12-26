@@ -497,8 +497,12 @@ describe('components/character-sheet/action-entry, the kind of damage a row stil
 
   it('offers its highest and its dice changed while the game takes none too, but no critical hit, which the game says', async () => {
     const { user, posted, rerender } = await owing(STRUCK, ATTACK)
-    rerender(pane({ rollsToTable: [] }))
+    // Neither while the game takes it but can't take it changed.
+    rerender(pane({ rollFeatures: [] }))
+    fireEvent.contextMenu(button(STAFF))
+    expect(screen.queryByRole('menu')).toBeNull()
 
+    rerender(pane({ rollsToTable: [] }))
     fireEvent.contextMenu(button(STAFF))
     expect(
       screen.getAllByRole('menuitem').map(({ textContent }) => textContent),

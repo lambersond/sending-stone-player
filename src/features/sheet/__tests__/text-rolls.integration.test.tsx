@@ -763,8 +763,11 @@ describe('components/character-sheet/sheet-text, dice that are the row’s own',
   })
 
   /** Opens a row, attacks with it or uses it, and waits until the kind of what it owes is asked. */
-  const owing = async (action: SheetAction, used: string) => {
-    const damage = action.tableDamage?.normal
+  const owing = async (
+    action: SheetAction,
+    used: string,
+    damage = action.tableDamage?.normal,
+  ) => {
     const posted = taking({ 'req-1': { ...USED, damage } })
     const shown = await openingAt(
       pane(acting(action)),
@@ -847,6 +850,20 @@ describe('components/character-sheet/sheet-text, dice that are the row’s own',
       use: 'req-1',
       types: ['fire'],
     })
+  })
+
+  it('asks the kind of what’s still owed where the one its text names isn’t offered', async () => {
+    const { user } = await owing(
+      primalStrike,
+      'Primal Strike damage, 1d8',
+      planOf('1d8', ['Acid', 'Thunder'], 1, 8),
+    )
+
+    await user.click(screen.getByRole('button', { name: 'fire, roll damage' }))
+
+    expect(
+      screen.getByRole('menuitem', { name: 'Roll Acid damage' }),
+    ).toBeVisible()
   })
 
   it('rolls the text’s own dice while the game takes no rolls, whatever’s still owed', async () => {

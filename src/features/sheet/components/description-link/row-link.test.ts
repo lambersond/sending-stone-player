@@ -401,6 +401,19 @@ describe('rowLinkOf', () => {
       expect(owed.popup).toBe(!type)
       pressRowLink(owed, anchor, { open: jest.fn() }, jest.fn())
       expect(onRoll.mock.calls).toEqual([[anchor, type]])
+      // No menu where what it owes asks nothing.
+      expect(chosen(link, number, { kind: 'owed', onRoll })?.popup).toBe(false)
+    })
+
+    it('is told by the part that has the choice', () => {
+      const link = damage(['1d4', 'slashing'], ['3d6', 'cold'])
+      const row = rowLinkOf(link, 'the link’s words', {
+        formula: '1d4 + 3d6',
+        healing: false,
+        parts: [...deals(['1d4', 'Slashing']), ...orCold('3d6')],
+        press: { kind: 'owed', asksKind: true, onRoll: jest.fn() },
+      })
+      expect(row).toMatchObject({ type: 'cold', popup: false })
     })
 
     it.each<[string, DamageLink | RollLink]>([

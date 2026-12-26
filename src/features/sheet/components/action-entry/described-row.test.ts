@@ -234,6 +234,14 @@ describe('describedRow, what a press does', () => {
       { use: { ...USING, sendsAlone: true } },
     ],
     [
+      'where it does so while a use still owes them',
+      burningHandsAction(),
+      {
+        use: { ...USING, sendsAlone: true },
+        damage: owing({ item: 'hands', activity: 'handsSave' }),
+      },
+    ],
+    [
       'where Cast is turned off with no slots left',
       burningHandsAction(),
       { spellbook: book(0, 0), use: { ...USING, castOff: true } },
@@ -260,7 +268,7 @@ describe('describedRow, what a press does', () => {
     (_name, action, source, fields) => {
       const { press } = described(action, { damage: owing(source), ...fields })!
 
-      expect(press.kind).toBe('owed')
+      expect(press).toMatchObject({ kind: 'owed', asksKind: false })
       if (press.kind !== 'owed') return
       press.onRoll(document.body)
       press.onRoll(document.body, 'fire')
