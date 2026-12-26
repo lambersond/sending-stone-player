@@ -490,4 +490,23 @@ describe('components/character-sheet/action-entry, the kind of damage a row stil
     await waitFor(() => expect(tray()).toHaveTextContent(/Force/))
     expect(posted).toHaveLength(1)
   })
+
+  it('offers its highest and its dice changed while the game takes none too, but no critical hit, which the game says', async () => {
+    const { user, posted, rerender } = await owing(STRUCK, ATTACK)
+    rerender(pane({ rollsToTable: [] }))
+
+    fireEvent.contextMenu(button(STAFF))
+    expect(
+      screen.getAllByRole('menuitem').map(({ textContent }) => textContent),
+    ).toEqual(['Roll maximum damage', 'Modify damage…'])
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Roll maximum damage' }),
+    )
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Roll maximum Force damage' }),
+    )
+
+    await waitFor(() => expect(tray()).toHaveTextContent(/Force · Maximum/))
+    expect(posted).toHaveLength(1)
+  })
 })
