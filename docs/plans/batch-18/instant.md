@@ -1,14 +1,18 @@
 # Stage 3: told at once
 
+**Not built.** The owner chose on December 25, 2026 to wait until enough tables play (3A). What
+follows is the plan for then.
+
 Part of [batch 18](README.md), which wins where the two differ and says where the figures come from.
 It cites the app at bd9e543, before stages 1 and 2, and the module at cb10cec, whose code doesn't
 change. **It starts on the owner's word, and only over stages 1 and 2** ([questions](questions.md),
 [pace](pace.md)): without them an evening with the bell still takes 84,500 statements at light play
 and 359,000 at heavy, not 51,000 and 217,000 (worked out).
 
-The way is Ably, used as a bell. It was built whole in a throwaway
-(`/home/user/wt/b18/try-bell/bell.patch` on the machine that made this plan), and run with the real
-module and a stand-in for Ably. The other way, the app's own streams, is near the end.
+The way is Ably, used as a bell. It was built whole in a throwaway, and run with the real module and
+a stand-in for Ably. The throwaway's patch (`/home/user/wt/b18/try-bell/bell.patch`) was only on the
+machine that made this plan, and may be gone by then: this page is meant to be enough without it.
+The other way, the app's own streams, is near the end.
 
 ## Words
 
@@ -51,6 +55,10 @@ module and a stand-in for Ably. The other way, the app's own streams, is near th
 | A roll, in Foundry                      | 0.3 s                         | 0.1 s            |
 | The player who rolled is told           | 0.9 s                         | 0.6 s            |
 | Statements in an evening, light / heavy | 178,000 / 332,000             | 51,000 / 217,000 |
+
+Changed on December 26, 2026 to match the build: measured again on the release build, an evening
+after stage 2 takes 183,000 / 349,000. The bell's figures come from the same count as the old ones,
+so they're low by about as much ([the README](README.md), "What it costs").
 
 **On a page the two are nearly equal:** the bell has a change on the last of the six 0.2 seconds
 sooner. What a player sends to Foundry, such as a roll, is there 0.2 seconds sooner too, and the

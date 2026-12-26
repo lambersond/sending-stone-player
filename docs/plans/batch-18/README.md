@@ -3,7 +3,8 @@
 Planned on Friday, December 25, 2026 (times are Eastern), from the app at bd9e543 and the module at
 cb10cec. The owner ("you") decides from this page. How each part is built is in
 [`driver.md`](driver.md), [`questions.md`](questions.md), [`pace.md`](pace.md) and
-[`instant.md`](instant.md); where one differs, this page holds.
+[`instant.md`](instant.md); where one differs, this page holds, except where they say "Changed on …
+to match the build", which is what was built.
 
 **The figures, here and in those four,** come from five throwaway builds, each run at one test
 table. How long things take was **measured,** and what each question, roll and message costs. An
@@ -93,9 +94,9 @@ number. A later deployment can change it, once pages are reloaded.
 | End Turn is pressed, and the next player's page has it                   | 2.0 s                         | 0.7 s                                                                                                     | Not timed     |
 | The first roll after every phone has been down for a while is in Foundry | Up to 20 s                    | 0.3 s within 15 minutes of the last phone's going down; later, and at an evening's first roll, up to 20 s | The same      |
 
-Measured, but for the last row (read in the code; the 15 minutes untried), on one machine, with no
-internet and stand-ins for Foundry and Ably. 0.3 of Ably's 0.5 seconds is a wait we chose, to save
-statements. It could be shorter, for more of them.
+Measured, but for the last row (read in the code; the 15 minutes were tried only since, on the
+build), on one machine, with no internet and stand-ins for Foundry and Ably. 0.3 of Ably's 0.5
+seconds is a wait we chose, to save statements. It could be shorter, for more of them.
 
 - **Others will usually see a roll's total before its dice have stopped,** and so will the roller,
   in Chat: it's on a page about a second after the throw, not over two (worked out). It happens
@@ -136,6 +137,14 @@ where that's less (https://www.prisma.io/pricing); most of what Vercel bills pas
 credit (our sum may be a tenth too low; https://vercel.com/docs/functions/usage-and-pricing,
 https://vercel.com/docs/pricing/regional-pricing/iad1); and for Ably itself nothing while its free
 plan holds the tables, about 83 in light play or 26 in heavy, then $35 a month.
+
+Changed on December 26, 2026 to match the build: one table was measured again on the release build.
+An evening takes 183,000 statements in light play and 349,000 in heavy, a third and about a quarter
+fewer than today's, not the 178,000 and 332,000 below. The throwaway ran on the driver of piece 1.0,
+and our count didn't see the `BEGIN` that it sends before a write, which Prisma bills and today's
+figures have. So every evening here with stage 1 in it, at any pace and with Ably, is low by about
+as much. Your 10 million still covers 12 to 6 tables with our pick; past it, each table adds about 5
+cents a month in light play and 15 in heavy to the rows above with 1A or 1C.
 
 - **Vercel's free Hobby plan holds one weekly table with 2A,** two in light play or with 2B, and
   three with 2C. With 2A each takes 0.4 to 0.5 of its 1 million calls a month and 1.2 to 1.5 of its
@@ -241,11 +250,12 @@ three pass ([`pace.md`](pace.md)). Plans: [`driver.md`](driver.md) for piece 1.0
 once nothing has changed for five minutes. A companion's pane keeps today's pace, and reads as soon
 as its table hears of a change. The app looks for Foundry every half second, and a page asks after
 its own roll as often. The app also listens for Foundry for 15 minutes after the last page was on a
-screen, not 2, so a short break doesn't cost the next roll 20 seconds. **Not tried:** how the pane
-hears of a change, the 15 minutes, and what the plan marks so. It spends part of the saving: 178,000
-statements an evening in light play and 332,000 in heavy, and 92,400 and 108,000 requests, not
-today's 35,800 and 59,700. A guest's page takes 115,000 statements in light play, not 37,000, so a
-table with a guest all evening uses about what it does now. Plan: [`pace.md`](pace.md).
+screen, not 2, so a short break doesn't cost the next roll 20 seconds. **Not tried before it was
+built:** how the pane hears of a change, the 15 minutes, and what the plan marks so. It spends part
+of the saving: 178,000 statements an evening in light play and 332,000 in heavy, and 92,400 and
+108,000 requests, not today's 35,800 and 59,700. A guest's page takes 115,000 statements in light
+play, not 37,000, so a table with a guest all evening uses about what it does now. Plan:
+[`pace.md`](pace.md).
 
 **Stage 3, told at once:** when you say, about 15 to 20 hours. After each change the app rings a
 **bell** through Ably: "look", and nothing more. No name, roll or number goes through it. Each page
@@ -282,16 +292,20 @@ meet an outside service. The pages' half is the same for both, so the choice can
    answer 1B: piece 1h and stage 2's alone.) Then all the app's tests, and one table measured again.
 3. **One release of the app.** No module is released or tagged ("until we get to a major version
    (1+) we will not have empty module tag releases"), and the module you have now works with it.
-4. **To go back,** deploy the version before. No column, setting, stored value or message changes.
+4. **To go back,** deploy the version before, then load every open page again, as one left open goes
+   on asking every second. No column, setting, stored value or message changes.
 
 **The first evening shows** whether Vercel takes six quick pages in one house for an attack, as it
-gives no number (https://vercel.com/docs/vercel-firewall/ddos-mitigation). The sign is
-"Reconnecting" on every page at once while Foundry is fine. On Pro, open the project's Firewall,
-then the menu of three dots at its top right, and choose Pause System Mitigations, which lasts 24
-hours. To make it last, add a System Bypass Rule for that house's network address
-(https://vercel.com/docs/vercel-firewall/vercel-waf/system-bypass-rules). Hobby has neither: then we
-lower the pace, deploy, and everyone reloads. The evening shows Prisma's new count too: about a
-third below the old one. If not, send us both.
+gives no number (https://vercel.com/docs/vercel-firewall/ddos-mitigation). The sign is that every
+page there says "Reconnecting" at once while Foundry itself goes on (it may warn that Sending Stone
+can't reach the app), and a phone with its Wi-Fi turned off opens the app as usual. If that phone
+can't either, the app or its database is likely down, and what follows won't help. On Pro, open the
+project's Firewall, then the menu of three dots at its top right, and choose Pause System
+Mitigations, which lasts 24 hours. To make it last, add a System Bypass Rule for that house's
+network address (https://vercel.com/docs/vercel-firewall/vercel-waf/system-bypass-rules). Hobby has
+neither: then we have pages ask every 2 or 3 seconds instead, by the numbers at the end of
+[`pace.md`](pace.md), deploy, and everyone reloads. The evening shows Prisma's new count too: a
+quarter to a third below the old one. If not, send us both.
 
 ## Left out on purpose, and found for the roadmap
 

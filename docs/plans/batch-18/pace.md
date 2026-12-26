@@ -203,6 +203,12 @@ average is one thing, and the last of a table's six another.
 | **Every second**              | **178,000 / 332,000** | **92,400 / 108,000** | **0.5 s, 1.0**                           | **0.9 s, 1.1**     |
 | Today                         |     272,000 / 478,000 |      35,800 / 59,700 | 1.5 s, 2.6                               | 2.4 s, 3.0         |
 
+Changed on December 26, 2026 to match the build: measured again on the release build, the row for
+every second is 183,000 / 349,000 statements and 93,300 / 109,400 requests. The throwaway's count
+had missed some ([the README](README.md), "What it costs"), so the two rows above it are low by
+about as much: 5,000 in light play and 17,000 in heavy. The times came out the same, but that a
+roll's player is told after 0.8 seconds, not 0.9.
+
 - A roll is in Foundry after 0.3 seconds, nine in ten within 0.5, and 0.6 at most; today 0.5, 0.95
   and 1.0. Its player is told after 0.9, not 1.4 (measured).
 - **The rest saves much when nobody plays:** four such hours take 82,000 statements, not 145,000.
@@ -214,12 +220,12 @@ average is one thing, and the last of a table's six another.
 
 ## What happens in each failure
 
-| What fails                                                       | What happens                                                                                                                                                                                                                             |
-| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The app can't be reached, or answers an error                    | "Reconnecting" from the first failure, as today; on weak Wi-Fi it may show more often. Asked again after 2 seconds, 4, 8, 16, then every 30, and at once as the browser finds its network again. A page at rest: 6, 12, 24, 30, as today |
-| A question hangs                                                 | Given up on after 6 seconds, "Reconnecting", and asked again 2 later (6 at a page at rest, whose mark has by then run out, for up to 5 seconds). The next has 12 seconds, then 24 and 30, so a slow line is answered, if in under 30     |
-| Vercel refuses a house's pages as too many                       | Every page there says "Reconnecting" at once, while Foundry is fine, and backs off. What to press is in [the README](README.md), under the first evening. If it goes on, a slower pace                                                   |
-| A later release adds a word to the question while pages are open | As today, each is sent the whole view at every question until it's reloaded, but now every second. Deploy such a release between evenings                                                                                                |
+| What fails                                                       | What happens                                                                                                                                                                                                                                                                 |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The app can't be reached, or answers an error                    | "Reconnecting" from the first failure, as today; on weak Wi-Fi it may show more often. Asked again after 2 seconds, 4, 8, 16, then every 30, and at once as the browser finds its network again. A page at rest: 6, 12, 24, 30, as today                                     |
+| A question hangs                                                 | Given up on after 6 seconds, "Reconnecting", and asked again 2 later (6 at a page at rest, whose mark has by then run out, for up to 5 seconds). The next has 12 seconds, then 24 and 30, so a slow line is answered, if in under 30                                         |
+| Vercel refuses a house's pages as too many                       | Every page there says "Reconnecting" at once, and backs off. Foundry itself goes on, but if it's played there too, Sending Stone in it likely can't reach the app either. What to press is in [the README](README.md), under the first evening. If it goes on, a slower pace |
+| A later release adds a word to the question while pages are open | As today, each is sent the whole view at every question until it's reloaded, but now every second. Deploy such a release between evenings                                                                                                                                    |
 
 Changed on December 25, 2026 to match the build: three things that the table leaves out.
 
@@ -282,7 +288,7 @@ next one has longer, and none leaves a clock running once it's answered.
 
 Changed on December 25, 2026 to match the build: `src/utils/lifecycle.test.ts` has more than its row
 says. A page hears of its roll on a line whose every answer takes longer than its first question
-waits, and after a sleep, three ways; and where no question is ever answered, it still says in time
+waits, and after a sleep, four ways; and where no question is ever answered, it still says in time
 that the roll was lost.
 
 **The whole e2e** (152 runs, about 96 minutes; 80 on the throwaway) must pass but for the lines
