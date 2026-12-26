@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useNoRepeat } from './use-no-repeat'
+import type { ComponentProps } from 'react'
 
 /** Told of each press, by the words on what was pressed. */
 const pressed = jest.fn()
@@ -12,10 +13,14 @@ const goTo = (name: string) => screen.getByRole('button', { name }).focus()
  */
 function Page() {
   useNoRepeat()
-  const button = (name: string, onPress?: () => void, role?: 'checkbox') => (
+  const button = (
+    name: string,
+    onPress?: () => void,
+    fields?: Pick<ComponentProps<'button'>, 'role' | 'aria-expanded'>,
+  ) => (
     <button
       type='button'
-      role={role}
+      {...fields}
       onClick={() => {
         pressed(name)
         onPress?.()
@@ -43,8 +48,15 @@ function Page() {
         <dialog open>
           {button('Goblin', () => goTo('Cast at'))}
           {button('One die more')}
-          {button('Vex', undefined, 'checkbox')}
-          {button('Choose', () => screen.getByRole('switch').focus())}
+          {button('Vex', undefined, { role: 'checkbox' })}
+          {button('Ablaze', undefined, { role: 'switch' })}
+          {button('More', undefined, { 'aria-expanded': false })}
+          <details>
+            <summary>Fireball</summary>
+          </details>
+          {button('Choose', () =>
+            screen.getByRole('switch', { name: 'Spend' }).focus(),
+          )}
           <input
             type='checkbox'
             role='switch'
@@ -59,7 +71,11 @@ function Page() {
 }
 
 /** What isn't a button there, by its name. */
-const ROLES: Record<string, string> = { Search: 'textbox', Vex: 'checkbox' }
+const ROLES: Record<string, string> = {
+  Search: 'textbox',
+  Vex: 'checkbox',
+  Ablaze: 'switch',
+}
 
 /** Holds Enter on the thing of this name, which has focus, until it has repeated five times. */
 const hold = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
@@ -73,9 +89,11 @@ const presses = () => pressed.mock.calls.map(([name]) => name)
 describe('features/sheet/components/row-roll/use-no-repeat', () => {
   it.each([
     ['a button on the sheet once', 'Cast', 1],
-    ['a box to tick in a dialog over it once', 'Vex', 1],
     ['a text box there each time', 'Search', 6],
-    ['a number’s plus in a dialog over it each time', 'One die more', 6],
+    ['a box to tick in a dialog over it once', 'Vex', 1],
+    ['a switch there once', 'Ablaze', 1],
+    ['what opens and closes there once', 'More', 1],
+    ['a number’s plus there each time', 'One die more', 6],
     ['a number’s plus in a menu each time', 'One use more', 6],
   ])('has Enter held down press %s', async (_name, name, times) => {
     const user = userEvent.setup()
@@ -96,11 +114,20 @@ describe('features/sheet/components/row-roll/use-no-repeat', () => {
   })
 
   // A browser's Enter clicks a row that's a summary, as it does a button; user-event's doesn't.
-  it('has it open a row once, and never close it again', () => {
+  it.each([
+    ['a row', 'Rope'],
+    ['one in a dialog over the sheet', 'Fireball'],
+  ])('has it open %s once, and never close it again', (_name, name) => {
     render(<Page />)
-    const row = screen.getByText('Rope')
+    const row = screen.getByText(name)
     expect(fireEvent.keyDown(row, { key: 'Enter' })).toBe(true)
     expect(fireEvent.keyDown(row, { key: 'Enter', repeat: true })).toBe(false)
+  })
+
+  it('leaves another key held down alone, as an arrow that scrolls the sheet', () => {
+    render(<Page />)
+    const held = { key: 'ArrowDown', repeat: true }
+    expect(fireEvent.keyDown(screen.getByText('Cast'), held)).toBe(true)
   })
 
   it('has each press of its own count', async () => {
