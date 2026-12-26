@@ -1,0 +1,125 @@
+import { applyCampaignEvent } from './campaign-events'
+import { characterSheet, combat, roster } from '@/mocks/sending-stone'
+import { parseGameEvent } from '@/schemas/sending-stone'
+import { prismaFake, queriesMade } from '@/utils/test-utils-node'
+import type { GameEvent } from '@/types/sending-stone'
+
+// A character renamed in Foundry (ROADMAP item 206): its player's own holds the name it was chosen
+// by, which their list, its page's header and a loan's words show, so what the campaign next says
+// of the character brings it the new one.
+
+const world = { id: 'erebor', title: 'Return to Erebor' }
+const campaign = { id: 'camp-a', title: 'The Lonely Mountain' }
+const THORIN = roster[0].name
+const RENAMED = 'Thorin, King under the Mountain'
+
+const apply = (type: string, data: unknown) =>
+  applyCampaignEvent(
+    'c1',
+    world,
+    campaign,
+    parseGameEvent(type, data) as GameEvent,
+    'session-1',
+    '2026-12-26T19:00:00.000Z',
+  )
+
+/** The game's characters, Thorin by the name given. */
+const listed = (thorin: string) => [{ ...roster[0], name: thorin }, roster[1]]
+/** Thirty-eight more of them, whom no one plays. */
+const others = Array.from({ length: 38 }, (_, index) => ({
+  id: `actor-${index}`,
+  name: `Dwarf ${index}`,
+}))
+
+const change = (thorin: string) =>
+  apply('character.updated', {
+    character: { ...listed(thorin)[0], sheet: characterSheet() },
+  })
+const hello = (thorin: string, characters = listed(thorin)) =>
+  apply('bridge.hello', { sheetsApart: true, characters, combats: [combat()] })
+/** A hello from a module before 0.22.0, its characters' sheets in it. */
+const olderHello = (thorin: string) =>
+  apply('bridge.hello', { characters: listed(thorin), combats: [] })
+
+/**
+ * A campaign that lists Thorin by the name given, and those who play: its Thorin and its Vex, one
+ * of its characters whose player hasn't chosen who they are, and another campaign's Thorin.
+ */
+const database = (inRoster = THORIN) =>
+  prismaFake({
+    campaign: [{ id: 'c1', characters: listed(inRoster) }],
+    character: [
+      { id: 'thorin', campaignId: 'c1', actorId: 'actor-thorin', name: THORIN },
+      { id: 'vex', campaignId: 'c1', actorId: 'actor-vex', name: 'Vex' },
+      { id: 'unchosen', campaignId: 'c1', actorId: null, name: THORIN },
+      { id: 'other', campaignId: 'c2', actorId: 'actor-thorin', name: THORIN },
+    ],
+    actorSheet: [],
+    groupSheet: [],
+    companionSheet: [],
+  })
+
+/** The names those who play have now, by whose they are. */
+const names = ({ tables }: ReturnType<typeof database>) =>
+  Object.fromEntries(tables.character.map(({ id, name }) => [id, name]))
+
+const ONLY_THORIN = {
+  thorin: RENAMED,
+  vex: 'Vex',
+  unchosen: THORIN,
+  other: THORIN,
+}
+
+describe('db/campaign-events, a character renamed in Foundry (item 206)', () => {
+  it.each([
+    ['its own change', change],
+    ['a hello', hello],
+    ['a hello from a module before 0.22.0', olderHello],
+  ])('has its new name at its player’s by %s', async (_, send) => {
+    const db = database()
+
+    await send(RENAMED)
+    expect(names(db)).toEqual(ONLY_THORIN)
+  })
+
+  it('has it by the next hello where it was renamed before the app kept up, its campaign listing it so already', async () => {
+    const db = database(RENAMED)
+
+    await hello(RENAMED)
+    expect(names(db)).toEqual(ONLY_THORIN)
+  })
+
+  it.each([
+    ['a change that brings no other name', () => change(THORIN), []],
+    [
+      'a change that does',
+      () => change(RENAMED),
+      ['character.findMany', 'character.updateMany'],
+    ],
+    [
+      'a hello of forty that brings none',
+      () => hello(THORIN, [...listed(THORIN), ...others]),
+      ['character.findMany'],
+    ],
+    [
+      'a hello of forty that does',
+      () => hello(RENAMED, [...listed(RENAMED), ...others]),
+      ['character.findMany', 'character.updateMany'],
+    ],
+  ])(
+    'asks for %s only what it must, before the campaign’s own row is written',
+    async (_, send, asked) => {
+      database()
+
+      await send()
+      expect(
+        queriesMade().filter(query => /^(campaign|character)\./.test(query)),
+      ).toEqual([
+        'campaign.findUnique',
+        ...asked,
+        'campaign.update',
+        'campaign.update',
+      ])
+    },
+  )
+})

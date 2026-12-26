@@ -648,6 +648,7 @@ describe('golden C7: storage', () => {
     it.each(Object.keys(HELLOS))('%s', async name => {
       const fake = prismaFake({
         campaign: [{ id: 'c1', title: 'The Frost Road', noteFeatures: [] }],
+        character: [],
         actorSheet: [],
         groupSheet: [],
         companionSheet: [],

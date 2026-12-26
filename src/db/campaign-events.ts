@@ -386,6 +386,7 @@ async function applyHello(
     where: { id: campaignId },
     select: { noteFeatures: true, tidyActive: true, tidyVersion: true },
   })
+  await renameCharacters(tx, campaignId, characters)
   await tx.campaign.update({
     where: { id: campaignId },
     data: {
@@ -601,7 +602,7 @@ async function saveFoundrySettings(
 
 /**
  * One of the campaign's characters as it now stands: its entry in the roster, replaced or added,
- * and its sheet.
+ * its name at its player's where the roster had another, and its sheet.
  */
 async function saveCharacter(
   tx: Tx,
@@ -613,9 +614,13 @@ async function saveCharacter(
     select: { characters: true },
   })
   const roster = (held?.characters ?? []) as unknown as ConnectedCharacter[]
+  const before = roster.find(({ id }) => id === character.id)
+  if (before?.name !== character.name) {
+    await renameCharacters(tx, campaignId, [character])
+  }
   // Whether it enters its own dice's results is the hello's to say, from module 0.26.0: an update
   // that leaves it out keeps what the hello said.
-  const said = roster.find(({ id }) => id === character.id)?.manualDice
+  const said = before?.manualDice
   const entry = rosterEntry(
     character.manualDice === undefined && said !== undefined
       ? { ...character, manualDice: said }
@@ -641,6 +646,35 @@ async function saveCharacter(
     create: { campaignId, actorId, data },
     update: { data },
   })
+}
+
+/**
+ * Give the campaign's players' characters the names Foundry has for them now (ROADMAP item 206).
+ * Each is named as its player chooses it, for their list, its page's header and a loan's words, so
+ * one renamed in Foundry since is renamed here too. One read, and a write only for each whose name
+ * differs. Before the campaign's own row is written, as choosing a character writes the two
+ * (`chooseCharacter`), so that neither holds what the other waits for.
+ */
+async function renameCharacters(
+  tx: Tx,
+  campaignId: string,
+  characters: ConnectedCharacter[],
+) {
+  const names = new Map<string | null, string>(
+    characters.map(({ id, name }) => [id, name]),
+  )
+  const held = await tx.character.findMany({
+    where: { campaignId, actorId: { in: characters.map(({ id }) => id) } },
+    select: { actorId: true, name: true },
+  })
+  for (const { actorId, name } of held) {
+    const now = names.get(actorId)
+    if (now === name) continue
+    await tx.character.updateMany({
+      where: { campaignId, actorId },
+      data: { name: now },
+    })
+  }
 }
 
 /**

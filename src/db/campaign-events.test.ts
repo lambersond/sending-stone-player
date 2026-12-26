@@ -133,6 +133,8 @@ beforeEach(() => {
   // Changed on purpose (round 0.36.0 §7.12): a hello counts the descriptions of the companions'
   // sheets it keeps, of which there are none unless a test says.
   prismaMock.companionSheet.findMany.mockResolvedValue([])
+  // Changed on purpose (item 206): and reads the names its players' characters have here, none.
+  prismaMock.character.findMany.mockResolvedValue([])
 })
 
 describe('db/campaign-events', () => {

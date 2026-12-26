@@ -122,7 +122,7 @@ run activities 105 MIDI=1 SHOTS=$O/shots-activities
 run phone 97 SHOTS=$O/shots-phone
 run rolling 45 SHOTS=$O/shots-022
 run rolling 47 MIDI=1 SHOTS=$O/shots-022
-run sync 62 SHOTS=$O/shots-022
+run sync 64 SHOTS=$O/shots-022
 run favres 21 SHOTS=$O/shots-023
 # Item 109, in T10a at 390 and 768: keyboard focus on the first control in Actions under the
 # waiting toast starts the toasts 8 px below it, and Tab on past their place puts them back. Item

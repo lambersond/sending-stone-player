@@ -159,7 +159,8 @@ model Verification {
 // the Gamemaster's invite link.
 model Character {
   id             String             @id @default(cuid())
-  // The character's name in Foundry when it was chosen.
+  // The character's name in Foundry: what it was when it was chosen and, since then, what its
+  // campaign's game last sent (ROADMAP item 206).
   name           String
   // The game's origin, such as https://my-game.forge-vtt.com, and the campaign's title, when the
   // character was chosen.

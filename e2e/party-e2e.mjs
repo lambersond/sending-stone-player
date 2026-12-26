@@ -472,7 +472,7 @@ check(same(await rowNames(phone), ['Wardens of the Vale Primary party', 'The Iro
 // 7. The header, at every width, in both themes, with a long name and "Reconnecting"
 // =================================================================================================
 part('10. the header')
-// The header names the character as its player chose it: a long name, as one may be.
+// The header names the character as it's named here: a long name, as one may be.
 const LONG = 'Thorin Oakenshield, Son of Thráin, King under the Mountain'
 sql(`update "character" set name = '${LONG}' where id = 'sheet-thorin'`)
 await phone.page.reload()

@@ -66,6 +66,8 @@ describe('db/campaign-events, dice asks (module 0.44.0)', () => {
     prismaMock.actorSheet.findMany.mockResolvedValue([])
     prismaMock.groupSheet.findMany.mockResolvedValue([])
     prismaMock.companionSheet.findMany.mockResolvedValue([])
+    // Changed on purpose (item 206): its players' characters, whose names it reads, none.
+    prismaMock.character.findMany.mockResolvedValue([])
   })
   afterEach(() => jest.useRealTimers())
 
