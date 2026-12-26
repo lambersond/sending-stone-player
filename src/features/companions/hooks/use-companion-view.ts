@@ -88,9 +88,17 @@ export function useCompanionView(
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
+    // Once its table has failed and been answered again, the first question may take as long as any
+    // does. Where every answer is slow, the table is given up on and answered over and over, which
+    // starts this over each time: in a first question's usual time, the pane's would never come.
+    let patient = tableBack > 0
 
     const poll = async () => {
-      const question = questionSignal(controller.signal, failures)
+      const question = questionSignal(
+        controller.signal,
+        patient ? Infinity : failures,
+      )
+      patient = false
       try {
         const query = queryOf(held.current).toString()
         const response = await fetch(

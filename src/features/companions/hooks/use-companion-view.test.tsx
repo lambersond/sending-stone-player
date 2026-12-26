@@ -1,6 +1,10 @@
 import { act, renderHook } from '@testing-library/react'
 import { useCompanionView } from './use-companion-view'
-import { POLL_INTERVAL, READ_AGAIN_AFTER } from '@/constants/polling'
+import {
+  POLL_GIVE_UP,
+  POLL_INTERVAL,
+  READ_AGAIN_AFTER,
+} from '@/constants/polling'
 import { mockCompanionSheet, mockCompanionView } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
 import { advance, hanging, respond } from '@/utils/test-utils'
@@ -375,6 +379,33 @@ describe('hooks/use-companion-view', () => {
     expect(fetch).toHaveBeenCalledTimes(3)
     await advance(1)
     expect(fetch).toHaveBeenCalledTimes(4)
+  })
+
+  it('gives what it asks as its table is answered again as long as any question, so it’s read where every answer is slow', async () => {
+    const SLOW = 10_000
+    jest.mocked(fetch).mockImplementation((_url, init) =>
+      Promise.race([
+        hanging(init?.signal),
+        new Promise<Response>(resolve => {
+          setTimeout(resolve, SLOW, respond(200, mockCompanionView()))
+        }),
+      ]),
+    )
+    const { result, rerender } = renderPane(SHOWN)
+    // Its first question is given up on, as its table's is; its second is cut short.
+    await advance(POLL_GIVE_UP)
+    rerender(TABLE_FAILS)
+    await advance(POLL_GIVE_UP + SLOW / 2)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(result.current.connection).toBe('reconnecting')
+
+    rerender({ ...SHOWN, tableConnection: 'live' })
+    await advance(SLOW)
+    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(result.current).toMatchObject({
+      connection: 'live',
+      view: { version: 7 },
+    })
   })
 
   it.each([
