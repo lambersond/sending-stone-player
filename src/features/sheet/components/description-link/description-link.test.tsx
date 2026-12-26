@@ -213,8 +213,13 @@ const RADIANT =
 
 /** The row it's opened from at 5th level, its number grown to 2d8, and that rolled alone. */
 const grown = (press: DescribedRow['press']) => {
-  const cantrip = alone('2d8')
-  return { cantrip, row: { ...dealing('2d8', 'Radiant', press), cantrip } }
+  const own = alone('2d8')
+  const row: DescribedRow = {
+    ...dealing('2d8', 'Radiant', press),
+    grows: 'cantrip',
+    own,
+  }
+  return { own, row }
 }
 
 /** False Life's healing, as today's press rolls it, but for which text and link it's from. */
@@ -2559,7 +2564,7 @@ describe('components/character-sheet/description-link', () => {
 
     it('ask of a cantrip that has grown past its text, and roll its number’s dice', async () => {
       const user = userEvent.setup()
-      const { cantrip, row } = grown(casting('Sacred Flame'))
+      const { own, row } = grown(casting('Sacred Flame'))
       const { actions } = await renderText(
         RADIANT,
         actionsFor(),
@@ -2576,13 +2581,13 @@ describe('components/character-sheet/description-link', () => {
       await user.click(
         within(menu).getByRole('menuitem', { name: 'Roll 2d8 alone' }),
       )
-      expect(cantrip.onRoll).toHaveBeenCalledWith(link)
+      expect(own.onRoll).toHaveBeenCalledWith(link)
       expect(actions.rollDamage).not.toHaveBeenCalled()
     })
 
     it('roll one that only rolls at once, by its number’s dice, and its other ways', async () => {
       const user = userEvent.setup()
-      const { cantrip, row } = grown({ kind: 'rolls' })
+      const { own, row } = grown({ kind: 'rolls' })
       const { actions } = await renderText(
         RADIANT,
         actionsFor(),
@@ -2595,7 +2600,7 @@ describe('components/character-sheet/description-link', () => {
 
       await user.click(link)
       expect(screen.queryByRole('menu')).toBeNull()
-      expect(cantrip.onRoll).toHaveBeenCalledWith(link)
+      expect(own.onRoll).toHaveBeenCalledWith(link)
       fireEvent.contextMenu(link)
       expect(
         screen.getByRole('menu', { name: 'Its own damage 2d8' }),

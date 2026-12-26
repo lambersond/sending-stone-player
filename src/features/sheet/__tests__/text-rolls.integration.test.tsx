@@ -72,6 +72,10 @@ const HTML: Record<string, string> = {
     '<p>It deals <span class="ss-damage roll" data-n="0" data-formulas="1d8 + 4" data-types="slashing">1d8 + 4 slashing damage</span>.</p>',
   [TEXTS.shield]:
     '<p>It takes <span class="ss-damage roll" data-n="0" data-formulas="2d10" data-types="radiant">2d10 radiant damage</span>.</p>',
+  [TEXTS.fighter]:
+    '<p>You can deal an extra <span class="ss-damage roll" data-n="0" data-formulas="1d6">1d6 damage</span>.</p>',
+  [TEXTS.rope]:
+    '<p>It takes <span class="ss-damage roll" data-n="0" data-formulas="4d8 + 4" data-types="bludgeoning">4d8 + 4 bludgeoning damage</span>, and <span class="ss-damage roll" data-n="1" data-formulas="2d8 + 4" data-types="bludgeoning">2d8 + 4 bludgeoning damage</span> as each of its turns begins.</p>',
   [TEXTS.actionSurge]:
     '<p>It gains <span class="ss-damage roll" data-n="0" data-formulas="4" data-types="temphp" data-healing="true">4 temporary hit points</span>.</p>',
 }
@@ -120,6 +124,50 @@ const sacredFlame = sheetAction({
     spends: [],
   },
   text: TEXTS.bless,
+})
+
+/** The 2024 Sneak Attack at 5th level: 3d6 of a kind its player chooses; its text says 1d6. */
+const sneakAttack = sheetAction({
+  id: 'sneak',
+  name: 'Sneak Attack',
+  activity: usedBy('sneakDamage', 'damage'),
+  damage: [{ formula: '3d6', type: 'Piercing or Slashing', healing: false }],
+  tableDamage: {
+    normal: {
+      ...plan('3d6', '', 3, 6),
+      rolls: [
+        {
+          formula: '3d6',
+          type: null,
+          types: [
+            { key: 'piercing', label: 'Piercing' },
+            { key: 'slashing', label: 'Slashing' },
+          ],
+          dice: [{ faces: 6, number: 3 }],
+        },
+      ],
+    },
+    critical: null,
+    choices: [],
+    spends: [],
+  },
+  text: TEXTS.fighter,
+})
+
+/** A Water Elemental's Whelm: 4d8 + 4 as it's used, and 2d8 + 4 each turn after, in its text. */
+const whelm = sheetAction({
+  id: 'whelm',
+  name: 'Whelm',
+  activity: usedBy('whelmSave', 'save'),
+  save: { ability: 'STR', dc: 15 },
+  damage: [{ formula: '4d8 + 4', type: 'Bludgeoning', healing: false }],
+  tableDamage: {
+    normal: plan('4d8 + 4', 'Bludgeoning', 4, 8),
+    critical: null,
+    choices: [],
+    spends: [],
+  },
+  text: TEXTS.rope,
 })
 
 /**
@@ -425,6 +473,109 @@ describe('components/character-sheet/sheet-text, dice that are the row’s own',
       mode: 0,
       explicit: false,
       extras: [],
+      dice: [thrown(8, 2)],
+    })
+  })
+
+  // A feature's text goes on saying its 1st-level dice too (ROADMAP item 195).
+  it('uses a feature from its text’s 1d6, or rolls the 3d6 it has grown to, asking its kind', async () => {
+    const posted = taking()
+    const sheet = characterSheet({
+      actions: [{ id: 'action', label: 'Actions', actions: [sneakAttack] }],
+    })
+    const { user, choose } = await openingAt(
+      pane(sheet),
+      /^Sneak Attack Action/,
+    )
+    const link = '1d6 damage, use Sneak Attack or roll 3d6 damage'
+
+    await choose(link, 'Sneak Attack · 3d6', 'Use Sneak Attack')
+    await waitFor(() => expect(posted).toHaveLength(1))
+    expect(posted[0]).toMatchObject({ kind: 'use', item: 'sneak' })
+
+    await choose(link, 'Sneak Attack · 3d6', 'Roll 3d6 alone')
+    expect(posted).toHaveLength(1)
+    await user.click(
+      within(screen.getByRole('menu', { name: 'Sneak Attack 3d6' })).getByRole(
+        'menuitem',
+        { name: 'Roll Slashing damage' },
+      ),
+    )
+    await waitFor(() => expect(posted).toHaveLength(2))
+    expect(posted[1]).toMatchObject({
+      kind: 'itemDamage',
+      item: 'sneak',
+      activity: 'sneakDamage',
+      types: ['slashing'],
+      dice: [thrown(6, 3)],
+    })
+  })
+
+  it('asks the kind beside its dice in the dialog that tells of them, which closes once it’s rolled', async () => {
+    const posted = taking()
+    const breath: SheetAction = {
+      ...sneakAttack,
+      id: 'breath',
+      name: 'Breath Weapon',
+      activities: ['Cone', 'Line'].map(name => ({
+        ...sneakAttack,
+        id: `in${name}`,
+        name,
+        activity: usedBy(`in${name}`, 'save'),
+      })),
+    }
+    const sheet = characterSheet({
+      actions: [{ id: 'action', label: 'Actions', actions: [breath] }],
+    })
+    const { user, choose } = await openingAt(
+      pane(sheet),
+      /^Breath Weapon Action/,
+      'About Breath Weapon (Line)',
+    )
+
+    await choose(
+      '1d6 damage, use Breath Weapon (Line) or roll 3d6 damage',
+      'Breath Weapon (Line) · 3d6',
+      'Roll 3d6 alone',
+    )
+    // The page behind the dialog is inert.
+    const menu = within(screen.getByRole('dialog')).getByRole('menu', {
+      name: 'Breath Weapon (Line) 3d6',
+    })
+    await user.click(
+      within(menu).getByRole('menuitem', { name: 'Roll Slashing damage' }),
+    )
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await waitFor(() => expect(posted).toHaveLength(1))
+    expect(posted[0]).toMatchObject({
+      kind: 'itemDamage',
+      activity: 'inLine',
+      types: ['slashing'],
+    })
+  })
+
+  it('rolls what a feature deals later as its text says it, beside what its number rolls', async () => {
+    const posted = taking()
+    const sheet = characterSheet({
+      actions: [{ id: 'action', label: 'Actions', actions: [whelm] }],
+    })
+    const { user } = await openingAt(pane(sheet), /^Whelm Action/)
+
+    expect(
+      await screen.findByRole('button', {
+        name: '4d8 + 4 bludgeoning damage, use Whelm or roll damage',
+      }),
+    ).toBeVisible()
+    await user.click(
+      screen.getByRole('button', {
+        name: '2d8 + 4 bludgeoning damage, roll damage',
+      }),
+    )
+    await waitFor(() => expect(posted).toHaveLength(1))
+    expect(posted[0]).toMatchObject({
+      kind: 'textDamage',
+      text: TEXTS.rope,
+      link: 1,
       dice: [thrown(8, 2)],
     })
   })

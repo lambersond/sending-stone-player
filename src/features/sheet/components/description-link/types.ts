@@ -62,8 +62,8 @@ export type RowLink = {
   formula: string
   /**
    * What rolls with nothing cast or used, where that isn't the text's own dice: a held spell's at
-   * the level it's held at, or a cantrip's number where it has grown past its text. Never for a
-   * plain roll.
+   * the level it's held at, or a cantrip's or a feature's number where it has grown past its text
+   * or its player chooses its kind. Never for a plain roll.
    */
   roll?: DescribedRoll
   /** What a press does, as its name ends with it, such as "cast False Life or roll healing". */

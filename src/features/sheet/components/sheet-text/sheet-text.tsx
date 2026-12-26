@@ -3,9 +3,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useDescriptionActions } from '../description-actions/use-description-actions'
 import { DescriptionLink } from '../description-link/description-link'
+import { rowIn } from '../description-link/row-link'
 import { useLinkMenus } from '../description-link/use-link-menus'
 import { drawDescription } from '@/components/description/draw-description'
-import { readDescription } from '@/components/description/read-description'
+import {
+  linksIn,
+  readDescription,
+} from '@/components/description/read-description'
 import { useTableApi } from '@/hooks/use-table-api'
 import type { SheetTextProps } from './types'
 
@@ -40,6 +44,7 @@ function LoadedText({ characterId, hash, origin }: Readonly<SheetTextProps>) {
     () => (html === undefined ? undefined : readDescription(html)),
     [html],
   )
+  const links = useMemo(() => (body ? linksIn(body) : []), [body])
 
   useEffect(() => {
     if (loaded.has(key)) return
@@ -60,6 +65,7 @@ function LoadedText({ characterId, hash, origin }: Readonly<SheetTextProps>) {
   }, [api, hash, key, attempt])
 
   if (body) {
+    const row = rowIn(links, origin.row)
     return (
       <>
         <div className='sheet-text'>
@@ -67,7 +73,7 @@ function LoadedText({ characterId, hash, origin }: Readonly<SheetTextProps>) {
             <DescriptionLink
               part={part}
               hash={hash}
-              origin={origin}
+              origin={{ ...origin, row }}
               actions={actions}
               menus={menus}
             />

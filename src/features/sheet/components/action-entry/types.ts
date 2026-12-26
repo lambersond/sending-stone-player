@@ -1,7 +1,6 @@
 import type { ActivityInfo } from '../action-info/types'
 import type { LinkMenus } from '../description-link/types'
 import type {
-  DamageChoice,
   DamageSubject,
   MenuPoint,
   DueDamage,
@@ -40,13 +39,10 @@ export type DamageTarget = SheetDamageRoll & {
 export type DamageActions = {
   /**
    * Rolls it, from the chip tapped, which a choice of its kind opens from where one's asked; the
-   * way chosen from its menu, where a description's dice open that themselves.
+   * way chosen from its menu, where a description's dice open that themselves, and the kind that
+   * they name.
    */
-  onRoll: (
-    target: DamageTarget,
-    anchor: HTMLElement,
-    way?: DamageChoice,
-  ) => void
+  onRoll: (target: DamageTarget, anchor: HTMLElement, way?: AloneChoice) => void
   /**
    * Offers other ways to roll it; or, for the damage of a spell or feature used in the game, to
    * use it with its damage changed.

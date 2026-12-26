@@ -1,12 +1,13 @@
-import { rowLinkOf } from './row-link'
+import { rowIn, rowLinkOf } from './row-link'
 import type {
+  DescribedPart,
   DescribedPress,
   DescribedRoll,
   DescribedRow,
 } from '../description-actions/types'
-import type { DamageLink, RollLink, SheetAction } from '@/types/sending-stone'
+import type { DamageLink, RollLink } from '@/types/sending-stone'
 
-type RowParts = SheetAction['damage']
+type RowParts = DescribedPart[]
 
 /** A description's damage: each part's formula, and the kinds it may be, by the game's keys. */
 const damage = (
@@ -63,6 +64,13 @@ const doingOf = (
     press: casting('It'),
     ...fields,
   })?.doing
+
+afterEach(() => jest.clearAllMocks())
+
+/** A row's part of a kind its player chooses. */
+const orCold = (formula: string): RowParts => [
+  { formula, type: 'Fire or Cold', healing: false, kinds: ['fire', 'cold'] },
+]
 
 const FALSE_LIFE = heals('1d4 + 4', 'Temporary Hit Points')
 const ICE_STORM = deals(['2d8', 'Bludgeoning'], ['4d6', 'Cold'])
@@ -174,7 +182,7 @@ describe('rowLinkOf', () => {
   // Its text goes on saying its 1st-level dice as its number grows with its character.
   describe('of a cantrip', () => {
     const cantripOf = (link: DamageLink | RollLink, parts: RowParts) =>
-      doingOf(link, parts, { cantrip: rolling() })
+      doingOf(link, parts, { grows: 'cantrip', own: rolling() })
 
     it.each<[string, DamageLink, RowParts, string]>([
       [
@@ -257,6 +265,135 @@ describe('rowLinkOf', () => {
       ],
     ])('is not %s', (_name, link, parts) => {
       expect(cantripOf(link, parts)).toBeUndefined()
+    })
+  })
+
+  // As a cantrip's, but only the most dice that its text says: fewer beside those are another roll.
+  describe('of a feature (ROADMAP item 195)', () => {
+    /** What a press does on each of a text's links in turn, the row's number as given. */
+    const featureOf = (
+      parts: RowParts,
+      links: (DamageLink | RollLink)[],
+      own: DescribedRoll | null = rolling(),
+    ) => {
+      const row = rowIn(
+        links.map(link => ({ link, label: 'the link’s words' })),
+        {
+          formula: parts.map(({ formula }) => formula).join(' + '),
+          healing: parts.every(({ healing }) => healing),
+          parts,
+          press: {
+            kind: 'asks',
+            name: 'It',
+            verb: 'Use',
+            alone: '',
+            onUse: jest.fn(),
+          },
+          grows: 'feature',
+          own: own ?? undefined,
+        },
+      )
+      return links.map(link => rowLinkOf(link, 'the link’s words', row)?.doing)
+    }
+
+    it.each<
+      [string, RowParts, (DamageLink | RollLink)[], (string | undefined)[]]
+    >([
+      [
+        'Sneak Attack’s 1d6 at 5th level',
+        deals(['3d6', null]),
+        [damage(['1d6'])],
+        ['use It or roll 3d6 damage'],
+      ],
+      [
+        'the same dice at 1st',
+        deals(['1d6', null]),
+        [damage(['1d6'])],
+        ['use It or roll damage'],
+      ],
+      [
+        'healing, with the number its character adds',
+        heals('1d10 + 5', 'Healing'),
+        [heal('1d10')],
+        ['use It or roll 1d10 + 5 healing'],
+      ],
+      [
+        'each as many as another',
+        deals(['2d8', 'Cold']),
+        [damage(['1d8', 'cold']), damage(['1d8'])],
+        ['use It or roll 2d8 damage', 'use It or roll 2d8 damage'],
+      ],
+      [
+        'the number itself, but not the fewer beside it, as Whelm’s each turn after',
+        deals(['4d8 + 4', 'Bludgeoning']),
+        [
+          damage(['4d8 + 4', 'bludgeoning']),
+          damage(['2d8 + 4', 'bludgeoning']),
+        ],
+        ['use It or roll damage', undefined],
+      ],
+      [
+        'the most of them where it has outgrown both',
+        deals(['4d6', 'Fire']),
+        [damage(['1d6', 'fire']), damage(['2d6', 'fire'])],
+        [undefined, 'use It or roll 4d6 damage'],
+      ],
+      [
+        'none fewer than a plain roll of the number',
+        deals(['4d6', 'Fire']),
+        [plain('4d6'), damage(['1d6', 'fire'])],
+        ['use It or roll it', undefined],
+      ],
+      [
+        'fewer than its number beside more of another kind',
+        deals(['3d6', 'Fire']),
+        [damage(['2d6', 'cold']), damage(['1d6', 'fire'])],
+        [undefined, 'use It or roll 3d6 damage'],
+      ],
+    ])('is %s', (_name, parts, links, said) => {
+      expect(featureOf(parts, links)).toEqual(said)
+    })
+
+    // Its text's own still reach the table there, as a cantrip's do.
+    it('is none fewer where the game can’t make its number’s on their own', () => {
+      const [doing] = featureOf(deals(['3d6', null]), [damage(['1d6'])], null)
+      expect(doing).toBeUndefined()
+    })
+  })
+
+  // Its own roll asks which, or is of the kind that the text names.
+  describe('of a kind its player chooses (ROADMAP item 195)', () => {
+    const own = rolling()
+    const anchor = document.body
+    const chosen = (link: DamageLink | RollLink, number: string) =>
+      rowLinkOf(link, 'the link’s words', {
+        formula: number,
+        healing: false,
+        parts: orCold(number),
+        press: { kind: 'rolls' },
+        grows: 'cantrip',
+        own,
+      })
+
+    it.each<[string, DamageLink, string, string | undefined]>([
+      ['no kind, to be asked', damage(['1d6']), '3d6', undefined],
+      ['no kind, in the same dice', damage(['3d6']), '3d6', undefined],
+      ['one of them, as that', damage(['1d6', 'cold']), '3d6', 'cold'],
+      ['both, to be asked', damage(['1d6', 'cold', 'fire']), '3d6', undefined],
+    ])('is dice that name %s', (_name, link, number, type) => {
+      const roll = chosen(link, number)?.roll
+      roll?.onRoll(anchor, { critical: true })
+      expect(jest.mocked(own.onRoll).mock.calls).toEqual([
+        [anchor, { critical: true, ...(type && { type }) }],
+      ])
+    })
+
+    it.each<[string, DamageLink | RollLink]>([
+      ['another kind', damage(['1d6', 'acid'])],
+      ['another beside one of them', damage(['1d6', 'cold', 'acid'])],
+      ['none, as a plain roll', plain('3d6')],
+    ])('is no dice that name %s', (_name, link) => {
+      expect(chosen(link, '3d6')).toBeUndefined()
     })
   })
 

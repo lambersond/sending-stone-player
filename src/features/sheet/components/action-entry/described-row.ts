@@ -38,8 +38,9 @@ type Rows = Pick<
 
 /**
  * A row's damage or healing, for its description, and what a press on the same dice there does; and
- * for a cantrip, its own roll, as its text's dice may be fewer. None for a row with none, or one
- * whose player chooses its kind, which no dice in a text stand for.
+ * its own roll, for a cantrip or a feature, as its text's dice may be fewer, and for a spell that's
+ * held. None for a row with none; nor for one whose player chooses its kind, which a text's dice
+ * don't say, but where its own roll is there to ask it.
  * @param spellId - For an item's that casts a spell, the spell's copy.
  */
 export function describedRow(
@@ -52,23 +53,38 @@ export function describedRow(
   const copy = spellId ? spellCopyOf(spellId, rows.spellbook) : undefined
   const spell = action.type === 'spell' ? action : copy
   const plan = (action.tableDamage ?? spell?.tableDamage)?.normal
-  if (!view.formula || (plan && choicesOf(plan).length > 0)) return undefined
+  if (!view.formula) return undefined
   const held = !!spell && !!rows.held?.has(spell.id)
-  const cantrip = (action.cast ?? action).level === 0
-  const target =
-    held || cantrip ? againTarget(spell ?? action, rows) : undefined
+  const grows = growing(action)
+  const target = held || grows ? againTarget(spell ?? action, rows) : undefined
   // None where the game can't make its damage on its own, as before module 0.36.0: the text's own
   // dice are rolled then, which it can make.
-  const roll = target?.alone && describedRoll(target, spell, rows)
+  const own = target?.alone && describedRoll(target, spell, rows)
+  if (!own && plan && choicesOf(plan).length > 0) return undefined
   return {
     formula: view.formula,
     healing: view.healing,
-    parts: action.damage,
+    parts: action.damage.map((part, index) => {
+      const kinds = plan?.rolls[index]?.types?.map(({ key }) => key)
+      return kinds ? { ...part, kinds } : part
+    }),
     press:
       owedPress(action, view, rows) ??
-      (held ? { kind: 'rolls', roll } : askPress(action, view, rows)),
-    ...(cantrip && { cantrip: roll }),
+      (held ? { kind: 'rolls', roll: own } : askPress(action, view, rows)),
+    ...(grows && { grows }),
+    ...(own && { own }),
   }
+}
+
+/**
+ * Whether a row's number grows with its character, while its text goes on saying its 1st-level
+ * dice: a cantrip's, whoever or whatever casts it, or a feature's own (ROADMAP item 195). Not a
+ * leveled spell's or an item's, whose fewer dice may be another roll altogether.
+ */
+function growing({ type, level, cast }: SheetAction): DescribedRow['grows'] {
+  if (cast) return cast.level === 0 ? 'cantrip' : undefined
+  if (level === 0) return 'cantrip'
+  return type === 'feat' ? 'feature' : undefined
 }
 
 /**

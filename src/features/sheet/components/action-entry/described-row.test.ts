@@ -525,14 +525,15 @@ describe('describedRow, what casting or using it costs', () => {
 
 describe('describedRow, which dice are the row’s', () => {
   it('has the number’s, part by part, and a cantrip’s own roll, free', () => {
-    const { cantrip, ...row } = described(sacredFlame())!
+    const row = described(sacredFlame())
 
     expect(row).toMatchObject({
       formula: '2d8',
       healing: false,
       parts: [{ formula: '2d8', type: 'Radiant', healing: false }],
+      grows: 'cantrip',
     })
-    cantrip?.onRoll(document.body)
+    row?.own?.onRoll(document.body)
     expect(DAMAGE.onRoll).toHaveBeenCalledWith(
       expect.objectContaining({
         formula: '2d8',
@@ -552,7 +553,8 @@ describe('describedRow, which dice are the row’s', () => {
       }),
     )
 
-    row?.cantrip?.onRoll(document.body)
+    expect(row?.grows).toBe('cantrip')
+    row?.own?.onRoll(document.body)
     expect(DAMAGE.onRoll).toHaveBeenCalledWith(
       expect.objectContaining({
         alone: expect.objectContaining({ item: 'flameCopy', free: true }),
@@ -562,19 +564,65 @@ describe('describedRow, which dice are the row’s', () => {
     )
   })
 
+  it('has a feature’s own roll, free (ROADMAP item 195)', () => {
+    const row = described(secondWind())
+
+    expect(row?.grows).toBe('feature')
+    row?.own?.onRoll(document.body)
+    expect(DAMAGE.onRoll).toHaveBeenCalledWith(
+      expect.objectContaining({
+        formula: '1d10 + 5',
+        alone: expect.objectContaining({ item: 'wind', free: true }),
+      }),
+      document.body,
+      undefined,
+    )
+  })
+
   it.each<[string, SheetAction]>([
     ['a leveled spell', burningHandsAction()],
     ['a leveled spell an item casts', moonRod()],
-    ['a feature', secondWind()],
+    ['a leveled spell a feature casts', moonRod({ type: 'feat' })],
+    ['a weapon', longsword()],
   ])('has no roll of its own for %s', (_name, action) => {
-    expect(described(action)).not.toHaveProperty('cantrip')
+    const row = described(action)
+    expect(row?.press).toBeDefined()
+    expect(row).not.toHaveProperty('own')
+    expect(row).not.toHaveProperty('grows')
   })
 
   // Its text's 1d8 still reaches the table there; its number's 2d8 would be rolled here alone.
   it('has none for a cantrip whose dice the sheet doesn’t plan, as before module 0.36.0', () => {
     const row = described(sacredFlame({ tableDamage: undefined }))
-    expect(row?.cantrip).toBeUndefined()
+    expect(row?.press).toBeDefined()
+    expect(row?.own).toBeUndefined()
   })
+
+  // Its own roll asks which, so it's handed only where that is (ROADMAP item 195).
+  it.each<[string, SheetAction, Partial<ActionRows>]>([
+    ['a feature', chromaticOrb({ type: 'feat', level: null }), {}],
+    ['a cantrip', chromaticOrb({ level: 0 }), {}],
+    [
+      'a spell that’s held',
+      chromaticOrb({ concentration: true }),
+      { held: holding('orb', 1) },
+    ],
+  ])(
+    'has the kinds its player chooses among, and its own roll, for %s',
+    (_name, action, fields) => {
+      const row = described(action, fields)
+
+      expect(row?.parts).toEqual([
+        {
+          formula: '3d8',
+          type: 'Fire or Cold',
+          healing: false,
+          kinds: ['fire', 'cold'],
+        },
+      ])
+      expect(row?.own).toBeDefined()
+    },
+  )
 
   it.each<[string, SheetAction]>([
     [
@@ -585,7 +633,11 @@ describe('describedRow, which dice are the row’s', () => {
         activity: utilityUse('rageUse'),
       }),
     ],
-    ['one whose player chooses its kind', chromaticOrb()],
+    ['a leveled spell whose player chooses its kind', chromaticOrb()],
+    [
+      'a weapon whose player chooses its kind',
+      chromaticOrb({ type: 'weapon', level: null }),
+    ],
     [
       'an item’s spell whose player chooses its kind',
       moonRod({ spellId: 'orbCopy', damage: chromaticOrb().damage }),

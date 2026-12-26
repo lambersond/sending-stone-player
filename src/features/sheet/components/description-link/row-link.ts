@@ -2,20 +2,44 @@ import { Dices, Sparkles } from 'lucide-react'
 import { DAMAGE_TYPE_LABELS } from '@/constants/dnd5e'
 import { formulaTerms } from '@/utils/formulas'
 import type { LinkMenus, RowLink } from './types'
-import type { DescribedRow } from '../description-actions/types'
+import type {
+  DescribedPart,
+  DescribedRoll,
+  DescribedRow,
+} from '../description-actions/types'
+import type { LinkPart } from '@/components/description/types'
 import type { DamageLink, RollLink } from '@/types/sending-stone'
 
 /*
  * Dice in a description that are the very dice its row's number rolls (ROADMAP item 191), such as
  * False Life's 1d4 + 4: told so by the dice and their kind alone, never by a name, and pressed as
- * the number is, but asking first where that casts the spell or uses the item.
+ * the number is, but asking first where that casts the spell or uses the item. A cantrip's and a
+ * feature's (item 195) may be fewer, as the number grows with its character and the text doesn't.
  */
 
-/** How a text's dice are its row's: the same, or for a cantrip, less, and all among them. */
+/** How a text's dice are its row's: the same; or for one that grows, less, and all among them. */
 type Match = 'same' | 'less'
 
-/** One of a row's parts, as the sheet has it. */
-type RowPart = DescribedRow['parts'][number]
+/**
+ * A row as its text has it (ROADMAP item 195): for a feature, with how many dice the biggest of the
+ * text's rolls that may be its number's throws, as only that stands for the number once it's grown.
+ * A creature's own features say another, smaller roll of the same die beside it, and so may
+ * homebrew's, such as "4d6 fire damage, then 1d6 each turn".
+ * @param links - The text's links, as `linksIn` reads them.
+ */
+export function rowIn(
+  links: Pick<LinkPart, 'link' | 'label'>[],
+  row: DescribedRow | undefined,
+): DescribedRow | undefined {
+  if (row?.grows !== 'feature') return row
+  const counts = links.flatMap(({ link, label }) =>
+    (link.kind === 'damage' || link.kind === 'roll') &&
+    matchOf(link, label, { ...row, most: 0 })
+      ? [diceIn(link)]
+      : [],
+  )
+  return { ...row, most: Math.max(0, ...counts) }
+}
 
 /**
  * A description's dice as its row's own roll, and what a press on them does; none where they aren't
@@ -29,12 +53,8 @@ export function rowLinkOf(
 ): RowLink | undefined {
   const match = row && matchOf(link, label, row)
   if (!row || !match) return undefined
-  const { press, formula, cantrip } = row
-  // The number's dice, where the text says less; or a held spell's, at the level it's held at, but
-  // never for a plain roll, which rolls the dice it says.
-  const again =
-    press.kind === 'rolls' && link.kind === 'damage' ? press.roll : undefined
-  const roll = match === 'less' ? cantrip : again
+  const { press, formula } = row
+  const roll = link.kind === 'damage' ? ownRoll(link, row, match) : undefined
   if (press.kind === 'rolls' && !roll) return undefined
   return {
     press,
@@ -48,18 +68,41 @@ export function rowLinkOf(
 }
 
 /**
+ * What a text's damage rolls with nothing cast or used, where that isn't the text's own dice: the
+ * number's, where the text says less, or its player chooses its kind, of the kind that the text
+ * names, if any; or a held spell's, at the level it's held at. Never for a plain roll, which rolls
+ * the dice it says.
+ */
+function ownRoll(
+  link: DamageLink,
+  { press, parts, own }: DescribedRow,
+  match: Match,
+): DescribedRoll | undefined {
+  const chosen = parts.findIndex(({ kinds }) => kinds)
+  if (match === 'same' && chosen === -1) {
+    return press.kind === 'rolls' ? press.roll : undefined
+  }
+  const [type, ...others] = link.parts[chosen]?.types ?? []
+  if (!own || !type || others.length > 0) return own
+  return {
+    ...own,
+    onRoll: (anchor, way) => own.onRoll(anchor, { ...way, type }),
+  }
+}
+
+/**
  * How a link's dice are its row's, if they are: as many parts and, part by part, the same dice, the
- * same number added and the same kind. A cantrip's text goes on saying its 1st-level dice as its
- * number grows, so its damage is the row's too where that's all among the number's, whatever the
- * number has besides; but not a plain roll, which may be for something else, such as a table.
+ * same number added and the same kind. A cantrip's or a feature's text goes on saying its 1st-level
+ * dice as its number grows, so its damage is the row's too where that's all among the number's,
+ * whatever the number has besides, but for a feature's smaller roll beside a bigger (`rowIn`); but
+ * not a plain roll, which may be for something else, such as a table.
  */
 function matchOf(
   link: DamageLink | RollLink,
   label: string,
-  { parts, cantrip }: DescribedRow,
+  { parts, grows, most = 0, own }: DescribedRow,
 ): Match | undefined {
-  const texts =
-    link.kind === 'damage' ? link.parts : [{ formula: link.formula, types: [] }]
+  const texts = textsOf(link)
   if (texts.length !== parts.length) return undefined
   const matches = new Set(
     texts.map(({ formula, types }, index) =>
@@ -70,12 +113,28 @@ function matchOf(
   )
   if (matches.has(undefined)) return undefined
   if (!matches.has('less')) return 'same'
-  return cantrip && link.kind === 'damage' ? 'less' : undefined
+  const stands = grows && own && link.kind === 'damage' && diceIn(link) >= most
+  return stands ? 'less' : undefined
+}
+
+/** A link's dice, part by part, each with the kinds it may be; a plain roll's, of none. */
+function textsOf(link: DamageLink | RollLink): DamageLink['parts'] {
+  return link.kind === 'damage'
+    ? link.parts
+    : [{ formula: link.formula, types: [] }]
+}
+
+/** How many dice a link throws in all. */
+function diceIn(link: DamageLink | RollLink): number {
+  return textsOf(link)
+    .flatMap(({ formula }) => [...(tallyOf(formula)?.dice.values() ?? [])])
+    .reduce((all, count) => all + count, 0)
 }
 
 /**
  * Is a part of a link of the kind its row's is: healing for healing, or the same kind of damage,
- * where both say one? Never one that offers a choice. A link says its kind by the game's key, such
+ * where both say one; or for one whose kind its player chooses, among those they choose from, if it
+ * says any? Never one that offers a choice otherwise. A link says its kind by the game's key, such
  * as "fire", and a row by its name, such as "Fire"; one that's none of dnd5e's names in English, as
  * in a game in another language, is the same where the link's own words say it too.
  */
@@ -83,10 +142,12 @@ function sameKind(
   link: DamageLink | RollLink,
   types: string[],
   label: string,
-  own: RowPart,
+  own: DescribedPart,
 ): boolean {
-  if (types.length > 1) return false
   if (link.kind === 'damage' && link.healing !== own.healing) return false
+  const { kinds } = own
+  if (kinds) return types.every(type => kinds.includes(type))
+  if (types.length > 1) return false
   const [key] = types
   if (own.healing || !key || !own.type) return true
   const name = own.type.toLowerCase()
@@ -141,7 +202,7 @@ function tallyOf(
 
 /**
  * What a press on a row's own dice does, as the link's name ends with it: such as "cast False Life
- * or roll healing", "roll damage at the 3rd level", or for a cantrip whose text says less than its
+ * or roll healing", "roll damage at the 3rd level", or for a text that says less than its row's
  * number rolls, "cast Sacred Flame or roll 2d8 damage".
  */
 function doingOf(
