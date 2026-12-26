@@ -1,4 +1,5 @@
 import { seatWords } from '@/utils/seat-words'
+import type { RollKind } from '@/types/roll'
 import type { SeatRole } from '@/types/seats'
 
 /**
@@ -75,6 +76,10 @@ function reasonsOf(role: SeatRole): Record<string, string> {
     // A summon activity's creature, type or size not offered at the level it's cast at, or a level
     // at which it summons nothing, as only a sheet out of date sends, from module 0.54.0.
     creature: 'that creature can’t be summoned that way at that level',
+    // What the page itself knows isn't taken, a use or an ask (`untaken`).
+    'uses-off': `${game} isn’t taking spells and features`,
+    'asks-off': `${game} can’t be asked from Sending Stone yet`,
+    'not-sending': 'this device doesn’t send your rolls to the table',
   }
 }
 
@@ -91,3 +96,19 @@ export function reasons(role: SeatRole): Record<string, string> {
 
 /** As the character's player reads them. */
 export const REASONS = REASONS_BY_ROLE.player
+
+/**
+ * Why the game takes no use, or no ask, from this device now, by its key in `reasons`: it takes no
+ * rolls at all, or none of that kind, or this device sends it none; nothing while it takes them.
+ * @param kinds - The rolls the game takes now.
+ * @param sending - Whether this device sends the player's rolls.
+ */
+export function untaken(
+  kind: 'ask' | 'use',
+  kinds: readonly RollKind[],
+  sending: boolean,
+): string | undefined {
+  if (kinds.length === 0) return 'unavailable'
+  if (!kinds.includes(kind)) return `${kind}s-off`
+  return sending ? undefined : 'not-sending'
+}

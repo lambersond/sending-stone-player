@@ -34,6 +34,7 @@ import { useTableRead } from '@/hooks/use-table-read'
 import { changes } from '@/utils/damage-modifiers'
 import { answeredByGame, labelled, follow, pause } from '@/utils/lifecycle'
 import { moveLabel } from '@/utils/move-words'
+import { untaken } from '@/utils/roll-reasons'
 import type {
   SummonCreatureList,
   WildShapeForms,
@@ -177,6 +178,20 @@ export function useTableRolls(
   )
 
   /**
+   * Keep that a roll isn't sent, and why, under the local roll's id: told as one the game refused,
+   * where the page knows already that it's not to be made.
+   */
+  const refuse = useCallback(
+    (localId: string, kept: Partial<TableRollState>, reason: string) => {
+      const state: TableRollState = { status: 'refused', reason }
+      setStates(held =>
+        rollStates(held, { type: 'way', id: localId, kept, state }),
+      )
+    },
+    [],
+  )
+
+  /**
    * Send rolls to the game one after another, each once the game has made the one before it, and
    * follow them, keeping their way together under the local roll's id: as hit dice spent at once,
    * which a game before module 0.20.0 spends one a request, so that no more than one is on its way
@@ -254,7 +269,8 @@ export function useTableRolls(
   }, [])
 
   const send = useCallback(
-    (roll: SheetRoll, check: LocalCheck) => {
+    // Where the page knows it's not to be made, why (`reason`): it's told so, and not sent.
+    (roll: SheetRoll, check: LocalCheck, reason?: string) => {
       const { source } = roll
       if (!sends(source)) return
       let kept: Partial<TableRollState> = {}
@@ -268,9 +284,13 @@ export function useTableRolls(
       } else if ('prompt' in source && source.prompt) {
         kept = { prompt: source.prompt }
       }
+      if (reason) {
+        refuse(check.id, kept, reason)
+        return
+      }
       start(check.id, toRollRequest(roll, source, check), kept, roll.label)
     },
-    [start, sends],
+    [start, refuse, sends],
   )
 
   const sendDamage = useCallback(
@@ -340,6 +360,11 @@ export function useTableRolls(
     [start],
   )
 
+  /**
+   * Use a spell or a feature at the table. It has no version made here instead, so one that isn't
+   * sent says why, as one refused: where the game has come to take none while the list or the menu
+   * it's from stood open (ROADMAP item 205), or as the pane says (`reason`).
+   */
   const sendUse = useCallback(
     (
       used: LocalUse,
@@ -347,10 +372,27 @@ export function useTableRolls(
       modifiers?: DamageModifiers,
       // For a spell's, told as it's pressed (item 192) and never sent: where it's a later roll of
       // it, and which spell it is, with the slot it's cast with.
-      { later, cast }: Pick<TableRollState, 'later' | 'cast'> = {},
+      {
+        later,
+        cast,
+        reason,
+      }: Pick<TableRollState, 'later' | 'cast' | 'reason'> = {},
     ) => {
-      if (!takes(latest.current, 'use')) return
       const { item, activity, targets } = use
+      const kept: Partial<TableRollState> = {
+        source: { item, activity },
+        name: used.label,
+        ...(used.itemCast && { itemCast: true }),
+        ...(modifiers && changes(modifiers) && { modifiers }),
+        ...(later && { later }),
+        ...(cast && { cast }),
+      }
+      const { kinds, on } = latest.current
+      const why = reason ?? untaken('use', kinds, on)
+      if (why) {
+        refuse(used.id, kept, why)
+        return
+      }
       start(
         used.id,
         {
@@ -369,18 +411,11 @@ export function useTableRolls(
           ...(use.transform && { transform: use.transform }),
           ...NO_DICE,
         },
-        {
-          source: { item, activity },
-          name: used.label,
-          ...(used.itemCast && { itemCast: true }),
-          ...(modifiers && changes(modifiers) && { modifiers }),
-          ...(later && { later }),
-          ...(cast && { cast }),
-        },
+        kept,
         used.label,
       )
     },
-    [start],
+    [start, refuse],
   )
 
   const sendFormula = useCallback(

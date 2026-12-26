@@ -69,6 +69,11 @@ export type RollSource =
       target?: AttackTarget | null
       /** For an area attack, those in its area, in place of a target. */
       targets?: AttackTarget[]
+      /**
+       * For one of a held spell's later parts, that its spell was held as it was pressed: never
+       * sent, but what tells that it has ended since (ROADMAP item 203).
+       */
+      held?: true
     } & AttackChoices)
 
 /** What a player chooses an attack is made with; the game's own choice for what they leave out. */

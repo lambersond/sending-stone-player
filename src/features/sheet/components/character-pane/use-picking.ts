@@ -8,7 +8,8 @@ import {
   summonPicks,
   transformPresets,
 } from '../use-picker/utils'
-import { alonePicked, pickedAttack, transformingOf } from './utils'
+import { useEndedReason } from './use-ended-reason'
+import { alonePicked, pickedAttack, pressedPart, transformingOf } from './utils'
 import {
   creatureWords,
   labelAt,
@@ -81,9 +82,12 @@ export function usePicking({
     spellCastOf(action, sheet.spells, itemCasts, madeLast(table.states), slot)
   const startOf = (action: SheetAction) =>
     startsAt(action, sheet.spells, madeLast(table.states))
-  // An attack or a use opens the picker where there's anything to pick, saying whether it did.
+  const whyEnded = useEndedReason(sheet)
+  // An attack or a use opens the picker where there's anything to pick, saying whether it did:
+  // nothing, for a held spell's pressed in a menu left open as the spell ended, which isn't made.
   const ask = (asking: Exclude<Picking, { kind: 'alone' }>) => {
     if (
+      whyEnded(pressedPart(asking)) ||
       !asks(
         asking,
         combat,
@@ -119,6 +123,12 @@ export function usePicking({
       // From module 0.59.0, what a transformation with a choice transforms, and whom, for the tray.
       transformingOf(action.activity, picked, name),
     )
+    // Not sent where it's a held spell's and the spell ended while they picked. It's told as a
+    // later roll all the same, as it was when it was pressed, so no other row's line goes.
+    const reason = whyEnded(pressedPart({ kind: 'use', action }))
+    const later = reason
+      ? { item: action.id, activity: action.activity.id }
+      : laterRollOf(action, sheet.spells)
     // A combat that ended while they picked leaves no one to target; its user, as Self, is still
     // its user, where the game makes a use at them as asked.
     const self =
@@ -145,10 +155,7 @@ export function usePicking({
         ...(picked.transform && { transform: picked.transform }),
       },
       modifiers,
-      {
-        later: laterRollOf(action, sheet.spells),
-        cast: castWith(action, picked.slot),
-      },
+      { later, cast: castWith(action, picked.slot), reason },
     )
   }
   // An enchant activity used without asking is used as dnd5e would use it, in the first way it

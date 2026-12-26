@@ -31,13 +31,18 @@ export function profileName(
 }
 
 /**
- * What an action's attack is, for the Gamemaster's game to make it: its item and attack activity.
- * None for an action whose attack the module didn't name, as before module 0.11.0.
+ * What an action's attack is, for the Gamemaster's game to make it: its item and attack activity,
+ * and that its spell is held, for one of a held spell's later parts. None for an action whose
+ * attack the module didn't name, as before module 0.11.0.
  */
 export function attackSource(action: SheetAction): RollSource | undefined {
-  return action.attackId
-    ? { kind: 'attack', item: action.id, activity: action.attackId }
-    : undefined
+  if (!action.attackId) return undefined
+  return {
+    kind: 'attack',
+    item: action.id,
+    activity: action.attackId,
+    ...(action.heldAt && { held: true as const }),
+  }
 }
 
 /**

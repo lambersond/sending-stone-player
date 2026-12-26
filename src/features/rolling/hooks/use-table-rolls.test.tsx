@@ -1660,12 +1660,29 @@ describe('hooks/use-table-rolls', () => {
       expect(sent).not.toHaveProperty('cast')
     })
 
-    it("sends the game's own slot for none chosen, and no use the game doesn't take", () => {
-      jest.mocked(fetch).mockResolvedValueOnce(respond(202, { id: 'req-1' }))
-      const { result } = render(['attack', 'damage'])
-      act(() => result.current.sendUse(fireball, cast))
-      expect(fetch).not.toHaveBeenCalled()
+    // As where it came to take none while the list it's from stood open (ROADMAP item 205).
+    it.each<[string, RollKind[], boolean, string]>([
+      ['takes no rolls', [], true, 'unavailable'],
+      ['takes none', ['attack', 'damage'], true, 'uses-off'],
+      ['isn’t sent this device’s rolls', ['use'], false, 'not-sending'],
+    ])(
+      'sends no use while the game %s, and says why',
+      (_, kinds, sending, reason) => {
+        const { result } = render(kinds)
+        act(() => result.current.setSending(sending))
+        act(() => result.current.sendUse(fireball, cast))
+        expect(fetch).not.toHaveBeenCalled()
+        expect(result.current.states.get('u1')).toEqual({
+          status: 'refused',
+          reason,
+          source: { item: 'fireball', activity: 'blast' },
+          name: 'Fireball',
+        })
+      },
+    )
 
+    it("sends the game's own slot for none chosen", () => {
+      jest.mocked(fetch).mockResolvedValueOnce(respond(202, { id: 'req-1' }))
       const { result: taking } = render(['use'])
       act(() => taking.current.sendUse(fireball, { ...cast, slot: undefined }))
       expect(
