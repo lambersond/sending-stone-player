@@ -74,7 +74,7 @@ so an item from it is named with its number when it was built, which may since b
   mostly takes fewer calls to it than before, though many more are asked. With any module; a page
   left open from before has to be loaded again once. (app, item 106)
 
-## v0.63.0-rc
+## v0.63.0 — 2026-12-25
 
 ### Features
 

@@ -12,9 +12,9 @@ full when work on it starts. Open questions stay with their version until then. 
 gain items from feedback or bugs. Done work moves to [CHANGELOG.md](CHANGELOG.md), under its
 version.
 
-Released: module v0.62.0 and its app, with v0.61.0, v0.60.0, v0.59.0, v0.58.0, v0.57.0, v0.56.0,
-v0.55.0, v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0, v0.45.0
-and v0.44.0 before it.
+Released: module v0.63.0 and its app, with v0.62.0, v0.61.0, v0.60.0, v0.59.0, v0.58.0, v0.57.0,
+v0.56.0, v0.55.0, v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0,
+v0.45.0 and v0.44.0 before it.
 
 ## v0.46 (released, to check at the table)
 
@@ -819,16 +819,15 @@ and 6.0.5 or Midi-QOL v14.0.x where a check says so:
    Player actions tab: one list and one box, at your window's width, each setting as you had it.
    Change one, save, and open it again: it's kept.
 
-## v0.63 (release candidate)
+## v0.63 (released, to check at the table)
 
-Built, not yet tagged: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc entry, batch
-23's work, the module's and the app's together. These checks are made at a real table before module
-v0.63.0 is tagged. Checks 1, 2, 6, 7, 8 and 9 need nothing new of the module, and can be made as
-soon as the app has deployed; 3, 4 and 5 are made with module 0.63.0 in Foundry, installed from its
-branch, as the manifest's address brings 0.62.0 until the tag.
+Released on 2026-12-25: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.63.0 entry, batch 23's
+work, the module's and the app's together. v0.63 is the release candidate for v1.0 after v0.62: it
+runs at the table for a while before v1.0 is tagged. Of its checks, 1, 2, 6, 7, 8 and 9 are the
+app's alone, made with the module Foundry has; 3, 4 and 5 are made with module 0.63.0 in Foundry.
 
-**To check at the table before module v0.63.0 is tagged** (built and tested in Chromium against
-stand-ins only), with dnd5e 5.3.3 or 6.0.5, and Midi-QOL where a check says so:
+**To check at the table** (built and tested in Chromium against stand-ins only), with dnd5e 5.3.3 or
+6.0.5, and Midi-QOL where a check says so:
 
 1. **What a use came to, under its row** (item 190): on a phone, cast a healing spell such as Cure
    Wounds from its row's number, and leave the row closed: the line under it says it's being sent,
@@ -996,7 +995,7 @@ word. That day too, with 22 released, 23 was set on the owner's word, to be buil
     word ("Start batch 23"), ahead of 18, planned in
     [docs/plans/batch-23/](docs/plans/batch-23/README.md). On 2026-12-23 the owner chose how 191 and
     192 work ("1A and 2A") and added cantrips to 191 ("Include cantrips"). Done, in
-    [CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc.
+    [CHANGELOG.md](CHANGELOG.md)'s v0.63.0.
 
 **Found while untangling the module's imports**
 
@@ -1405,7 +1404,7 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
 
 Items 168 and 169, a long name running off a phone's screen in two notices, and straight apostrophes
 under why there's no sheet and in Not connected, are done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.63.0-rc.
+v0.63.0.
 
 170. **Jest's companions integration file past its timeout under load:**
      `src/features/table/__tests__/game-table.companions.integration.test.tsx`, which batch 17
@@ -1424,7 +1423,7 @@ v0.63.0-rc.
 
 Items 171 and 172, three buttons that ask first and didn't say they open a dialog, and focus dropped
 as the sheet comes under the Magical Recipe Book, are done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.63.0-rc.
+v0.63.0.
 
 173. **Focus after Give back from the lent page is left to the navigation:** a guest's Give back
      from a lent character's page, in its cog or under why there's no sheet, ends the loan and
@@ -1521,7 +1520,7 @@ Item 184, a held part's row showing its damage chip at the spell's own level, is
      6.0.5 does. Found planning item 183 (`docs/plans/batch-22/roll-kinds.md`). In no batch yet.
 
 Item 187, a held spell's later part's own roll sent at the spell's own level, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.63.0.
 
 **Asked for on 2026-12-21, after the last session**
 
@@ -1531,17 +1530,17 @@ Item 188, a constant companion given a second tab when another token of it is pl
 **Found while planning item 188**
 
 Item 189, three rarer setups in which a constant companion still got a second tab, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.63.0.
 
 **Asked for on 2026-12-21, after the last session, about a spell row**
 
 Item 190, a use's result kept under the row it was used from, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.63.0.
 
 **Found while looking into item 190**
 
 Items 191 and 192, a description's roll link that repeats its row's own roll, and a rolling activity
-kept behind the expand, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.63.0-rc.
+kept behind the expand, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.63.0.
 
 **Found while building Batch 22**
 
