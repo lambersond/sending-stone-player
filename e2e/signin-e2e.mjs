@@ -2,7 +2,7 @@
 // holds it. Who is signed in is taken from Better Auth's cookie cache, `better-auth.session_data`,
 // sealed (JWE) and good for a minute, beside the signed `better-auth.session_token`; every Server
 // Action asks the database. Each part has its own browser context and its own session for Alice
-// (e2e-signin-1 … e2e-signin-6), inserted here and deleted by id; seed.sql's own sessions are never
+// (e2e-signin-1 … e2e-signin-7), inserted here and deleted by id; seed.sql's own sessions are never
 // touched, no token is read from the database, and no cookie's value is printed.
 // 1. The page's first read of the app sets the cookie: HttpOnly, SameSite Lax, Path /, for a
 //    minute; sealed. (Those are the journal's and the recipe card's, as the page loads; the table's
@@ -27,6 +27,10 @@
 //    answers with is read, never followed. The servers run `next start`, so Better Auth limits a
 //    path that starts /sign-in to 3 posts in 10 s, the count starting again only at a post 10 s or
 //    more after the last one allowed: part 7 makes six, and waits 10 s after its third.
+// 8. A session in use (item 88), with 7 days left of its 30, so that its end is due to be pushed
+//    back: Thorin's page drawn, all it asks the app held on its way, leaves the end where it was,
+//    in the database and in the browser's cookie; the first thing it asked, let go, pushes both
+//    30 days on together.
 // Parts 3 to 5 delete a row as soon as the cookie is fresh and every read the page asked before it
 // is answered, and `cacheHeld` fails, as "too slow to test the cache", rather than let a check run
 // once the cookie may have lapsed. Run with --import ./fvtt/unref-timers.mjs --import
@@ -371,6 +375,42 @@ const six = await aliceSession(6)
 }
 await device.close()
 sql(`delete from "session" where id = '${six.id}'`)
+
+// ---- 8. A session in use ----
+part('8. a session in use')
+const DAY = 86_400
+/** A session's end as the database holds it, and how many days on it is. */
+const heldEnd = id => {
+  const [end, days] = sql(`select "expiresAt", extract(epoch from "expiresAt" - now() at time zone 'utc') / ${DAY} from "session" where id = '${id}'`).split('|')
+  return { end, days: Number(days) }
+}
+const seven = await aliceSession(7)
+const week = Math.floor(Date.now() / 1000) + 7 * DAY
+const inUse = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+// As a browser has it: the session's cookie ends when the session does.
+await inUse.addCookies([{ ...seven.cookie, expires: week }])
+const tokenEnd = async () => (await inUse.cookies()).find(c => c.name === TOKEN)?.expires ?? 0
+const drawn = await inUse.newPage()
+drawn.on('pageerror', e => problems.push(`${seven.id} pageerror: ${e.message}`))
+const asked = []
+await drawn.route(`${BASE}/api/**`, route => { asked.push(route) })
+const start = heldEnd(seven.id)
+await drawn.goto(`${BASE}/characters/seedthorin`)
+await drawn.getByRole('heading', { level: 1, name: 'Thorin Oakenshield', exact: true }).waitFor()
+await until(() => asked.length > 0, 'the page to ask the app something')
+const alone = heldEnd(seven.id)
+check(alone.end === start.end && Math.abs(await tokenEnd() - week) < 1,
+  `Thorin's page drawn, and nothing it asks answered: the session ends when it did, ${alone.days.toFixed(2)} days on in the database (${start.days.toFixed(2)} before) and ${((await tokenEnd() - Date.now() / 1000) / DAY).toFixed(2)} in the browser`)
+const question = asked[0].request()
+await asked[0].continue()
+const firstAnswer = await question.response()
+await until(async () => await tokenEnd() > week + 1, "the cookie's new end", 5_000).catch(() => {})
+const pushed = heldEnd(seven.id)
+const cookieDays = (await tokenEnd() - Date.now() / 1000) / DAY
+check(firstAnswer.ok() && Math.abs(pushed.days - 30) < 0.01 && Math.abs(cookieDays - 30) < 0.01,
+  `the first thing it asked, ${new URL(question.url()).pathname}, pushes both 30 days on: ${pushed.days.toFixed(3)} in the database, ${cookieDays.toFixed(3)} in the browser (${firstAnswer.status()})`)
+await inUse.close()
+sql(`delete from "session" where id = '${seven.id}'`)
 
 await browser.close()
 if (problems.length) throw new Error(`FAIL: page errors ${JSON.stringify(problems)}`)

@@ -204,6 +204,15 @@ const layersBut = (zone, except) => [
   },
 ]
 
+// The readers of who is signed in (src/lib/session.ts) that a kind of file may not import, with a
+// message that names the one it may.
+const refusedReaders = (importNames, message) => ({
+  'no-restricted-imports': [
+    'error',
+    { paths: [{ name: '@/lib/session', importNames, message }] },
+  ],
+})
+
 /** @type {import('eslint').Linter.Config[]} */
 export default [
   { files: ['**/*.{js,mjs,cjs,ts,jsx,tsx}'] },
@@ -422,21 +431,26 @@ export default [
   // database (requireCheckedUser), never from its cookie (ROADMAP item 62).
   {
     files: ['src/app/**/actions.ts'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: [
-            {
-              name: '@/lib/session',
-              importNames: ['getCurrentUser', 'requireUser'],
-              message:
-                'A Server Action reads the session from the database: requireCheckedUser.',
-            },
-          ],
-        },
-      ],
-    },
+    rules: refusedReaders(
+      ['getCurrentUser', 'getPageUser', 'requireUser'],
+      'A Server Action reads the session from the database: requireCheckedUser.',
+    ),
+  },
+  // Reading who is signed in pushes the session's end back only where the browser can be handed its
+  // cookie too: in a Route Handler, never in a page or a component one draws (ROADMAP item 88).
+  {
+    files: ['src/**/*.tsx'],
+    rules: refusedReaders(
+      ['getCurrentUser', 'requireCheckedUser'],
+      'A page can’t hand the browser a cookie: getPageUser, or requireUser.',
+    ),
+  },
+  {
+    files: ['src/app/**/route.ts', 'src/lib/routes/**/*.ts'],
+    rules: refusedReaders(
+      ['getPageUser', 'requireUser', 'requireCheckedUser'],
+      'A Route Handler hands the browser its new cookie: getCurrentUser.',
+    ),
   },
   // The note scanner's test checks it against showdown with the server's own options for Foundry.
   {

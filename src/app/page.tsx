@@ -1,7 +1,7 @@
 import { Gem, Swords, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { Logo } from '@/components/logo/logo'
-import { getCurrentUser } from '@/lib/session'
+import { getPageUser } from '@/lib/session'
 
 const STEPS = [
   {
@@ -22,7 +22,7 @@ const STEPS = [
 ]
 
 export default async function HomePage() {
-  const user = await getCurrentUser()
+  const user = await getPageUser()
 
   return (
     <div className='mx-auto flex w-full max-w-3xl flex-col px-4 py-16 sm:py-24'>

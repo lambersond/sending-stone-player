@@ -13,7 +13,8 @@ const WHOLE_SECONDS = /^\d+$/
 
 /**
  * Better Auth's session options. A session lasts AUTH_MAX_AGE seconds, or 30 days, and is pushed
- * back once a day while it is in use. Who is signed in is taken from a sealed (JWE) cookie for
+ * back once a day while it is in use: by what an open page asks the app, never by the page as it's
+ * drawn (src/lib/session.ts). Who is signed in is taken from a sealed (JWE) cookie for
  * AUTH_CACHE_MAX_AGE seconds, 60 if unset, and asked of the database again after that; at 0 the
  * database is asked every time. So a session ended from outside the app, such as one deleted from
  * the database, keeps working for up to that long; signing out ends it at once.

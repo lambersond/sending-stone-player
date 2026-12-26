@@ -4,7 +4,7 @@ import { enabledSocialProviders } from '@/auth-providers'
 import { SignInButtons } from '@/components/sign-in-buttons/sign-in-buttons'
 import { JOIN_PATH } from '@/constants/campaign'
 import { isPublicDevice } from '@/lib/public-device'
-import { getCurrentUser } from '@/lib/session'
+import { getPageUser } from '@/lib/session'
 import { safeNextPath } from '@/utils/safe-next'
 import type { Metadata } from 'next'
 
@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
   const { error, next } = await searchParams
   const returnTo = safeNextPath(next)
   const destination = returnTo ?? '/characters'
-  if (await getCurrentUser()) redirect(destination)
+  if (await getPageUser()) redirect(destination)
   // This browser's Public device switch (ROADMAP item 140), under the buttons.
   const publicDevice = await isPublicDevice()
 

@@ -354,8 +354,10 @@ run launch 28 SHOTS=$O/shots-launch
 # removed, not found at once; and a Server Action that writes no cookie. Item 140: a public device,
 # Sign in's switch off, then on, its cookie kept through Sign out; Discord's address asking for
 # consent and Google's for select_account only while it's on, over a page's own prompt too; at 320
-# wide; with a 10 s wait for Better Auth's limit on sign-in.
-run signin 18
+# wide; with a 10 s wait for Better Auth's limit on sign-in. Item 88: a session in use, a page drawn
+# leaving its end where it was, and the first thing the page asks pushing it back, in the database
+# and in the browser's cookie together.
+run signin 20
 # Module 0.49.0 (items 67 and 68): coins added to a character, taken away and handed out from the
 # app, in world-030's world with dnd5e's rates: the hello and the answer, the Currency row's Add or
 # remove and Give (item 89), a larger coin broken and smaller ones paying, more than the coins are

@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import LoginPage from './page'
 import { enabledSocialProviders } from '@/auth-providers'
 import { isPublicDevice } from '@/lib/public-device'
-import { getCurrentUser } from '@/lib/session'
+import { getPageUser } from '@/lib/session'
 
 jest.mock('next/navigation', () => ({
   redirect: jest.fn(() => {
@@ -11,7 +11,7 @@ jest.mock('next/navigation', () => ({
   }),
 }))
 jest.mock('@/auth-providers', () => ({ enabledSocialProviders: jest.fn() }))
-jest.mock('@/lib/session', () => ({ getCurrentUser: jest.fn() }))
+jest.mock('@/lib/session', () => ({ getPageUser: jest.fn() }))
 jest.mock('@/lib/public-device', () => ({ isPublicDevice: jest.fn() }))
 jest.mock('./public-device-switch', () => ({
   PublicDeviceSwitch: ({ on }: any) => <p>public device: {String(on)}</p>,
@@ -31,7 +31,7 @@ const props = (searchParams: Record<string, string> = {}) => ({
 
 describe('app/login/page', () => {
   beforeEach(() => {
-    jest.mocked(getCurrentUser).mockResolvedValue(undefined)
+    jest.mocked(getPageUser).mockResolvedValue(undefined)
     jest.mocked(enabledSocialProviders).mockReturnValue(['google', 'discord'])
     jest.mocked(isPublicDevice).mockResolvedValue(false)
   })
@@ -80,7 +80,7 @@ describe('app/login/page', () => {
   )
 
   it('sends someone already signed in to their characters', async () => {
-    jest.mocked(getCurrentUser).mockResolvedValue({ id: 'user-1' } as any)
+    jest.mocked(getPageUser).mockResolvedValue({ id: 'user-1' } as any)
 
     await expect(LoginPage(props())).rejects.toThrow('NEXT_REDIRECT')
     expect(redirect).toHaveBeenCalledWith('/characters')
@@ -100,7 +100,7 @@ describe('app/login/page', () => {
       ),
     ).toBeInTheDocument()
 
-    jest.mocked(getCurrentUser).mockResolvedValue({ id: 'user-1' } as any)
+    jest.mocked(getPageUser).mockResolvedValue({ id: 'user-1' } as any)
     await expect(LoginPage(props({ next: '/join/abc' }))).rejects.toThrow(
       'NEXT_REDIRECT',
     )
