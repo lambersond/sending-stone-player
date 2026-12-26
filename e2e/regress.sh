@@ -91,20 +91,21 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # the very end of the Actions tab and in the Table layout, pressed twice for no slot, never moving,
 # and gone with the concentration.
 # v0.64 (item 204): what's still owed, its kind asked first from its row's number: Chromatic Orb's,
-# closed with none chosen, rolling nothing; and Elemental Burst's, cast again, rolled as chosen.
-run uses 240 TIMEOUT=600 SHOTS=$O/shots-uses
-run uses 238 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-uses
+# closed with none chosen, rolling nothing; and Elemental Burst's, cast again, rolled as chosen. So
+# it is from the dice in the Orb's description, once it hits again.
+run uses 241 TIMEOUT=600 SHOTS=$O/shots-uses
+run uses 239 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned
 # down; and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text; the
 # transformation Foundry's, in a table too; and of batch 20 only Fireball's picker, saying nothing
 # of the area, as 0.42.0 spends no slot from the app.
-run uses 156 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
+run uses 157 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 # Module 0.59.0, from before batch 20: all of it, the app's answers of format 2 turning nothing of
 # 0.59.0's off (Wild Companion's slot way, Shape of the Wolf used as it is), its tray naming no
 # Wolf, as 0.59.0 sends no `form`, and the app keeping no feature 0.61.0 says: Font of Magic's 1st
 # given back as 0.59.0 gives it, Vine Lash with nothing to cast, as 0.59.0 offers no use of a kind
 # it doesn't know, no area line. And the switch, the app's alone, as in the plain run.
-run uses 227 SKEW=059 MODULE=$O/module-0.59.0 TIMEOUT=600 SHOTS=$O/shots-uses
+run uses 228 SKEW=059 MODULE=$O/module-0.59.0 TIMEOUT=600 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts
 run prompts 25 MIDI=1 SHOTS=$O/shots-prompts
 run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027

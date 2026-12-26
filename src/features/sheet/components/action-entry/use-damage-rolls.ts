@@ -58,14 +58,19 @@ export function useDamageRolls(
     const due = !locked && source && table?.dueFor(source)
     return due && choicesOf(due.damage).length > 0 ? due : undefined
   }
-  const askKind: AskKind = (name, source, anchor, modifiers) => {
+  const askKind: AskKind = (name, source, anchor, modifiers, type) => {
     const due = toChoose(source)
     if (!table || !due) return false
-    menus.open({
-      anchor,
-      ...owedKindMenu(name, due, modifiers),
-      onChoose: type => table.rollDue(name, due, type, modifiers),
-    })
+    const rollAs = (kind: string) => table.rollDue(name, due, kind, modifiers)
+    const named = choicesOf(due.damage).find(({ key }) => key === type)
+    if (named) rollAs(named.key)
+    else {
+      menus.open({
+        anchor,
+        ...owedKindMenu(name, due, modifiers),
+        onChoose: rollAs,
+      })
+    }
     return true
   }
   // On its own where this device sends it so, or, where the game takes it, whatever the switch for
@@ -97,7 +102,8 @@ export function useDamageRolls(
     // Due damage first, which the pane rolls on its attack whatever the switch, its kind asked
     // where there's a choice; then damage on its own; else as ever, rolled here, or using its spell
     // or feature.
-    if (askKind(name, target.source, anchor, request.modifiers)) return
+    const { type } = choice
+    if (askKind(name, target.source, anchor, request.modifiers, type)) return
     if (!table || !alone?.plan || !goesAlone(target)) {
       onRollDamage(request)
       return

@@ -96,8 +96,9 @@
 // end, and in the Table layout; and gone as its concentration ends in Foundry.
 // Since v0.64 (item 204), damage still owed whose kind Alice chooses, rolled from its row:
 // Chromatic Orb's number, once it hits, asking which kind first, as the tray does, and closed with
-// none chosen rolling nothing; and that of Elemental Burst, a homebrew cantrip with a save, rolling
-// the kind chosen there. The app's alone: the same with every module.
+// none chosen rolling nothing; the dice in its description, once it hits again, asking the same and
+// rolling the kind chosen there; and so the number of Elemental Burst, a homebrew cantrip with a
+// save. The app's alone: the same with every module.
 // Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { readFileSync } from 'node:fs'
@@ -334,7 +335,7 @@ equip(thorin, {
     spell('orb', 'Chromatic Orb', 1, {
       id: 'orbCast', ability: 'wis', damage: [{ number: 3, denomination: 8, types: ELEMENTS, scaling: 1 }],
       labels: { modifier: '+6', damage: [{ formula: '3d8', label: '3d8 Acid, Cold, Fire, Lightning or Poison' }] },
-    }),
+    }, { description: { value: '<p>On a hit, the target takes 3d8 damage of the chosen type.</p>' } }),
     {
       id: 'wind', name: 'Second Wind', type: 'feat', system: { properties: [], uses: { max: 2, spent: 0, recovery: [] } },
       activities: [{
@@ -1262,6 +1263,33 @@ if (MIDI) {
 check(screen.notifications.length === 0 && !(globalThis.__dialogs ?? []).length, "nothing opened on the Gamemaster's screen")
 await status.getByText(`At the table: ${orbTotal}`).waitFor({ timeout: 30_000 })
 check(/3d8 \(\d, \d, \d\) Fire/.test(await status.textContent()), `the tray shows the damage as fire: "${await status.textContent()}"`)
+
+// Hit again, the "3d8 damage" in its description, which names no kind, asks which too, and rolls the
+// one chosen (item 204). Then the ogre's hit points and Thorin's slots are as they were.
+{
+  const ogreHad = hp(ogre.actor)
+  const slotsHad = [1, 2, 3, 4].map(level => thorin.system.spells[`spell${level}`].value)
+  await forceD20(14)
+  await panel.getByRole('button', { name: 'Chromatic Orb attack, +6' }).click()
+  await orbPicker.waitFor()
+  const { request: again } = await sent(() => orbPicker.getByRole('button', { name: 'Ogre' }).click(), 'Chromatic Orb again')
+  await unforce()
+  await tray.getByText('Choose its kind of damage:').waitFor({ timeout: 30_000 })
+  await panel.getByRole('button', { name: /^Chromatic Orb/, expanded: false }).click()
+  await panel.getByRole('button', { name: /^3d8 damage/ }).click()
+  const kinds = page.getByRole('menu', { name: 'Chromatic Orb 3d8' })
+  await kinds.waitFor({ timeout: 10_000 })
+  const offered = await kinds.getByRole('menuitem').allTextContents()
+  await shoot(page, 'phone-orb-text-kinds')
+  const { request: cold, made: rolled } = await sent(() => kinds.getByRole('menuitem', { name: 'Roll Cold damage' }).click(), "the orb's cold damage")
+  const roll = MIDI ? midi.made.at(-1).damageRolls?.[0] : madeFor(cold.id)?.rolls[0]
+  check(same(offered, ELEMENTS.map(kind => `Roll ${capital(kind)} damage`)) && cold.kind === 'damage' && cold.payload.use === again.id
+    && same(cold.payload.types, ['cold']) && rolled.status === 'done' && roll?.options.type === 'cold',
+    `hit again, the dice in its description ask which kind too, and the cold chosen there is what the game rolls (${JSON.stringify([offered, cold.kind, cold.payload.types, roll?.options.type])})`)
+  await panel.getByRole('button', { name: /^Chromatic Orb/, expanded: true }).click()
+  ogre.actor.system.attributes.hp.value = ogreHad
+  await setCompanionSlots(slotsHad)
+}
 
 // ---- The longsword, two-handed ----
 await forceD20(12)

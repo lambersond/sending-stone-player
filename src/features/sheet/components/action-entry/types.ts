@@ -73,13 +73,15 @@ export type DamageActions = {
 /**
  * Asks which kind first of what an attack or a use still owes, in a menu at the button pressed,
  * where its player has a choice, then rolls it so, changed as they chose, if they did (ROADMAP item
- * 204): whether it asks.
+ * 204); or rolls it at once, as the kind that a text's dice name, where it's one of those: whether
+ * its player has a choice.
  */
 export type AskKind = (
   name: string,
   source: AttackSource | undefined,
   anchor: HTMLElement,
   modifiers?: DamageModifiers,
+  type?: string,
 ) => boolean
 
 /** A spell or feature used in the game, its damage to follow, as its damage chip's menu uses it. */

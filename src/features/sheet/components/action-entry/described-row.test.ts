@@ -10,6 +10,7 @@ import {
   WAND_LEVELS,
 } from '@/mocks/sending-stone'
 import type { ActionRows, UseActions } from './types'
+import type { AttackSource } from '@/types/roll'
 import type {
   SheetAction,
   SheetSpell,
@@ -196,8 +197,8 @@ const described = (action: SheetAction, fields: Partial<ActionRows> = {}) => {
   return describedRow(action, viewOf(action, rows), rows)
 }
 
-/** The game waiting for what an attack or a use of this item rolls. */
-const owing = (item: string, activity: string): ActionRows['damage'] => ({
+/** The game waiting for what this attack or use rolls. */
+const owing = ({ item, activity }: AttackSource): ActionRows['damage'] => ({
   ...DAMAGE,
   owes: source => source.item === item && source.activity === activity,
 })
@@ -241,38 +242,36 @@ describe('describedRow, what a press does', () => {
     expect(described(action, fields)?.press).toEqual({ kind: 'rolls' })
   })
 
-  it('rolls what a use still owes, held or not, as its number does', () => {
-    const { press } = described(moonbeam(), {
-      damage: owing('moonbeam', 'moonbeamSave'),
-      held: holding('moonbeam', 3),
-    })!
-
-    expect(press.kind).toBe('owed')
-    if (press.kind === 'owed') press.onRoll(document.body)
-    expect(USING.onUse).toHaveBeenCalledWith(
+  it.each<[string, SheetAction, AttackSource, Partial<ActionRows>]>([
+    [
+      'a use, though its spell is held,',
       moonbeam(),
-      document.body,
-      undefined,
-    )
-    expect(DAMAGE.onRoll).not.toHaveBeenCalled()
-  })
+      { item: 'moonbeam', activity: 'moonbeamSave' },
+      { held: holding('moonbeam', 3) },
+    ],
+    [
+      'an attack',
+      longsword(),
+      { item: 'longsword', activity: 'longswordAttack' },
+      {},
+    ],
+  ])(
+    'rolls what %s still owes, of the kind its text names, if any',
+    (_name, action, source, fields) => {
+      const { press } = described(action, { damage: owing(source), ...fields })!
 
-  it('rolls what an attack still owes on that attack, as its number does', () => {
-    const { press } = described(longsword(), {
-      damage: owing('longsword', 'longswordAttack'),
-    })!
-
-    expect(press.kind).toBe('owed')
-    if (press.kind === 'owed') press.onRoll(document.body)
-    expect(jest.mocked(DAMAGE.onRoll).mock.calls).toEqual([
-      [
-        expect.objectContaining({
-          source: { item: 'longsword', activity: 'longswordAttack' },
-        }),
-        document.body,
-      ],
-    ])
-  })
+      expect(press.kind).toBe('owed')
+      if (press.kind !== 'owed') return
+      press.onRoll(document.body)
+      press.onRoll(document.body, 'fire')
+      const owed = expect.objectContaining({ source })
+      expect(jest.mocked(DAMAGE.onRoll).mock.calls).toEqual([
+        [owed, document.body, {}],
+        [owed, document.body, { type: 'fire' }],
+      ])
+      expect(USING.onUse).not.toHaveBeenCalled()
+    },
+  )
 
   it.each<
     [string, SheetAction, string, number | undefined, string, string | null]
@@ -598,18 +597,31 @@ describe('describedRow, which dice are the row’s', () => {
     expect(row?.own).toBeUndefined()
   })
 
-  // Its own roll asks which, so it's handed only where that is (ROADMAP item 195).
-  it.each<[string, SheetAction, Partial<ActionRows>]>([
-    ['a feature', chromaticOrb({ type: 'feat', level: null }), {}],
-    ['a cantrip', chromaticOrb({ level: 0 }), {}],
+  // Its own roll asks which (ROADMAP item 195), or what it owes does, whatever it is (item 204).
+  it.each<[string, SheetAction, Partial<ActionRows>, boolean]>([
+    ['a feature', chromaticOrb({ type: 'feat', level: null }), {}, true],
+    ['a cantrip', chromaticOrb({ level: 0 }), {}, true],
     [
       'a spell that’s held',
       chromaticOrb({ concentration: true }),
       { held: holding('orb', 1) },
+      true,
+    ],
+    [
+      'a leveled spell that owes it',
+      chromaticOrb(),
+      { damage: owing({ item: 'orb', activity: 'orbAttack' }) },
+      false,
+    ],
+    [
+      'an item’s spell that owes it',
+      moonRod({ spellId: 'orbCopy', damage: chromaticOrb().damage }),
+      { damage: owing({ item: 'rod', activity: 'rodCast' }) },
+      false,
     ],
   ])(
-    'has the kinds its player chooses among, and its own roll, for %s',
-    (_name, action, fields) => {
+    'has the kinds its player chooses among for %s',
+    (_name, action, fields, own) => {
       const row = described(action, fields)
 
       expect(row?.parts).toEqual([
@@ -620,11 +632,11 @@ describe('describedRow, which dice are the row’s', () => {
           kinds: ['fire', 'cold'],
         },
       ])
-      expect(row?.own).toBeDefined()
+      expect(!!row?.own).toBe(own)
     },
   )
 
-  it.each<[string, SheetAction]>([
+  it.each<[string, SheetAction, Partial<ActionRows>]>([
     [
       'a row that deals and heals nothing',
       sheetAction({
@@ -632,17 +644,34 @@ describe('describedRow, which dice are the row’s', () => {
         name: 'Rage',
         activity: utilityUse('rageUse'),
       }),
+      {},
     ],
-    ['a leveled spell whose player chooses its kind', chromaticOrb()],
+    ['a leveled spell whose player chooses its kind', chromaticOrb(), {}],
     [
       'a weapon whose player chooses its kind',
       chromaticOrb({ type: 'weapon', level: null }),
+      {},
     ],
     [
       'an item’s spell whose player chooses its kind',
       moonRod({ spellId: 'orbCopy', damage: chromaticOrb().damage }),
+      {},
     ],
-  ])('is none for %s', (_name, action) => {
-    expect(described(action)).toBeUndefined()
+    // Its own roll would be the first of them, whichever its text names, or asks among.
+    [
+      'a feature whose player chooses its kind, where none of it goes to the game',
+      chromaticOrb({ type: 'feat', level: null }),
+      { damage: { ...DAMAGE, goesAlone: () => false } },
+    ],
+    [
+      'a held spell whose player chooses its kind, where none of it does',
+      chromaticOrb({ concentration: true }),
+      {
+        damage: { ...DAMAGE, goesAlone: () => false },
+        held: holding('orb', 1),
+      },
+    ],
+  ])('is none for %s', (_name, action, fields) => {
+    expect(described(action, fields)).toBeUndefined()
   })
 })

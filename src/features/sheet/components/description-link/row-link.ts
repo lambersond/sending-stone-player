@@ -54,36 +54,46 @@ export function rowLinkOf(
   const match = row && matchOf(link, label, row)
   if (!row || !match) return undefined
   const { press, formula } = row
-  const roll = link.kind === 'damage' ? ownRoll(link, row, match) : undefined
+  const type = kindNamed(link, row)
+  const roll = link.kind === 'damage' ? ownRoll(row, match, type) : undefined
   if (press.kind === 'rolls' && !roll) return undefined
   return {
     press,
     formula,
     roll,
+    type,
     doing: doingOf(link, row, match, roll),
     popup:
       press.kind === 'asks' ||
-      (press.kind === 'owed' && press.asksKind === true),
+      (press.kind === 'owed' && press.asksKind === true && !type),
   }
+}
+
+/** The kind a text's damage names, of those its row's player chooses among, where it's only one. */
+function kindNamed(
+  link: DamageLink | RollLink,
+  { parts }: DescribedRow,
+): string | undefined {
+  const chosen = parts.findIndex(({ kinds }) => kinds)
+  const [type, ...others] = textsOf(link)[chosen]?.types ?? []
+  return others.length > 0 ? undefined : type
 }
 
 /**
  * What a text's damage rolls with nothing cast or used, where that isn't the text's own dice: the
  * number's, where the text says less, or its player chooses its kind, of the kind that the text
- * names, if any; or a held spell's, at the level it's held at. Never for a plain roll, which rolls
- * the dice it says.
+ * names (`type`), if any; or a held spell's, at the level it's held at. Never for a plain roll,
+ * which rolls the dice it says.
  */
 function ownRoll(
-  link: DamageLink,
   { press, parts, own }: DescribedRow,
   match: Match,
+  type: string | undefined,
 ): DescribedRoll | undefined {
-  const chosen = parts.findIndex(({ kinds }) => kinds)
-  if (match === 'same' && chosen === -1) {
+  if (match === 'same' && parts.every(({ kinds }) => !kinds)) {
     return press.kind === 'rolls' ? press.roll : undefined
   }
-  const [type, ...others] = link.parts[chosen]?.types ?? []
-  if (!own || !type || others.length > 0) return own
+  if (!own || !type) return own
   return {
     ...own,
     onRoll: (anchor, way) => own.onRoll(anchor, { ...way, type }),
@@ -224,19 +234,19 @@ function doingOf(
 
 /**
  * A press on a row's own dice: rolls what's owed, as the row's number does, which may ask its kind
- * first; opens a menu that asks whether to cast or use the row, or to roll its dice alone; or rolls
- * them alone.
+ * first, where the text names none; opens a menu that asks whether to cast or use the row, or to
+ * roll its dice alone; or rolls them alone.
  * @param rollOwn - Rolls the text's own dice, as any other link's.
  */
 export function pressRowLink(
-  { press, formula, roll }: RowLink,
+  { press, formula, roll, type }: RowLink,
   anchor: HTMLElement,
   { open }: Pick<LinkMenus, 'open'>,
   rollOwn: () => void,
 ): void {
   const rollAlone = () => (roll ? roll.onRoll(anchor) : rollOwn())
   if (press.kind === 'owed') {
-    press.onRoll(anchor)
+    press.onRoll(anchor, type)
   } else if (press.kind === 'rolls') {
     rollAlone()
   } else {

@@ -66,8 +66,13 @@ export type RowLink = {
    * or its player chooses its kind. Never for a plain roll.
    */
   roll?: DescribedRoll
+  /** The kind its text names, where its player chooses among them, for what's still owed. */
+  type?: string
   /** What a press does, as its name ends with it, such as "cast False Life or roll healing". */
   doing: string
-  /** Whether a press opens a menu: whether to cast or use the row, or which kind it still owes. */
+  /**
+   * Whether a press opens a menu: whether to cast or use the row, or which kind it still owes,
+   * where the text names none.
+   */
   popup: boolean
 }

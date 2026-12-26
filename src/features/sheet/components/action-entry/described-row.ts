@@ -39,8 +39,8 @@ type Rows = Pick<
 /**
  * A row's damage or healing, for its description, and what a press on the same dice there does; and
  * its own roll, for a cantrip or a feature, as its text's dice may be fewer, and for a spell that's
- * held. None for a row with none; nor for one whose player chooses its kind, which a text's dice
- * don't say, but where its own roll is there to ask it.
+ * held. None for a row with none; nor for one whose player chooses its kind, but while what it owes
+ * is rolled, or its own roll goes to the game: either asks it, where the text doesn't say.
  * @param spellId - For an item's that casts a spell, the spell's copy.
  */
 export function describedRow(
@@ -60,7 +60,11 @@ export function describedRow(
   // None where the game can't make its damage on its own, as before module 0.36.0: the text's own
   // dice are rolled then, which it can make.
   const own = target?.alone && describedRoll(target, spell, rows)
-  if (!own && plan && choicesOf(plan).length > 0) return undefined
+  const owed = owedPress(action, view, rows)
+  // Rolled here alone, its own would be the first of its kinds, whichever the text names: the
+  // text's own dice are rolled then, as the kind it names.
+  const asks = !!owed || (!!target && rows.damage.goesAlone(target))
+  if (!asks && plan && choicesOf(plan).length > 0) return undefined
   return {
     formula: view.formula,
     healing: view.healing,
@@ -69,7 +73,7 @@ export function describedRow(
       return kinds ? { ...part, kinds } : part
     }),
     press:
-      owedPress(action, view, rows) ??
+      owed ??
       (held ? { kind: 'rolls', roll: own } : askPress(action, view, rows)),
     ...(grows && { grows }),
     ...(own && { own }),
@@ -89,29 +93,25 @@ function growing({ type, level, cast }: SheetAction): DescribedRow['grows'] {
 
 /**
  * A press while an attack or a use of the row still owes the dice at the table: what the row's
- * number does then. None while nothing's owed.
+ * number does then; or where the text names one of the kinds its player chooses among, rolls them
+ * as that at once. None while nothing's owed.
  */
 function owedPress(
   { id, activity }: SheetAction,
   { target, uses }: ReturnType<typeof viewOf>,
   { damage }: Rows,
 ): DescribedPress | undefined {
-  if (target?.source && damage.owes(target.source)) {
-    return {
-      kind: 'owed',
-      asksKind: damage.asksKind(target.source),
-      onRoll: anchor => damage.onRoll(target, anchor),
-    }
+  // An attack's; or a use's, where it's the row's number that uses it.
+  const source =
+    target?.source ??
+    (uses.damage && activity && { item: id, activity: activity.id })
+  if (!target || !source || !damage.owes(source)) return undefined
+  return {
+    kind: 'owed',
+    asksKind: damage.asksKind(source),
+    onRoll: (anchor, type) =>
+      damage.onRoll({ ...target, source }, anchor, { type }),
   }
-  const onUse = uses.damage
-  const source = activity && { item: id, activity: activity.id }
-  return onUse && source && damage.owes(source)
-    ? {
-        kind: 'owed',
-        asksKind: damage.asksKind(source),
-        onRoll: anchor => onUse(anchor),
-      }
-    : undefined
 }
 
 /**

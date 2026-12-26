@@ -70,7 +70,8 @@ export type DescribedPress =
       kind: 'owed'
       /** Whether that asks which kind first, its player having a choice of them (item 204). */
       asksKind?: boolean
-      onRoll: (anchor: HTMLElement) => void
+      /** Rolls it, from the link pressed, asking nothing where the text names one of its kinds. */
+      onRoll: (anchor: HTMLElement, type?: string) => void
     }
   /** Asks whether to cast or use it, as the row's number does, or to roll the dice alone. */
   | {

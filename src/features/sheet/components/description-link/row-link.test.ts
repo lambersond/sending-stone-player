@@ -1,4 +1,4 @@
-import { rowIn, rowLinkOf } from './row-link'
+import { pressRowLink, rowIn, rowLinkOf } from './row-link'
 import type {
   DescribedPart,
   DescribedPress,
@@ -361,16 +361,20 @@ describe('rowLinkOf', () => {
     })
   })
 
-  // Its own roll asks which, or is of the kind that the text names.
-  describe('of a kind its player chooses (ROADMAP item 195)', () => {
+  // Its own roll, or what it owes, asks which, or is of the kind that the text names.
+  describe('of a kind its player chooses (ROADMAP items 195 and 204)', () => {
     const own = rolling()
     const anchor = document.body
-    const chosen = (link: DamageLink | RollLink, number: string) =>
+    const chosen = (
+      link: DamageLink | RollLink,
+      number: string,
+      press?: DescribedPress,
+    ) =>
       rowLinkOf(link, 'the link’s words', {
         formula: number,
         healing: false,
         parts: orCold(number),
-        press: { kind: 'rolls' },
+        press: press ?? { kind: 'rolls' },
         grows: 'cantrip',
         own,
       })
@@ -386,6 +390,16 @@ describe('rowLinkOf', () => {
       expect(jest.mocked(own.onRoll).mock.calls).toEqual([
         [anchor, { critical: true, ...(type && { type }) }],
       ])
+
+      const onRoll = jest.fn()
+      const owed = chosen(link, number, {
+        kind: 'owed',
+        asksKind: true,
+        onRoll,
+      })!
+      expect(owed.popup).toBe(!type)
+      pressRowLink(owed, anchor, { open: jest.fn() }, jest.fn())
+      expect(onRoll.mock.calls).toEqual([[anchor, type]])
     })
 
     it.each<[string, DamageLink | RollLink]>([
