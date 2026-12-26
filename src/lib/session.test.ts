@@ -38,17 +38,17 @@ describe('lib/session', () => {
   // a cookie, so its read never pushes the session's end back: the next Route Handler's does, and
   // the browser's cookie's with it (ROADMAP item 88).
   it.each([
-    ['getCurrentUser', getCurrentUser, undefined],
-    ['getPageUser', getPageUser, { disableRefresh: true }],
-    ['requireUser', () => requireUser(), { disableRefresh: true }],
+    ['getCurrentUser', undefined, getCurrentUser],
+    ['getPageUser', { disableRefresh: true }, getPageUser],
+    ['requireUser', { disableRefresh: true }, () => requireUser()],
     [
       'requireCheckedUser',
-      () => requireCheckedUser(),
       { disableCookieCache: true, disableRefresh: true },
+      () => requireCheckedUser(),
     ],
   ])(
     '%s reads the session from the request headers, with query %p',
-    async (_name, read, query) => {
+    async (_name, query, read) => {
       getSession.mockResolvedValue({ session: {}, user })
 
       await expect(read()).resolves.toBe(user)

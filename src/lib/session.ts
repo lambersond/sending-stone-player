@@ -8,7 +8,8 @@ import type { SessionUser } from './types'
 // end back once a day, in the database and in the browser's cookie, on whichever read finds it due.
 // Next lets a Route Handler hand the browser a cookie, but never a page, nor a component a page
 // draws: pushed back there, the end would move in the database alone, and the browser, its cookie
-// left as it was, would be signed out 30 days after signing in, however often it's used. So:
+// left as it was, would be signed out 30 days after that cookie was last set, however often its
+// pages are opened. So:
 // - a page and its components read by getPageUser or requireUser, which leave the end where it is;
 // - a Route Handler by getCurrentUser, which pushes it back, the cookie's with it;
 // - a Server Action by requireCheckedUser, which leaves it, and always asks the database.
