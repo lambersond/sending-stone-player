@@ -778,6 +778,43 @@ describe('components/party-sheet, the party’s journal (module 0.35.0)', () => 
     },
   )
 
+  it('is back by itself on its page, with its sheet, once the party is shown to the player again (ROADMAP item 206)', async () => {
+    jest.useFakeTimers()
+    try {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
+      serveParty()
+      const served = globalThis.fetch
+      render(
+        <PartyPage
+          api={API}
+          role='player'
+          initialView={view()}
+          back={{ href: '/characters/char-1', label: 'Back' }}
+        />,
+      )
+      await user.click(screen.getByRole('tab', { name: 'Description' }))
+      const journal = { name: 'Open The Company’s Journal' }
+      await within(notesRegion()).findByRole('button', journal)
+
+      globalThis.fetch = jest.fn(() => respond({}, 404)) as typeof fetch
+      await advance(POLL_INTERVAL)
+      const gone = { name: "This party sheet isn't available" }
+      expect(screen.getByRole('heading', gone)).toBeInTheDocument()
+      expect(screen.queryByRole('tablist')).toBeNull()
+
+      globalThis.fetch = served
+      await advance(POLL_MOST_DELAY)
+      expect(screen.queryByRole('heading', gone)).toBeNull()
+      expect(members()).toHaveLength(3)
+      await user.click(screen.getByRole('tab', { name: 'Description' }))
+      expect(
+        await within(notesRegion()).findByRole('button', journal),
+      ).toBeInTheDocument()
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
   it('shows a private party’s journal on the Gamemaster’s page, read only, saying why', async () => {
     const user = userEvent.setup()
     serveParty(

@@ -5,6 +5,7 @@ import {
   POLL_BUSY_FOR,
   POLL_BUSY_INTERVAL,
   POLL_INTERVAL,
+  POLL_MOST_DELAY,
 } from '@/constants/polling'
 import { advance, respond } from '@/utils/test-utils'
 import type { PartyView } from '@/types/party'
@@ -151,15 +152,83 @@ describe('hooks/use-party-sheet', () => {
     })
   })
 
-  it('is gone on 404, and asks no more', async () => {
-    jest.mocked(fetch).mockResolvedValueOnce(respond(404))
+  it('is gone on 404, then asks seldom, but at once as its page is come back to (ROADMAP item 206)', async () => {
+    jest.mocked(fetch).mockResolvedValue(respond(404))
     const { result } = renderHook(() => usePartySheet(API, initial))
 
     await advance(POLL_BUSY_INTERVAL)
     expect(result.current.state).toBe('gone')
-    await advance(POLL_BUSY_INTERVAL * 5)
+    await advance(POLL_MOST_DELAY - 1)
     expect(fetch).toHaveBeenCalledTimes(1)
+    await advance(1)
+    expect(fetch).toHaveBeenCalledTimes(2)
+
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(fetch).toHaveBeenCalledTimes(3)
+    await advance(POLL_MOST_DELAY - 1)
+    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(result.current.state).toBe('gone')
     expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['changed since', respond(200, { ...initial, version: 4 }), 4],
+    ['as it was', respond(204), 3],
+  ])(
+    'is back by itself once its party is the seat’s to see again, %s, asking each second as before',
+    async (_, answer, version) => {
+      jest
+        .mocked(fetch)
+        .mockResolvedValue(respond(204))
+        .mockResolvedValueOnce(respond(404))
+        .mockResolvedValueOnce(answer)
+      const { result } = renderHook(() => usePartySheet(API, initial))
+      await advance(POLL_BUSY_INTERVAL)
+      expect(result.current.state).toBe('gone')
+
+      await advance(POLL_MOST_DELAY)
+      expect(result.current).toMatchObject({
+        state: 'ready',
+        view: { version, sheet },
+      })
+      await advance(POLL_BUSY_INTERVAL * 2)
+      expect(fetch).toHaveBeenCalledTimes(4)
+    },
+  )
+
+  it('is loading, then gone, then ready where it was hidden before it was ever read', async () => {
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(404))
+      .mockResolvedValueOnce(respond(200, initial))
+    const { result } = renderHook(() => usePartySheet(API))
+    expect(result.current.state).toBe('loading')
+    await advance(0)
+    expect(result.current.state).toBe('gone')
+
+    await advance(POLL_MOST_DELAY)
+    expect(result.current).toEqual({
+      view: initial,
+      state: 'ready',
+      connection: 'live',
+    })
+  })
+
+  it('once gone, says that it’s reconnecting while it can’t be asked, and asks no more often', async () => {
+    jest
+      .mocked(fetch)
+      .mockRejectedValue(new Error('offline'))
+      .mockResolvedValueOnce(respond(404))
+    const { result } = renderHook(() => usePartySheet(API, initial))
+    await advance(POLL_BUSY_INTERVAL + POLL_MOST_DELAY * 2)
+
+    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(result.current).toMatchObject({
+      state: 'gone',
+      connection: 'reconnecting',
+    })
   })
 
   it('once signed out, renders the page again, which sends the viewer to sign in, and asks no more', async () => {
