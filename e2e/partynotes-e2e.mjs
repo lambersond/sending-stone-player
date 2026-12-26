@@ -333,7 +333,7 @@ part('7. access taken away')
   const back = Date.now()
   await bob.page.getByRole('heading', { name: /^Members/ }).waitFor({ timeout: 40_000 })
   check(await bob.page.getByText("This party sheet isn't available").count() === 0,
-    `Bob made Observer again: his party page has its sheet again by itself within half a minute, never loaded again (${Date.now() - back} ms)`)
+    `Bob made Observer again: his party page has its sheet again by itself, never loaded again (${Date.now() - back} ms)`)
 }
 
 // =================================================================================================

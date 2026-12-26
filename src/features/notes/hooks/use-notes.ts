@@ -158,8 +158,8 @@ function seenOf({ version, live, kind, withheld }: NotesView) {
  * browser finds its network again or its page is answered again (`ANSWERED_AGAIN`); one read at a
  * time, and one asked for meanwhile once it's done. 404 is gone, and nothing of it stays. 401 stops
  * it, as no failure, and the page is rendered again, as the table's poll does.
- * @returns whether the seat may no longer see the book, whether reading it failed since it was
- * mounted, and `refresh`, which reads it at once while it's polled.
+ * @returns whether the seat may no longer see the book, whether its last read failed, and
+ * `refresh`, which reads it at once while it's polled.
  */
 function useBookReads(
   api: string,
@@ -169,7 +169,7 @@ function useBookReads(
   failing: boolean
   refresh: RefObject<(() => Promise<void>) | undefined>
 } {
-  // The book the seat may no longer see, and whether reading it failed since it was mounted.
+  // The book the seat may no longer see, and whether its last read failed.
   const [goneFrom, setGoneFrom] = useState<string>()
   const [failing, setFailing] = useState(false)
   const gone = goneFrom === api

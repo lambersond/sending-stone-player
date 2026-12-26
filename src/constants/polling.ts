@@ -10,8 +10,9 @@ export const POLL_BUSY_INTERVAL = 1000
 export const POLL_BUSY_FOR = 300_000
 
 /**
- * The longest wait between attempts, in milliseconds, while the server cannot be reached; and the
- * wait before a party sheet that isn't the seat's to see is asked for again.
+ * The longest wait between attempts of a table, a party sheet, a journal or a companion's tab, in
+ * milliseconds, while the server can't be reached; and the wait before a party sheet that isn't the
+ * seat's to see is asked for again.
  */
 export const POLL_MOST_DELAY = 30_000
 

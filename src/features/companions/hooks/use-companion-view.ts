@@ -35,14 +35,15 @@ function queryOf(view: CompanionView | undefined): URLSearchParams {
  * unless a read is on its way: so it shows the change soon after its table does, a few seconds at
  * most, though it asks less often by itself.
  * While the server can't be reached it says it's reconnecting, and backs off as the table's poll
- * does, until the browser finds its network again, or its table is answered again (ROADMAP item
- * 211): it's then read at once, a question of its own that still hangs given up for it, and its
- * waits start over. A sheet left out is the one the pane has already. Once its API answers 404, the
- * companion is no longer the seat's character's, or the seat's own: it's gone, and asked for no
- * more, its last view kept with nothing to roll and not connected. A 404 or a 401 is the server's
- * answer, so neither leaves it reconnecting. While it's shown, as a roll the game answered ends
- * (ROADMAP item 39), `readAgain` reads it at once, or as soon as a read on its way has come, and
- * once more a moment later, as the character's table is read.
+ * does, until the browser finds its network again, when it's read at once unless a question is on
+ * its way; or until its table is answered again (ROADMAP item 211), when a question of its own that
+ * still hangs is given up for a new one. Either way its waits start over. A sheet left out is the
+ * one the pane has already. Once its API answers 404, the companion is no longer the seat's
+ * character's, or the seat's own: it's gone, and asked for no more, its last view kept with nothing
+ * to roll and not connected. A 404 or a 401 is the server's answer, so neither leaves it
+ * reconnecting. While it's shown, as a roll the game answered ends (ROADMAP item 39), `readAgain`
+ * reads it at once, or as soon as a read on its way has come, and once more a moment later, as the
+ * character's table is read.
  * @param api - The companion's API base: the seat's own API and `/companions/<key>`.
  * @param active - Whether its pane is the one shown.
  * @param version - The campaign's version, as its table's view has it, which the pane's own view

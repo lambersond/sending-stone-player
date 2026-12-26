@@ -130,9 +130,9 @@ export async function notesSeat(
  * seen, as `?version=7&live=1`, to get 204 No Content while neither has changed; and with a
  * party's, whether it was hidden from every player, as `&private=0`. A hello can change that with
  * no new version of the journal, so it's compared too (ROADMAP item 206), but only where it's said:
- * a page from before this says nothing of it, and would be sent the whole journal at every
- * question. A player at it is noted present, so the Gamemaster's module holds its fetch open for
- * their changes.
+ * a page from before this says nothing of it, and while the party is hidden would be sent the whole
+ * journal at every question. A player at it is noted present, so the Gamemaster's module holds its
+ * fetch open for their changes.
  */
 export async function notesResponse(
   request: NextRequest,

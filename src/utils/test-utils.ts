@@ -45,7 +45,7 @@ export const advance = (ms: number) =>
   })
 
 /**
- * What a screen reader hears inside `where` from here on: what each live region there already says,
+ * What a screen reader hears inside `where` from here on: what each live region already there says,
  * each time it changes, and nothing as one empties. A region that comes with its words in it isn't
  * counted, as those aren't sure to be heard.
  * @returns What's been heard so far, added to as it comes.
