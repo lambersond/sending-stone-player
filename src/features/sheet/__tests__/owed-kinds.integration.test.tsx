@@ -491,7 +491,7 @@ describe('components/character-sheet/action-entry, the kind of damage a row stil
     expect(posted).toHaveLength(1)
     await user.click(button(STAFF))
     expect(
-      screen.getByRole('menuitem', { name: 'Roll Fire damage' }),
+      screen.getByRole('menuitem', { name: 'Roll Bludgeoning damage' }),
     ).toBeVisible()
   })
 
