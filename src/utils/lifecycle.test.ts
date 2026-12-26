@@ -202,6 +202,31 @@ describe('utils/lifecycle, follow', () => {
       })
     },
   )
+  it('hears of a roll the game made while the page slept, though the first question as it wakes fails at once', async () => {
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(202, { id: 'req-hp' }))
+      .mockImplementation(async () =>
+        respond(200, { id: 'req-hp', status: 'rolling' }),
+      )
+    const update = jest.fn()
+
+    void follow(api, fall, new AbortController().signal, update, jest.fn())
+    await advance(CHECK_EVERY)
+    // As before its network is back.
+    jest
+      .mocked(fetch)
+      .mockRejectedValueOnce(new TypeError('offline'))
+      .mockResolvedValue(respond(200, { id: 'req-hp', status: 'done' }))
+    jest.setSystemTime(Date.now() + 120_000)
+    await advance(2 * CHECK_EVERY)
+
+    expect(update).toHaveBeenLastCalledWith({
+      id: 'req-hp',
+      status: 'done',
+      requestId: 'req-hp',
+    })
+  })
   it('tells a roll lost in time where no question about it is ever answered', async () => {
     jest
       .mocked(fetch)
