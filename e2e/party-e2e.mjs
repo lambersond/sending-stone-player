@@ -11,12 +11,13 @@
 // campaign card lists the party sheets, the Hidden Hand's as shared with no one, its page saying so,
 // and the Parties list on a character's Inventory opens the panel through the campaign. With the
 // Wardens added, "Parties", the primary party first; withheld as too large where the app takes less;
-// kept current as the stash and a member change, through a re-hello; gone from the panel as Alice
-// loses her access, and the list with the last group deleted. With Thorin's own sheet withheld as too
-// large, the list under why there's none still opens the panel, and the Character pane shows on a
-// wide screen; with the panel open over Inventory, no id twice and every label inside it; the rows
-// fit at every width. The header at 360, 390, 768 and 1280 px in both themes, with a long name and
-// "Reconnecting": no sideways scroll, the name cut short, the cluster on one line, no Party button.
+// kept current as the stash and a member change, through a re-hello; the panel "Reconnecting" while
+// it can't be read, gone as Alice loses her access and back as she has it again, and the list gone
+// with the last group deleted. With Thorin's own sheet withheld as too large, the list under why
+// there's none still opens the panel, and the Character pane shows on a wide screen; with the panel
+// open over Inventory, no id twice and every label inside it; the rows fit at every width. The
+// header at 360, 390, 768 and 1280 px in both themes, with a long name and "Reconnecting": no
+// sideways scroll, the name cut short, the cluster on one line, no Party button.
 // SKEW=029 with MODULE=module 0.29.0: no groups at all, so no Party list and every party route 404.
 // Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
 // ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
@@ -521,7 +522,22 @@ part('11. revoked')
 await header(phone).getByText(/^(Live|Offline)/).waitFor({ timeout: 20_000 })
 await phone.party('The Iron Company')
 panel = panelOf(phone, 'The Iron Company')
-await panel.getByRole('heading', { name: /^Members · 3/ }).waitFor({ timeout: 15_000 })
+const membersIn = panel.getByRole('heading', { name: /^Members · 3/ })
+await membersIn.waitFor({ timeout: 15_000 })
+{
+  // The panel covers the page's own live status, so it says itself that the app can't be reached
+  // (item 211).
+  const PARTY_API = '**/api/characters/*/party/company**'
+  const lost = panel.getByText('Reconnecting')
+  await phone.page.route(PARTY_API, route => route.abort())
+  await lost.waitFor({ timeout: 20_000 })
+  check(await membersIn.isVisible() && await sideways(phone.page) === 0,
+    'its questions cut off, the open panel says "Reconnecting" under its name, over the sheet as last read')
+  await shootBoth(phone, 'party-reconnecting', panel)
+  await phone.page.unroute(PARTY_API)
+  await until(async () => (await lost.count()) === 0, 'the panel to be read again', 20_000)
+  check(await membersIn.isVisible(), "and says no more of it once it's read again")
+}
 at = Date.now()
 await company.update({ ownership: { ...company.ownership, alice: 1 } })
 await panel.getByText("This party sheet isn't available").waitFor({ timeout: 15_000 })
@@ -530,6 +546,18 @@ check(Date.now() - at < poll + 5000 && await panel.getByText("It's no longer sha
 check((await call(phone.page, '/api/characters/sheet-thorin/party/company')).status === 404 && (await call(phone.page, `/api/characters/sheet-thorin/party/company/texts/${textHash}`)).status === 404,
   'and every way to it answers 404')
 await shootBoth(phone, 'party-revoked', panel)
+{
+  // Observer again: the panel is back by itself, at once as she comes back to her page (item 206).
+  // Then Limited again, for what follows.
+  await company.update({ ownership: { ...company.ownership, alice: 2 } })
+  await until(async () => (await call(phone.page, '/api/characters/sheet-thorin/party/company')).status === 200, 'the party hers to see again', 20_000)
+  await phone.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await membersIn.waitFor({ timeout: 5_000 })
+  check(await panel.getByText("This party sheet isn't available").count() === 0,
+    'her user made Observer again, the panel has the sheet again as she comes back to her page, not loaded again')
+  await company.update({ ownership: { ...company.ownership, alice: 1 } })
+  await panel.getByText("This party sheet isn't available").waitFor({ timeout: 15_000 })
+}
 await panel.getByRole('button', { name: 'Close' }).click()
 const PARTY = phone.page.getByRole('tabpanel').getByRole('region', { name: 'Party', exact: true })
 await PARTY.waitFor({ timeout: 15_000 })

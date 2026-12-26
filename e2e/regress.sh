@@ -185,7 +185,7 @@ run feedback 49 SKEW=028 MODULE=$O/module-0.28.0 SHOTS=$O/shots-029
 run feedback 116 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-029
 # Module 0.30.0: party sheets, full screen, the Foundry settings section and chat results matching
 # Foundry; plain dnd5e, Midi-QOL, dnd5e 6.0.5, and module 0.29.0 (no Party list on Inventory, no settings, 0.29.0 results).
-run party 64 SHOTS=$O/shots-030
+run party 67 SHOTS=$O/shots-030
 run party 8 SKEW=029 MODULE=$O/module-0.29.0 SHOTS=$O/shots-030
 run fullscreen 31 SHOTS=$O/shots-030
 run settings 22 SHOTS=$O/shots-030
@@ -217,9 +217,9 @@ run removals 9 SKEW=032 MODULE=$O/module-0.32.0 SHOTS=$O/shots-033
 # Module 0.35.0: the journal (its card, modal, contents, reader and editor), notes moved and
 # reordered by anyone in the party, Foundry's order kept, and who changed the journal; and modules
 # 0.33.0 (no notes) and 0.34.0 (orders kept and waiting).
-run notes 123 SHOTS=$O/shots-035
+run notes 125 SHOTS=$O/shots-035
 run notes 9 SKEW=033 MODULE=$O/module-0.33.0 SHOTS=$O/shots-035
-run partynotes 58 SHOTS=$O/shots-035
+run partynotes 61 SHOTS=$O/shots-035
 run notesoffline 47 TIMEOUT=600 SHOTS=$O/shots-035
 run notesorder 66 SHOTS=$O/shots-035
 run notesorder 9 SKEW=034 MODULE=$O/module-0.34.0 SHOTS=$O/shots-035
