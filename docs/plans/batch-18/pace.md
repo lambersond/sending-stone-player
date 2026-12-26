@@ -154,6 +154,14 @@ and 1.3 at most (measured).
   (`post`, `:90-117`): the app may have taken one that was given up on, and its player, told that it
   wasn't, would send it twice. **Not tried.**
 
+Changed on December 25, 2026 to match the build: one given up on leaves those after it longer, 12
+seconds, then 24 and 30, as a page's own are (`questionSignal(signal, unheard)`). At 6 seconds each,
+a line whose every answer took longer brought none at all: its player was told after nearly two
+minutes that a roll the game had made was lost (measured, at 7 seconds an answer), and might send it
+twice. Unlike a page's own, one that fails at once doesn't count, as they come every half second:
+three in a row, with no network, would leave the next half a minute. Nor does an answer start the
+count over, so that the rest of that roll's questions have as long.
+
 ### 4. Players who left a while ago
 
 - `PLAYERS_PRESENT_FOR` (`src/constants/sending-stone.ts:756`) becomes 900,000: 15 minutes, not 2.

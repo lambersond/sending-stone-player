@@ -124,6 +124,8 @@ describe('utils/lifecycle, follow', () => {
     jest
       .mocked(fetch)
       .mockResolvedValueOnce(respond(202, { id: 'req-hp' }))
+      // One that fails at once, as with no network, leaves the next no longer.
+      .mockRejectedValueOnce(new TypeError('offline'))
       .mockImplementationOnce(async (_, init) => ({
         ...respond(200),
         json: () => hanging(init?.signal),
@@ -132,15 +134,39 @@ describe('utils/lifecycle, follow', () => {
     const update = jest.fn()
 
     void follow(api, fall, new AbortController().signal, update, jest.fn())
-    await advance(CHECK_EVERY + POLL_GIVE_UP + CHECK_EVERY - 1)
-    expect(fetch).toHaveBeenCalledTimes(2)
+    await advance(2 * CHECK_EVERY + POLL_GIVE_UP + CHECK_EVERY - 1)
+    expect(fetch).toHaveBeenCalledTimes(3)
     expect(update).not.toHaveBeenCalled()
 
     await advance(1)
-    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(fetch).toHaveBeenCalledTimes(4)
     expect(update.mock.calls).toEqual([
       [{ id: 'req-hp', status: 'done', requestId: 'req-hp' }],
     ])
+  })
+  it('hears of a roll on a line slower than a question first waits: held for as long as the game holds it, then made', async () => {
+    const held = { id: 'req-ice', status: 'rolling', diceAsked: true }
+    let view: object = held
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(202, { id: 'req-ice' }))
+      .mockImplementation((_, init) =>
+        Promise.race([
+          hanging(init?.signal),
+          new Promise<Response>(resolve => {
+            setTimeout(() => resolve(respond(200, view)), POLL_GIVE_UP + 1000)
+          }),
+        ]),
+      )
+    const update = jest.fn()
+
+    void follow(api, fall, new AbortController().signal, update, jest.fn())
+    await advance(3 * FOLLOW_FOR)
+    expect(update).toHaveBeenLastCalledWith({ ...held, requestId: 'req-ice' })
+
+    view = { id: 'req-ice', status: 'done' }
+    await advance(3 * POLL_GIVE_UP)
+    expect(update).toHaveBeenLastCalledWith({ ...view, requestId: 'req-ice' })
   })
   it('never gives up on sending a roll, however long the app takes to answer', async () => {
     let answer: ((response: Response) => void) | undefined

@@ -62,10 +62,15 @@ export async function follow(
   let until = Date.now() + FOLLOW_FOR
   let late = false
   let asked = Date.now()
+  let unheard = 0
   while (Date.now() < until) {
     await pause(CHECK_EVERY, signal)
     if (signal.aborted) return
-    const heard = await look(api, id, signal, tell)
+    const heard = await look(api, id, signal, tell, unheard)
+    // Each question given up on leaves those after it longer. On a line slower than the first
+    // waits, no answer would ever be heard otherwise, and its player, told that a roll the game
+    // made was lost, would send it twice.
+    unheard += Number(heard === 'unheard')
     // While the game asks for the dice of a later roll in its run (module 0.44.0), the time it has
     // to be made stands still, as the game's own does.
     const now = Date.now()
@@ -132,16 +137,19 @@ async function takenId(response: Response): Promise<string | undefined> {
  * Ask once after a roll sent, telling `update` where it stands: whether it's made, or given up on
  * (`settled`); one this page can't see any more (`gone`); one the game took too long to make,
  * which may still be made (`late`); from module 0.44.0, one the game holds asking for the dice of
- * a later roll in its run (`held`); or else, or where the app couldn't be asked or hasn't answered
- * for too long (`questionSignal`), one to ask after again (`again`).
+ * a later roll in its run (`held`); or else, or where the app couldn't be asked, one to ask after
+ * again (`again`), as is one whose answer was too long in coming (`unheard`).
+ * @param unheard - How many answers were too long in coming before this one, which has longer for
+ *   each (`questionSignal`).
  */
 async function look(
   api: string,
   id: string,
   signal: AbortSignal,
   update: (state: TableRollState) => void,
-): Promise<'settled' | 'gone' | 'late' | 'held' | 'again'> {
-  const question = questionSignal(signal, 0)
+  unheard: number,
+): Promise<'settled' | 'gone' | 'late' | 'held' | 'again' | 'unheard'> {
+  const question = questionSignal(signal, unheard)
   try {
     const response = await fetch(`${api}/rolls/${id}`, {
       cache: 'no-store',
@@ -177,7 +185,7 @@ async function look(
     return SETTLED.has(view.status) ? 'settled' : 'again'
   } catch {
     // Asked again next time.
-    return 'again'
+    return question.signal.aborted ? 'unheard' : 'again'
   } finally {
     question.over()
   }
