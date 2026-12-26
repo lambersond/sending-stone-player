@@ -171,7 +171,8 @@ one that the game had named before.
   with what it has read anyway, at no more cost. What a page says of a hidden party goes by the
   party alone, not by its journal's last post too.
 
-Changed on 2026-12-26 to match the build: a page or a panel whose party isn't its to see asks every
+Changed on 2026-12-26 to match the build: a party's panel says "Reconnecting" in place of its kind,
+as a phone's line has no room for both. A page or a panel whose party isn't its to see asks every
 half minute. Its journal is read anew before any of it shows again, as notes may have been deleted
 meanwhile. An open journal, as a companion's tab, is asked for at once as the page's own question is
 answered again. And the tab's first question after that may take longer each time that its table has
