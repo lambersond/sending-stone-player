@@ -2,3 +2,5 @@
 e2e/**/*.mjs
 # One line, as the module's test/slim-fixture.sh writes it whole each time.
 src/utils/slim-sheet.fixture.json
+# The owner's rules for whoever works here, laid out as they wrote them.
+CLAUDE.md
