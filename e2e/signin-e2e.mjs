@@ -12,7 +12,8 @@
 //    deleting Thorin asks the database: sent to Sign in, Thorin kept, both cookies gone.
 // 4. Once its cookie is gone, a deleted session's table goes to Sign in; signed in again there,
 //    Alice is back at Thorin's page, not at her list of characters.
-// 5. Removed from the campaign, Vex's table is not found at its next read, cookie or no.
+// 5. Removed from the campaign, Vex's table is not found at its next read, cookie or no, and the
+//    page then says that it isn't open here, with the way to all characters.
 // 6. A Server Action writes no cookie, so its page isn't read again.
 // 7. A public device (item 140), in a context signed out at first: Sign in's Public device switch
 //    off, described by its hint, and no device cookie; a sign-in's address for Discord with
@@ -216,10 +217,10 @@ await fresh
 sql(`delete from "character" where id = 'seedvex'`)
 await cacheHeld(four.context, 10, 'after Vex was removed')
 const gone = (await nextTable(four.page, 'seedvex')).status()
-const notFound = four.page.getByRole('heading', { name: 'This page could not be found.' })
-await notFound.waitFor({ timeout: 15_000 })
-check(gone === 404 && await notFound.isVisible(),
-  `removed from the campaign, Vex's table is not found at the next read, cookie or no (${gone})`)
+const notHere = four.page.getByRole('heading', { name: 'This character isn’t open here.' })
+await notHere.waitFor({ timeout: 15_000 })
+check(gone === 404 && await notHere.isVisible() && await four.page.getByRole('link', { name: 'All characters' }).isVisible(),
+  `removed from the campaign, Vex's table is not found at the next read, cookie or no, and the page isn't open here, with the way to all characters (${gone})`)
 await four.context.close()
 sql(`delete from "session" where id = '${four.id}'`)
 

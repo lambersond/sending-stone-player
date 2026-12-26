@@ -14,6 +14,7 @@ import {
   setManualDice,
   takeBackAction,
 } from '../actions'
+import NotFound from './not-found'
 import CharacterPage, { generateMetadata } from './page'
 import { getCampaignChoice } from '@/db/campaigns'
 import { loanEnd } from '@/db/loans'
@@ -335,6 +336,17 @@ describe('app/characters/[id]/page', () => {
     expect(loanEnd).toHaveBeenCalledWith('user-1', 'someone-elses')
     expect(notFound).toHaveBeenCalled()
     expect(getTableView).not.toHaveBeenCalled()
+  })
+
+  it('says that the character isn’t open here, whatever the cause, with the way to the player’s own', () => {
+    render(<NotFound />)
+
+    expect(
+      screen.getByRole('heading', { name: 'This character isn’t open here.' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'All characters' }),
+    ).toHaveAttribute('href', '/characters')
   })
 
   it('says a character lent to the player was taken back, in its table’s place, with the way back to their own (item 107)', async () => {

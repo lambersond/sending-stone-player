@@ -170,6 +170,8 @@ async function cogOf(who) {
 /** A player's characters list: the li of a character's row, by the link to its page. */
 const listRow = (who, id) => who.page.locator('li').filter({ has: who.page.locator(`a[href="/characters/${id}"]`) })
 const LENT_OUT = 'Vex’s player is playing Thorin for you, lent by your Gamemaster.'
+/** What a character's page says to anyone with no seat at it. */
+const notHere = who => who.page.getByRole('heading', { name: 'This character isn’t open here.' })
 
 // =================================================================================================
 // G1. The Gamemaster lends Thorin to Carol
@@ -486,11 +488,10 @@ check(pageEnds && listEnds && loans().length === 1 && bobFits <= 0, `Delete says
 // Only Carol is Thorin's guest: Alice, Erebor's Gamemaster but neither his player nor his guest,
 // has no seat at his page while he's lent, as Carol has none once he isn't (G11).
 const aliceAt = await browse({ width: 1280, height: 800, who: ALICE, path: THORIN_PAGE, toasts: false })
-const aliceNotFound = aliceAt.page.getByRole('heading', { name: 'This page could not be found.' })
-await aliceNotFound.waitFor({ timeout: 20_000 }).catch(() => {})
+await notHere(aliceAt).waitFor({ timeout: 20_000 }).catch(() => {})
 const aliceTable = await call(aliceAt.page, `/api/characters/${THORIN}/table`)
-check(aliceTable.status === 404 && await aliceNotFound.isVisible() && loans().length === 1,
-  `while Thorin is lent to Carol, Alice's GET of his table is ${aliceTable.status}, and his page not found for her`)
+check(aliceTable.status === 404 && await notHere(aliceAt).isVisible() && loans().length === 1,
+  `while Thorin is lent to Carol, Alice's GET of his table is ${aliceTable.status}, and his page isn't open for her`)
 await aliceAt.view.close()
 
 // =================================================================================================
@@ -685,9 +686,8 @@ await until(() => loans().length === 0, 'the loan to go with Vex', 15_000).catch
 check(loans().length === 0 && sql(`select count(*) from "character" where id = '${VEX}'`) === '0', 'Carol removed: Vex gone, and the loan with him')
 const locked = await call(carol.page, `/api/characters/${THORIN}/table`)
 await carol.page.goto(`${BASE}${THORIN_PAGE}`)
-const notFound = carol.page.getByRole('heading', { name: 'This page could not be found.' })
-await notFound.waitFor({ timeout: 20_000 }).catch(() => {})
-check(locked.status === 404 && await notFound.isVisible(), `Carol's GET of Thorin's table is ${locked.status}, and her Thorin page not found`)
+await notHere(carol).waitFor({ timeout: 20_000 }).catch(() => {})
+check(locked.status === 404 && await notHere(carol).isVisible(), `Carol's GET of Thorin's table is ${locked.status}, and his page isn't open for her`)
 
 // =================================================================================================
 // G12. No page errors
