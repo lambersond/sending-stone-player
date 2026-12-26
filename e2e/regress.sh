@@ -350,14 +350,14 @@ run help 4 DND5E6=1 SHOTS=$O/shots-help
 run launch 28 SHOTS=$O/shots-launch
 # Item 62, with no Foundry: who is signed in is taken from Better Auth's sealed cookie for a minute.
 # The cookie as the page's first read sets it; signed out in another tab; a session deleted from the
-# database read while its cookie lasts but refused deleting Thorin; its cookie gone, to Sign in; Vex
-# removed, not found at once; and a Server Action that writes no cookie. Item 140: a public device,
-# Sign in's switch off, then on, its cookie kept through Sign out; Discord's address asking for
-# consent and Google's for select_account only while it's on, over a page's own prompt too; at 320
-# wide; with a 10 s wait for Better Auth's limit on sign-in. Item 88: a session in use, a page drawn
-# leaving its end where it was, and the first thing the page asks pushing it back, in the database
-# and in the browser's cookie together.
-run signin 20
+# database read while its cookie lasts but refused deleting Thorin; its cookie gone, to Sign in, and
+# back to Thorin's page once signed in; Vex removed, not found at once; and a Server Action that
+# writes no cookie. Item 140: a public device, Sign in's switch off, then on, its cookie kept through
+# Sign out; Discord's address asking for consent and Google's for select_account only while it's on,
+# over a page's own prompt too; at 320 wide; with a 10 s wait for Better Auth's limit on sign-in.
+# Item 88: a session in use, a page drawn leaving its end where it was, and the first thing the page
+# asks pushing it back, in the database and in the browser's cookie together.
+run signin 21
 # Module 0.49.0 (items 67 and 68): coins added to a character, taken away and handed out from the
 # app, in world-030's world with dnd5e's rates: the hello and the answer, the Currency row's Add or
 # remove and Give (item 89), a larger coin broken and smaller ones paying, more than the coins are

@@ -316,6 +316,16 @@ describe('app/characters/[id]/page', () => {
     expect(takeBackAction).toHaveBeenCalledWith('char-1', 'loan-1')
   })
 
+  it('sends someone signed out to sign in, and back here', async () => {
+    jest.mocked(requireUser).mockRejectedValue(new Error('NEXT_REDIRECT'))
+
+    await expect(CharacterPage(props('char-1'))).rejects.toThrow(
+      'NEXT_REDIRECT',
+    )
+    expect(requireUser).toHaveBeenCalledWith('/characters/char-1')
+    expect(getPlayerSeat).not.toHaveBeenCalled()
+  })
+
   it('is not found when the character is neither the user’s nor lent to them', async () => {
     jest.mocked(getPlayerSeat).mockResolvedValue(undefined)
 

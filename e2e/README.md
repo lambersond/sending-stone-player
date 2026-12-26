@@ -52,7 +52,7 @@ Carol (`e2e-carol`, a third player, for guests and wildshape), with one session 
 Lonely Mountain game from before Gamemasters set campaigns up here, with no owner, in which Alice
 already plays Thorin Oakenshield and Vex (gm-e2e binds them again, theme-e2e opens that Thorin).
 Everything else (campaigns, characters, rolls) the suites make themselves. signin adds sessions of
-its own for Alice, `e2e-signin-1` to `e2e-signin-7`, and deletes them, and deletes Vex's character.
+its own for Alice, `e2e-signin-1` to `e2e-signin-8`, and deletes them, and deletes Vex's character.
 
 ## Running
 

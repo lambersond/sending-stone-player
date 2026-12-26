@@ -1664,7 +1664,9 @@ exports[`the pages name their sheets, and say which are not open here, for the p
 exports[`the pages send someone signed out to sign in, and back to the page: signed out 1`] = `
 {
   "asked": [
-    [],
+    [
+      "/characters/char-1",
+    ],
     [
       "/campaigns/c%201/characters/thorin",
     ],
@@ -1693,7 +1695,7 @@ exports[`the pages send someone signed out to sign in, and back to the page: sig
       "threw": "To sign in, then back to /campaigns",
     },
     "character": {
-      "threw": "To sign in, then back to /",
+      "threw": "To sign in, then back to /characters/char-1",
     },
     "characters": {
       "threw": "To sign in, then back to /",

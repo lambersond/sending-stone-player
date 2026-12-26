@@ -2,7 +2,7 @@
 // holds it. Who is signed in is taken from Better Auth's cookie cache, `better-auth.session_data`,
 // sealed (JWE) and good for a minute, beside the signed `better-auth.session_token`; every Server
 // Action asks the database. Each part has its own browser context and its own session for Alice
-// (e2e-signin-1 … e2e-signin-7), inserted here and deleted by id; seed.sql's own sessions are never
+// (e2e-signin-1 … e2e-signin-8), inserted here and deleted by id; seed.sql's own sessions are never
 // touched, no token is read from the database, and no cookie's value is printed.
 // 1. The page's first read of the app sets the cookie: HttpOnly, SameSite Lax, Path /, for a
 //    minute; sealed. (Those are the journal's and the recipe card's, as the page loads; the table's
@@ -10,7 +10,8 @@
 // 2. Signed out in another tab: the session and both cookies gone, Thorin's tab to Sign in.
 // 3. A session deleted from the database still reads Thorin's table while its cookie lasts, but
 //    deleting Thorin asks the database: sent to Sign in, Thorin kept, both cookies gone.
-// 4. Once its cookie is gone, a deleted session's table goes to Sign in.
+// 4. Once its cookie is gone, a deleted session's table goes to Sign in; signed in again there,
+//    Alice is back at Thorin's page, not at her list of characters.
 // 5. Removed from the campaign, Vex's table is not found at its next read, cookie or no.
 // 6. A Server Action writes no cookie, so its page isn't read again.
 // 7. A public device (item 140), in a context signed out at first: Sign in's Public device switch
@@ -195,7 +196,15 @@ await three.page.waitForURL(/\/login/, { timeout: 15_000 })
 await three.page.getByRole('heading', { level: 1, name: 'Sign in' }).waitFor({ timeout: 15_000 })
 check(refused === 401 && await atSignIn(three.page),
   `once its cookie is gone, a deleted session's table goes to Sign in (${refused})`)
+// Signed in again, as by Discord or Google, who send her to where Sign in sends anyone signed in.
+const again = await aliceSession(8)
+await three.context.addCookies([again.cookie])
+await three.page.reload()
+await three.page.waitForURL(url => url.pathname !== '/login', { timeout: 15_000 })
+const back = new URL(three.page.url()).pathname
+check(back === '/characters/seedthorin', `signed in again there, she's back at Thorin's page (${back})`)
 await three.context.close()
+sql(`delete from "session" where id = '${again.id}'`)
 
 // ---- 5. Removed from the campaign ----
 part('5. removed from the campaign')
