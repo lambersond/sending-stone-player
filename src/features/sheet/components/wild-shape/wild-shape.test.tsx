@@ -831,7 +831,7 @@ describe('components/character-sheet/wild-shape: the ribbon, from module 0.40.0'
 
   // With the name in it, a long one left the form's own words so little room on a phone that they
   // ran to three lines and more.
-  it('says "Return" alone on a phone, to whom left to a screen reader, however long their name (item 200)', () => {
+  it('shows "Return" alone on a phone, and tells a screen reader to whom, however long the name (item 200)', () => {
     renderPane({ name: 'Thorin Oakenshield', sheet: shapedSheet() })
 
     const button = within(

@@ -119,12 +119,17 @@ describe('components/character-sheet/use-picker/chip-row', () => {
     ],
     ['Right the next, wrapping to the first', 'Delta', '{ArrowRight}', 'Alpha'],
     [
-      'Left the one before that can be chosen',
+      'Left the nearest before it that can be chosen',
       'Charlie',
       '{ArrowLeft}',
       'Alpha',
     ],
-    ['Up the one before that can be chosen', 'Charlie', '{ArrowUp}', 'Alpha'],
+    [
+      'Up the nearest before it that can be chosen',
+      'Charlie',
+      '{ArrowUp}',
+      'Alpha',
+    ],
     [
       'Left the one before, wrapping to the last',
       'Alpha',

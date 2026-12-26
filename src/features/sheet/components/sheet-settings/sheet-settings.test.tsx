@@ -451,14 +451,14 @@ describe('components/character-sheet/sheet-settings', () => {
     })
 
     it.each([
-      ['Right the other way', true, '{ArrowRight}', 'Banner'],
-      ['Down the other way', true, '{ArrowDown}', 'Banner'],
-      ['Right the other way, wrapping', false, '{ArrowRight}', 'Toasts'],
-      ['Left the other way', false, '{ArrowLeft}', 'Toasts'],
-      ['Up the other way', false, '{ArrowUp}', 'Toasts'],
-      ['Left the other way, wrapping', true, '{ArrowLeft}', 'Banner'],
+      ['Right', true, '{ArrowRight}', 'Banner'],
+      ['Down', true, '{ArrowDown}', 'Banner'],
+      ['Right, wrapping', false, '{ArrowRight}', 'Toasts'],
+      ['Left', false, '{ArrowLeft}', 'Toasts'],
+      ['Up', false, '{ArrowUp}', 'Toasts'],
+      ['Left, wrapping', true, '{ArrowLeft}', 'Banner'],
     ])(
-      'S5 chooses with %s, and moves focus to it, saying more of it',
+      'S5 chooses the other one with %s, moves focus to it and says more of it',
       async (_, initial, key, to) => {
         const user = userEvent.setup()
         const onChange = jest.fn()
