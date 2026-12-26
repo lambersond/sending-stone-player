@@ -613,10 +613,11 @@ describe('againTarget', () => {
       { key: 'fire', label: 'Fire' },
       { key: 'cold', label: 'Cold' },
     ]
+    // The game names one of them all the same, the kind used last, or the first.
     const spell = planned(
       [
-        { type: null, types },
-        { type: null, types },
+        { type: 'Fire', types },
+        { type: 'Fire', types },
       ],
       { damage: [{ formula: '3d6', type, healing: false }] },
     )
