@@ -231,7 +231,8 @@ describe('app/globals.css', () => {
     ['light', light],
     ['dark', dark],
   ])('what rolls damage or healing, in the %s theme', (_, theme) => {
-    // As the tray, a row's number and a description have it, and a row's line, tinted on its card.
+    // As the tray and a row's number have it, damage in a description too, and a row's line, tinted
+    // on its card.
     it.each(['damage', 'healing'] as const)(
       'reads %s at WCAG AA, at rest and under the pointer (ROADMAP item 205)',
       kind => {

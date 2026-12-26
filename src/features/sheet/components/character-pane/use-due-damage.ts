@@ -7,8 +7,8 @@ import type { DamageModifiers, SheetDamageRoll } from '@/types/roll'
 /**
  * An attack's or a use's damage, while the game waits for it, rolled for the game, as the game
  * said, as the kind of damage chosen, if any, and changed as the player chose, if they did
- * (`rollDue`): nothing once it's been rolled, as it may be from the tray while a row's menu asks
- * its kind (ROADMAP item 204); and a damage roll as a row asks for it (`onRollDamage`). A use's
+ * (`rollDue`): nothing once this page has rolled it, as from the tray while a row's menu asks its
+ * kind (ROADMAP item 204); and a damage roll as a row asks for it (`onRollDamage`). A use's
  * damage or healing is rolled as soon as the game says it's due, once; unless its kind is to be
  * chosen first, in the tray or from its row; or, while the player types in their own dice, offered
  * there for them to roll it, rather than asking for their dice by itself; and so too while the pane

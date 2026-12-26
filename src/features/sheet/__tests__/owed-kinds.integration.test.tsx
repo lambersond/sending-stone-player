@@ -489,6 +489,10 @@ describe('components/character-sheet/action-entry, the kind of damage a row stil
 
     await waitFor(() => expect(tray()).toHaveTextContent(/Force/))
     expect(posted).toHaveLength(1)
+    await user.click(button(STAFF))
+    expect(
+      screen.getByRole('menuitem', { name: 'Roll Fire damage' }),
+    ).toBeVisible()
   })
 
   it('offers its highest and its dice changed while the game takes none too, but no critical hit, which the game says', async () => {

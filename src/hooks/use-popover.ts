@@ -16,11 +16,11 @@ import { useTopmostEscape } from '@/components/modal/use-topmost-escape'
  * kept there as either moves: `gap` away on the `placement` side, flipped and shifted to stay
  * 8px inside the screen, and shifted to stay 8px inside the dialog it opens in too where
  * `inside`, shifted along the other axis too where `across`, and no taller than the room there
- * where `fit` says how (floating-ui's `size`). It opens where `usePortalRoot` says, inside a modal
- * dialog it's opened from, or inside the one its `anchor` is in, where that's opened from beside
- * it, as a row's menu is from what there is to read of it; and while it's open, Escape closes only
- * it, unless `escape` is false. Its `anchor`, where it's given, is what it's opened from; else the
- * element given `setReference`. What it does on a click, a hover or a key stays with each one.
+ * where `fit` says how (floating-ui's `size`). It opens inside the dialog its `anchor` is in, if
+ * any, as a menu opened from an activity's dialog does; else where `usePortalRoot` says. While it's
+ * open, Escape closes only it, unless `escape` is false. Its `anchor`, where it's given, is what
+ * it's opened from; else the element given `setReference`. What it does on a click, a hover or a
+ * key stays with each one.
  */
 export function usePopover({
   open,

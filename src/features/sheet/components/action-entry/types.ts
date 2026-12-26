@@ -136,7 +136,7 @@ export type TableDamage = {
   modifies: boolean
   /** An attack's or a use's damage due at the table, if it's waiting for it. */
   dueFor: (source: { item: string; activity: string }) => DueDamage | undefined
-  /** Rolls damage due there, as the kind chosen: nothing where it has been rolled since. */
+  /** Rolls damage due there, as the kind chosen: nothing where this page has rolled it since. */
   rollDue: RollDue
   /** Whether damage rolled here goes to it on its own, from module 0.36.0. */
   sendsAlone: boolean
