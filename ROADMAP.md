@@ -1669,11 +1669,13 @@ one box for its creatures and nothing changed in what can be set, is done, in
      (`applyHello`, `src/db/campaign-events.ts`), as of a change made while Foundry and the app were
      out of touch, the page hears of it from the party's journal, which Foundry sends after the
      hello; but a party with no journal has none to send. That page goes on offering New note, which
-     the app refuses, or stays read only; and of a party shown again so, even a page opened anew
-     says that no player can see it. The page's question could say whether the party was hidden as
-     it last saw it, for `notesResponse` (`src/lib/routes/notes-routes.ts`) to compare with what it
-     has just read, at no more cost. Batch 18 mends none of the others: a page that asks more often
-     is told the same. Older than this batch. Found planning item 106. In no batch yet.
+     the app refuses, or stays read only; and where one hidden as usual is shown again so, even a
+     page opened anew says that no player can see it. The page's question could say whether the
+     party was hidden as it last saw it, for `notesResponse` (`src/lib/routes/notes-routes.ts`) to
+     compare with what it has just read, at no more cost; and what a page says of it could go by the
+     party alone, not by its journal's last post too (`withheldOf`, `src/utils/notes/view.ts`).
+     Batch 18 mends none of the others: a page that asks more often is told the same. Older than
+     this batch. Found planning item 106. In no batch yet.
 207. **An answered save that stays on the page:** once the game answers a roll, its result is
      written first, and then, in no transaction with it, the save that was asked is closed and the
      campaign's version moved (`recordCommandResult` and `recordRollResult`,
