@@ -685,6 +685,32 @@ describe('describedRow, which dice are the row’s', () => {
     expect(row?.parts.map(({ kinds }) => kinds)).toEqual([undefined, undefined])
   })
 
+  // One answer is for both, which dnd5e's label adds up: Chaos Bolt's 2d8 and 1d6, once it has hit.
+  it('has one choice for two rolls that offer the same kinds, in whichever order', () => {
+    const row = described(
+      chromaticOrb({
+        damage: [{ formula: '2d8 + 1d6', type: 'Acid', healing: false }],
+        tableDamage: {
+          normal: {
+            critical: false,
+            plannable: true,
+            rolls: [
+              chosen('2d8', 'acid', 'cold', 'fire'),
+              chosen('1d6', 'fire', 'acid', 'cold'),
+            ],
+          },
+          critical: null,
+        },
+      }),
+      { damage: owing({ item: 'orb', activity: 'orbAttack' }) },
+    )
+
+    expect(row).toMatchObject({
+      press: { kind: 'owed' },
+      parts: [{ formula: '2d8 + 1d6', kinds: ['acid', 'cold', 'fire'] }],
+    })
+  })
+
   it.each<[string, SheetAction, Partial<ActionRows>]>([
     [
       'a row that deals and heals nothing',
@@ -727,6 +753,28 @@ describe('describedRow, which dice are the row’s', () => {
         },
       }),
       { damage: owing({ item: 'longsword', activity: 'longswordAttack' }) },
+    ],
+    // Last rolled as one each, its label has them so, as its text may: one answer would change one.
+    [
+      'two rolls owed that offer the same kinds, but which the label keeps apart',
+      chromaticOrb({
+        damage: [
+          { formula: '2d8', type: 'Acid', healing: false },
+          { formula: '1d6', type: 'Cold', healing: false },
+        ],
+        tableDamage: {
+          normal: {
+            critical: false,
+            plannable: true,
+            rolls: [
+              chosen('2d8', 'acid', 'cold'),
+              chosen('1d6', 'acid', 'cold'),
+            ],
+          },
+          critical: null,
+        },
+      }),
+      { damage: owing({ item: 'orb', activity: 'orbAttack' }) },
     ],
     // Its own roll would be the first of them, whichever its text names, or asks among.
     [

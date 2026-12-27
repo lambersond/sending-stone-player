@@ -84,21 +84,36 @@ export function describedRow(
 /**
  * A row's parts, each with the kinds its player chooses among, where they do: only where there are
  * as many as the game rolls, as dnd5e adds up those of one kind, and a roll's kinds are then no
- * part's. None where two rolls or more have a kind to choose, as only the first's is asked, or read
- * from a text: the text's own dice are rolled then, each as the kind it says.
+ * part's. Where two rolls or more have a kind to choose, only the first's is asked, or read from a
+ * text. That's all of theirs where they offer the same and are added up as one part, as Chaos
+ * Bolt's 2d8 and 1d6; else there are none, and the text's own dice are rolled, each as the kind it
+ * says.
  */
 function partsOf(
   damage: SheetAction['damage'],
   rolls: DamagePreview['rolls'] = [],
 ): DescribedPart[] | undefined {
-  const choices = rolls.filter(({ types }) => (types?.length ?? 0) > 1)
-  if (choices.length > 1) return undefined
+  const choices = rolls.flatMap(({ types }) =>
+    types && types.length > 1 ? [types.map(({ key }) => key)] : [],
+  )
+  if (choices.length > 1) {
+    const [kinds] = choices
+    const one =
+      damage.length === 1 &&
+      choices.length === rolls.length &&
+      choices.every(each => sameKinds(each, kinds))
+    return one ? damage.map(part => ({ ...part, kinds })) : undefined
+  }
   if (rolls.length !== damage.length) return damage
   return damage.map((part, index) => {
     const kinds = rolls[index].types?.map(({ key }) => key)
     return kinds ? { ...part, kinds } : part
   })
 }
+
+/** Whether two rolls offer the same kinds, in whichever order. */
+const sameKinds = (one: string[], other: string[]) =>
+  one.length === other.length && one.every(kind => other.includes(kind))
 
 /**
  * Whether a row's number grows with its character, while its text goes on saying its 1st-level
