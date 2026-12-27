@@ -887,8 +887,8 @@ first two stages of batch 18 and the fixes of batch 24. No module is released fo
 with the one Foundry has. A page left open from before has to be loaded again once. To go back,
 deploy the version before, then load every open page again, as one left open goes on asking every
 second. No column, setting or message to or from Foundry changes, and nothing is stored in another
-form. v0.64 is the release candidate for v1.0 after v0.63: it runs at the table for a while before
-v1.0 is tagged.
+form. It runs at the table for a while, as every version before it did, but it isn't the last before
+v1.0: since 2026-12-27, v1.0 comes with dnd5e 6 (batch 26).
 
 **To check at the table, on its first evening** (built and tested in Chromium against stand-ins
 only: never on the live site, with a real Foundry or on a real phone), with whatever dnd5e and
@@ -992,7 +992,10 @@ allows. On 2026-12-21, on the owner's word, 22 was set, the fix-ups found buildi
 built next; 18 waited on the owner's calls. Item 188 joined 22 that day, and item 194 on 2026-12-23,
 each on the owner's word. That day too, with 22 released, 23 was set on the owner's word, to be
 built next, ahead of 18. On 2026-12-26, with v0.64.0-rc merged, 24 was set on the owner's word, the
-leftovers players notice most, and what was v1.x's item 4 moved into it.
+leftovers players notice most, and what was v1.x's item 4 moved into it. On 2026-12-27, with 24
+merged, the owner had v1.0 come with dnd5e 6: what was v2.0's list is batch 26, to be planned toward
+the end of the week of 2026-12-28. 25 was set that day too, the fixes that take both the app and the
+module, to be built first, from 2026-12-28.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -1105,6 +1108,15 @@ leftovers players notice most, and what was v1.x's item 4 moved into it.
     batch 24"), the app alone, planned in [docs/plans/batch-24/](docs/plans/batch-24/README.md).
     Done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc, but for what items 185, 200, 203, 204, 205
     and 206 still list.
+25. Items 214, 203, 196, 197 and 202, damage that Foundry has rolled already still offered in the
+    app, the last second of a held spell, dice whose number is worked out, and a number alone on its
+    own; and the small ones, 210 and 215 to 218. Set on 2026-12-27, on the owner's word ("Then start
+    planning out the work for tomorrow"), to be built from 2026-12-28, with the first module release
+    of v0.64.
+26. Items 219 and 220, dnd5e 6 and dishes under it, which were v2.0's list, with the older ones that
+    wait for it, 134, 186 and 209. Set on 2026-12-27, on the owner's word: v1.0 comes with it. To be
+    planned toward the end of the week of 2026-12-28, so whether it's one batch or several is still
+    to settle.
 
 **Found while untangling the module's imports**
 
@@ -1357,7 +1369,7 @@ the app, and a spell's card from Wild Shape after the return, are done, in
      as a condition gained in form, without dnd5e's mark: healed, she then stays Unconscious until
      the Gamemaster takes it off her token. Since module 0.40.0. The module could carry the mark
      over with it, so that healing lifts it as it lifts dnd5e's own; v0.58's check 5 at the table
-     would show it. Found building item 76. In no batch yet.
+     would show it. Found building item 76. In batch 26.
 
 Item 135, a summoning's or a transformation's creature chosen at the Gamemaster's seat, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
@@ -1549,15 +1561,15 @@ Item 184, a held part's row showing its damage chip at the spell's own level, is
      22's questions, `docs/plans/batch-22/midi-someone.md`). Since v0.64.0-rc the refusal's own
      words are true of it: "it had no target, too many, or one that can’t be picked". In no batch
      yet.
-186. **The `activity5e.mjs` stand-in and dnd5e 6's typed messages:** the module harness's
-     stand-in posts a typed message's flags as given, and under `DND5E6=1` its `use` writes dnd5e
-     5's `flags.dnd5e` (`activity`, `item`, and `targets`, `[]` unless a harness turns on
+186. **The `activity5e.mjs` stand-in and dnd5e 6's typed messages:** the module harness's stand-in
+     posts a typed message's flags as given, and under `DND5E6=1` its `use` writes dnd5e 5's
+     `flags.dnd5e` (`activity`, `item`, and `targets`, `[]` unless a harness turns on
      `port.targets`) on 6's use cards too (`test/fvtt/activity5e.mjs:676`, `:638-644`), where 6.0.5
      writes only `system` (`module/documents/activity/mixin.mjs:239-243`). So a card the module
      names no targets on (Midi-QOL's use card without the module's own picks, dnd5e's own) is read
      from those flags in the harness, not from `system` as under real dnd5e 6, and no case can show
      item 183's `system` path for it. Under `DND5E6=1` its `use` should write only `system`, as
-     6.0.5 does. Found planning item 183 (`docs/plans/batch-22/roll-kinds.md`). In no batch yet.
+     6.0.5 does. Found planning item 183 (`docs/plans/batch-22/roll-kinds.md`). In batch 26.
 
 Item 187, a held spell's later part's own roll sent at the spell's own level, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.63.0.
@@ -1714,7 +1726,7 @@ Item 201, a key held on a row's own number casting it again and again, is done, 
      module's `test/pins.env`), and 6.1.2, of 2026-11-26, is the latest release. Its one breaking
      change, that an activity's message is now set up asynchronously, was read to touch only the
      harness's stand-ins. Moving the pin is a change to the module's tests alone, with nothing to
-     release. Told to the owner on 2026-12-21, beside item 106's questions. In no batch yet.
+     release. Told to the owner on 2026-12-21, beside item 106's questions. In batch 26.
 
 **Found while building Batch 18**
 
@@ -1808,10 +1820,33 @@ companion's tab that went on saying so, is done, in [CHANGELOG.md](CHANGELOG.md)
      made larger, a journal's header may still take a line more as it says "Reconnecting", as the
      room kept for it goes by the page's own size. Found reviewing batch 24. In no batch yet.
 
+**Moved from v2.0 on 2026-12-27**
+
+219. **dnd5e system 6.x support.** Much already runs on dnd5e 6.0.5: critical damage, moving items,
+     typed dice, removing items and party sheets. The known gaps, read and tried again on 2026-12-26
+     against 6.0.5: nobody is asked in the app for a save that one of dnd5e's own cards calls for,
+     be it the Gamemaster's "ask the table", the concentration check after damage, or a monster's
+     spell or feature, and the app's chat doesn't say what was asked, as dnd5e 6 keeps a card's
+     buttons in the message's own data and the module looks for them in its text (its
+     `scripts/chat-data.mjs` and `scripts/prompts.mjs`); without Midi-QOL, special ammunition adds
+     nothing to the damage rolled from the app, as the module reads which arrow was shot from dnd5e
+     5's marks (`ammunitionOf`, `scripts/command-uses.mjs`); and what the module leaves off there:
+     effects' dice and later dice asked of a player who types in their own, a description's damage
+     and rolls, checks an item or feature makes, and dishes. Midi-QOL's own saves under dnd5e 6 were
+     never tried. The module's runs under dnd5e 6 pass as their stand-ins post dnd5e 5's cards (item
+     186), and none is at 6.1.x yet (item 209), which is what pressing Update in Foundry installs
+     from 5.3.3. Moved here from v2.0 on 2026-12-27, on the owner's word: v1.0 comes with it. It's
+     to be planned toward the end of the week of 2026-12-28; until then its questions stay open,
+     such as whether v1.0 still runs on dnd5e 5 beside it, and which 6.x release it's made for. In
+     batch 26.
+220. **Dishes under dnd5e 6:** the Magical Recipe Book's dishes, which need dnd5e 5 for now. Moved
+     here from v2.0 on 2026-12-27, with item 219. In batch 26.
+
 ## v1.0
 
-The major release of the app and the module, once the work planned before it is done and the
-latest release candidate holds up at the table, before work starts on v1.x.
+The major release of the app and the module, with dnd5e 6 (batch 26, on the owner's word of
+2026-12-27), once the work planned before it is done and the latest release candidate holds up at
+the table, before work starts on v1.x.
 
 The module keeps its id, `sending-stone`, though its title changed in v0.37: Foundry keeps the
 campaigns, their secrets and every flag under it, and installs follow its manifest URL.
@@ -1877,25 +1912,23 @@ campaigns, their secrets and every flag under it, and installs follow its manife
      `cookbookViewResponse`, `src/lib/routes/cookbook-routes.ts`); none. The card's own poll, every
      15 s, is also the one that neither gives up a question whose answer doesn't come nor asks as
      the browser finds its network again.
+5. **Bastions,** the strongholds that the 2024 rules give a character from the 5th level. Asked for
+   on 2026-12-27; to flesh out when it's planned. dnd5e keeps a bastion on its character, in 5.3.3
+   and 6.0.5 alike: its name and description, and its facilities as items, basic and special, each
+   with its size, its hirelings and defenders, the order it carries out with the days done of it,
+   and what it crafts, harvests or trades. The Gamemaster advances everyone's Bastion turn in
+   Foundry, seven days long unless set otherwise (under dnd5e 6 with its calendar on, orders go by
+   the calendar's days instead), and dnd5e posts a card for each character with the orders done and
+   the gold and items to claim. The Gamemaster can also have a bastion attacked. The app shows none
+   of this today, but for a facility kept among a character's favorites. What it could do, each step
+   useful without the next:
+   - a Bastion tab on the sheet, where dnd5e has one: its facilities, their orders under way and who
+     works there, to read;
+   - orders given from the app: what dnd5e's own dialog asks, such as what to craft or trade, and
+     what it costs in gold and days;
+   - a turn's gold and items claimed from the app; and at the Gamemaster's seat the turn advanced
+     for everyone, and an attack resolved.
 
-## v2.0
-
-1. **dnd5e system 6.x support.** Much already runs on dnd5e 6.0.5: critical damage, moving items,
-   typed dice, removing items and party sheets. The known gaps, read and tried again on 2026-12-26
-   against 6.0.5: nobody is asked in the app for a save that one of dnd5e's own cards calls for, be
-   it the Gamemaster's "ask the table", the concentration check after damage, or a monster's spell
-   or feature, and the app's chat doesn't say what was asked, as dnd5e 6 keeps a card's buttons in
-   the message's own data and the module looks for them in its text (its `scripts/chat-data.mjs` and
-   `scripts/prompts.mjs`); without Midi-QOL, special ammunition adds nothing to the damage rolled
-   from the app, as the module reads which arrow was shot from dnd5e 5's marks (`ammunitionOf`,
-   `scripts/command-uses.mjs`); and what the module leaves off there: effects' dice and later dice
-   asked of a player who types in their own, a description's damage and rolls, checks an item or
-   feature makes, and dishes. Midi-QOL's own saves under dnd5e 6 were never tried. The module's runs
-   under dnd5e 6 pass as their stand-ins post dnd5e 5's cards (item 186), and none is at 6.1.x yet
-   (item 209), which is what pressing Update in Foundry installs from 5.3.3. If dnd5e 6 becomes the
-   stable release sooner, this may move up. On 2026-12-26 the owner said when: "We will plan on dnd6
-   in a bit, probably towards the end of end week", after the work at hand.
-2. **Dishes under dnd5e 6:** the Magical Recipe Book's dishes, which need dnd5e 5 for now.
 
 ## Known limits
 
@@ -1988,7 +2021,7 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   more.
 - Moving several items at once isn't planned unless it's asked for.
 - Under dnd5e 6, players aren't asked in the app for the saves that dnd5e's own cards and the
-  Gamemaster's requests call for (v2.0's item 1): they roll them from the sheet, and the Gamemaster
+  Gamemaster's requests call for (item 219): they roll them from the sheet, and the Gamemaster
   compares them.
 - Under dnd5e 6, in a world that shows a coin's decimals, dnd5e floors each coin to them as it reads
   the sheet, so a few amounts stored as written read a hundredth low, in Foundry and in the
@@ -2226,7 +2259,7 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 - Where the window crosses the width at which the favorites take a column of their own (about 1436
   px with Combat and Chat beside), they're drawn anew, beside the tab or at its top, and keyboard
   focus on one goes to the page.
-- Dishes from the Magical Recipe Book need dnd5e 5 for now (dnd5e 6 is planned for v2.0).
+- Dishes from the Magical Recipe Book need dnd5e 5 for now (item 220).
 - A dish's effect ends with world time: a table that never advances time keeps it until the next
   dish replaces it or the Gamemaster deletes it.
 - Players change only the effects their party put on their own character and their items' temporary
