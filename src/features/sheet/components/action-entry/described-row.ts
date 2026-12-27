@@ -85,10 +85,10 @@ export function describedRow(
 /**
  * A row's parts, each with the kinds its player chooses among, where they do. Where one roll has a
  * kind to choose, only where there are as many parts as rolls: dnd5e adds up those of one kind, and
- * a roll's kinds are then no part's. Where two or more have, only the first's is asked, or read from
- * a text. That answers for all where all offer the same kinds and are added up as one part, as Chaos
- * Bolt's 2d8 and 1d6; else the row has no parts here, and a text's own dice are rolled, each as the
- * kind it says.
+ * a roll's kinds are then no part's. Where two or more have, only the first's is asked, or read
+ * from a text. That answers for all where all offer the same kinds and are added up as one part, as
+ * Chaos Bolt's 2d8 and 1d6; else the row has no parts here, and a text's own dice are rolled, each
+ * as the kind it says.
  */
 function partsOf(
   damage: SheetAction['damage'],

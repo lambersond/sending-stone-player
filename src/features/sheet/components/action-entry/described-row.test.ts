@@ -791,8 +791,8 @@ describe('describedRow, which dice are the row’s', () => {
       }),
       { damage: owing({ item: 'orb', activity: 'orbAttack' }) },
     ],
-    // Each was last rolled as a kind of its own, so the label keeps them apart, as the text may: one
-    // answer for both would change one of them.
+    // Each was last rolled as a kind of its own, so the label keeps them apart, as the text may:
+    // one answer for both would change one of them.
     [
       'two rolls owed that offer the same kinds, but which the label keeps apart',
       chromaticOrb({
