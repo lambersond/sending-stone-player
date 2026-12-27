@@ -1929,7 +1929,6 @@ campaigns, their secrets and every flag under it, and installs follow its manife
    - a turn's gold and items claimed from the app; and at the Gamemaster's seat the turn advanced
      for everyone, and an attack resolved.
 
-
 ## Known limits
 
 - When typing in dice, damage's dice an effect adds, such as Divine Favor's, are asked for among the
