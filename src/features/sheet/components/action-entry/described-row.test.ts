@@ -659,7 +659,7 @@ describe('describedRow, which dice are the row’s', () => {
   )
 
   // dnd5e's label adds up its rolls of one kind: the second's kinds are of no part of it.
-  it('gives no part the kinds of a roll that the label adds to another', () => {
+  it('gives no part the kinds of a roll that the label adds to one with none to choose', () => {
     const { normal } = longsword().tableDamage!
     const row = described(
       longsword({
@@ -734,7 +734,7 @@ describe('describedRow, which dice are the row’s', () => {
     ],
     // Only the first's kind can be asked, or taken from a text: the text's own dice say each.
     [
-      'two rolls owed, each of a kind its player chooses',
+      'two rolls owed that offer different kinds',
       longsword({
         damage: [
           { formula: '1d8', type: 'Slashing', healing: false },
@@ -754,7 +754,45 @@ describe('describedRow, which dice are the row’s', () => {
       }),
       { damage: owing({ item: 'longsword', activity: 'longswordAttack' }) },
     ],
-    // Last rolled as one each, its label has them so, as its text may: one answer would change one.
+    [
+      'two rolls owed that offer different kinds, though the label adds them up',
+      chromaticOrb({
+        damage: [{ formula: '2d8 + 1d6', type: 'Fire', healing: false }],
+        tableDamage: {
+          normal: {
+            critical: false,
+            plannable: true,
+            rolls: [
+              chosen('2d8', 'fire', 'cold', 'acid'),
+              chosen('1d6', 'fire', 'acid'),
+            ],
+          },
+          critical: null,
+        },
+      }),
+      { damage: owing({ item: 'orb', activity: 'orbAttack' }) },
+    ],
+    [
+      'two rolls owed that offer the same kinds, added up with one that offers none',
+      chromaticOrb({
+        damage: [{ formula: '2d8 + 1d6 + 1d4', type: 'Fire', healing: false }],
+        tableDamage: {
+          normal: {
+            critical: false,
+            plannable: true,
+            rolls: [
+              chosen('2d8', 'fire', 'cold'),
+              chosen('1d6', 'fire', 'cold'),
+              { formula: '1d4', type: 'Fire', dice: [{ faces: 4, number: 1 }] },
+            ],
+          },
+          critical: null,
+        },
+      }),
+      { damage: owing({ item: 'orb', activity: 'orbAttack' }) },
+    ],
+    // Each was last rolled as a kind of its own, so the label keeps them apart, as the text may: one
+    // answer for both would change one of them.
     [
       'two rolls owed that offer the same kinds, but which the label keeps apart',
       chromaticOrb({

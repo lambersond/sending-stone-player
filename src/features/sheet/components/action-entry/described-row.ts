@@ -43,7 +43,8 @@ type Rows = Pick<
  * its own roll, for a cantrip or a feature, as its text's dice may be fewer, and for a spell that's
  * held. None for a row with none; nor for one whose player chooses its kind, but while what it owes
  * is rolled, or its own roll goes to the game: either asks it, where the text doesn't say. And none
- * for one that rolls twice or more, each a kind they choose (`partsOf`).
+ * for one that rolls twice or more, each a kind they choose, unless one choice is for all of them
+ * (`partsOf`).
  * @param spellId - For an item's that casts a spell, the spell's copy.
  */
 export function describedRow(
@@ -82,12 +83,12 @@ export function describedRow(
 }
 
 /**
- * A row's parts, each with the kinds its player chooses among, where they do: only where there are
- * as many as the game rolls, as dnd5e adds up those of one kind, and a roll's kinds are then no
- * part's. Where two rolls or more have a kind to choose, only the first's is asked, or read from a
- * text. That's all of theirs where they offer the same and are added up as one part, as Chaos
- * Bolt's 2d8 and 1d6; else there are none, and the text's own dice are rolled, each as the kind it
- * says.
+ * A row's parts, each with the kinds its player chooses among, where they do. Where one roll has a
+ * kind to choose, only where there are as many parts as rolls: dnd5e adds up those of one kind, and
+ * a roll's kinds are then no part's. Where two or more have, only the first's is asked, or read from
+ * a text. That answers for all where all offer the same kinds and are added up as one part, as Chaos
+ * Bolt's 2d8 and 1d6; else the row has no parts here, and a text's own dice are rolled, each as the
+ * kind it says.
  */
 function partsOf(
   damage: SheetAction['damage'],
