@@ -973,8 +973,8 @@ Midi-QOL the table uses:
     which goes to Sign in by itself: it comes back to that character. Then, on a computer in Chrome,
     at least a day after a table was last open there, load a character's page and open F12,
     Application, Cookies: the one whose name ends in "session_token" ends 30 days from today. (Where
-    a table was open there within the last day, it ends 30 days from then.) In the long run, a
-    player who plays every week isn't asked to sign in again.
+    a table was open there within the last day, it may be a day less.) In the long run, a player who
+    plays every week isn't asked to sign in again.
 
 ## Before v1.0
 
@@ -1651,20 +1651,20 @@ Item 201, a key held on a row's own number casting it again and again, is done, 
      spell is held, and the module turn it down where it isn't (its `scripts/command-uses.mjs`),
      with its next release that changes that script. Found reviewing item 192
      (`docs/plans/batch-23/later-rolls.md`). In no batch yet.
-204. **A row names the first kind alone where its player chooses the kind:** "Necrotic" for the
-     2024 Spirit Guardians, as the sheet does. And while nothing goes to the game, as with its
-     Foundry closed or "Send to the table" off, such a row's number is rolled in the app as that
-     first kind, without asking, and the dice in a feature's text roll as they're written, as the
-     2024 Sneak Attack's 1d6 does. What the item was first for, damage that a hit or a use owes
-     rolled so for the game, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc. And where a row
-     has two rolls or more that offer different kinds to choose from, which none in dnd5e's own
-     packs has, its number and the tray ask for the first's alone, and the dice in its description
-     are rolled as they're written. Where they offer the same kinds, as a homebrew Chaos Bolt's do,
-     a leveled spell's or a weapon's description asks once for all only where it has them as one
-     roll: in two parts, as dnd5e's bare `[[/damage]]` writes them, or in plain words, they're
-     still rolled apart; and a cantrip's or a feature's with such dice in two links rolls the whole
-     number from each, or, for a feature, from the bigger. Older than batch 23. Found joining items
-     190, 191 and 192. In no batch yet.
+204. **A row names the first kind alone where its player chooses the kind:** "Necrotic" for the 2024
+     Spirit Guardians, as the sheet does. And while nothing goes to the game, as with its Foundry
+     closed or "Send to the table" off, such a row's number is rolled in the app as that first kind,
+     without asking, and the dice in a feature's text roll as they're written, as the 2024 Sneak
+     Attack's 1d6 does. What the item was first for, damage that a hit or a use owes rolled so for
+     the game, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc. And where a row has two rolls
+     or more that offer different kinds to choose from, which none in dnd5e's own packs has, its
+     number and the tray ask for the first's alone, and the dice in its description are rolled as
+     they're written. Where they offer the same kinds, as a homebrew Chaos Bolt's do, a leveled
+     spell's or a weapon's description asks once for all only where it has them as one roll: in two
+     parts, as dnd5e's bare `[[/damage]]` writes them, or in plain words, they're still rolled
+     apart; and a cantrip's or a feature's with such dice in two links rolls the whole number from
+     each, or, for a feature, from the bigger. That last came with batch 24; the rest is older than
+     batch 23. Found joining items 190, 191 and 192. In no batch yet.
 205. **What the reviews of batch 23 left besides:** no e2e check marks dnd5e's copy as the constant
      companion (`e2e/constant-e2e.mjs`, item 189) or reads a held part's own roll
      (`e2e/summons-e2e.mjs`, part 8b, item 187). Its two others, the Roll damage button's contrast
@@ -1791,21 +1791,22 @@ companion's tab that went on saying so, is done, in [CHANGELOG.md](CHANGELOG.md)
      of a double click. The sheet's rows take no second tap in the same spot
      (`src/features/sheet/components/row-roll/use-no-second-tap.ts`), but only where something moved
      up or down. Older than batch 24. Found reviewing item 167. In no batch yet.
-218. **What the last look at batch 24 left:** about fourteen buttons are off while what they sent is
-     on its way, such as Reorder's Save order, Use yours, and a loan's and a transfer's, so that a
-     browser takes focus from them, and someone on a keyboard begins again at the top of the page
-     where it's refused, as they did from a note's Save (read, not tried). Two quick taps on dice in
-     a spell's description that name one of its kinds, while it still owes its damage, roll what's
-     owed and then the description's own dice besides; before, they rolled those twice, and what was
-     owed stayed so. And a menu of kinds that a right-click's menu opens after its row has gone from
-     the sheet stands in the screen's top left corner, where it can still be read and pressed. A new
-     note can be kept twice: where the app's answer to its Save is lost on the way back, and the
-     journal can't be read just then either, the editor says that the text is still there, and Save
-     pressed again keeps another (`create`, `src/features/notes/hooks/use-notes.ts`; so before batch
-     24 too). Enter held on a note's Cancel, on a party's own page, opens the editor again. And with
-     a phone's words alone made larger, a journal's header may still take a line more as it says
-     "Reconnecting", as the room kept for it goes by the page's own size. Found reviewing batch 24.
-     In no batch yet.
+218. **What the last look at batch 24 left:** about fourteen buttons are off while what they sent
+     is on its way, such as Reorder's Save order, Use yours, and a loan's and a transfer's, so that
+     a browser takes focus from them, and someone on a keyboard begins again at the top of the page
+     where it's refused, as they did from a note's Save (read, not tried). Two quick taps on dice
+     in a spell's description that name one of its kinds, while it still owes its damage, roll
+     what's owed and then the description's own dice besides; before, they rolled those twice, and
+     what was owed stayed so. And a menu of kinds that a right-click's menu opens after its row has
+     gone from the sheet stands in the screen's top left corner, where it can still be read and
+     pressed. A new note can be kept twice: where the app's answer to its Save is lost on the way
+     back, and the journal can't be read just then either, the editor says that the text is still
+     there, and Save pressed again keeps another (`create`,
+     `src/features/notes/hooks/use-notes.ts`; so before batch 24 too). Enter held on a note's
+     Cancel, on a party's own page, opens the editor again; held in a note's title, it goes on into
+     the note and types blank lines. Both were so before batch 24. And with a phone's words alone
+     made larger, a journal's header may still take a line more as it says "Reconnecting", as the
+     room kept for it goes by the page's own size. Found reviewing batch 24. In no batch yet.
 
 ## v1.0
 
