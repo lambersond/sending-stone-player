@@ -252,7 +252,9 @@ so an item from it is named with its number when it was built, which may since b
   tap. `cookbook`'s last part waits for the book left open on the phone, which reads it every 15
   seconds, to have the new link: read last while dishes were off, it had no button to measure.
   `e2e/README.md` counts 64 suites and 152 runs, as before, and two known load races where it had
-  three. (app)
+  three. At the landing, on a fresh build of 1770f15 with the module at cb10cec, v0.63.0's, all 152
+  runs met their counts, in two parts, 59 runs and then 93, as the machine restarted between them.
+  (app)
 - **Jest tests, batch 24.** Any test may take 20 seconds, where it had 5, so that a busy machine
   fails none for being slow; the six suites that had asked for as much no longer need to (items 170
   and 193). New: `campaign-events.names.test.ts`, that a rename, however Foundry tells of it,
@@ -269,7 +271,8 @@ so an item from it is named with its number when it was built, which may since b
   comes back. The tests of the arrow keys that choose a theme, a chip or where roll results show say
   in their titles where each key goes (item 165), and one of lending waits for the page's redraw
   (item 107). The routes golden's snapshot has the way back to a character's page, and the words
-  golden's has the refusal's new words and three reasons more, all on purpose. (app)
+  golden's has the refusal's new words and three reasons more, all on purpose. In all, 489 suites
+  and 13,441 tests, where batch 18 had 485 and 13,242, and 617 snapshots. (app)
 - **ESLint holds each kind of code to its own reader of who is signed in.** Only a Route Handler
   moves a sign-in's end on: a page can't tell the browser of it, and a Server Action leaves it. So a
   page, a Route Handler and a Server Action each have a reader of their own, and naming another's is
