@@ -101,11 +101,12 @@ more, and any weapon under Shillelagh, True Strike, Pact of the Blade or Sacred 
 
 Changed on 2026-12-26 to match the build: the dice in a description are rolled at once as the one
 kind that they name, where what's owed offers it, and ask otherwise; but where a row has two rolls
-or more that each have kinds of their own to choose from, they're rolled as they're written, as one
-question can't answer for both. What there is to read about a row stays open under the menu of
-kinds, which opens inside it, and closes once the damage is rolled. Healing's buttons have the ring
-too, as they fell short in the dark theme. A critical hit isn't offered of what's owed while the
-game takes no rolls, as only the game knows whether the hit was one.
+or more that offer different kinds to choose from, they're rolled as they're written, as one
+question can't answer for both. Where all offer the same kinds and are added up as one, as a
+homebrew Chaos Bolt's are, one question does. What there is to read about a row stays open under the
+menu of kinds, which opens inside it, and closes once the damage is rolled. Healing's buttons have
+the ring too, as they fell short in the dark theme. A critical hit isn't offered of what's owed
+while the game takes no rolls, as only the game knows whether the hit was one.
 
 ### In the sheet's rows (195, 203, and parts of 185, 199, 201 and 205)
 
@@ -189,7 +190,8 @@ each short.
   page's code has measured it, which moves them under a finger. It keeps its room but isn't seen
   until the code runs, as Full screen's button already does; what stands below it doesn't move.
 - **Wild Shape's bar (200)** says "Return" alone on a phone, the name for a screen reader only, so
-  that a long name no longer makes the bar three lines tall. The dialog it opens still names them.
+  that a long name no longer makes the bar three times as tall. The dialog it opens still names
+  them.
 - **Tests:** 20 seconds for each unit test, not 5, and ten minutes for the one question that lasts a
   minute (170, 193); the titles that say the wrong way (165); the uses suite's world gets the reader
   of descriptions its siblings have (166); and the whole tree passes Prettier, the module's own

@@ -74,10 +74,12 @@ so an item from it is named with its number when it was built, which may since b
   Roll maximum damage and Modify damage…, the latter once its dice are set, with no kind named
   before then. Dice in a description that name just one of the kinds are rolled as that at once.
   Closed with nothing chosen, it's still owed. Where there is one kind, it's rolled at once, as
-  before. Where a row has two rolls or more that each have kinds of their own to choose from, which
-  none in dnd5e's own packs has, its number asks for the first's alone, as the tray does, and the
-  dice in its description are still rolled as they're written. With any module; the dice in a
-  description, with module 0.36.0 or newer. (app, item 204)
+  before. Where a row has two rolls or more that each offer kinds to choose from, which none in
+  dnd5e's own packs has, one choice is for all of them where they offer the same kinds, as a
+  homebrew Chaos Bolt's 2d8 + 1d6 do, and for the same dice in its description where they're written
+  as one roll. Where they offer different kinds, its number asks for the first's alone, as the tray
+  does, and the dice in its description are still rolled as they're written. With any module; the
+  dice in a description, with module 0.36.0 or newer. (app, item 204)
 - **A menu stays where it was opened once its row has gone.** Where the last of an item was used, or
   a held spell ended, while a menu stood open at its number, the menu jumped to the screen's top
   left corner, away from the finger. With any module. (app, with item 204)
@@ -99,17 +101,18 @@ so an item from it is named with its number when it was built, which may since b
 - **A party's panel, an open journal and a companion's tab say truly whether they've lost the app.**
   A party's side panel went on showing what it had without a word, and on a phone it covers the
   page's own header; a journal went on saying "Up to date with Foundry", or "Synced". Both now say
-  "Reconnecting" until they're read again, an open journal as soon as the page under it is: the
-  panel where it says "Primary party" or "Party", and the journal where it says that it's up to
-  date, so that nothing under either moves. The journal's header keeps room for it, so on a narrow
-  phone, or with a longer party's name, it may be a line taller than it was. And with a companion's
-  tab open, the page stops saying it as soon as it does on the character's own tab, where it could
-  go on for half a minute more. With any module. (app, item 211)
+  "Reconnecting" until they're read again: the panel in place of "Primary party" or "Party", and the
+  journal in place of the words that say it's up to date, so that nothing under either moves. An
+  open journal is read again as soon as the page under it is. The journal's header keeps room for
+  it, so on a narrow phone, or with a longer party's name, it may be a line taller than it was. And
+  with a companion's tab open, the page stops saying it as soon as it does on the character's own
+  tab, where it could go on for half a minute more. With any module. (app, item 211)
 - **A note's Save keeps its place where the note is refused.** Someone on a keyboard or a screen
   reader who saved a note or a chapter while the app couldn't be reached lost their place on the
   page, as Save was switched off while it was sending. Now focus stays on it. And Ctrl+Enter held
   down in a note, or Enter in a chapter's title, sends it once, where each repeat sent it again as
-  soon as the one before had failed. With any module. (app)
+  soon as the one before had failed; and Enter held on New note or Edit no longer goes on to type
+  blank lines in the note. With any module. (app)
 - **A party hidden from a player in Foundry, then shown to them again, comes back by itself,** on an
   open page or panel, within half a minute, or at once as they come back to it. It said "This party
   sheet isn't available" until the page was loaded again. Notes deleted or hidden meanwhile aren't
