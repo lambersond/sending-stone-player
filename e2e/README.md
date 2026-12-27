@@ -205,8 +205,10 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
   press comes within a tenth of that, and now and then the layout has put it just there, as it had
   links' "One die more", 16 px from "Modify damage…", and givetake's "Distribute", 21 px from a
   dialog's Cancel. So `player-pace.mjs` has a locator's `click()`, `tap()` or `check()` wait there
-  until the half second is over. `mouse.click` and `touchscreen.tap`, at a point, wait for nothing:
-  tap twice in one spot with those.
+  until the half second is over. What slides in, as a side panel does, is measured where it comes to
+  rest: givetake's "Give" in a party's panel, 14 px from the row that opens it, was measured on its
+  way, as if it were far off, and pressed too soon. `mouse.click` and `touchscreen.tap`, at a point,
+  wait for nothing: tap twice in one spot with those.
 - **A known race**, not caused by the lanes; it failed once and passed when rerun:
   - **manualdice**, "ticked and saved, Erebor keeps it…": the wait for the hello saying players may,
     after the switch is saved, timed out at 15 s. `hello()` reads the hello sent last, as the module

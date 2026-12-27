@@ -246,8 +246,11 @@ so an item from it is named with its number when it was built, which may since b
   a phone (item 200), at 320 px too as its button says "Returning…". `guests` looks for the new
   words of a character that isn't open to someone, and `notesoffline` for where focus is once a note
   is refused. `uses`' world has the reader of descriptions that the other worlds have, so that its
-  log holds no failure of its own (item 166). `e2e/README.md` counts 64 suites and 152 runs, as
-  before, and two known load races where it had three. (app)
+  log holds no failure of its own (item 166). `player-pace.mjs` measures what slides in where it
+  comes to rest: `givetake`'s run with module 0.50.0 now and then pressed Give in a party's panel
+  within half a second of the row that had opened it, 14 px away, where the sheet takes no second
+  tap. `e2e/README.md` counts 64 suites and 152 runs, as before, and two known load races where it
+  had three. (app)
 - **Jest tests, batch 24.** Any test may take 20 seconds, where it had 5, so that a busy machine
   fails none for being slow; the six suites that had asked for as much no longer need to (items 170
   and 193). New: `campaign-events.names.test.ts`, that a rename, however Foundry tells of it,
