@@ -80,7 +80,7 @@ mended the next time that the character changes in Foundry too, not only as Foun
 
 ### Which kind of damage (204, and part of 205)
 
-Where a hit or a use owes damage whose kind the player chooses, the pop-up and the tray offer each
+Where a hit or a use owes damage whose kind the player chooses, the toast and the tray offer each
 kind, but the row's own number, its save and its Cast roll the kind last used, or else the first,
 without asking, and it can't be rolled again from the app as another kind. In dnd5e's own packs
 that's the 2024 Chromatic Orb, Sorcerous Burst, Spirit Guardians, Dragon's Breath, Divine Spark and
@@ -93,16 +93,19 @@ more, and any weapon under Shillelagh, True Strike, Pact of the Blade or Sacred 
   number, the save and the Cast or Use of a spell or feature; for the same dice in the description;
   and after a right-click's Maximum or Change dice.
 - With one kind only, it's rolled at once, as before. Closed with nothing chosen, the damage is
-  still owed. Where it has been rolled meanwhile, as from the pop-up, a kind chosen rolls nothing.
-- The tray's, the pop-up's and the row's line's own buttons stay as they are.
+  still owed. Where it has been rolled meanwhile, as from the toast, a kind chosen rolls nothing.
+- The tray's, the toast's and the row's line's own buttons stay as they are.
 - **205's red button:** under the pointer, the Roll damage button's words fall to 3.9 to 4.3 to 1
   against its tint, where 4.5 is wanted. The tint stays as it is at rest and a ring marks the
-  pointer, as on the pop-up's own; the same in a row's number and in a description's dice.
+  pointer, as on the toast's own; the same in a row's number and in a description's dice.
 
 Changed on 2026-12-26 to match the build: the dice in a description are rolled at once as the one
-kind that they name, where what's owed offers it, and ask otherwise. What there is to read about a
-row stays open under the menu of kinds, which opens inside it, and closes once the damage is rolled.
-Healing's buttons have the ring too, as they fell short in the dark theme.
+kind that they name, where what's owed offers it, and ask otherwise; but where a row has two rolls
+or more that each have kinds of their own to choose from, they're rolled as they're written, as one
+question can't answer for both. What there is to read about a row stays open under the menu of
+kinds, which opens inside it, and closes once the damage is rolled. Healing's buttons have the ring
+too, as they fell short in the dark theme. A critical hit isn't offered of what's owed while the
+game takes no rolls, as only the game knows whether the hit was one.
 
 ### In the sheet's rows (195, 203, and parts of 185, 199, 201 and 205)
 
@@ -172,7 +175,8 @@ one that the game had named before.
   party alone, not by its journal's last post too.
 
 Changed on 2026-12-26 to match the build: a party's panel says "Reconnecting" in place of its kind,
-as a phone's line has no room for both. A page or a panel whose party isn't its to see asks every
+as a phone's line has no room for both, and a journal's header keeps room for the longer of its two
+words, so that nothing under either moves. A page or a panel whose party isn't its to see asks every
 half minute. Its journal is read anew before any of it shows again, as notes may have been deleted
 meanwhile. An open journal, as a companion's tab, is asked for at once as the page's own question is
 answered again. And the tab's first question after that may take longer each time that its table has

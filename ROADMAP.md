@@ -1652,8 +1652,10 @@ Item 201, a key held on a row's own number casting it again and again, is done, 
      closed or "Send to the table" off, such a row's number is rolled in the app as that first kind,
      without asking, and the dice in a feature's text roll as they're written, as the 2024 Sneak
      Attack's 1d6 does. What the item was first for, damage that a hit or a use owes rolled so for
-     the game, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc. Older than batch 23. Found
-     joining items 190, 191 and 192. In no batch yet.
+     the game, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc. And where a row has two rolls
+     or more that each have kinds of their own to choose from, which none in dnd5e's own packs has,
+     its number and the tray ask for the first's alone, and the dice in its description are rolled
+     as they're written. Older than batch 23. Found joining items 190, 191 and 192. In no batch yet.
 205. **What the reviews of batch 23 left besides:** no e2e check marks dnd5e's copy as the constant
      companion (`e2e/constant-e2e.mjs`, item 189) or reads a held part's own roll
      (`e2e/summons-e2e.mjs`, part 8b, item 187). Its two others, the Roll damage button's contrast
@@ -1752,7 +1754,7 @@ companion's tab that went on saying so, is done, in [CHANGELOG.md](CHANGELOG.md)
 
 214. **Damage rolled from its card in Foundry is still offered in the app:** what a hit or a use
      left for the app to roll, rolled from its own card in Foundry meanwhile, goes on being offered
-     by the row, the tray and the pop-up, and pressed there it's rolled at the table a second time.
+     by the row, the tray and the toast, and pressed there it's rolled at the table a second time.
      The module marks such damage as rolled only as it makes the app's own roll of it
      (`runDamageCommand`, its `scripts/command-uses.mjs`), so it neither turns the second one down
      nor tells the page of the first. Older than batch 24. Found reviewing item 204, with the real
@@ -1780,6 +1782,15 @@ companion's tab that went on saying so, is done, in [CHANGELOG.md](CHANGELOG.md)
      of a double click. The sheet's rows take no second tap in the same spot
      (`src/features/sheet/components/row-roll/use-no-second-tap.ts`), but only where something moved
      up or down. Older than batch 24. Found reviewing item 167. In no batch yet.
+218. **What the last look at batch 24 left:** about fourteen buttons are off while what they sent is
+     on its way, such as Reorder's Save order, Use yours, and a loan's and a transfer's, so that a
+     browser takes focus from them, and someone on a keyboard begins again at the top of the page
+     where it's refused, as they did from a note's Save (read, not tried). Two quick taps on dice in
+     a spell's description that name one of its kinds, while it still owes its damage, roll what's
+     owed and then the description's own dice besides; before, they rolled those twice, and what was
+     owed stayed so. And a menu of kinds that a right-click's menu opens after its row has gone from
+     the sheet stands in the screen's top left corner, where it can still be read and pressed. Found
+     reviewing batch 24. In no batch yet.
 
 ## v1.0
 

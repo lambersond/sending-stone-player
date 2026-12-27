@@ -52,7 +52,8 @@ so an item from it is named with its number when it was built, which may since b
   the browser. Now the first thing that a table's page asks the app moves both on, 30 days from
   then, at most once a day. So a player who opens their character once a week isn't asked to sign in
   again a month later. Opening the list of characters or the campaigns page alone moves nothing.
-  With any module. (app, v1.x's item 4, item 88 before)
+  Someone signed in from before may be asked to sign in once more, where their 30 days run out
+  before they next open a table. With any module. (app, v1.x's item 4, item 88 before)
 - **Signing in brings a player back to the character they were opening.** Sent to Sign in from a
   character's page, or found signed out while it was open, they came back to the list of their
   characters, where a party's page already brought them back to the party. Where whoever signs in
@@ -65,15 +66,21 @@ so an item from it is named with its number when it was built, which may since b
   the character changes in Foundry, or that Foundry is loaded. With any module. (app, item 206)
 - **A row asks which kind of damage it is, before it rolls what a hit or a use owes.** Where the
   player chooses the kind, as for the 2024 Chromatic Orb, Spirit Guardians or Divine Spark, or a
-  weapon under Shillelagh or True Strike, the pop-up and the tray had a button for each kind, but
-  the row's own number, its save and its Cast or Use rolled the kind used last, or the first,
-  without a word, and it couldn't be rolled again from the app as another kind. The same dice in the
-  row's description were rolled apart, as no kind, and the damage stayed owed. Now each of these
-  rolls what's owed and opens a menu of the kinds first, where it was pressed, and so do Roll
-  maximum damage and Modify damage… once chosen. Dice in a description that name just one of the
-  kinds are rolled as that at once. Closed with nothing chosen, it's still owed. Where there is one
-  kind, it's rolled at once, as before. With any module; the dice in a description, with module
-  0.36.0 or newer. (app, item 204)
+  weapon under Shillelagh or True Strike, the toast and the tray had a button for each kind, but the
+  row's own number, its save and its Cast or Use rolled the kind used last, or the first, without a
+  word, and it couldn't be rolled again from the app as another kind. The same dice in the row's
+  description were rolled apart, as no kind, and the damage stayed owed. Now each of these rolls
+  what's owed and opens a menu of the kinds first, where it was pressed, and so do a right-click's
+  Roll maximum damage and Modify damage…, the latter once its dice are set, with no kind named
+  before then. Dice in a description that name just one of the kinds are rolled as that at once.
+  Closed with nothing chosen, it's still owed. Where there is one kind, it's rolled at once, as
+  before. Where a row has two rolls or more that each have kinds of their own to choose from, which
+  none in dnd5e's own packs has, its number asks for the first's alone, as the tray does, and the
+  dice in its description are still rolled as they're written. With any module; the dice in a
+  description, with module 0.36.0 or newer. (app, item 204)
+- **A menu stays where it was opened once its row has gone.** Where the last of an item was used, or
+  a held spell ended, while a menu stood open at its number, the menu jumped to the screen's top
+  left corner, away from the finger. With any module. (app, with item 204)
 - **A critical hit isn't offered where the game can't be asked for one.** After a hit, with Foundry
   closed or "Send to the table" turned off since, a right-click on the damage's number offered "Roll
   critical damage", and rolled it plain, as only the game knows whether the hit was one. It's no
@@ -92,9 +99,17 @@ so an item from it is named with its number when it was built, which may since b
 - **A party's panel, an open journal and a companion's tab say truly whether they've lost the app.**
   A party's side panel went on showing what it had without a word, and on a phone it covers the
   page's own header; a journal went on saying "Up to date with Foundry", or "Synced". Both now say
-  "Reconnecting" until they're read again, an open journal as soon as the page under it is. And with
-  a companion's tab open, the page stops saying it as soon as it does on the character's own tab,
-  where it could go on for half a minute more. With any module. (app, item 211)
+  "Reconnecting" until they're read again, an open journal as soon as the page under it is: the
+  panel where it says "Primary party" or "Party", and the journal where it says that it's up to
+  date, so that nothing under either moves. The journal's header keeps room for it, so on a narrow
+  phone, or with a longer party's name, it may be a line taller than it was. And with a companion's
+  tab open, the page stops saying it as soon as it does on the character's own tab, where it could
+  go on for half a minute more. With any module. (app, item 211)
+- **A note's Save keeps its place where the note is refused.** Someone on a keyboard or a screen
+  reader who saved a note or a chapter while the app couldn't be reached lost their place on the
+  page, as Save was switched off while it was sending. Now focus stays on it. And Ctrl+Enter held
+  down in a note, or Enter in a chapter's title, sends it once, where each repeat sent it again as
+  soon as the one before had failed. With any module. (app)
 - **A party hidden from a player in Foundry, then shown to them again, comes back by itself,** on an
   open page or panel, within half a minute, or at once as they come back to it. It said "This party
   sheet isn't available" until the page was loaded again. Notes deleted or hidden meanwhile aren't
@@ -221,13 +236,15 @@ so an item from it is named with its number when it was built, which may since b
   the database and in the browser together (v1.x's item 4). `sync` goes from 62 to 64: a character
   renamed in Foundry, and one whose name here was already old. `party` goes from 64 to 67 and
   `notes` from 123 to 125: what a party's panel and an open journal say while the app can't be
-  reached. `partynotes` goes from 58 to 61: a party hidden, then shown again, on a page never loaded
-  again, and an open journal that follows a hello alone. `constant` goes from 25 to 29 in its plain,
-  `MIDI=1` and `DND5E6=1` runs, the creatures' row as its page loads (item 167), and `wildshape`'s
-  first run from 111 to 113, Wild Shape's bar on a phone (item 200). `guests` looks for the new
-  words of a character that isn't open to someone. `uses`' world has the reader of descriptions that
-  the other worlds have, so that its log holds no failure of its own (item 166). `e2e/README.md`
-  counts 64 suites and 152 runs, as before, and two known load races where it had three. (app)
+  reached, the journal's header no taller for it at 360 px. `partynotes` goes from 58 to 61: a party
+  hidden, then shown again, on a page never loaded again, and an open journal that follows a hello
+  alone. `constant` goes from 25 to 29 in its plain, `MIDI=1` and `DND5E6=1` runs, the creatures'
+  row as its page loads (item 167), and `wildshape`'s first run from 111 to 113, Wild Shape's bar on
+  a phone (item 200), at 320 px too as its button says "Returning…". `guests` looks for the new
+  words of a character that isn't open to someone, and `notesoffline` for where focus is once a note
+  is refused. `uses`' world has the reader of descriptions that the other worlds have, so that its
+  log holds no failure of its own (item 166). `e2e/README.md` counts 64 suites and 152 runs, as
+  before, and two known load races where it had three. (app)
 - **Jest tests, batch 24.** Any test may take 20 seconds, where it had 5, so that a busy machine
   fails none for being slow; the six suites that had asked for as much no longer need to (items 170
   and 193). New: `campaign-events.names.test.ts`, that a rename, however Foundry tells of it,
@@ -237,13 +254,14 @@ so an item from it is named with its number when it was built, which may since b
   `read-description.test.ts`, the dice and links found in a description. Among those that gain
   cases: `session.test.ts`, which reader of who is signed in moves its end on;
   `later-rolls.integration`, a held spell's later part whose spell has ended;
-  `text-rolls.integration` and `row-link.test.ts`, a feature's fewer dice;
-  `party-sheet.integration`, a party hidden and shown again; and `use-companion-view.test.tsx`, a
-  companion's tab as its table comes back. The tests of the arrow keys that choose a theme, a chip
-  or where roll results show say in their titles where each key goes (item 165), and one of lending
-  waits for the page's redraw (item 107). The routes golden's snapshot has the way back to a
-  character's page, and the words golden's has the refusal's new words and three reasons more, all
-  on purpose. (app)
+  `text-rolls.integration` and `row-link.test.ts`, a feature's fewer dice; `described-row.test.ts`,
+  a row of two rolls whose kinds are chosen; `roll-menu.test.tsx`, a menu whose row has gone;
+  `note-editor.test.tsx`, a note that's refused and a key held down; `party-sheet.integration`, a
+  party hidden and shown again; and `use-companion-view.test.tsx`, a companion's tab as its table
+  comes back. The tests of the arrow keys that choose a theme, a chip or where roll results show say
+  in their titles where each key goes (item 165), and one of lending waits for the page's redraw
+  (item 107). The routes golden's snapshot has the way back to a character's page, and the words
+  golden's has the refusal's new words and three reasons more, all on purpose. (app)
 - **ESLint holds each kind of code to its own reader of who is signed in.** Only a Route Handler
   moves a sign-in's end on: a page can't tell the browser of it, and a Server Action leaves it. So a
   page, a Route Handler and a Server Action each have a reader of their own, and naming another's is
@@ -254,7 +272,7 @@ so an item from it is named with its number when it was built, which may since b
 - **Docs, batch 24.** Its plan is in `docs/plans/batch-24/`, with dated lines for what was built
   otherwise. ROADMAP.md gains nine more checks to make at the table, 9 to 17; what the batch mends
   reads as done and what's left of it as what's left; and "Found while building Batch 24", new, has
-  items 214 to 217. (app)
+  items 214 to 218. (app)
 
 ## v0.63.0 — 2026-12-25
 
