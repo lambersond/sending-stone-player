@@ -43,7 +43,7 @@ export function FormulaButton({
   return (
     <LinkPill
       label={`${label}, ${row?.doing ?? 'roll it'}`}
-      popup={row?.press.kind === 'asks'}
+      popup={row?.popup}
       tint='bg-primary/12 hover:bg-primary/20'
       onClick={({ currentTarget }) => {
         if (row) pressRowLink(row, currentTarget, menus, roll)

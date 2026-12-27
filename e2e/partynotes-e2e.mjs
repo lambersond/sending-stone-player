@@ -15,11 +15,12 @@
 // kept across both; secrets, the Gamemaster's and Bob's own, never reaching those who may not read
 // them; pages hidden from some of the journal's readers, and a waiting change of one met with
 // "Deleted in Foundry"; every width in both themes; and Alice reordering a chapter of Bob's and the
-// Gamemaster's notes. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
-// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// Gamemaster's notes. Bob's page has the party again by itself once he may see it, and the
+// Gamemaster's open journal follows a hello that says who may. Synthetic characters only. Run with
+// --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
   BASE, BOB, LEVELS, MODULE, addPageInFoundry, as, browse, call, character, check, editInFoundry, finish, foundryWorld, group,
-  item, journal, launch, newCampaign, note, pagesOf, part, postsOf, same, settings, settled, shoot, shootBoth, sideways, sql,
+  item, journal, launch, newCampaign, note, pagesOf, part, postsOf, relay, same, settings, settled, shoot, shootBoth, sideways, sql,
   startFetching, startModule, stopFetching, theme, until, wait,
 } from './world-030.mjs'
 import {
@@ -328,8 +329,11 @@ part('7. access taken away')
   await closeJournal(gmJ)
   await company.update({ ownership: { ...company.ownership, bob: 2 } })
   await until(async () => (await call(bob.page, API.bob)).status === 200, 'the party Bob\'s to see again', 20_000)
-  await bob.page.reload()
-  await bob.page.getByRole('heading', { name: /^Members/ }).waitFor({ timeout: 20_000 })
+  // His page asks still, every half a minute (item 206).
+  const back = Date.now()
+  await bob.page.getByRole('heading', { name: /^Members/ }).waitFor({ timeout: 40_000 })
+  check(await bob.page.getByText("This party sheet isn't available").count() === 0,
+    `Bob made Observer again: his party page has its sheet again by itself, never loaded again (${Date.now() - back} ms)`)
 }
 
 // =================================================================================================
@@ -360,6 +364,30 @@ part('8. private')
   const crafted = await call(gm.page, `${API.gm}/notes`, { method: 'POST', body: { role: 'entry', title: 'Nobody reads', body: 'x', chapterId: null } })
   check(crafted.status === 409 && crafted.json?.reason === 'private', `a crafted write answers 409 private (${crafted.status} ${crafted.text})`)
   check((await call(alice.page, API.alice)).status === 404 && (await call(alice.page, `${API.alice}/notes`)).status === 404, "and Alice's party page and notes answer 404")
+  {
+    // A hello says who may see it, as of a change made while Foundry and the app were out of touch.
+    // It brings the journal no new version; and its journal isn't told of, as where the party has
+    // none (item 206).
+    const { announce } = await import(`${MODULE}/scripts/bridge.mjs`)
+    const versionNow = async () => (await bookOf(gm, API.gm)).version
+    const version = await versionNow()
+    relay.lose = sent => sent.type === 'journal.updated'
+    const helloSays = async ownership => {
+      const hellos = postsOf('bridge.hello').length
+      company.ownership = { ...company.ownership, ...ownership }
+      announce()
+      await until(() => postsOf('bridge.hello').length > hellos, 'the hello')
+    }
+    await helloSays({ alice: 3, bob: 2 })
+    await button(contentsPane(gmJ), 'New note').waitFor({ timeout: 15_000 })
+    check(await header(gmJ).getByText('Read only', { exact: true }).count() === 0 && await gmJ.getByText(`No player can see ${PARTY} in Foundry`).count() === 0 && await versionNow() === version,
+      `a hello says that its players may see it again, its journal at the version it was (${version}): the Gamemaster's, open, offers New note, and says no longer that no player can see it`)
+    await helloSays({ alice: 1, bob: 0 })
+    await header(gmJ).getByText('Read only', { exact: true }).waitFor({ timeout: 15_000 })
+    check(await button(contentsPane(gmJ), 'New note').count() === 0 && await versionNow() === version,
+      'and another that none may: it says "Read only" again, with no New note, at that version still')
+    relay.lose = null
+  }
   await closeJournal(gmJ)
   await company.update({ ownership: { ...company.ownership, alice: 3, bob: 2 } })
   await gm.page.getByRole('heading', { name: /^Members/ }).waitFor({ timeout: 20_000 })

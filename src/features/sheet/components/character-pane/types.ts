@@ -86,6 +86,12 @@ export type PanePicking = {
   pickAlone: (pick: AlonePick) => void
 }
 
+/**
+ * An attack or a use as it was pressed: its item and activity, and for one of a held spell's later
+ * parts, that its spell was held then (`endedReason`).
+ */
+export type PressedPart = { item: string; activity?: string; held?: boolean }
+
 /** What a character's pane is given (CharacterPane). */
 export type CharacterPaneProps = {
   characterId: string

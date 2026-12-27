@@ -8,7 +8,7 @@ import {
   type RefObject,
 } from 'react'
 import { useRouter } from 'next/navigation'
-import { POLL_BUSY_INTERVAL } from '@/constants/polling'
+import { ANSWERED_AGAIN, POLL_BUSY_INTERVAL } from '@/constants/polling'
 import {
   answerOf,
   bodyOf,
@@ -125,19 +125,41 @@ export function journalOpen(api: string): boolean {
   return books.get(api)?.open !== undefined
 }
 
+/**
+ * Forgets what was read of a book its seat may no longer see: shown to them again, it's read anew
+ * before any of it shows. What's being written in it, and that its journal is open, are kept.
+ */
+export function forgetRead(api: string): void {
+  const held = books.get(api)
+  if (held?.view) put(api, { ...held, view: undefined })
+}
+
 /** Forgets every book the page holds, as a reload does. */
 export function forgetNotes(): void {
   for (const api of books.keys()) put(api)
 }
 
 /**
+ * What the page says it holds of a book, to be told only of what's new: its version, whether its
+ * game was live, and of a party's whether it was hidden from every player, which changes what may
+ * be done in its journal with no new version of it (ROADMAP item 206).
+ */
+function seenOf({ version, live, kind, withheld }: NotesView) {
+  return {
+    version,
+    live,
+    ...(kind === 'party' && { private: withheld?.reason === 'private' }),
+  }
+}
+
+/**
  * Reads a book while it's active: at once without a view kept, else after a while, then at the
- * table's own pace (`pollDelay`) while the page is visible, backing off on failures until the
- * browser finds its network again; one read at a time, and one asked for meanwhile once it's done.
- * 404 is gone, and nothing of it stays. 401 stops it, as no failure, and the page is rendered
- * again, as the table's poll does.
- * @returns whether the seat may no longer see the book, whether reading it failed since it was
- * mounted, and `refresh`, which reads it at once while it's polled.
+ * table's own pace (`pollDelay`) while the page is visible, backing off on failures, but at once as
+ * the browser finds its network again or its page is answered again (`ANSWERED_AGAIN`); one read at
+ * a time, and one asked for meanwhile once it's done. 404 is gone, and nothing of it stays. 401
+ * stops it, as no failure, and the page is rendered again, as the table's poll does.
+ * @returns whether the seat may no longer see the book, whether its last read failed, and
+ * `refresh`, which reads it at once while it's polled.
  */
 function useBookReads(
   api: string,
@@ -147,7 +169,7 @@ function useBookReads(
   failing: boolean
   refresh: RefObject<(() => Promise<void>) | undefined>
 } {
-  // The book the seat may no longer see, and whether reading it failed since it was mounted.
+  // The book the seat may no longer see, and whether its last read failed.
   const [goneFrom, setGoneFrom] = useState<string>()
   const [failing, setFailing] = useState(false)
   const gone = goneFrom === api
@@ -168,18 +190,20 @@ function useBookReads(
     let stopped = false
     let running: Promise<void> | undefined
     let again = false
+    // The last question, until something of its answer comes.
+    let unanswered: ReturnType<typeof questionSignal> | undefined
 
     const poll = async () => {
       const held = books.get(api)?.view
-      const query = held
-        ? `?${seenQuery({ version: held.version, live: held.live })}`
-        : ''
+      const query = held ? `?${seenQuery(seenOf(held))}` : ''
       const question = questionSignal(controller.signal, failures)
+      unanswered = question
       try {
         const response = await fetch(`${api}/notes${query}`, {
           cache: 'no-store',
           signal: question.signal,
         })
+        unanswered = undefined
         // Read for a section since unmounted, or no longer in view: nothing of it is kept.
         if (controller.signal.aborted) return
         if (response.status === 404) {
@@ -206,7 +230,13 @@ function useBookReads(
         failures = 0
         setFailing(false)
       } catch {
-        if (controller.signal.aborted) return
+        // The card went, or it was given up for another, asked at once: neither is a failure.
+        if (
+          controller.signal.aborted ||
+          question.signal.reason === ANSWERED_AGAIN
+        ) {
+          return
+        }
         failures += 1
         setFailing(true)
       } finally {
@@ -273,17 +303,33 @@ function useBookReads(
       readNow()
     }
 
+    // The page's own question is answered again, as this one's may be: it's read at once. If this
+    // one's last question was asked before the page's, and nothing of its answer has come yet, it's
+    // taken to hang, and given up for another. But on a weak line the page fails and is answered
+    // over and over, and a big book takes long to come: so a question whose answer has begun to
+    // come is left to, and the waits go on as they were, as each failure gives the next one longer.
+    const onAnsweredAgain = (event: Event) => {
+      const { detail: pageAsked } = event as CustomEvent<number>
+      if (unanswered && unanswered.asked < pageAsked) {
+        again = true
+        unanswered.giveUp(ANSWERED_AGAIN)
+      }
+      readNow()
+    }
+
     // Without a view to show, it's read at once; with one kept from before, it's asked after in
     // a while, from the version it has.
     timer = setTimeout(tick, books.get(api)?.view ? POLL_BUSY_INTERVAL : 0)
     document.addEventListener('visibilitychange', onVisibilityChange)
     globalThis.addEventListener('online', onOnline)
+    globalThis.addEventListener(ANSWERED_AGAIN, onAnsweredAgain)
     return () => {
       controller.abort()
       clearTimeout(timer)
       refresh.current = undefined
       document.removeEventListener('visibilitychange', onVisibilityChange)
       globalThis.removeEventListener('online', onOnline)
+      globalThis.removeEventListener(ANSWERED_AGAIN, onAnsweredAgain)
     }
   }, [api, active, gone])
 
@@ -292,12 +338,12 @@ function useBookReads(
 
 /**
  * A book of notes through a seat's API (its base + '/notes'): fetched when first active, then
- * polled as the table is while active and the page is visible, with ?version=&live= for 204
- * while nothing changed; at once after each change sent. 404 is 'gone'. Backs off on failures as
- * useTableView does. What it last held of the book, and what's being written in it, are kept in
- * the page's store by book, so a card mounted again starts from them; and so is whether its journal
- * is open, with what its reader shows, so a card mounted again, as when the sheet arrives, shows it
- * open again where it was.
+ * polled as the table is while active and the page is visible, with ?version=&live=, and a party's
+ * &private=, for 204 while nothing changed; at once after each change sent. 404 is 'gone'. Backs
+ * off on failures as useTableView does. What it last held of the book, and what's being written in
+ * it, are kept in the page's store by book, so a card mounted again starts from them; and so is
+ * whether its journal is open, with what its reader shows, so a card mounted again, as when the
+ * sheet arrives, shows it open again where it was.
  */
 export function useNotes(
   api: string,
@@ -305,6 +351,8 @@ export function useNotes(
 ): {
   view?: NotesView
   state: NotesState
+  /** Whether it can't be read now, though what was last read of it may show (ROADMAP item 211). */
+  failing: boolean
   create(input: NoteInput): Promise<NoteWriteAnswer>
   change(id: string, change: NoteChange): Promise<NoteWriteAnswer>
   remove(id: string, stamp: string): Promise<NoteWriteAnswer>
@@ -461,6 +509,7 @@ export function useNotes(
   return {
     view,
     state,
+    failing,
     create,
     change,
     remove,

@@ -94,6 +94,11 @@
 // favorite too, whose row in the same page says as much above it; the same of Falling Stars, a
 // homebrew spell which takes the concentration from it, the last in the tab, scrolled to its very
 // end, and in the Table layout; and gone as its concentration ends in Foundry.
+// Since v0.64 (item 204), damage still owed whose kind Alice chooses, rolled from its row:
+// Chromatic Orb's number, once it hits, asking which kind first, as the tray does, and closed with
+// none chosen rolling nothing; the dice in its description, once it hits again, asking the same and
+// rolling the kind chosen there; and so the number of Elemental Burst, a homebrew cantrip with a
+// save. The app's alone: the same with every module.
 // Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { readFileSync } from 'node:fs'
@@ -330,7 +335,7 @@ equip(thorin, {
     spell('orb', 'Chromatic Orb', 1, {
       id: 'orbCast', ability: 'wis', damage: [{ number: 3, denomination: 8, types: ELEMENTS, scaling: 1 }],
       labels: { modifier: '+6', damage: [{ formula: '3d8', label: '3d8 Acid, Cold, Fire, Lightning or Poison' }] },
-    }),
+    }, { description: { value: '<p>On a hit, the target takes 3d8 damage of the chosen type.</p>' } }),
     {
       id: 'wind', name: 'Second Wind', type: 'feat', system: { properties: [], uses: { max: 2, spent: 0, recovery: [] } },
       activities: [{
@@ -517,6 +522,8 @@ midi.saves.set(hobgoblin.token.id, true)
 // Foundry's escapeHTML (common/utils/helpers.mjs), which the lines charges spent and restored post
 // pass names through (v0.58).
 foundry.utils.escapeHTML = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;' })[ch])
+// Foundry's enricher, for the descriptions here: handed on as they are.
+foundry.applications.ux.TextEditor = { implementation: { async enrichHTML(html) { return html } } }
 
 await import(`${MODULE}/scripts/module.mjs`)
 await Hooks.callAll('init')
@@ -1225,6 +1232,21 @@ check(made.result.attack?.outcome === 'hit' && JSON.stringify(choices) === JSON.
 await tray.getByText('Choose its kind of damage:').waitFor({ timeout: 30_000 })
 check(await tray.getByRole('button', { name: /^Roll \w+ damage$/ }).count() === 5, 'the tray offers each kind, a button each')
 await shoot(page, 'phone-orb-types')
+// Its number in the row asks which first too, and rolls nothing where none is chosen (item 204).
+{
+  const number = panel.getByRole('button', { name: 'Chromatic Orb damage, 3d8' })
+  const before = requests()
+  await number.click()
+  const kinds = page.getByRole('menu', { name: 'Chromatic Orb 3d8' })
+  await kinds.waitFor({ timeout: 10_000 })
+  const offered = await kinds.getByRole('menuitem').allTextContents()
+  await shoot(page, 'phone-orb-kinds')
+  await page.keyboard.press('Escape')
+  await kinds.waitFor({ state: 'hidden' })
+  await wait(1000)
+  check(same(offered, ELEMENTS.map(kind => `Roll ${capital(kind)} damage`)) && requests() === before && await tray.getByRole('button', { name: 'Roll Fire damage' }).isVisible(),
+    `the number in its row asks which first too, and closed with none chosen rolls nothing, its damage still owed (${JSON.stringify(offered)})`)
+}
 const ogreBefore = hp(ogre.actor)
 ;({ request: damage, made } = await sent(() => tray.getByRole('button', { name: 'Roll Fire damage' }).click(), "the orb's damage"))
 check(JSON.stringify(damage.payload.types) === JSON.stringify(['fire']) && damage.payload.dice[0].faces === 8 && damage.payload.dice[0].results.length === 3,
@@ -1241,6 +1263,33 @@ if (MIDI) {
 check(screen.notifications.length === 0 && !(globalThis.__dialogs ?? []).length, "nothing opened on the Gamemaster's screen")
 await status.getByText(`At the table: ${orbTotal}`).waitFor({ timeout: 30_000 })
 check(/3d8 \(\d, \d, \d\) Fire/.test(await status.textContent()), `the tray shows the damage as fire: "${await status.textContent()}"`)
+
+// Hit again, the "3d8 damage" in its description, which names no kind, asks which too, and rolls
+// the one chosen (item 204). Then the ogre's hit points and Thorin's slots are as they were.
+{
+  const ogreHad = hp(ogre.actor)
+  const slotsHad = [1, 2, 3, 4].map(level => thorin.system.spells[`spell${level}`].value)
+  await forceD20(14)
+  await panel.getByRole('button', { name: 'Chromatic Orb attack, +6' }).click()
+  await orbPicker.waitFor()
+  const { request: again } = await sent(() => orbPicker.getByRole('button', { name: 'Ogre' }).click(), 'Chromatic Orb again')
+  await unforce()
+  await tray.getByText('Choose its kind of damage:').waitFor({ timeout: 30_000 })
+  await panel.getByRole('button', { name: /^Chromatic Orb/, expanded: false }).click()
+  await panel.getByRole('button', { name: /^3d8 damage/ }).click()
+  const kinds = page.getByRole('menu', { name: 'Chromatic Orb 3d8' })
+  await kinds.waitFor({ timeout: 10_000 })
+  const offered = await kinds.getByRole('menuitem').allTextContents()
+  await shoot(page, 'phone-orb-text-kinds')
+  const { request: cold, made: rolled } = await sent(() => kinds.getByRole('menuitem', { name: 'Roll Cold damage' }).click(), "the orb's cold damage")
+  const roll = MIDI ? midi.made.at(-1).damageRolls?.[0] : madeFor(cold.id)?.rolls[0]
+  check(same(offered, ELEMENTS.map(kind => `Roll ${capital(kind)} damage`)) && cold.kind === 'damage' && cold.payload.use === again.id
+    && same(cold.payload.types, ['cold']) && rolled.status === 'done' && roll?.options.type === 'cold',
+    `hit again, the dice in its description ask which kind too, and the cold chosen there is what the game rolls (${JSON.stringify([offered, cold.kind, cold.payload.types, roll?.options.type])})`)
+  await panel.getByRole('button', { name: /^Chromatic Orb/, expanded: true }).click()
+  ogre.actor.system.attributes.hp.value = ogreHad
+  await setCompanionSlots(slotsHad)
+}
 
 // ---- The longsword, two-handed ----
 await forceD20(12)
@@ -2654,7 +2703,8 @@ async function saveOf(name, save) {
     damage: [{ number: 3, denomination: 6, types: ELEMENTS }], labels: { damage: [{ formula: '3d6', label: '3d6 Acid, Cold, Fire, Lightning or Poison' }] },
   }))
   const burst = await saveOf('Elemental Burst', 'DEX')
-  await sent(() => burst.click(), 'Elemental Burst')
+  const cast = () => sent(() => burst.click(), 'Elemental Burst')
+  await cast()
   const fire = panel.getByRole('button', { name: 'Roll Fire damage for Elemental Burst', exact: true })
   await fire.waitFor({ timeout: 20_000 })
   await fire.evaluate(el => el.scrollIntoView({ block: 'center' }))
@@ -2675,6 +2725,15 @@ async function saveOf(name, save) {
   check(requests() === before + 1 && same(latestRequest().payload.types, ['fire']) && await page.getByRole('dialog').count() === 0
     && owed.length > 1 && owed.every(({ lines: [line], rows }) => line?.tall === owed[0].lines[0].tall && same(rows, owed[0].rows)) && done?.lines[0].tall < owed[0].lines[0].tall,
     `Fire pressed twice in one spot, beneath the words of the line under Elemental Burst: rolled once, no row moving at any frame until its roll was made (${JSON.stringify(talls)})`)
+  // Cast again, and its damage rolled from its number, which asks which kind first (item 204).
+  const { request: again } = await cast()
+  await fire.waitFor({ timeout: 20_000 })
+  await panel.getByRole('button', { name: 'Elemental Burst damage, 3d6' }).click()
+  const kinds = page.getByRole('menu', { name: 'Elemental Burst 3d6' })
+  const { request: cold, made: rolled } = await sent(() => kinds.getByRole('menuitem', { name: 'Roll Cold damage' }).click(), "the burst's cold damage")
+  const roll = MIDI ? midi.made.at(-1).damageRolls?.[0] : madeFor(cold.id)?.rolls[0]
+  check(cold.kind === 'damage' && cold.payload.use === again.id && same(cold.payload.types, ['cold']) && rolled.status === 'done' && roll?.options.type === 'cold',
+    `cast again, its number asks which kind first, and the cold chosen there is what the game rolls (${JSON.stringify([cold.payload.types, roll?.options.type])})`)
   await forget('burst')
 }
 

@@ -104,33 +104,40 @@ describe('components/theme-toggle', () => {
   })
 
   it.each([
-    ['Right', 'light', '{ArrowRight}', 'Dark'],
-    ['Down', 'light', '{ArrowDown}', 'Dark'],
-    ['Right, wrapping', 'system', '{ArrowRight}', 'Light'],
-    ['Left', 'dark', '{ArrowLeft}', 'Light'],
-    ['Up', 'dark', '{ArrowUp}', 'Light'],
-    ['Left, wrapping', 'light', '{ArrowLeft}', 'System'],
-  ])(
-    'chooses with %s the next theme, and moves focus to it',
-    async (_, from, key, to) => {
-      const user = userEvent.setup()
-      saved(from)
-      render(<Between />)
-      const chosen = screen.getByRole('radio', { checked: true })
+    ['Right the next theme', 'light', '{ArrowRight}', 'Dark'],
+    ['Down the next theme', 'light', '{ArrowDown}', 'Dark'],
+    [
+      'Right the next, wrapping to the first',
+      'system',
+      '{ArrowRight}',
+      'Light',
+    ],
+    ['Left the one before', 'dark', '{ArrowLeft}', 'Light'],
+    ['Up the one before', 'dark', '{ArrowUp}', 'Light'],
+    [
+      'Left the one before, wrapping to the last',
+      'light',
+      '{ArrowLeft}',
+      'System',
+    ],
+  ])('chooses with %s, and moves focus to it', async (_, from, key, to) => {
+    const user = userEvent.setup()
+    saved(from)
+    render(<Between />)
+    const chosen = screen.getByRole('radio', { checked: true })
 
-      await user.click(screen.getByRole('button', { name: 'Before' }))
-      await user.tab()
-      expect(chosen).toHaveFocus()
-      await user.keyboard(key)
+    await user.click(screen.getByRole('button', { name: 'Before' }))
+    await user.tab()
+    expect(chosen).toHaveFocus()
+    await user.keyboard(key)
 
-      expect(setTheme).toHaveBeenCalledTimes(1)
-      expect(setTheme).toHaveBeenCalledWith(to.toLowerCase())
-      expect(radio(to)).toHaveFocus()
-      expect(radio(to)).toBeChecked()
-      expect(chosen).not.toBeChecked()
-      expect(stops()).toEqual([to])
-    },
-  )
+    expect(setTheme).toHaveBeenCalledTimes(1)
+    expect(setTheme).toHaveBeenCalledWith(to.toLowerCase())
+    expect(radio(to)).toHaveFocus()
+    expect(radio(to)).toBeChecked()
+    expect(chosen).not.toBeChecked()
+    expect(stops()).toEqual([to])
+  })
 
   it('keeps an arrow from scrolling the page, and leaves other keys be', () => {
     render(<ThemeToggle />)

@@ -45,9 +45,102 @@ so an item from it is named with its number when it was built, which may since b
   could see a party in Foundry no longer can, the journal that the Gamemaster has open in the app
   says so, and can only be read. Now and then it said so but went on offering New note, Edit and
   Delete, which the app then refused, until something in the journal changed; and once a player
-  could see the party again, it could stay read only just as long. A party with no journal yet can
-  still be shown as it was, where that changed while Foundry and the app were out of touch. With any
-  module. (app, item 206)
+  could see the party again, it could stay read only just as long. The same goes where that changed
+  while Foundry and the app were out of touch. With any module. (app, item 206)
+- **Someone who keeps playing stays signed in.** A sign-in could end 30 days after it was made,
+  however often its pages were opened: opening one moved its end in the app's database, and never in
+  the browser. Now the first thing that a table's page asks the app moves both on, 30 days from
+  then, at most once a day. So a player who opens their character once a week isn't asked to sign in
+  again a month later. Opening the list of characters or the campaigns page alone moves nothing.
+  Someone signed in from before may be asked to sign in once more, where their 30 days run out
+  before they next open a table. With any module. (app, v1.x's item 4, item 88 before)
+- **Signing in brings a player back to the character they were opening.** Sent to Sign in from a
+  character's page, or found signed out while it was open, they came back to the list of their
+  characters, where a party's page already brought them back to the party. Where whoever signs in
+  there can't open that character, as on a shared tablet, or it was removed, the page says "This
+  character isn't open here." and leads to their own list, in place of a bare 404 with nothing to
+  press. With any module. (app, with v1.x's item 4)
+- **A character renamed in Foundry has its new name for its player too:** in their list of
+  characters, on its own page and in the words about a loan, once the page is loaded again. It kept
+  the name that it had as it was chosen. One renamed before this has its new name the next time that
+  the character changes in Foundry, or that Foundry is loaded. With any module. (app, item 206)
+- **A row asks which kind of damage it is, before it rolls what a hit or a use owes.** Where the
+  player chooses the kind, as for the 2024 Chromatic Orb, Spirit Guardians or Divine Spark, or a
+  weapon under Shillelagh or True Strike, the toast and the tray had a button for each kind, but the
+  row's own number, its save and its Cast or Use rolled the kind used last, or the first, without a
+  word, and it couldn't be rolled again from the app as another kind. The same dice in the row's
+  description were rolled apart, as no kind, and the damage stayed owed. Now each of these rolls
+  what's owed and opens a menu of the kinds first, where it was pressed, and so do a right-click's
+  Roll maximum damage and Modify damage…, the latter once its dice are set, with no kind named
+  before then. Dice in a description that name just one of the kinds are rolled as that at once.
+  Closed with nothing chosen, it's still owed. Where there is one kind, it's rolled at once, as
+  before. Where a row has two rolls or more that each offer kinds to choose from, which none in
+  dnd5e's own packs has, one choice is for all of them where they offer the same kinds, as a
+  homebrew Chaos Bolt's 2d8 + 1d6 do, and for the same dice in its description where they're written
+  as one roll. Where they offer different kinds, its number asks for the first's alone, as the tray
+  does, and the dice in its description are still rolled as they're written. With any module; the
+  dice in a description, with module 0.36.0 or newer. (app, item 204)
+- **A menu stays where it was opened once its row has gone.** Where the last of an item was used, or
+  a held spell ended, while a menu stood open at its number, the menu jumped to the screen's top
+  left corner, away from the finger. With any module. (app, with item 204)
+- **A critical hit isn't offered where the game can't be asked for one.** After a hit, with Foundry
+  closed or "Send to the table" turned off since, a right-click on the damage's number offered "Roll
+  critical damage", and rolled it plain, as only the game knows whether the hit was one. It's no
+  longer offered there; the highest and the dice changed still are. With any module. (app, item 204)
+- **A held spell's later roll isn't made once its spell has ended.** While a character concentrates
+  on a spell such as Call Lightning, its later rolls spend no slot, and a list of targets or a menu
+  opened for one goes on saying so. Where the concentration ended in Foundry while it stood open,
+  the use that it then made cast the spell anew and spent a slot. Now nothing is sent, and the tray
+  says "Not used at the table: that concentration has already ended". A part that never spends a
+  slot, such as what a spell does as it ends, is still made. The second or so before the page hears
+  that the spell has ended is as it was. With module 0.61.0 or newer. (app, item 203)
+- **A spell or feature pressed as the game stopped taking them says that it wasn't used, and why.**
+  Chosen from a list of targets or a menu that stood open as the Gamemaster turned them off, or as
+  Foundry closed, it left its name alone in the tray, as if it had been cast. With any module. (app,
+  item 205)
+- **A party's panel, an open journal and a companion's tab say truly whether they've lost the app.**
+  A party's side panel went on showing what it had without a word, and on a phone it covers the
+  page's own header; a journal went on saying "Up to date with Foundry", or "Synced". Both now say
+  "Reconnecting" until they're read again: the panel in place of "Primary party" or "Party", and the
+  journal in place of the words that say it's up to date, so that nothing under either moves. An
+  open journal is read again as soon as the page under it is. The journal's header keeps room for
+  it, so on a narrow phone, or with a longer party's name, it may be a line taller than it was. And
+  with a companion's tab open, the page stops saying it as soon as it does on the character's own
+  tab, where it could go on for half a minute more. With any module. (app, item 211)
+- **A note's Save keeps its place where the note is refused.** Someone on a keyboard or a screen
+  reader who saved a note or a chapter while the app couldn't be reached lost their place on the
+  page, as Save was switched off while it was sending. Now focus stays on it. And Ctrl+Enter held
+  down in a note, or Enter in a chapter's title, sends it once, where each repeat sent it again as
+  soon as the one before had failed; and Enter held on New note or Edit no longer goes on to type
+  blank lines in the note. With any module. (app)
+- **A party hidden from a player in Foundry, then shown to them again, comes back by itself,** on an
+  open page or panel, within half a minute, or at once as they come back to it. It said "This party
+  sheet isn't available" until the page was loaded again. Notes deleted or hidden meanwhile aren't
+  seen again as it does. With any module. (app, item 206)
+- **A tap on a creature as its page loads chooses that creature.** Where a character has a companion
+  or a summoned creature, the row over the sheet was drawn with their names, which turned to
+  portraits under the finger, so that the first tap could be lost, or choose the one beside it. Now
+  the row's place is empty for a moment, and it's first seen as it stays. A press with the mouse on
+  a picture that then fails to load, or on initials that a new picture then takes the place of,
+  chooses its creature too. With any module. (app, item 167)
+- **Enter held down presses a button of the sheet once.** A held key repeats, and each repeat cast
+  the spell again, a slot each time, or opened a row and closed it. A number's plus and minus still
+  count on while the key is held. With any module. (app, item 201)
+- **An enchantment's switch says what the sheet says once its tab is come back to.** A Flame
+  Tongue set alight by its switch, then put out in some other way, was On again after another tab
+  had been opened, and a press then asked the game to end what had already gone. With any module.
+  (app, item 199)
+- **Wild Shape's bar keeps to two or three lines on a phone.** Its button says "Return" there, and
+  no longer whom to: a long name made the bar three times as tall, or ran off the screen. The
+  question that it opens still says the name, and so does the button to a screen reader. With the
+  browser's text twice as large, the button takes a line of its own, where it covered the form's
+  words. With any module. (app, item 200)
+- **Damage and healing buttons can be read under the pointer.** Their red or green grew deeper
+  there, until the words on it were hard to read. Now it stays as it is, with a ring around it, in
+  the tray, in the rows and in descriptions. With any module. (app, item 205)
+- **A use that the game refuses for its targets says what's true where none was chosen.** It said "a
+  target can’t be picked, or there are too many"; now it says "it had no target, too many, or one
+  that can’t be picked". With any module. (app, item 185)
 
 ### Enhancements
 
@@ -76,44 +169,52 @@ so an item from it is named with its number when it was built, which may since b
   questions now cost the app's database far less, so that an evening mostly takes fewer calls to it
   than before, though many more are asked. With any module; a page left open from before has to be
   loaded again once. (app, item 106)
+- **Dice in a feature's text roll what its number has grown to.** A feature's text goes on saying
+  the dice that it had at first: the 1d6 in Sneak Attack's rolled 1d6 at every level. Pressed now,
+  they ask whether to use the feature or to roll its number's dice alone, as a cantrip's have since
+  v0.63.0, and which kind of damage where the player chooses it and the text names none. While
+  nothing goes to the table, dice whose kind the player chooses are rolled as they're written, as
+  before. A smaller roll beside a bigger one in the same text is rolled as it's written, and so are
+  the dice of a leveled spell or an item, whose fewer dice can be another roll altogether. Help says
+  it of features too. With module 0.36.0 or newer. (app, item 195)
 
 ### Maintenance
 
-- **End-to-end checks.** `guests` goes from 57 to 58: with the lent Thorin's table open on his own
-  player's page alone, and his guest's own never noted open, Foundry is told within 25 seconds of
-  that page's closing that nobody has Thorin open, by the fetch the app holds then. The rest keep
-  their counts, and hold the pages to the new pace. A page asks each second now, so in `alone` and
-  `transfers` a sheet that comes soon no longer proves that the page read its table again as it
-  heard the game's answer: `table-reads.mjs`, new, for both, watches the reads that the page makes
-  and the waits it sets. `quiet` puts a player's leaving 16 minutes back, where it was three.
-  `endturn`, whose toast stands for 8 seconds, leaves room under the app's 20 rolls a minute for its
-  Undo alone, as on a quicker page it came to wait for more room than it needed until the toast had
-  gone. `partynotes` waits for the Gamemaster's journal to say that it's read only, as Foundry tells
-  of a party and its journal in two posts. `uses` opens a row's menu again until the entry it wants
-  can be pressed, as it did for two spells and now does for a third: the page may draw the new sheet
-  before it has heard the game's answer, and greys the entry until it has. `constant`, `party`,
-  `notesorder`, `partynotes` and, in two checks, `transfers` give a change two seconds less to show.
-  `e2e/README.md` still counts 64 suites and 152 runs. At the landing, on a fresh build of 6ae0251
-  with the module at cb10cec, v0.63.0's, all 152 runs met their counts in one pass of 79 minutes.
-  (app, item 106)
-- **Jest tests.** New for item 106: `table-check.test.ts`, that a page is told in one statement that
-  nothing is new, that each thing it's compared by, changed alone, tells it otherwise, and that
-  nobody without the right to look is told anything; `bridge-look.test.ts`, what a held fetch's one
-  statement sees, and that the claims it goes before are made unasked at first and every ten
-  minutes; `table.counts.test.ts`, that a table's whole read asks only for what its campaign has,
-  over a database that counts its own rows, so that a count that missed something would show;
-  `table-query.test.ts`, what a page says of itself as it asks; `use-chat-place.test.ts`, how far
-  the chat was read, saved at most once a minute and never put back; `page-polls.integration`, that
-  the table, a companion's pane, a party's sheet and the journal each give up on a question whose
-  answer doesn't come; and `held-fetch.integration`, Foundry's pages and the fetch the app holds for
-  each, as one is loaded again and as the campaign passes between Gamemasters. `lifecycle.test.ts`
-  gains that a page hears what became of its roll where every answer is slow to come, and after its
-  phone has slept, and still says in time that a roll was lost where no answer ever comes. The
-  routes golden's snapshot reads 16 of its 141 cases otherwise, on purpose, only in what each asks
-  of the database: no status, header or body changed. The storage golden's has the campaign's
-  version move with the two rows that the Gamemaster writes, and the wire golden's the new pace. In
-  all, 485 suites and 13,242 tests, where v0.63.0 had 478 and 13,073, the snapshots 617 as before.
-  (app, items 106 and 206)
+- **End-to-end checks, batch 18.** `guests` goes from 57 to 58: with the lent Thorin's table open on
+  his own player's page alone, and his guest's own never noted open, Foundry is told within 25
+  seconds of that page's closing that nobody has Thorin open, by the fetch the app holds then. The
+  rest keep their counts, and hold the pages to the new pace. A page asks each second now, so in
+  `alone` and `transfers` a sheet that comes soon no longer proves that the page read its table
+  again as it heard the game's answer: `table-reads.mjs`, new, for both, watches the reads that the
+  page makes and the waits it sets. `quiet` puts a player's leaving 16 minutes back, where it was
+  three. `endturn`, whose toast stands for 8 seconds, leaves room under the app's 20 rolls a minute
+  for its Undo alone, as on a quicker page it came to wait for more room than it needed until the
+  toast had gone. `partynotes` waits for the Gamemaster's journal to say that it's read only, as
+  Foundry tells of a party and its journal in two posts. `uses` opens a row's menu again until the
+  entry it wants can be pressed, as it did for two spells and now does for a third: the page may
+  draw the new sheet before it has heard the game's answer, and greys the entry until it has.
+  `constant`, `party`, `notesorder`, `partynotes` and, in two checks, `transfers` give a change two
+  seconds less to show. `e2e/README.md` still counts 64 suites and 152 runs. At the landing, on a
+  fresh build of 6ae0251 with the module at cb10cec, v0.63.0's, all 152 runs met their counts in one
+  pass of 79 minutes. (app, item 106)
+- **Jest tests, batch 18.** New for item 106: `table-check.test.ts`, that a page is told in one
+  statement that nothing is new, that each thing it's compared by, changed alone, tells it
+  otherwise, and that nobody without the right to look is told anything; `bridge-look.test.ts`, what
+  a held fetch's one statement sees, and that the claims it goes before are made unasked at first
+  and every ten minutes; `table.counts.test.ts`, that a table's whole read asks only for what its
+  campaign has, over a database that counts its own rows, so that a count that missed something
+  would show; `table-query.test.ts`, what a page says of itself as it asks;
+  `use-chat-place.test.ts`, how far the chat was read, saved at most once a minute and never put
+  back; `page-polls.integration`, that the table, a companion's pane, a party's sheet and the
+  journal each give up on a question whose answer doesn't come; and `held-fetch.integration`,
+  Foundry's pages and the fetch the app holds for each, as one is loaded again and as the campaign
+  passes between Gamemasters. `lifecycle.test.ts` gains that a page hears what became of its roll
+  where every answer is slow to come, and after its phone has slept, and still says in time that a
+  roll was lost where no answer ever comes. The routes golden's snapshot reads 16 of its 141 cases
+  otherwise, on purpose, only in what each asks of the database: no status, header or body changed.
+  The storage golden's has the campaign's version move with the two rows that the Gamemaster writes,
+  and the wire golden's the new pace. In all, 485 suites and 13,242 tests, where v0.63.0 had 478 and
+  13,073, the snapshots 617 as before. (app, items 106 and 206)
 - **Docs for v0.64.** Batch 18's plan is in `docs/plans/batch-18/`: what an evening costs and what
   was chosen, the two stages built, with dated lines for what was built otherwise, and the third,
   Ably, which waits. `e2e/README.md` says how `table-reads.mjs` judges a page's reads. README.md's
@@ -125,6 +226,64 @@ so an item from it is named with its number when it was built, which may since b
   waiting until enough tables play. v1.x's quick wins say which of them are done and what's left,
   item 206 which of its misses were mended and which are new, and "Found while building Batch 18",
   new, has items 210 to 213, what the reviews of the batch left. (app)
+- **End-to-end checks, batch 24.** Ten suites gain checks. `uses` goes from 238 to 241, and to 239,
+  157 and 228 with `MIDI=1`, module 0.42.0 and module 0.59.0: Chromatic Orb's number, still owed,
+  asks its kind, and closed with none chosen rolls nothing; the dice in its description, once it
+  hits again, ask it too, and are rolled as the kind chosen; and so is Elemental Burst's number,
+  cast again (item 204). `links` goes from 141 to 143: a feature's dice in its text, whose number
+  has grown past them, and Enter held down on a row's number, which casts it once (items 195 and
+  201). `summons` goes from 82 to 83, and to 73 and 82 with `MIDI=1` and `DND5E6=1`: a held spell's
+  list of targets left open as its concentration ends in Foundry, and Use, which sends nothing (item
+  203). `signin` goes from 18 to 21: a player back at their character once signed in again, a page
+  drawn leaving their sign-in's end where it was, and the first thing the page asks moving it on, in
+  the database and in the browser together (v1.x's item 4). `sync` goes from 62 to 64: a character
+  renamed in Foundry, and one whose name here was already old. `party` goes from 64 to 67 and
+  `notes` from 123 to 125: what a party's panel and an open journal say while the app can't be
+  reached, the journal's header no taller for it at 360 px. `partynotes` goes from 58 to 61: a party
+  hidden, then shown again, on a page never loaded again, and an open journal that follows a hello
+  alone. `constant` goes from 25 to 29 in its plain, `MIDI=1` and `DND5E6=1` runs, the creatures'
+  row as its page loads (item 167), and `wildshape`'s first run from 111 to 113, Wild Shape's bar on
+  a phone (item 200), at 320 px too as its button says "Returning…". `guests` looks for the new
+  words of a character that isn't open to someone, and `notesoffline` for where focus is once a note
+  is refused. `uses`' world has the reader of descriptions that the other worlds have, so that its
+  log holds no failure of its own (item 166). `player-pace.mjs` measures what slides in where it
+  comes to rest: `givetake`'s run with module 0.50.0 often pressed Give in a party's panel within
+  half a second of the row that had opened it, 14 px away, where the sheet takes no second tap.
+  `cookbook`'s last part waits for the book left open on the phone, which reads it every 15 seconds,
+  to have the new link: read last with the old link revoked and dishes off, it had no button to
+  measure. `e2e/README.md` counts 64 suites and 152 runs, as before, and two known load races where
+  it had three. At the landing, on a fresh build of 1770f15 with the module at cb10cec, v0.63.0's,
+  all 152 runs met their counts, in two parts, 59 runs and then 93, as the machine restarted between
+  them. (app)
+- **Jest tests, batch 24.** Any test may take 20 seconds, where it had 5, so that a busy machine
+  fails none for being slow; the six suites that had asked for as much no longer need to (items 170
+  and 193). New: `campaign-events.names.test.ts`, that a rename, however Foundry tells of it,
+  reaches the player's copy of the name after the event is saved, and that nothing is written where
+  it's the same; `owed-kinds.integration`, each way that a row rolls what it owes, where its player
+  chooses the kind; `use-no-repeat.test.tsx`, what a held Enter presses and what it doesn't; and
+  `read-description.test.ts`, the dice and links found in a description. Among those that gain
+  cases: `session.test.ts`, which reader of who is signed in moves its end on;
+  `later-rolls.integration`, a held spell's later part whose spell has ended;
+  `text-rolls.integration` and `row-link.test.ts`, a feature's fewer dice; `described-row.test.ts`,
+  a row of two rolls whose kinds are chosen; `roll-menu.test.tsx`, a menu whose row has gone;
+  `note-editor.test.tsx`, a note that's refused and a key held down; `party-sheet.integration`, a
+  party hidden and shown again; and `use-companion-view.test.tsx`, a companion's tab as its table
+  comes back. The tests of the arrow keys that choose a theme, a chip or where roll results show say
+  in their titles where each key goes (item 165), and one of lending waits for the page's redraw
+  (item 107). The routes golden's snapshot has the way back to a character's page, and the words
+  golden's has the refusal's new words and three reasons more, all on purpose. In all, 489 suites
+  and 13,441 tests, where batch 18 had 485 and 13,242, and 617 snapshots. (app)
+- **ESLint holds each kind of code to its own reader of who is signed in.** Only a Route Handler
+  moves a sign-in's end on: a page can't tell the browser of it, and a Server Action leaves it. So a
+  page, a Route Handler and a Server Action each have a reader of their own, and naming another's is
+  refused. (app, with v1.x's item 4)
+- **Prettier passes on the whole tree.** Five files are laid out as it writes them. It leaves out
+  the module's fixture, which the module's own script writes in one line, and CLAUDE.md, the owner's
+  own rules. (app, item 164)
+- **Docs, batch 24.** Its plan is in `docs/plans/batch-24/`, with dated lines for what was built
+  otherwise. ROADMAP.md gains nine more checks to make at the table, 9 to 17; what the batch mends
+  reads as done and what's left of it as what's left; and "Found while building Batch 24", new, has
+  items 214 to 218. (app)
 
 ## v0.63.0 — 2026-12-25
 

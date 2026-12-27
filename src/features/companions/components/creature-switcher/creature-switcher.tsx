@@ -14,6 +14,7 @@ import { EdgeFades } from '@/components/edge-fades/edge-fades'
 import { SWITCH_TAB, SWITCH_TAB_OFF, SWITCH_TAB_ON } from '@/constants/buttons'
 import { useSwitcherLayout } from '@/features/companions/hooks/use-switcher-layout'
 import { describe, shownName } from '@/features/companions/utils'
+import { useHydrated } from '@/hooks/use-hydrated'
 import { useImageFallback } from '@/hooks/use-image-fallback'
 import { tintOf } from '@/utils/companion-row'
 import { modifierHeld } from '@/utils/held-keys'
@@ -28,10 +29,12 @@ import type { SeatRole } from '@/types/seats'
  * every tab fits the row, and once they would overflow, avatars, the chosen one still a tab with
  * its name and kind icon. Whether they fit is measured on a hidden copy of the tabs, each drawn at
  * its widest, chosen and with a news dot, so that the mode depends only on the creatures and the
- * row's width, never on which is chosen or what news comes. Avatars that still overflow scroll
- * inside the row, with a fade at each edge a tab runs past; the chosen one is kept in view, clear
- * of them. Left and Right move between them, wrapping, and Home and End go to the first and last:
- * focus moves first, then the creature is chosen.
+ * row's width, never on which is chosen or what news comes. The server, which can't measure, draws
+ * tabs: until the page has hydrated they keep the row's room, unseen and out of a finger's reach,
+ * so that the row is first seen as it stays, and no tap lands on a tab about to move (ROADMAP item
+ * 167). Avatars that still overflow scroll inside the row, with a fade at each edge a tab runs
+ * past; the chosen one is kept in view, clear of them. Left and Right move between them, wrapping,
+ * and Home and End go to the first and last: focus moves first, then the creature is chosen.
  * @param mounted - The creatures whose panes are mounted, which their tabs control.
  * @param character - The character's name, for the companions' descriptions.
  * @param role - The seat's, for whose game a gone companion has left.
@@ -57,6 +60,7 @@ export function CreatureSwitcher({
 }>) {
   const { box, ghost, row, avatars, fades, measureFades, tabOf } =
     useSwitcherLayout(creatures, chosen)
+  const hydrated = useHydrated()
   // The outer element, the layout's own, handed to whoever drew the row as it's drawn.
   useLayoutEffect(() => {
     ref?.(box.current)
@@ -104,6 +108,7 @@ export function CreatureSwitcher({
         className={clsx(
           'flex overflow-x-auto px-3 py-1.5 md:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
           avatars ? 'gap-1' : 'gap-1.5',
+          !hydrated && 'invisible',
         )}
       >
         {creatures.map(creature => {
@@ -286,7 +291,9 @@ function AvatarFace({
  * it has none or it won't load, always over the card, so that their tint reads the same on a
  * chosen tab: the character's in the accent, a companion's in a tint by its name, and a gone one's
  * muted, never dimmed, as its badge and description say it's gone. From module 0.54.0, ringed in
- * dashes for a constant companion on no scene, in place of its border.
+ * dashes for a constant companion on no scene, in place of its border. Either leaves a press to its
+ * tab: a portrait that won't load goes as its initials come, and they as a new one does, and a
+ * mouse's press begun on what has gone is no click (ROADMAP item 167).
  * @param self - The character's own.
  * @param dashed - A constant companion on no scene.
  */
@@ -319,7 +326,7 @@ function CreatureAvatar({
         src={portrait}
         alt=''
         className={clsx(
-          'shrink-0 rounded-full object-cover object-top',
+          'pointer-events-none shrink-0 rounded-full object-cover object-top',
           ring,
           size,
           gone && 'opacity-60',
@@ -336,7 +343,10 @@ function CreatureAvatar({
   return (
     <span
       aria-hidden
-      className={clsx('flex shrink-0 rounded-full bg-card', dashed && ring)}
+      className={clsx(
+        'pointer-events-none flex shrink-0 rounded-full bg-card',
+        dashed && ring,
+      )}
     >
       <span
         className={clsx(

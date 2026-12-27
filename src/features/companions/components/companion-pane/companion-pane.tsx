@@ -17,7 +17,7 @@ import { megabytes } from '@/utils/format-amount'
 import { seatWords } from '@/utils/seat-words'
 import type { TableSeat } from '@/types/character'
 import type { SheetWithheld } from '@/types/sending-stone'
-import type { CreatureFacts, RowCompanion } from '@/types/table'
+import type { Connection, CreatureFacts, RowCompanion } from '@/types/table'
 
 /**
  * The box of a note under a companion's sheet's tabs: that it's gone, on no scene, or on another. A
@@ -45,6 +45,8 @@ const NOTE =
  * @param shown - Whether it's the pane shown.
  * @param version - The campaign's version, as the table has it: the pane is read at once as the
  *   table hears of a later one.
+ * @param tableConnection - Whether the table can be read, by its own poll alone: the pane is read
+ *   at once as it can be again.
  * @param switcher - The companions' row of tabs above it.
  * @param gone - Whether the row marks it gone.
  * @param manualDice - The character's own way of typing in their dice, which a companion's follow.
@@ -56,6 +58,7 @@ export function CompanionPane({
   character,
   shown,
   version,
+  tableConnection,
   switcher = null,
   gone,
   onPending,
@@ -71,6 +74,7 @@ export function CompanionPane({
   character: string
   shown: boolean
   version: number
+  tableConnection?: Connection
   switcher?: HTMLElement | null
   gone: boolean
   onPending?: (pending: boolean) => void
@@ -102,7 +106,7 @@ export function CompanionPane({
     gone: lost,
     connection,
     readAgain,
-  } = useCompanionView(api, { active: shown, version })
+  } = useCompanionView(api, { active: shown, version, tableConnection })
   const left = gone || lost || view?.connected === false
   // What a companion still its character's has made in the game; nothing once it's left.
   const live = left ? undefined : view

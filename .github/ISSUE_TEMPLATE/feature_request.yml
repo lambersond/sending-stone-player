@@ -1,6 +1,6 @@
 name: Feature request
 description: An idea for the Sending Stone app.
-labels: ["enhancement"]
+labels: ['enhancement']
 body:
   - type: markdown
     attributes:

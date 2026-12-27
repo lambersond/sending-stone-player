@@ -35,21 +35,28 @@ function queryOf(view: CompanionView | undefined): URLSearchParams {
  * unless a read is on its way: so it shows the change soon after its table does, a few seconds at
  * most, though it asks less often by itself.
  * While the server can't be reached it says it's reconnecting, and backs off as the table's poll
- * does, until the browser finds its network again. A sheet left out is the one the pane has
- * already. Once its API answers 404, the companion is no longer the seat's character's, or the
- * seat's own: it's gone, and asked for no more, its last view kept with nothing to roll and not
- * connected. A 404 or a 401 is the server's answer, so neither leaves it reconnecting. While it's
- * shown, as a roll the game answered ends (ROADMAP item 39), `readAgain` reads it at once, or as
- * soon as a read on its way has come, and once more a moment later, as the character's table is
- * read.
+ * does, until the browser finds its network again, when it's read at once unless a question is on
+ * its way; or until its table is answered again (ROADMAP item 211), when a question of its own that
+ * still hangs is given up for a new one. Either way its waits start over. A sheet left out is the
+ * one the pane has already. Once its API answers 404, the companion is no longer the seat's
+ * character's, or the seat's own: it's gone, and asked for no more, its last view kept with nothing
+ * to roll and not connected. A 404 or a 401 is the server's answer, so neither leaves it
+ * reconnecting. While it's shown, as a roll the game answered ends (ROADMAP item 39), `readAgain`
+ * reads it at once, or as soon as a read on its way has come, and once more a moment later, as the
+ * character's table is read.
  * @param api - The companion's API base: the seat's own API and `/companions/<key>`.
  * @param active - Whether its pane is the one shown.
  * @param version - The campaign's version, as its table's view has it, which the pane's own view
  *   goes by too.
+ * @param tableConnection - Whether its table's own poll reaches the server; left out, as if it did.
  */
 export function useCompanionView(
   api: string,
-  { active, version }: { active: boolean; version: number },
+  {
+    active,
+    version,
+    tableConnection = 'live',
+  }: { active: boolean; version: number; tableConnection?: Connection },
 ): {
   view?: CompanionView
   gone: boolean
@@ -67,16 +74,35 @@ export function useCompanionView(
   const { readAgain, pace } = useReadAgain()
   // Reads it at once while the poll waits for its next read; nothing while no poll runs.
   const readAtOnce = useRef(() => {})
+  // How many times its table has been answered again after it couldn't be: each starts the poll
+  // below over, which gives up a question on its way and asks at once.
+  const [tableBack, setTableBack] = useState(0)
+  const [tableWas, setTableWas] = useState(tableConnection)
+  // The last of those that the pane was answered after, or that came while it was hidden.
+  const answeredAfter = useRef(0)
+  if (tableConnection !== tableWas) {
+    setTableWas(tableConnection)
+    if (tableConnection === 'live') setTableBack(tableBack + 1)
+  }
 
   useEffect(() => {
     // After the first answer, asked only while shown.
-    if (stopped.current || (!active && answered.current)) return
+    if (stopped.current || (!active && answered.current)) {
+      answeredAfter.current = tableBack
+      return
+    }
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
+    // How many times its table has been answered again since the pane was: what's asked first now
+    // may take as long as after as many failures. Where every answer is slow, the table is given up
+    // on and answered over and over, which starts this over each time: in a first question's usual
+    // time, or in a second's, the pane's would never come.
+    let patience = tableBack - answeredAfter.current
 
     const poll = async () => {
-      const question = questionSignal(controller.signal, failures)
+      const question = questionSignal(controller.signal, patience || failures)
+      patience = 0
       try {
         const query = queryOf(held.current).toString()
         const response = await fetch(
@@ -111,6 +137,7 @@ export function useCompanionView(
           setView(kept)
         }
         failures = 0
+        answeredAfter.current = tableBack
         setConnection('live')
       } catch {
         // The pane went; or unreachable for now: asked again, later each time.
@@ -160,10 +187,10 @@ export function useCompanionView(
       document.removeEventListener('visibilitychange', onVisibilityChange)
       globalThis.removeEventListener('online', onOnline)
     }
-  }, [api, active, pace])
+  }, [api, active, pace, tableBack])
 
-  // The table has heard of a change the pane hasn't. As the pane mounts or is shown, the poll above
-  // is reading it already.
+  // The table has heard of a change the pane hasn't. As the pane mounts or is shown, or its table
+  // is answered again, the poll above is reading it already.
   useEffect(() => {
     if (active && version > (held.current?.version ?? 0)) readAtOnce.current()
   }, [active, version])

@@ -285,7 +285,7 @@ describe('components/notes/note-editor', () => {
       expect(save()).toBeDisabled()
     })
 
-    it('is disabled, with a spinner, while it’s saving', async () => {
+    it('sends nothing more, with a spinner, while it’s saving, but keeps its focus, as what’s sent may be refused', async () => {
       const user = userEvent.setup()
       let answer: ((answered: NoteWriteAnswer) => void) | undefined
       const onSave = jest.fn(
@@ -296,12 +296,16 @@ describe('components/notes/note-editor', () => {
       )
       render(<Harness initial={draftOf({ title: 'Wolves' })} onSave={onSave} />)
       await user.click(save())
-      expect(save()).toBeDisabled()
+      // Off, a browser would take its focus from it.
+      expect(save()).toBeEnabled()
+      expect(save()).toHaveAttribute('aria-disabled', 'true')
       expect(save().querySelector('svg')).toHaveClass(
         'motion-safe:animate-spin',
       )
+      await user.click(save())
+      expect(onSave).toHaveBeenCalledTimes(1)
       await act(async () => answer?.({ ok: true }))
-      expect(save()).toBeEnabled()
+      expect(save()).not.toHaveAttribute('aria-disabled')
     })
 
     it('holds its fields still, with Cancel off, till what was sent is answered, the mark in the draft', async () => {
@@ -390,6 +394,16 @@ describe('components/notes/note-editor', () => {
       expect(onSave).not.toHaveBeenCalled()
     })
 
+    // The key that opened the editor, still held, would go on to the note and type blank lines.
+    it('stays in the title on an Enter held since before', () => {
+      render(<Harness initial={draftOf({ title: 'Wolves' })} />)
+      title().focus()
+      expect(fireEvent.keyDown(title(), { key: 'Enter', repeat: true })).toBe(
+        false,
+      )
+      expect(title()).toHaveFocus()
+    })
+
     it('goes back to Write on Enter in the title, from Preview', async () => {
       const user = userEvent.setup()
       render(<Harness initial={draftOf({ title: 'Wolves' })} />)
@@ -420,6 +434,26 @@ describe('components/notes/note-editor', () => {
         })
       })
       expect(onSave).toHaveBeenCalledTimes(1)
+    })
+
+    // Each repeat would send it again, as soon as the one before is refused.
+    it('takes Enter held down on Save as one press, and Ctrl+Enter held in the note', async () => {
+      const onSave = jest.fn(async (): Promise<NoteWriteAnswer> => ({
+        ok: false,
+        reason: 'network',
+      }))
+      render(<Harness initial={draftOf({ title: 'Wolves' })} onSave={onSave} />)
+      const keys = { key: 'Enter', ctrlKey: true }
+      fireEvent.keyDown(body(), keys)
+      await screen.findByRole('alert')
+      fireEvent.keyDown(body(), { ...keys, repeat: true })
+      expect(onSave).toHaveBeenCalledTimes(1)
+
+      // A browser presses the button it's on at each that isn't prevented.
+      expect(fireEvent.keyDown(save(), { key: 'Enter' })).toBe(true)
+      expect(fireEvent.keyDown(save(), { key: 'Enter', repeat: true })).toBe(
+        false,
+      )
     })
 
     it('doesn’t save on Ctrl+Enter while composing, nor while Save is disabled', () => {
@@ -1052,7 +1086,9 @@ describe('components/notes/note-editor, in the journal', () => {
       unmount()
       renderCard()
       await screen.findByRole('dialog', { name: 'My Journal' })
-      await waitFor(() => expect(save()).toBeDisabled())
+      await waitFor(() =>
+        expect(save()).toHaveAttribute('aria-disabled', 'true'),
+      )
       expect(title()).toHaveAttribute('readonly')
       expect(cancelButton()).toBeDisabled()
       await user.click(save())

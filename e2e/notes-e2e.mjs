@@ -13,7 +13,8 @@
 // reaches Bob's browser, 404s); the Gamemaster writing; Foundry's own edits, its rich-text editor, pages
 // added and deleted there, the journal deleted; the keyboard; every width in both themes; another
 // campaign's journal for the same character; unsafe HTML; the phone editor, and a keyboard's inset;
-// the sheet withheld and sent again with a note half written; a draft kept with the journal closed.
+// the sheet withheld and sent again with a note half written; a draft kept with the journal closed;
+// and what the journal's header says while the journal can't be read.
 // SKEW=033 with MODULE=module-0.33.0: no notes in the hello, notes kept and waiting, and no note
 // command handed over. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
 // ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
@@ -530,6 +531,33 @@ part('5. preview')
   await button(form, 'Cancel').click()
   await button(alice.page.getByRole('dialog', { name: 'Discard your changes?' }), 'Discard').click()
   await form.waitFor({ state: 'detached' })
+}
+
+// =================================================================================================
+// 5b. Out of the app's reach (item 211)
+// =================================================================================================
+part('5b. out of reach')
+{
+  const NOTES = '**/api/characters/sheet-thorin/notes**'
+  const synced = header(dialog).getByText('Synced', { exact: true })
+  const lost = header(dialog).getByText('Reconnecting')
+  const size = alice.page.viewportSize()
+  // So wide, "Synced" would fit beside who sees it, and "Reconnecting" wouldn't: without the same
+  // room for both, the header grows by a line.
+  await resize(alice, 360, 780)
+  await synced.waitFor({ timeout: 15_000 })
+  const tall = () => header(dialog).evaluate(el => el.offsetHeight)
+  const was = await tall()
+  await alice.page.route(NOTES, route => route.abort())
+  await lost.waitFor({ timeout: 20_000 })
+  const now = await tall()
+  check(await synced.count() === 0 && now === was && await dialog.evaluate(el => el.scrollWidth - el.clientWidth) === 0,
+    `its questions cut off, the open journal's header says "Reconnecting" in place of "Synced", no taller for it at 360 px (${was}, then ${now})`)
+  await shootBoth(alice, 'journal-reconnecting')
+  await resize(alice, size.width, size.height)
+  await alice.page.unroute(NOTES)
+  await synced.waitFor({ timeout: 20_000 })
+  check(await lost.count() === 0, 'and "Synced" again once it\'s read again')
 }
 
 // =================================================================================================

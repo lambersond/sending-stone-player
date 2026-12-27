@@ -105,30 +105,52 @@ describe('components/character-sheet/use-picker/chip-row', () => {
   })
 
   it.each([
-    ['Right', 'Alpha', '{ArrowRight}', 'Charlie'],
-    ['Down', 'Alpha', '{ArrowDown}', 'Charlie'],
-    ['Right, wrapping', 'Delta', '{ArrowRight}', 'Alpha'],
-    ['Left', 'Charlie', '{ArrowLeft}', 'Alpha'],
-    ['Up', 'Charlie', '{ArrowUp}', 'Alpha'],
-    ['Left, wrapping', 'Alpha', '{ArrowLeft}', 'Delta'],
-  ])(
-    'chooses with %s the next chip that can be chosen, and moves focus to it',
-    async (_, from, key, to) => {
-      const user = userEvent.setup()
-      const onChoose = jest.fn()
-      const id = CHIPS.find(({ name }) => name === from)!.id
-      render(<Row initial={id} onChoose={onChoose} />)
-      await user.click(screen.getByRole('button', { name: 'Before' }))
-      await user.tab()
-      expect(chip(from)).toHaveFocus()
-      await user.keyboard(key)
-      expect(onChoose).toHaveBeenCalledTimes(1)
-      expect(chip(to)).toHaveFocus()
-      expect(chip(to)).toHaveAttribute('aria-checked', 'true')
-      expect(chip(from)).toHaveAttribute('aria-checked', 'false')
-      expect(stops()).toEqual([to])
-    },
-  )
+    [
+      'Right the next chip that can be chosen',
+      'Alpha',
+      '{ArrowRight}',
+      'Charlie',
+    ],
+    [
+      'Down the next chip that can be chosen',
+      'Alpha',
+      '{ArrowDown}',
+      'Charlie',
+    ],
+    ['Right the next, wrapping to the first', 'Delta', '{ArrowRight}', 'Alpha'],
+    [
+      'Left the nearest before it that can be chosen',
+      'Charlie',
+      '{ArrowLeft}',
+      'Alpha',
+    ],
+    [
+      'Up the nearest before it that can be chosen',
+      'Charlie',
+      '{ArrowUp}',
+      'Alpha',
+    ],
+    [
+      'Left the one before, wrapping to the last',
+      'Alpha',
+      '{ArrowLeft}',
+      'Delta',
+    ],
+  ])('chooses with %s, and moves focus to it', async (_, from, key, to) => {
+    const user = userEvent.setup()
+    const onChoose = jest.fn()
+    const id = CHIPS.find(({ name }) => name === from)!.id
+    render(<Row initial={id} onChoose={onChoose} />)
+    await user.click(screen.getByRole('button', { name: 'Before' }))
+    await user.tab()
+    expect(chip(from)).toHaveFocus()
+    await user.keyboard(key)
+    expect(onChoose).toHaveBeenCalledTimes(1)
+    expect(chip(to)).toHaveFocus()
+    expect(chip(to)).toHaveAttribute('aria-checked', 'true')
+    expect(chip(from)).toHaveAttribute('aria-checked', 'false')
+    expect(stops()).toEqual([to])
+  })
 
   it('leaves an arrow with Alt, Ctrl or Cmd held to the browser (item 152)', () => {
     const onChoose = jest.fn()

@@ -6,7 +6,7 @@ import { useHeld } from './use-held'
 import { profileName } from './utils'
 import { SwitchTrack } from '@/components/switch-track/switch-track'
 import { onItsWay } from '@/utils/lifecycle'
-import type { DamageModifiers } from '@/types/roll'
+import type { UsePress } from '../action-entry/types'
 import type { SheetAction, SheetEnchant } from '@/types/sending-stone'
 
 /**
@@ -24,7 +24,7 @@ export function EnchantSwitch({
 }: Readonly<{
   action: SheetAction
   enchant: SheetEnchant
-  onUse: (modifiers?: DamageModifiers) => void
+  onUse: UsePress
   /** Told as it's turned off (ROADMAP item 190). */
   onEnd?: () => void
 }>) {
@@ -34,22 +34,19 @@ export function EnchantSwitch({
   const pending = onItsWay(latest)
   // What the game left it as: on where it applied it, off where it ended it.
   const outcome = latest?.status === 'done' ? latest.enchantment : undefined
-  const told = outcome?.enchanted ?? undefined
-  let said: boolean | undefined
-  if (told) said = true
-  else if (outcome?.ended) said = false
-  const sheetOn = enchant.applied.length > 0
-  const on = useHeld(
-    said === undefined ? undefined : `${latest?.requestId}:${said}`,
+  const said = outcome?.enchanted || outcome?.ended ? outcome : undefined
+  const left = useHeld(
+    said && latest?.requestId,
     said,
-    sheetOn,
     JSON.stringify(enchant.applied),
   )
+  const told = left?.enchanted ?? undefined
+  const on = left ? !!told : enchant.applied.length > 0
   const [applied] = enchant.applied
   const effect = told?.effect ?? applied?.effect
-  const turn = () => {
+  const turn = (anchor: HTMLElement) => {
     if (!on) {
-      onUse()
+      onUse(anchor)
       return
     }
     if (!effect) return
@@ -72,7 +69,7 @@ export function EnchantSwitch({
       aria-label={actionTitle(action)}
       title={on ? 'On: tap to end it' : 'Off: tap to use it'}
       disabled={pending || (on && (!end || !effect))}
-      onClick={turn}
+      onClick={({ currentTarget }) => turn(currentTarget)}
       className='flex shrink-0 items-center rounded-lg p-1.5 transition-colors hover:bg-primary/5 disabled:opacity-40'
     >
       <SwitchTrack on={on} />

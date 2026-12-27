@@ -10,6 +10,7 @@ import {
   WAND_LEVELS,
 } from '@/mocks/sending-stone'
 import type { ActionRows, UseActions } from './types'
+import type { AttackSource } from '@/types/roll'
 import type {
   SheetAction,
   SheetSpell,
@@ -29,6 +30,20 @@ const plan = (count: number, faces: number, type = 'Radiant') => ({
     },
   ],
 })
+
+/**
+ * A roll of the game's plan whose player chooses its kind, such as 1d6 fire or cold: the game names
+ * the first all the same.
+ */
+const chosen = (formula: string, ...kinds: string[]) => {
+  const [number, faces] = formula.split('d').map(Number)
+  return {
+    formula,
+    type: kinds[0],
+    types: kinds.map(key => ({ key, label: key })),
+    dice: [{ faces, number }],
+  }
+}
 
 /** Sacred Flame as its character has it from 5th level, 2d8. */
 const sacredFlame = (fields: Partial<SheetAction> = {}): SheetAction =>
@@ -175,6 +190,7 @@ const DAMAGE: ActionRows['damage'] = {
   menuOf: jest.fn(),
   goesAlone: () => true,
   owes: () => false,
+  asksKind: () => false,
 }
 
 const USING: UseActions = { onUse: jest.fn(), sendsAlone: false }
@@ -195,8 +211,8 @@ const described = (action: SheetAction, fields: Partial<ActionRows> = {}) => {
   return describedRow(action, viewOf(action, rows), rows)
 }
 
-/** The game waiting for what an attack or a use of this item rolls. */
-const owing = (item: string, activity: string): ActionRows['damage'] => ({
+/** The game waiting for what this attack or use rolls. */
+const owing = ({ item, activity }: AttackSource): ActionRows['damage'] => ({
   ...DAMAGE,
   owes: source => source.item === item && source.activity === activity,
 })
@@ -214,8 +230,12 @@ describe('describedRow, what a press does', () => {
       verb: 'Cast',
       name: 'Burning Hands',
     })
-    if (press.kind === 'asks') press.onUse()
-    expect(USING.onUse).toHaveBeenCalledWith(burningHandsAction())
+    if (press.kind === 'asks') press.onUse(document.body)
+    expect(USING.onUse).toHaveBeenCalledWith(
+      burningHandsAction(),
+      document.body,
+      undefined,
+    )
   })
 
   // Where the row's number only rolls, so does its text, as it did.
@@ -228,6 +248,14 @@ describe('describedRow, what a press does', () => {
       { use: { ...USING, sendsAlone: true } },
     ],
     [
+      'where it does so while a use still owes them',
+      burningHandsAction(),
+      {
+        use: { ...USING, sendsAlone: true },
+        damage: owing({ item: 'hands', activity: 'handsSave' }),
+      },
+    ],
+    [
       'where Cast is turned off with no slots left',
       burningHandsAction(),
       { spellbook: book(0, 0), use: { ...USING, castOff: true } },
@@ -236,34 +264,36 @@ describe('describedRow, what a press does', () => {
     expect(described(action, fields)?.press).toEqual({ kind: 'rolls' })
   })
 
-  it('rolls what a use still owes, held or not, as its number does', () => {
-    const { press } = described(moonbeam(), {
-      damage: owing('moonbeam', 'moonbeamSave'),
-      held: holding('moonbeam', 3),
-    })!
+  it.each<[string, SheetAction, AttackSource, Partial<ActionRows>]>([
+    [
+      'a use, though its spell is held,',
+      moonbeam(),
+      { item: 'moonbeam', activity: 'moonbeamSave' },
+      { held: holding('moonbeam', 3) },
+    ],
+    [
+      'an attack',
+      longsword(),
+      { item: 'longsword', activity: 'longswordAttack' },
+      {},
+    ],
+  ])(
+    'rolls what %s still owes, of the kind its text names, if any',
+    (_name, action, source, fields) => {
+      const { press } = described(action, { damage: owing(source), ...fields })!
 
-    expect(press.kind).toBe('owed')
-    if (press.kind === 'owed') press.onRoll(document.body)
-    expect(USING.onUse).toHaveBeenCalledWith(moonbeam())
-    expect(DAMAGE.onRoll).not.toHaveBeenCalled()
-  })
-
-  it('rolls what an attack still owes on that attack, as its number does', () => {
-    const { press } = described(longsword(), {
-      damage: owing('longsword', 'longswordAttack'),
-    })!
-
-    expect(press.kind).toBe('owed')
-    if (press.kind === 'owed') press.onRoll(document.body)
-    expect(jest.mocked(DAMAGE.onRoll).mock.calls).toEqual([
-      [
-        expect.objectContaining({
-          source: { item: 'longsword', activity: 'longswordAttack' },
-        }),
-        document.body,
-      ],
-    ])
-  })
+      expect(press).toMatchObject({ kind: 'owed', asksKind: false })
+      if (press.kind !== 'owed') return
+      press.onRoll(document.body)
+      press.onRoll(document.body, 'fire')
+      const owed = expect.objectContaining({ source })
+      expect(jest.mocked(DAMAGE.onRoll).mock.calls).toEqual([
+        [owed, document.body, {}],
+        [owed, document.body, { type: 'fire' }],
+      ])
+      expect(USING.onUse).not.toHaveBeenCalled()
+    },
+  )
 
   it.each<
     [string, SheetAction, string, number | undefined, string, string | null]
@@ -516,14 +546,15 @@ describe('describedRow, what casting or using it costs', () => {
 
 describe('describedRow, which dice are the row’s', () => {
   it('has the number’s, part by part, and a cantrip’s own roll, free', () => {
-    const { cantrip, ...row } = described(sacredFlame())!
+    const row = described(sacredFlame())
 
     expect(row).toMatchObject({
       formula: '2d8',
       healing: false,
       parts: [{ formula: '2d8', type: 'Radiant', healing: false }],
+      grows: 'cantrip',
     })
-    cantrip?.onRoll(document.body)
+    row?.own?.onRoll(document.body)
     expect(DAMAGE.onRoll).toHaveBeenCalledWith(
       expect.objectContaining({
         formula: '2d8',
@@ -543,7 +574,8 @@ describe('describedRow, which dice are the row’s', () => {
       }),
     )
 
-    row?.cantrip?.onRoll(document.body)
+    expect(row?.grows).toBe('cantrip')
+    row?.own?.onRoll(document.body)
     expect(DAMAGE.onRoll).toHaveBeenCalledWith(
       expect.objectContaining({
         alone: expect.objectContaining({ item: 'flameCopy', free: true }),
@@ -553,21 +585,133 @@ describe('describedRow, which dice are the row’s', () => {
     )
   })
 
+  it('has a feature’s own roll, free (ROADMAP item 195)', () => {
+    const row = described(secondWind())
+
+    expect(row?.grows).toBe('feature')
+    row?.own?.onRoll(document.body)
+    expect(DAMAGE.onRoll).toHaveBeenCalledWith(
+      expect.objectContaining({
+        formula: '1d10 + 5',
+        alone: expect.objectContaining({ item: 'wind', free: true }),
+      }),
+      document.body,
+      undefined,
+    )
+  })
+
   it.each<[string, SheetAction]>([
     ['a leveled spell', burningHandsAction()],
     ['a leveled spell an item casts', moonRod()],
-    ['a feature', secondWind()],
+    ['a leveled spell a feature casts', moonRod({ type: 'feat' })],
+    ['a weapon', longsword()],
   ])('has no roll of its own for %s', (_name, action) => {
-    expect(described(action)).not.toHaveProperty('cantrip')
+    const row = described(action)
+    expect(row?.press).toBeDefined()
+    expect(row).not.toHaveProperty('own')
+    expect(row).not.toHaveProperty('grows')
   })
 
   // Its text's 1d8 still reaches the table there; its number's 2d8 would be rolled here alone.
   it('has none for a cantrip whose dice the sheet doesn’t plan, as before module 0.36.0', () => {
     const row = described(sacredFlame({ tableDamage: undefined }))
-    expect(row?.cantrip).toBeUndefined()
+    expect(row?.press).toBeDefined()
+    expect(row?.own).toBeUndefined()
   })
 
-  it.each<[string, SheetAction]>([
+  // Its own roll asks which (ROADMAP item 195), or what it owes does, whatever it is (item 204).
+  it.each<[string, SheetAction, Partial<ActionRows>, boolean]>([
+    ['a feature', chromaticOrb({ type: 'feat', level: null }), {}, true],
+    ['a cantrip', chromaticOrb({ level: 0 }), {}, true],
+    [
+      'a spell that’s held',
+      chromaticOrb({ concentration: true }),
+      { held: holding('orb', 1) },
+      true,
+    ],
+    [
+      'a leveled spell that owes it',
+      chromaticOrb(),
+      { damage: owing({ item: 'orb', activity: 'orbAttack' }) },
+      false,
+    ],
+    [
+      'an item’s spell that owes it',
+      moonRod({ spellId: 'orbCopy', damage: chromaticOrb().damage }),
+      { damage: owing({ item: 'rod', activity: 'rodCast' }) },
+      false,
+    ],
+  ])(
+    'has the kinds its player chooses among for %s',
+    (_name, action, fields, own) => {
+      const row = described(action, fields)
+
+      expect(row?.parts).toEqual([
+        {
+          formula: '3d8',
+          type: 'Fire or Cold',
+          healing: false,
+          kinds: ['fire', 'cold'],
+        },
+      ])
+      expect(!!row?.own).toBe(own)
+    },
+  )
+
+  // dnd5e's label adds up its rolls of one kind: the second's kinds are of no part of it.
+  it('gives no part the kinds of a roll that the label adds to one with none to choose', () => {
+    const { normal } = longsword().tableDamage!
+    const row = described(
+      longsword({
+        damage: [
+          { formula: '1d8 + 1d6 + 4', type: 'Slashing', healing: false },
+          { formula: '1d4', type: 'Fire', healing: false },
+        ],
+        tableDamage: {
+          normal: {
+            ...normal,
+            rolls: [
+              ...normal.rolls,
+              chosen('1d6', 'slashing', 'fire'),
+              { formula: '1d4', type: 'Fire', dice: [{ faces: 4, number: 1 }] },
+            ],
+          },
+          critical: null,
+        },
+      }),
+      { damage: owing({ item: 'longsword', activity: 'longswordAttack' }) },
+    )
+
+    expect(row?.parts.map(({ kinds }) => kinds)).toEqual([undefined, undefined])
+  })
+
+  // One answer is for both, which dnd5e's label adds up: Chaos Bolt's 2d8 and 1d6, once it has hit.
+  it('has one choice for two rolls that offer the same kinds, in whichever order', () => {
+    const row = described(
+      chromaticOrb({
+        damage: [{ formula: '2d8 + 1d6', type: 'Acid', healing: false }],
+        tableDamage: {
+          normal: {
+            critical: false,
+            plannable: true,
+            rolls: [
+              chosen('2d8', 'acid', 'cold', 'fire'),
+              chosen('1d6', 'fire', 'acid', 'cold'),
+            ],
+          },
+          critical: null,
+        },
+      }),
+      { damage: owing({ item: 'orb', activity: 'orbAttack' }) },
+    )
+
+    expect(row).toMatchObject({
+      press: { kind: 'owed' },
+      parts: [{ formula: '2d8 + 1d6', kinds: ['acid', 'cold', 'fire'] }],
+    })
+  })
+
+  it.each<[string, SheetAction, Partial<ActionRows>]>([
     [
       'a row that deals and heals nothing',
       sheetAction({
@@ -575,13 +719,116 @@ describe('describedRow, which dice are the row’s', () => {
         name: 'Rage',
         activity: utilityUse('rageUse'),
       }),
+      {},
     ],
-    ['one whose player chooses its kind', chromaticOrb()],
+    ['a leveled spell whose player chooses its kind', chromaticOrb(), {}],
+    [
+      'a weapon whose player chooses its kind',
+      chromaticOrb({ type: 'weapon', level: null }),
+      {},
+    ],
     [
       'an item’s spell whose player chooses its kind',
       moonRod({ spellId: 'orbCopy', damage: chromaticOrb().damage }),
+      {},
     ],
-  ])('is none for %s', (_name, action) => {
-    expect(described(action)).toBeUndefined()
+    // Only the first's kind can be asked, or taken from a text: the text's own dice say each.
+    [
+      'two rolls owed that offer different kinds',
+      longsword({
+        damage: [
+          { formula: '1d8', type: 'Slashing', healing: false },
+          { formula: '1d6', type: 'Fire', healing: false },
+        ],
+        tableDamage: {
+          normal: {
+            critical: false,
+            plannable: true,
+            rolls: [
+              chosen('1d8', 'slashing', 'force'),
+              chosen('1d6', 'fire', 'cold'),
+            ],
+          },
+          critical: null,
+        },
+      }),
+      { damage: owing({ item: 'longsword', activity: 'longswordAttack' }) },
+    ],
+    [
+      'two rolls owed that offer different kinds, though the label adds them up',
+      chromaticOrb({
+        damage: [{ formula: '2d8 + 1d6', type: 'Fire', healing: false }],
+        tableDamage: {
+          normal: {
+            critical: false,
+            plannable: true,
+            rolls: [
+              chosen('2d8', 'fire', 'cold', 'acid'),
+              chosen('1d6', 'fire', 'acid'),
+            ],
+          },
+          critical: null,
+        },
+      }),
+      { damage: owing({ item: 'orb', activity: 'orbAttack' }) },
+    ],
+    [
+      'two rolls owed that offer the same kinds, added up with one that offers none',
+      chromaticOrb({
+        damage: [{ formula: '2d8 + 1d6 + 1d4', type: 'Fire', healing: false }],
+        tableDamage: {
+          normal: {
+            critical: false,
+            plannable: true,
+            rolls: [
+              chosen('2d8', 'fire', 'cold'),
+              chosen('1d6', 'fire', 'cold'),
+              { formula: '1d4', type: 'Fire', dice: [{ faces: 4, number: 1 }] },
+            ],
+          },
+          critical: null,
+        },
+      }),
+      { damage: owing({ item: 'orb', activity: 'orbAttack' }) },
+    ],
+    // Each was last rolled as a kind of its own, so the label keeps them apart, as the text may:
+    // one answer for both would change one of them.
+    [
+      'two rolls owed that offer the same kinds, but which the label keeps apart',
+      chromaticOrb({
+        damage: [
+          { formula: '2d8', type: 'Acid', healing: false },
+          { formula: '1d6', type: 'Cold', healing: false },
+        ],
+        tableDamage: {
+          normal: {
+            critical: false,
+            plannable: true,
+            rolls: [
+              chosen('2d8', 'acid', 'cold'),
+              chosen('1d6', 'acid', 'cold'),
+            ],
+          },
+          critical: null,
+        },
+      }),
+      { damage: owing({ item: 'orb', activity: 'orbAttack' }) },
+    ],
+    // Its own roll would be the first of them, whichever its text names, or asks among.
+    [
+      'a feature whose player chooses its kind, where none of it goes to the game',
+      chromaticOrb({ type: 'feat', level: null }),
+      { damage: { ...DAMAGE, goesAlone: () => false } },
+    ],
+    [
+      'a held spell whose player chooses its kind, where none of it does',
+      chromaticOrb({ concentration: true }),
+      {
+        damage: { ...DAMAGE, goesAlone: () => false },
+        held: holding('orb', 1),
+      },
+    ],
+  ])('is none for %s', (_name, action, fields) => {
+    expect(described(action, fields)).toBeUndefined()
   })
 })

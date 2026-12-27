@@ -6,6 +6,6 @@
     "ghmcadams.lintlens",
     "yoavbls.pretty-ts-errors",
     "sonarsource.sonarlint-vscode",
-    "prisma.prisma",
+    "prisma.prisma"
   ]
 }

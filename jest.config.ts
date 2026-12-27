@@ -39,6 +39,10 @@ const config: Config = {
     },
   },
   clearMocks: true,
+  // How long one test may take, where Jest's own limit is five seconds: a test that taps its way
+  // through a whole sheet, or waits for the game's answer, takes a second or more on a machine with
+  // nothing else to do, and ran past five on a busy one.
+  testTimeout: 20_000,
   testEnvironment: 'jsdom',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   modulePaths: ['<rootDir>/src'],

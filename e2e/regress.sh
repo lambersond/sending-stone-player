@@ -90,19 +90,22 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # "Damage again" of Moonbeam at the 3rd, by itself and as a favorite too, and of a homebrew spell at
 # the very end of the Actions tab and in the Table layout, pressed twice for no slot, never moving,
 # and gone with the concentration.
-run uses 238 TIMEOUT=600 SHOTS=$O/shots-uses
-run uses 236 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-uses
+# v0.64 (item 204): what's still owed, its kind asked first from its row's number: Chromatic Orb's,
+# closed with none chosen, rolling nothing; and Elemental Burst's, cast again, rolled as chosen. So
+# it is from the dice in the Orb's description, once it hits again.
+run uses 241 TIMEOUT=600 SHOTS=$O/shots-uses
+run uses 239 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-uses
 # Module 0.42.0: all but the spells prepared from the menus, none offered and one posted turned
 # down; and Wild Companion with no Use, no Restore, and Wild Shape's count at none plain text; the
 # transformation Foundry's, in a table too; and of batch 20 only Fireball's picker, saying nothing
 # of the area, as 0.42.0 spends no slot from the app.
-run uses 154 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
+run uses 157 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-uses
 # Module 0.59.0, from before batch 20: all of it, the app's answers of format 2 turning nothing of
 # 0.59.0's off (Wild Companion's slot way, Shape of the Wolf used as it is), its tray naming no
 # Wolf, as 0.59.0 sends no `form`, and the app keeping no feature 0.61.0 says: Font of Magic's 1st
 # given back as 0.59.0 gives it, Vine Lash with nothing to cast, as 0.59.0 offers no use of a kind
 # it doesn't know, no area line. And the switch, the app's alone, as in the plain run.
-run uses 225 SKEW=059 MODULE=$O/module-0.59.0 TIMEOUT=600 SHOTS=$O/shots-uses
+run uses 228 SKEW=059 MODULE=$O/module-0.59.0 TIMEOUT=600 SHOTS=$O/shots-uses
 run prompts 23 SHOTS=$O/shots-prompts
 run prompts 25 MIDI=1 SHOTS=$O/shots-prompts
 run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027
@@ -113,8 +116,9 @@ run midi 10 SKEW=026 MODULE=$O/module-0.26.0 SHOTS=$O/shots-027
 # v0.63 (item 191): part 14, 15 more in the plain run: a text's dice that its row's number casts ask
 # first, False Life's, a cantrip's at 5th level, a staff's Fireball in its dialog, and in a table;
 # owed by a cast, they're its; of a spell held, they roll at its level, Heroism's number alone with
-# no dice.
-run links 141 SHOTS=$O/shots-links
+# no dice. And v0.64, 2 more there: a feature's, whose number has grown past its text (item 195),
+# and Enter held down on a row's number, which casts it once (item 201).
+run links 143 SHOTS=$O/shots-links
 run links 143 MIDI=1 SHOTS=$O/shots-links
 run links 11 SKEW=051 MODULE=$O/module-0.51.0 SHOTS=$O/shots-links
 run activities 100 SHOTS=$O/shots-activities
@@ -122,7 +126,7 @@ run activities 105 MIDI=1 SHOTS=$O/shots-activities
 run phone 97 SHOTS=$O/shots-phone
 run rolling 45 SHOTS=$O/shots-022
 run rolling 47 MIDI=1 SHOTS=$O/shots-022
-run sync 62 SHOTS=$O/shots-022
+run sync 64 SHOTS=$O/shots-022
 run favres 21 SHOTS=$O/shots-023
 # Item 109, in T10a at 390 and 768: keyboard focus on the first control in Actions under the
 # waiting toast starts the toasts 8 px below it, and Tab on past their place puts them back. Item
@@ -185,7 +189,7 @@ run feedback 49 SKEW=028 MODULE=$O/module-0.28.0 SHOTS=$O/shots-029
 run feedback 116 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-029
 # Module 0.30.0: party sheets, full screen, the Foundry settings section and chat results matching
 # Foundry; plain dnd5e, Midi-QOL, dnd5e 6.0.5, and module 0.29.0 (no Party list on Inventory, no settings, 0.29.0 results).
-run party 64 SHOTS=$O/shots-030
+run party 67 SHOTS=$O/shots-030
 run party 8 SKEW=029 MODULE=$O/module-0.29.0 SHOTS=$O/shots-030
 run fullscreen 31 SHOTS=$O/shots-030
 run settings 22 SHOTS=$O/shots-030
@@ -217,9 +221,9 @@ run removals 9 SKEW=032 MODULE=$O/module-0.32.0 SHOTS=$O/shots-033
 # Module 0.35.0: the journal (its card, modal, contents, reader and editor), notes moved and
 # reordered by anyone in the party, Foundry's order kept, and who changed the journal; and modules
 # 0.33.0 (no notes) and 0.34.0 (orders kept and waiting).
-run notes 123 SHOTS=$O/shots-035
+run notes 125 SHOTS=$O/shots-035
 run notes 9 SKEW=033 MODULE=$O/module-0.33.0 SHOTS=$O/shots-035
-run partynotes 58 SHOTS=$O/shots-035
+run partynotes 61 SHOTS=$O/shots-035
 run notesoffline 47 TIMEOUT=600 SHOTS=$O/shots-035
 run notesorder 66 SHOTS=$O/shots-035
 run notesorder 9 SKEW=034 MODULE=$O/module-0.34.0 SHOTS=$O/shots-035
@@ -313,7 +317,9 @@ run campaigns 54 SHOTS=$O/shots-039
 # and module 0.39.0 (none). Since module 0.49.0 its return keeps the effects others put on the form,
 # and takes off those taken off it; since module 0.54.0, known forms from anywhere, shared or not;
 # since module 0.59.0, a spell's card from Wild Shape hers after the return, under both releases.
-run wildshape 111 TIMEOUT=900 SHOTS=$O/shots-040
+# What the ribbon's button shows on a phone, and its line of its own with large text, two checks in
+# the first run (item 200).
+run wildshape 113 TIMEOUT=900 SHOTS=$O/shots-040
 run wildshape 37 DND5E6=1 SHOTS=$O/shots-040
 run wildshape 8 SKEW=039 MODULE=$O/module-0.39.0 SHOTS=$O/shots-040
 # Module 0.41.0: the saves the game asks of companions, on their own panes; Midi-QOL's; dnd5e 6.0.5;
@@ -349,12 +355,14 @@ run help 4 DND5E6=1 SHOTS=$O/shots-help
 run launch 28 SHOTS=$O/shots-launch
 # Item 62, with no Foundry: who is signed in is taken from Better Auth's sealed cookie for a minute.
 # The cookie as the page's first read sets it; signed out in another tab; a session deleted from the
-# database read while its cookie lasts but refused deleting Thorin; its cookie gone, to Sign in; Vex
-# removed, not found at once; and a Server Action that writes no cookie. Item 140: a public device,
-# Sign in's switch off, then on, its cookie kept through Sign out; Discord's address asking for
-# consent and Google's for select_account only while it's on, over a page's own prompt too; at 320
-# wide; with a 10 s wait for Better Auth's limit on sign-in.
-run signin 18
+# database read while its cookie lasts but refused deleting Thorin; its cookie gone, to Sign in, and
+# back to Thorin's page once signed in; Vex removed, not found at once; and a Server Action that
+# writes no cookie. Item 140: a public device, Sign in's switch off, then on, its cookie kept through
+# Sign out; Discord's address asking for consent and Google's for select_account only while it's on,
+# over a page's own prompt too; at 320 wide; with a 10 s wait for Better Auth's limit on sign-in.
+# Item 88: a session in use, a page drawn leaving its end where it was, and the first thing the page
+# asks pushing it back, in the database and in the browser's cookie together.
+run signin 21
 # Module 0.49.0 (items 67 and 68): coins added to a character, taken away and handed out from the
 # app, in world-030's world with dnd5e's rates: the hello and the answer, the Currency row's Add or
 # remove and Give (item 89), a larger coin broken and smaller ones paying, more than the coins are
@@ -407,11 +415,12 @@ run quiet 12 TIMEOUT=600 SKEW=049 MODULE=$O/module-0.49.0
 # a token placed, moved to another scene and deleted, the placing and the deleting on the page by
 # its next read; since module 0.62.0 (item 188), a second token, of dnd5e's copy, summoned onto the
 # den while the arena's is the one it uses, no tab of its own by the next read, one more check in
-# each run that reaches part 6; the Gamemaster's card and seat, the keyboard and Help; and
-# module 0.53.0, which keeps none, skipping part 6.
-run constant 25 SHOTS=$O/shots-054
-run constant 25 MIDI=1 SHOTS=$O/shots-054
-run constant 25 DND5E6=1 SHOTS=$O/shots-054
+# each run that reaches part 6; the Gamemaster's card and seat, the keyboard and Help; at 390 the
+# creatures' row as its page loads, four checks in each run but 0.53.0's (item 167); and module
+# 0.53.0, which keeps none, skipping part 6.
+run constant 29 SHOTS=$O/shots-054
+run constant 29 MIDI=1 SHOTS=$O/shots-054
+run constant 29 DND5E6=1 SHOTS=$O/shots-054
 run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # Item 59 (module 0.54.0): summon activities cast from the app, in world-030's world with scenes:
 # the hello's summons and the app's summons: 1; Find Familiar's picker, its creatures, types and who
@@ -464,9 +473,11 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # Batch 23 (module 0.63.0), item 192: the app's answer's heldAt: 2, in that same check. And Conjure
 # Animals' save kept beneath its name while Thorin concentrates on it, its row closed, one more in
 # each run that uses it held (all but SKEW=053, 057 and 058).
-run summons 82 SHOTS=$O/shots-summons
-run summons 72 MIDI=1
-run summons 81 DND5E6=1
+# Batch 24, item 203: that save's picker left open as the concentration ends in Foundry, Use sending
+# nothing, one more in the same runs.
+run summons 83 SHOTS=$O/shots-summons
+run summons 73 MIDI=1
+run summons 82 DND5E6=1
 run summons 6 SKEW=053 MODULE=$O/module-0.53.0
 run summons 38 SKEW=057 MODULE=$O/module-0.57.0
 run summons 63 SKEW=058 MODULE=$O/module-0.58.0

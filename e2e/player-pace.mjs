@@ -18,8 +18,13 @@ function watchPresses() {
   addEventListener('click', ({ target, detail, clientX: x, clientY: y }) => {
     if (detail) last = { on: target, x, y, at: performance.now() }
   }, true)
-  globalThis.untilNoSecondPress = (on, at) => {
+  // Those moving it as it comes in, as a side panel slides from the screen's edge.
+  const slides = on => document.getAnimations()
+    .filter(({ transitionProperty: moves, effect }) => /^trans(form|late)$/.test(moves) && effect.target.contains(on))
+  globalThis.untilNoSecondPress = async (on, at) => {
     if (!last || last.on.contains(on) || on.contains(last.on)) return 0
+    // It's pressed where it comes to rest, so its spot is that one, not where it is on its way.
+    await Promise.allSettled(slides(on).map(({ finished }) => finished))
     const { x, y, width, height } = on.getBoundingClientRect()
     const across = x + (at?.x ?? width / 2) - last.x
     const down = y + (at?.y ?? height / 2) - last.y

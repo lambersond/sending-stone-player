@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import { HeaderAccount } from './header-account'
 import { SiteHeader } from './site-header'
-import { getCurrentUser } from '@/lib/session'
+import { getPageUser } from '@/lib/session'
 
-jest.mock('@/lib/session', () => ({ getCurrentUser: jest.fn() }))
+jest.mock('@/lib/session', () => ({ getPageUser: jest.fn() }))
 let pathname = '/'
 jest.mock('next/navigation', () => ({ usePathname: () => pathname }))
 jest.mock('@/components/sign-out-button/sign-out-button', () => ({
@@ -13,7 +13,7 @@ jest.mock('@/components/sign-out-button/sign-out-button', () => ({
 /** Alice, signed in. */
 const signedIn = () =>
   jest
-    .mocked(getCurrentUser)
+    .mocked(getPageUser)
     .mockResolvedValue({ id: 'user-1', name: 'Alice' } as any)
 
 describe('components/site-header', () => {
@@ -22,7 +22,7 @@ describe('components/site-header', () => {
   })
 
   it('links home', () => {
-    jest.mocked(getCurrentUser).mockReturnValue(new Promise(() => {}))
+    jest.mocked(getPageUser).mockReturnValue(new Promise(() => {}))
     render(<SiteHeader />)
 
     expect(screen.getByRole('link', { name: 'Sending Stone' })).toHaveAttribute(
@@ -32,7 +32,7 @@ describe('components/site-header', () => {
   })
 
   it('offers sign-in to someone signed out', async () => {
-    jest.mocked(getCurrentUser).mockResolvedValue(undefined)
+    jest.mocked(getPageUser).mockResolvedValue(undefined)
     render(await HeaderAccount())
 
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
@@ -43,7 +43,7 @@ describe('components/site-header', () => {
 
   it('links a signed-in user to their characters', async () => {
     jest
-      .mocked(getCurrentUser)
+      .mocked(getPageUser)
       .mockResolvedValue({ id: 'user-1', name: 'Alice' } as any)
     render(await HeaderAccount())
 
@@ -88,7 +88,7 @@ describe('components/site-header', () => {
     )
 
     it('is as wide as the campaigns page, so their edges meet', () => {
-      jest.mocked(getCurrentUser).mockReturnValue(new Promise(() => {}))
+      jest.mocked(getPageUser).mockReturnValue(new Promise(() => {}))
       render(<SiteHeader />)
 
       const box = screen.getByRole('link', { name: 'Sending Stone' })

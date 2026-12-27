@@ -112,13 +112,14 @@ export function NoteEditor({
         : held,
     )
   }, [lostChapter, saving, draft.key, setDraft])
-  // Ctrl+Enter or ⌘+Enter saves from the fields, as Save does, sparing a Tab to the footer.
+  // Ctrl+Enter or ⌘+Enter saves from the fields, as Save does, sparing a Tab to the footer; held
+  // down, once, as Save takes Enter.
   const saveKey = (event: KeyboardEvent<HTMLElement>) => {
     const { isComposing, keyCode } = event.nativeEvent
     if (isComposing || keyCode === 229) return false
     if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return false
     event.preventDefault()
-    void save()
+    if (!event.repeat) void save()
     return true
   }
   const show = (next: 'write' | 'preview') => {
@@ -222,6 +223,8 @@ export function NoteEditor({
               // A phone's return key after the title goes on to the note, and never saves one
               // with no text yet.
               event.preventDefault()
+              // Held since New note or Edit was pressed, it would type blank lines there.
+              if (event.repeat) return
               flushSync(() => setTab('write'))
               body.current?.focus()
             }}

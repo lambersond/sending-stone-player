@@ -39,8 +39,10 @@ const renderTab = (
         onRollDamage={jest.fn()}
         onRollFormula={jest.fn()}
         tableDamage={{
+          takes: true,
           modifies: true,
           dueFor: jest.fn(),
+          rollDue: jest.fn(),
           sendsAlone: false,
           recharges,
         }}

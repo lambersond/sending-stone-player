@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { POLL_BUSY_INTERVAL } from '@/constants/polling'
-import { pollDelay, questionSignal } from '@/utils/polling'
+import { POLL_BUSY_INTERVAL, POLL_MOST_DELAY } from '@/constants/polling'
+import { forgetRead } from '@/features/notes/hooks/use-notes'
+import { pollDelay, questionSignal, returnTeller } from '@/utils/polling'
 import { seenQuery } from '@/utils/seen-query'
 import type { PartyState } from '@/features/party/types'
 import type { PartyView } from '@/types/party'
@@ -24,8 +25,10 @@ function queryOf(view: PartyView | undefined): string {
  * Keep a party sheet current by polling for changes, as a character's view is kept (module
  * 0.30.0): from the view its page was rendered with, or fetched at once, as for its side panel.
  * Polling pauses while the page is in the background, catches up as soon as it is back or the
- * browser finds its network again, and stops once the sheet is no longer the seat's to see, or
- * once the viewer is signed out, when the page is rendered again to send them to sign in.
+ * browser finds its network again, and stops once the viewer is signed out, when the page is
+ * rendered again to send them to sign in. As it's answered again after failing, it tells the
+ * window, as a character's table does. While the sheet isn't the seat's to see, it's asked for
+ * seldom, and is back by itself once it's shown to them again (ROADMAP item 206).
  * @param api - The party sheet's API, such as `/api/characters/<id>/party/<group>`.
  * @param initial - The view its page was rendered with, if any.
  */
@@ -43,8 +46,11 @@ export function usePartySheet(
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
+    const back = returnTeller()
     // When the view last changed, or the sheet was opened or its page come back to.
     let changedAt = Date.now()
+    // Whether its last answer was that it isn't the seat's to see.
+    let refused = false
     let stopped = false
 
     const poll = async () => {
@@ -62,8 +68,11 @@ export function usePartySheet(
           return
         }
         if (response.status === 404) {
-          // The sheet is no longer the seat's to see: say so, and stop.
-          stopped = true
+          // The sheet isn't the seat's to see now, nor is its journal: say so until it is again,
+          // and forget what was read of the journal, as a note may be deleted before then.
+          failures = 0
+          refused = true
+          forgetRead(api)
           setGone(true)
           setConnection('live')
           return
@@ -85,10 +94,14 @@ export function usePartySheet(
           setView(merged)
         }
         failures = 0
+        refused = false
+        setGone(false)
         setConnection('live')
+        back.answered(question.asked)
       } catch {
         if (controller.signal.aborted) return
         failures += 1
+        back.failed()
         setConnection('reconnecting')
       } finally {
         question.over()
@@ -99,7 +112,13 @@ export function usePartySheet(
       timer = undefined
       if (document.visibilityState !== 'hidden') await poll()
       if (stopped || controller.signal.aborted) return
-      timer = setTimeout(tick, pollDelay(Date.now() - changedAt, failures))
+      // Seldom while the sheet isn't the seat's to see; but after a question that failed, as soon
+      // as any page would ask again.
+      const wait =
+        refused && !failures
+          ? POLL_MOST_DELAY
+          : pollDelay(Date.now() - changedAt, failures)
+      timer = setTimeout(tick, wait)
     }
 
     // Read at once, unless a read is on its way.

@@ -16811,6 +16811,7 @@ exports[`golden C4: words why a roll was not made, per seat reasons(gm): reasons
   "ammo": "you have none of that ammunition left",
   "applied": "that enchantment is on it already",
   "area": "your game can’t make that area attack from here",
+  "asks-off": "your game can’t be asked from Sending Stone yet",
   "attacks-off": "your game isn’t taking attacks",
   "bonus-action": "you’ve used your bonus action",
   "busy": "too many rolls at once. Wait a moment",
@@ -16847,6 +16848,7 @@ exports[`golden C4: words why a roll was not made, per seat reasons(gm): reasons
   "not-dying": "you aren’t dying",
   "not-in-combat": "you aren’t in the combat",
   "not-inspired": "you have no Heroic Inspiration to use",
+  "not-sending": "this device doesn’t send your rolls to the table",
   "not-waiting": "its damage was rolled in the game",
   "off": "your game isn’t taking rolls now",
   "profile": "that enchantment isn’t offered at that level",
@@ -16859,12 +16861,13 @@ exports[`golden C4: words why a roll was not made, per seat reasons(gm): reasons
   "short": "you haven’t that many left",
   "slot": "that spell slot can’t cast it",
   "slots": "you have no spell slots left for it",
-  "target": "a target can’t be picked, or there are too many",
+  "target": "it had no target, too many, or one that can’t be picked",
   "timeout": "the game took too long",
   "type": "it can’t deal that kind of damage",
   "unavailable": "your game isn’t taking rolls now",
   "unknown": "your character in the game can’t make it",
   "uses": "that can’t be spent from Sending Stone",
+  "uses-off": "your game isn’t taking spells and features",
 }
 `;
 
@@ -16876,6 +16879,7 @@ exports[`golden C4: words why a roll was not made, per seat reasons(player): rea
   "ammo": "you have none of that ammunition left",
   "applied": "that enchantment is on it already",
   "area": "your Gamemaster’s game can’t make that area attack from here",
+  "asks-off": "your Gamemaster’s game can’t be asked from Sending Stone yet",
   "attacks-off": "your Gamemaster’s game isn’t taking attacks",
   "bonus-action": "you’ve used your bonus action",
   "busy": "too many rolls at once. Wait a moment",
@@ -16912,6 +16916,7 @@ exports[`golden C4: words why a roll was not made, per seat reasons(player): rea
   "not-dying": "you aren’t dying",
   "not-in-combat": "you aren’t in the combat",
   "not-inspired": "you have no Heroic Inspiration to use",
+  "not-sending": "this device doesn’t send your rolls to the table",
   "not-waiting": "its damage was rolled in the game",
   "off": "your Gamemaster’s game isn’t taking rolls now",
   "profile": "that enchantment isn’t offered at that level",
@@ -16924,12 +16929,13 @@ exports[`golden C4: words why a roll was not made, per seat reasons(player): rea
   "short": "you haven’t that many left",
   "slot": "that spell slot can’t cast it",
   "slots": "you have no spell slots left for it",
-  "target": "a target can’t be picked, or there are too many",
+  "target": "it had no target, too many, or one that can’t be picked",
   "timeout": "the game took too long",
   "type": "it can’t deal that kind of damage",
   "unavailable": "your Gamemaster’s game isn’t taking rolls now",
   "unknown": "your character in the game can’t make it",
   "uses": "that can’t be spent from Sending Stone",
+  "uses-off": "your Gamemaster’s game isn’t taking spells and features",
 }
 `;
 

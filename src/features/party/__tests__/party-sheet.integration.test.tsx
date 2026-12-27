@@ -5,7 +5,11 @@ import { PartyPage } from '../components/party-page/party-page'
 import { PartyPanel } from '../components/party-panel/party-panel'
 import { PartySheet } from '../components/party-sheet/party-sheet'
 import { PartySheetFor } from '../components/party-sheet-for/party-sheet-for'
-import { POLL_INTERVAL } from '@/constants/polling'
+import {
+  POLL_BUSY_INTERVAL,
+  POLL_INTERVAL,
+  POLL_MOST_DELAY,
+} from '@/constants/polling'
 import { forgetNotes } from '@/features/notes/hooks/use-notes'
 import { Charging } from '@/features/sheet/components/charging/charging'
 import { Concentrating } from '@/features/sheet/components/concentration/concentrating'
@@ -31,6 +35,7 @@ import {
   sendingPartyView,
 } from '@/mocks/sending-stone'
 import { inventoryView } from '@/utils/table-view'
+import { advance, hanging, hearing } from '@/utils/test-utils'
 import type { DescriptionActions } from '@/features/sheet/components/description-actions/types'
 import type { PartyView } from '@/types/party'
 
@@ -479,6 +484,43 @@ describe('components/party-sheet', () => {
       ).toHaveTextContent(/^The CompanyParty/)
     })
 
+    it('says under its name, in its panel, that it’s reconnecting while its question fails, in place of what kind of party it is, heard once, and nothing more while all is well (ROADMAP item 211)', async () => {
+      jest.useFakeTimers()
+      try {
+        render(
+          <PartyPanel
+            group={view().group}
+            api={API}
+            pageHref='/characters/char-1/party/company'
+            role='player'
+            onClose={jest.fn()}
+          />,
+        )
+        await advance(0)
+        const panel = screen.getByRole('dialog', { name: 'The Company' })
+        const well = /^The CompanyPrimary partyOpen as page$/
+        expect(panel.querySelector('header')).toHaveTextContent(well)
+
+        const heard = hearing(panel)
+        jest.mocked(fetch).mockClear().mockRejectedValue(new Error('offline'))
+        await advance(60_000)
+        expect(jest.mocked(fetch).mock.calls.length).toBeGreaterThan(4)
+        expect(panel.querySelector('header')).toHaveTextContent(
+          /^The CompanyReconnecting\b.*Open as page$/,
+        )
+        expect(heard).toEqual([
+          'Reconnecting. Sending Stone cannot be reached. Trying again.',
+        ])
+
+        serve()
+        await advance(POLL_MOST_DELAY)
+        expect(panel.querySelector('header')).toHaveTextContent(well)
+        expect(heard).toHaveLength(1)
+      } finally {
+        jest.useRealTimers()
+      }
+    })
+
     it('asks for nothing while closed', () => {
       render(
         <PartyPanel
@@ -729,6 +771,104 @@ describe('components/party-sheet, the party’s journal (module 0.35.0)', () => 
       ).toBeInTheDocument()
     },
   )
+
+  it('is back by itself on its page, with its sheet, once the party is shown to the player again (ROADMAP item 206)', async () => {
+    jest.useFakeTimers()
+    try {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
+      serveParty()
+      const served = globalThis.fetch
+      render(
+        <PartyPage
+          api={API}
+          role='player'
+          initialView={view()}
+          back={{ href: '/characters/char-1', label: 'Back' }}
+        />,
+      )
+      await user.click(screen.getByRole('tab', { name: 'Description' }))
+      const journal = { name: 'Open The Company’s Journal' }
+      await within(notesRegion()).findByRole('button', journal)
+
+      globalThis.fetch = jest.fn(() => respond({}, 404)) as typeof fetch
+      await advance(POLL_INTERVAL)
+      const gone = { name: "This party sheet isn't available" }
+      expect(screen.getByRole('heading', gone)).toBeInTheDocument()
+      expect(screen.queryByRole('tablist')).toBeNull()
+
+      globalThis.fetch = served
+      await advance(POLL_MOST_DELAY)
+      expect(screen.queryByRole('heading', gone)).toBeNull()
+      expect(members()).toHaveLength(3)
+      await user.click(screen.getByRole('tab', { name: 'Description' }))
+      expect(
+        await within(notesRegion()).findByRole('button', journal),
+      ).toBeInTheDocument()
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
+  it('comes back with its journal open and what was being written in it, but no note deleted while the party was hidden (ROADMAP item 206)', async () => {
+    jest.useFakeTimers()
+    try {
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
+      const { books } = serveParty(
+        view(),
+        emptyBook({
+          kind: 'party',
+          entries: [noteEntry({ title: 'The traitor' })],
+        }),
+      )
+      const served = globalThis.fetch
+      // Whether the party is the player's to see, and whether its journal answers.
+      let shown = true
+      let answers = true
+      globalThis.fetch = jest.fn((url: string, init?: RequestInit) => {
+        if (url.includes('/notes')) {
+          return answers ? served(url, init) : hanging(init?.signal)
+        }
+        return shown ? served(url, init) : respond({}, 404)
+      }) as typeof fetch
+      render(
+        <PartyPage
+          api={API}
+          role='player'
+          initialView={view()}
+          back={{ href: '/characters/char-1', label: 'Back' }}
+        />,
+      )
+      await user.click(screen.getByRole('tab', { name: 'Description' }))
+      const journal = within(await openJournal(user))
+      await user.click(journal.getByRole('button', { name: 'New note' }))
+      await user.type(journal.getByRole('textbox', { name: 'Title' }), 'Wolves')
+      expect(journal.getByText('The traitor')).toBeInTheDocument()
+
+      // Its sheet hears that it's hidden before its journal does. Shown again, its journal hasn't
+      // been read yet.
+      shown = false
+      answers = false
+      await advance(POLL_BUSY_INTERVAL)
+      expect(screen.queryByRole('dialog')).toBeNull()
+      books[API].entries = []
+      books[API].version += 1
+      shown = true
+      await advance(POLL_MOST_DELAY)
+      const again = within(
+        screen.getByRole('dialog', { name: 'The Company’s Journal' }),
+      )
+      expect(again.queryByText('The traitor')).toBeNull()
+
+      answers = true
+      await advance(POLL_MOST_DELAY)
+      expect(again.queryByText('The traitor')).toBeNull()
+      expect(again.getByRole('textbox', { name: 'Title' })).toHaveValue(
+        'Wolves',
+      )
+    } finally {
+      jest.useRealTimers()
+    }
+  })
 
   it('shows a private party’s journal on the Gamemaster’s page, read only, saying why', async () => {
     const user = userEvent.setup()

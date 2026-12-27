@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Profiler, useState } from 'react'
 import {
   act,
   fireEvent,
@@ -8,6 +8,7 @@ import {
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { renderToString } from 'react-dom/server'
 import { CreatureSwitcher } from './creature-switcher'
 import type { SwitcherCreature } from '../../types'
 
@@ -529,6 +530,78 @@ describe('CreatureSwitcher', () => {
       await user.click(tabs()[1])
       resize()
       expect(tablist()).toHaveAttribute('data-mode', 'tabs')
+    })
+  })
+
+  // The server can't measure the row. Drawn as names, and as avatars once the page's code ran, it
+  // moved under a finger: a tap chose no one, or a neighbor.
+  describe('as its page loads (item 167)', () => {
+    // What the page's stylesheet, which jsdom hasn't, says of what's drawn but not to be seen:
+    // nothing in it is found by its role, by a screen reader or by these tests, nor takes a tap.
+    const style = document.createElement('style')
+    style.textContent = '.invisible { visibility: hidden }'
+    let page: HTMLElement
+    /** The row's looks, in order, as each commit left it: whether it's seen, and drawn as what. */
+    let looks: string[]
+    const look = () => {
+      const seen = within(page).queryByRole('tablist')
+      const drawn = seen ?? page.querySelector<HTMLElement>('[role="tablist"]')
+      const now = `${seen ? 'seen' : 'unseen'} as ${drawn?.dataset.mode}`
+      if (looks.at(-1) !== now) looks.push(now)
+    }
+    const row = (
+      <Profiler id='row' onRender={look}>
+        <CreatureSwitcher
+          creatures={[thorin, brakka, bat('b1')]}
+          chosen='self'
+          onChoose={jest.fn()}
+          mounted={new Set()}
+          character='Thorin'
+          role='player'
+        />
+      </Profiler>
+    )
+    beforeEach(() => {
+      looks = []
+      document.head.append(style)
+      page = document.createElement('div')
+      document.body.append(page)
+    })
+    afterEach(() => {
+      page.remove()
+      style.remove()
+    })
+
+    it.each([
+      ['avatars, where its names don’t fit', 370, 'avatars'],
+      ['names, where they do', 400, 'tabs'],
+    ])(
+      'keeps its room, unseen, until the page’s code runs, and is first seen as %s',
+      (_, width, mode) => {
+        boxWidth = width
+        const sent = new DOMParser().parseFromString(
+          renderToString(row),
+          'text/html',
+        )
+        page.append(...sent.body.childNodes)
+        look()
+        // Its tabs drawn, so that it's as tall as it will be, and none to be tapped.
+        expect(page.querySelectorAll('[role="tab"]')).toHaveLength(3)
+        expect(looks).toEqual(['unseen as tabs'])
+
+        render(row, { container: page, hydrate: true })
+        expect(looks.filter(each => each.startsWith('seen'))).toEqual([
+          `seen as ${mode}`,
+        ])
+        expect(tabs()).toHaveLength(3)
+      },
+    )
+
+    it('is seen at once where the page runs already, as come to from the list', () => {
+      boxWidth = 370
+      render(row, { container: page })
+      expect(tablist()).toHaveAttribute('data-mode', 'avatars')
+      expect(looks).not.toContainEqual(expect.stringMatching(/^unseen/))
     })
   })
 

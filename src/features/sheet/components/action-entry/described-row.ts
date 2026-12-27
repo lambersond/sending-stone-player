@@ -14,11 +14,13 @@ import { castOf } from '@/utils/casts'
 import { sameCounter } from '@/utils/requests/status'
 import type { ActionRows, DamageTarget } from './types'
 import type {
+  DescribedPart,
   DescribedPress,
   DescribedRoll,
   DescribedRow,
 } from '../description-actions/types'
 import type {
+  DamagePreview,
   SheetAction,
   SheetForward,
   SheetSpellSection,
@@ -38,8 +40,11 @@ type Rows = Pick<
 
 /**
  * A row's damage or healing, for its description, and what a press on the same dice there does; and
- * for a cantrip, its own roll, as its text's dice may be fewer. None for a row with none, or one
- * whose player chooses its kind, which no dice in a text stand for.
+ * its own roll, for a cantrip or a feature, as its text's dice may be fewer, and for a spell that's
+ * held. None for a row with none; nor for one whose player chooses its kind, but while what it owes
+ * is rolled, or its own roll goes to the game: either asks it, where the text doesn't say. And none
+ * for one that rolls twice or more, each a kind they choose, unless one choice is for all of them
+ * (`partsOf`).
  * @param spellId - For an item's that casts a spell, the spell's copy.
  */
 export function describedRow(
@@ -52,41 +57,97 @@ export function describedRow(
   const copy = spellId ? spellCopyOf(spellId, rows.spellbook) : undefined
   const spell = action.type === 'spell' ? action : copy
   const plan = (action.tableDamage ?? spell?.tableDamage)?.normal
-  if (!view.formula || (plan && choicesOf(plan).length > 0)) return undefined
+  const parts = partsOf(action.damage, plan?.rolls)
+  if (!view.formula || !parts) return undefined
   const held = !!spell && !!rows.held?.has(spell.id)
-  const cantrip = (action.cast ?? action).level === 0
-  const target =
-    held || cantrip ? againTarget(spell ?? action, rows) : undefined
+  const grows = growing(action)
+  const target = held || grows ? againTarget(spell ?? action, rows) : undefined
   // None where the game can't make its damage on its own, as before module 0.36.0: the text's own
   // dice are rolled then, which it can make.
-  const roll = target?.alone && describedRoll(target, spell, rows)
+  const own = target?.alone && describedRoll(target, spell, rows)
+  const owed = owedPress(action, view, rows)
+  // Rolled here alone, its own would be the first of its kinds, whichever the text names: the
+  // text's own dice are rolled then, as the kind it names.
+  const asks = !!owed || (!!target && rows.damage.goesAlone(target))
+  if (!asks && plan && choicesOf(plan).length > 0) return undefined
   return {
     formula: view.formula,
     healing: view.healing,
-    parts: action.damage,
+    parts,
     press:
-      owedPress(action, view, rows) ??
-      (held ? { kind: 'rolls', roll } : askPress(action, view, rows)),
-    ...(cantrip && { cantrip: roll }),
+      owed ??
+      (held ? { kind: 'rolls', roll: own } : askPress(action, view, rows)),
+    ...(grows && { grows }),
+    ...(own && { own }),
   }
 }
 
 /**
+ * A row's parts, each with the kinds its player chooses among, where they do. Where one roll has a
+ * kind to choose, only where there are as many parts as rolls: dnd5e adds up those of one kind, and
+ * a roll's kinds are then no part's. Where two or more have, only the first's is asked, or read
+ * from a text. That answers for all where all offer the same kinds and are added up as one part, as
+ * Chaos Bolt's 2d8 and 1d6; else the row has no parts here, and a text's own dice are rolled, each
+ * as the kind it says.
+ */
+function partsOf(
+  damage: SheetAction['damage'],
+  rolls: DamagePreview['rolls'] = [],
+): DescribedPart[] | undefined {
+  const choices = rolls.flatMap(({ types }) =>
+    types && types.length > 1 ? [types.map(({ key }) => key)] : [],
+  )
+  if (choices.length > 1) {
+    const [kinds] = choices
+    const one =
+      damage.length === 1 &&
+      choices.length === rolls.length &&
+      choices.every(each => sameKinds(each, kinds))
+    return one ? damage.map(part => ({ ...part, kinds })) : undefined
+  }
+  if (rolls.length !== damage.length) return damage
+  return damage.map((part, index) => {
+    const kinds = rolls[index].types?.map(({ key }) => key)
+    return kinds ? { ...part, kinds } : part
+  })
+}
+
+/** Whether two rolls offer the same kinds, in whichever order. */
+const sameKinds = (one: string[], other: string[]) =>
+  one.length === other.length && one.every(kind => other.includes(kind))
+
+/**
+ * Whether a row's number grows with its character, while its text goes on saying its 1st-level
+ * dice: a cantrip's, whoever or whatever casts it, or a feature's own (ROADMAP item 195). Not a
+ * leveled spell's or an item's, whose fewer dice may be another roll altogether.
+ */
+function growing({ type, level, cast }: SheetAction): DescribedRow['grows'] {
+  if (cast) return cast.level === 0 ? 'cantrip' : undefined
+  if (level === 0) return 'cantrip'
+  return type === 'feat' ? 'feature' : undefined
+}
+
+/**
  * A press while an attack or a use of the row still owes the dice at the table: what the row's
- * number does then. None while nothing's owed.
+ * number does then; or where the text names one of the kinds its player chooses among, rolls them
+ * as that at once. None while nothing's owed.
  */
 function owedPress(
   { id, activity }: SheetAction,
   { target, uses }: ReturnType<typeof viewOf>,
   { damage }: Rows,
 ): DescribedPress | undefined {
-  if (target?.source && damage.owes(target.source)) {
-    return { kind: 'owed', onRoll: anchor => damage.onRoll(target, anchor) }
+  // An attack's; or a use's, where it's the row's number that uses it.
+  const source =
+    target?.source ??
+    (uses.damage && activity && { item: id, activity: activity.id })
+  if (!target || !source || !damage.owes(source)) return undefined
+  return {
+    kind: 'owed',
+    asksKind: damage.asksKind(source),
+    onRoll: (anchor, type) =>
+      damage.onRoll({ ...target, source }, anchor, { type }),
   }
-  const onUse = uses.damage
-  return onUse && activity && damage.owes({ item: id, activity: activity.id })
-    ? { kind: 'owed', onRoll: () => onUse() }
-    : undefined
 }
 
 /**
@@ -106,7 +167,7 @@ function askPress(
     verb: verbOf(action),
     cost: costNote(action, rows),
     alone: aloneNote(action, rows.spellbook),
-    onUse: () => onUse(),
+    onUse: anchor => onUse(anchor),
   }
 }
 

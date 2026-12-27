@@ -1970,25 +1970,26 @@ describe('components/character-sheet/character-pane', () => {
       ],
     }
 
-    const renderCasting = ({
-      combat = fight,
-      kinds = ['use', 'attack', 'damage'],
-      features = [],
-    }: {
+    type Casting = {
       combat?: TableCombat | null
       kinds?: RollKind[]
       features?: RollFeature[]
-    } = {}) =>
-      render(
-        <CharacterPane
-          characterId='char-1'
-          name='Thorin Oakenshield'
-          sheet={toTableSheet(casting(), GAME)}
-          combat={combat ?? undefined}
-          rollsToTable={kinds}
-          rollFeatures={features}
-        />,
-      )
+    }
+    const castingPane = ({
+      combat = fight,
+      kinds = ['use', 'attack', 'damage'],
+      features = [],
+    }: Casting = {}) => (
+      <CharacterPane
+        characterId='char-1'
+        name='Thorin Oakenshield'
+        sheet={toTableSheet(casting(), GAME)}
+        combat={combat ?? undefined}
+        rollsToTable={kinds}
+        rollFeatures={features}
+      />
+    )
+    const renderCasting = (casts?: Casting) => render(castingPane(casts))
 
     beforeEach(() => {
       clearStorage()
@@ -2557,6 +2558,59 @@ describe('components/character-sheet/character-pane', () => {
         { timeout: 3000 },
       )
     })
+
+    it.each<[string, RollKind[], string]>([
+      ['no rolls', [], 'your Gamemaster’s game isn’t taking rolls now'],
+      [
+        'no spells or features',
+        ['attack', 'damage'],
+        'your Gamemaster’s game isn’t taking spells and features',
+      ],
+    ])(
+      'says a use wasn’t made, and why, where the game came to take %s while its list or its menu stood open (ROADMAP item 205)',
+      async (_, kinds, why) => {
+        const user = userEvent.setup()
+        const posted = answering({})
+        const { rerender } = renderCasting()
+        await user.click(screen.getByRole('tab', { name: 'Actions' }))
+        await user.click(
+          screen.getByRole('button', {
+            name: 'Fire Breath, DEX saving throw DC 13',
+          }),
+        )
+        const picker = within(screen.getByRole('dialog'))
+        rerender(castingPane({ kinds }))
+        await user.click(picker.getByRole('checkbox', { name: 'Goblin' }))
+        await user.click(
+          picker.getByRole('button', { name: 'Use at 1 target' }),
+        )
+        const status = screen.getByRole('status')
+        await waitFor(() =>
+          expect(status).toHaveTextContent(
+            `Fire BreathNot used at the table: ${why}`,
+          ),
+        )
+
+        // With no one to pick, the menu's is made at once.
+        const alone = { combat: null, features: ['modifiers' as const] }
+        rerender(castingPane(alone))
+        fireEvent.contextMenu(
+          screen.getByRole('button', {
+            name: 'Second Wind healing, 1d10 + 5',
+          }),
+        )
+        rerender(castingPane({ ...alone, kinds }))
+        await user.click(
+          screen.getByRole('menuitem', { name: 'Use with maximum healing' }),
+        )
+        await waitFor(() =>
+          expect(status).toHaveTextContent(
+            `Second WindNot used at the table: ${why}`,
+          ),
+        )
+        expect(posted).toEqual([])
+      },
+    )
 
     it('casts, uses and attacks from the Spells and Inventory tabs as from Actions', async () => {
       const user = userEvent.setup()

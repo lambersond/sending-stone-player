@@ -57,7 +57,7 @@ export async function chooseActor(
   _state: ChooseCharacterFormState,
   formData: FormData,
 ): Promise<ChooseCharacterFormState> {
-  const user = await requireCheckedUser()
+  const user = await requireCheckedUser(characterPath(characterId))
   const actorId = String(formData.get('actorId') ?? '')
   if (!actorId) return { message: 'Choose a character.' }
 
@@ -88,7 +88,7 @@ export async function openInvite(
 export async function deleteCharacterAndLeave(
   characterId: string,
 ): Promise<void> {
-  const user = await requireCheckedUser()
+  const user = await requireCheckedUser(characterPath(characterId))
   await deleteCharacter(user.id, characterId)
   redirect('/characters')
 }
@@ -106,7 +106,7 @@ export async function giveBackAndLeave(
   loanId: string,
   backId: string,
 ): Promise<void> {
-  const user = await requireCheckedUser()
+  const user = await requireCheckedUser(characterPath(characterId))
   if (!areIds(characterId, loanId, backId)) return
   await giveBack(user.id, characterId, loanId)
   redirect(characterPath(backId), RedirectType.replace)
@@ -157,7 +157,7 @@ export async function markChatReadUpTo(
   characterId: string,
   readAt: string,
 ): Promise<void> {
-  const user = await requireCheckedUser()
+  const user = await requireCheckedUser(characterPath(characterId))
   const at = Date.parse(readAt)
   if (Number.isNaN(at)) return
   await markChatRead(user.id, characterId, new Date(Math.min(at, Date.now())))
@@ -168,7 +168,7 @@ export async function setManualDice(
   characterId: string,
   on: boolean,
 ): Promise<void> {
-  const user = await requireCheckedUser()
+  const user = await requireCheckedUser(characterPath(characterId))
   if (typeof on !== 'boolean') return
   await setCharacterManualDice(user.id, characterId, on)
 }
@@ -181,7 +181,7 @@ export async function markLentChatReadUpTo(
   characterId: string,
   readAt: string,
 ): Promise<void> {
-  const user = await requireCheckedUser()
+  const user = await requireCheckedUser(characterPath(characterId))
   const at = Date.parse(readAt)
   if (!areIds(characterId) || Number.isNaN(at)) return
   await markLoanChatRead(
@@ -199,7 +199,7 @@ export async function setLentManualDice(
   characterId: string,
   on: boolean,
 ): Promise<void> {
-  const user = await requireCheckedUser()
+  const user = await requireCheckedUser(characterPath(characterId))
   if (!areIds(characterId) || typeof on !== 'boolean') return
   await setLoanManualDice(user.id, characterId, on)
 }
@@ -212,7 +212,7 @@ export async function setLentManualDice(
 export async function makeCookbookCode(
   characterId: string,
 ): Promise<CookbookCodeAnswer> {
-  const user = await requireCheckedUser()
+  const user = await requireCheckedUser(characterPath(characterId))
   const made = await makeCookbookLink(user.id, characterId)
   if (made === 'missing') {
     return { message: 'This character is no longer in a campaign.' }
@@ -225,6 +225,6 @@ export async function makeCookbookCode(
 
 /** Revoke the player's link code for the Magical Recipe Book: its dishes stop reaching the game. */
 export async function revokeCookbookCode(characterId: string): Promise<void> {
-  const user = await requireCheckedUser()
+  const user = await requireCheckedUser(characterPath(characterId))
   await revokeCookbookLink(user.id, characterId)
 }

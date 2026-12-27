@@ -3,12 +3,14 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { forgetNotes, hasDraft, journalOpen, useNotes } from './use-notes'
 import {
+  ANSWERED_AGAIN,
   POLL_BUSY_FOR,
   POLL_BUSY_INTERVAL,
   POLL_INTERVAL,
 } from '@/constants/polling'
 import { JournalCard } from '@/features/notes/components/journal-card/journal-card'
 import { mockNotesView } from '@/mocks/sending-stone'
+import { hanging } from '@/utils/test-utils'
 import type { NoteDraft } from '@/features/notes/types'
 import type { NotesView } from '@/types/notes'
 
@@ -95,6 +97,23 @@ const createWolves = async (result: {
   return answer
 }
 
+/** Holds each of the book's reads from now on, until it's let through. */
+const holdReads = () => {
+  const held: (() => void)[] = []
+  const served = jest.mocked(fetch).getMockImplementation()!
+  jest.mocked(fetch).mockImplementation((url, init) =>
+    init?.method
+      ? served(url, init)
+      : Promise.race([
+          hanging(init?.signal),
+          new Promise<Response>(resolve => {
+            held.push(() => resolve(served(url, init)))
+          }),
+        ]),
+  )
+  return held
+}
+
 const leaving = () => {
   const event = new Event('beforeunload', { cancelable: true })
   globalThis.dispatchEvent(event)
@@ -157,6 +176,31 @@ describe('hooks/use-notes', () => {
     await pass(POLL_BUSY_INTERVAL)
     expect(reads().at(-1)).toBe(`${API}/notes?version=4&live=0`)
   })
+
+  it.each([
+    ['shown to its players', {}, '&private=0'],
+    [
+      'hidden from every player',
+      { withheld: { reason: 'private' as const }, canAdd: false },
+      '&private=1',
+    ],
+    [
+      'shown, its journal too large to send',
+      { withheld: { reason: 'tooLarge' as const } },
+      '&private=0',
+    ],
+  ])(
+    'says with a party’s journal that the party was %s as last seen (206)',
+    async (_name, fields, said) => {
+      serve({ kind: 'party', ...fields })
+      renderHook(() => useNotes(OTHER, { active: true }))
+      await pass()
+      expect(reads()).toEqual([`${OTHER}/notes`])
+
+      await pass(POLL_BUSY_INTERVAL)
+      expect(reads().at(-1)).toBe(`${OTHER}/notes?version=3&live=1${said}`)
+    },
+  )
 
   it('stops polling once it’s no longer active', async () => {
     serve()
@@ -309,7 +353,18 @@ describe('hooks/use-notes', () => {
     expect(result.current.state).toBe('ready')
   })
 
-  it('reads at once as the browser finds its network again, its waits starting over', async () => {
+  it.each([
+    [
+      'the browser finds its network again, its waits starting over',
+      'online',
+      2,
+    ],
+    [
+      'its page is answered again, its waits going on (ROADMAP item 211)',
+      ANSWERED_AGAIN,
+      16,
+    ],
+  ])('reads at once as %s', async (_, told, next) => {
     serve()
     jest.mocked(fetch).mockImplementation(() => respond(500))
     const { unmount } = renderHook(() => useNotes(API, { active: true }))
@@ -318,15 +373,17 @@ describe('hooks/use-notes', () => {
     expect(fetch).toHaveBeenCalledTimes(3)
 
     act(() => {
-      globalThis.dispatchEvent(new Event('online'))
+      globalThis.dispatchEvent(new CustomEvent(told, { detail: Date.now() }))
     })
     await pass()
     expect(fetch).toHaveBeenCalledTimes(4)
-    await pass(POLL_BUSY_INTERVAL * 2)
+    await pass(POLL_BUSY_INTERVAL * next - 1)
+    expect(fetch).toHaveBeenCalledTimes(4)
+    await pass(1)
     expect(fetch).toHaveBeenCalledTimes(5)
 
     unmount()
-    globalThis.dispatchEvent(new Event('online'))
+    globalThis.dispatchEvent(new CustomEvent(told, { detail: Date.now() }))
     expect(fetch).toHaveBeenCalledTimes(5)
   })
 
@@ -842,5 +899,34 @@ describe('hooks/use-notes', () => {
     release?.()
     await waitFor(() => expect(done).toBe(true))
     expect(result.current.view?.version).toBe(5)
+  })
+
+  it('gives up on a read that hangs as its page is answered again, for another, which a change sent waits for; and never says that it failed (ROADMAP item 211)', async () => {
+    const server = serve()
+    const { result } = renderHook(() => useNotes(API, { active: true }))
+    await pass()
+    const held = holdReads()
+    let answer: unknown
+    act(() => {
+      void result.current.remove('goblinCaveNote01', 'n:1').then(sent => {
+        answer = sent
+      })
+    })
+    await pass(1)
+    expect(held).toHaveLength(1)
+
+    globalThis.dispatchEvent(
+      new CustomEvent(ANSWERED_AGAIN, { detail: Date.now() }),
+    )
+    await pass()
+    expect(held).toHaveLength(2)
+    expect(result.current.failing).toBe(false)
+    expect(answer).toBeUndefined()
+
+    server.view = mockNotesView({ version: 4 })
+    held[1]()
+    await pass()
+    expect(answer).toMatchObject({ ok: true })
+    expect(result.current.view?.version).toBe(4)
   })
 })

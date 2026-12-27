@@ -205,10 +205,11 @@ since:
 - **What does it mean for dnd5e 6 in Foundry?** Nothing, under 5.3.3 or 6.0.5. And nothing goes by a
   spell's or a module's name, as you asked of batch 20.
 
-**Stage 1 is most of "The quick wins"** (v1.x's item 5), which you moved to after 1.0 on
-November 27. Two parts are turned around: the look for Foundry and a page's questions after its
-own roll come twice as often, not less. A sign-in and a seat remembered longer, rarer marks and
-heartbeats, and cheaper questions for companions, parties and notes stay in v1.x.
+**Stage 1 is most of "The quick wins"** (v1.x's item 5, its item 4 since December 26, 2026), which
+you moved to after 1.0 on November 27. Two parts are turned around: the look for Foundry and a
+page's questions after its own roll come twice as often, not less. A sign-in and a seat remembered
+longer, rarer marks and heartbeats, and cheaper questions for companions, parties and notes stay in
+v1.x.
 
 **On December 21 you settled on Ably, on its Pro plan.** Our pick, 3A, puts that off, and its free
 plan would do at first. Three things were left open that day. The module's rules: they stay as they

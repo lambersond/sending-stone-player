@@ -1,5 +1,6 @@
+import type { AloneChoice } from '../../utils/types'
 import type { ShowConditions } from '../conditions/types'
-import type { DamageChoice, DamageSubject } from '@/features/rolling/types'
+import type { DamageSubject } from '@/features/rolling/types'
 import type {
   TextLink,
   SheetRoll,
@@ -34,22 +35,44 @@ export type DescribedRow = {
   /** As its number shows it, such as "1d4 + 4". */
   formula: string
   healing: boolean
-  /** Each of its parts, as the sheet has it, none with a choice of kinds. */
-  parts: SheetAction['damage']
+  parts: DescribedPart[]
   /** What a press on the same dice in the text does. */
   press: DescribedPress
   /**
-   * For a cantrip, its own roll, with nothing cast: its number grows as its character does, while
-   * its text goes on saying its 1st-level dice, which stand for the number's then. None where the
-   * game can't make the number's on their own, as before module 0.36.0: the text's are rolled then.
+   * A cantrip, or a feature (ROADMAP item 195): its number grows as its character does, while its
+   * text goes on saying its 1st-level dice, which stand for the number's then.
    */
-  cantrip?: DescribedRoll
+  grows?: 'cantrip' | 'feature'
+  /**
+   * For a feature, how many dice the biggest of its text's rolls that may be its number's throws,
+   * as `rowIn` reads them. A smaller one beside it is another roll, as what a Water Elemental's
+   * Whelm deals each turn after, and stands for nothing.
+   */
+  most?: number
+  /**
+   * Its own roll, with nothing cast or used, for one that grows or a spell that's held: the
+   * number's dice, asking their kind where its player chooses it. None where the game can't make
+   * them on their own, as before module 0.36.0: the text's are rolled then.
+   */
+  own?: DescribedRoll
+}
+
+/** A part of a row's damage or healing, as the sheet has it. */
+export type DescribedPart = SheetAction['damage'][number] & {
+  /** The kinds its player chooses among, by the game's keys, where they choose. */
+  kinds?: string[]
 }
 
 /** What a press on dice in a description that are the same as its row's number does. */
 export type DescribedPress =
   /** Rolls what an attack or a use of it still owes, as the row's number does. */
-  | { kind: 'owed'; onRoll: (anchor: HTMLElement) => void }
+  | {
+      kind: 'owed'
+      /** Whether that asks which kind first, its player having a choice of them (item 204). */
+      asksKind?: boolean
+      /** Rolls it, from the link pressed, asking nothing where the text names one of its kinds. */
+      onRoll: (anchor: HTMLElement, type?: string) => void
+    }
   /** Asks whether to cast or use it, as the row's number does, or to roll the dice alone. */
   | {
       kind: 'asks'
@@ -60,7 +83,7 @@ export type DescribedPress =
       cost?: string
       /** What rolling the dice alone doesn't do, such as "Nothing cast, no slot spent". */
       alone: string
-      onUse: () => void
+      onUse: (anchor: HTMLElement) => void
     }
   /**
    * Rolls the dice: for a spell the character concentrates on, its own at the level it's held at
@@ -74,8 +97,8 @@ export type DescribedRoll = {
   level?: string
   /** The other ways its menu offers to roll it; none where it would offer nothing. */
   menu?: Omit<DamageSubject, 'onChoose'>
-  /** Rolls it, from the link pressed, in the way chosen from its menu, if any. */
-  onRoll: (anchor: HTMLElement, way?: DamageChoice) => void
+  /** Rolls it, from the link pressed, in the way chosen from its menu, and of the kind, if any. */
+  onRoll: (anchor: HTMLElement, way?: AloneChoice) => void
 }
 
 /** What the table is asked for, from a description's link. */

@@ -2,30 +2,21 @@ import { useState } from 'react'
 
 /**
  * What the game said of something, held from when it said it until the sheet changes from how it
- * was then, as the sheet may come after it; and then, or with nothing said, as the sheet has it.
+ * was then, as the sheet may come after it; undefined then, or with nothing said, where the sheet
+ * is followed. So it is with what the game had said before this was first drawn, as before a tab
+ * was come back to: the sheet may have changed since (ROADMAP item 199).
  * @param key - Which saying it is: another is held afresh.
  */
-export function useHeld(
+export function useHeld<T>(
   key: string | undefined,
-  said: boolean | undefined,
-  sheet: boolean,
+  said: T | undefined,
   sheetKey: string,
-): boolean {
-  const [held, setHeld] = useState<{
-    key: string
-    said: boolean
-    sheetKey: string
-    /** Whether the sheet has changed since, and is followed from then on. */
-    letGo?: boolean
-  }>()
-  if (key !== held?.key) {
-    setHeld(
-      key === undefined || said === undefined
-        ? undefined
-        : { key, said, sheetKey },
-    )
-  } else if (held && !held.letGo && held.sheetKey !== sheetKey) {
+): T | undefined {
+  // `letGo`: whether the sheet is followed, whatever was said.
+  const [held, setHeld] = useState({ key, sheetKey, letGo: true })
+  if (key !== held.key) setHeld({ key, sheetKey, letGo: false })
+  else if (!held.letGo && held.sheetKey !== sheetKey) {
     setHeld({ ...held, letGo: true })
   }
-  return held && !held.letGo && held.sheetKey === sheetKey ? held.said : sheet
+  return held.letGo ? undefined : said
 }

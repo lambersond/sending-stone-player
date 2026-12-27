@@ -29,7 +29,8 @@ import type { DamagePreview } from '@/types/sending-stone'
  * more than its first die may still take, as a spell cast higher than its label has, down to as
  * many as it may.
  * @param label - What the attack or use was made with, such as "Longsword".
- * @param type - The kind of damage chosen, such as "fire", for each roll that offers it.
+ * @param type - The kind of damage chosen, such as "fire", for each roll that offers it; without
+ *   it, a roll that offers a choice is of no kind yet.
  * @param modifiers - How the player changes it now; else as they chose as they used it.
  */
 export function damageRollOf(
@@ -59,7 +60,10 @@ export function damageRollOf(
     // a critical hit, adds up as the game says, rather than as its bare dice.
     ...(rolls.some(({ read }) => !read) && { gameTotal: true as const }),
     parts: damage.rolls.map((roll, index) => ({
-      type: chosenLabel(roll, types?.[index]) ?? roll.type,
+      // Of one still to choose, the game names only the kind used last, or the first.
+      type:
+        chosenLabel(roll, types?.[index]) ??
+        (type || !roll.types ? roll.type : null),
       terms: rolls[index].terms,
     })),
   }

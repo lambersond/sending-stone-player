@@ -14,11 +14,10 @@ import {
 } from '@/features/sheet/utils/transforms'
 import { isItemCast } from '@/utils/casts'
 import { rollsAny } from '@/utils/favorites'
-import { reasons } from '@/utils/roll-reasons'
-import { seatWords } from '@/utils/seat-words'
+import { reasons, untaken } from '@/utils/roll-reasons'
 import { sheetActions } from '@/utils/sheet-actions'
 import { listed } from '@/utils/word-lists'
-import type { PaneTable, SheetTab, TabEntry } from './types'
+import type { PaneTable, PressedPart, SheetTab, TabEntry } from './types'
 import type { SheetSettingsProps } from '../sheet-settings/types'
 import type { Picked, Picking } from '../use-picker/types'
 import type { useCookbookEntry } from '@/features/cookbook/hooks/use-cookbook-entry'
@@ -33,12 +32,6 @@ import type {
 } from '@/types/sending-stone'
 import type { CreatureFacts, TableCombat, TableSheet } from '@/types/table'
 
-/** Why the game takes neither, as the tray says it, by what a description's link asks of it. */
-const NOT_TAKEN = {
-  ask: (game: string) => `${game} can’t be asked from Sending Stone yet`,
-  use: (game: string) => `${game} isn’t taking spells and features`,
-} as const
-
 /**
  * Why the table can't be asked from here now for what a description calls for, as the tray says
  * why a roll wasn't made: a saving throw or check (`ask`), or a spell or feature used in the game
@@ -47,14 +40,12 @@ const NOT_TAKEN = {
  */
 export function blockedReason(
   kind: 'ask' | 'use',
-  table: Pick<PaneTable, 'takes' | 'available'>,
+  table: Pick<PaneTable, 'sending'>,
   role: SeatRole,
   kinds: readonly RollKind[] = [],
 ): string | undefined {
-  if (table.takes(kind)) return undefined
-  if (!table.available) return reasons(role).unavailable
-  if (!kinds.includes(kind)) return NOT_TAKEN[kind](seatWords(role).game)
-  return 'this device doesn’t send your rolls to the table'
+  const why = untaken(kind, kinds, table.sending)
+  return why && reasons(role)[why]
 }
 
 /**
@@ -63,6 +54,41 @@ export function blockedReason(
  */
 export function itemCastOf(action: SheetAction): { itemCast?: true } {
   return isItemCast(action) ? { itemCast: true } : {}
+}
+
+/** An attack or a use the picker is asked for, as it was pressed: an attack, by its chip. */
+export function pressedPart(
+  asking: Exclude<Picking, { kind: 'alone' }>,
+): PressedPart | undefined {
+  if (asking.kind === 'attack') {
+    const { source } = asking.request
+    return source?.kind === 'attack' ? source : undefined
+  }
+  const { id, activity, heldAt } = asking.action
+  return { item: id, activity: activity?.id, held: !!heldAt }
+}
+
+/**
+ * Why one of a held spell's later parts isn't made, by its key in `reasons`, where its spell has
+ * ended since it was pressed (ROADMAP item 203): it spent no slot then, as its list said, and would
+ * now cast the spell anew. Nothing for one that never spends a slot, such as what a spell does once
+ * it ends; nor for anything else, nor where the sheet doesn't surely say so, by every row it has of
+ * the part: one it no longer lists, as while a druid is in a form without the spell, is the game's
+ * to answer.
+ */
+export function endedReason(
+  pressed: PressedPart | undefined,
+  sheet: TableSheet,
+): string | undefined {
+  if (!pressed?.held) return undefined
+  const rows = sheetActions(sheet).filter(
+    ({ id, attackId, activity }) =>
+      id === pressed.item && (attackId ?? activity?.id) === pressed.activity,
+  )
+  const ended =
+    rows.length > 0 &&
+    rows.every(({ heldAt, consumesSlot }) => !heldAt && consumesSlot !== false)
+  return ended ? 'concentration' : undefined
 }
 
 /** Damage on its own's choices as picked (module 0.41.0): those made, and no others. */

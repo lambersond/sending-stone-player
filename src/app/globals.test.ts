@@ -3,6 +3,7 @@
  */
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
+import { DAMAGE_HOVERS, DAMAGE_TINTS } from '@/features/rolling/constants'
 
 // The theme's colours, measured as WCAG measures text against what's behind it: the accent as
 // small text on its own tints, such as a selected option's or a badge's, over the page or a card.
@@ -110,6 +111,19 @@ const SIDE_TEXT: [string, string, string, number][] = [
   ['the You pill', 'primary-text', 'primary', 0.1],
 ]
 
+/**
+ * What rolls damage or healing, by its classes: its text's token, and each tint it has behind that,
+ * at rest or under the pointer, as its token and how strong it is.
+ */
+const rollLooks = (kind: keyof typeof DAMAGE_TINTS) => {
+  const classes = `${DAMAGE_TINTS[kind]} ${DAMAGE_HOVERS[kind]}`
+  const [, text] = /\btext-([\w-]+)/.exec(classes) ?? []
+  const tints = [...classes.matchAll(/\bbg-([\w-]+)\/(\d+)/g)].map(
+    ([, behind, percent]) => [behind, Number(percent) / 100] as const,
+  )
+  return { text, tints }
+}
+
 /** A keyframes block's opacity at each of its stops, by percent, in order. */
 function opacityStops(name: string): [number, number][] {
   const from = css.indexOf(`@keyframes ${name} {`)
@@ -212,6 +226,30 @@ describe('app/globals.css', () => {
       )
     },
   )
+
+  describe.each([
+    ['light', light],
+    ['dark', dark],
+  ])('what rolls damage or healing, in the %s theme', (_, theme) => {
+    // As the tray and a row's number have it, damage in a description too, and a row's line, tinted
+    // on its card.
+    it.each(['damage', 'healing'] as const)(
+      'reads %s at WCAG AA, at rest and under the pointer (ROADMAP item 205)',
+      kind => {
+        const { text, tints } = rollLooks(kind)
+        const card = rgb(theme.card)
+        expect(tints).not.toHaveLength(0)
+        for (const [behind, alpha] of tints) {
+          for (const ground of [card, stack(theme.primary, 0.05, card)]) {
+            const drawn = stack(theme[behind], alpha, ground)
+            expect(contrast(rgb(theme[text]), drawn)).toBeGreaterThanOrEqual(
+              4.5,
+            )
+          }
+        }
+      },
+    )
+  })
 
   it("needs the chat's text tokens in the light theme, where the colours fall short on their tints", () => {
     const [, mine] = bubbles(light)[1]

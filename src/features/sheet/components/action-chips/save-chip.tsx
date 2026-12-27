@@ -4,7 +4,7 @@ import clsx from 'clsx'
 import { useDescriptionActions } from '../description-actions/use-description-actions'
 import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
 import { abilityAbbreviation, gameNames } from '@/utils/game-names'
-import type { DamageModifiers } from '@/types/roll'
+import type { UsePress } from '../action-entry/types'
 import type { SheetAction } from '@/types/sending-stone'
 
 /**
@@ -17,11 +17,14 @@ export function SaveChip({
   name,
   save,
   onUse,
+  asksKind = false,
   turnedOff = false,
 }: Readonly<{
   name: string
   save: NonNullable<SheetAction['save']>
-  onUse?: (modifiers?: DamageModifiers) => void
+  onUse?: UsePress
+  /** Whether using it asks first which kind of damage a use of it still owes (item 204). */
+  asksKind?: boolean
   /** Whether the switch greys it, no spell slot being left for it (item 139). */
   turnedOff?: boolean
 }>) {
@@ -43,10 +46,11 @@ export function SaveChip({
       <button
         type='button'
         aria-label={`${name}, ${title}${save.dc === null ? '' : ` DC ${save.dc}`}`}
+        aria-haspopup={asksKind ? 'menu' : undefined}
         aria-disabled={turnedOff || undefined}
         title={turnedOff ? NO_SLOTS_LEFT : title}
-        onClick={() => {
-          if (!turnedOff) onUse?.()
+        onClick={({ currentTarget }) => {
+          if (!turnedOff) onUse?.(currentTarget)
         }}
         className={clsx(
           chip,

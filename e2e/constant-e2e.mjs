@@ -7,22 +7,25 @@
 // after it the old tab shows gone and the constant tab comes last. With no token on any scene: its
 // pin, its dashed ring and circle, "Thorin’s constant companion, not on a scene", the note above
 // its sheet and the header's dashed portrait, and at 390 and 1280 its ring dashed and round with
-// nothing wider than the page; a check, an attack and a use made on the NPC marked, the attack at
-// no one with a fight on the arena, its chat card saying "No target", a versatile one's picker,
-// open for its mode, offering no one in the fight, and its hit points set from the tile on it. The
-// Gamemaster places a token of it: by the page's next read the same tab, its ring solid, no note,
-// the token's hit points; a second token, of dnd5e's copy, summoned onto the den while the arena's
-// is the one it uses: no tab of its own (module 0.62.0); moved to the den, its pin then the struck
-// pin and the away note; deleted, by the next read back to no token. The Gamemaster's card and
-// seat, the keyboard, and Help, each checked by what the campaign gives it and where it's drawn,
-// the words being the unit tests'.
+// nothing wider than the page; at 390 the row as its page loads, its room kept and none of its tabs
+// seen until the page's scripts run, then seen as it stays, and a creature chosen by a press on its
+// picture though that fails meanwhile, or on its initials though its picture comes (ROADMAP item
+// 167); a check, an attack and a use made on the NPC marked, the attack at no one with a fight on
+// the arena, its chat card saying "No target", a versatile one's picker, open for its mode,
+// offering no one in the fight, and its hit points set from the tile on it. The Gamemaster places a
+// token of it: by the page's next read the same tab, its ring solid, no note, the token's hit
+// points; a second token, of dnd5e's copy, summoned onto the den while the arena's is the one it
+// uses: no tab of its own (module 0.62.0); moved to the den, its pin then the struck pin and the
+// away note; deleted, by the next read back to no token. The Gamemaster's card and seat, the
+// keyboard, and Help, each checked by what the campaign gives it and where it's drawn, the words
+// being the unit tests'.
 // MIDI=1: the attack through Midi-QOL's stand-in, its workflow at no one, whose own card stands for
 // it in chat in place of the roll card. DND5E6=1: dnd5e 6.0.5's dice. SKEW=053 with
 // MODULE=module-0.53.0: no constant tab, the card's row naming 0.54.0, Help without the part.
 // Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
 // ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  DND5E6, MIDI, SKEW053, W, activeScene, browse, capital, character, check, companion, finish, foundryWorld, launch, newCampaign,
+  BASE, DND5E6, MIDI, SKEW053, W, activeScene, browse, capital, character, check, companion, finish, foundryWorld, launch, newCampaign,
   npc, part, place, postsOf, same, sceneWorld, settled, shootBoth, sideways, sql, startModule, summoned, until, wait,
   changeSetting,
 } from './world-030.mjs'
@@ -256,6 +259,90 @@ if (NEW) {
     await shootBoth(view, 'constant-tabs', switcher(view).locator('xpath=..'))
     await view.view.close()
   }
+  // As the page loads (ROADMAP item 167): the server can't tell whether the names fit, so the row
+  // keeps its room, unseen, until the page's scripts run. They're held here, so that it stays so.
+  const late = await browse({ width: 390, height: 844, toasts: false })
+  let letGo
+  const held = new Promise(resolve => { letGo = resolve })
+  await late.page.route('**/_next/static/**', async route => {
+    if (route.request().resourceType() === 'script') await held
+    await route.continue()
+  })
+  // The creatures' pictures, on their way until they fail; but for a new one of Brakka's, a dot.
+  const NEW_FACE = 'icons/brakka-new.png'
+  const DOT = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
+  let fail
+  const loading = new Promise(resolve => { fail = resolve })
+  await late.page.route('https://*.forge-vtt.com/**', async route => {
+    if (route.request().url().endsWith(NEW_FACE)) return route.fulfill({ contentType: 'image/png', body: DOT })
+    await loading
+    await route.fulfill({ contentType: 'text/html', body: '' })
+  })
+  // Each look of the row that's painted, in order.
+  await late.page.addInitScript(() => {
+    window.__rowLooks = []
+    const step = () => {
+      const row = document.querySelector('[role="tablist"][aria-label="Character and companions"]')
+      const look = row && `${getComputedStyle(row).visibility === 'visible' ? 'seen' : 'unseen'} as ${row.dataset.mode}`
+      if (look && look !== window.__rowLooks.at(-1)) window.__rowLooks.push(look)
+      requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  })
+  /**
+   * The row's tabs, in order; those under a finger at a tab's middle; the height of its strip; and
+   * where the sheet below it starts.
+   */
+  const row = () => late.page.evaluate(() => {
+    const tabs = [...document.querySelectorAll('[role="tablist"][aria-label="Character and companions"] [role="tab"]')]
+    return {
+      tabs: tabs.map(tab => tab.dataset.key),
+      touched: tabs.map(tab => {
+        const { left, top, width, height } = tab.getBoundingClientRect()
+        return document.elementFromPoint(left + width / 2, top + height / 2)?.closest('[role="tab"]')?.dataset.key
+      }).filter(Boolean),
+      height: tabs[0].closest('[role="tablist"]').parentElement.getBoundingClientRect().height,
+      below: document.querySelector('#creature-panel-self').getBoundingClientRect().top,
+    }
+  })
+  // Not `load`, which waits for the scripts held; the sheet, put in its skeleton's place by the
+  // page's own markup, says when the row is in its own.
+  await late.page.goto(`${BASE}/characters/sheet-thorin`, { waitUntil: 'commit' })
+  await late.page.locator('#creature-panel-self').waitFor({ timeout: 20_000 })
+  await late.page.evaluate(() => document.fonts.ready)
+  await wait(500)
+  const before = await row()
+  check(same(before.tabs, ['self', 'brakka', 'arena-bat1', STEEL]) && before.touched.length === 0 && before.height >= 44 && await switcher(late).count() === 0,
+    `at 390, the page's scripts held: the row's room is kept, and none of its tabs is seen, found by its role or under a finger (${JSON.stringify(before)})`)
+  letGo()
+  await switcher(late).waitFor({ timeout: 20_000 })
+  await wait(500)
+  const after = await row()
+  const looks = await late.page.evaluate(() => window.__rowLooks)
+  check(same(looks.filter(look => look.startsWith('seen')), ['seen as avatars']) && after.touched.includes('brakka') && after.height === before.height && after.below === before.below,
+    `let go: the row is seen first as it stays, avatars, and nothing below it moves (${JSON.stringify(looks)}, ${JSON.stringify(after)})`)
+  // The mouse pressed on a picture that then can't be loaded, its initials taking its place.
+  const picture = tabOf(late, 'brakka').locator('img')
+  const { x, y, width, height } = await picture.boundingBox()
+  await late.page.mouse.move(x + width / 2, y + height / 2)
+  await late.page.mouse.down()
+  fail()
+  await picture.waitFor({ state: 'detached', timeout: 20_000 })
+  await late.page.mouse.up()
+  await wait(500)
+  check(await tabOf(late, 'brakka').getAttribute('aria-selected') === 'true', 'a creature pressed on its picture, which gave way to its initials before the mouse was let go, is chosen')
+  // And on her initials, a new picture of her from Foundry taking their place.
+  await tabOf(late, 'self').click()
+  const letters = await tabOf(late, 'brakka').getByText('B', { exact: true }).boundingBox()
+  await late.page.mouse.move(letters.x + letters.width / 2, letters.y + letters.height / 2)
+  await late.page.mouse.down()
+  brakka.img = NEW_FACE
+  await Hooks.callAll('updateActor', brakka, { img: NEW_FACE })
+  await picture.waitFor({ timeout: 20_000 })
+  await late.page.mouse.up()
+  await wait(500)
+  check(await tabOf(late, 'brakka').getAttribute('aria-selected') === 'true', 'and so is one pressed on its initials, which gave way to its new picture')
+  await late.view.close()
 } else {
   // Its summoned tab shows gone until Alice leaves it, as it always has.
   await until(async () => (await tabOf(alice, SD1).getAttribute('data-kind')) === 'gone', 'the summoned tab marked gone', 30_000)

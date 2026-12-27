@@ -9,7 +9,11 @@ export const POLL_INTERVAL = 3000
 export const POLL_BUSY_INTERVAL = 1000
 export const POLL_BUSY_FOR = 300_000
 
-/** The longest wait between attempts while the server cannot be reached. */
+/**
+ * The longest wait between attempts of a table, a party sheet, a journal or a companion's tab, in
+ * milliseconds, while the server can't be reached; and the wait before a party sheet that isn't the
+ * seat's to see is asked for again.
+ */
 export const POLL_MOST_DELAY = 30_000
 
 /**
@@ -22,6 +26,15 @@ export const POLL_MOST_DELAY = 30_000
  * after one that hangs must still come in time to renew it.
  */
 export const POLL_GIVE_UP = 6000
+
+/**
+ * What the page's own poll, its table's or its party sheet's, tells the window as it's answered
+ * again after failing; its `detail` is when the question now answered was asked. A journal open
+ * over the page asks for its own news: by this it asks at once, rather than go on saying that it's
+ * reconnecting after its page no longer does (ROADMAP item 211). The window is told, as the browser
+ * tells it of its network (`online`), so that nothing between the two has to hand it down.
+ */
+export const ANSWERED_AGAIN = 'answered-again'
 
 /**
  * As a roll the game answered ends (ROADMAP item 39), how long a view's next read waits after the

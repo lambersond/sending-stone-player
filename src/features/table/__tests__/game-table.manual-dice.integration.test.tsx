@@ -309,7 +309,9 @@ describe('components/game-table, typing in their own dice on another tab', () =>
       expect(pane).toHaveClass('hidden')
       await user.click(roll)
 
-      const dialog = screen.getByRole('dialog', { name: 'Second Wind healing' })
+      const dialog = await screen.findByRole('dialog', {
+        name: 'Second Wind healing',
+      })
       expect(dialog).toHaveProperty('open', true)
       expect(pane?.contains(dialog)).toBe(false)
       expect(dialog.parentElement?.closest('.hidden')).toBeNull()

@@ -1,10 +1,18 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { LAYOUT_KEY } from '../components/actions-layout/use-actions-layout'
 import { CharacterPane } from '../components/character-pane/character-pane'
 import { ALONE_KEY } from '@/features/rolling/constants'
 import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
 import { TableApiContext } from '@/hooks/use-table-api'
+import { usedBy } from '@/mocks/alone'
 import {
   activityOf,
   bookOf,
@@ -23,6 +31,7 @@ import type {
   SheetConcentrationEffect,
   SheetSpell,
 } from '@/types/sending-stone'
+import type { TableCombat } from '@/types/table'
 import type { ComponentProps } from 'react'
 
 /*
@@ -717,5 +726,186 @@ describe('a spell’s later rolls (ROADMAP item 192)', () => {
       SOON,
     )
     expect(posted).toHaveLength(applied.length)
+  })
+})
+
+/** Ari's fight with a Goblin, whom their attacks and uses may be at. */
+const FIGHT: TableCombat = {
+  id: 'cmbt1',
+  name: null,
+  underWay: true,
+  active: true,
+  round: 1,
+  combatants: [
+    {
+      id: 'goblin',
+      name: 'Goblin',
+      initiative: 15,
+      defeated: false,
+      side: 'other',
+    },
+    { id: 'ari', name: 'Ari', initiative: 12, defeated: false, side: 'me' },
+  ],
+}
+
+/**
+ * A homebrew spell, its Bolt at one creature each turn while it's held at the 3rd level, for no
+ * slot, or another way to cast it: a use, or an attack.
+ */
+const stormCall = (kind: 'damage' | 'attack', held: boolean) =>
+  spellOf(
+    'storm',
+    'Storm Call',
+    [
+      activityOf('cloud', 'Cast', 'utility'),
+      activityOf('bolt', 'Bolt', kind, {
+        ...(held && { ...FREE, heldAt: 3 }),
+        ...(kind === 'damage' && {
+          activity: {
+            ...usedBy('bolt', kind),
+            targets: {
+              self: false,
+              area: false,
+              count: 1,
+              perLevel: null,
+              affects: 'creature',
+            },
+          },
+        }),
+        ...dealing('4d10', 'Lightning'),
+      }),
+    ],
+    { level: 3, concentration: true },
+  )
+/** Ari with it, and slots of the 3rd level alone: concentrating on it, or no longer. */
+const caller = (kind: 'damage' | 'attack', held: boolean) => {
+  const on = stormCall(kind, held)
+  return caster([falseLife, on], {
+    levels: [3],
+    ...(held && { on, level: 3, spendsSlot: ['bolt'] }),
+  })
+}
+
+/** What the tray says. */
+const tray = () => screen.getByRole('region', { name: /rolls$/ })
+
+const ENDED = 'that concentration has already ended'
+
+describe('a held spell’s later roll, pressed before its spell ended (ROADMAP item 203)', () => {
+  it.each<['damage' | 'attack', string, string, string[]]>([
+    [
+      'damage',
+      'damage, 4d10',
+      'Not used at the table',
+      [`Bolt: Not used at the table: ${ENDED}`],
+    ],
+    // An attack's row says nothing of it, as ever.
+    ['attack', 'attack, +5', 'Not made at the table', []],
+  ])(
+    'isn’t made from a list left open, and says why: its %s',
+    async (kind, rolls, not, line) => {
+      const user = player()
+      const posted = playing()
+      const { rerender } = render(
+        pane({ combat: FIGHT, sheet: caller(kind, true) }),
+      )
+      await show(user, 'Spells')
+      await press(user, 'False Life healing, 1d4 + 4')
+      await press(user, `Storm Call (Bolt) ${rolls}`)
+      const list = screen.getByRole('dialog')
+      expect(list).toHaveTextContent('no slot spent')
+
+      // Nothing goes from under a finger, nor changes.
+      rerender(pane({ combat: FIGHT, sheet: caller(kind, false) }))
+      expect(list).toBeInTheDocument()
+      expect(list).toHaveTextContent('no slot spent')
+      await user.click(within(list).getByRole('button', { name: /Goblin/ }))
+      expect(screen.queryByRole('dialog')).toBeNull()
+      await waitFor(
+        () => expect(tray()).toHaveTextContent(`${not}: ${ENDED}`),
+        SOON,
+      )
+      // It takes no other row's line away, as no later roll does.
+      await waitFor(
+        () => expect(said()).toEqual(['Cast at the table', ...line]),
+        SOON,
+      )
+      expect(posted).toEqual([expect.objectContaining({ item: 'life' })])
+    },
+  )
+
+  it.each<['damage' | 'attack', string, string, string]>([
+    ['damage', 'damage, 4d10', 'maximum', 'Not used at the table'],
+    ['attack', 'attack, +5', 'with advantage', 'Not made at the table'],
+  ])(
+    'isn’t made from a menu left open either, which opens no list: its %s',
+    async (kind, rolls, way, not) => {
+      const user = player()
+      const posted = playing()
+      const props = {
+        combat: FIGHT,
+        rollFeatures: ['aloneChoices' as const, 'modifiers' as const],
+      }
+      const { rerender } = render(pane({ ...props, sheet: caller(kind, true) }))
+      await show(user, 'Spells')
+      await open(user, 'Storm Call')
+      const name = `Storm Call (Bolt) ${rolls}`
+      fireEvent.contextMenu(screen.getByRole('button', { name }))
+      rerender(pane({ ...props, sheet: caller(kind, false) }))
+      await user.click(screen.getByRole('menuitem', { name: new RegExp(way) }))
+      expect(screen.queryByRole('dialog')).toBeNull()
+      await waitFor(
+        () => expect(tray()).toHaveTextContent(`${not}: ${ENDED}`),
+        SOON,
+      )
+      expect(posted).toEqual([])
+    },
+  )
+
+  it('isn’t sent from its dice’s dialog left open either, which its player typed in', async () => {
+    const user = player()
+    const posted = playing()
+    const props = {
+      rollFeatures: ['manualDice' as const],
+      manualDice: { on: true, onChange: jest.fn() },
+    }
+    const { rerender } = render(
+      pane({ ...props, sheet: caller('attack', true) }),
+    )
+    await show(user, 'Spells')
+    await press(user, 'Storm Call (Bolt) attack, +5')
+    rerender(pane({ ...props, sheet: caller('attack', false) }))
+    await user.type(screen.getByRole('textbox'), '12')
+    await press(user, 'Done')
+    const kept = `17Storm Call (Bolt) attackd20 12 +5Not made at the table: ${ENDED}`
+    await waitFor(() => expect(tray()).toHaveTextContent(kept), SOON)
+    expect(posted).toEqual([])
+  })
+
+  it.each([
+    // As a druid's form that hasn't it.
+    ['the sheet no longer lists it', true, caster([falseLife])],
+    ['its spell is held still', true, caller('damage', true)],
+    // The sheet may say so only a moment after the spell is cast.
+    [
+      'it wasn’t said to be held as it was pressed',
+      false,
+      caller('damage', false),
+    ],
+  ])('is made where %s', async (_, held, now) => {
+    const user = player()
+    const posted = playing()
+    const { rerender } = render(
+      pane({ combat: FIGHT, sheet: caller('damage', held) }),
+    )
+    await show(user, 'Spells')
+    if (!held) await open(user, 'Storm Call')
+    await press(user, 'Storm Call (Bolt) damage, 4d10')
+    const list = screen.getByRole('dialog')
+    rerender(pane({ combat: FIGHT, sheet: now }))
+    await user.click(within(list).getByRole('button', { name: /Goblin/ }))
+    expect(posted).toEqual([
+      expect.objectContaining({ kind: 'use', item: 'storm', activity: 'bolt' }),
+    ])
   })
 })

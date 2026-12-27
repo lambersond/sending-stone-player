@@ -52,7 +52,7 @@ export function InventoryTab({
   onRollFormula?: (roll: SheetFormulaRoll) => void
   /** Uses an item in the Gamemaster's game, while it takes them. */
   onUse?: (action: SheetAction, modifiers?: DamageModifiers) => void
-  /** What the game does with damage, while it takes it. */
+  /** What the game does with damage, and what it still waits for. */
   tableDamage?: TableDamage
   /** How its items and coins are moved, while the game takes moves. */
   transfers?: TransferControls

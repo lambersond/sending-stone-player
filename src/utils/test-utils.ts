@@ -9,10 +9,10 @@ import {
 import { act } from '@testing-library/react'
 
 /*
- * The jsdom suites' test kit (v0.43): fetch's answers, fake timers moved on, the requests a test
- * made, a roll server, times and broken images, the normalizer that makes the times a page prints
- * the same from run to run and machine to machine, and a page's content as it streams in
- * (v0.48.0). Tests import it; nothing else does.
+ * The jsdom suites' test kit (v0.43): fetch's answers, fake timers moved on, what a screen reader
+ * hears, the requests a test made, a roll server, times and broken images, the normalizer that
+ * makes the times a page prints the same from run to run and machine to machine, and a page's
+ * content as it streams in (v0.48.0). Tests import it; nothing else does.
  */
 
 /** A fetch answer: its status, `ok` as the status says, and what `json()` reads. */
@@ -43,6 +43,22 @@ export const advance = (ms: number) =>
   act(async () => {
     await jest.advanceTimersByTimeAsync(ms)
   })
+
+/**
+ * What a screen reader hears inside `where` from here on: what each live region already there says,
+ * each time it changes, and nothing as one empties. A region that comes with its words in it isn't
+ * counted, as those aren't sure to be heard.
+ * @returns What's been heard so far, added to as it comes.
+ */
+export const hearing = (where: Element) => {
+  const heard: string[] = []
+  for (const region of where.querySelectorAll('[aria-live], [role="status"]')) {
+    new MutationObserver(() => {
+      if (region.textContent) heard.push(region.textContent)
+    }).observe(region, { childList: true, characterData: true, subtree: true })
+  }
+  return heard
+}
 
 /**
  * Two of the page's frames, in milliseconds, under Jest's fake timers, which draw one every 16:

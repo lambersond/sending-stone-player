@@ -129,9 +129,9 @@ describe('features/help/constants', () => {
     )
   })
 
-  it('says that a description’s dice that are the row’s own ask first, and which don’t (item 191)', () => {
+  it('says that a description’s dice that are the row’s own ask first, and which don’t (items 191 and 195)', () => {
     expect(textOf('Hold for more')).toContain(
-      'Dice there that are the same as the row’s own button, where that casts the spell or uses the feature or item, ask first: cast or use it, or roll the dice alone. While you concentrate on that spell, they roll at once and spend nothing. A cantrip’s text goes on saying its 1st-level dice as you level up; its button’s are rolled instead.',
+      'Dice there that are the same as the row’s own button, where that casts the spell or uses the feature or item, ask first: cast or use it, or roll the dice alone. While you concentrate on that spell, they roll at once and spend nothing, asking only which kind of damage where you choose it. The text of a cantrip or a feature may say fewer dice than its button once you’ve leveled up; its button’s are rolled instead.',
     )
   })
 

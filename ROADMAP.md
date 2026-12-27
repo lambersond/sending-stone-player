@@ -339,13 +339,14 @@ check.
 where a check says so) and Midi-QOL v14.0.x:
 
 1. **The table's Bless past its count** (what no stand-in can show: the table's Midi-QOL build and
-   its Requires Targets): with the Bless the table casts, its count a plain 3, and four creatures
-   in a fight, cast it from the app at all four, at 1st and then at 2nd level. With Midi's Requires
+   its Requires Targets): with the Bless the table casts, its count a plain 3, and four creatures in
+   a fight, cast it from the app at all four, at 1st and then at 2nd level. With Midi's Requires
    Targets off, the picker lets a fourth be ticked, the warning just left of "Cast at 4 targets",
    and Foundry blesses all four. Set it to "always": within moments the picker stops at 3, with no
    warning, and set back, it lets a fourth be ticked again. Set it to "in combat", with the caster
-   in the encounter the Gamemaster has up: the cast at four is refused beforehand ("a target can’t
-   be picked, or there are too many"), and nothing is spent, as Midi refuses four cast in Foundry.
+   in the encounter the Gamemaster has up: the cast at four is refused beforehand ("it had no
+   target, too many, or one that can’t be picked"), and nothing is spent, as Midi refuses four cast
+   in Foundry.
 2. **dnd5e's own Bless held at its count** (what shows the table's Midi-QOL reads a formula as the
    pinned v14 build and its dnd5e 6 build do, by their `activityHasScaledTargetCount`): with
    dnd5e's own Bless, its count `@item.level + 2` on the spell, cast from the app at 2nd level, the
@@ -379,10 +380,10 @@ where a check says so) and Midi-QOL v14.0.x:
    the encounter the Gamemaster has up (Exit Combat) and put them only in a second one (Create
    Combat, then Enter Combat for the caster's token), not begun; then click the first encounter's
    number, so that it's the one up again. From the app, cast Bless at four, then at no one: each is
-   refused at once, "a target can’t be picked, or there are too many", with nothing spent and no
-   card. In Foundry, cast the same Bless from the caster's own sheet with the four targeted: Midi
-   refuses it ("You must target at most 3 token(s)"), as the app did. Again under dnd5e 6.0.5, where
-   the table has it.
+   refused at once, "it had no target, too many, or one that can’t be picked", with nothing spent
+   and no card. In Foundry, cast the same Bless from the caster's own sheet with the four targeted:
+   Midi refuses it ("You must target at most 3 token(s)"), as the app did. Again under dnd5e 6.0.5,
+   where the table has it.
 2. **Place Template under Midi's Auto Target** (what rests on Midi targeting whoever is in a
    template placed from an area's card, read from its source, and on Midi's card for dnd5e 6, whose
    source wasn't on disk; item 116): with Midi's Auto Target on, cast Shatter from the app at two.
@@ -716,8 +717,8 @@ nine batch 20's:
    Targets on, a spell made at a creature, of a kind the app can't use, such as a homebrew one that
    read "Used in Foundry" before: its row reads "Gamemaster finishes", with Cast. Cast at a target,
    its card is posted in Foundry as dnd5e posts it with nothing chosen, the Gamemaster's targets set
-   to the player's pick while it's used; cast at no one, it's refused before any card, "a target
-   can’t be picked, or there are too many".
+   to the player's pick while it's used; cast at no one, it's refused before any card, "it had no
+   target, too many, or one that can’t be picked".
 9. **Place area under Midi-QOL's Auto Target** (item 175): with Auto Target on (the owner's table),
    a Fireball from the app at three picks, one of them away from where the area goes: once its
    damage is rolled, the card has Place area; placed, it says "Area placed at" and the time, then
@@ -882,11 +883,12 @@ app's alone, made with the module Foundry has; 3, 4 and 5 are made with module 0
 ## v0.64 (release candidate)
 
 Built, in the app alone: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc entry, the
-first two stages of batch 18. No module is released for it, and it works with the one Foundry has. A
-page left open from before has to be loaded again once. To go back, deploy the version before, then
-load every open page again, as one left open goes on asking every second. No column, setting, stored
-value or message changes. v0.64 is the release candidate for v1.0 after v0.63: it runs at the table
-for a while before v1.0 is tagged.
+first two stages of batch 18 and the fixes of batch 24. No module is released for it, and it works
+with the one Foundry has. A page left open from before has to be loaded again once. To go back,
+deploy the version before, then load every open page again, as one left open goes on asking every
+second. No column, setting or message to or from Foundry changes, and nothing is stored in another
+form. v0.64 is the release candidate for v1.0 after v0.63: it runs at the table for a while before
+v1.0 is tagged.
 
 **To check at the table, on its first evening** (built and tested in Chromium against stand-ins
 only: never on the live site, with a real Foundry or on a real phone), with whatever dnd5e and
@@ -930,22 +932,67 @@ Midi-QOL the table uses:
    release (0.3 to 0.5 million is what was worked out): a quarter to a third less, or only a little
    less if someone had a character lent to them open all evening.
 
+**To check at the table once batch 24 is in too,** with the same table:
+
+9. **Which kind of damage:** hit with a Chromatic Orb, or with a weapon under Shillelagh or True
+   Strike, and tap the red number in its row. A menu opens at the number with a line for each kind;
+   the one chosen is what Foundry's card says, and the tray no longer offers it. Tap beside the menu
+   instead, and nothing is rolled: it's still owed. An ordinary longsword's number rolls at once, as
+   before.
+10. **Dice in a feature's text:** a rogue of the 3rd level or more taps the 1d6 in Sneak Attack's
+    text. A menu offers to use it, or to roll its number's dice alone: "Roll 2d6 alone" at the 3rd
+    level, "Roll 3d6 alone" at the 5th. With the 2024 rogue, that second choice then asks which
+    kind.
+11. **A spell that ends under its list:** in a fight, with its encounter up in Foundry, a caster who
+    concentrates on Call Lightning presses "Damage", 4d10, under its row, so that the list of
+    targets opens and says that no slot is spent. ("Damage again", 3d10, asks for no targets, and
+    out of a fight neither does.) The Gamemaster ends the concentration in Foundry, and a few
+    seconds later the caster ticks a target and presses "Use at 1 target": nothing is cast, no slot
+    is spent, and the tray says why.
+12. **Out of touch:** on a phone with a party's panel open, and then with a journal open, turn
+    airplane mode on: within several seconds "Reconnecting" stands under the party's name, or in
+    place of the journal's "Synced". Off again, it goes within several more. Then open a companion's
+    tab and cut the router's internet for half a minute, its Wi-Fi left on: the header's
+    "Reconnecting" goes about as soon as on the character's own tab. Cut it once more with a journal
+    left open for some minutes on a computer: "Reconnecting" goes from the journal as it goes from
+    the page's header behind it.
+13. **A party hidden, then shown again:** with a player at the party's page or panel, take away that
+    player's permission on the party in Foundry: the app says "This party sheet isn't available".
+    Give it back: the sheet is there again by itself within half a minute, or at once as they unlock
+    their phone.
+14. **A renamed character:** rename one in Foundry, and its player's list of characters and its page
+    have the new name once they're loaded again. One renamed long ago has its new name once Foundry
+    has been loaded.
+15. **The row of creatures, on a phone:** load the page of a character with a companion again. The
+    row over the sheet is empty for a moment, then shows the creatures as they stay: tap one the
+    moment it's seen, and it opens.
+16. **A druid's bar, on a phone:** in Wild Shape, the bar over the tabs takes two or three lines,
+    however long the druid's name, and its button says "Return". Tapped, its question says by name
+    whom they return to.
+17. **Signing in:** open one character in two tabs, sign out in one, and sign in again in the other,
+    which goes to Sign in by itself: it comes back to that character. Then, on a computer in Chrome,
+    at least a day after a table was last open there, load a character's page and open F12,
+    Application, Cookies: the one whose name ends in "session_token" ends 30 days from today. (Where
+    a table was open there within the last day, it may be a day less.) In the long run, a player who
+    plays every week isn't asked to sign in again.
+
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
-needed may change it as it goes. Batches 1 to 6, 8 to 17, 19, 20, 22 and 23 are done (14 as reset on
-2026-12-01), and so is what was to be built now of 18, whose third stage, Ably, waits until enough
-tables play (item 106); 7 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained items on
-2026-12-03, 15 one more on 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to 21 were
-set, on the owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its item 4
-then, and on 2026-12-10 one more, item 153, each on the owner's word. On 2026-12-14, on the owner's
-word, 19 to 21 were moved ahead of 18, and then 21's items and item 174 joined 20, as did items 175
-and 176 on 2026-12-15, so the batches left were to come 19, 20 and then 18, as usage allows. On
-2026-12-21, on the owner's word, 22 was set, the fix-ups found building 19 and 20, to be built next;
-18 waited on the owner's calls. Item 188 joined 22 that day, and item 194 on 2026-12-23, each on the
-owner's word. That day too, with 22 released, 23 was set on the owner's word, to be built next,
-ahead of 18.
+needed may change it as it goes. Batches 1 to 6, 8 to 17, 19, 20 and 22 to 24 are done (14 as reset
+on 2026-12-01), and so is what was to be built now of 18, whose third stage, Ably, waits until
+enough tables play (item 106); 7 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained
+items on 2026-12-03, 15 one more on 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to
+21 were set, on the owner's word. On 2026-12-09, 16 gained eight more and item 87 from v1.x, its
+item 4 then, and on 2026-12-10 one more, item 153, each on the owner's word. On 2026-12-14, on the
+owner's word, 19 to 21 were moved ahead of 18, and then 21's items and item 174 joined 20, as did
+items 175 and 176 on 2026-12-15, so the batches left were to come 19, 20 and then 18, as usage
+allows. On 2026-12-21, on the owner's word, 22 was set, the fix-ups found building 19 and 20, to be
+built next; 18 waited on the owner's calls. Item 188 joined 22 that day, and item 194 on 2026-12-23,
+each on the owner's word. That day too, with 22 released, 23 was set on the owner's word, to be
+built next, ahead of 18. On 2026-12-26, with v0.64.0-rc merged, 24 was set on the owner's word, the
+leftovers players notice most, and what was v1.x's item 4 moved into it.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -1051,6 +1098,13 @@ ahead of 18.
     [docs/plans/batch-23/](docs/plans/batch-23/README.md). On 2026-12-23 the owner chose how 191 and
     192 work ("1A and 2A") and added cantrips to 191 ("Include cantrips"). Done, in
     [CHANGELOG.md](CHANGELOG.md)'s v0.63.0.
+24. Items 195, 203, 204, 211 and 167, one of item 206's misses (a character renamed in Foundry), and
+    what was v1.x's item 4, item 88 before (sign-ins that end after 30 days, whatever the use): the
+    leftovers players notice most, with small ones in the same files (164, 165, 166, 170, 193, 199
+    and 201, and parts of 185, 200, 205 and 206). Set on 2026-12-26, on the owner's word ("Start
+    batch 24"), the app alone, planned in [docs/plans/batch-24/](docs/plans/batch-24/README.md).
+    Done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc, but for what items 185, 200, 203, 204, 205
+    and 206 still list.
 
 **Found while untangling the module's imports**
 
@@ -1088,8 +1142,8 @@ Item 86, e2e's toasts tap check under load, is done, in [CHANGELOG.md](CHANGELOG
 **Found while building Batch 4**
 
 Items 87 and 88, default.env's session lifetime and a session in daily use likely to end 30 days
-after its cookie was last set, moved to v1.x on 2026-11-27, as its items 4 and 5; item 87 is done,
-in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0, and item 88 is now v1.x's item 4.
+after its cookie was last set, moved to v1.x on 2026-11-27, as its items 4 and 5. Item 87 is done,
+in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0, and item 88 in its v0.64.0-rc.
 
 **Moved from v1.x on 2026-11-13**
 
@@ -1160,7 +1214,7 @@ in the list rather than in a toast, are done, in [CHANGELOG.md](CHANGELOG.md)'s 
 
 **Asked for on 2026-11-25**
 
-Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its item 5.
+Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its item 4.
 
 106. **Ably, changes pushed to the pages and the module instead of polled.** Planned on 2026-12-25
      in [docs/plans/batch-18/](docs/plans/batch-18/README.md), whose design and figures, measured on
@@ -1180,7 +1234,7 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its it
      roll as one read and one write and its result and chat line in one batch, 4k to 5k / 13k to
      19k. Each range runs from a session of saves alone, the profile the stand-in drove, to the
      real-play estimate. These count Prisma calls: if Prisma bills statements (the baseline of item
-     105, v1.x's item 5), stage A is about 1.3 times as much, and stage C built the plain Prisma way
+     105, v1.x's item 4), stage A is about 1.3 times as much, and stage C built the plain Prisma way
      about 28k to 31k at heavy. Under 25k a session at heavy in real play needs stage C, though
      stage B with item 105's card-edit change comes near it; under 12k at heavy is not robust with
      any transport, as the writes alone for 2,400 rolls come to about 10k. Since v0.61, these
@@ -1391,75 +1445,10 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      for a use, and `later-dice.mjs` under `MIDI=1` for the damage of a run of later dice. The rows
      could say what they pin, or be dropped. Older than batch 16. Found reviewing item 158. In no
      batch yet.
-164. **The app's tree doesn't pass Prettier whole:** `npx prettier --check .` warns on seven files
-     batch 16 didn't touch, `.github/ISSUE_TEMPLATE/bug_report.yml` and `feature_request.yml`,
-     `.vscode/extensions.json` and `settings.json`, `CLAUDE.md`, `local/docker-compose.yaml` and
-     `src/utils/slim-sheet.fixture.json`, and exits 1, so only files named one by one can be
-     checked. A check of files named one by one, such as a change's, fails on those Prettier has no
-     parser for (`.prettierignore`, `default.env`, `e2e/env.sh`) unless it's given
-     `--ignore-unknown`. Writing the seven as Prettier writes them, or leaving them out in
-     `.prettierignore`, would let the whole tree be checked; neither changes what the app does.
-     Found reviewing item 160. In no batch yet.
-165. **The theme's, Roll results' and the chip row's arrow rows, their titles untrue:** the theme's
-     rows (`theme-toggle.test.tsx:114`) are titled "chooses with %s the next theme" and the chip
-     row's (`chip-row.test.tsx:115`) "chooses with %s the next chip that can be chosen", where their
-     rows Left, Up and "Left, wrapping" choose the one before; and in those and Roll results' S5
-     (`sheet-settings.test.tsx:454`), "S5 chooses with %s the other way", the rows "Right, wrapping"
-     and "Left, wrapping" run into the words after them, as "chooses with Left, wrapping the next
-     theme". What each row does is right; only its title says otherwise. Titles that say where each
-     key goes, as item 153's rows now do ("chooses with Left the one before, wrapping to the last"),
-     would fix it. From items 123 and 141, older than batch 16. Found reviewing item 153. In no
-     batch yet.
-166. **`uses`' world has no enricher:** the e2e suite `uses` builds its Foundry on the module's
-     stand-ins, whose `foundry.applications.ux` holds no `TextEditor` (`test/fvtt/stub.mjs:50-53`),
-     and, unlike the suites built on `world-030.mjs` and the eleven that set their own, `feedback`
-     and `links` among them, sets none. So the module can't enrich the one description `uses` gives
-     an item, Bardic Inspiration's (`e2e/uses-e2e.mjs:1532-1534`): the module's `enrich`
-     (`scripts/sheet-texts.mjs:299`) warns "sending-stone | Could not enrich a description of
-     Actor.thorin.Item.inspire", with a TypeError, in each of `uses`' three runs (`SKEW=042`'s from
-     module 0.42.0's own `enrich`, at `:279`), and sends the description as it's stored. No check
-     fails on it, as that description holds nothing an enricher changes, but a check of a
-     description added to `uses` would read what the module sends for one it can't enrich, not what
-     it sends at the table. Giving `uses`' world the stand-in enricher the others set would end it.
-     Older than batch 16. Seen building item 153. In no batch yet.
-167. **`companions`' tap on a creature's tab, lost as its page hydrates:** under `DND5E6=1`, the
-     e2e suite `companions` failed once in the 150 runs, at 137 of its 146 oks, in part 16, "the
-     pane's states": on the loading loop's fresh page at 768 by 1024, after its 1280 and 390
-     passes, `choose()` (`e2e/companions-e2e.mjs:244-247`, called at `:1458`) clicked Bat 1's tab
-     once, and its 5 s wait threw "Timed out waiting for arena-bat6 chosen". It passed run again
-     alone, and in the batch's earlier final checks; item 153 changed nothing it reads. It isn't
-     e2e/README.md's known race of `companions` under `DND5E6=1`, the portrait's frames. The
-     server draws the creature switcher's row as tabs (`avatars` starts false,
-     `src/features/companions/hooks/use-switcher-layout.ts:21`); once hydrated, its layout effect
-     (`:81-95`) finds the seven creatures' tabs wider than the row, at all three widths, and draws
-     avatars, which moves Bat 1 left and puts Bat 4's avatar where Bat 1's tab was. React, already
-     listening when `goto()` returns, hydrates the page's Suspense boundary at the press, and where
-     the switch commits before the release, the press is on Bat 1 and the release on Bat 4: no
-     click, so nothing is chosen or kept, and `choose()` doesn't click again. Playwright checks
-     what's under the pointer at the press alone; a tap on a control that doesn't move, as the
-     sheet's Inventory tab, is taken. Load widens the window: fresh pages opened as part 16 opens
-     them, their CPU slowed, took all 9 such taps at full speed, 8 of 9 at half and none of 18 at a
-     quarter or an eighth, each lost so; with Full screen awaited first, 18 of 18. The final checks
-     ran three lanes at once. The failing page itself wasn't seen, the run ending on an uncaught
-     throw; a fade over the tab, the choice undone, a missing tab and the held table route are
-     ruled out. The same click stands in each `choose()` on a fresh or reloaded page whose row
-     hydrates into avatars: `companions-e2e.mjs:775`, `:1226`, `:1312`, `:1458` and `:1486`,
-     `companionsaves-e2e.mjs:336` and `:570`, and `constant-e2e.mjs:433`, those at 1280 only while
-     the tabs are wider than the row. No other first tap after a load was found on a control that
-     moves as its page hydrates, though not each was tried. The smallest fix is one line in each
-     `choose()` (`companions-e2e.mjs:244`, `companionsaves-e2e.mjs:169`, `constant-e2e.mjs:147`):
-     wait for the header's Full screen before the click, as phone's `hydrated()` does and
-     e2e/README.md asks. A page draws it only once hydrated, in the switcher's Suspense boundary,
-     and on a page already hydrated the wait costs nothing. Clicking until the tab is chosen would
-     pass too, but no longer pin that one tap chooses. A player's tap on the row in that moment is
-     lost the same way. Older than batch 16. Seen in batch 16's final checks again, on 2026-12-10.
-     Seen in batch 19's final checks too, on 2026-12-16 at 011404a, under `MIDI=1`: 138 of its 147
-     oks, on the loading loop's third fresh page at 768 by 1024, the same `choose()` call and
-     message, with three lanes running and the load average 8.8 to 9.1; it passed run again alone,
-     147 of 147. Seen three times building batch 23, on 2026-12-23 and 2026-12-24: on the loading
-     loop's page at 1280, in the plain run and under `DND5E6=1`, and once, in the plain run, in the
-     loop after, whose sheets are too large to send; each passed run again. e2e/README.md lists it
-     now among its known load races. In no batch yet.
+
+Items 164 to 167, the app's tree that didn't pass Prettier whole, titles of tests of the arrow keys
+that said otherwise than the tests, the `uses` suite's world with no enricher, and a tap on a
+creature's tab lost as its page loads, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
 
 **Found while building Batch 17**
 
@@ -1467,20 +1456,8 @@ Items 168 and 169, a long name running off a phone's screen in two notices, and 
 under why there's no sheet and in Not connected, are done, in [CHANGELOG.md](CHANGELOG.md)'s
 v0.63.0.
 
-170. **Jest's companions integration file past its timeout under load:**
-     `src/features/table/__tests__/game-table.companions.integration.test.tsx`, which batch 17
-     didn't change, has cases that run past Jest's 5 s timeout on a loaded machine. In a stress run
-     of four Jest processes at once on 4 cores, each with its own workers and each running the
-     characters list's, the table's and the loans' tests (18 suites and 331 tests, not the whole
-     run), made three times over, 8 of the 12 processes failed it: each of the first four in two
-     cases, none of the second four, and each of the third four in four, five cases between them:
-     "throws every pane’s dice on one renderer"; "reads the table again as the game answers a
-     recharge from the character’s pane, …" (item 39); under "at most four panes", "unmounts the
-     least recently shown as a fifth is chosen" and "never one with damage to roll"; and "keeps the
-     character’s pane as a companion appears, its damage still to roll", each "Exceeded timeout of
-     5000 ms". It passes in every ordinary run, the batch's landings among them, but makes a stress
-     run of the whole machine noisy. Older than batch 17. Seen in the owner lane's stress runs on
-     2026-12-11. In no batch yet.
+Item 170, Jest's companions integration file past its timeout under load, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
 
 Items 171 and 172, three buttons that ask first and didn't say they open a dialog, and focus dropped
 as the sheet comes under the Magical Recipe Book, are done, in [CHANGELOG.md](CHANGELOG.md)'s
@@ -1569,7 +1546,9 @@ Item 184, a held part's row showing its damage chip at the spell's own level, is
      isn't marked as needing someone, as batch 22 marks a transformation that Midi-QOL makes only at
      its targets (`targets.someone`, item 182), so the picker offers No target and the refusal comes
      once it's sent. The owner chose on 2026-12-21 to leave it to an item of its own (Q2 of batch
-     22's questions, `docs/plans/batch-22/midi-someone.md`). In no batch yet.
+     22's questions, `docs/plans/batch-22/midi-someone.md`). Since v0.64.0-rc the refusal's own
+     words are true of it: "it had no target, too many, or one that can’t be picked". In no batch
+     yet.
 186. **The `activity5e.mjs` stand-in and dnd5e 6's typed messages:** the module harness's
      stand-in posts a typed message's flags as given, and under `DND5E6=1` its `use` writes dnd5e
      5's `flags.dnd5e` (`activity`, `item`, and `targets`, `[]` unless a harness turns on
@@ -1605,22 +1584,8 @@ kept behind the expand, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.63.0.
 
 **Found while building Batch 22**
 
-193. **Jest's spells tab and manual dice files past their timeout under load:**
-     `src/features/sheet/components/spells-tab/spells-tab.test.tsx` and
-     `src/features/table/__tests__/game-table.manual-dice.integration.test.tsx`, which batch 22
-     didn't change, have cases that run past Jest's 5 s timeout on a loaded machine. Batch 22's app
-     landing ran the whole Jest suite at cda727b while the type generation, the type check and
-     ESLint ran beside Jest's three workers on 4 cores; 2 suites and 8 tests failed, each "Exceeded
-     timeout of 5000 ms" or a wait that ran out: five of the spells tab's, under "All or Prepared
-     (v0.55; All first, with its count, v0.56)" ("Show all", the one Tab stop, and Right, Left and
-     Down), and three of the manual dice file's (typing one's own dice, what is stored shown again
-     where the save failed, and the dice dialog opened from a roll's toast over the Combat tab, the
-     dialog not found). The two suites took 71.3 s and 66.3 s, where they took 6.0 s and 5.8 s in
-     the toast-holds lane's last whole run, as a third suite that passed,
-     `src/__tests__/golden/refusals.golden.test.ts`, took 74.4 s against 5.9 s. Run again alone,
-     those three passed, 318 tests; and the whole run again with nothing beside it passed, 463
-     suites and 12,654 tests. It passes in every ordinary run, but makes a run beside other checks
-     noisy. Older than batch 22. Seen in batch 22's app landing on 2026-12-22. In no batch yet.
+Item 193, Jest's spells tab and manual dice files past their timeout under load, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
 
 **Asked for on 2026-12-23, with batch 22's pull requests open**
 
@@ -1630,19 +1595,9 @@ one box for its creatures and nothing changed in what can be set, is done, in
 
 **Found while building Batch 23**
 
-195. **Text that says fewer dice than its row's number, where it isn't a cantrip's:** a press on
-     such dice rolls just those, at once, with nothing used, as before batch 23, where a cantrip's
-     text now rolls its number's (item 191). In dnd5e's own packs that's 13 features, which ask
-     until their dice have grown with the character: the 2014 Dragonborn's ten Breath Weapons from
-     6th level (2d6 in the text, 3d6 on the button), the 2014 Sneak Attack from 3rd and Divine
-     Strike from 14th, and the 2024 Land's Aid from 10th; and the Fireball and Lightning Bolt that
-     the Staffs of Power and of the Magi cast above their own level. A row whose kind its player
-     chooses never asks, and its text's dice roll as they're written at every level, as the 2024
-     Sneak Attack's and Breath Weapon's do. Fewer dice can be another roll altogether, as Wall of
-     Ice's later 5d6 are to its 10d6, and nothing the sheet says tells the two apart. The module
-     could say which rolls grow with level, as those made of a scale value do, for the app to match
-     them as it does a cantrip's. Found building item 191 (`docs/plans/batch-23/later-rolls.md`). In
-     no batch yet.
+Item 195, a feature's text that says fewer dice than its row's number, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
+
 196. **A number of dice that's worked out can't be rolled from the app:** the 2024 Mirror Image's
      `(@flags.dnd-players-handbook.mirrorImages)d6kh`, the 2014 Sleep's and Color Spray's, in both
      releases, and a homebrew `(@item.level)d6` are shown and can't be rolled: the app reads no
@@ -1661,60 +1616,60 @@ one box for its creatures and nothing changed in what can be set, is done, in
      placed by a one-use item takes the constant one's tab; and with it marked, the summons of two
      items still there share the one tab. Steps for each are in `docs/plans/batch-23/lineage.md`'s
      "Found, for the roadmap". In no batch yet.
-199. **An enchantment's switch says On again once its tab is left and come back to,** though it has
-     been ended since: set a Flame Tongue alight by its switch, end Ablaze from the item's list, go
-     to another tab and back, and the switch is on, while the sheet says nothing is applied. It's
-     the same where Foundry ends it meanwhile. The switch holds what the game left it as until the
-     sheet changes (`useHeld`, `src/features/sheet/components/action-chips/use-held.ts`), and as
-     it's drawn anew it takes up the last use's "applied" again. Older than this batch. Found
-     reviewing item 190 (`docs/plans/batch-23/row-line.md`). In no batch yet.
-200. **What batch 23's four small fixes left:** a long name still runs off a phone's screen in Wild
-     Shape's ribbon over the tabs, whose button never wraps, so that an ordinary name of some 30
-     letters does too, spaces and all, and in some titles, plain lines and what opens over the page
-     (item 168); 67 lines of the app's words still have a straight apostrophe (item 169); no menu
-     item that opens a dialog says so (item 171); and where the Magical Recipe Book is opened from
-     the cog and the sheet then goes, focus is left on the page (item 172's other way round). Each
-     is listed in `docs/plans/batch-23/fixes.md`. In no batch yet.
-201. **Enter held down on a row's own number casts it again and again:** where the number casts at
-     once, the key's own repeat presses it for as long as it's held, 17 times in a second, until the
-     slots run out. Batch 23 has it choose nothing in the menu that a description's dice open
-     (item 191), and takes no second tap where a line or a dialog has come or gone under the finger,
-     or a menu has been chosen from (item 190), but a key held on the number is left as it was.
-     Older than this batch. Found reviewing item 191 (`docs/plans/batch-23/row-line.md`). In no
-     batch yet.
+
+Item 199, an enchantment's switch that said On again once its tab was left and come back to, is
+done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
+
+200. **What batch 23's four small fixes left:** a long name still runs off a phone's screen in some
+     titles, plain lines and what opens over the page (item 168); 67 lines of the app's words still
+     have a straight apostrophe (item 169); no menu item that opens a dialog says so (item 171); and
+     where the Magical Recipe Book is opened from the cog and the sheet then goes, focus is left on
+     the page (item 172's other way round). Each is listed in `docs/plans/batch-23/fixes.md`. A
+     fifth, the name in Wild Shape's bar over the tabs, is done, in [CHANGELOG.md](CHANGELOG.md)'s
+     v0.64.0-rc. In no batch yet.
+
+Item 201, a key held on a row's own number casting it again and again, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
+
 202. **"Damage on its own" of a number alone, where no spell is held:** an Unarmed Strike's 1 +
      Strength, or a flat number of healing, throws no dice. From module 0.63.0 the game makes one on
      its own, and the app sends a held spell's so, as the 2024 Heroism's temporary hit points; any
      other, with "Damage on its own" on, is rolled in the app alone and doesn't reach the table,
      where before batch 23 it was refused. The app can tell a module that takes it only by what the
-     sheet says of a held spell (`madeAlone`, `src/utils/alone-choices.ts`); a word in the module's
-     hello would say it for every row. Found building item 191
+     sheet says of a held spell (`madeAlone`, `src/utils/alone-choices.ts`), but it needs no word
+     from the module: it already goes by the module's version for other things (`applyHello`,
+     `src/db/campaign-events.ts`), so it could send a number alone to any from 0.63.0, or have the
+     tray say that it stayed in the app. Found building item 191
      (`docs/plans/batch-23/later-rolls.md`). In no batch yet.
-203. **A later roll pressed just as its spell ends casts the spell anew:** a held spell's later roll
-     that's free only while the spell is held, such as Call Lightning's in Stormy Conditions, goes
-     to the game as any use does. Pressed after the concentration has ended in Foundry and before
-     the page hears of it, about a second (up to three on a page at rest), it's a use of a spell no
-     longer held: a slot is spent and the concentration begins again, though its button said that no
-     slot is spent. "Damage again" spends nothing then. It's been so in an opened row since module
-     0.61.0; from batch 23 the button is under the closed row too (item 192). The app could say with
-     such a use that the spell is held, and the module turn it down where it isn't; the app has the
-     words for that ("that concentration has already ended"). Found reviewing item 192
+203. **A later roll pressed within about a second of its spell's end casts the spell anew:** a held
+     spell's later roll that's free only while the spell is held, such as Call Lightning's in Stormy
+     Conditions, goes to the game as any use does. Since v0.64.0-rc the page looks at its sheet
+     again as such a roll is sent, and sends nothing once it has heard that the spell ended. Pressed
+     before it has heard, about a second after the concentration ended in Foundry, up to three on a
+     page at rest, it still casts the spell anew: a slot is spent and the concentration begins
+     again, though its button said that no slot is spent. The app could say with such a use that the
+     spell is held, and the module turn it down where it isn't (its `scripts/command-uses.mjs`),
+     with its next release that changes that script. Found reviewing item 192
      (`docs/plans/batch-23/later-rolls.md`). In no batch yet.
-204. **A row's number rolls the first kind where the damage its use owes has a choice of kinds:**
-     once a use owes damage of a kind the player chooses, such as Spirit Guardians' radiant or
-     necrotic, the line under its row and the dice tray offer each kind, but pressing the row's own
-     number, or its save, rolls the first without asking (`rollActions` and `useDueDamage`,
-     `src/features/sheet/components/character-pane/`). The row names the first kind alone too,
-     "Necrotic" for the 2024 Spirit Guardians, as the sheet does. Older than this batch. Found
-     joining items 190, 191 and 192. In no batch yet.
-205. **What the reviews of batch 23 left besides:** the Roll damage button falls under 4.5 to 1 in
-     contrast while the pointer is on it, 3.92 in a row's line (item 190) and, as before, 4.17 in
-     the dice tray (`DAMAGE_BUTTONS`,
-     `src/features/rolling/components/damage-due/damage-button.tsx`); a cast chosen from a menu left
-     open as the game goes out of touch puts the spell's name in the tray though nothing is sent
-     (`makeUse`, `src/features/sheet/components/character-pane/use-picking.ts`); and no e2e check
-     marks dnd5e's copy as the constant companion (`e2e/constant-e2e.mjs`, item 189) or reads a held
-     part's own roll (`e2e/summons-e2e.mjs`, part 8b, item 187). In no batch yet.
+204. **A row names the first kind alone where its player chooses the kind:** "Necrotic" for the 2024
+     Spirit Guardians, as the sheet does. And while nothing goes to the game, as with its Foundry
+     closed or "Send to the table" off, such a row's number is rolled in the app as that first kind,
+     without asking, and the dice in a feature's text roll as they're written, as the 2024 Sneak
+     Attack's 1d6 does. What the item was first for, damage that a hit or a use owes rolled so for
+     the game, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc. And where a row has two rolls
+     or more that offer different kinds to choose from, which none in dnd5e's own packs has, its
+     number and the tray ask for the first's alone, and the dice in its description are rolled as
+     they're written. Where they offer the same kinds, as a homebrew Chaos Bolt's do, a leveled
+     spell's or a weapon's description asks once for all only where it has them as one roll: in two
+     parts, as dnd5e's bare `[[/damage]]` writes them, or in plain words, they're still rolled
+     apart; and a cantrip's or a feature's with such dice in two links rolls the whole number from
+     each, or, for a feature, from the bigger. That last came with batch 24; the rest is older than
+     batch 23. Found joining items 190, 191 and 192. In no batch yet.
+205. **What the reviews of batch 23 left besides:** no e2e check marks dnd5e's copy as the constant
+     companion (`e2e/constant-e2e.mjs`, item 189) or reads a held part's own roll
+     (`e2e/summons-e2e.mjs`, part 8b, item 187). Its two others, the Roll damage button's contrast
+     under the pointer and a cast that said nothing where it wasn't sent, are done, in
+     [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc. In no batch yet.
 
 **Found while planning Batch 18**
 
@@ -1725,30 +1680,22 @@ one box for its creatures and nothing changed in what can be set, is done, in
      character is marked as one's own on an open party sheet, once another is chosen on another
      device (since batch 18 that moves the version, but an unchanged party sheet is left out of the
      answer: `getGroupView`, `src/db/party.ts`); and, in the strip of characters also played, a
-     linked character's typed-dice switch, and an ask that waits as Foundry closes. Batch 18 mended
-     two more of the kind (v0.64.0-rc): a character given another actor in another tab; and a party
-     hidden from its players or shown to them, on its open journal at the Gamemaster's seat, where
-     Foundry tells of the party by itself. Where a hello tells of it (`applyHello`,
-     `src/db/campaign-events.ts`), as of a change made while Foundry and the app were out of touch,
-     the page hears of it from the party's journal, which Foundry sends after the hello; but a party
-     with no journal has none to send. That page goes on offering New note, which the app refuses,
-     or stays read only; and where one hidden as usual is shown again so, even a page opened anew
-     says that no player can see it. The page's question could say whether the party was hidden as
-     it last saw it, for `notesResponse` (`src/lib/routes/notes-routes.ts`) to compare with what it
-     has just read, at no more cost; and what a page says of it could go by the party alone, not by
-     its journal's last post too (`withheldOf`, `src/utils/notes/view.ts`). It mended none of the
-     others: a page that asks more often is told the same. Three more last until the page is loaded
-     again, whatever else changes: at the Gamemaster's seat, a character renamed in Foundry keeps
-     its old name in the header, the note and the avatar, as the page has it from when it was loaded
-     (`getGmSeat`, `src/db/seats.ts`); a party hidden from a player, then shown to them again, stays
-     "This party sheet isn't available" on a page left open, and on a panel until it's closed, as
-     its questions stop for good (`usePartySheet`, `src/features/party/hooks/use-party-sheet.ts`);
-     and a second device open at a character that plays nobody is sent the new table once its player
-     has chosen on the first, but goes on showing the choice. All of these are older than batch 18.
-     Two more come with it, at pages that were sent the whole table each time and are now told that
+     linked character's typed-dice switch, and an ask that waits as Foundry closes. Two more last
+     until the page is loaded again, whatever else changes: a character renamed in Foundry keeps its
+     old name in the header of a page left open and, at the Gamemaster's seat, in the note and the
+     avatar, as the page has it from when it was loaded (`getGmSeat`, `src/db/seats.ts`), while the
+     words about a loan follow at once, or at the next change where the page asked in the few
+     milliseconds before the name was written (`renameCharacters`, `src/db/campaign-events.ts`); and
+     a second device open at a character that plays nobody is sent the new table once its player has
+     chosen on the first, but goes on showing the choice. All of these are older than batch 18. Two
+     more came with it, at pages that were sent the whole table each time and are now told that
      nothing is new: what runs out by time alone stays until the next change, such as other
      characters' news at the page of a character Foundry no longer lists, and a roll the Gamemaster
-     made for a character once it's a day old. Found planning item 106. In no batch yet.
+     made for a character once it's a day old. Four others are done, in
+     [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc: a character given another actor in another tab; a
+     party hidden from its players or shown to them, on its open journal; a party hidden from a
+     player, then shown to them again; and a renamed character's old name at its player's seat,
+     which stayed however often the page was loaded. Found planning item 106. In no batch yet.
 207. **An answered save that stays on the page:** once the game answers a roll, its result is
      written first, and then, in no transaction with it, the save that was asked is closed and the
      campaign's version moved (`recordCommandResult` and `recordRollResult`,
@@ -1778,34 +1725,88 @@ one box for its creatures and nothing changed in what can be set, is done, in
      (`PLAYERS_PRESENT_FOR`, `src/constants/sending-stone.ts`). No version of the module does
      anything otherwise for it. To go with the module's next release, as none is made for it alone.
      In no batch yet.
-211. **A party's side panel and an open journal don't say that they've lost the app.** Where their
-     own question fails or gets no answer, they go on showing what they had, and the journal goes on
-     saying "Up to date with Foundry"; on a phone the panel also covers the page's header, so that
-     with the network gone no "Reconnecting" is in view at all. The panel leaves out the
-     `connection` that `usePartySheet` gives it
-     (`src/features/party/components/party-panel/party-panel.tsx`), which the party's own page
-     shows, and `useNotes` says that it's failing only while it has nothing to show
-     (`src/features/notes/hooks/use-notes.ts`). Both catch up by themselves. Older than batch 18,
-     which made it better: such a question is given up after six seconds, where it hung. The other
-     way about, while a companion's pane is shown, the header goes on saying "Reconnecting" after
-     its table is live again, until the pane has been read again too: 13 seconds in one try, half a
-     minute at most (`pageConnection`, `src/features/table/utils/header.ts`). The pane could be read
-     as soon as its table is answered again, as it is once the table hears of a change
-     (`useCompanionView`). In no batch yet.
-212. **The Gamemaster's own rolls, with two of their Foundry tabs open:** once the tab that said
-     hello last is closed, a roll that the Gamemaster makes from the app waits until the other tab
-     says hello again: 23, 17 and 11 seconds in three tries. Only the last to say it is handed the
-     Gamemaster's rolls and whatever else waits on what a module takes (`claimRollRequests`,
-     `src/db/roll-requests.ts`); a player's plain rolls go to either. Older than batch 18. In no
-     batch yet.
+
+Item 211, a party's side panel and an open journal that didn't say they had lost the app, and a
+companion's tab that went on saying so, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
+
+212. **Only one of a Gamemaster's open Foundry tabs should speak for the table.** With Foundry open
+     twice as the same user, both tabs send and fetch, but only the last to say hello is handed the
+     Gamemaster's rolls and whatever else waits on what a module takes, such as players' items,
+     coins and effects (`claimRollRequests`, `src/db/roll-requests.ts`); a player's plain rolls go
+     to either. So each tab says hello again every half minute for as long as both are open, sending
+     every sheet again (20 hellos each in ten minutes, in a try with the module's own code and a
+     stand-in for the second tab), and a save or typed dice that one tab asked for are closed on the
+     player's page by the other's hello until the first says its own again (read, not tried). Once
+     the tab that said hello last is closed, a roll that the Gamemaster makes from the app waits
+     until the other says hello: 23, 17 and 11 seconds in three tries. A second window signed in as
+     another user has none of this. Older than batch 18. Found building it, and read again on
+     2026-12-26. In no batch yet.
 213. **A line on which every answer takes longer than six seconds:** batch 18's pages give up on a
      question after six seconds, then twelve and more, and an answer starts that over, so that about
      every other question is given up on. Such a page says "Reconnecting" more than half the time,
      and shows a change later than it did: after 20.8 seconds on average, not 13.7, at 13 an answer
-     (worked out in simulated time). Where an answer takes more than 30, nothing new is shown at
-     all, where it still was. `questionSignal` (`src/utils/polling.ts`) could keep, for each of a
-     page's polls, the longer limit that its last answer needed, until one comes within six seconds:
-     an idea, not tried. In no batch yet.
+     (worked out in simulated time). With a companion's tab open it says so nearly all the time,
+     where it was nine tenths of it before batch 24, as the tab is asked again each time its table
+     is answered (item 211). From 12 seconds an answer on, the tab is also read less often than
+     before that batch (25 times in half an hour at 12, where it was 37); and on a weak line, where
+     questions are lost besides, a sheet that takes 20 seconds to come opens there after 95 to 179
+     seconds on average, where it was 69 to 97. Where an answer takes more than 30, nothing new is
+     shown at all, where it still was. `questionSignal` (`src/utils/polling.ts`) could keep, for
+     each of a page's polls, the longer limit that its last answer needed, until one comes within
+     six seconds: an idea, not tried. Another, tried in simulated time and not built: the tab told
+     by the window that its page is answered again, as an open journal is (`ANSWERED_AGAIN`), its
+     question given up only where nothing of its answer has come. It then opened sooner than before
+     batch 24 on every weak line tried, but was well again later where the question asked as its
+     page came back was lost too. In no batch yet.
+
+**Found while building Batch 24**
+
+214. **Damage rolled from its card in Foundry is still offered in the app:** what a hit or a use
+     left for the app to roll, rolled from its own card in Foundry meanwhile, goes on being offered
+     by the row, the tray and the toast, and pressed there it's rolled at the table a second time.
+     The module marks such damage as rolled only as it makes the app's own roll of it
+     (`runDamageCommand`, its `scripts/command-uses.mjs`), so it neither turns the second one down
+     nor tells the page of the first. Older than batch 24. Found reviewing item 204, with the real
+     module in the e2e's stand-in Foundry. In no batch yet.
+215. **Other buttons whose words are hard to read under the pointer:** in the dark theme, Cast, Use,
+     a check's button and an enchantment's End fall to 4.36 to 1 while the pointer is on them, where
+     4.5 is wanted; and in the light theme an attack's bonus is at 4.16, and at 3.56 under the
+     pointer (worked out from the theme's colors, on a card). A tint that stays, with a ring around
+     it, as damage's buttons have since v0.64.0-rc, would do for the pointer. Older than batch 24.
+     Found building item 205's part of it. In no batch yet.
+216. **What batch 24 left besides:** the dice tray's own Roll button, under the chat, rolls again at
+     each repeat of a held Enter; "Ask the table", chosen from the menu of a saving throw or a check
+     in a description, opened before the game stopped taking asks, does nothing and doesn't say so
+     (`ask`, `src/features/sheet/components/character-pane/link-actions.ts`); the 2024 Sorcerous
+     Burst's 1d8 in its text rolls 1d8 at every level, and leaves a hit's damage owed, as its
+     number's dice explode and so aren't taken as the same; the menu of a spell's or a feature's
+     number, while its damage is owed, still offers "Cast with maximum damage", though it then rolls
+     what's owed and casts nothing; and three pages that say a sheet isn't open here, a party's at
+     both seats and a character's at the Gamemaster's, draw a second main landmark, and could share
+     one component with the fourth, a character's at its player's
+     (`src/app/characters/[id]/not-found.tsx`). All are older than batch 24. In no batch yet.
+217. **Two quick taps on a creature's picture choose the creature beside it:** where the row over
+     the sheet has no room for its names, the creature chosen is given its name and the one chosen
+     before loses its own, so another stands under the finger as it taps again, or under the mouse
+     of a double click. The sheet's rows take no second tap in the same spot
+     (`src/features/sheet/components/row-roll/use-no-second-tap.ts`), but only where something moved
+     up or down. Older than batch 24. Found reviewing item 167. In no batch yet.
+218. **What the last look at batch 24 left:** about fourteen buttons are off while what they sent
+     is on its way, such as Reorder's Save order, Use yours, and a loan's and a transfer's, so that
+     a browser takes focus from them, and someone on a keyboard begins again at the top of the page
+     where it's refused, as they did from a note's Save (read, not tried). Two quick taps on dice
+     in a spell's description that name one of its kinds, while it still owes its damage, roll
+     what's owed and then the description's own dice besides; before, they rolled those twice, and
+     what was owed stayed so. And a menu of kinds that a right-click's menu opens after its row has
+     gone from the sheet stands in the screen's top left corner, where it can still be read and
+     pressed. A new note can be kept twice: where the app's answer to its Save is lost on the way
+     back, and the journal can't be read just then either, the editor says that the text is still
+     there, and Save pressed again keeps another (`create`,
+     `src/features/notes/hooks/use-notes.ts`; so before batch 24 too). Enter held on a note's
+     Cancel, on a party's own page, opens the editor again; held in a note's title, it goes on into
+     the note and types blank lines. Both were so before batch 24. And with a phone's words alone
+     made larger, a journal's header may still take a line more as it says "Reconnecting", as the
+     room kept for it goes by the page's own size. Found reviewing batch 24. In no batch yet.
 
 ## v1.0
 
@@ -1832,18 +1833,7 @@ campaigns, their secrets and every flag under it, and installs follow its manife
    own, for which `/sw.js` is left free. A fairly large update: what's kept on a device and for whom
    (cleared on sign-out, so a shared device keeps nothing), how long it's kept, and how a note
    changed both offline and in Foundry meanwhile is settled.
-4. **A session in daily use is likely to end 30 days after its cookie was last set** (item 88 before
-   v1.0, moved on 2026-11-27, on the owner's word): Better Auth pushes a session's end back once a
-   day, on whichever read of it comes first. After a day away that is usually a page opened afresh,
-   a Server Component, which can't set a cookie (Next allows that only in a Server Action or Route
-   Handler; Better Auth's `nextCookies` skips the push-back only for a client navigation's RSC
-   request, and swallows the error). So the new end is written to the database, the browser keeps
-   the old cookie and its Max-Age, and the table's polls, finding the session fresh, never set it
-   again. Read from Better Auth 1.7.7's `api/routes/session.mjs:198-214` and
-   `integrations/next-js.mjs:67-69, 91-95`, not tried. It was so before item 62; since it, a Server
-   Action no longer pushes the end back either (its read passes `disableRefresh`), and the table's
-   polls still do. Found planning item 62.
-5. **The quick wins, fewer database calls without a new service** (item 105 before v1.0, moved on
+4. **The quick wins, fewer database calls without a new service** (item 105 before v1.0, moved on
    2026-11-27, on the owner's word). Batch 18's first stage did most of it, some of it built
    otherwise, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc
    ([docs/plans/batch-18/questions.md](docs/plans/batch-18/questions.md)): the module's wait, a
@@ -1891,9 +1881,20 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 ## v2.0
 
 1. **dnd5e system 6.x support.** Much already runs on dnd5e 6.0.5: critical damage, moving items,
-   typed dice, removing items and party sheets. A known gap: the Gamemaster's "ask the table" save
-   and check cards aren't read under dnd5e 6. If dnd5e 6 becomes the stable release sooner, this
-   may move up.
+   typed dice, removing items and party sheets. The known gaps, read and tried again on 2026-12-26
+   against 6.0.5: nobody is asked in the app for a save that one of dnd5e's own cards calls for, be
+   it the Gamemaster's "ask the table", the concentration check after damage, or a monster's spell
+   or feature, and the app's chat doesn't say what was asked, as dnd5e 6 keeps a card's buttons in
+   the message's own data and the module looks for them in its text (its `scripts/chat-data.mjs` and
+   `scripts/prompts.mjs`); without Midi-QOL, special ammunition adds nothing to the damage rolled
+   from the app, as the module reads which arrow was shot from dnd5e 5's marks (`ammunitionOf`,
+   `scripts/command-uses.mjs`); and what the module leaves off there: effects' dice and later dice
+   asked of a player who types in their own, a description's damage and rolls, checks an item or
+   feature makes, and dishes. Midi-QOL's own saves under dnd5e 6 were never tried. The module's runs
+   under dnd5e 6 pass as their stand-ins post dnd5e 5's cards (item 186), and none is at 6.1.x yet
+   (item 209), which is what pressing Update in Foundry installs from 5.3.3. If dnd5e 6 becomes the
+   stable release sooner, this may move up. On 2026-12-26 the owner said when: "We will plan on dnd6
+   in a bit, probably towards the end of end week", after the work at hand.
 2. **Dishes under dnd5e 6:** the Magical Recipe Book's dishes, which need dnd5e 5 for now.
 
 ## Known limits
@@ -1975,17 +1976,20 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   item's count is a plain number to Midi unless its activity overrides the item's target.) Set to
   apply only in a fight or only with tokens on the scene, which the app can't know beforehand, the
   picker lets more be ticked with the warning, and where the setting then applies the game refuses
-  the cast ("a target can’t be picked, or there are too many"). With a module before 0.57.0, in a
-  fight Sending Stone looks only at the encounter the Gamemaster has up, where Midi looks at every
-  encounter on the scene they view and every one linked to no scene: a creature only in another of
-  those is let through, and Midi refuses the cast after its card is made ("your Gamemaster’s game
-  stopped it").
+  the cast ("it had no target, too many, or one that can’t be picked"). With a module before 0.57.0,
+  in a fight Sending Stone looks only at the encounter the Gamemaster has up, where Midi looks at
+  every encounter on the scene they view and every one linked to no scene: a creature only in
+  another of those is let through, and Midi refuses the cast after its card is made ("your
+  Gamemaster’s game stopped it").
 - With a module before 0.56.0, the picker stops at as many targets as a spell or feature takes, and
   a spell that takes one is a tap at every level, though Foundry takes more.
 - A feature or item that takes one target, but for a spell an item casts, and a spell that takes one
   at its own level, is a single tap: it can't be used at two from the app, though Foundry takes
   more.
 - Moving several items at once isn't planned unless it's asked for.
+- Under dnd5e 6, players aren't asked in the app for the saves that dnd5e's own cards and the
+  Gamemaster's requests call for (v2.0's item 1): they roll them from the sheet, and the Gamemaster
+  compares them.
 - Under dnd5e 6, in a world that shows a coin's decimals, dnd5e floors each coin to them as it reads
   the sheet, so a few amounts stored as written read a hundredth low, in Foundry and in the
   app: 4.56 gp reads 4.55.
@@ -2015,13 +2019,14 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   selects the tokens and presses Transform on its card, as when it's cast in Foundry. Under
   Midi-QOL, Midi transforms the targets as it's cast, so one by Challenge Rating isn't cast without
   its creature.
-- A transformation's creature is chosen in the app at the player's own seat alone. At the
-  Gamemaster's seat, at a companion's pane and from an item, one by Challenge Rating is cast with
-  its form alone, the Gamemaster choosing the creature from the card, and Midi-QOL's own by
-  Challenge Rating is used in Foundry (item 135).
+- A transformation's creature is chosen in the app at the player's own seat and, with Sending Stone
+  0.61.0 in Foundry, at the Gamemaster's. At a companion's pane and from an item, one by Challenge
+  Rating is cast with its form alone, the Gamemaster choosing the creature from the card, and
+  Midi-QOL's own by Challenge Rating is used in Foundry (item 177).
 - Midi-QOL's own transformation on its user alone is cast at the character's token, and refused
   where the Gamemaster's Foundry doesn't show that token, or there's none.
-- Under dnd5e, the tray doesn't name a set creature chosen as a transformation's Form (item 150).
+- Under dnd5e, with a module before 0.61.0, the tray doesn't name a set creature chosen as a
+  transformation's Form.
 - A spell's transformation into one creature, cast from the app at a level where it offers none, is
   turned down, and with Sending Stone 0.58.0 at one where it offers several too: cast it in Foundry.
 - An activity that uses another the app can't make is still used in Foundry.
@@ -2103,6 +2108,11 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 - Damage on its own from a spell an item casts, such as a wand's Magic Missile, isn't offered: Cast
   it for its damage. Only while the character concentrates on one, such as the Insect Plague of a
   2024 Staff of Swarming Insects, does the item's row have its Damage again (item 192).
+- Dice in the text of a leveled spell or an item that are fewer than its row's number's roll just
+  those, at once, with nothing used: there they can be another roll altogether, as Wall of Ice's
+  later 5d6 are beside its 10d6. So do those of the Fireball and Lightning Bolt that the Staffs of
+  Power and of the Magi cast above their own level. A cantrip's and a feature's do what the number
+  does.
 - Damage again (item 192) rolls a held spell's damage or healing alone: nobody is asked to save
   again, the Gamemaster applies it, and it's offered for damage dealt once, as Wind Wall's, as it is
   for damage dealt each turn. It's left out where the spell has a later roll of its own that's

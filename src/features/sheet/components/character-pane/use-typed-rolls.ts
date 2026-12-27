@@ -1,13 +1,22 @@
 import { useCallback, useMemo, useRef } from 'react'
+import { useEndedReason } from './use-ended-reason'
 import { useSheetRoller } from '@/features/rolling/hooks/use-sheet-roller'
 import { effectDiceFor, offersFor } from '@/features/rolling/utils/effect-dice'
 import type { PaneTable } from './types'
 import type { useDiceEntry } from '@/features/rolling/components/dice-entry/use-dice-entry'
-import type { LocalFormula, SheetFormulaRoll, TypedRolls } from '@/types/roll'
+import type {
+  LocalCheck,
+  LocalFormula,
+  SheetFormulaRoll,
+  SheetRoll,
+  TypedRolls,
+} from '@/types/roll'
 import type { TablePrompt, TableSheet } from '@/types/table'
 
 /**
- * The pane's rolls (`roller`), thrown as the player's dice say where they type them in. A
+ * The pane's rolls (`roller`), thrown as the player's dice say where they type them in. A held
+ * spell's attack that would cast it anew, as it has ended since (`useEndedReason`), isn't sent, as
+ * from its list of targets, or its dice's dialog, left open: it's thrown here, and says why. A
  * recharge's d6, from module 0.36.0, goes to the game as one; any other formula as ever. While the
  * player types in their dice, from module 0.42.0, where the game takes them: the dice the
  * character's effects add to each roll, such as Bless's d4, by its sheet, and what the roll
@@ -35,7 +44,19 @@ export function useTypedRolls({
   typing: boolean
   entry: ReturnType<typeof useDiceEntry>
 }>) {
-  const { sendFormula, sendRecharge } = table
+  const { send, sendFormula, sendRecharge } = table
+  const whyEnded = useEndedReason(sheet)
+  const checkThrown = useCallback(
+    (roll: SheetRoll, check: LocalCheck) => {
+      const { source } = roll
+      send(
+        roll,
+        check,
+        source?.kind === 'attack' ? whyEnded(source) : undefined,
+      )
+    },
+    [send, whyEnded],
+  )
   const formulaThrown = useCallback(
     (thrown: SheetFormulaRoll, rolled: LocalFormula) => {
       if (thrown.recharge) {
@@ -68,7 +89,7 @@ export function useTypedRolls({
     }
   }, [typing, typedEffects, keptRerolls, sends, sheet, prompts])
   const roller = useSheetRoller(
-    table.send,
+    checkThrown,
     table.sendDamage,
     formulaThrown,
     typing ? entry.enter : undefined,

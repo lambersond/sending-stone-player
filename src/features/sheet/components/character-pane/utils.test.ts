@@ -2,7 +2,14 @@
  * @jest-environment node
  */
 import { entryDetail, firstInFoundry, viewOf } from '../action-entry/utils'
-import { paneOffers, paneSettings, seatedSheet, transformingOf } from './utils'
+import {
+  endedReason,
+  paneOffers,
+  paneSettings,
+  seatedSheet,
+  transformingOf,
+} from './utils'
+import { usedBy } from '@/mocks/alone'
 import {
   characterSheet,
   sheetAction,
@@ -103,6 +110,57 @@ describe('features/sheet/components/character-pane/utils, paneSettings', () => {
       expect(settings.send !== undefined).toBe(available)
     },
   )
+})
+
+/** One of a spell's later parts, at the level it's held at, if it is. */
+const part = (id: string, activity: string, heldAt?: number) =>
+  sheetAction({
+    id,
+    name: id,
+    activity: usedBy(activity, 'save'),
+    ...(heldAt && { heldAt }),
+  })
+
+// Whether what was pressed while its spell was held is made (ROADMAP item 203).
+describe('features/sheet/components/character-pane/utils, endedReason', () => {
+  const bolt = { item: 'lightning', activity: 'boltSave', held: true }
+  const listing = (...actions: SheetAction[]) =>
+    characterSheet({ actions: [{ id: 'action', label: 'Actions', actions }] })
+
+  it.each<[string, SheetAction[], string | undefined]>([
+    ['it’s held', [part('lightning', 'boltSave', 3)], undefined],
+    ['it’s held no more', [part('lightning', 'boltSave')], 'concentration'],
+    // As the 2024 Delayed Blast Fireball's Trigger Explosion, which is made as its spell ends.
+    [
+      'it’s held no more, and spends no slot, held or not',
+      [{ ...part('lightning', 'boltSave'), consumesSlot: false }],
+      undefined,
+    ],
+    // As an item that casts both may be.
+    [
+      'another part of its item is held in its place',
+      [part('lightning', 'boltSave'), part('lightning', 'beamSave', 2)],
+      'concentration',
+    ],
+    [
+      'any row of it says it’s held',
+      [part('lightning', 'boltSave'), part('lightning', 'boltSave', 3)],
+      undefined,
+    ],
+    // As a druid's form may; dnd5e's own packs give many an activity the same id.
+    [
+      'the sheet lists it no more, but another by its id',
+      [part('moonbeam', 'boltSave')],
+      undefined,
+    ],
+  ])('answers for one that was, where %s', (_name, actions, reason) => {
+    expect(endedReason(bolt, listing(...actions))).toBe(reason)
+  })
+
+  it('says nothing of a part that wasn’t held as it was pressed', () => {
+    const sheet = listing(part('lightning', 'boltSave'))
+    expect(endedReason({ ...bolt, held: false }, sheet)).toBeUndefined()
+  })
 })
 
 /** Combatants of these names, as the picker gives them. */

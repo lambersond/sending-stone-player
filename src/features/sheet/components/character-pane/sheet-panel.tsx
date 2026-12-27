@@ -62,7 +62,7 @@ export function SheetPanel({
   onShowConditions: (id: string) => void
 }>) {
   return (
-    <div ref={bodyRef} className='flex min-h-0 flex-1'>
+    <div ref={bodyRef} data-sheet className='flex min-h-0 flex-1'>
       {column}
       <Scroller ref={scrollerRef}>
         {/* It takes focus once an effect deleted from its last row has gone (module 0.39.0). */}

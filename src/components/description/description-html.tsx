@@ -1,4 +1,5 @@
 import { createElement, Fragment, type ReactNode } from 'react'
+import { attributesOf } from './read-description'
 import { linkClassOf, linkOf } from '@/utils/description-links'
 import type { DrawLink, Place, TagDraw, Walk } from './types'
 
@@ -256,13 +257,6 @@ const SCOPES = new Set(['row', 'col', 'rowgroup', 'colgroup'])
 
 /** The most rows or columns a table's cell may span. */
 const MOST_SPANNED = 1000
-
-/** An element's attributes, by name. */
-function attributesOf(element: Element): Record<string, string> {
-  return Object.fromEntries(
-    [...element.attributes].map(({ name, value }) => [name, value]),
-  )
-}
 
 /** An address, if it's a whole one by one of these protocols, as the server made it. */
 function checked(

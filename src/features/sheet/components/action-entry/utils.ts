@@ -4,7 +4,8 @@ import { enchantOf } from '../../utils/enchantments'
 import { joinParts } from '../../utils/join-parts'
 import { castCost, chargesOf, spellKind } from '../action-info/utils'
 import { spellOrigin } from '../description-actions/utils'
-import { damageRollOf } from '@/features/rolling/utils/damage-due'
+import { choicesOf, damageRollOf } from '@/features/rolling/utils/damage-due'
+import { formulaOf } from '@/features/rolling/utils/damage-words'
 import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
 import {
   featureSlotPools,
@@ -23,7 +24,9 @@ import { rechargeWords } from '@/utils/creature-words'
 import {
   damageChanges,
   diceTakenAway,
+  reshapes,
   unmaximizable,
+  withModifiers,
 } from '@/utils/damage-modifiers'
 import { formulaTerms } from '@/utils/formulas'
 import { seatWords } from '@/utils/seat-words'
@@ -34,6 +37,7 @@ import type {
   DamageTarget,
   OtherActivity,
   UseActions,
+  UsePress,
 } from './types'
 import type { AloneChoice } from '../../utils/types'
 import type { DescriptionOrigin } from '../description-actions/types'
@@ -106,7 +110,9 @@ export function viewOf(
     spellbook,
     use: using,
     held,
-  }: Pick<ActionRows, 'spellbook' | 'use' | 'held'>,
+    damage: rolling,
+  }: Pick<ActionRows, 'spellbook' | 'use' | 'held'> &
+    Partial<Pick<ActionRows, 'damage'>>,
 ) {
   const healing =
     action.damage.length > 0 && action.damage.every(part => part.healing)
@@ -119,11 +125,11 @@ export function viewOf(
   const off = !!using?.castOff && spent
   const formula = action.damage.map(part => part.formula).join(' + ')
   const { save, damage, chip } = chipsOf(action, formula, using)
-  const onUse =
+  const onUse: UsePress | undefined =
     using && !off
-      ? (modifiers?: DamageModifiers) =>
-          modifiers ? using.onUse(action, modifiers) : using.onUse(action)
+      ? (anchor, modifiers) => using.onUse(action, anchor, modifiers)
       : undefined
+  const { activity } = action
   return {
     healing,
     formula,
@@ -139,6 +145,11 @@ export function viewOf(
       damage: damage ? onUse : undefined,
       chip: chip ? onUse : undefined,
     },
+    /** Whether they ask which kind first of what a use of it still owes (ROADMAP item 204). */
+    asksKind:
+      !!onUse &&
+      !!activity &&
+      !!rolling?.asksKind({ item: action.id, activity: activity.id }),
     /** Which chips the switch greys, that would use it otherwise (item 139). */
     off: {
       save: off && save,
@@ -821,11 +832,39 @@ export function aloneKindMenu(
 }
 
 /**
+ * The menu that asks which kind the damage or healing an attack or a use still owes is rolled as
+ * (ROADMAP item 204), as damage on its own's does (`aloneKindMenu`): titled with the dice as the
+ * game will throw them, a critical hit's as it doubled them, changed as the player chose, whether
+ * now or as it was used; or with what the tray says of dice the app can't read.
+ * @param name - What it was made with, such as "Chromatic Orb".
+ * @param modifiers - How the player changes it now, if they do.
+ */
+export function owedKindMenu(
+  name: string,
+  due: DueDamage,
+  modifiers?: DamageModifiers,
+) {
+  const { damage } = due
+  const game = damageRollOf(name, due, undefined, modifiers)
+  // Its kind is still to choose, so none is named.
+  const parts = game.parts.map(({ terms }) => ({ terms, type: null }))
+  const formula =
+    damage.plannable && !game.gameTotal && reshapes(game.modifiers)
+      ? formulaOf(withModifiers(parts, game.modifiers, game.perDie))
+      : damage.rolls.map(roll => roll.formula).join(' + ')
+  return aloneKindMenu(`${name} ${formula}`, choicesOf(damage), {
+    critical: damage.critical,
+    maximum: game.modifiers?.maximize === true,
+    healing: damage.healing,
+  })
+}
+
+/**
  * What a damage chip's menu offers, of what dice, where it isn't using its spell or feature:
  * for damage due on an attack, as the game will throw it, a critical hit's dice as it doubled
  * them, its highest only where its formula takes no die away nor explodes one, and only where it
- * takes damage changed; for damage on its own, as `aloneMenu` has it; else a critical hit's, but
- * for healing, and its dice changed. None where it would offer nothing.
+ * may be changed (`modifies`); for damage on its own, as `aloneMenu` has it; else a critical
+ * hit's, but for healing, and its dice changed. None where it would offer nothing.
  * @param due - The damage due on its attack, if any.
  * @param alone - Whether it goes to the table on its own.
  */

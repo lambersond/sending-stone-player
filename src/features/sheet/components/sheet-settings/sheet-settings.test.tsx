@@ -458,7 +458,7 @@ describe('components/character-sheet/sheet-settings', () => {
       ['Up', false, '{ArrowUp}', 'Toasts'],
       ['Left, wrapping', true, '{ArrowLeft}', 'Banner'],
     ])(
-      'S5 chooses with %s the other way, and moves focus to it, saying more of it',
+      'S5 chooses the other one with %s, moves focus to it and says more of it',
       async (_, initial, key, to) => {
         const user = userEvent.setup()
         const onChange = jest.fn()

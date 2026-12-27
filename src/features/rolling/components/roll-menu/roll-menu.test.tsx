@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Send, Trash2 } from 'lucide-react'
 import { placing } from '../../utils/menu-points'
@@ -10,7 +10,7 @@ import type { MenuItem, MenuPoint } from '../../types'
 const renderMenu = (point?: MenuPoint) => {
   const onChoose = jest.fn()
   const onClose = jest.fn()
-  render(
+  const { unmount } = render(
     <>
       <button type='button'>Perception</button>
       <button type='button'>Elsewhere</button>
@@ -32,7 +32,7 @@ const renderMenu = (point?: MenuPoint) => {
       onClose={onClose}
     />,
   )
-  return { onChoose, onClose, rect }
+  return { onChoose, onClose, rect, unmount }
 }
 
 /** Where the menu's top-left corner is, as floating-ui moves it there. */
@@ -92,6 +92,24 @@ describe('components/character-sheet/roll-menu', () => {
 
     await waitFor(() => expect(menuAt()).toBe('translate(300px, 246px)'))
   })
+
+  it.each<[string, MenuPoint | undefined, string]>([
+    ['a key', undefined, 'translate(300px, 246px)'],
+    ['a click', { x: 380, y: 20, touch: false }, 'translate(484px, 224px)'],
+  ])(
+    'opened from %s, stays where it was once its part of the sheet has gone, as a row goes with the last of its item',
+    async (_name, point, place) => {
+      const { rect, unmount } = renderMenu(point)
+      await waitFor(() => expect(menuAt()).toBe(place))
+
+      unmount()
+      // As a browser says of what isn't on the page.
+      rect.mockReturnValue(new DOMRect())
+      fireEvent.scroll(globalThis.window)
+      await act(async () => {})
+      expect(menuAt()).toBe(place)
+    },
+  )
 
   it('is no taller than the room on the side it opens on, its items scrolled inside it, as one with many may be taller than a phone’s screen', async () => {
     renderMenu()

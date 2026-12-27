@@ -1,5 +1,12 @@
 import { useCallback, useReducer, useRef } from 'react'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { JournalCard } from '../journal-card/journal-card'
 import { ChapterForm } from './chapter-form'
@@ -137,6 +144,15 @@ describe('components/notes/chapter-form', () => {
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1))
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Session 2' }),
+    )
+  })
+
+  // A browser sends the form at each that isn't prevented, so it would go again once refused.
+  it('takes Enter held down as one press', () => {
+    render(<Harness initial={draftOf({ title: 'Session 2' })} />)
+    expect(fireEvent.keyDown(input(), { key: 'Enter' })).toBe(true)
+    expect(fireEvent.keyDown(input(), { key: 'Enter', repeat: true })).toBe(
+      false,
     )
   })
 

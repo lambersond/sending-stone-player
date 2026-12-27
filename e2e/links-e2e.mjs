@@ -30,7 +30,9 @@
 // roll: his False Life's, his Sacred Flame's, which has grown past its text, and in its dialog his
 // Staff of Fire's Fireball's, ask whether to cast it or to roll them alone; the healing a cast
 // still waits for is that cast's; and the Moonbeam he concentrates on just rolls, as the Heroism he
-// turns to does, whose temporary hit points are a number alone, sent with no dice. MIDI=1
+// turns to does, whose temporary hit points are a number alone, sent with no dice. Since v0.64 a
+// feature's too (item 195), his Sneak Attack's, whose kind he chooses once it's rolled alone; and,
+// on a desktop, Enter held down on a row's number casts it once (item 201). MIDI=1
 // puts the stand-in Midi-QOL in the world (fvtt/midi-fake.mjs), with its settings for saves and
 // concentration, its dnd5e.preRollDamage hook, a Gamemaster's Midi damage roll left open on its
 // dnd5e.rollDamage hook, and its rules for a critical hit's damage, as fvtt/texts.mjs has them:
@@ -1711,12 +1713,13 @@ async function honorAndSanity() {
 // ---- 14. Dice that are their row's own roll (v0.63.0, item 191) ----
 // Thorin at 5th level, with spells and slots: a homebrew False Life, its text's healing as
 // [[/heal 1d4 + 4 temp]] writes it, beside a plain [[/r 1d6]]; Sacred Flame, whose text goes on
-// saying 1d8 as its number rolls 2d8; Moonbeam; Heroism, whose 4 temporary hit points throw no
-// dice; and a Staff of Fire, which strikes, and casts Fireball for 3 of its 10 charges. Where a
-// text's dice are what its row's number casts, a tap asks first: to cast it, as the number does, or
-// to roll them alone. While he concentrates on that spell they roll at once, at the level it's held
-// at; and while a cast still waits for them, as while Alice types in her own dice, they're that
-// cast's.
+// saying 1d8 as its number rolls 2d8; the 2024 Sneak Attack, a feature, its text going on saying
+// 1d6, of no kind, as its number rolls 3d6 of a kind he chooses; Moonbeam; Heroism, whose 4
+// temporary hit points throw no dice; and a Staff of Fire, which strikes, and casts Fireball for 3
+// of its 10 charges. Where a text's dice are what its row's number casts, a tap asks first: to cast
+// it, as the number does, or to roll them alone. While he concentrates on that spell they roll at
+// once, at the level it's held at; and while a cast still waits for them, as while Alice types in
+// her own dice, they're that cast's.
 async function rowsOwnDice() {
   await giveSpells()
   const slots = () => [1, 2, 3].map(level => thorin.system.spells[`spell${level}`].value)
@@ -1734,9 +1737,9 @@ async function rowsOwnDice() {
     await until(() => settled(roll()), `${what} to follow and be made`)
     return roll()
   }
-  /** A spell's description, its row opened on the Spells tab. */
-  const spellText = async name => {
-    await page.getByRole('tab', { name: 'Spells' }).click()
+  /** A spell's or a feature's description, its row opened on its tab. */
+  const spellText = async (name, tab = 'Spells') => {
+    await page.getByRole('tab', { name: tab }).click()
     const row = panel.locator('li', { has: page.locator('button[aria-expanded]', { hasText: name }) })
     const opener = row.locator('button[aria-expanded]').first()
     await opener.waitFor({ timeout: 30_000 })
@@ -1794,6 +1797,26 @@ async function rowsOwnDice() {
   await ways.waitFor({ state: 'hidden', timeout: 5000 })
   check(same(choices, [['Roll maximum damage', null], ['Modify damage…', null]]),
     `a long-press offers its other ways to roll the 2d8 alone: ${JSON.stringify(choices)}`)
+
+  // Sneak Attack's 1d6, of a number that has grown to 3d6 (item 195): the same, and rolled alone it
+  // asks which kind, as the number does. The 3d6 that dnd5e looks up beside them are words.
+  const sneakText = await spellText('Sneak Attack', 'Features')
+  const sneakNamed = await linksIn(sneakText)
+  await sneakText.getByRole('button').tap()
+  const askSneak = page.getByRole('menu', { name: 'Sneak Attack · 3d6' })
+  choices = await offered(askSneak)
+  await shoot(page, 'phone-own-dice-feature')
+  await askSneak.getByRole('menuitem', { name: 'Roll 3d6 alone' }).tap()
+  const kinds = page.getByRole('menu', { name: 'Sneak Attack 3d6' })
+  const offeredKinds = await offered(kinds)
+  await shoot(page, 'phone-own-dice-feature-kinds')
+  ;({ request, made, message } = await sent(() => kinds.getByRole('menuitem', { name: 'Roll Piercing damage' }).tap(), "Sneak Attack's damage alone"))
+  check(same(sneakNamed, [['1d6 damage, use Sneak Attack or roll 3d6 damage', 'menu']]) && /Damage: 3d6/.test(await sneakText.textContent())
+    && same(choices, [['Use Sneak Attack', 'Spends nothing'], ['Roll 3d6 alone', 'Nothing used or spent']])
+    && same(offeredKinds.map(([label]) => label), ['Roll Bludgeoning damage', 'Roll Piercing damage', 'Roll Slashing damage'])
+    && request.kind === 'itemDamage' && request.payload.item === 'sneak' && same(request.payload.types, ['piercing']) && made.status === 'done'
+    && message?.rolls[0]?.formula === '3d6' && message.rolls[0].options.type === 'piercing' && uses() === 2,
+    `Sneak Attack's text says 1d6, and a tap on it asks to use the feature or roll the 3d6 of its number, which asks which kind and rolls it, with nothing used: ${JSON.stringify([sneakNamed, choices, offeredKinds, request.payload, message?.rolls[0]?.options.type])}`)
 
   // Moonbeam's, once he concentrates on it, cast with a 3rd-level slot; its effect with an id such
   // as Foundry gives, of letters and digits alone, as the app takes no other.
@@ -1865,6 +1888,28 @@ async function rowsOwnDice() {
   await deskAsk.waitFor({ state: 'hidden', timeout: 5000 })
   check(same(choices.map(([label]) => label), ['Cast Sacred Flame', 'Roll 2d8 alone']) && await deskFlame.evaluate(button => button === document.activeElement),
     `on a desktop, in a table, Enter on Sacred Flame's opens the same menu, and Escape gives them back their focus: ${JSON.stringify(choices)}`)
+
+  // Held down on the row's own number, Enter repeats, and casts it once (item 201); Space, which a
+  // browser presses with only as it's let go, was never more than one.
+  const number = table.getByRole('button', { name: 'Sacred Flame damage, 2d8', exact: true })
+  const casts = {}
+  for (const key of ['Enter', 'Space']) {
+    await paced()
+    const had = uses()
+    await number.focus()
+    for (let at = 0; at < 12; at++) {
+      await desk.keyboard.down(key)
+      await wait(40)
+    }
+    await desk.keyboard.up(key)
+    await until(() => uses() > had, `Sacred Flame, cast by ${key}`)
+    await wait(1500)
+    casts[key] = uses() - had
+    // Of more than one, not every damage would follow: they're more than the app takes at a time.
+    if (casts[key] > 1) break
+    await followed(requestRow("where kind = 'use'"), 'its damage')
+  }
+  check(same(casts, { Enter: 1, Space: 1 }), `Enter held down on Sacred Flame's number there casts it once, as Space does: ${JSON.stringify(casts)}`)
   await context.close()
 
   // False Life's again, while Alice types in her own dice: its healing waits for them once cast.
@@ -1919,6 +1964,18 @@ async function giveSpells() {
     }),
     spell('flame', 'Sacred Flame', 0, `The target must succeed on a Dexterity saving throw or take ${wrap(DAMAGE_LINK('1d8', 'radiant', 'Radiant'))} damage.`,
       { ...save('descend', 'dex', { number: 2, denomination: 8 }, '2d8', 'radiant'), onSave: 'none' }),
+    // The 2024 feature's own words, its 1d6 plain, and its lookup as dnd5e's enricher draws it.
+    {
+      id: 'sneak', name: 'Sneak Attack', type: 'feat',
+      system: {
+        properties: [],
+        description: { value: '<p>Once per turn, you can deal an extra 1d6 damage to one creature you hit with an attack roll if you have Advantage on the roll. The extra damage’s type is the same as the weapon’s type.</p><p><strong>Current Sneak Attack Damage:</strong> <span class="lookup-value">3d6</span></p>' },
+      },
+      activities: [{
+        id: 'sneakDamage', type: 'damage', damage: [{ number: 3, denomination: 6, types: ['bludgeoning', 'piercing', 'slashing'] }],
+        labels: { damage: [{ formula: '3d6', label: '3d6 Bludgeoning, Piercing or Slashing' }] },
+      }],
+    },
     spell('moonbeam', 'Moonbeam', 2, `On a failed save, a creature takes ${wrap(DAMAGE_LINK('2d10', 'radiant', 'Radiant'))} damage.`,
       { ...save('beam', 'con', { number: 2, denomination: 10, scaling: 1 }, '2d10', 'radiant'), template: 'cylinder' },
       { properties: ['concentration'], duration: { units: 'minute', value: 1 } }),

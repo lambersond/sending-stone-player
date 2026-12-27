@@ -34,6 +34,7 @@ import { useTableRead } from '@/hooks/use-table-read'
 import { changes } from '@/utils/damage-modifiers'
 import { answeredByGame, labelled, follow, pause } from '@/utils/lifecycle'
 import { moveLabel } from '@/utils/move-words'
+import { untaken } from '@/utils/roll-reasons'
 import type {
   SummonCreatureList,
   WildShapeForms,
@@ -110,7 +111,7 @@ export function useTableRolls(
   // The pane's view read again as the game answers a roll (ROADMAP item 39), so that what the
   // roll changed on the sheet, such as a recharge's chip, goes as the tray says it's made.
   const readAgain = useTableRead()
-  // As the latest render has them, for `send` to stay the same function.
+  // As the latest render has them, for `send` to stay the same function, and `dueDamage` too.
   const latest = useRef({
     api,
     kinds,
@@ -120,6 +121,7 @@ export function useTableRolls(
     sendsAlone,
     takesAlone,
     readAgain,
+    states,
   })
   useEffect(() => {
     latest.current = {
@@ -131,6 +133,7 @@ export function useTableRolls(
       sendsAlone,
       takesAlone,
       readAgain,
+      states,
     }
   })
   const followRoll = useFollow()
@@ -172,6 +175,20 @@ export function useTableRolls(
       })
     },
     [followRoll],
+  )
+
+  /**
+   * Keep that a roll isn't sent, and why, under the local roll's id: told as one the game refused,
+   * where the page knows already that it's not to be made.
+   */
+  const refuse = useCallback(
+    (localId: string, kept: Partial<TableRollState>, reason: string) => {
+      const state: TableRollState = { status: 'refused', reason }
+      setStates(held =>
+        rollStates(held, { type: 'way', id: localId, kept, state }),
+      )
+    },
+    [],
   )
 
   /**
@@ -252,7 +269,8 @@ export function useTableRolls(
   }, [])
 
   const send = useCallback(
-    (roll: SheetRoll, check: LocalCheck) => {
+    // Where the page knows it's not to be made, why (`reason`): it's told so, and not sent.
+    (roll: SheetRoll, check: LocalCheck, reason?: string) => {
       const { source } = roll
       if (!sends(source)) return
       let kept: Partial<TableRollState> = {}
@@ -266,9 +284,13 @@ export function useTableRolls(
       } else if ('prompt' in source && source.prompt) {
         kept = { prompt: source.prompt }
       }
+      if (reason) {
+        refuse(check.id, kept, reason)
+        return
+      }
       start(check.id, toRollRequest(roll, source, check), kept, roll.label)
     },
-    [start, sends],
+    [start, refuse, sends],
   )
 
   const sendDamage = useCallback(
@@ -338,6 +360,11 @@ export function useTableRolls(
     [start],
   )
 
+  /**
+   * Use a spell or a feature at the table. It has no version made here instead, so one that isn't
+   * sent says why, as one refused: where the game has come to take none while the list or the menu
+   * it's from stood open (ROADMAP item 205), or as the pane says (`reason`).
+   */
   const sendUse = useCallback(
     (
       used: LocalUse,
@@ -345,10 +372,27 @@ export function useTableRolls(
       modifiers?: DamageModifiers,
       // For a spell's, told as it's pressed (item 192) and never sent: where it's a later roll of
       // it, and which spell it is, with the slot it's cast with.
-      { later, cast }: Pick<TableRollState, 'later' | 'cast'> = {},
+      {
+        later,
+        cast,
+        reason,
+      }: Pick<TableRollState, 'later' | 'cast' | 'reason'> = {},
     ) => {
-      if (!takes(latest.current, 'use')) return
       const { item, activity, targets } = use
+      const kept: Partial<TableRollState> = {
+        source: { item, activity },
+        name: used.label,
+        ...(used.itemCast && { itemCast: true }),
+        ...(modifiers && changes(modifiers) && { modifiers }),
+        ...(later && { later }),
+        ...(cast && { cast }),
+      }
+      const { kinds, on } = latest.current
+      const why = reason ?? untaken('use', kinds, on)
+      if (why) {
+        refuse(used.id, kept, why)
+        return
+      }
       start(
         used.id,
         {
@@ -367,18 +411,11 @@ export function useTableRolls(
           ...(use.transform && { transform: use.transform }),
           ...NO_DICE,
         },
-        {
-          source: { item, activity },
-          name: used.label,
-          ...(used.itemCast && { itemCast: true }),
-          ...(modifiers && changes(modifiers) && { modifiers }),
-          ...(later && { later }),
-          ...(cast && { cast }),
-        },
+        kept,
         used.label,
       )
     },
-    [start],
+    [start, refuse],
   )
 
   const sendFormula = useCallback(
@@ -796,6 +833,13 @@ export function useTableRolls(
   const offerDamage = useCallback((localId: string) => {
     setStates(held => rollStates(held, { type: 'offer', id: localId }))
   }, [])
+  // The attack or use at the table with this id, if its damage is still to roll there as it's
+  // asked: a menu opened before may ask, once the damage has been rolled from the tray (item 204).
+  const dueDamage = useCallback(
+    (use: string) =>
+      dueOf(latest.current.states, state => state.requestId === use),
+    [],
+  )
   return {
     send,
     sendDamage,
@@ -821,6 +865,7 @@ export function useTableRolls(
     sendRecharge,
     sendDiceAnswer,
     offerDamage,
+    dueDamage,
     states,
     /** Whether the game takes any of the player's rolls now. */
     available: kinds.length > 0,
@@ -916,8 +961,6 @@ export function useTableRolls(
      * the game or made there: not to be answered again.
      */
     answering: answeringOf(states),
-    /** The attack or use at the table with this id, if its damage is still to roll there. */
-    dueDamage: (use: string) => dueOf(states, state => state.requestId === use),
     /**
      * The latest use at the table made with this item and activity, or enchantment ended from it,
      * as it stands, if any: for an enchant activity's switch.

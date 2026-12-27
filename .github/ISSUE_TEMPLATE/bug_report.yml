@@ -1,6 +1,6 @@
 name: Bug report
 description: Something in the Sending Stone app isn't working as it should.
-labels: ["bug"]
+labels: ['bug']
 body:
   - type: markdown
     attributes:
@@ -116,7 +116,7 @@ body:
     attributes:
       label: Sending Stone module version
       description: The Gamemaster sees it on the campaign's page, under Foundry settings, Versions. Players, ask your Gamemaster, or say you don't know.
-      placeholder: "0.37.0"
+      placeholder: '0.37.0'
   - type: input
     id: when
     attributes:

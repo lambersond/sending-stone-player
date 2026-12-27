@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation'
 import { POLL_BUSY_INTERVAL } from '@/constants/polling'
 import { seenOf, tableQuery } from '@/features/table/utils/table-query'
 import { useReadAgain } from '@/hooks/use-read-again'
-import { pollDelay, questionSignal } from '@/utils/polling'
+import { pollDelay, questionSignal, returnTeller } from '@/utils/polling'
 import type { TableView, Connection } from '@/types/table'
 
 /**
@@ -11,10 +11,11 @@ import type { TableView, Connection } from '@/types/table'
  * Gamemaster's game going offline or coming back: more often while the table is busy (`pollDelay`).
  * Polling pauses while the page is in the background and catches up as soon as it is back, and a
  * question that hangs is given up on and asked again. As the browser finds its network again, it
- * asks at once, and its waits start over. As a roll the game answered ends (ROADMAP item 39), or a
- * move sent from the party sheet over it (item 43), `readAgain` reads it at once, or as soon as a
- * read on its way has come, and once more a moment later, for the sheet the game sends a moment
- * after its answer.
+ * asks at once, and its waits start over. As it's answered again after failing, it tells the
+ * window, for a journal open over the page (`ANSWERED_AGAIN`). As a roll the game answered ends
+ * (ROADMAP item 39), or a move sent from the party sheet over it (item 43), `readAgain` reads it at
+ * once, or as soon as a read on its way has come, and once more a moment later, for the sheet the
+ * game sends a moment after its answer.
  * @param api - The seat's API base: the character's, such as `/api/characters/<id>`, or the
  *   Gamemaster's at its sheet (#156).
  * @param initial - The view the page was rendered with.
@@ -30,6 +31,7 @@ export function useTableView(api: string, initial: TableView) {
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
     let failures = 0
+    const back = returnTeller()
     // When the view last changed, or the page was opened or come back to.
     let changedAt = Date.now()
     let stopped = false
@@ -65,9 +67,11 @@ export function useTableView(api: string, initial: TableView) {
         }
         failures = 0
         setConnection('live')
+        back.answered(question.asked)
       } catch {
         if (controller.signal.aborted) return
         failures += 1
+        back.failed()
         setConnection('reconnecting')
       } finally {
         question.over()

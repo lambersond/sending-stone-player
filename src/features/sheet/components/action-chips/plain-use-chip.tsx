@@ -6,8 +6,8 @@ import { NONE_LEFT } from '../hit-dice/constants'
 import { usePressMenu } from '../press-menu/press-menu'
 import { spendsToo } from '../uses-button/utils'
 import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
+import type { UsePress } from '../action-entry/types'
 import type { MenuPoint } from '@/features/rolling/types'
-import type { DamageModifiers } from '@/types/roll'
 import type { SheetAction, SheetUses } from '@/types/sending-stone'
 
 /**
@@ -23,12 +23,15 @@ import type { SheetAction, SheetUses } from '@/types/sending-stone'
 export function PlainUseChip({
   action,
   onUse,
+  asksKind = false,
   uses,
   onMenu,
   turnedOff = false,
 }: Readonly<{
   action: SheetAction
-  onUse?: (modifiers?: DamageModifiers) => void
+  onUse?: UsePress
+  /** Whether using it asks first which kind of damage a use of it still owes (item 204). */
+  asksKind?: boolean
   uses?: SheetUses | null
   onMenu?: (anchor: HTMLElement, point?: MenuPoint) => void
   /** Whether the switch greys it, no spell slot being left for it (item 139). */
@@ -45,10 +48,11 @@ export function PlainUseChip({
     <button
       type='button'
       aria-label={`${verb} ${actionTitle(action)}`}
+      aria-haspopup={asksKind && !blocked ? 'menu' : undefined}
       aria-disabled={blocked || undefined}
       title={(turnedOff && NO_SLOTS_LEFT) || (spent && NONE_LEFT) || undefined}
-      onClick={() => {
-        if (!blocked) onUse?.()
+      onClick={({ currentTarget }) => {
+        if (!blocked) onUse?.(currentTarget)
       }}
       {...press.props}
       className={clsx(

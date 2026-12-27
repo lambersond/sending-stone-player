@@ -7,7 +7,6 @@ import {
   sheetActions,
 } from '@/utils/sheet-actions'
 import type { ActivityInfo } from './types'
-import type { ActionRows } from '../action-entry/types'
 import type {
   SheetAction,
   SheetActivity,
@@ -56,39 +55,6 @@ export function actionNow(
     if (now) return activityAction(item, now)
   }
   return action
-}
-
-/**
- * What every row needs, for one drawn in a dialog: once its damage is rolled, or it's cast or used,
- * `done`, which closes the dialog, as `closingAfter` has a description's links do.
- * @param noted - Told first as it's cast or used, for the row the dialog tells of.
- */
-export function rowsClosing<Rows extends Pick<ActionRows, 'damage' | 'use'>>(
-  rows: Rows,
-  done: () => void,
-  noted?: () => void,
-): Rows {
-  const { damage, use } = rows
-  return {
-    ...rows,
-    damage: {
-      ...damage,
-      onRoll: (...given) => {
-        damage.onRoll(...given)
-        done()
-      },
-    },
-    ...(use && {
-      use: {
-        ...use,
-        onUse: (...given) => {
-          noted?.()
-          use.onUse(...given)
-          done()
-        },
-      },
-    }),
-  }
 }
 
 /**

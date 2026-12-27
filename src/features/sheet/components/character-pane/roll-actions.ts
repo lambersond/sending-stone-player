@@ -99,24 +99,24 @@ export function rollActions({
     const at = selfPick(action, combat, table.selfTargets)
     makeUse(action, at ?? { targets: [] }, modifiers)
   }
-  // While the game takes damage, or damage on its own or recharges from module 0.36.0: which it
-  // waits for, whether it takes it changed, whether it goes on its own, and whether a recharge is
-  // rolled here. A game may take recharges and not damage, as with Midi-QOL's activities and the
-  // module's integration off, whatever this device's switch for damage on its own.
+  // What the game waits for, and how that's rolled, here alone while it takes none; and while it
+  // takes damage, or damage on its own or recharges from module 0.36.0 (`takes`): whether it takes
+  // it changed, whether it goes on its own, and whether a recharge is rolled here. A game may take
+  // recharges and not damage, as with Midi-QOL's activities and the module's integration off,
+  // whatever this device's switch for damage on its own.
   // From item 139, it takes damage on its own whatever the switch for it, for a use whose Cast is
   // turned off.
-  const tableDamage: TableDamage | undefined =
-    table.takes('damage') || table.takesAlone || table.takes('recharge')
-      ? {
-          modifies: table.modifies,
-          dueFor: table.dueFor,
-          sendsAlone: table.sendsAlone,
-          takesAlone: table.takesAlone,
-          recharges: table.takes('recharge'),
-          // Its choices, from module 0.41.0, where the game takes them.
-          ...(table.aloneChoices && { pickAlone }),
-        }
-      : undefined
+  const tableDamage: TableDamage = {
+    takes: table.takes('damage') || table.takesAlone || table.takes('recharge'),
+    modifies: table.modifies,
+    dueFor: table.dueFor,
+    rollDue,
+    sendsAlone: table.sendsAlone,
+    takesAlone: table.takesAlone,
+    recharges: table.takes('recharge'),
+    // Its choices, from module 0.41.0, where the game takes them.
+    ...(table.aloneChoices && { pickAlone }),
+  }
   return {
     onRoll,
     onRollDamage,

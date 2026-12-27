@@ -1,12 +1,12 @@
 import { render, screen } from '@testing-library/react'
 import HomePage from './page'
-import { getCurrentUser } from '@/lib/session'
+import { getPageUser } from '@/lib/session'
 
-jest.mock('@/lib/session', () => ({ getCurrentUser: jest.fn() }))
+jest.mock('@/lib/session', () => ({ getPageUser: jest.fn() }))
 
 describe('app/page', () => {
   it('invites someone signed out to sign in', async () => {
-    jest.mocked(getCurrentUser).mockResolvedValue(undefined)
+    jest.mocked(getPageUser).mockResolvedValue(undefined)
     render(await HomePage())
 
     expect(
@@ -16,7 +16,7 @@ describe('app/page', () => {
   })
 
   it('sends a signed-in user to their characters', async () => {
-    jest.mocked(getCurrentUser).mockResolvedValue({ id: 'user-1' } as any)
+    jest.mocked(getPageUser).mockResolvedValue({ id: 'user-1' } as any)
     render(await HomePage())
 
     expect(

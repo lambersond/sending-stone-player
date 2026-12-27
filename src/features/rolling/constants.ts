@@ -65,3 +65,18 @@ export const AGAIN_WORDS: Record<
  * toast, in place of the roll's numbers, or after the dice typed, "the rest left to the game".
  */
 export const LEFT_WORDS = 'left to the game'
+
+/** Damage and healing to roll: its words in its color, on a tint of it. */
+export const DAMAGE_TINTS = {
+  damage: 'bg-damage/15 text-damage',
+  healing: 'bg-primary/10 text-primary-text',
+}
+
+/**
+ * The same under the pointer, where a press rolls it: ringed in its color, on the tint it had, as a
+ * deeper one leaves its words short of WCAG AA in one theme or both (ROADMAP item 205).
+ */
+export const DAMAGE_HOVERS = {
+  damage: 'hover:ring-1 hover:ring-damage',
+  healing: 'hover:ring-1 hover:ring-primary',
+}

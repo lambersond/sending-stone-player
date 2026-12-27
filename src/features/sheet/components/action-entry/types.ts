@@ -1,11 +1,11 @@
 import type { ActivityInfo } from '../action-info/types'
 import type { LinkMenus } from '../description-link/types'
 import type {
-  DamageChoice,
   DamageSubject,
   MenuPoint,
   DueDamage,
   RollActions,
+  RollDue,
 } from '@/features/rolling/types'
 import type { AloneChoice } from '@/features/sheet/utils/types'
 import type { ShownCounter } from '@/types/counters'
@@ -39,13 +39,10 @@ export type DamageTarget = SheetDamageRoll & {
 export type DamageActions = {
   /**
    * Rolls it, from the chip tapped, which a choice of its kind opens from where one's asked; the
-   * way chosen from its menu, where a description's dice open that themselves.
+   * way chosen from its menu, where a description's dice open that themselves, and the kind that
+   * they name.
    */
-  onRoll: (
-    target: DamageTarget,
-    anchor: HTMLElement,
-    way?: DamageChoice,
-  ) => void
+  onRoll: (target: DamageTarget, anchor: HTMLElement, way?: AloneChoice) => void
   /**
    * Offers other ways to roll it; or, for the damage of a spell or feature used in the game, to
    * use it with its damage changed.
@@ -65,7 +62,27 @@ export type DamageActions = {
   goesAlone: (target: DamageTarget) => boolean
   /** Whether the game waits for an attack's or a use's damage now, by its item and activity. */
   owes: (source: AttackSource) => boolean
+  /**
+   * Whether rolling what it waits for asks which kind first, in a menu, its player having a choice
+   * of them (ROADMAP item 204), for what's pressed to say so: never while the pane's rolls are
+   * locked.
+   */
+  asksKind: (source: AttackSource) => boolean
 }
+
+/**
+ * Asks which kind first of what an attack or a use still owes, in a menu at the button pressed,
+ * where its player has a choice, then rolls it so, changed as they chose, if they did (ROADMAP item
+ * 204); or rolls it at once, as the kind that a text's dice name, where it's one of those: whether
+ * its player has a choice.
+ */
+export type AskKind = (
+  name: string,
+  source: AttackSource | undefined,
+  anchor: HTMLElement,
+  modifiers?: DamageModifiers,
+  type?: string,
+) => boolean
 
 /** A spell or feature used in the game, its damage to follow, as its damage chip's menu uses it. */
 type DamageUse = {
@@ -74,10 +91,26 @@ type DamageUse = {
   onUse: (modifiers?: DamageModifiers) => void
 }
 
+/**
+ * Uses a row's action in the game, from the button pressed for it, its damage changed as the player
+ * chose, if they did.
+ */
+export type UsePress = (
+  anchor: HTMLElement,
+  modifiers?: DamageModifiers,
+) => void
+
 /** Using a spell or feature in the Gamemaster's game, rather than rolling it here. */
 export type UseActions = {
-  /** Uses it, its damage changed as the player chose, if they did. */
-  onUse: (action: SheetAction, modifiers?: DamageModifiers) => void
+  /**
+   * Uses it, its damage changed as the player chose, if they did; or rolls what a use of it still
+   * owes, asking which kind first, at the button pressed, where its player has a choice (item 204).
+   */
+  onUse: (
+    action: SheetAction,
+    anchor: HTMLElement,
+    modifiers?: DamageModifiers,
+  ) => void
   /** Told as an enchantment is ended from the row itself, by its switch or its End (item 190). */
   onEnd?: () => void
   /**
@@ -92,12 +125,19 @@ export type UseActions = {
   castOff?: boolean
 }
 
-/** What the Gamemaster's game does with damage rolled from the sheet, while it takes damage. */
+/** What the Gamemaster's game does with damage rolled from the sheet. */
 export type TableDamage = {
+  /**
+   * Whether it takes damage or recharges now: while it takes neither, what it still waits for is
+   * rolled here alone.
+   */
+  takes: boolean
   /** Whether it takes damage the player changed. */
   modifies: boolean
   /** An attack's or a use's damage due at the table, if it's waiting for it. */
   dueFor: (source: { item: string; activity: string }) => DueDamage | undefined
+  /** Rolls damage due there, as the kind chosen: nothing where this page has rolled it since. */
+  rollDue: RollDue
   /** Whether damage rolled here goes to it on its own, from module 0.36.0. */
   sendsAlone: boolean
   /**

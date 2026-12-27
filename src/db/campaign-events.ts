@@ -18,6 +18,7 @@ import {
   lacksSheetTexts,
   saveSheetTexts,
 } from '@/db/sheet-texts'
+import { ifThere } from '@/db/taken'
 import { applyJournalTidy, drawTidy, reconcileTidy } from '@/db/tidy-sync'
 import { postedBeforeClear } from '@/utils/chat-clear'
 import { companionRoster } from '@/utils/companions'
@@ -102,7 +103,7 @@ export async function applyCampaignEvent(
 ): Promise<{ lacksTexts: boolean }> {
   // A journal's notes are drawn first: a large book's drawing would outlast the transaction.
   const drawings = await drawAhead(campaignId, event)
-  return prisma.$transaction(async tx => {
+  const { lacksTexts, named } = await prisma.$transaction(async tx => {
     const applying: Applying = { tx, campaignId, session, sentAt, drawings }
     const lacksTexts = await apply(event, applying)
     const now = new Date()
@@ -121,8 +122,10 @@ export async function applyCampaignEvent(
         ...(event.type === 'bridge.hello' && { helloSession: session }),
       },
     })
-    return { lacksTexts }
+    return { lacksTexts, named: applying.named }
   })
+  if (named) await renameCharacters(campaignId, named)
+  return { lacksTexts }
 }
 
 /** What an event's handler is given besides its payload. */
@@ -134,6 +137,8 @@ type Applying = {
   drawings?: JournalDrawings
   /** Set by a handler that found all it was sent held already: no page has anything new to show. */
   nothingNew?: boolean
+  /** Set by a handler sent characters: those that may have another name at their player's. */
+  named?: ConnectedCharacter[]
 }
 
 /** Each event type's payload, a type that shares its union member with others included. */
@@ -161,11 +166,16 @@ const EVENT_HANDLERS: {
     applying: Applying,
   ) => Promise<boolean>
 } = {
-  'bridge.hello': (data, { tx, campaignId, sentAt }) =>
-    applyHello(tx, campaignId, data, sentAt),
-  'character.updated': async ({ character }, { tx, campaignId }) => {
+  'bridge.hello': (data, applying) => {
+    const { tx, campaignId, sentAt } = applying
+    applying.named = data.characters
+    return applyHello(tx, campaignId, data, sentAt)
+  },
+  'character.updated': async ({ character }, applying) => {
+    const { tx, campaignId } = applying
     const { sheet } = character
-    await saveCharacter(tx, campaignId, character)
+    const renamed = await saveCharacter(tx, campaignId, character)
+    if (renamed) applying.named = [character]
     return sheet ? lacksSheetTexts(tx, campaignId, [sheet]) : false
   },
   'character.texts': async ({ texts }, { tx, campaignId }) => {
@@ -602,20 +612,28 @@ async function saveFoundrySettings(
 /**
  * One of the campaign's characters as it now stands: its entry in the roster, replaced or added,
  * and its sheet.
+ * @returns Whether its player's has another name, asked in the roster's own read.
  */
 async function saveCharacter(
   tx: Tx,
   campaignId: string,
   character: ConnectedCharacter,
-) {
+): Promise<boolean> {
+  const { id: actorId, name } = character
   const held = await tx.campaign.findUnique({
     where: { id: campaignId },
-    select: { characters: true },
+    select: {
+      characters: true,
+      _count: {
+        select: { players: { where: { actorId, name: { not: name } } } },
+      },
+    },
   })
   const roster = (held?.characters ?? []) as unknown as ConnectedCharacter[]
+  const before = roster.find(({ id }) => id === actorId)
   // Whether it enters its own dice's results is the hello's to say, from module 0.26.0: an update
   // that leaves it out keeps what the hello said.
-  const said = roster.find(({ id }) => id === character.id)?.manualDice
+  const said = before?.manualDice
   const entry = rosterEntry(
     character.manualDice === undefined && said !== undefined
       ? { ...character, manualDice: said }
@@ -624,23 +642,56 @@ async function saveCharacter(
   await tx.campaign.update({
     where: { id: campaignId },
     data: {
-      characters: roster.some(({ id }) => id === character.id)
-        ? roster.map(held => (held.id === character.id ? entry : held))
+      characters: before
+        ? roster.map(held => (held.id === actorId ? entry : held))
         : [...roster, entry],
     },
   })
 
-  const actorId = character.id
-  if (!character.sheet) {
+  if (character.sheet) {
+    const data = toJson(character.sheet)
+    await tx.actorSheet.upsert({
+      where: { campaignActor: { campaignId, actorId } },
+      create: { campaignId, actorId, data },
+      update: { data },
+    })
+  } else {
     await tx.actorSheet.deleteMany({ where: { campaignId, actorId } })
-    return
   }
-  const data = toJson(character.sheet)
-  await tx.actorSheet.upsert({
-    where: { campaignActor: { campaignId, actorId } },
-    create: { campaignId, actorId, data },
-    update: { data },
+  return Boolean(held?._count.players)
+}
+
+/**
+ * Give the campaign's players' characters the names Foundry has for them now (ROADMAP item 206).
+ * Each is named as its player chooses it, for their list, its page's header and a loan's words, so
+ * one renamed in Foundry since is renamed here too. One read, and a write only for each whose name
+ * differs; one gone meanwhile is let be.
+ *
+ * Only once the event's transaction is over, and each in a statement of its own, so that nothing
+ * here holds one row while it waits for another: choosing a character writes it, then its campaign,
+ * but deleting or removing one that's lent, or removing a campaign, writes the campaign first.
+ * Where a name can't be written the event fails, and the module sends it again: the names are
+ * compared with the players' own, never with the roster, which has the new ones by then.
+ */
+async function renameCharacters(
+  campaignId: string,
+  characters: ConnectedCharacter[],
+) {
+  const held = await prisma.character.findMany({
+    where: { campaignId, actorId: { in: characters.map(({ id }) => id) } },
+    select: { actorId: true, name: true },
   })
+  const names = new Map(held.map(({ actorId, name }) => [actorId, name]))
+  for (const { id: actorId, name } of characters) {
+    if (!names.has(actorId) || names.get(actorId) === name) continue
+    await ifThere(
+      prisma.character.update({
+        where: { campaignActor: { campaignId, actorId } },
+        data: { name },
+        select: { id: true },
+      }),
+    )
+  }
 }
 
 /**

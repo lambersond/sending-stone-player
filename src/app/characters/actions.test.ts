@@ -225,6 +225,39 @@ describe('app/characters/actions', () => {
   })
 })
 
+describe('app/characters/actions, asked from a character’s own page by someone signed out', () => {
+  beforeEach(() => {
+    jest.mocked(requireCheckedUser).mockReset()
+    jest
+      .mocked(requireCheckedUser)
+      .mockRejectedValue(new Error('NEXT_REDIRECT'))
+  })
+
+  it.each([
+    [
+      'choosing who they are',
+      () => chooseActor('char-1', {}, formData({ actorId: 'actor-vex' })),
+    ],
+    ['Delete', () => deleteCharacterAndLeave('char-1')],
+    ['Give back', () => giveBackAndLeave('char-1', 'loan-1', 'char-vex')],
+    [
+      'how far its chat is read',
+      () => markChatReadUpTo('char-1', '2026-10-04T19:02:00.000Z'),
+    ],
+    ['their typed dice', () => setManualDice('char-1', true)],
+    [
+      'how far a lent one’s chat is read',
+      () => markLentChatReadUpTo('char-1', '2026-10-04T19:02:00.000Z'),
+    ],
+    ['their typed dice at a lent one', () => setLentManualDice('char-1', true)],
+    ['making a link code', () => makeCookbookCode('char-1')],
+    ['revoking it', () => revokeCookbookCode('char-1')],
+  ])('%s sends them to sign in, and back there', async (_, act) => {
+    await expect(act()).rejects.toThrow('NEXT_REDIRECT')
+    expect(requireCheckedUser).toHaveBeenCalledWith('/characters/char-1')
+  })
+})
+
 describe('app/characters/actions, typing in their own dice, from module 0.32.0', () => {
   beforeEach(() => {
     jest.mocked(requireCheckedUser).mockReset()

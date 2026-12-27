@@ -610,3 +610,34 @@ describe('what came of a use, under its row (ROADMAP item 190)', () => {
     },
   )
 })
+
+describe('Enter held down (ROADMAP item 201)', () => {
+  it('casts once from a row’s number, and again as it’s pressed anew', async () => {
+    const user = player()
+    const posted = answering({})
+    renderPane()
+    await show(user, 'Spells')
+    screen.getByRole('button', { name: ARMOR }).focus()
+    await user.keyboard('{Enter>6/}')
+    await waitFor(() => expect(posted).toHaveLength(1))
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(posted).toHaveLength(2))
+  })
+
+  it('goes on adding dice in the dialog that changes a row’s', async () => {
+    const user = player()
+    answering({})
+    renderPane({ rollFeatures: ['modifiers'] })
+    await show(user, 'Spells')
+    await user.pointer({
+      keys: '[MouseRight]',
+      target: screen.getByRole('button', { name: HEAL }),
+    })
+    await user.click(
+      screen.getByRole('menuitem', { name: 'Cast with healing modified…' }),
+    )
+    screen.getByRole('button', { name: 'One die more' }).focus()
+    await user.keyboard('{Enter>3/}')
+    expect(screen.getByRole('dialog')).toHaveTextContent('+3d4')
+  })
+})

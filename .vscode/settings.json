@@ -25,5 +25,5 @@
   "prisma.pinToPrisma6": true,
   "[json]": {
     "editor.defaultFormatter": "vscode.json-language-features"
-  },
+  }
 }

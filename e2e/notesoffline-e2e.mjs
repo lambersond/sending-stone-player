@@ -28,7 +28,7 @@ import {
 } from './world-030.mjs'
 import {
   addChapter, button, contentsPane, editorOf, header, journalCard, notesIn, openJournal, pickNote, reader, readerShows, reorder,
-  writeNote,
+  said, writeNote,
 } from './journal-ui.mjs'
 
 const OLD = fileURLToPath(new URL('./.out/module-0.33.0', import.meta.url))
@@ -371,8 +371,9 @@ part('6. saving while claimed')
   await button(form, 'Save').click()
   const alert = form.getByRole('alert')
   await alert.waitFor({ timeout: 10_000 })
-  check(await alert.textContent() === 'Your last change is still on its way to the game. Try again in a moment.' && await form.getByLabel('Note', { exact: true }).inputValue() === 'A second change, too soon.',
-    `a second change while the first is being made: refused, 409 saving, "${await alert.textContent()}", its text kept`)
+  const focused = await button(form, 'Save').evaluate(save => save === document.activeElement)
+  check(await alert.textContent() === 'Your last change is still on its way to the game. Try again in a moment.' && await form.getByLabel('Note', { exact: true }).inputValue() === 'A second change, too soon.' && focused,
+    `a second change while the first is being made: refused, 409 saving, "${await alert.textContent()}", its text kept, and focus still on Save`)
   const crafted = await call(alice.page, `${API.alice}/notes/${kept.id}`, { method: 'PATCH', body: { title: 'Kept', body: 'x', chapterId: flagsOf(kept).chapter, stamp: entryIn(await bookOf(alice, API.alice), 'Kept').stamp } })
   check(crafted.status === 409 && crafted.json?.reason === 'saving', `and through the API, 409 saving (${crafted.status} ${crafted.text})`)
   held.release()
@@ -519,7 +520,7 @@ const DAY = ['D one', 'D two', 'D three']
   await until(async () => (await bookOf(alice, API.alice)).live === false, 'the game closed', 15_000)
   check(await reorder(aliceJ, 'Not in a chapter', ['L two', 'Twice', 'L one'], { by: 'buttons' }) === null, 'with Foundry closed, Alice reorders her notes in no chapter')
   check(await reorder(aliceJ, 'Day two', ['D three', 'D one', 'D two'], { by: 'keys' }) === null, 'and the chapter Day two')
-  const words = (await header(aliceJ).locator('[aria-live="polite"]').textContent()).trim()
+  const words = (await said(aliceJ).textContent()).trim()
   await reader(aliceJ).getByText('Order waiting for the game', { exact: true }).waitFor({ timeout: 10_000 })
   await until(async () => /Game closed · 2 waiting/.test(await headerLine(aliceJ)), 'the header', 10_000)
   const mark = await contentsPane(aliceJ).locator('nav').evaluate(nav => {

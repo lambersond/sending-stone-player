@@ -25,6 +25,7 @@ jest.mock('@/features/table/hooks/use-table-view', () => ({
 // book is an empty one, ready and closed, so nothing of it is fetched and no banner or loading line
 // shows.
 jest.mock('@/features/notes/hooks/use-notes', () => ({
+  forgetRead: () => {},
   hasDraft: () => false,
   journalOpen: () => false,
   useNotes: (api: string) => ({
@@ -269,7 +270,7 @@ describe('components/game-table, party sheets', () => {
     expect(panel).toHaveTextContent(
       "It's no longer shared with your character in Foundry.",
     )
-  }, 10_000)
+  })
 
   it('speaks to the Gamemaster as the Gamemaster, once the group has left their campaign', async () => {
     const user = userEvent.setup()

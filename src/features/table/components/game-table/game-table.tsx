@@ -203,6 +203,7 @@ export function GameTable({
         character={character}
         seat={seat}
         view={view}
+        connection={connection}
         companions={companions}
         words={words}
         asking={asking}

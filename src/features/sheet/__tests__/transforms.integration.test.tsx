@@ -226,9 +226,6 @@ const bearShapeSheet = () => {
 const show = (user: ReturnType<typeof userEvent.setup>, name: string) =>
   user.click(screen.getByRole('tab', { name: new RegExp(`^${name}`) }))
 
-// The game is asked after a request twice a second, which a busy machine may be slow to get to.
-jest.setTimeout(20_000)
-
 describe('a transformation’s request and tray words, from module 0.59.0 (item 151)', () => {
   beforeEach(() => {
     globalThis.localStorage.clear()

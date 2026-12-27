@@ -75,7 +75,7 @@ export function SpellsTab({
   onRollFormula?: (roll: SheetFormulaRoll) => void
   /** Casts a spell in the Gamemaster's game, while it takes them. */
   onUse?: (action: SheetAction, modifiers?: DamageModifiers) => void
-  /** What the game does with damage, while it takes it. */
+  /** What the game does with damage, and what it still waits for. */
   tableDamage?: TableDamage
 }>) {
   const { rows, dialogs } = useActionRows({

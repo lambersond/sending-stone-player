@@ -52,6 +52,8 @@ describe('db/campaign-events, groups (module 0.30.0)', () => {
     prismaMock.groupSheet.findMany.mockResolvedValue([])
     // Changed on purpose (round 0.36.0 §7.12): and the companions' sheets it keeps, none.
     prismaMock.companionSheet.findMany.mockResolvedValue([])
+    // Changed on purpose (item 206): and its players' characters, whose names it reads, none.
+    prismaMock.character.findMany.mockResolvedValue([])
   })
 
   describe('bridge.hello', () => {

@@ -1046,7 +1046,9 @@ for (const [width, height] of [[390, 844], [360, 780]]) {
   await phone.page.setViewportSize({ width, height })
   phone.width = width
   await wait(400)
-  await until(async () => (await shown(phone)).length > 0, `her dishes at ${width}`, 30_000)
+  // Open since part 9, it may have last read her book in part 17, with no link and dishes off: its
+  // next read, within 15 seconds, has her new link.
+  await until(async () => (await shown(phone)).length > 0 && (await buttonsOf(phone)).some(b => b.name === 'Make a new code'), `her dishes and her link at ${width}`, 30_000)
   const buttons = await buttonsOf(phone)
   check(await sideways(phone.page) === 0 && buttons.length >= 2 && buttons.every(b => b.height >= 44),
     `at ${width}, the page doesn't scroll sideways, and every button in the modal is at least 44 px tall (${JSON.stringify(buttons)})`)

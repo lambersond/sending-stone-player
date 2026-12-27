@@ -1,20 +1,31 @@
 import { act, renderHook } from '@testing-library/react'
 import { useCompanionView } from './use-companion-view'
-import { POLL_INTERVAL, READ_AGAIN_AFTER } from '@/constants/polling'
+import {
+  POLL_GIVE_UP,
+  POLL_INTERVAL,
+  READ_AGAIN_AFTER,
+} from '@/constants/polling'
 import { mockCompanionSheet, mockCompanionView } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
-import { advance, respond } from '@/utils/test-utils'
+import { advance, hanging, respond } from '@/utils/test-utils'
+import type { Connection } from '@/types/table'
 
 const API = '/api/characters/char-1/companions/wolfBrakka'
 
-/** Its pane shown, and hidden, its table having the version that its stand-in view has. */
-const SHOWN = { active: true, version: 7 }
-const HIDDEN = { active: false, version: 7 }
+type Pane = {
+  active: boolean
+  version: number
+  tableConnection?: Connection
+}
 
-const renderPane = (initialProps: typeof SHOWN) =>
-  renderHook((props: typeof SHOWN) => useCompanionView(API, props), {
-    initialProps,
-  })
+/** Its pane shown, and hidden, its table having the version that its stand-in view has. */
+const SHOWN: Pane = { active: true, version: 7 }
+const HIDDEN: Pane = { active: false, version: 7 }
+/** Its pane shown as its table can't reach the app. */
+const TABLE_FAILS: Pane = { ...SHOWN, tableConnection: 'reconnecting' }
+
+const renderPane = (initialProps: Pane) =>
+  renderHook((props: Pane) => useCompanionView(API, props), { initialProps })
 
 let visibility: DocumentVisibilityState = 'visible'
 
@@ -319,6 +330,134 @@ describe('hooks/use-companion-view', () => {
     globalThis.dispatchEvent(new Event('online'))
     expect(fetch).toHaveBeenCalledTimes(5)
   })
+
+  it('asks at once as its table is answered again after it couldn’t be, its waits starting over (ROADMAP item 211)', async () => {
+    jest.mocked(fetch).mockRejectedValue(new TypeError('Failed to fetch'))
+    const { result, rerender } = renderPane(SHOWN)
+    // Asked, in vain, at 0, 6 and 18 seconds: next at 42. Its table's failing asks nothing.
+    await advance(POLL_INTERVAL * 6)
+    rerender(TABLE_FAILS)
+    await advance(0)
+    expect(fetch).toHaveBeenCalledTimes(3)
+
+    rerender({ ...SHOWN, tableConnection: 'live' })
+    await advance(0)
+    expect(fetch).toHaveBeenCalledTimes(4)
+    expect(result.current.connection).toBe('reconnecting')
+    jest.mocked(fetch).mockResolvedValue(respond(200, mockCompanionView()))
+    await advance(POLL_INTERVAL * 2)
+    expect(fetch).toHaveBeenCalledTimes(5)
+    expect(result.current.connection).toBe('live')
+  })
+
+  it('gives up a question that hangs as its table is answered again, and asks anew once, never saying it’s reconnecting', async () => {
+    jest.mocked(fetch).mockResolvedValueOnce(respond(200, mockCompanionView()))
+    const { result, rerender } = renderPane(SHOWN)
+    await advance(0)
+    let hung: AbortSignal | null | undefined
+    jest.mocked(fetch).mockImplementationOnce(async (_url, init) => {
+      hung = init?.signal
+      return hanging(hung)
+    })
+    await advance(POLL_INTERVAL)
+    rerender(TABLE_FAILS)
+    expect(hung?.aborted).toBe(false)
+
+    // Its table hears of a change with the answer that finds the app again.
+    jest
+      .mocked(fetch)
+      .mockResolvedValueOnce(respond(200, mockCompanionView({ version: 9 })))
+    rerender({ active: true, version: 9, tableConnection: 'live' })
+    expect(hung?.aborted).toBe(true)
+    await advance(0)
+    expect(fetch).toHaveBeenCalledTimes(3)
+    expect(result.current).toMatchObject({
+      connection: 'live',
+      view: { version: 9 },
+    })
+    await advance(POLL_INTERVAL - 1)
+    expect(fetch).toHaveBeenCalledTimes(3)
+    await advance(1)
+    expect(fetch).toHaveBeenCalledTimes(4)
+  })
+
+  it('gives what it asks as its table is answered again twice a question’s usual time, and what it asks next no more than that', async () => {
+    const { result, rerender } = renderPane(SHOWN)
+    // Its table fails and is answered again, twice: the first time the pane is answered too.
+    rerender(TABLE_FAILS)
+    rerender(SHOWN)
+    await advance(0)
+    jest.mocked(fetch).mockImplementation((_, init) => hanging(init?.signal))
+    rerender(TABLE_FAILS)
+    rerender(SHOWN)
+    await advance(POLL_GIVE_UP * 2 - 1)
+    expect(result.current.connection).toBe('live')
+    await advance(1)
+    expect(result.current.connection).toBe('reconnecting')
+
+    // Asked again six seconds later, and answered; then again in three, and not.
+    jest.mocked(fetch).mockResolvedValueOnce(respond(204))
+    await advance(POLL_INTERVAL * 2)
+    expect(result.current.connection).toBe('live')
+    await advance(POLL_INTERVAL + POLL_GIVE_UP)
+    expect(result.current.connection).toBe('reconnecting')
+  })
+
+  it('gives what it asks as it’s shown a question’s usual time, though its table was answered again while it was hidden', async () => {
+    const { result, rerender } = renderPane(HIDDEN)
+    await advance(0)
+    rerender({ ...HIDDEN, tableConnection: 'reconnecting' })
+    rerender(HIDDEN)
+    jest.mocked(fetch).mockImplementation((_, init) => hanging(init?.signal))
+    rerender(SHOWN)
+    await advance(POLL_GIVE_UP - 1)
+    expect(result.current.connection).toBe('live')
+    await advance(1)
+    expect(result.current.connection).toBe('reconnecting')
+  })
+
+  it('is read where every answer is slow, though its table fails and is answered over and over, which cuts what it asks short', async () => {
+    // Slower than a second question may wait; its table is answered again every 40 seconds.
+    const SLOW = POLL_GIVE_UP * 2.5
+    jest.mocked(fetch).mockImplementation((_url, init) =>
+      Promise.race([
+        hanging(init?.signal),
+        new Promise<Response>(resolve => {
+          setTimeout(resolve, SLOW, respond(200, mockCompanionView()))
+        }),
+      ]),
+    )
+    const { result, rerender } = renderPane(SHOWN)
+    for (let times = 0; times < 2; times += 1) {
+      rerender(TABLE_FAILS)
+      await advance(40_000 - SLOW)
+      rerender(SHOWN)
+      await advance(SLOW)
+    }
+    expect(result.current).toMatchObject({
+      connection: 'live',
+      view: { version: 7 },
+    })
+  })
+
+  it.each([
+    ['hidden', respond(204), HIDDEN],
+    ['told that it’s gone', respond(404), SHOWN],
+    ['signed out', respond(401), SHOWN],
+  ])(
+    'asks nothing as its table is answered again once %s',
+    async (_, answer, pane) => {
+      jest.mocked(fetch).mockResolvedValueOnce(answer)
+      const { rerender } = renderPane(pane)
+      await advance(0)
+
+      rerender({ ...pane, tableConnection: 'reconnecting' })
+      await advance(POLL_INTERVAL * 2)
+      rerender({ ...pane, tableConnection: 'live' })
+      await advance(POLL_INTERVAL * 2)
+      expect(fetch).toHaveBeenCalledTimes(1)
+    },
+  )
 
   it.each([404, 401])(
     'is live again, asking no more, when a failed read is followed by a %i',

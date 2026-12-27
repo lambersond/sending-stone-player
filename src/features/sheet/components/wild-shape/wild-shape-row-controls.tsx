@@ -22,7 +22,7 @@ export function WildShapeRowControls({
   const blocked = row.change === 'off'
   return (
     <>
-      {row.back && <ReturnButton label='Return' />}
+      {row.back && <ReturnButton />}
       {row.change && (
         <button
           type='button'

@@ -9,10 +9,12 @@
 // a hoard of 14,000 gems, which makes his sheet larger than the app takes: it's withheld, the
 // Gamemaster is warned, and the player's page says it was too large to send, the other eight
 // untouched; once the hoard is gone it goes again. A later hello, one sheet after it lost, removes
-// no character and keeps the sheet the app held. Last, the app's answers stop saying slimSheets, as
-// an app rolled back would: the module sends every sheet full, which the app takes and keeps as it
-// kept them slim. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
-// Screenshots to SHOTS.
+// no character and keeps the sheet the app held. The app's answers stop saying slimSheets, as an app
+// rolled back would: the module sends every sheet full, which the app takes and keeps as it kept
+// them slim. Last (item 206), Aldric is renamed in Foundry: Alice's list of characters and his own
+// page have his new name once loaded again; and Brina, whose name here is an old one, as of someone
+// renamed before the app kept up, has hers from the next hello. Run with
+// --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { readFileSync } from 'node:fs'
 import { settings, user, users, actors } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
@@ -527,6 +529,37 @@ await page.getByRole('tab', { name: 'Character' }).click()
 await page.waitForFunction(() => [...document.querySelectorAll('dt')].find(dt => dt.textContent === 'Hit points')?.nextElementSibling?.textContent.startsWith('33 / 60'), undefined, { timeout: 15_000 })
 check(true, 'with his hit points as they now stand')
 await shoot(page, 'sync-phone-full')
+
+// ---- 8. Renamed in Foundry: the player's own list and page follow ----
+part('8')
+/** The names on Alice's list of characters, loaded anew, those of the Nine, in its order. */
+async function listedNames() {
+  await page.goto(`${BASE}/characters`)
+  const links = page.locator('a[href^="/characters/sheet-"]')
+  await links.first().waitFor({ timeout: 20_000 })
+  return links.evaluateAll(all => all.map(a => a.querySelector('.font-medium').textContent))
+}
+const RENAMED = 'Aldric the Grey'
+from = events().length
+lead.name = RENAMED
+await Hooks.callAll('updateActor', lead, { name: RENAMED })
+await until(() => events().slice(from).some(p => p.type === 'character.updated' && p.data.character.name === RENAMED && p.status === 200), `${RENAMED}'s update`)
+const renamedNames = await listedNames()
+await page.goto(`${BASE}/characters/sheet-${lead.id}`)
+await page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
+const headed = await page.locator('header h1').first().textContent()
+check(same(renamedNames, [RENAMED, ...NAMES.slice(1)]) && headed === RENAMED,
+  `${NAMES[0]} renamed in Foundry, her list and his own page have his new name once loaded again: ${renamedNames.join(', ')}; "${headed}"`)
+await shoot(page, 'sync-phone-renamed')
+// Brina's here is an old name, as if she was renamed before the app kept up: its roster has hers.
+sql(`update "character" set name = 'Brina the Novice' where id = 'sheet-${party[1].id}'`)
+from = events().length
+announce({ campaignId: 'camp-nine' })
+await until(() => events().slice(from).some(p => p.type === 'bridge.hello' && p.status === 200), 'the next hello')
+const mendedNames = await listedNames()
+check(roster() === [RENAMED, ...NAMES.slice(1)].join(',') && same(mendedNames, [RENAMED, ...NAMES.slice(1)]),
+  `and one whose name was old here already has her own from the next hello: ${mendedNames.join(', ')}`)
+await settled()
 
 check(problems.length === 0, `no page errors, and nothing refused but the post lost on the way (${problems.join('; ')})`)
 part('done')

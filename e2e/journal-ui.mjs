@@ -22,8 +22,8 @@ export const cardCounts = card => card.getByText(/^(No notes yet|Loading notesâ€
 export const journalOf = (page, title) => page.getByRole('dialog', { name: title, exact: true })
 /** Its header: the journal's own details, whatever the reader shows. */
 export const header = dialog => dialog.locator('header')
-/** What the header says was just done, or is loading or on its way. */
-export const said = dialog => header(dialog).locator('[aria-live="polite"]')
+/** What the header says was just done, or is loading or on its way: the last of its live regions. */
+export const said = dialog => header(dialog).locator('[aria-live="polite"]').last()
 /** The header's "Last changed by â€¦", or null where the journal shows none. */
 export async function headerLastChanged(dialog) {
   const line = header(dialog).locator('[title^="The last change to anything in this journal"]')
