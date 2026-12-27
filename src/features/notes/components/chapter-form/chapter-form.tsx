@@ -93,6 +93,10 @@ export function ChapterForm({
             autoComplete='off'
             readOnly={saving}
             value={draft.title}
+            // Held down, Enter saves once, as Save takes it.
+            onKeyDown={event => {
+              if (event.repeat && event.key === 'Enter') event.preventDefault()
+            }}
             onChange={event => {
               const typed = event.target.value
               setDraft(held =>

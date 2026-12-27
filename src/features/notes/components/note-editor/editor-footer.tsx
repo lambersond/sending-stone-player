@@ -46,6 +46,10 @@ export function EditorFooter({
           type='submit'
           disabled={!canSave && !saving}
           aria-disabled={saving || undefined}
+          // Held down, Enter is one press: another would send again as soon as one is refused.
+          onKeyDown={event => {
+            if (event.repeat && event.key === 'Enter') event.preventDefault()
+          }}
           className='inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-60 aria-disabled:opacity-60'
         >
           {saving && (

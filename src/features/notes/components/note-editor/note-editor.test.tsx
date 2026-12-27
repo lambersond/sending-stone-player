@@ -426,6 +426,26 @@ describe('components/notes/note-editor', () => {
       expect(onSave).toHaveBeenCalledTimes(1)
     })
 
+    // Each repeat would send it again, as soon as the one before is refused.
+    it('takes Enter held down on Save as one press, and Ctrl+Enter held in the note', async () => {
+      const onSave = jest.fn(async (): Promise<NoteWriteAnswer> => ({
+        ok: false,
+        reason: 'network',
+      }))
+      render(<Harness initial={draftOf({ title: 'Wolves' })} onSave={onSave} />)
+      const keys = { key: 'Enter', ctrlKey: true }
+      fireEvent.keyDown(body(), keys)
+      await screen.findByRole('alert')
+      fireEvent.keyDown(body(), { ...keys, repeat: true })
+      expect(onSave).toHaveBeenCalledTimes(1)
+
+      // A browser presses the button it's on at each that isn't prevented.
+      expect(fireEvent.keyDown(save(), { key: 'Enter' })).toBe(true)
+      expect(fireEvent.keyDown(save(), { key: 'Enter', repeat: true })).toBe(
+        false,
+      )
+    })
+
     it('doesn’t save on Ctrl+Enter while composing, nor while Save is disabled', () => {
       const onSave = jest.fn(async (): Promise<NoteWriteAnswer> => ({
         ok: true,
