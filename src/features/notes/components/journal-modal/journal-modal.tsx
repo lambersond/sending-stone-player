@@ -877,8 +877,9 @@ function SyncStatus({
       </span>
     )
   }
+  // As wide for either, so that nothing below moves as one takes the other's place.
   return (
-    <>
+    <span className='inline-flex min-w-25 @min-[480px]:min-w-40'>
       {!failing && (
         <span
           title='Up to date with Foundry'
@@ -890,7 +891,7 @@ function SyncStatus({
         </span>
       )}
       <Reconnecting on={failing} />
-    </>
+    </span>
   )
 }
 

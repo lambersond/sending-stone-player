@@ -541,12 +541,19 @@ part('5b. out of reach')
   const NOTES = '**/api/characters/sheet-thorin/notes**'
   const synced = header(dialog).getByText('Synced', { exact: true })
   const lost = header(dialog).getByText('Reconnecting')
+  const size = alice.page.viewportSize()
+  // So wide, there's room for "Synced" beside who sees it, but not for "Reconnecting".
+  await alice.page.setViewportSize({ width: 360, height: 780 })
   await synced.waitFor({ timeout: 15_000 })
+  const tall = () => header(dialog).evaluate(el => el.offsetHeight)
+  const was = await tall()
   await alice.page.route(NOTES, route => route.abort())
   await lost.waitFor({ timeout: 20_000 })
-  check(await synced.count() === 0 && await dialog.evaluate(el => el.scrollWidth - el.clientWidth) === 0,
-    'its questions cut off, the open journal\'s header says "Reconnecting" in place of "Synced"')
+  const now = await tall()
+  check(await synced.count() === 0 && now === was && await dialog.evaluate(el => el.scrollWidth - el.clientWidth) === 0,
+    `its questions cut off, the open journal's header says "Reconnecting" in place of "Synced", no taller for it at 360 px (${was}, then ${now})`)
   await shootBoth(alice, 'journal-reconnecting')
+  await alice.page.setViewportSize(size)
   await alice.page.unroute(NOTES)
   await synced.waitFor({ timeout: 20_000 })
   check(await lost.count() === 0, 'and "Synced" again once it\'s read again')
