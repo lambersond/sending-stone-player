@@ -223,6 +223,8 @@ export function NoteEditor({
               // A phone's return key after the title goes on to the note, and never saves one
               // with no text yet.
               event.preventDefault()
+              // Held since New note or Edit was pressed, it would type blank lines there.
+              if (event.repeat) return
               flushSync(() => setTab('write'))
               body.current?.focus()
             }}

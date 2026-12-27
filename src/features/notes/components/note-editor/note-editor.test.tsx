@@ -394,6 +394,16 @@ describe('components/notes/note-editor', () => {
       expect(onSave).not.toHaveBeenCalled()
     })
 
+    // The key that opened the editor, still held, would go on to the note and type blank lines.
+    it('stays in the title on an Enter held since before', () => {
+      render(<Harness initial={draftOf({ title: 'Wolves' })} />)
+      title().focus()
+      expect(fireEvent.keyDown(title(), { key: 'Enter', repeat: true })).toBe(
+        false,
+      )
+      expect(title()).toHaveFocus()
+    })
+
     it('goes back to Write on Enter in the title, from Preview', async () => {
       const user = userEvent.setup()
       render(<Harness initial={draftOf({ title: 'Wolves' })} />)

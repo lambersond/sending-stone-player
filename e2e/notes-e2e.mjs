@@ -542,8 +542,9 @@ part('5b. out of reach')
   const synced = header(dialog).getByText('Synced', { exact: true })
   const lost = header(dialog).getByText('Reconnecting')
   const size = alice.page.viewportSize()
-  // So wide, there's room for "Synced" beside who sees it, but not for "Reconnecting".
-  await alice.page.setViewportSize({ width: 360, height: 780 })
+  // So wide, "Synced" would fit beside who sees it, and "Reconnecting" wouldn't: without the same
+  // room for both, the header grows by a line.
+  await resize(alice, 360, 780)
   await synced.waitFor({ timeout: 15_000 })
   const tall = () => header(dialog).evaluate(el => el.offsetHeight)
   const was = await tall()
@@ -553,7 +554,7 @@ part('5b. out of reach')
   check(await synced.count() === 0 && now === was && await dialog.evaluate(el => el.scrollWidth - el.clientWidth) === 0,
     `its questions cut off, the open journal's header says "Reconnecting" in place of "Synced", no taller for it at 360 px (${was}, then ${now})`)
   await shootBoth(alice, 'journal-reconnecting')
-  await alice.page.setViewportSize(size)
+  await resize(alice, size.width, size.height)
   await alice.page.unroute(NOTES)
   await synced.waitFor({ timeout: 20_000 })
   check(await lost.count() === 0, 'and "Synced" again once it\'s read again')

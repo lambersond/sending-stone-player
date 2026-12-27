@@ -844,7 +844,7 @@ function SyncStatus({
     return (
       <span
         title={`Changes are kept here and reach Foundry when ${game} is next open.`}
-        className='inline-flex items-center gap-1 font-medium text-warning'
+        className='inline-flex items-center gap-1 font-medium text-warning @max-[479px]:min-w-25'
       >
         <CloudOff aria-hidden className='size-3.5' />
         Game closed{waiting > 0 && ` · ${waiting} waiting`}
@@ -877,7 +877,8 @@ function SyncStatus({
       </span>
     )
   }
-  // As wide for either, so that nothing below moves as one takes the other's place.
+  // As wide for either and, on a phone, as "Game closed", so that nothing below moves as one takes
+  // another's place.
   return (
     <span className='inline-flex min-w-25 @min-[480px]:min-w-40'>
       {!failing && (
