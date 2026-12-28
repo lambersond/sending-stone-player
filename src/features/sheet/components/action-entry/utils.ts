@@ -35,6 +35,7 @@ import { activityAction, spellAction } from '@/utils/sheet-actions'
 import { finishedFromCard } from '@/utils/uses'
 import type {
   ActionRows,
+  DamageActions,
   DamageTarget,
   OtherActivity,
   UseActions,
@@ -129,8 +130,8 @@ export function viewOf(
     using && !off
       ? (anchor, modifiers) => using.onUse(action, anchor, modifiers)
       : undefined
-  const { activity } = action
   const numbers = numberGoes(!!rolling?.numbersAlone, held?.get(action.id))
+  const { asksKind, verb } = owedOf(action, rolling)
   return {
     healing,
     formula,
@@ -147,16 +148,29 @@ export function viewOf(
       chip: chip ? onUse : undefined,
     },
     /** Whether they ask which kind first of what a use of it still owes (ROADMAP item 204). */
-    asksKind:
-      !!onUse &&
-      !!activity &&
-      !!rolling?.asksKind({ item: action.id, activity: activity.id }),
+    asksKind: !!onUse && asksKind,
+    /** What its damage's menu says using it is; none while a use of it still owes that damage. */
+    verb,
     /** Which chips the switch greys, that would use it otherwise (item 139). */
     off: {
       save: off && save,
       chip: off && chip,
       damage: off && concentrationGone(action, held),
     },
+  }
+}
+
+/**
+ * Whether an action's chips ask which kind first of what a use of it still owes at the table
+ * (ROADMAP item 204); and what its damage's menu calls using it, such as "Cast": nothing while that
+ * damage is owed, which is rolled then, with nothing cast or used (item 216).
+ */
+function owedOf(action: SheetAction, rolling?: DamageActions) {
+  const { id: item, activity } = action
+  const source = activity && { item, activity: activity.id }
+  return {
+    asksKind: !!source && !!rolling?.asksKind(source),
+    verb: source && rolling?.owes(source) ? undefined : verbOf(action),
   }
 }
 

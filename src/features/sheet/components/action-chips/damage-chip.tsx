@@ -15,10 +15,11 @@ import type {
  * long-press offers other ways to roll: as a critical hit's, at its highest, or changed. A formula
  * the app can't read is shown, but not rolled. While the Gamemaster's game takes the spell or
  * feature it's of, it uses it there, and its damage or healing follows; its menu then uses it
- * with its damage changed. Where it will go to the table on its own, from module 0.36.0, it looks
- * the same, but its name says so; and that it's a held spell's own rolled again, where it is
- * (`again`). From item 139, a concentration spell's is greyed, doing nothing, where "Turn off Cast
- * with no slots left" greys its Cast and the character no longer concentrates on it (`turnedOff`).
+ * with its damage changed; or while a use of it still owes that, both roll it. Where it will go to
+ * the table on its own, from module 0.36.0, it looks the same, but its name says so; and that it's
+ * a held spell's own rolled again, where it is (`again`). From item 139, a concentration spell's is
+ * greyed, doing nothing, where "Turn off Cast with no slots left" greys its Cast and the character
+ * no longer concentrates on it (`turnedOff`).
  */
 export function DamageChip({
   name,
@@ -28,7 +29,7 @@ export function DamageChip({
   damage,
   onUse,
   asksKind = false,
-  verb = 'Use',
+  verb,
   turnedOff = false,
   again = false,
 }: Readonly<{
@@ -40,7 +41,7 @@ export function DamageChip({
   onUse?: UsePress
   /** Whether using it asks first which kind of damage a use of it still owes (item 204). */
   asksKind?: boolean
-  /** What using it is called, such as "Cast" for a spell. */
+  /** What using it is called, such as "Cast" for a spell; none while its damage is owed. */
   verb?: string
   /** Whether the switch greys it, its spell no longer held (item 139). */
   turnedOff?: boolean

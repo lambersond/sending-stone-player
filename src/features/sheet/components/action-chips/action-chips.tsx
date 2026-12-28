@@ -1,6 +1,6 @@
 'use client'
 
-import { actionTitle, verbOf, viewOf } from '../action-entry/utils'
+import { actionTitle, viewOf } from '../action-entry/utils'
 import { AttackChip } from './attack-chip'
 import { DamageChip } from './damage-chip'
 import { FormulaChip } from './formula-chip'
@@ -64,7 +64,7 @@ export function ActionChips({
           damage={rows.damage}
           onUse={view.uses.damage}
           asksKind={view.asksKind}
-          verb={verbOf(action)}
+          verb={view.verb}
           turnedOff={view.off.damage}
         />
       )}

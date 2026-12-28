@@ -21,6 +21,7 @@ import { LONG_PRESS } from '@/features/rolling/constants'
 import { SheetIdPrefix } from '@/features/sheet/hooks/use-sheet-ids'
 import { TableApiContext } from '@/hooks/use-table-api'
 import { fireBreath, lightningBreath, spiritSheet } from '@/mocks/alone'
+import { activityOf, dealing, FREE, spellOf } from '@/mocks/later-rolls'
 import {
   castingSheet,
   characterSheet,
@@ -36,9 +37,11 @@ import {
   wildCompanionAction,
   wolfForm,
 } from '@/mocks/sending-stone'
+import { spellAction } from '@/utils/sheet-actions'
 import { toTableSheet } from '@/utils/table-view'
 import type { Layout } from '../actions-layout/types'
 import type { DescriptionActions } from '../description-actions/types'
+import type { DueDamage } from '@/features/rolling/types'
 import type { SeatRole } from '@/types/seats'
 import type {
   CharacterSheet,
@@ -3738,6 +3741,52 @@ describe('a row in a table, as in a list', () => {
           .getByText('Command the Form')
           .closest(layout === 'table' ? 'tr' : 'li'),
       ).toHaveTextContent('Gamemaster finishes')
+    },
+  )
+
+  // ROADMAP item 216: while a use's damage is owed, its number's menu rolls that, using nothing.
+  it.each<Layout>(['list', 'table'])(
+    'offers to roll what a use still owes, not to use it, its row’s or another activity’s, in a %s',
+    async layout => {
+      const user = userEvent.setup()
+      const flames = spellAction(
+        spellOf('flames', 'Flames', [
+          activityOf('flare', 'Flare', 'save', dealing('2d6', 'Fire')),
+          activityOf('smolder', 'Smolder', 'damage', {
+            ...dealing('1d6', 'Fire'),
+            ...FREE,
+          }),
+        ]),
+      )!
+      const tab = (due?: DueDamage) => (
+        <ActionsTab
+          characterId='char-1'
+          sheet={toTableSheet(withActions(flames), GAME)}
+          onRoll={jest.fn()}
+          onRollDamage={jest.fn()}
+          onUse={jest.fn()}
+          tableDamage={{
+            takes: true,
+            modifies: true,
+            dueFor: () => due,
+            rollDue: jest.fn(),
+            sendsAlone: false,
+            recharges: false,
+          }}
+          layout={layout}
+        />
+      )
+      const { rerender } = render(tab())
+      await user.click(toggle('Flames'))
+      const numbers = ['Flames damage, 2d6', 'Flames (Smolder) damage, 1d6']
+      expect(numbers.map(name => menuOf(name))).toEqual([
+        ['Cast with maximum damage', 'Cast with damage modified…'],
+        ['Use with maximum damage', 'Use with damage modified…'],
+      ])
+
+      rerender(tab({ use: 'req-1', damage: flames.tableDamage!.normal }))
+      const rolls = ['Roll maximum damage', 'Modify damage…']
+      expect(numbers.map(name => menuOf(name))).toEqual([rolls, rolls])
     },
   )
 

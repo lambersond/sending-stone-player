@@ -45,7 +45,7 @@ export type DamageActions = {
   onRoll: (target: DamageTarget, anchor: HTMLElement, way?: AloneChoice) => void
   /**
    * Offers other ways to roll it; or, for the damage of a spell or feature used in the game, to
-   * use it with its damage changed.
+   * use it with its damage changed, or while a use of it still owes that damage, to roll it so.
    */
   onMenu: (
     anchor: HTMLElement,
@@ -86,10 +86,13 @@ export type AskKind = (
   type?: string,
 ) => boolean
 
-/** A spell or feature used in the game, its damage to follow, as its damage chip's menu uses it. */
+/**
+ * A spell or feature used in the game, its damage to follow, as its damage chip's menu uses it; or
+ * while a use of it still owes that damage, rolls it, and nothing's used (ROADMAP item 216).
+ */
 type DamageUse = {
-  /** Such as "Cast". */
-  verb: string
+  /** What using it is called, such as "Cast"; none while its damage is owed. */
+  verb?: string
   onUse: (modifiers?: DamageModifiers) => void
 }
 

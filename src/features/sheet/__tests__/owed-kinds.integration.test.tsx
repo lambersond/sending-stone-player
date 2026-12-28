@@ -332,12 +332,13 @@ describe('components/character-sheet/action-entry, the kind of damage a row stil
     })
   })
 
+  // Changed on purpose (item 216): that menu says it rolls, as nothing is used.
   it('asks it after a use’s number’s own menu too, its highest kept', async () => {
     const { user, posted } = await owing(BREATHED, BREATH)
 
     fireEvent.contextMenu(button(BREATH))
     await user.click(
-      screen.getByRole('menuitem', { name: 'Use with maximum damage' }),
+      screen.getByRole('menuitem', { name: 'Roll maximum damage' }),
     )
 
     const menu = screen.getByRole('menu', {
