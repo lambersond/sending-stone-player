@@ -1875,6 +1875,9 @@ const featuresSchema: z.ZodType<BridgeFeatures | null | undefined> = z
         // From module 0.61.0: whether an area use's card in Foundry gets Place area for the
         // Gamemaster.
         areaCheck: z.boolean().optional().catch(false),
+        // From module 0.64.0: whether an attack or a use may say that it counts on its spell being
+        // held.
+        heldUses: z.boolean().optional().catch(false),
       })
       .nullable()
       .optional()

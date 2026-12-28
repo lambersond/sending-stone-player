@@ -664,7 +664,8 @@ function levelsOf(
  * module 0.20.0, and never with a slot otherwise; whether the item has the charges for it is the
  * game's to check, as it spends them. An activity of anything but a spell that spends one, from
  * module 0.59.0, as `checkFeatureSlot` says, and one that gives one back, from module 0.61.0, as
- * `checkSlotBack` says; one from an older module, which names none, as before.
+ * `checkSlotBack` says; one from an older module, which names none, as before. One pressed as a
+ * held spell's later part, for no slot, can't be cast once it would spend one (`heldNoLonger`).
  */
 function checkSlot(
   input: RollRequestInput,
@@ -672,6 +673,7 @@ function checkSlot(
   sheet: CharacterSheet,
   casts: CastIndex,
 ): RollRefusal | undefined {
+  if (heldNoLonger(input, action)) return 'concentration'
   const cast = castOf(action, casts)
   if (cast && input.slot) {
     const { slot } = input
@@ -697,6 +699,16 @@ function checkSlot(
   // An activity used without spending a slot is used at its level, whether any is left or not.
   const spends = action.consumesSlot !== false
   return pool && (pool.value > 0 || !spends) ? undefined : 'slot'
+}
+
+/**
+ * Does the sheet say by now that what was pressed as a held spell's later part, for no slot, spends
+ * one, as its spell is held no longer (ROADMAP item 203)? It isn't made then, as it would cast the
+ * spell anew. The app has that sheet a moment before the page; from module 0.64.0 the game looks
+ * again itself, as the roll's turn comes.
+ */
+function heldNoLonger(input: RollRequestInput, action: SheetAction): boolean {
+  return input.held === true && action.consumesSlot !== false
 }
 
 /**

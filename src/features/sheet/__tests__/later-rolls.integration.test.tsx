@@ -905,7 +905,55 @@ describe('a held spell’s later roll, pressed before its spell ended (ROADMAP i
     rerender(pane({ combat: FIGHT, sheet: now }))
     await user.click(within(list).getByRole('button', { name: /Goblin/ }))
     expect(posted).toEqual([
-      expect.objectContaining({ kind: 'use', item: 'storm', activity: 'bolt' }),
+      {
+        kind: 'use',
+        item: 'storm',
+        activity: 'bolt',
+        targets: [{ combatId: 'cmbt1', combatantId: 'goblin' }],
+        slot: null,
+        // What its button said, for the game to turn it down where its spell has ended.
+        ...(held && { held: true }),
+        mode: 0,
+        explicit: false,
+        extras: [],
+        dice: [],
+      },
     ])
   })
+
+  it.each<['damage' | 'attack', string, RegExp, string[]]>([
+    [
+      'damage',
+      'damage, 4d10',
+      /Storm Call \(Bolt\)Not used at the table: /,
+      [`Bolt: Not used at the table: ${ENDED}`],
+    ],
+    [
+      'attack',
+      'attack, +5',
+      /Storm Call \(Bolt\) attackd20 \d+ \+5Not made at the table: /,
+      [],
+    ],
+  ])(
+    'says so where the game turns it down, its spell ended before the page had heard: its %s',
+    async (kind, rolls, kept, line) => {
+      const user = player()
+      const posted = playing({
+        'req-1': { status: 'failed', reason: 'concentration' },
+      })
+      render(pane({ sheet: caller(kind, true) }))
+      await show(user, 'Spells')
+      await press(user, `Storm Call (Bolt) ${rolls}`)
+      await waitFor(() => expect(tray()).toHaveTextContent(ENDED), SOON)
+      expect(tray()).toHaveTextContent(kept)
+      expect(said()).toEqual(line)
+      expect(posted).toEqual([
+        expect.objectContaining({
+          item: 'storm',
+          activity: 'bolt',
+          held: true,
+        }),
+      ])
+    },
+  )
 })

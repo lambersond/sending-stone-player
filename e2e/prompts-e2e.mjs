@@ -181,7 +181,8 @@ const features = () => sql(`select array_to_string("rollFeatures", ',') from cam
 // Changed on purpose (item 135): from module 0.61.0, the creature chosen at the Gamemaster's seat, last.
 // Changed on purpose (item 174): from module 0.61.0, the player's targets on a use finished in Foundry, last.
 // Changed on purpose (item 175): from module 0.61.0, Place area on an area use's card, last.
-check(features() === 'prompts,activityChecks,signedDice,gmRolls,gmRollMessages,companionPrompts,gmCreatures,asIsTargets,areaCheck', `the app keeps that the game asks its players for their saves (${features()})`)
+// Changed on purpose (item 203): from module 0.64.0, a use that counts on its spell being held, last.
+check(features() === 'prompts,activityChecks,signedDice,gmRolls,gmRollMessages,companionPrompts,gmCreatures,asIsTargets,areaCheck,heldUses', `the app keeps that the game asks its players for their saves (${features()})`)
 
 // The Gamemaster's card says so.
 await gm.reload()
@@ -359,7 +360,8 @@ await until(async () => (await banner.count()) === 0, 'the banner to go once pro
 // Changed on purpose (item 135): from module 0.61.0, the creature chosen at the Gamemaster's seat, last.
 // Changed on purpose (item 174): from module 0.61.0, the player's targets on a use finished in Foundry, last.
 // Changed on purpose (item 175): from module 0.61.0, Place area on an area use's card, last.
-check(promptRow(promptId).reason === 'gone' && features() === 'activityChecks,signedDice,gmRolls,gmRollMessages,gmCreatures,asIsTargets,areaCheck', `turned off, the game asks no more, and what it asked closes (${features()})`)
+// Changed on purpose (item 203): from module 0.64.0, a use that counts on its spell being held, last.
+check(promptRow(promptId).reason === 'gone' && features() === 'activityChecks,signedDice,gmRolls,gmRollMessages,gmCreatures,asIsTargets,areaCheck,heldUses', `turned off, the game asks no more, and what it asked closes (${features()})`)
 await gm.reload()
 check(!/its player is asked here/.test(await gm.getByRole('article', { name: 'Ashlands' }).textContent()), "the Gamemaster's card no longer says players are asked")
 

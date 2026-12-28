@@ -23,7 +23,9 @@ import type { BridgeFeatures } from '@/types/sending-stone'
  * and from module 0.56.0, make a use at more targets than its count; and from module 0.61.0, list
  * a summoning's or transformation's creatures at the Gamemaster's seat, and take the creature
  * chosen there, and take the player's targets on a use finished in Foundry, and place an area
- * use's area in Foundry from its card and say who it catches.
+ * use's area in Foundry from its card and say who it catches; and from module 0.64.0, turn down an
+ * attack or a use that counts on its spell being held, once it no longer is, where it would cast
+ * the spell anew.
  */
 export const HELLO_ROLL_FLAGS = [
   'modifiers',
@@ -45,6 +47,7 @@ export const HELLO_ROLL_FLAGS = [
   'gmCreatures',
   'asIsTargets',
   'areaCheck',
+  'heldUses',
 ] as const
 
 /**

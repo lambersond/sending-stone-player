@@ -2064,6 +2064,26 @@ describe('schemas/roll-request, damage on its own and recharges, from module 0.3
     extras: [],
     dice: [{ faces: 6, results: [5] }],
   }
+  /** A spell used at no one, and a Longbow's attack. */
+  const use = {
+    kind: 'use',
+    item: 'cure',
+    activity: 'mend',
+    targets: [],
+    mode: 0,
+    explicit: false,
+    extras: [],
+    dice: [],
+  }
+  const attack = {
+    kind: 'attack',
+    item: 'longbow',
+    activity: 'bowAttack',
+    mode: 0,
+    explicit: false,
+    extras: [],
+    dice: [{ faces: 20, results: [12] }],
+  }
   const parseAlone = (fields: object) =>
     rollRequestSchema.safeParse({ ...alone, ...fields })
   const parseRecharge = (fields: object) =>
@@ -2149,33 +2169,26 @@ describe('schemas/roll-request, damage on its own and recharges, from module 0.3
   })
 
   it('spends what it uses only for damage on its own', () => {
-    const use = {
-      kind: 'use',
-      item: 'cure',
-      activity: 'mend',
-      targets: [],
-      mode: 0,
-      explicit: false,
-      extras: [],
-      dice: [],
-    }
     expect(parseKind(use, {}).success).toBe(true)
     expect(issuesOf(use, { consume: true })).toEqual([
       ['consume', 'Only damage on its own spends what it uses'],
     ])
-    const attack = {
-      kind: 'attack',
-      item: 'longbow',
-      activity: 'bowAttack',
-      mode: 0,
-      explicit: false,
-      extras: [],
-      dice: [{ faces: 20, results: [12] }],
-    }
     expect(issuesOf(attack, { consume: true })).toEqual([
       ['consume', 'Only damage on its own spends what it uses'],
     ])
     expect(issuesOf(attack, { slot: null })).toEqual([])
+  })
+
+  // ROADMAP item 203.
+  it('counts on its spell being held only for an attack or a use, from module 0.64.0', () => {
+    expect(issuesOf(use, { held: true })).toEqual([])
+    expect(issuesOf(attack, { held: true })).toEqual([])
+    expect(issuesOf(alone, { held: true })).toEqual([
+      ['held', 'Only an attack or a use counts on its spell being held'],
+    ])
+    expect(issuesOf(use, { held: false })).toEqual([
+      ['held', expect.any(String)],
+    ])
   })
 
   it('casts at a slot only for an attack, a use or damage on its own, and fires ammunition, in a mode, for an attack or damage on its own', () => {

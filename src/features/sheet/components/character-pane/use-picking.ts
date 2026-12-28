@@ -150,6 +150,7 @@ export function usePicking({
           : [],
         ...(self && { self: true as const }),
         slot: picked.slot,
+        ...(action.heldAt && { held: true as const }),
         ...(picked.enchant && { enchant: picked.enchant }),
         ...(picked.summon && { summon: picked.summon }),
         ...(picked.transform && { transform: picked.transform }),

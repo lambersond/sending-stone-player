@@ -57,6 +57,7 @@ export function toRollRequest(
         : // the protocol's for no target
           { target: source.target ?? null }),
       ...(source.slot && { slot: source.slot }),
+      ...(source.held && { held: true as const }),
       ...(source.ammunition && { ammunition: source.ammunition }),
       ...(source.attackMode && { attackMode: source.attackMode }),
     }),

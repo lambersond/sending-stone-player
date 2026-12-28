@@ -478,9 +478,12 @@ run constant 7 SKEW=053 MODULE=$O/module-0.53.0 SHOTS=$O/shots-054
 # each run that uses it held (all but SKEW=053, 057 and 058).
 # Batch 24, item 203: that save's picker left open as the concentration ends in Foundry, Use sending
 # nothing, one more in the same runs.
-run summons 83 SHOTS=$O/shots-summons
-run summons 73 MIDI=1
-run summons 82 DND5E6=1
+# Batch 25 (module 0.64.0), item 203: Use pressed as the concentration has just ended there, before
+# the page hears, turned down by the game, one more in the same runs; and the hello's heldUses, in a
+# check already counted, here and in the suites that list the hello's flags.
+run summons 84 SHOTS=$O/shots-summons
+run summons 74 MIDI=1
+run summons 83 DND5E6=1
 run summons 6 SKEW=053 MODULE=$O/module-0.53.0
 run summons 38 SKEW=057 MODULE=$O/module-0.57.0
 run summons 63 SKEW=058 MODULE=$O/module-0.58.0

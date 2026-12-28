@@ -936,6 +936,18 @@ describe('utils/roll-requests', () => {
         ),
       ).toBeUndefined()
     })
+
+    // ROADMAP item 203, as a use's below.
+    it('refuses a held spell’s attack its button made for no slot, once the sheet says that its spell is held no longer', () => {
+      const bolt = attackRequest({
+        item: 'guidingBolt',
+        activity: 'bolt',
+        held: true,
+      })
+      expect(
+        checkRoll(bolt, caster({ value: 1, max: 2 }), [], 'actor-thorin'),
+      ).toBe('concentration')
+    })
   })
 
   describe('checkRoll for an attack with choices', () => {
@@ -1098,6 +1110,20 @@ describe('utils/roll-requests', () => {
       held.actions[0].actions[2] = { ...bless, consumesSlot: false, heldAt: 3 }
       const four = ['c-goblin', 'c-hob', 'c-ogre', 'c-vex']
       expect(check(useRequest('bless', 'blessing', four), held)).toBeUndefined()
+    })
+
+    // ROADMAP item 203: with slots left, so that the game would cast its spell anew.
+    it('refuses a held part its button used for no slot, once the sheet says that its spell is held no longer', () => {
+      const pressed = useRequest('bless', 'blessing', [], { held: true })
+      const now = (part: Partial<SheetAction>) => {
+        const sheet = cleric(2, 2)
+        Object.assign(sheet.actions[0].actions[2], part)
+        return check(pressed, sheet)
+      }
+      expect(now({ consumesSlot: false, heldAt: 3 })).toBeUndefined()
+      expect(now({})).toBe('concentration')
+      // One that never spends a slot is made all the same.
+      expect(now({ consumesSlot: false })).toBeUndefined()
     })
 
     it('takes more targets than a count where the game takes them, from module 0.56.0, but where it holds the count', () => {

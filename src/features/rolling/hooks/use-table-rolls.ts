@@ -408,6 +408,8 @@ export function useTableRolls(
           // At its user too, where the game makes it so.
           ...(use.self && { self: true as const }),
           slot: use.slot ?? null,
+          // That it counts on its spell being held.
+          ...(use.held && { held: true as const }),
           // How an enchant activity enchants, and what.
           ...(use.enchant && { enchant: use.enchant }),
           // What a summon activity summons, from module 0.54.0.

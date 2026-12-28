@@ -70,8 +70,8 @@ export type RollSource =
       /** For an area attack, those in its area, in place of a target. */
       targets?: AttackTarget[]
       /**
-       * For one of a held spell's later parts, that its spell was held as it was pressed: never
-       * sent, but what tells that it has ended since (ROADMAP item 203).
+       * For one of a held spell's later parts, that its spell was held as it was pressed: what
+       * tells that it has ended since, here and in the game (ROADMAP item 203).
        */
       held?: true
     } & AttackChoices)
@@ -100,6 +100,8 @@ export type UseSource = {
   /** At its user, besides those picked, where its user isn't among them. Module 0.22.0. */
   self?: true
   slot?: string | null
+  /** For one of a held spell's later parts, that its spell was held as it was pressed. */
+  held?: true
   enchant?: EnchantChoice
   /** For a summon activity, from module 0.54.0, the creature, and its type and size. */
   summon?: SummonChoice
@@ -406,6 +408,12 @@ export type RollRequestInput = {
    * its own, the slot it's rolled at, and spends where asked, never null.
    */
   slot?: string | null
+  /**
+   * For an attack or a use of one of a held spell's later parts: that its spell was held as it was
+   * pressed, for no slot. Where it would spend one by now, it isn't made: by the newest sheet the
+   * app has, and from module 0.64.0 by the game as its turn comes.
+   */
+  held?: true
   /**
    * For damage on its own, from module 0.41.0: spend what using it would, after the roll, as the
    * game would spend it.

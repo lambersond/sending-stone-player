@@ -1816,6 +1816,12 @@ export type BridgeFeatures = {
      * area and says on the card who it catches; nothing more is sent or taken. Module 0.61.0.
      */
     areaCheck?: boolean
+    /**
+     * Whether an attack or a use of a held spell's later part may say that it counts on the spell
+     * being held (`held`), and isn't made where it no longer is and it would spend a slot. Module
+     * 0.64.0.
+     */
+    heldUses?: boolean
   } | null
   /**
    * Whether its players may move items and coins from here, apart from the rolls: on, with

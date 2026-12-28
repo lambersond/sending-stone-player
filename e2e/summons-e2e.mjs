@@ -41,7 +41,9 @@
 //    spent. Since module 0.62.0 (item 184), its chip's name holds 4d8 at the 4th, as its row's
 //    damage is at the level held; with module 0.58.0, 3d8. Since v0.64 (item 203), its picker left
 //    open as the concentration ends in Foundry: it stays open, and Use sends nothing, the tray
-//    saying that the concentration has already ended.
+//    saying that the concentration has already ended. Since module 0.64.0 (item 203), Use pressed as
+//    it has just ended there, the page not told yet: the game turns it down, nothing spent or
+//    posted, the tray saying the same.
 // 9. Since v0.58 (item 130), the creature of a summoning by Challenge Rating chosen in the app, from the
 //    campaign's compendium (transform5e.mjs's pack stand-in): Conjure Animals at the 3rd as "2 ×
 //    Challenge Rating of 1 or lower", Choose…, its six Beasts strongest first, searched and checked
@@ -409,6 +411,8 @@ part('1. the hello')
     // the current module too.
     // Changed on purpose (module 0.61.0, item 175): areaCheck, true, follows asIsTargets, last, in
     // the current module too.
+    // Changed on purpose (module 0.64.0, item 203): heldUses, true, follows areaCheck, last, in the
+    // current module too.
     // Changed on purpose (item 150): the app answers transforms: 2, whichever module.
     // Changed on purpose (batch 20): and inFoundry: 2 (item 174), featureSlots: 2 (item 144) and
     // heldAt: 1 (item 174, Q2), whichever module.
@@ -417,9 +421,9 @@ part('1. the hello')
     const keys = Object.keys(data.features.rolls)
     const kinds = data.features.rolls.kinds ?? []
     const listed = NEW ? kinds.indexOf('summonCreatures') === kinds.indexOf('endEnchantment') + 1 : !kinds.includes('summonCreatures')
-    const last = TRANSFORMS ? ['summons', 'moreTargets', 'transforms', 'gmCreatures', 'asIsTargets', 'areaCheck'] : ['summons', 'moreTargets']
+    const last = TRANSFORMS ? ['summons', 'moreTargets', 'transforms', 'gmCreatures', 'asIsTargets', 'areaCheck', 'heldUses'] : ['summons', 'moreTargets']
     check(data.features?.rolls?.summons === true && same(keys.slice(-last.length), last)
-      && (!TRANSFORMS || (data.features.rolls.transforms === true && data.features.rolls.gmCreatures === true && data.features.rolls.asIsTargets === true && data.features.rolls.areaCheck === true))
+      && (!TRANSFORMS || (data.features.rolls.transforms === true && data.features.rolls.gmCreatures === true && data.features.rolls.asIsTargets === true && data.features.rolls.areaCheck === true && data.features.rolls.heldUses === true))
       && listed && answer.features?.summons === 2 && answer.features?.transforms === 2
       && answer.features?.inFoundry === 3 && answer.features?.featureSlots === 2 && answer.features?.heldAt === 2,
       `the hello's rolls end with ${last.join(', ')}, ${NEW ? 'its kinds listing summonCreatures after endEnchantment' : 'module 0.57.0\'s kinds no summonCreatures'}, and the app answers summons: 2, transforms: 2, inFoundry: 3, featureSlots: 2 and heldAt: 2 (${JSON.stringify(keys.slice(-last.length))}; ${['summons', 'transforms', 'inFoundry', 'featureSlots', 'heldAt'].map(key => answer.features?.[key]).join(', ')})`)
@@ -992,6 +996,28 @@ part('8. a summoning whose creature is lost')
         && /Not used at the table: that concentration has already ended$/.test(said),
         `left open as the concentration ends in Foundry, its picker stays, and Use there sends nothing and spends nothing: the tray, "${said}" (${JSON.stringify({ kept: had.kept, stays, closed, sent: [had.sent, requests()], slots: [had.slots, slots()] })})`)
       if (PLAIN) await shootBoth(alice, 'summons-held-ended-tray', tray(alice))
+      // New (module 0.64.0, item 203): held again at the 4th, and Use pressed as it has just ended in
+      // Foundry, no hook of it run yet, as in the second or so before the page hears. The use says
+      // that it counts on the spell being held, and the game turns it down, where it had cast the
+      // spell anew, for a slot. Foundry tells of the effect deleted after.
+      await thorin.beginConcentrating(thorin.items.get('conjureLost').system.activities.get('phbsplConjureAni'), { 'flags.dnd5e.scaling': 1 })
+      await kept.waitFor({ state: 'attached', timeout: 20_000 })
+      await showSave()
+      await saveChip.click()
+      await heldWords.waitFor({ timeout: 15_000 })
+      // The roll next after the latest in the tray, which says the same of the one before this.
+      const under = () => tray(alice).locator('details li').first().textContent()
+      const hadUnder = await under()
+      const [ending] = concentrations()
+      const [gone] = thorin.effects.splice(thorin.effects.findIndex(({ id }) => id === ending), 1)
+      const late = await sent(() => savePicker.getByRole('button', { name: /^(Use|Cast)\b/ }).last().click(), 'its save, its spell just ended')
+      const lateSaid = await trayShows(alice, 'that concentration has already ended')
+      const nowUnder = await under()
+      check(late.request.payload.held === true && late.made.status === 'failed' && late.made.result?.reason === 'concentration'
+        && same(slots(), had.slots) && concentrations().length === 0 && !useCard(late.request.id)
+        && nowUnder !== hadUnder && /Not used at the table: that concentration has already ended$/.test(lateSaid),
+        `pressed as the concentration has just ended, the use says "held" and the game turns it down: no slot spent, nothing concentrated on, no card; the tray, "${lateSaid}", above "${nowUnder}" (${JSON.stringify({ payload: late.request.payload, made: late.made.status, reason: late.made.result?.reason, slots: [had.slots, slots()], concentrating: concentrations().length, under: hadUnder })})`)
+      await Hooks.callAll('deleteActiveEffect', gone, {}, 'gm')
       await endAgain()
     }
     // The Gamemaster's seat casts it for Thorin, at its own level: their tray says they finish it.

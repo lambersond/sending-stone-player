@@ -709,6 +709,8 @@ export const rollRequestSchema: z.ZodType<RollRequestInput> = z
     targets: z.array(targetSchema).max(MAX_USE_TARGETS).optional(),
     self: z.literal(true).optional(),
     slot: z.string().regex(SPELL_SLOT).nullable().optional(),
+    // From module 0.64.0: an attack or a use counts on its spell being held.
+    held: z.literal(true).optional(),
     // From module 0.41.0: damage on its own spends what its use would.
     consume: z.literal(true).optional(),
     ammunition: z.string().regex(FOUNDRY_ID).optional(),
@@ -996,6 +998,9 @@ function castingRules(request: RollRequestInput, issue: Issue) {
   }
   if (!alone && request.consume !== undefined) {
     issue('consume', 'Only damage on its own spends what it uses')
+  }
+  if (!attack && request.kind !== 'use' && request.held !== undefined) {
+    issue('held', 'Only an attack or a use counts on its spell being held')
   }
 }
 

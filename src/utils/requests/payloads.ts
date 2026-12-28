@@ -11,7 +11,9 @@ import type { DiceAnswerCommand, RollCampaign } from '@/utils/requests/types'
  * typed in only where the player may type theirs, as the game said last: else the same dice,
  * unmarked. A companion's are typed as its character's are. And with it, the dice its effects add,
  * and that its rerolls are its player's, where the game takes them (module 0.42.0); else the game
- * rolls those. Dice the game asked for (module 0.44.0) are sent as their own command.
+ * rolls those. That an attack or a use counts on its spell being held (`held`) is said only to a
+ * game that reads it (module 0.64.0). Dice the game asked for (module 0.44.0) are sent as their own
+ * command.
  */
 export function rollPayload(
   seat: SheetSeat,
@@ -25,6 +27,7 @@ export function rollPayload(
   delete command.typed
   delete command.effectDice
   delete command.rerolls
+  if (!campaign.rollFeatures.includes('heldUses')) delete command.held
   const roster = campaign.characters as unknown as ConnectedCharacter[]
   const typer = seat.companion?.of ?? seat.actorId
   const typedHere =
