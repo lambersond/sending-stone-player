@@ -29,6 +29,10 @@ while a companion's is shown. A tab that stays where it was changes nothing. One
 taken. No e2e check: no suite has a name long enough. Seen: 0 of 12 and 0 of 11 go wrong, and the
 character tapped right after a companion is still chosen.
 
+Changed on 2026-12-28 to match the build: the sheet's own tabs are guarded alike: on a phone each
+gives up its name as the next is chosen, so the one after it slides along. The `toasts` suite tapped
+them faster than a player can, so it now waits between two taps in one spot (`e2e/player-pace.mjs`).
+
 ## 215. Other buttons whose words are hard to read
 
 At least 4.5 to 1 is wanted. On the light theme's card and page, then the dark's:
@@ -52,6 +56,10 @@ companion's locked pane, as damage does today. Leave that: only a mouse shows it
 **Tests.** `src/app/globals.test.ts:236`, which works contrasts out, reads all four (today's classes
 fail it, at 4.16 and 4.36). `actions-tab.test.tsx:327` expects `text-attack-text`. Seen as drawn,
 light then dark: the bonus 5.89 and 6.14, Use 5.70 and 5.14, the same under the pointer.
+
+Changed on 2026-12-28 to match the build: the four buttons themselves have tests besides the
+colors': each keeps its tint and is ringed under the pointer, and Cast, Use and a check's button
+have no ring where they can't be pressed.
 
 ## 216. What batch 24 left besides
 
@@ -92,6 +100,15 @@ light then dark: the bonus 5.89 and 6.14, Use 5.70 and 5.14, the same under the 
   `src/app/campaigns/[id]/party/[group]/` and `src/app/characters/[id]/party/[group]/`, as the
   layout has the page's own (`src/app/layout.tsx:47`). Seen: 2 before, 1 after. No test. They stay
   three, as they differ in words, picture and link.
+
+Changed on 2026-12-28 to match the build: d goes further. `viewOf` gives what's owed to the row's
+damage as well (`owed` on `DamageTarget`, `action-entry/types.ts`), so that its number's menu and
+dialog are made of the dice that the game says are owed: cast with a higher slot, they're more than
+the row's own, which "Modify damage…" would have shown. The menu's heading names them too, after a
+critical hit as well, as the tray's own does (`damageMenuChoices`, there). And where "Turn off Cast
+with no slots left" grays a row by the slot that its own cast took, its number rolls what's owed
+first, and so do the dice in its text; it rolled the damage on its own, what was owed left in the
+tray (`damageTarget`, `action-entry/utils.ts`; older than the batch).
 
 ## 210 and 163. The module's words
 
@@ -175,6 +192,14 @@ the note (`MADE_KEPT_FOR`, `src/db/note-sync.ts:41`). The module has always take
 app, and makes one page of it however often it's told (module `scripts/command-notes.mjs:161`). Who
 writes still comes from the seat alone. A page from before sends no id: as today. If the app is put
 back, a new page's new note is refused, 400, its text kept, until the page is loaded again.
+
+Changed on 2026-12-28 to match the build: where the journal can't be read again after that 409
+either, the editor says "Sending Stone couldn’t be reached. Your text is still here.", as one more
+Save settles it; so `create` asks whether what it reads is up to date (`upToDate`), which the code
+above hasn't. And the server takes a change or a delete from the stamp of the change that made the
+note, where Foundry still says just what that wrote (`sawAsIs`, `src/utils/notes/view.ts`): the game
+making the note meanwhile isn't someone changing it. That was so before the batch too, for any note
+edited right after it was saved.
 
 **Why the server doesn't settle it.** That was built too: a POST of an id that's there changed the
 note, wherever its last change was the writer's own. It goes by the writer's name, and by a stamp it

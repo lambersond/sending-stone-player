@@ -133,6 +133,13 @@ Their plan is [`small-ones.md`](small-ones.md). All but the last two are the app
   keep their tint under the pointer and get a ring, as damage's buttons have since batch 24.
 - **210 and 163:** the module's words, true again.
 
+Changed on 2026-12-28 to match the build: the same rule guards the sheet's tabs, which slide along
+on a phone as one is chosen (217). A note saved, then edited before Foundry had made it, was refused
+too, however often it was saved: the server now knows such a note as the one the page saw (218). And
+while damage is owed, the menu of the row's number and its "Modify damage…" show the dice that are
+owed, not the row's own, and the number of a spell cast with the last slot rolls them first, though
+Cast is turned off with no slots left (216).
+
 ## Left out, and why
 
 - **205:** closed. The module's own harness holds both of the checks it asks of the browser's.

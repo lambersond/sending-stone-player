@@ -1769,15 +1769,19 @@ is worth its lines ([docs/plans/batch-25/small-ones.md](docs/plans/batch-25/smal
      that the app rolls from a card say which card only in the place where dnd5e 5 looks for it, and
      the module looks for a save's card only there too (`originatingMessage`, in the module's
      `scripts/command-uses.mjs`, `scripts/command-rolls.mjs` and `scripts/prompts.mjs`; read on
-     2026-12-27; an attack's says it both ways since batch 25); and what the module leaves off
-     there: effects' dice and later dice asked of a player who types in their own, a description's
-     damage and rolls, checks an item or feature makes, and dishes. Midi-QOL's own saves under dnd5e
-     6 were never tried. The module's runs under dnd5e 6 pass as their stand-ins post dnd5e 5's
-     cards (item 186), and none is at 6.1.x yet (item 209), which is what pressing Update in Foundry
-     installs from 5.3.3. Moved here from v2.0 on 2026-12-27, on the owner's word: v1.0 comes with
-     it. It's to be planned toward the end of the week of 2026-12-28; until then its questions stay
-     open, such as whether v1.0 still runs on dnd5e 5 beside it, and which 6.x release it's made
-     for. In batch 26.
+     2026-12-27; an attack's says it both ways since batch 25); a critical hit of a die with
+     modifiers of its own, such as `1d8r<=2`, that its player changes in the app is refused with
+     another size, and with a die more is shown shared out otherwise than it's thrown, as dnd5e 6
+     gives its extra dice a term of their own (`modifiedDice`, the module's `scripts/dice-plan.mjs`
+     and the app's `src/utils/damage-modifiers.ts`; found reviewing batch 25); and what the module
+     leaves off there: effects' dice and later dice asked of a player who types in their own, a
+     description's damage and rolls, checks an item or feature makes, and dishes. Midi-QOL's own
+     saves under dnd5e 6 were never tried. The module's runs under dnd5e 6 pass as their stand-ins
+     post dnd5e 5's cards (item 186), and none is at 6.1.x yet (item 209), which is what pressing
+     Update in Foundry installs from 5.3.3. Moved here from v2.0 on 2026-12-27, on the owner's word:
+     v1.0 comes with it. It's to be planned toward the end of the week of 2026-12-28; until then its
+     questions stay open, such as whether v1.0 still runs on dnd5e 5 beside it, and which 6.x
+     release it's made for. In batch 26.
 220. **Dishes under dnd5e 6:** the Magical Recipe Book's dishes, which need dnd5e 5 for now. Moved
      here from v2.0 on 2026-12-27, with item 219. In batch 26.
 
@@ -1789,6 +1793,19 @@ is worth its lines ([docs/plans/batch-25/small-ones.md](docs/plans/batch-25/smal
      player's own (`changeStanding`, `src/db/notes.ts`, as the note's stamp has moved on). Nothing
      is lost, as the text stays in the editor. A new note's Save was mended in batch 25 (item 218).
      Older than batch 24. In no batch yet.
+
+**Found while building Batch 25**
+
+222. **Two rare holes in a note's revision,** both older than the batch: a note moved to another
+     chapter keeps the revision it had, as that covers its title and its text alone (`pageRev`, the
+     module's `scripts/journals.mjs`), so a page that saw it before the move can still save over it,
+     and the older chapter comes back; no text is lost. And where the game's answer to a new note is
+     lost, so that the note is handed to it again, and the Gamemaster has changed its page in
+     Foundry meanwhile, and the journal that the module then posts is lost too, the app shows its
+     own words as if they were theirs, and the next change from the app writes over theirs unseen
+     (`mirrorMade`, `src/db/note-sync.ts`), until the journal is next posted. Both were seen in a
+     model of the two projects' functions, the second once in its 12,000 runs, and neither was tried
+     in a browser. In no batch yet.
 
 ## v1.0
 
@@ -2106,7 +2123,8 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   "Damage on its own" on (in the cog; off on each device until it's turned on). Off, a spell's,
   potion's or feature's damage or healing chip that the game uses casts or uses it in Foundry,
   spending as a use does, without asking; an attack's damage is rolled in the app alone. On, a save
-  spell's damage chip rolls its damage only: cast it with its save chip or Use.
+  spell's damage chip rolls its damage only: cast it with its save chip or Use. It does so while a
+  cast of it still owes its damage too, which the toast, the tray and the line under its row roll.
 - Damage on its own's Spend switch calls a charge or a potion "a use of" its row, such as "Spend a
   use of Potion of Healing", where "a charge of" the item, or "a Potion of Healing", would read
   better (polish).
@@ -2149,9 +2167,10 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   text.
 - A spell's own roll at the level it was last cast at, such as the 2014 Sleep's, is at the spell's
   own level again once the character uses anything newer, or another module makes a use of theirs. A
-  rest that posts no chat card, or a use of a Wild Shape form's own items, doesn't end it. A
-  homebrew spell without concentration whose casting and dice are two activities has those dice at
-  its own level, whatever slot it was cast with.
+  rest that posts no chat card, a Wild Shape made from the app, or, with no token of theirs on the
+  scene, a use of a form's own items doesn't end it. A homebrew spell without concentration whose
+  casting and dice are two activities has those dice at its own level, whatever slot it was cast
+  with.
 - Where the 2024 Mirror Image's last image falls between the press and the roll, the tray says that
   it can't be used from Sending Stone.
 - A spell slot's dots can be tapped on the Spells tab, in the Actions tab's Spell slots and on a

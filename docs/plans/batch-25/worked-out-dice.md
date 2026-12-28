@@ -171,7 +171,11 @@ works each sum out in a `try` and returns nothing, as no caller asks. `dropNone`
 roll's last term, as Foundry can't throw a roll with none: a roll of no dice at all has no
 `rollFormula`, a plain 0d6 among them. And `usedLevelOf` asks whose each card is from the newest
 back, within its `try`, and none older than the character's own newest: one old card that couldn't
-be read, as of a token since deleted, would have kept every casting at its own level.
+be read, as of a token since deleted, would have kept every casting at its own level. A character's
+card is theirs by their id, so that one spoken through a token that isn't linked to them counts; any
+other creature's is by its uuid. A Wild Shape made from the app posts no card of a use or a rest, so
+it doesn't end the level. And `plannedDice` sees a die inside brackets whose size is itself a sum,
+as in `1d6 + (1d(4 + 4))`, which it had missed, so that such a roll is left to the game.
 
 ## The documents
 

@@ -146,7 +146,11 @@ was away. 214a then turns it down: "Not made at the table: it was already rolled
 Changed on 2026-12-28 to match the build: a device's slow clock hides no roll, as Foundry's own
 server has stamped each message's time since 14.352. And where the player's own roll wasn't made, as
 the game didn't pick it up, and the Gamemaster then rolls that damage from the card, the row says
-so, in its use's words, where it went on saying what became of the roll that failed.
+so, in its use's words, where it went on saying what became of the roll that failed (`lineOf`,
+`row-roll/utils.ts`). The tray and the toast go on saying that of it, as it's the last thing the
+player rolled. And the list of earlier rolls behind Your rolls, which said none of this, says it
+beneath the attack or the use (`EarlierRoll`, `roll-tray/roll-history.tsx`), whatever was rolled
+since.
 
 What changes in the app:
 
@@ -212,7 +216,10 @@ in `e2e/lanes/lanes.conf:40` grow by a run.
   from that card privately and rolled that attack's damage in public: rare, and not worth code.
 
 Changed on 2026-12-28 to match the build: the page's part was tried in the browser under dnd5e 6
-too, for a critical hit, a private roll and a heal, by a script of the builder's own.
+too, for a critical hit, a private roll and a heal, by a script of the builder's own. It came to 16
+files. `table-view.test.ts` has a tenth chat, Midi-QOL's card while it holds its attack alone, with
+nothing marked; and `alone` presses the app's damage once more where the other attack from the card
+came after the damage, which is turned down.
 
 ## Words for the app's documents
 

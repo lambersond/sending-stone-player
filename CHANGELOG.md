@@ -67,12 +67,12 @@ so an item from it is named with its number when it was built, which may since b
 - **Damage rolled from its card in Foundry isn't offered again.** What a hit or a spell left for its
   player to roll could be rolled from its card in Foundry first. The app went on offering it, and
   Roll damage then rolled it at the table a second time. Now the page stops offering it about a
-  second later and says "damage rolled in the game", where the module sends the game's chat
-  messages; and pressed all the same, as after a private roll, the game turns it down: "it was
-  already rolled in the game". If that roll is deleted in Foundry before the player has pressed Roll
-  damage, it's theirs to make again. Under dnd5e 6, Damage pressed on the card of a critical hit
-  from the app now rolls the critical hit's dice. The page's part is with any module; the game's,
-  with module 0.64.0 or newer (with Midi-QOL, any). (app and module, item 214)
+  second later and says "damage rolled in the game", in the list of earlier rolls too, where the
+  module sends the game's chat messages; and pressed all the same, as after a private roll, the game
+  turns it down: "it was already rolled in the game". If that roll is deleted in Foundry before the
+  player has pressed Roll damage, it's theirs to make again. Under dnd5e 6, Damage pressed on the
+  card of a critical hit from the app now rolls the critical hit's dice. The page's part is with any
+  module; the game's, with module 0.64.0 or newer (with Midi-QOL, any). (app and module, item 214)
 - **A row asks which kind of damage it is, before it rolls what a hit or a use owes.** Where the
   player chooses the kind, as for the 2024 Chromatic Orb, Spirit Guardians or Divine Spark, or a
   weapon under Shillelagh or True Strike, the toast and the tray had a button for each kind, but the
@@ -90,11 +90,19 @@ so an item from it is named with its number when it was built, which may since b
   does, and the dice in its description are still rolled as they're written. The 1d8 in the text of
   the 2024 Sorcerous Burst is rolled as what's owed too, though its number throws another d8 at
   each 8. And while a spell's or a feature's damage is owed, its number's menu says "Roll maximum
-  damage", where it said "Cast with maximum damage", or "Use with maximum damage", and cast nothing.
-  With any module; the dice in a description, with module 0.36.0 or newer. (app, items 204 and 216)
+  damage", where it said "Cast with maximum damage", or "Use with maximum damage", and cast nothing;
+  and that menu and its "Modify damage…" show the dice that are owed, where they showed the row's
+  own, too few for a spell cast with a higher slot. So does the menu of a weapon's number after a
+  critical hit. With any module; the dice in a description, with module 0.36.0 or newer. (app, items
+  204 and 216)
 - **A menu stays where it was opened once its row has gone.** Where the last of an item was used, or
   a held spell ended, while a menu stood open at its number, the menu jumped to the screen's top
   left corner, away from the finger. With any module. (app, with item 204)
+- **A spell cast with the last slot has its damage rolled from its row.** With "Turn off Cast with
+  no slots left" on, the slot that a cast had just spent grayed out the spell, and its number then
+  rolled the damage on its own, apart from what the cast still owed, which the tray went on
+  offering: pressed in both places, it was rolled twice. Now the number, and the same dice in the
+  spell's description, roll what's owed first. With any module. (app, with item 216)
 - **A critical hit isn't offered where the game can't be asked for one.** After a hit, with Foundry
   closed or "Send to the table" turned off since, a right-click on the damage's number offered "Roll
   critical damage", and rolled it plain, as only the game knows whether the hit was one. It's no
@@ -144,6 +152,10 @@ so an item from it is named with its number when it was built, which may since b
 - **A new note is kept once.** Where the answer to its first Save was lost, as on weak Wi-Fi, and
   the journal couldn't be read again just then either, Save pressed again kept a second one. With
   any module. (app, item 218)
+- **A note edited right after it was saved is kept.** Where Foundry made the note while its player
+  was already changing it, Save was refused with "It changed while you were editing", and so was
+  each Save after that, though nobody else had changed it. A delete, a move to another chapter and a
+  chapter's new name were refused so too. With any module. (app, item 218)
 - **A party hidden from a player in Foundry, then shown to them again, comes back by itself,** on an
   open page or panel, within half a minute, or at once as they come back to it. It said "This party
   sheet isn't available" until the page was loaded again. Notes deleted or hidden meanwhile aren't
@@ -338,8 +350,11 @@ so an item from it is named with its number when it was built, which may since b
   `game-table.companions.integration`, the row, the tray, the toast and a companion's tab as such
   damage goes, and comes back; `later-rolls.integration` and `checks.test.ts`, a held spell's later
   roll that counts on its spell; `alone-choices.test.ts`, `hello-features.test.ts` and
-  `slots.integration`, a number alone, by the module's version; `use-notes.test.ts` and
-  `notes.test.ts`, a new note saved again; `use-no-second-tap.test.ts`, a tab that slid along;
+  `slots.integration`, a number alone, by the module's version; `use-notes.test.ts`, `notes.test.ts`
+  and `view.test.ts`, a new note saved again, and a note changed or deleted just as the game makes
+  it; `owed-kinds.integration` and `actions-tab.test.tsx`, the dice that a number's dialog shows
+  while a use owes them, and a spell cast with the last slot; `roll-tray.test.tsx`, an earlier roll
+  whose damage was rolled in the game; `use-no-second-tap.test.ts`, a tab that slid along;
   `dice-tray.test.tsx`, a held Enter; and `globals.test.ts`, the buttons' words against their
   colors, at rest and under the pointer. Three goldens' snapshots have the new words and what a new
   note's id and a roll's card add, all on purpose. In all, @@JEST@@, where batch 24 had 489 and
