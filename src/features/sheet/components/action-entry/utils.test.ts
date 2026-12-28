@@ -589,7 +589,10 @@ describe('againTarget', () => {
     })
   }
 
-  /** As homebrew's (2 + @item.level)d6, which its plans leave for the game alone to read. */
+  /**
+   * As homebrew's (2 + @item.level)d6 from a module before 0.64.0, which its plans leave for the
+   * game alone to read.
+   */
   const homebrew = planned([{ formula: '(2 + 1)d6' }, { formula: '(2 + 2)d6' }])
 
   const pactBook: SheetSpellSection[] = [

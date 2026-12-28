@@ -132,8 +132,8 @@ so an item from it is named with its number when it was built, which may since b
 - **A spell or feature pressed as the game stopped taking them says that it wasn't used, and why.**
   Chosen from a list of targets or a menu that stood open as the Gamemaster turned them off, or as
   Foundry closed, it left its name alone in the tray, as if it had been cast. "Ask the table",
-  chosen so, now says why it wasn't posted, where it said nothing. With any module. (app, items 205
-  and 216)
+  chosen so, now says why it wasn't posted, where it said only that it wasn't. With any module.
+  (app, items 205 and 216)
 - **A party's panel, an open journal and a companion's tab say truly whether they've lost the app.**
   A party's side panel went on showing what it had without a word, and on a phone it covers the
   page's own header; a journal went on saying "Up to date with Foundry", or "Synced". Both now say

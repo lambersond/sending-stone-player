@@ -991,8 +991,8 @@ export function useTableRolls(
           state.source.activity === source.activity,
       ),
     /**
-     * The latest attack or use at the table made with this item and activity, if its damage is
-     * due.
+     * The latest attack or use at the table made with this item and activity whose damage is still
+     * to roll, which may be older than the newest one.
      */
     dueFor: (source: AttackSource) =>
       dueOf(

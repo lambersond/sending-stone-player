@@ -1821,8 +1821,8 @@ export type BridgeFeatures = {
     areaCheck?: boolean
     /**
      * Whether an attack or a use of a held spell's later part may say that it counts on the spell
-     * being held (`held`), and isn't made where it no longer is and it would spend a slot. Module
-     * 0.64.0.
+     * being held (`held`), and isn't made where it no longer is and it would cast the spell anew.
+     * Module 0.64.0.
      */
     heldUses?: boolean
   } | null

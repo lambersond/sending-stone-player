@@ -50,7 +50,7 @@ enum NoteOp {
 
 // Where a change made here stands: waiting for the module, fetched, refused because the note was
 // changed or deleted in Foundry meanwhile, refused otherwise, or made (kept an hour, for the
-// seat's limit, and then deleted).
+// seat's limit and for an edit begun before it was made, and then deleted).
 enum NoteWriteStatus {
   pending
   claimed

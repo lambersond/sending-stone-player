@@ -413,8 +413,8 @@ export function useNotes(
         answer = { ok: false, reason: 'network' }
         // It may have been kept all the same. For a new note the book is read again, which tells.
         // For a change or a delete it isn't: one that was kept, and is sent again, is refused, as
-        // the note has changed since or is gone (ROADMAP item 221), but for a move alone, which is
-        // taken again to no harm.
+        // the note has changed since or is gone (ROADMAP item 221), but for a move alone once the
+        // game has made it, which is then taken again to no harm.
         if (method !== 'POST') return answer
       }
       // Kept or refused, the book is read again at once, so the list shows what's there now.

@@ -750,7 +750,8 @@ function damageTarget(
  * the game, the same dice are rolled here. Where the sheet doesn't say the level, as before module
  * 0.63.0, or the character has no slots of it, it's the row's own dice, the level asked as ever.
  * So it is where the level's dice would be rolled here and only the game can read them, as
- * homebrew's (@item.level)d8. A cantrip and an item's copy have their own dice, and name no slot.
+ * homebrew's (@item.level)d8 from a module before 0.64.0. A cantrip and an item's copy have their
+ * own dice, and name no slot.
  * @param spell - A spell the character concentrates on, as its row has it; of one an item casts,
  *   its copy (`spellCopyOf`), as the item's row has none of its dice.
  */
