@@ -16,8 +16,8 @@ import type { DamageModifiers, SheetDamageRoll } from '@/types/roll'
  * another's, or while its rolls are locked, as a gone companion's are, whose use made before it
  * went may still come back with its damage; and where it was rolled from its card in Foundry before
  * this page heard of the use, for them to roll only once that roll is deleted. Either way only
- * once, so that turning typing off after, showing the pane, or that roll's going, never rolls it by
- * itself.
+ * once, so that it is never rolled by itself as typing is turned off, the pane is shown, or that
+ * roll is deleted.
  */
 export function useDueDamage({
   table,

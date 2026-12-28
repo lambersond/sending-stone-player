@@ -441,7 +441,7 @@ describe('what came of a use, under its row (ROADMAP item 190)', () => {
       expect(said()).toEqual(notMade)
     })
 
-    it('isn’t what the chat has once it’s rolled here, its dice still in the air', async () => {
+    it('says nothing of Foundry once it’s rolled here, its dice still in the air', async () => {
       jest.spyOn(NO_DICE_RENDERER, 'useDiceRenderer').mockReturnValue({
         isReady: true,
         roll: jest.fn(() => new Promise(() => {})),

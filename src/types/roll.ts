@@ -1432,7 +1432,7 @@ export type TableRollState = Omit<
   damaged?: boolean
   /**
    * For an attack or a use, that its damage, while still to roll here, was rolled from its card in
-   * Foundry (ROADMAP item 214): `damaged` too, as it isn't to roll any more.
+   * Foundry (ROADMAP item 214): `damaged` too, as there is nothing left to roll here.
    */
   fromCard?: true
   /**

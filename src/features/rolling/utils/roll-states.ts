@@ -51,9 +51,9 @@ export function rollStates(
 
 /**
  * The rolls' ways, where damage or healing still to roll here was rolled from its card in Foundry
- * instead (ROADMAP item 214): it isn't to roll any more (`damaged`), as rolled there (`fromCard`).
- * What this page sent itself, which the chat has too, isn't that. Made anew of what the chat says
- * now, so that it's to roll again once that roll is deleted there.
+ * instead (ROADMAP item 214): there is nothing left to roll here (`damaged`), as it was rolled
+ * there (`fromCard`). What this page sent itself, which the chat has too, isn't that. Made anew of
+ * what the chat says now, so that it's to roll again once that roll is deleted there.
  * @param rolled - The attacks and uses whose damage the chat says was rolled, by their messages'
  *   ids.
  */

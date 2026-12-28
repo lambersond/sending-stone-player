@@ -1560,7 +1560,10 @@ export type Dnd5eMessageData = {
   activity: { name: string | null; type: string | null; uuid?: unknown } | null
   /** Armor class is sent only when the Gamemaster shares Gamemaster-only information. */
   targets: Dnd5eTarget[]
-  /** For damage rolled from an attack's card: that attack's message. */
+  /**
+   * For a roll made from a card in the chat, as an attack, damage, healing or a save is: the id of
+   * that card's message.
+   */
   originatingMessage?: string | null
   /**
    * For a save rolled from dnd5e's card for a save activity, from module 0.29.0: whose it is, and
