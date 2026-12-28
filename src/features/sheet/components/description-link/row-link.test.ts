@@ -230,6 +230,12 @@ describe('rowLinkOf', () => {
         '1d10 + 4 damage',
       ],
       [
+        'Sorcerous Burst’s 1d8, each 8 of which throws another (ROADMAP item 216)',
+        damage(['1d8']),
+        orCold('2d8x4=8'),
+        '2d8x4=8 damage',
+      ],
+      [
         'two parts, one of which has grown',
         damage(['1d6', 'fire'], ['1d4', 'cold']),
         deals(['2d6', 'Fire'], ['1d4', 'Cold']),

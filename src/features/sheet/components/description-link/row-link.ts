@@ -1,6 +1,6 @@
 import { Dices, Sparkles } from 'lucide-react'
 import { DAMAGE_TYPE_LABELS } from '@/constants/dnd5e'
-import { formulaTerms } from '@/utils/formulas'
+import { formulaDice, formulaTerms } from '@/utils/formulas'
 import type { LinkMenus, RowLink } from './types'
 import type {
   DescribedPart,
@@ -140,8 +140,8 @@ function textsOf(link: DamageLink | RollLink): DamageLink['parts'] {
 /** How many dice a link throws in all. */
 function diceIn(link: DamageLink | RollLink): number {
   return textsOf(link)
-    .flatMap(({ formula }) => [...(tallyOf(formula)?.dice.values() ?? [])])
-    .reduce((all, count) => all + count, 0)
+    .flatMap(({ formula }) => formulaDice(formula) ?? [])
+    .reduce((all, { count }) => all + count, 0)
 }
 
 /**
@@ -171,7 +171,11 @@ function sameKind(
   )
 }
 
-/** How a text's dice are a number's: the same, however written; or less, and all among them. */
+/**
+ * How a text's dice are a number's: the same, however written; or less, and all among them, where a
+ * die the text says bare may be one the number does more with, such as 1d8x4=8, which throws
+ * another at each 8 (ROADMAP item 216).
+ */
 function diceMatch(text: string, number: string): Match | undefined {
   const said = tallyOf(text)
   const rolled = tallyOf(number)
@@ -194,7 +198,10 @@ function diceMatch(text: string, number: string): Match | undefined {
   return among ? 'less' : undefined
 }
 
-/** What a formula throws, however it's written: how many of each die, and what it adds in all. */
+/**
+ * What a formula throws, however it's written: how many of each die, by what's done to them, such
+ * as 1d6r<=2, and by their size alone, bare; and what it adds in all.
+ */
 function tallyOf(
   formula: string,
 ): { dice: Map<string, number>; flat: number } | undefined {
@@ -207,8 +214,11 @@ function tallyOf(
       flat += term.sign * term.flat
       continue
     }
-    const die = `${term.sign}d${term.sides}${term.modifiers?.join('') ?? ''}`
-    dice.set(die, (dice.get(die) ?? 0) + term.count)
+    const bare = `${term.sign}d${term.sides}`
+    const thrown = `${bare}${term.modifiers?.join('') ?? ''}`
+    for (const die of new Set([bare, thrown])) {
+      dice.set(die, (dice.get(die) ?? 0) + term.count)
+    }
   }
   return { dice, flat }
 }
