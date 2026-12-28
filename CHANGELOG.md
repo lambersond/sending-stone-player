@@ -64,6 +64,15 @@ so an item from it is named with its number when it was built, which may since b
   characters, on its own page and in the words about a loan, once the page is loaded again. It kept
   the name that it had as it was chosen. One renamed before this has its new name the next time that
   the character changes in Foundry, or that Foundry is loaded. With any module. (app, item 206)
+- **Damage rolled from its card in Foundry isn't offered again.** What a hit or a spell left for its
+  player to roll could be rolled from its card in Foundry first. The app went on offering it, and
+  Roll damage then rolled it at the table a second time. Now the page stops offering it about a
+  second later and says "damage rolled in the game", where the module sends the game's chat
+  messages; and pressed all the same, as after a private roll, the game turns it down: "it was
+  already rolled in the game". If that roll is deleted in Foundry before the player has pressed Roll
+  damage, it's theirs to make again. Under dnd5e 6, Damage pressed on the card of a critical hit
+  from the app now rolls the critical hit's dice. The page's part is with any module; the game's,
+  with module 0.64.0 or newer (with Midi-QOL, any). (app and module, item 214)
 - **A row asks which kind of damage it is, before it rolls what a hit or a use owes.** Where the
   player chooses the kind, as for the 2024 Chromatic Orb, Spirit Guardians or Divine Spark, or a
   weapon under Shillelagh or True Strike, the toast and the tray had a button for each kind, but the
@@ -78,8 +87,11 @@ so an item from it is named with its number when it was built, which may since b
   dnd5e's own packs has, one choice is for all of them where they offer the same kinds, as a
   homebrew Chaos Bolt's 2d8 + 1d6 do, and for the same dice in its description where they're written
   as one roll. Where they offer different kinds, its number asks for the first's alone, as the tray
-  does, and the dice in its description are still rolled as they're written. With any module; the
-  dice in a description, with module 0.36.0 or newer. (app, item 204)
+  does, and the dice in its description are still rolled as they're written. The 1d8 in the text of
+  the 2024 Sorcerous Burst is rolled as what's owed too, though its number throws another d8 at
+  each 8. And while a spell's or a feature's damage is owed, its number's menu says "Roll maximum
+  damage", where it said "Cast with maximum damage", or "Use with maximum damage", and cast nothing.
+  With any module; the dice in a description, with module 0.36.0 or newer. (app, items 204 and 216)
 - **A menu stays where it was opened once its row has gone.** Where the last of an item was used, or
   a held spell ended, while a menu stood open at its number, the menu jumped to the screen's top
   left corner, away from the finger. With any module. (app, with item 204)
@@ -92,12 +104,28 @@ so an item from it is named with its number when it was built, which may since b
   opened for one goes on saying so. Where the concentration ended in Foundry while it stood open,
   the use that it then made cast the spell anew and spent a slot. Now nothing is sent, and the tray
   says "Not used at the table: that concentration has already ended". A part that never spends a
-  slot, such as what a spell does as it ends, is still made. The second or so before the page hears
-  that the spell has ended is as it was. With module 0.61.0 or newer. (app, item 203)
+  slot, such as what a spell does as it ends, is still made. One pressed in the second or so before
+  the page has heard is turned down too: always with module 0.64.0 or newer, mostly with 0.61.0 to
+  0.63.0. (app and module, item 203)
+- **Dice whose number is worked out can be rolled from the app.** The 2024 Mirror Image's, the 2014
+  Sleep's and Color Spray's, and a homebrew spell's d6 for each of its levels, were shown with their
+  sum in brackets and did nothing when tapped. Now the number is worked out: Mirror Image's is 3d6
+  with three images, the highest kept, and 2d6 with two. Such dice in a description stay as they
+  were, mostly text. Under dnd5e 6, damage so written, as the 2024 True Strike's, takes the player's
+  dice too. With module 0.64.0 or newer. (module, item 196)
+- **A spell's own roll is at the level it was last cast at.** Cast with a 2nd-level slot, the 2014
+  Sleep's number is 5d8 + 2d8, as on its card in Foundry, until the character uses anything else or
+  rests, or the card is deleted. With module 0.64.0 or newer. (module, item 197)
+- **A number alone goes to the game where a switch says that damage does.** An Unarmed Strike's 1 +
+  Strength, or Aid's 5, was rolled in the app alone, though "Damage on its own" and "Turn off Cast
+  with no slots left" both say that damage goes to the game. So does that of a spell that an item
+  casts, rolled again while it's held. One that costs a slot or a use asks first whether to spend
+  it, as dice do. With module 0.63.0 or newer, once Foundry has been loaded again. (app, item 202)
 - **A spell or feature pressed as the game stopped taking them says that it wasn't used, and why.**
   Chosen from a list of targets or a menu that stood open as the Gamemaster turned them off, or as
-  Foundry closed, it left its name alone in the tray, as if it had been cast. With any module. (app,
-  item 205)
+  Foundry closed, it left its name alone in the tray, as if it had been cast. "Ask the table",
+  chosen so, now says why it wasn't posted, where it said nothing. With any module. (app, items 205
+  and 216)
 - **A party's panel, an open journal and a companion's tab say truly whether they've lost the app.**
   A party's side panel went on showing what it had without a word, and on a phone it covers the
   page's own header; a journal went on saying "Up to date with Foundry", or "Synced". Both now say
@@ -113,6 +141,9 @@ so an item from it is named with its number when it was built, which may since b
   down in a note, or Enter in a chapter's title, sends it once, where each repeat sent it again as
   soon as the one before had failed; and Enter held on New note or Edit no longer goes on to type
   blank lines in the note. With any module. (app)
+- **A new note is kept once.** Where the answer to its first Save was lost, as on weak Wi-Fi, and
+  the journal couldn't be read again just then either, Save pressed again kept a second one. With
+  any module. (app, item 218)
 - **A party hidden from a player in Foundry, then shown to them again, comes back by itself,** on an
   open page or panel, within half a minute, or at once as they come back to it. It said "This party
   sheet isn't available" until the page was loaded again. Notes deleted or hidden meanwhile aren't
@@ -123,9 +154,13 @@ so an item from it is named with its number when it was built, which may since b
   the row's place is empty for a moment, and it's first seen as it stays. A press with the mouse on
   a picture that then fails to load, or on initials that a new picture then takes the place of,
   chooses its creature too. With any module. (app, item 167)
+- **Two quick taps on a creature's picture, or on a tab of the sheet on a phone, choose that one.**
+  The one chosen before gave up its name, so the next slid along, and the second tap could land on
+  it. With any module. (app, item 217)
 - **Enter held down presses a button of the sheet once.** A held key repeats, and each repeat cast
-  the spell again, a slot each time, or opened a row and closed it. A number's plus and minus still
-  count on while the key is held. With any module. (app, item 201)
+  the spell again, a slot each time, or opened a row and closed it. The dice tray's Roll rolls once
+  too, where it rolled again at each repeat. A number's plus and minus still count on while the key
+  is held. With any module. (app, items 201 and 216)
 - **An enchantment's switch says what the sheet says once its tab is come back to.** A Flame
   Tongue set alight by its switch, then put out in some other way, was On again after another tab
   had been opened, and a press then asked the game to end what had already gone. With any module.
@@ -137,10 +172,14 @@ so an item from it is named with its number when it was built, which may since b
   words. With any module. (app, item 200)
 - **Damage and healing buttons can be read under the pointer.** Their red or green grew deeper
   there, until the words on it were hard to read. Now it stays as it is, with a ring around it, in
-  the tray, in the rows and in descriptions. With any module. (app, item 205)
+  the tray, in the rows and in descriptions. The same goes for Cast, Use, a check's button, an
+  enchantment's End and an attack's bonus; and the bonus is darker in the light theme, where it was
+  hard to read at rest too. With any module. (app, items 205 and 215)
 - **A use that the game refuses for its targets says what's true where none was chosen.** It said "a
   target can’t be picked, or there are too many"; now it says "it had no target, too many, or one
   that can’t be picked". With any module. (app, item 185)
+- **A page that says a sheet isn't open here has one main part.** A screen reader found two on three
+  such pages. With any module. (app, item 216)
 
 ### Enhancements
 
@@ -217,8 +256,8 @@ so an item from it is named with its number when it was built, which may since b
   13,073, the snapshots 617 as before. (app, items 106 and 206)
 - **Docs for v0.64.** Batch 18's plan is in `docs/plans/batch-18/`: what an evening costs and what
   was chosen, the two stages built, with dated lines for what was built otherwise, and the third,
-  Ably, which waits. `e2e/README.md` says how `table-reads.mjs` judges a page's reads. README.md's
-  supported-versions table gains no row, as no module is released. (app, item 106)
+  Ably, which waits. `e2e/README.md` says how `table-reads.mjs` judges a page's reads. (app,
+  item 106)
 - **ROADMAP kept current.** ROADMAP.md gains a v0.64 section, a release candidate, with eight checks
   to make on its first evening at the table, its v0.63 section reads as released, and v0.50's check
   of a table with nobody in the app waits a quarter of an hour, as the app now does. Under "Before
@@ -284,6 +323,39 @@ so an item from it is named with its number when it was built, which may since b
   otherwise. ROADMAP.md gains nine more checks to make at the table, 9 to 17; what the batch mends
   reads as done and what's left of it as what's left; and "Found while building Batch 24", new, has
   items 214 to 218. (app)
+- **End-to-end checks, batch 25.** `damagecard` goes from 31 to 33, and to 46 and 44 with `MIDI=1`
+  and module 0.27.0: a hit's damage rolled from its card in Foundry, which the page no longer
+  offers, and which is turned down where no chat is sent. A run of it is new, with module 0.63.0, 33
+  checks, which still rolls such damage twice where no chat is sent (item 214). `alone` goes from
+  126 to 127, and to 134 and 127 with `MIDI=1` and `DND5E6=1`: an Unarmed Strike's number, on its
+  own (item 202). `summons` goes from 83 to 84, and to 74 and 83 there: Use pressed as the
+  concentration has just ended in Foundry, which the game turns down (item 203). `toasts` taps the
+  sheet's tabs no faster in one spot than a player does (item 217). `uses` writes Font of Magic's
+  points for dnd5e's own `@scaling`, which the module's stand-ins now have (item 196).
+  `e2e/README.md` counts 64 suites and 153 runs. @@E2E@@ (app)
+- **Jest tests, batch 25.** No file is new. Among those that gain cases: `table-view.test.ts`, which
+  roll in the chat is what a hit or a use left; `row-roll.integration` and
+  `game-table.companions.integration`, the row, the tray, the toast and a companion's tab as such
+  damage goes, and comes back; `later-rolls.integration` and `checks.test.ts`, a held spell's later
+  roll that counts on its spell; `alone-choices.test.ts`, `hello-features.test.ts` and
+  `slots.integration`, a number alone, by the module's version; `use-notes.test.ts` and
+  `notes.test.ts`, a new note saved again; `use-no-second-tap.test.ts`, a tab that slid along;
+  `dice-tray.test.tsx`, a held Enter; and `globals.test.ts`, the buttons' words against their
+  colors, at rest and under the pointer. Three goldens' snapshots have the new words and what a new
+  note's id and a roll's card add, all on purpose. In all, @@JEST@@, where batch 24 had 489 and
+  13,441, and 617 snapshots. (app)
+- **The module's harness, batch 25.** `dice-core.mjs` keeps a number of dice in brackets on its die
+  as a roll of its own, as Foundry's API documents it, where it was read as the number, which had
+  hidden item 196; and `activity5e.mjs`'s `@scaling` is one more than the increase, as dnd5e's is.
+  `alone` gains item 214's cases, 196's and 197's, `in-foundry` 203's, and `later-dice` a utility's
+  number of dice, worked out before its player is asked. Still 59 harnesses and 148 runs. (module)
+- **The module's words are true again.** Its README.md and PROTOCOL.md say that the app is asked
+  less from a quarter of an hour after its last page closes, and a check of `companions` says what
+  it holds. (module, items 163 and 210)
+- **Docs, batch 25.** Its plan is in `docs/plans/batch-25/`, with dated lines for what was built
+  otherwise. PROTOCOL.md has `held`, `heldUses` and what else module 0.64.0 does otherwise, and
+  README.md's table of supported versions a row for it. ROADMAP.md gains four more checks to make at
+  the table, 18 to 21, and loses the items the batch closes. (app and module)
 
 ## v0.63.0 — 2026-12-25
 

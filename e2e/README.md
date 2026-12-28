@@ -2,8 +2,8 @@
 
 The real Sending Stone module, in a stand-in Foundry (the module's own `test/fvtt`), posting from a
 game's page in Chromium to this app, built and served for real over its own Postgres database, with
-players and a Gamemaster in their own browsers. 64 suites, 152 runs (`regress.sh`), each on fresh data,
-and each run's `ok` lines counted against the number it wants.
+players and a Gamemaster in their own browsers. 64 suites, 153 runs (`regress.sh`), each on fresh
+data, and each run's `ok` lines counted against the number it wants.
 
 They run locally, on Linux, from this checkout and the module's. Nothing here runs in CI yet.
 
@@ -200,15 +200,16 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
   Postgres: a load average of 6–12 on 4 cores. The timing checks hold there (rolls at 31 s, gmerr's
   retries, the heartbeats), except toasts' and quiet's, which run alone.
 - **A press comes no faster in one spot than a player's.** For half a second after a menu is chosen
-  from, a dialog opens or closes, or a line comes in under a row's name or goes, the sheet takes no
-  second tap in the same spot on something else (item 190, `use-no-second-tap.ts`). A suite's next
-  press comes within a tenth of that, and now and then the layout has put it just there, as it had
-  links' "One die more", 16 px from "Modify damage…", and givetake's "Distribute", 21 px from a
-  dialog's Cancel. So `player-pace.mjs` has a locator's `click()`, `tap()` or `check()` wait there
-  until the half second is over. What slides in, as a side panel does, is measured where it comes to
-  rest: givetake's "Give" in a party's panel, 14 px from the row that opens it, was measured on its
-  way, as if it were far off, and pressed too soon. `mouse.click` and `touchscreen.tap`, at a point,
-  wait for nothing: tap twice in one spot with those.
+  from, a dialog opens or closes, a tab slides along as it's chosen, or a line comes in under a
+  row's name or goes, the sheet takes no second tap in the same spot on something else (items 190
+  and 217, `use-no-second-tap.ts`). A suite's next press comes within a tenth of that, and now and
+  then the layout has put it just there, as it had links' "One die more", 16 px from "Modify
+  damage…", and givetake's "Distribute", 21 px from a dialog's Cancel. So `player-pace.mjs` has a
+  locator's `click()`, `tap()` or `check()` wait there until the half second is over. What slides
+  in, as a side panel does, is measured where it comes to rest: givetake's "Give" in a party's
+  panel, 14 px from the row that opens it, was measured on its way, as if it were far off, and
+  pressed too soon. `mouse.click` and `touchscreen.tap`, at a point, wait for nothing: tap twice in
+  one spot with those. `toasts`, which taps the tabs so, waits by `untilNoSecondPress`.
 - **A known race**, not caused by the lanes; it failed once and passed when rerun:
   - **manualdice**, "ticked and saved, Erebor keeps it…": the wait for the hello saying players may,
     after the switch is saved, timed out at 15 s. `hello()` reads the hello sent last, as the module

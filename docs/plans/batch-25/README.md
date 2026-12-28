@@ -90,6 +90,9 @@ the other.
   from the chat it already gets, so this part needs Chat messages turned on in the module's
   settings, which it isn't by default. Elsewhere the player meets only the refusal.
 
+Changed on 2026-12-28 to match the build: a companion's tab has no such button to lose, only its dot
+and ", damage to roll".
+
 ### Dice whose number is worked out (196 and 197)
 
 Their plan is [`worked-out-dice.md`](worked-out-dice.md). Both are the module's alone, and an app

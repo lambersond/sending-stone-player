@@ -166,6 +166,13 @@ would be wrong from one session to the next. Case by case, all run:
 and five or eight refused; and three more: a rest puts the number back; a card that can't be read
 leaves the sheet whole, at the spell's own level; an older card last in the log does nothing.
 
+Changed on 2026-12-28 to match the build: the code isn't quite what stands above. `workOutDice`
+works each sum out in a `try` and returns nothing, as no caller asks. `dropNone` never leaves out a
+roll's last term, as Foundry can't throw a roll with none: a roll of no dice at all has no
+`rollFormula`, a plain 0d6 among them. And `usedLevelOf` asks whose each card is from the newest
+back, within its `try`, and none older than the character's own newest: one old card that couldn't
+be read, as of a token since deleted, would have kept every casting at its own level.
+
 ## The documents
 
 - **`rollFormula`** (`PROTOCOL.md:596`), before "The app rolls its dice": "Since module 0.64.0 any
@@ -213,6 +220,10 @@ Two commits in the module: the stand-ins with 196, as alone they leave a run fai
 app's one test line goes in with the first, as every browser suite runs on those stand-ins. They
 judge 196 and are changed by it, so both projects are then run whole. On the throwaway all 148 of
 the module's runs pass, those two tests mended, as do the app's `uses` and `alone` suites.
+
+Changed on 2026-12-28 to match the build: three commits in the module, as 197 took a second for what
+is said of old cards above. Should 197 have to come out, both do, with 196's small test in
+`formulaRoll`: that is ready and was run.
 
 **That Foundry keeps such a number so** is in its public API documentation (foundryvtt.com/api,
 version 14.371, read on 2026-12-27). The page DiceTerm has `_number` and `_faces` as

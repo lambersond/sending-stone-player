@@ -882,13 +882,16 @@ app's alone, made with the module Foundry has; 3, 4 and 5 are made with module 0
 
 ## v0.64 (release candidate)
 
-Built, in the app alone: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc entry, the
-first two stages of batch 18 and the fixes of batch 24. No module is released for it, and it works
-with the one Foundry has. A page left open from before has to be loaded again once. To go back,
-deploy the version before, then load every open page again, as one left open goes on asking every
-second. No column, setting or message to or from Foundry changes, and nothing is stored in another
-form. It runs at the table for a while, as every version before it did, but it isn't the last before
-v1.0: since 2026-12-27, v1.0 comes with dnd5e 6 (batch 26).
+Built: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc entry, the first two stages of
+batch 18 and the fixes of batches 24 and 25. Batch 25 gives it a module release, 0.64.0. The app
+goes live first and works with the module that Foundry has; what needs the new one says so there.
+Before the module is tagged, one line is run in Foundry's console, which only reads the chat log
+([docs/plans/batch-25/](docs/plans/batch-25/README.md), "What the owner answered"). A
+page left open from before has to be loaded again once. To go back, deploy the version before, then
+load every open page again, as one left open goes on asking every second; the module can go back
+alone. No column or setting changes, and nothing is stored in another form. It runs at the table for
+a while, as every version before it did, but it isn't the last before v1.0: since 2026-12-27, v1.0
+comes with dnd5e 6 (batch 26).
 
 **To check at the table, on its first evening** (built and tested in Chromium against stand-ins
 only: never on the live site, with a real Foundry or on a real phone), with whatever dnd5e and
@@ -948,7 +951,10 @@ Midi-QOL the table uses:
     targets opens and says that no slot is spent. ("Damage again", 3d10, asks for no targets, and
     out of a fight neither does.) The Gamemaster ends the concentration in Foundry, and a few
     seconds later the caster ticks a target and presses "Use at 1 target": nothing is cast, no slot
-    is spent, and the tray says why.
+    is spent, and the tray says why. With module 0.64.0, try it once more with the caster waiting at
+    that button: the Gamemaster ends the concentration and says "now", and the caster presses at
+    once. The tray says that the concentration has already ended, no slot is gone, and nothing is
+    held.
 12. **Out of touch:** on a phone with a party's panel open, and then with a journal open, turn
     airplane mode on: within several seconds "Reconnecting" stands under the party's name, or in
     place of the journal's "Synced". Off again, it goes within several more. Then open a companion's
@@ -976,11 +982,32 @@ Midi-QOL the table uses:
     a table was open there within the last day, it may be a day less.) In the long run, a player who
     plays every week isn't asked to sign in again.
 
+**To check at the table once batch 25 is in too,** with module 0.64.0 in Foundry:
+
+18. **Damage rolled in Foundry first:** look in the module's settings, under General: Chat messages
+    has to be ticked for the app to hear of such a roll. It's off by default, and then the button
+    stays. A player hits from the app, and the Gamemaster presses Damage on that card in Foundry.
+    Within a second or two the player's Roll damage is gone, and their tray says "Hit · damage
+    rolled in the game". Try it with Midi-QOL on, as the table plays, and once with it off. With it
+    off, roll one as a private roll too: the button stays, and pressed says "Not made at the table:
+    it was already rolled in the game", with no second roll in Foundry.
+19. **A number alone:** with "Damage on its own" on, in the cog, tap an Unarmed Strike's number with
+    no attack made: the tray says that it went to the table "on its own", for the Gamemaster to
+    apply, and Foundry has a damage card of it. With "Turn off Cast with no slots left" on instead,
+    and no slot left, tap Aid's 5: the same, and a healing card.
+20. **Dice whose number is worked out:** cast the 2014 Sleep with a 2nd-level slot. A second or so
+    later its number says 5d8 + 2d8 and rolls seven d8, also once the Gamemaster's page is loaded
+    again; after any other use, or a rest, it says 5d8. Then the 2024 Mirror Image: 3d6 with three
+    images, 2d6 with two, and with none nothing to tap.
+21. **A note where the signal comes and goes:** save a new note there, type on, and save until it
+    says Saved: Foundry's journal has it once. And save one that ends in a space: the app says that
+    the player changed it last.
+
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
-needed may change it as it goes. Batches 1 to 6, 8 to 17, 19, 20 and 22 to 24 are done (14 as reset
+needed may change it as it goes. Batches 1 to 6, 8 to 17, 19, 20 and 22 to 25 are done (14 as reset
 on 2026-12-01), and so is what was to be built now of 18, whose third stage, Ably, waits until
 enough tables play (item 106); 7 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained
 items on 2026-12-03, 15 one more on 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to
@@ -1106,14 +1133,15 @@ module, to be built first, from 2026-12-28.
     leftovers players notice most, with small ones in the same files (164, 165, 166, 170, 193, 199
     and 201, and parts of 185, 200, 205 and 206). Set on 2026-12-26, on the owner's word ("Start
     batch 24"), the app alone, planned in [docs/plans/batch-24/](docs/plans/batch-24/README.md).
-    Done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc, but for what items 185, 200, 203, 204, 205
-    and 206 still list.
+    Done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc, but for what items 185, 200, 204 and 206
+    still list; what 203 and 205 still had went to batch 25.
 25. Items 214, 196, 197, 202 and 203, damage that Foundry has rolled already still offered in the
     app, dice whose number is worked out, a number alone on its own, and the last second of a held
     spell; and small ones, 163, 210, 215, 216 and 217, and one part of 218. Set on 2026-12-27, on
-    the owner's word ("Then start planning out the work for tomorrow"), to be built from 2026-12-28,
-    with the first module release of v0.64, planned in
-    [docs/plans/batch-25/](docs/plans/batch-25/README.md).
+    the owner's word ("Then start planning out the work for tomorrow"), and built from 2026-12-28,
+    with the module release of v0.64, planned in
+    [docs/plans/batch-25/](docs/plans/batch-25/README.md). Done, in [CHANGELOG.md](CHANGELOG.md)'s
+    v0.64.0-rc; what 205 and 218 had besides left the list with it, not built.
 26. Items 219 and 220, dnd5e 6 and dishes under it, which were v2.0's list, with the older ones that
     wait for it, 134, 186 and 209. Set on 2026-12-27, on the owner's word: v1.0 comes with it. To be
     planned toward the end of the week of 2026-12-28, right after batch 25, as the owner said again
@@ -1448,19 +1476,9 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
      every other. Each could be split into its steps, the rules among them moved to utilities beside
      the hook and tested alone, until neither needs its suppression. Found sweeping for cleanup on
      2026-12-09. In no batch yet.
-163. **The companions harness's averaged-damage rows pin nothing of the module's:** under `MIDI=1`,
-     the module's `test/fvtt/companions.mjs`, "Midi's averaged damage" (`:1092-1106`), passes whole
-     with `midiAverages` (`scripts/later-dice.mjs`) made to answer no for every caller, for
-     `command-uses.mjs` alone or for `later-dice.mjs` alone. Its rows are attacks, and Midi-QOL's
-     stand-in averages their damage by its own setting, so the workflow has ended, with no damage
-     due, before the module first looks, whichever way it answers; its message, "under npc, Brakka's
-     attack has no damage due", claims what the module doesn't decide there. Item 158's row in
-     `uses.mjs`, Magic Missile used through Midi with its damage averaged, pins the module's answer
-     for a use, and `later-dice.mjs` under `MIDI=1` for the damage of a run of later dice. The rows
-     could say what they pin, or be dropped. Older than batch 16. Found reviewing item 158. In
-     batch 25.
 
-Items 164 to 167, the app's tree that didn't pass Prettier whole, titles of tests of the arrow keys
+Items 163 to 167, the companions harness's averaged-damage rows that pinned nothing of the module's,
+the app's tree that didn't pass Prettier whole, titles of tests of the arrow keys
 that said otherwise than the tests, the `uses` suite's world with no enricher, and a tap on a
 creature's tab lost as its page loads, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
 
@@ -1609,19 +1627,10 @@ one box for its creatures and nothing changed in what can be set, is done, in
 
 **Found while building Batch 23**
 
-Item 195, a feature's text that says fewer dice than its row's number, is done, in
+Items 195 to 197, a feature's text that says fewer dice than its row's number, a number of dice
+that's worked out, and a casting part's own roll at the level it was cast at, are done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
 
-196. **A number of dice that's worked out can't be rolled from the app:** the 2024 Mirror Image's
-     `(@flags.dnd-players-handbook.mirrorImages)d6kh`, the 2014 Sleep's and Color Spray's, in both
-     releases, and a homebrew `(@item.level)d6` are shown and can't be rolled: the app reads no
-     brackets (`formulaTerms`, `src/utils/formulas.ts:33`), and the module refuses a formula while a
-     number of its dice isn't known (`plannedDice`, `scripts/dice-plan.mjs:970`). Older than this
-     batch. Found planning item 187 (`docs/plans/batch-23/held-roll.md`). In batch 25.
-197. **A casting part's own roll at the level it was cast at:** dnd5e's card rolls 7d8 in all for
-     the 2014 Sleep cast at the 2nd level; the sheet's number stays the spell's own, 5d8. Its level
-     is known only once it's cast. Older than this batch. Found planning item 187
-     (`docs/plans/batch-23/held-roll.md`). In batch 25.
 198. **Five rarer setups of a constant companion's one tab:** each is as 0.62.0 had it, and was left
      by item 189, which mended three others. A renamed Duplicate of an NPC that came from a
      compendium loses its tab to the summon; so does a renamed Duplicate of dnd5e's marked copy,
@@ -1642,29 +1651,10 @@ done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
      fifth, the name in Wild Shape's bar over the tabs, is done, in [CHANGELOG.md](CHANGELOG.md)'s
      v0.64.0-rc. In no batch yet.
 
-Item 201, a key held on a row's own number casting it again and again, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
+Items 201 to 203, a key held on a row's own number casting it again and again, a number alone on its
+own where no spell is held, and a later roll pressed just as its spell ends casting the spell anew,
+are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
 
-202. **"Damage on its own" of a number alone, where no spell is held:** an Unarmed Strike's 1 +
-     Strength, or a flat number of healing, throws no dice. From module 0.63.0 the game makes one on
-     its own, and the app sends a held spell's so, as the 2024 Heroism's temporary hit points; any
-     other, with "Damage on its own" on, is rolled in the app alone and doesn't reach the table,
-     where before batch 23 it was refused. The app can tell a module that takes it only by what the
-     sheet says of a held spell (`madeAlone`, `src/utils/alone-choices.ts`), but it needs no word
-     from the module: it already goes by the module's version for other things (`applyHello`,
-     `src/db/campaign-events.ts`), so it could send a number alone to any from 0.63.0, or have the
-     tray say that it stayed in the app. Found building item 191
-     (`docs/plans/batch-23/later-rolls.md`). In batch 25.
-203. **A later roll pressed within about a second of its spell's end casts the spell anew:** a held
-     spell's later roll that's free only while the spell is held, such as Call Lightning's in Stormy
-     Conditions, goes to the game as any use does. Since v0.64.0-rc the page looks at its sheet
-     again as such a roll is sent, and sends nothing once it has heard that the spell ended. Pressed
-     before it has heard, about a second after the concentration ended in Foundry, up to three on a
-     page at rest, it still casts the spell anew: a slot is spent and the concentration begins
-     again, though its button said that no slot is spent. The app could say with such a use that the
-     spell is held, and the module turn it down where it isn't (its `scripts/command-uses.mjs`),
-     with its next release that changes that script. Found reviewing item 192
-     (`docs/plans/batch-23/later-rolls.md`). In batch 25.
 204. **A row names the first kind alone where its player chooses the kind:** "Necrotic" for the 2024
      Spirit Guardians, as the sheet does. And while nothing goes to the game, as with its Foundry
      closed or "Send to the table" off, such a row's number is rolled in the app as that first kind,
@@ -1679,12 +1669,10 @@ Item 201, a key held on a row's own number casting it again and again, is done, 
      apart; and a cantrip's or a feature's with such dice in two links rolls the whole number from
      each, or, for a feature, from the bigger. That last came with batch 24; the rest is older than
      batch 23. Found joining items 190, 191 and 192. In no batch yet.
-205. **What the reviews of batch 23 left besides:** no e2e check marks dnd5e's copy as the constant
-     companion (`e2e/constant-e2e.mjs`, item 189) or reads a held part's own roll
-     (`e2e/summons-e2e.mjs`, part 8b, item 187). Its two others, the Roll damage button's contrast
-     under the pointer and a cast that said nothing where it wasn't sent, are done, in
-     [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc. It closes with batch 25: the module's own harness
-     holds both ([docs/plans/batch-25/](docs/plans/batch-25/README.md)).
+
+Item 205, what the reviews of batch 23 left besides, is done, in [CHANGELOG.md](CHANGELOG.md)'s
+v0.64.0-rc, but for its two e2e checks, not built, as the module's own harness holds both
+([docs/plans/batch-25/](docs/plans/batch-25/README.md)).
 
 **Found while planning Batch 18**
 
@@ -1733,16 +1721,9 @@ Item 201, a key held on a row's own number casting it again and again, is done, 
 
 **Found while building Batch 18**
 
-210. **Two sentences of the module's documents that app v0.64.0 makes untrue:** its README.md
-     (1488-1489) has Foundry ask the app less "a minute or two after the last page of a campaign in
-     the app closes or goes to the background", and PROTOCOL.md (3389-3391) has the app say `quiet`
-     where no page has asked "for a minute or two": it's a quarter of an hour now
-     (`PLAYERS_PRESENT_FOR`, `src/constants/sending-stone.ts`). No version of the module does
-     anything otherwise for it. To go with the module's next release, as none is made for it alone.
-     In batch 25.
-
-Item 211, a party's side panel and an open journal that didn't say they had lost the app, and a
-companion's tab that went on saying so, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
+Items 210 and 211, two sentences of the module's documents that app v0.64.0 made untrue, and a
+party's side panel and an open journal that didn't say they had lost the app, with a companion's tab
+that went on saying so, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
 
 Item 212, only one of a Gamemaster's open Foundry tabs speaking for the table, left this list on
 2026-12-28, not built: the owner's Gamemaster account can't be logged in to a second time, so it
@@ -1768,53 +1749,11 @@ doesn't come up at their table.
 
 **Found while building Batch 24**
 
-214. **Damage rolled from its card in Foundry is still offered in the app:** what a hit or a use
-     left for the app to roll, rolled from its own card in Foundry meanwhile, goes on being offered
-     by the row, the tray and the toast, and pressed there it's rolled at the table a second time.
-     The module marks such damage as rolled only as it makes the app's own roll of it
-     (`runDamageCommand`, its `scripts/command-uses.mjs`), so it neither turns the second one down
-     nor tells the page of the first. Older than batch 24. Found reviewing item 204, with the real
-     module in the e2e's stand-in Foundry. In batch 25.
-215. **Other buttons whose words are hard to read under the pointer:** in the dark theme, Cast, Use,
-     a check's button and an enchantment's End fall to 4.36 to 1 while the pointer is on them, where
-     4.5 is wanted; and in the light theme an attack's bonus is at 4.16, and at 3.56 under the
-     pointer (worked out from the theme's colors, on a card). A tint that stays, with a ring around
-     it, as damage's buttons have since v0.64.0-rc, would do for the pointer. Older than batch 24.
-     Found building item 205's part of it. In batch 25.
-216. **What batch 24 left besides:** the dice tray's own Roll button, under the chat, rolls again at
-     each repeat of a held Enter; "Ask the table", chosen from the menu of a saving throw or a check
-     in a description, opened before the game stopped taking asks, does nothing and doesn't say so
-     (`ask`, `src/features/sheet/components/character-pane/link-actions.ts`); the 2024 Sorcerous
-     Burst's 1d8 in its text rolls 1d8 at every level, and leaves a hit's damage owed, as its
-     number's dice explode and so aren't taken as the same; the menu of a spell's or a feature's
-     number, while its damage is owed, still offers "Cast with maximum damage", though it then rolls
-     what's owed and casts nothing; and three pages that say a sheet isn't open here, a party's at
-     both seats and a character's at the Gamemaster's, draw a second main landmark, and could share
-     one component with the fourth, a character's at its player's
-     (`src/app/characters/[id]/not-found.tsx`). All are older than batch 24. In batch 25.
-217. **Two quick taps on a creature's picture choose the creature beside it:** where the row over
-     the sheet has no room for its names, the creature chosen is given its name and the one chosen
-     before loses its own, so another stands under the finger as it taps again, or under the mouse
-     of a double click. The sheet's rows take no second tap in the same spot
-     (`src/features/sheet/components/row-roll/use-no-second-tap.ts`), but only where something moved
-     up or down. Older than batch 24. Found reviewing item 167. In batch 25.
-218. **What the last look at batch 24 left:** about fourteen buttons are off while what they sent is
-     on its way, such as Reorder's Save order, Use yours, and a loan's and a transfer's, so that a
-     browser takes focus from them, and someone on a keyboard begins again at the top of the page
-     where it's refused, as they did from a note's Save (read, not tried). Two quick taps on dice in
-     a spell's description that name one of its kinds, while it still owes its damage, roll what's
-     owed and then the description's own dice besides; before, they rolled those twice, and what was
-     owed stayed so. And a menu of kinds that a right-click's menu opens after its row has gone from
-     the sheet stands in the screen's top left corner, where it can still be read and pressed. A new
-     note can be kept twice: where the app's answer to its Save is lost on the way back, and the
-     journal can't be read just then either, the editor says that the text is still there, and Save
-     pressed again keeps another (`create`, `src/features/notes/hooks/use-notes.ts`; so before batch
-     24 too). Enter held on a note's Cancel, on a party's own page, opens the editor again; held in
-     a note's title, it goes on into the note and types blank lines. Both were so before batch 24.
-     And with a phone's words alone made larger, a journal's header may still take a line more as it
-     says "Reconnecting", as the room kept for it goes by the page's own size. Found reviewing
-     batch 24. A new note kept twice is in batch 25; the rest leaves this list with it, as none of
-     it is worth its lines ([docs/plans/batch-25/small-ones.md](docs/plans/batch-25/small-ones.md)).
+Items 214 to 218, damage rolled from its card in Foundry still offered in the app, other buttons
+whose words were hard to read under the pointer, what batch 24 left besides, two quick taps on a
+creature's picture that chose the one beside it, and a new note kept twice, are done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc. What else 218 listed left with it, not built: none of it
+is worth its lines ([docs/plans/batch-25/small-ones.md](docs/plans/batch-25/small-ones.md)).
 
 **Moved from v2.0 on 2026-12-27**
 
@@ -1826,20 +1765,19 @@ doesn't come up at their table.
      dnd5e 6 keeps a card's buttons in the message's own data and the module looks for them in its
      text (its `scripts/chat-data.mjs` and `scripts/prompts.mjs`); without Midi-QOL, special
      ammunition adds nothing to the damage rolled from the app, as the module reads which arrow was
-     shot from dnd5e 5's marks (`ammunitionOf`, `scripts/command-uses.mjs`); the attacks, damage and
-     saves that the app rolls from a card say which card only in the place where dnd5e 5 looks for
-     it, and the module looks for a save's card only there too, so that Damage pressed in Foundry on
-     the card of a critical hit made in the app rolls normal dice (`originatingMessage`, in the
-     module's `scripts/command-uses.mjs`, `scripts/command-rolls.mjs` and `scripts/prompts.mjs`;
-     read on 2026-12-27, and batch 25 mends the attack's); and what the module leaves off there:
-     effects' dice and later dice asked of a player who types in their own, a description's damage
-     and rolls, checks an item or feature makes, and dishes. Midi-QOL's own saves under dnd5e 6 were
-     never tried. The module's runs under dnd5e 6 pass as their stand-ins post dnd5e 5's cards (item
-     186), and none is at 6.1.x yet (item 209), which is what pressing Update in Foundry installs
-     from 5.3.3. Moved here from v2.0 on 2026-12-27, on the owner's word: v1.0 comes with it. It's
-     to be planned toward the end of the week of 2026-12-28; until then its questions stay open,
-     such as whether v1.0 still runs on dnd5e 5 beside it, and which 6.x release it's made for. In
-     batch 26.
+     shot from dnd5e 5's marks (`ammunitionOf`, `scripts/command-uses.mjs`); the damage and saves
+     that the app rolls from a card say which card only in the place where dnd5e 5 looks for it, and
+     the module looks for a save's card only there too (`originatingMessage`, in the module's
+     `scripts/command-uses.mjs`, `scripts/command-rolls.mjs` and `scripts/prompts.mjs`; read on
+     2026-12-27; an attack's says it both ways since batch 25); and what the module leaves off
+     there: effects' dice and later dice asked of a player who types in their own, a description's
+     damage and rolls, checks an item or feature makes, and dishes. Midi-QOL's own saves under dnd5e
+     6 were never tried. The module's runs under dnd5e 6 pass as their stand-ins post dnd5e 5's
+     cards (item 186), and none is at 6.1.x yet (item 209), which is what pressing Update in Foundry
+     installs from 5.3.3. Moved here from v2.0 on 2026-12-27, on the owner's word: v1.0 comes with
+     it. It's to be planned toward the end of the week of 2026-12-28; until then its questions stay
+     open, such as whether v1.0 still runs on dnd5e 5 beside it, and which 6.x release it's made
+     for. In batch 26.
 220. **Dishes under dnd5e 6:** the Magical Recipe Book's dishes, which need dnd5e 5 for now. Moved
      here from v2.0 on 2026-12-27, with item 219. In batch 26.
 
@@ -1849,7 +1787,7 @@ doesn't come up at their table.
      keeps a note's change but its answer is lost on the way back, as on weak Wi-Fi, Save pressed
      again is refused with "It changed while you were editing", though the words kept are the
      player's own (`changeStanding`, `src/db/notes.ts`, as the note's stamp has moved on). Nothing
-     is lost, as the text stays in the editor. A new note's Save is mended in batch 25 (item 218).
+     is lost, as the text stays in the editor. A new note's Save was mended in batch 25 (item 218).
      Older than batch 24. In no batch yet.
 
 ## v1.0
@@ -2202,8 +2140,20 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   usage dialog in Foundry names the slot unraised.
 - Damage on its own from a feature's way that spends a spell slot is rolled, and with Spend on
   spends its slot, at the feature's own level: Use it for a higher one.
-- A way that gives a spell slot back, such as Font of Magic's Regain Spell Slot, is used from the
-  app at its own level: use it in Foundry for a higher one (item 144).
+- With a module before 0.61.0, a way that gives a spell slot back, such as Font of Magic's Regain
+  Spell Slot, is used from the app at its own level: use it in Foundry for a higher one (item 144).
+- With a module before 0.64.0, a roll whose number of dice is worked out, such as the 2024 Mirror
+  Image's or the 2014 Sleep's, is shown with its sum in brackets and can't be rolled from the app.
+- A number of dice over 20, below 0 or not whole, or one that is itself rolled, as in (1d4)d6, is
+  shown and can't be rolled from the app. In a description most dice whose number is worked out are
+  text.
+- A spell's own roll at the level it was last cast at, such as the 2014 Sleep's, is at the spell's
+  own level again once the character uses anything newer, or another module makes a use of theirs. A
+  rest that posts no chat card, or a use of a Wild Shape form's own items, doesn't end it. A
+  homebrew spell without concentration whose casting and dice are two activities has those dice at
+  its own level, whatever slot it was cast with.
+- Where the 2024 Mirror Image's last image falls between the press and the roll, the tray says that
+  it can't be used from Sending Stone.
 - A spell slot's dots can be tapped on the Spells tab, in the Actions tab's Spell slots and on a
   spell-slots favorite; a companion's sheet, a pool of more than nine slots and a pool a module adds
   under a key of its own show the count only.

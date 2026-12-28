@@ -143,6 +143,11 @@ attack or the roll is hidden from its player, as the Gamemaster's private one is
 before its attack by a device whose clock is behind; nor of one made while the Gamemaster's client
 was away. 214a then turns it down: "Not made at the table: it was already rolled in the game".
 
+Changed on 2026-12-28 to match the build: a device's slow clock hides no roll, as Foundry's own
+server has stamped each message's time since 14.352. And where the player's own roll wasn't made, as
+the game didn't pick it up, and the Gamemaster then rolls that damage from the card, the row says
+so, in its use's words, where it went on saying what became of the roll that failed.
+
 What changes in the app:
 
 - `src/utils/table-view.ts`, `toTableMessages` (:113): `damageRolled: true` on those messages
@@ -205,6 +210,9 @@ in `e2e/lanes/lanes.conf:40` grow by a run.
   before the player presses, theirs is made; once turned down, the page doesn't offer it again. And
   the page may stop offering damage the module would still make, where the Gamemaster attacked again
   from that card privately and rolled that attack's damage in public: rare, and not worth code.
+
+Changed on 2026-12-28 to match the build: the page's part was tried in the browser under dnd5e 6
+too, for a critical hit, a private roll and a heal, by a script of the builder's own.
 
 ## Words for the app's documents
 

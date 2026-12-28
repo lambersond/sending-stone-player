@@ -25,6 +25,12 @@ that the app has (`src/utils/roll-reasons.ts:61`): "Not used at the table: that 
 already ended", or "Not made at the table: …" for an attack, its d20 still shown. A part that never
 spends a slot, such as what a spell does as it ends, is still made.
 
+Changed on 2026-12-28 to match the build: a refused attack says so in the tray alone, as a row's
+line only ever tells of uses. And a later part of an at-will or an innate spell is turned down too
+once its spell has ended, though dnd5e would cast it anew for no slot: the module asks only whether
+the part itself is set to spend none, and cast anew it would have begun its concentration again and
+ended a newer one.
+
 **What is said:** `held: true`, new, on an `attack` or a `use` of a part with `heldAt`, only where
 the hello says `features.rolls.heldUses: true`, new too. The refusal is `"concentration"`.
 
