@@ -1271,8 +1271,9 @@ describe('hooks/use-table-rolls', () => {
     it.each([
       ['network', () => Promise.reject(new TypeError('offline')), true],
       ['damaged', () => responding(422, { reason: 'damaged' }), false],
+      ['gone', () => responding(422, { reason: 'gone' }), false],
     ] as const)(
-      "offers an attack's damage again once the app didn't take it (%s), but not as damage already on its way",
+      "offers an attack's damage again once the app didn't take it (%s), but not as damage already on its way, nor of an attack too long ago",
       async (reason, answer, offered) => {
         jest
           .mocked(fetch)
@@ -1340,6 +1341,11 @@ describe('hooks/use-table-rolls', () => {
       [
         'the game says it was rolled in Foundry',
         { status: 'failed', reason: 'not-waiting' },
+        false,
+      ],
+      [
+        'the game can’t find its attack any more, nor will it later',
+        { status: 'failed', reason: 'gone' },
         false,
       ],
       ['the game fetched it and never answered', { status: 'lost' }, false],

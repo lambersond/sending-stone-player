@@ -142,9 +142,11 @@ const MAYBE_MADE: ReadonlySet<string> = new Set([
  * another device; the game never fetched it (`expired`), as the app hands over none that's waited
  * too long; or it failed before any of it was rolled. Never where it may have been made: fetched
  * and never answered for (`lost`), as an answer that comes late still counts; taken with nothing
- * to follow it by; or failed as `MAYBE_MADE` says.
+ * to follow it by; or failed as `MAYBE_MADE` says. Nor where its attack or use isn't found any more
+ * (`gone`), as ten minutes later, or with its card deleted: it would be refused every time.
  */
 export function damageUnmade(state: TableRollState): boolean {
+  if (state.reason === 'gone') return false
   switch (state.status) {
     case 'refused': {
       return state.reason !== 'damaged'
