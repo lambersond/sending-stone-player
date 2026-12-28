@@ -296,7 +296,7 @@ afterEach(() => {
 describe('a spell’s later rolls (ROADMAP item 192)', () => {
   it('leave other rows’ lines there, as they were when each was pressed', async () => {
     const user = player()
-    playing()
+    const posted = playing()
     const spells = [falseLife, hex, wallOfFire()]
     const { rerender } = render(pane({ sheet: caster(spells) }))
     await show(user, 'Spells')
@@ -305,6 +305,9 @@ describe('a spell’s later rolls (ROADMAP item 192)', () => {
 
     await press(user, 'False Life healing, 1d4 + 4')
     await press(user, 'Hex (Bonus Hex Damage) damage, 1d6')
+    // It never spends a slot, so it doesn't count on its spell being held (ROADMAP item 203).
+    await waitFor(() => expect(posted.at(-1)).toMatchObject({ item: 'hex' }))
+    expect(posted.at(-1)).not.toHaveProperty('held')
     const both = [
       ['False Life', undefined],
       ['Hex', 'Bonus Hex Damage'],
