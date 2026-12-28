@@ -415,6 +415,32 @@ describe('what came of a use, under its row (ROADMAP item 190)', () => {
       expect(posted).toHaveLength(1)
     })
 
+    it('says so rather than why its roll here wasn’t made, until the one in Foundry is deleted', async () => {
+      const user = player()
+      answering({ 'req-1': CAST, 'req-2': { status: 'expired' } })
+      const { rerender } = render(told(false))
+      await show(user, 'Spells')
+      await cast(user, HEAL)
+      await waitFor(() => expect(owed()).toBeInTheDocument(), SOON)
+      const notMade = said()
+      expect(notMade).toEqual([
+        [
+          'False Life',
+          expect.stringMatching(
+            / · Not made at the table: .+ didn’t pick it up$/,
+          ),
+        ],
+      ])
+
+      rerender(told(true))
+      expect(owed()).toBeNull()
+      expect(said()).toEqual(ROLLED_THERE)
+
+      rerender(told(false))
+      expect(owed()).toBeInTheDocument()
+      expect(said()).toEqual(notMade)
+    })
+
     it('isn’t what the chat has once it’s rolled here, its dice still in the air', async () => {
       jest.spyOn(NO_DICE_RENDERER, 'useDiceRenderer').mockReturnValue({
         isReady: true,
