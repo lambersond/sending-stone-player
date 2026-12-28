@@ -9,10 +9,11 @@ import {
   POLL_INTERVAL,
 } from '@/constants/polling'
 import { JournalCard } from '@/features/notes/components/journal-card/journal-card'
+import { emptyBook, serveNotes } from '@/mocks/notes-server'
 import { mockNotesView } from '@/mocks/sending-stone'
 import { hanging } from '@/utils/test-utils'
 import type { NoteDraft } from '@/features/notes/types'
-import type { NotesView } from '@/types/notes'
+import type { NoteInput, NotesView } from '@/types/notes'
 
 const mockRefresh = jest.fn()
 jest.mock('next/navigation', () => ({
@@ -81,18 +82,23 @@ const pass = (ms = 0) =>
     await jest.advanceTimersByTimeAsync(ms)
   })
 
-/** Sends a note, Wolves, answered as the server answers it. */
-const createWolves = async (result: {
-  current: ReturnType<typeof useNotes>
-}) => {
+/** A new note, Wolves, as its editor sends it, by the id it has from there. */
+const WOLVES: NoteInput = {
+  id: 'madeAfterAll0001',
+  role: 'entry',
+  title: 'Wolves',
+  body: 'Three.',
+  chapterId: null,
+}
+
+/** Sends a new note, answered as the server answers it. */
+const create = async (
+  result: { current: ReturnType<typeof useNotes> },
+  input = WOLVES,
+) => {
   let answer: unknown
   await act(async () => {
-    answer = await result.current.create({
-      role: 'entry',
-      title: 'Wolves',
-      body: 'Three.',
-      chapterId: null,
-    })
+    answer = await result.current.create(input)
   })
   return answer
 }
@@ -478,7 +484,7 @@ describe('hooks/use-notes', () => {
       })
       const { result } = renderHook(() => useNotes(API, { active: true }))
       await pass()
-      expect(await createWolves(result)).toEqual({
+      expect(await create(result)).toEqual({
         ok: true,
         id: 'madeAfterAll0001',
         stamp: 'w:made.0',
@@ -489,9 +495,12 @@ describe('hooks/use-notes', () => {
     it.each([
       ['wasn’t kept', (view: NotesView) => view],
       [
-        'was there already, as it was sent',
-        (view: NotesView) => view,
-        [wolves],
+        'is there only as another, with the same words',
+        (view: NotesView) => ({
+          ...view,
+          version: view.version + 1,
+          entries: [...view.entries, { ...wolves, id: 'anotherNoteId001' }],
+        }),
       ],
       [
         'holds something else',
@@ -503,24 +512,21 @@ describe('hooks/use-notes', () => {
       ],
     ])(
       'answers that it couldn’t be reached where the note %s',
-      async (_, after, before: (typeof wolves)[] = []) => {
-        const server = serve(
-          { entries: [...mockNotesView().entries, ...before] },
-          async () => {
-            server.view = after(server.view)
-            throw new TypeError('Failed to fetch')
-          },
-        )
+      async (_, after) => {
+        const server = serve({}, async () => {
+          server.view = after(server.view)
+          throw new TypeError('Failed to fetch')
+        })
         const { result } = renderHook(() => useNotes(API, { active: true }))
         await pass()
-        expect(await createWolves(result)).toEqual({
+        expect(await create(result)).toEqual({
           ok: false,
           reason: 'network',
         })
       },
     )
 
-    it('sends a change or a delete answered by nothing again, rather than reading the book first', async () => {
+    it('doesn’t read the book again for a change or a delete answered by nothing', async () => {
       serve({}, () => Promise.reject(new TypeError('Failed to fetch')))
       const { result } = renderHook(() => useNotes(API, { active: true }))
       await pass()
@@ -530,6 +536,147 @@ describe('hooks/use-notes', () => {
         ).resolves.toEqual({ ok: false, reason: 'network' })
       })
       expect(reads()).toHaveLength(1)
+    })
+  })
+
+  describe('a new note saved again, no answer having come to its first Save (ROADMAP item 218)', () => {
+    const { id } = WOLVES
+    const chapter = (title: string): NoteInput => ({
+      id,
+      role: 'chapter',
+      title,
+    })
+
+    /**
+     * The section, over an app that keeps what it's sent, once each of these was saved in turn and
+     * nothing came back, as on a phone whose signal goes once it's sent. `line.lost` has the
+     * methods whose answers are lost from then on.
+     */
+    const savedUnheard = async (...inputs: NoteInput[]) => {
+      const { books, sent } = serveNotes({ [API]: emptyBook() })
+      const served = jest.mocked(fetch).getMockImplementation()!
+      const line = { lost: [] as string[] }
+      jest.mocked(fetch).mockImplementation(async (url, init) => {
+        const answer = await served(url, init)
+        if (line.lost.includes(init?.method ?? 'GET')) {
+          throw new TypeError('Failed to fetch')
+        }
+        return answer
+      })
+      const { result } = renderHook(() => useNotes(API, { active: true }))
+      await pass()
+      line.lost = ['POST', 'GET']
+      for (const input of inputs) {
+        expect(await create(result, input)).toEqual({
+          ok: false,
+          reason: 'network',
+        })
+      }
+      line.lost = []
+      return { book: books[API], sent, line, result }
+    }
+
+    it.each<[string, NoteInput[], NoteInput, object]>([
+      [
+        'a line more',
+        [WOLVES],
+        { ...WOLVES, body: 'Three. Four.' },
+        { title: 'Wolves', body: 'Three. Four.', chapterId: null },
+      ],
+      [
+        'a line more, unheard too, then another',
+        [WOLVES, { ...WOLVES, body: 'Three. Four.' }],
+        { ...WOLVES, body: 'Three. Four. Five.' },
+        { title: 'Wolves', body: 'Three. Four. Five.', chapterId: null },
+      ],
+      [
+        'the rest of a chapter’s title',
+        [chapter('Session')],
+        chapter('Session 1'),
+        { title: 'Session 1' },
+      ],
+    ])(
+      'is kept once, as it was typed last: %s',
+      async (_, unheard, last, change) => {
+        const { book, sent, result } = await savedUnheard(...unheard)
+
+        expect(await create(result, last)).toEqual({
+          ok: true,
+          id,
+          stamp: `w:${id}.1`,
+        })
+        // Changed as any other note is, from the stamp it has.
+        expect(sent.at(-1)).toEqual({
+          url: `${API}/notes/${id}`,
+          method: 'PATCH',
+          body: { ...change, stamp: `w:${id}.0` },
+        })
+        expect([...book.chapters, ...book.entries]).toEqual([
+          expect.objectContaining({ id, ...change }),
+        ])
+      },
+    )
+
+    it('is taken as saved where it says so already, though Foundry trimmed the space it ended in', async () => {
+      const typed = { ...WOLVES, body: 'Three. ' }
+      const { book, sent, result } = await savedUnheard(typed)
+      book.entries[0].body = 'Three.'
+      book.version += 1
+
+      expect(await create(result, typed)).toEqual({
+        ok: true,
+        id,
+        stamp: `w:${id}.0`,
+      })
+      expect(sent.map(({ method }) => method)).toEqual(['POST', 'POST'])
+      expect(book.entries).toHaveLength(1)
+    })
+
+    it('is refused, as a change would be, where another device changed it since, and nothing there is lost', async () => {
+      const { book, sent, result } = await savedUnheard(WOLVES)
+      book.entries[0].body = 'Three. Two more, on the hill.'
+      book.version += 1
+
+      expect(await create(result, { ...WOLVES, body: 'Three. Four.' })).toEqual(
+        { ok: false, reason: 'changed' },
+      )
+      expect(sent.map(({ method }) => method)).toEqual(['POST', 'POST'])
+      expect(book.entries.map(({ body }) => body)).toEqual([
+        'Three. Two more, on the hill.',
+      ])
+    })
+
+    it('couldn’t be reached, rather than was changed by another, where it’s there already but the journal can’t be read; one more Save settles it', async () => {
+      const { book, line, result } = await savedUnheard(WOLVES)
+      const typed = { ...WOLVES, body: 'Three. Four.' }
+      line.lost = ['GET']
+      expect(await create(result, typed)).toEqual({
+        ok: false,
+        reason: 'network',
+      })
+
+      line.lost = []
+      expect(await create(result, typed)).toEqual({
+        ok: true,
+        id,
+        stamp: `w:${id}.1`,
+      })
+      expect(book.entries.map(({ body }) => body)).toEqual(['Three. Four.'])
+    })
+
+    it('is never changed from the stamp of an older read, where the journal can’t be read now', async () => {
+      const { book, sent, line, result } = await savedUnheard(WOLVES)
+      await pass(POLL_INTERVAL)
+      expect(result.current.view?.entries).toHaveLength(1)
+      // The game has made it since, and its stamp is another.
+      book.entries[0].stamp = 'n:0000000000000d'
+      book.version += 1
+      line.lost = ['GET']
+
+      expect(await create(result, { ...WOLVES, body: 'Three. Four.' })).toEqual(
+        { ok: false, reason: 'network' },
+      )
+      expect(sent.map(({ method }) => method)).toEqual(['POST', 'POST'])
     })
   })
 

@@ -925,6 +925,60 @@ describe('db/notes', () => {
       })
     })
 
+    it('makes a note under the id its page gave it (ROADMAP item 218)', async () => {
+      await expect(
+        createNote(thorin, personal, {
+          id: CAVE,
+          role: 'entry',
+          title: 'The goblin cave',
+        }),
+      ).resolves.toEqual({
+        ok: true,
+        id: CAVE,
+        stamp: expect.stringMatching(/^w:[\da-f-]{36}\.0$/),
+      })
+      expect(prismaMock.journalWrite.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({ noteId: CAVE }),
+      })
+    })
+
+    it.each([
+      ['waiting for the game', { writes: [write({ op: 'create' })] }],
+      ['in Foundry', { notes: [mirror()] }],
+    ])(
+      'refuses a second note of one id, 409 changed, and writes nothing: the first is %s (ROADMAP item 218)',
+      async (_, held) => {
+        heldBook(held)
+
+        await expect(
+          createNote(thorin, personal, {
+            id: CAVE,
+            role: 'entry',
+            title: 'The goblin cave',
+            body: '### Loot, and more',
+          }),
+        ).resolves.toEqual({ ok: false, status: 409, reason: 'changed' })
+        expect(prismaMock.$transaction).not.toHaveBeenCalled()
+      },
+    )
+
+    it('keeps one of two sent at once under one id: the second is told 409 changed, never 500 (ROADMAP item 218)', async () => {
+      prismaMock.journalWrite.create
+        .mockResolvedValueOnce({} as any)
+        .mockRejectedValueOnce(taken())
+      const input = { id: CAVE, role: 'entry' as const, title: 'Cave' }
+
+      await expect(
+        Promise.all([
+          createNote(thorin, personal, input),
+          createNote(thorin, personal, input),
+        ]),
+      ).resolves.toEqual([
+        expect.objectContaining({ ok: true, id: CAVE }),
+        { ok: false, status: 409, reason: 'changed' },
+      ])
+    })
+
     it('stores the Gamemaster’s as the Gamemaster’s, a chapter with no body', async () => {
       await createNote(gm, party, { role: 'chapter', title: 'Road to Erebor' })
 

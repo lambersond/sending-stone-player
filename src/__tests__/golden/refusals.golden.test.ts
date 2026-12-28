@@ -619,6 +619,8 @@ describe('notes schemas', () => {
       noteInputSchema,
       { role: 'entry', title: 'Road\nTo' },
     ],
+    // Changed on purpose (item 218), as is the party notes' route below: a new note's id is taken,
+    // but in its shape alone.
     [
       'a note naming its id',
       noteInputSchema,

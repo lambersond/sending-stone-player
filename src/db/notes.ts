@@ -39,6 +39,7 @@ import {
 } from '@/utils/notes/view'
 import type { NoteAnswer, Tx } from './types'
 import type {
+  NoteInput,
   NoteOrder,
   NoteOrderResolve,
   NoteRole,
@@ -410,22 +411,22 @@ function changedOne({ count }: { count: number }) {
 
 /**
  * Add a note or chapter to a book (§8.7): stored at once, whatever Foundry's state, and sent to it
- * when the Gamemaster's game next takes notes. Its id is made here, never taken from the page, and
- * becomes its page's id in Foundry.
+ * when the Gamemaster's game next takes notes. Its id is made in the browser it's written in, or
+ * here for one sent with none, and becomes its page's id in Foundry. One whose id is there already
+ * is refused, and changes nothing: only the browser knows what it sent before, and so whether it
+ * may change what's there (ROADMAP item 218).
  * @returns The note's id and stamp, or why not.
  */
 export async function createNote(
   seat: NotesSeat,
   book: NotesBook,
-  input: {
-    role: NoteRole
-    title: string
-    body?: string
-    chapterId?: string | null
-  },
+  input: NoteInput,
 ): Promise<NoteAnswer> {
   const held = await readBook(book)
   if (!held) return { ok: false, status: 404, reason: 'gone' }
+  if (input.id && (held.notes.has(input.id) || held.writes.has(input.id))) {
+    return { ok: false, status: 409, reason: 'changed' }
+  }
   const refused = await takes(held, seat, { limited: true })
   if (refused) return refused
   const body = input.role === 'entry' ? (input.body ?? '') : ''
@@ -434,7 +435,7 @@ export async function createNote(
   if (misfit) return misfit
   const now = new Date()
   const id = randomUUID()
-  const noteId = newNoteId()
+  const noteId = input.id ?? newNoteId()
   const by = changedBy(held, seat, now)
   return guarded(() =>
     prisma.$transaction(async tx => {

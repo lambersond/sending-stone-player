@@ -12,6 +12,7 @@ import { JournalCard } from '../journal-card/journal-card'
 import { ChapterForm } from './chapter-form'
 import { forgetNotes } from '@/features/notes/hooks/use-notes'
 import { emptyBook, noteChapter, serveNotes } from '@/mocks/notes-server'
+import { NOTE_ID } from '@/utils/note-id'
 import type { DraftChange, NoteDraft } from '@/features/notes/types'
 import type { NoteWriteAnswer } from '@/types/notes'
 
@@ -235,7 +236,11 @@ describe('components/notes/chapter-form', () => {
       expect(server.sent.at(-1)).toEqual({
         url: `${API}/notes`,
         method: 'POST',
-        body: { role: 'chapter', title: 'Session 1' },
+        body: {
+          id: expect.stringMatching(NOTE_ID),
+          role: 'chapter',
+          title: 'Session 1',
+        },
       })
       await waitFor(() =>
         expect(

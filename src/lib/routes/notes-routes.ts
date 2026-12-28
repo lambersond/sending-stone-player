@@ -209,9 +209,9 @@ async function answering(run: () => Promise<Response>): Promise<Response> {
 }
 
 /**
- * Add a note or chapter: 201 Created with its id, made here, and its stamp; 415 for anything but
- * JSON, 413 for too much, 400 for what isn't a note; and for the app's own checks, 409, 422 or 429
- * with why as `{reason}`, the lines of headings with it.
+ * Add a note or chapter: 201 Created with its id and its stamp; 415 for anything but JSON, 413 for
+ * too much, 400 for what isn't a note; and for the app's own checks, 409, 422 or 429 with why as
+ * `{reason}`, the lines of headings with it.
  */
 export async function notesPostResponse(
   request: NextRequest,
