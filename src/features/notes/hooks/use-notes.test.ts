@@ -590,6 +590,18 @@ describe('hooks/use-notes', () => {
         { title: 'Wolves', body: 'Three. Four. Five.', chapterId: null },
       ],
       [
+        'the rest of its title',
+        [{ ...WOLVES, title: 'Wol' }],
+        WOLVES,
+        { title: 'Wolves', body: 'Three.', chapterId: null },
+      ],
+      [
+        'another chapter chosen',
+        [WOLVES],
+        { ...WOLVES, chapterId: 'sessionChapter01' },
+        { title: 'Wolves', body: 'Three.', chapterId: 'sessionChapter01' },
+      ],
+      [
         'the rest of a chapter’s title',
         [chapter('Session')],
         chapter('Session 1'),
@@ -662,6 +674,22 @@ describe('hooks/use-notes', () => {
         stamp: `w:${id}.1`,
       })
       expect(book.entries.map(({ body }) => body)).toEqual(['Three. Four.'])
+    })
+
+    it('is kept as typed last where the change of it went unheard too', async () => {
+      const { book, line, result } = await savedUnheard(WOLVES)
+      line.lost = ['PATCH']
+      expect(await create(result, { ...WOLVES, body: 'Three. Four.' })).toEqual(
+        { ok: false, reason: 'network' },
+      )
+
+      line.lost = []
+      expect(
+        await create(result, { ...WOLVES, body: 'Three. Four. Five.' }),
+      ).toEqual({ ok: true, id, stamp: `w:${id}.1` })
+      expect(book.entries.map(({ body }) => body)).toEqual([
+        'Three. Four. Five.',
+      ])
     })
 
     it('is never changed from the stamp of an older read, where the journal can’t be read now', async () => {
