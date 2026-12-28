@@ -3776,17 +3776,29 @@ describe('a row in a table, as in a list', () => {
           layout={layout}
         />
       )
+      const numbers = ['Flames damage, 2d6', 'Flames (Smolder) damage, 1d6']
+      // What the button says that the dialog of its row's own number's menu ends in.
+      const lastOf = async (item: string) => {
+        fireEvent.contextMenu(screen.getByRole('button', { name: numbers[0] }))
+        await user.click(screen.getByRole('menuitem', { name: item }))
+        const buttons = within(screen.getByRole('dialog')).getAllByRole(
+          'button',
+        )
+        await user.keyboard('{Escape}')
+        return buttons.at(-1)?.textContent
+      }
       const { rerender } = render(tab())
       await user.click(toggle('Flames'))
-      const numbers = ['Flames damage, 2d6', 'Flames (Smolder) damage, 1d6']
       expect(numbers.map(name => menuOf(name))).toEqual([
         ['Cast with maximum damage', 'Cast with damage modified…'],
         ['Use with maximum damage', 'Use with damage modified…'],
       ])
+      expect(await lastOf('Cast with damage modified…')).toBe('Cast')
 
       rerender(tab({ use: 'req-1', damage: flames.tableDamage!.normal }))
       const rolls = ['Roll maximum damage', 'Modify damage…']
       expect(numbers.map(name => menuOf(name))).toEqual([rolls, rolls])
+      expect(await lastOf('Modify damage…')).toBe('Roll')
     },
   )
 
