@@ -50,7 +50,8 @@ export function useDamageRolls(
 } {
   const { open, dialogs } = useDamageMenu()
   const locked = useRollsLocked()
-  // Damage due on an attack made at the table goes on that attack, whatever the switch.
+  // Damage due on an attack or a use made at the table goes on that, whatever the switch, where the
+  // target names it.
   const dueOf = (target: DamageTarget) =>
     target.source && table?.dueFor(target.source)
   // What an attack or a use owes, where its player is to choose its kind.

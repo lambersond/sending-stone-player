@@ -272,6 +272,12 @@ describe('describedRow, what a press does', () => {
       { held: holding('moonbeam', 3) },
     ],
     [
+      'a use, its Cast turned off as it took the last slot,',
+      burningHandsAction(),
+      { item: 'hands', activity: 'handsSave' },
+      { spellbook: book(0, 0), use: { ...USING, castOff: true } },
+    ],
+    [
       'an attack',
       longsword(),
       { item: 'longsword', activity: 'longswordAttack' },

@@ -694,7 +694,9 @@ function kindOf(action: SheetAction): string | undefined {
  * whether a number alone of it goes so; and from item 139 that it goes so with nothing spent where
  * its use's Cast is turned off (`free`).
  * @param numbers - Whether the game makes a number alone of it on its own, as `numberGoes` has it.
- * @param owed - What's used, while a use of it still owes that damage (`owedOf`).
+ * @param owed - What's used, while a use of it still owes that damage (`owedOf`): what its number
+ *   rolls first, as an attack's does, where its Cast is turned off; else what its menu rolls, as
+ *   the number uses it.
  */
 function damageTarget(
   action: SheetAction,
@@ -722,7 +724,7 @@ function damageTarget(
     ...(action.attackId && {
       source: { item: action.id, activity: action.attackId },
     }),
-    ...(owed && { owed }),
+    ...(owed && (free ? { source: owed } : { owed })),
     ...(plan &&
       activity &&
       mayGoAlone(plan, numbers) && {
@@ -882,11 +884,11 @@ export function owedKindMenu(
 
 /**
  * What a damage chip's menu offers, of what dice, where it isn't using its spell or feature:
- * for damage due on an attack, as the game will throw it, a critical hit's dice as it doubled
- * them, its highest only where its formula takes no die away nor explodes one, and only where it
- * may be changed (`modifies`); for damage on its own, as `aloneMenu` has it; else a critical
- * hit's, but for healing, and its dice changed. None where it would offer nothing.
- * @param due - The damage due on its attack, if any.
+ * for damage due on an attack or a use, as the game will throw it, a critical hit's dice as it
+ * doubled them, its highest only where its formula takes no die away nor explodes one, and only
+ * where it may be changed (`modifies`); for damage on its own, as `aloneMenu` has it; else a
+ * critical hit's, but for healing, and its dice changed. None where it would offer nothing.
+ * @param due - The damage due on its attack, or on a use of it, if any.
  * @param alone - Whether it goes to the table on its own.
  */
 export function damageMenuChoices(

@@ -9,12 +9,14 @@ import {
 import userEvent from '@testing-library/user-event'
 import { LAYOUT_KEY } from '../components/actions-layout/use-actions-layout'
 import { CharacterPane } from '../components/character-pane/character-pane'
+import { CAST_OFF_KEY } from '../constants'
 import { ALONE_KEY } from '@/features/rolling/constants'
 import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
 import { usedBy } from '@/mocks/alone'
-import { activityOf } from '@/mocks/later-rolls'
+import { activityOf, dealing, spellOf } from '@/mocks/later-rolls'
 import { DONE_HEAD } from '@/mocks/results'
 import { characterSheet, sheetAction } from '@/mocks/sending-stone'
+import { spellAction } from '@/utils/sheet-actions'
 import { toTableSheet } from '@/utils/table-view'
 import type { CharacterSheet, DamagePreview } from '@/types/sending-stone'
 import type { ComponentProps } from 'react'
@@ -127,6 +129,29 @@ const thorin = characterSheet({
     },
   ],
 })
+
+/** Thorin with one spell alone, a save against damage whose kind he chooses, and so many slots. */
+const bursting = (value: number) => {
+  const burst = spellOf('burst', 'Burst', [
+    activityOf('burstSave', 'Cast', 'save', {
+      ...dealing('1d10', 'Acid or Fire'),
+      save: { ability: 'DEX', dc: 13 },
+    }),
+  ])
+  return characterSheet({
+    actions: [
+      { id: 'action', label: 'Actions', actions: [spellAction(burst)!] },
+    ],
+    spells: [
+      {
+        id: 'spell1',
+        label: '1st Level',
+        slots: { value, max: 2, level: 1 },
+        spells: [burst],
+      },
+    ],
+  })
+}
 
 /** The game, which hits with an attack or makes a use, either owing this: everything posted. */
 const answering = (damage: DamagePreview) => {
@@ -418,6 +443,34 @@ describe('components/character-sheet/action-entry, the kind of damage a row stil
       ).toEqual(['Roll maximum damage'])
     },
   )
+
+  // Its Cast is greyed by the slot it took itself, and its number goes on its own from then, once
+  // what it owes is rolled: before that, it would be rolled twice.
+  it('asks it from the number of a spell cast with the last slot, Cast turned off with none left', async () => {
+    globalThis.localStorage.removeItem(ALONE_KEY)
+    globalThis.localStorage.setItem(CAST_OFF_KEY, 'on')
+    const burst = 'Burst damage, 1d10'
+    const { user, posted, rerender } = await owing(BREATHED, burst, {
+      sheet: bursting(1),
+    })
+    rerender(pane({ sheet: bursting(0) }))
+    expect(button('Burst, DEX saving throw DC 13')).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+
+    await user.click(button(burst))
+    await user.click(screen.getByRole('menuitem', { name: 'Roll Fire damage' }))
+    await waitFor(() => expect(posted).toHaveLength(2))
+    expect(posted[1]).toMatchObject({
+      kind: 'damage',
+      use: 'req-1',
+      types: ['fire'],
+    })
+    await waitFor(() =>
+      expect(button(`${burst}, goes to the table on its own`)).toBeVisible(),
+    )
+  })
 
   it('rolls nothing as the menu is closed, by Escape or a press outside, and it’s still owed', async () => {
     const { user, posted } = await owing(BREATHED, BREATH)

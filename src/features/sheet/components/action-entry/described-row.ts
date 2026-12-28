@@ -137,7 +137,8 @@ function owedPress(
   { target, uses }: ReturnType<typeof viewOf>,
   { damage }: Rows,
 ): DescribedPress | undefined {
-  // An attack's; or a use's, where it's the row's number that uses it.
+  // An attack's, or a use's whose Cast is turned off since; or a use's, where it's the row's number
+  // that uses it.
   const source =
     target?.source ??
     (uses.damage && activity && { item: id, activity: activity.id })
