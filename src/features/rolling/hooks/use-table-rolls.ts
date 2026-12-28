@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BUSY_FOR, BUSY_WAIT } from '@/constants/lifecycle'
 import { NO_DICE } from '@/constants/roll-kinds'
 import {
@@ -25,9 +25,11 @@ import {
   busy,
   damageUnmade,
   dueOf,
+  rolledFromCards,
   rollStates,
 } from '@/features/rolling/utils/roll-states'
 import { useFollow } from '@/hooks/use-follow'
+import { useRolledDamage } from '@/hooks/use-rolled-damage'
 import { useStoredChoice } from '@/hooks/use-stored'
 import { useTableApi, useTableRole } from '@/hooks/use-table-api'
 import { useTableRead } from '@/hooks/use-table-read'
@@ -91,9 +93,12 @@ export function useTableRolls(
   kinds: readonly RollKind[] = [],
   features: readonly RollFeature[] = [],
 ) {
-  const [states, setStates] = useState<ReadonlyMap<string, TableRollState>>(
+  const [own, setStates] = useState<ReadonlyMap<string, TableRollState>>(
     () => new Map(),
   )
+  // With no damage left to roll that was rolled from its card in Foundry (ROADMAP item 214).
+  const rolled = useRolledDamage()
+  const states = useMemo(() => rolledFromCards(own, rolled), [own, rolled])
   const api = useTableApi(characterId)
   const gm = useTableRole() === 'gm'
   const [choice, choose] = useSendChoice(gm)

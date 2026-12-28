@@ -45,7 +45,7 @@ function reasonsOf(role: SeatRole): Record<string, string> {
     gone: 'it can’t be found in the game any more',
     link: `${game} doesn’t find that in its description`,
     secret: 'it’s in a secret part of the description',
-    'not-waiting': 'its damage was rolled in the game',
+    'not-waiting': 'it was already rolled in the game',
     'no-damage': 'no damage follows it',
     damaged: 'its damage is rolled already',
     dice: 'the dice weren’t those the game said',

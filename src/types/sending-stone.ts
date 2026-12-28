@@ -1556,7 +1556,8 @@ export type Dnd5eMessageData = {
     ability?: unknown
   } | null
   item: { name: string | null; type?: string | null } | null
-  activity: { name: string | null; type: string | null } | null
+  /** Its uuid, as sent, never checked: what says which of a card's rolls are its own activity's. */
+  activity: { name: string | null; type: string | null; uuid?: unknown } | null
   /** Armor class is sent only when the Gamemaster shares Gamemaster-only information. */
   targets: Dnd5eTarget[]
   /** For damage rolled from an attack's card: that attack's message. */

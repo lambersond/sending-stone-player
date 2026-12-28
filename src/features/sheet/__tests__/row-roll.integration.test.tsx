@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { LAYOUT_KEY } from '../components/actions-layout/use-actions-layout'
 import { CharacterPane } from '../components/character-pane/character-pane'
 import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
+import { RolledDamageContext } from '@/hooks/use-rolled-damage'
 import { TableApiContext } from '@/hooks/use-table-api'
+import { NO_DICE_RENDERER } from '@/mocks/dice-renderer'
 import { atTheFoot } from '@/mocks/page-foot'
 import { DONE_HEAD } from '@/mocks/results'
 import { characterSheet, sheetAction, sheetSpell } from '@/mocks/sending-stone'
@@ -120,11 +122,12 @@ const FAVORITE: SheetFavorite = {
   img: null,
 }
 
-/** False Life as the game makes it: its healing, as it will roll it, to follow. */
+/** False Life as the game makes it, on its card: its healing, as it will roll it, to follow. */
 const CAST = {
   ...DONE_HEAD,
   visible: true,
   rolls: [],
+  messageId: 'card',
   use: { type: 'heal' },
   damage: {
     critical: false,
@@ -363,6 +366,95 @@ describe('what came of a use, under its row (ROADMAP item 190)', () => {
     expect(said()).toEqual(turnedDown)
     rerender(pane())
     expect(owed()).toBeInTheDocument()
+  })
+
+  describe('whose healing is rolled from its card in Foundry (ROADMAP item 214)', () => {
+    /** The pane, once the page's chat says so, and before, or once that roll is deleted. */
+    const told = (rolled: boolean, props?: Pane) => (
+      <RolledDamageContext value={new Set(rolled ? ['card'] : [])}>
+        {pane(props)}
+      </RolledDamageContext>
+    )
+    const ROLLED_THERE = [
+      ['False Life', 'Cast at the table · healing rolled in the game'],
+    ]
+
+    it('owes it no more, and says so, until that roll is deleted', async () => {
+      const user = player()
+      const posted = answering({ 'req-1': CAST })
+      const typing = {
+        rollFeatures: ['manualDice'],
+        manualDice: { on: true, onChange: jest.fn() },
+      } satisfies Pane
+      const { rerender } = render(told(false, typing))
+      await show(user, 'Spells')
+      await cast(user, HEAL)
+      await waitFor(() => expect(owed()).toBeInTheDocument(), SOON)
+
+      rerender(told(true, typing))
+      expect(owed()).toBeNull()
+      expect(said()).toEqual(ROLLED_THERE)
+
+      rerender(told(false, typing))
+      expect(owed()).toBeInTheDocument()
+      expect(posted).toHaveLength(1)
+    })
+
+    it('is never thrown here by itself, where the page heard of that roll before the use', async () => {
+      const user = player()
+      const posted = answering({ 'req-1': CAST })
+      const { rerender } = render(told(true))
+      await show(user, 'Spells')
+      await cast(user, HEAL)
+      await waitFor(() => expect(said()).toEqual(ROLLED_THERE), SOON)
+      expect(owed()).toBeNull()
+
+      // Nor as that roll is deleted: it's its player's to roll then.
+      rerender(told(false))
+      expect(owed()).toBeInTheDocument()
+      expect(posted).toHaveLength(1)
+    })
+
+    it('isn’t what the chat has once it’s rolled here, its dice still in the air', async () => {
+      jest.spyOn(NO_DICE_RENDERER, 'useDiceRenderer').mockReturnValue({
+        isReady: true,
+        roll: jest.fn(() => new Promise(() => {})),
+      })
+      const user = player()
+      const posted = answering({ 'req-1': CAST })
+      const { rerender } = render(told(false))
+      await show(user, 'Spells')
+      await cast(user, HEAL)
+      await waitFor(() => expect(posted).toHaveLength(2), SOON)
+
+      rerender(told(true))
+      expect(said()).toEqual([['False Life', 'Cast at the table · Rolling…']])
+    })
+
+    it('isn’t owed again once the game has turned it down, even as that roll is deleted', async () => {
+      const user = player()
+      answering({
+        'req-1': CAST,
+        'req-2': { status: 'failed', reason: 'not-waiting' },
+      })
+      const { rerender } = render(told(false))
+      await show(user, 'Spells')
+      await cast(user, HEAL)
+      const turnedDown = [
+        [
+          'False Life',
+          expect.stringMatching(
+            /^\d Temporary Hit Points · Not made at the table: it was already rolled in the game$/,
+          ),
+        ],
+      ]
+      await waitFor(() => expect(said()).toEqual(turnedDown), SOON)
+      for (const rolled of [true, false]) {
+        rerender(told(rolled))
+        expect(owed()).toBeNull()
+        expect(said()).toEqual(turnedDown)
+      }
+    })
   })
 
   it('has a row of its own across the Table layout’s columns', async () => {

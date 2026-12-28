@@ -23,6 +23,7 @@ import type {
   CompanionView,
   TableCombat,
   TableCompanion,
+  TableMessage,
   TableView,
   Connection,
 } from '@/types/table'
@@ -174,6 +175,19 @@ const companionView = (
     rollFeatures: [],
     ...fields,
   })
+
+/** An attack in the page's chat, by its message's id, and whether its damage was rolled. */
+const attackMessage = (id: string, damageRolled?: true): TableMessage => ({
+  id,
+  sentAt: '2026-10-04T19:29:00.000Z',
+  speaker: 'Thorin',
+  side: 'me',
+  whisper: false,
+  kind: 'roll',
+  rolls: [],
+  targets: [],
+  ...(damageRolled && { damageRolled }),
+})
 
 let current: { view: TableView; connection: Connection }
 const showing = (next: TableView) => {
@@ -654,6 +668,50 @@ describe('components/game-table/game-table, with companions', () => {
       expect(panelOf('ash')).not.toBeNull()
       expect(panelOf('birch')).toBeNull()
     })
+  })
+
+  it('offers no damage the chat says was rolled in Foundry, a hidden companion’s or the character’s, until that roll is deleted (ROADMAP item 214)', async () => {
+    const user = userEvent.setup()
+    companionViews.set(BRAKKA.key, companionView(BRAKKA))
+    answers = {
+      'req-1': { ...HIT, messageId: 'bite' },
+      'req-2': { ...HIT, messageId: 'hammer' },
+    }
+    const { rerender } = renderTable(view({ companions: [BRAKKA] }))
+    const button = { name: 'Roll damage' }
+    const hit = async (key: string, attack: string) => {
+      const pane = within(panelOf(key) as HTMLElement)
+      await user.click(pane.getByRole('tab', { name: 'Actions' }))
+      await user.click(pane.getByRole('button', { name: attack }))
+      await pane.findByRole('button', button, { timeout: 3000 })
+      return pane
+    }
+    await user.click(creatureTab('Brakka'))
+    await sheetOf('wolfBrakka')
+    await hit('wolfBrakka', 'Bite attack, +4')
+    await user.click(creatureTab('Thorin'))
+    const thorin = await hit('self', 'Warhammer attack, +4')
+    const chat = (...messages: TableMessage[]) =>
+      poll(view({ companions: [BRAKKA], messages }), rerender)
+    const owes = 'Brakka, damage to roll'
+    expect(creatureTab(/^Brakka/)).toHaveAccessibleName(owes)
+
+    chat(attackMessage('bite', true), attackMessage('hammer'))
+    expect(creatureTab(/^Brakka/)).toHaveAccessibleName('Brakka')
+    expect(thorin.getByRole('button', button)).toBeInTheDocument()
+
+    // The roll of the bite's is deleted in Foundry, and the hammer's rolled.
+    chat(attackMessage('bite'), attackMessage('hammer', true))
+    expect(creatureTab(/^Brakka/)).toHaveAccessibleName(owes)
+    expect(thorin.queryByRole('button', button)).toBeNull()
+    expect(
+      thorin.getByRole('region', { name: 'Your rolls' }),
+    ).toHaveTextContent('At the table: 17 · Hit · damage rolled in the game')
+
+    // Both are older by now than the chat goes back, where another's was rolled.
+    chat(attackMessage('later', true))
+    expect(creatureTab(/^Brakka/)).toHaveAccessibleName(owes)
+    expect(thorin.queryByRole('button', button)).toBeNull()
   })
 
   it('keeps a gone companion’s tab, marked, until it’s chosen and left, then drops it and its pane', async () => {

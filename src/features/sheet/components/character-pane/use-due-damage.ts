@@ -7,15 +7,17 @@ import type { DamageModifiers, SheetDamageRoll } from '@/types/roll'
 /**
  * An attack's or a use's damage, while the game waits for it, rolled for the game, as the game
  * said, as the kind of damage chosen, if any, and changed as the player chose, if they did
- * (`rollDue`): nothing once this page has rolled it, as from the tray while a row's menu asks its
- * kind (ROADMAP item 204); and a damage roll as a row asks for it (`onRollDamage`). A use's
- * damage or healing is rolled as soon as the game says it's due, once; unless its kind is to be
- * chosen first, in the tray or from its row; or, while the player types in their own dice, offered
- * there for them to roll it, rather than asking for their dice by itself; and so too while the pane
- * isn't the one shown (module 0.36.0), whose dice would land over another's, or while its rolls are
- * locked, as a gone companion's are, whose use made before it went may still come back with its
- * damage. Either way only once, so that turning typing off after, or showing the pane, never rolls
- * it by itself.
+ * (`rollDue`): nothing once it's rolled, as from the tray while a row's menu asks its kind (ROADMAP
+ * item 204), or from its card in Foundry (item 214); and a damage roll as a row asks for it
+ * (`onRollDamage`). A use's damage or healing is rolled as soon as the game says it's due, once;
+ * unless its kind is to be chosen first, in the tray or from its row; or, while the player types in
+ * their own dice, offered there for them to roll it, rather than asking for their dice by itself;
+ * and so too while the pane isn't the one shown (module 0.36.0), whose dice would land over
+ * another's, or while its rolls are locked, as a gone companion's are, whose use made before it
+ * went may still come back with its damage; and where it was rolled from its card in Foundry before
+ * this page heard of the use, for them to roll only once that roll is deleted. Either way only
+ * once, so that turning typing off after, showing the pane, or that roll's going, never rolls it by
+ * itself.
  */
 export function useDueDamage({
   table,
@@ -50,10 +52,10 @@ export function useDueDamage({
     for (const [id, state] of table.states) {
       const { name, requestId, damage } = state
       if (!name || state.status !== 'done' || !requestId || !damage) continue
-      if (state.damaged || rolledFor.current.has(requestId)) continue
+      if (rolledFor.current.has(requestId)) continue
       if (choicesOf(damage).length > 0) continue
       rolledFor.current.add(requestId)
-      if (typing || !paneShown || lockedNow.current) {
+      if (state.damaged || typing || !paneShown || lockedNow.current) {
         offerDamage(id)
         continue
       }

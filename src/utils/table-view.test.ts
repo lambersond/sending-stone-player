@@ -2603,3 +2603,77 @@ describe('utils/table-view for hits, misses and saves, from module 0.29.0', () =
     })
   })
 })
+
+/** An activity, as a message names the one it's of. */
+const activity = (uuid: string) => ({ name: null, type: null, uuid })
+
+describe('utils/table-view for damage already rolled (ROADMAP item 214)', () => {
+  const swing = activity('Actor.thorin.Item.sword.Activity.swing')
+  const smite = activity('Actor.thorin.Item.smite.Activity.hit')
+  const card = chatMessage({
+    id: 'card',
+    dnd5e: dnd5e({ messageType: 'usage', activity: swing }),
+  })
+  /** A roll from the card: by its own activity, or by another's, or a formula's, link in it. */
+  const from = (id: string, type: string, by: typeof swing | null = swing) =>
+    chatMessage({
+      id,
+      rolls: [roll()],
+      dnd5e: dnd5e({
+        roll: { type },
+        activity: by,
+        originatingMessage: 'card',
+      }),
+    })
+  const attack = from('attack', 'attack')
+  const nextRay = from('next ray', 'attack')
+  const damage = from('damage', 'damage')
+
+  it.each([
+    ['an attack whose damage was', [card, attack, damage], ['attack']],
+    ['a use whose healing was', [card, from('heal', 'healing')], ['card']],
+    [
+      'the ray that hit alone, of two from one card',
+      [card, attack, nextRay, damage],
+      ['next ray'],
+    ],
+    [
+      'each ray, where each one’s was',
+      [card, attack, damage, nextRay, from('more', 'damage')],
+      ['attack', 'next ray'],
+    ],
+    [
+      'an attack whose card is older than the chat shown',
+      [attack, damage],
+      ['attack'],
+    ],
+    [
+      'Midi-QOL’s card, which holds its own',
+      [{ ...card, rolls: [roll(), part(9, 'slashing')] }],
+      ['card'],
+    ],
+    [
+      'nothing where only an attack and a save were rolled',
+      [card, attack, from('save', 'save')],
+      [],
+    ],
+    [
+      'nothing for another activity’s damage, by a link in the card',
+      [card, attack, from('smite', 'damage', smite)],
+      [],
+    ],
+    [
+      'nothing for a bare formula’s, by a link in a card of no activity',
+      [
+        chatMessage({ id: 'card', dnd5e: dnd5e({ messageType: 'usage' }) }),
+        from('formula', 'damage', null),
+      ],
+      [],
+    ],
+  ])('marks %s', (_, messages, rolled) => {
+    const told = toTableMessages(messages, viewer)
+    expect(
+      told.filter(message => message.damageRolled).map(({ id }) => id),
+    ).toEqual(rolled)
+  })
+})

@@ -103,6 +103,11 @@ export type TableMessage = {
   byGm?: true
   /** A damage or healing card made on its own, for the Gamemaster to apply (module 0.36.0). */
   alone?: true
+  /**
+   * An attack's roll or a use's card whose damage or healing the chat has too, rolled in the app or
+   * from its card in Foundry (ROADMAP item 214): a page that still offers it stops.
+   */
+  damageRolled?: true
 }
 
 /**

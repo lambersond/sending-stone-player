@@ -567,6 +567,11 @@ export type RollRequestView = {
   use?: UseOutcome
   /** For an attack or a use, the dice its damage or healing will throw; null when none follows. */
   damage?: DamagePreview | null
+  /**
+   * For an attack or a use that damage or healing follows, its message in the game's chat, the
+   * attack's roll or the use's card, which says once that's rolled there (ROADMAP item 214).
+   */
+  messageId?: string
   /** For a saving throw the game asked for, whether it succeeded, where its player may know. */
   outcome?: SaveOutcome
   /**
@@ -1419,6 +1424,11 @@ export type TableRollState = Omit<
   modifiers?: DamageModifiers
   /** For an attack or a use, whether its damage has been sent, and may be made by the game. */
   damaged?: boolean
+  /**
+   * For an attack or a use, that its damage, never sent from this page, was rolled from its card in
+   * Foundry (ROADMAP item 214): `damaged` too, as it isn't to roll either.
+   */
+  fromCard?: true
   /**
    * For damage or healing the game waited for, the id at the table of the attack or use it follows
    * (`requestId`), so that a row can say what came of its use (ROADMAP item 190).

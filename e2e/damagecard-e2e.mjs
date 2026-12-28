@@ -8,7 +8,9 @@
 // world's own, halved on a save. Alice's Rapier from her phone, its attack and its damage; then a
 // critical hit, gold on her own bubble; one of her private rolls in Foundry, a whisper, gold and
 // dashed; and a Potion of Healing, a Healing card. Every small text it adds is measured against what
-// it's drawn on, in both themes, at 390 and 768 pixels.
+// it's drawn on, in both themes, at 390 and 768 pixels. Last, the damage of two more hits of hers,
+// rolled from their cards in Foundry instead (item 214): her page, told in the chat, offers the first
+// no more, and says where it was rolled; the second, with no chat sent, is turned down as she asks.
 // MIDI=1 puts the stand-in Midi-QOL workflow in the world (fvtt/midi-fake.mjs), which tags its rolls
 // and writes them on its item card as Midi does: Corvin's dagger on Midi's card; his Serpent Fang's
 // poison as Midi's other damage, a card of its own; Alice's attack and damage on one card, under one
@@ -18,6 +20,8 @@
 // SKEW=027 with MODULE (or MODULE_DIR) set to module 0.27.0, Midi in the world: that module marks
 // no roll, and the app folds by class and damage type alone; Midi's other damage is counted on the
 // main card, its bonus untagged, and a type of the world's own named from its key, the known limits.
+// SKEW=063 with MODULE set to module 0.63.0, plain dnd5e: the page offers the first no more there
+// too, while that module rolls the second at the table again.
 // Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
 // ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { mkdirSync } from 'node:fs'
@@ -28,6 +32,8 @@ import { DND5E5 } from './fvtt/paths.mjs'
 
 // Module 0.27.0, from before the module marked each roll; under Midi, as its rolls are written.
 const SKEW = process.env.SKEW === '027'
+// Module 0.63.0, the last to roll damage again that was rolled from its card on dnd5e's own cards.
+const SKEW063 = process.env.SKEW === '063'
 const MIDI = !!process.env.MIDI || SKEW
 const DND5E = `${DND5E5}/module/dice`
 const GAME = 'https://lonely-mountain.forge-vtt.com'
@@ -772,6 +778,55 @@ for (const scheme of ['light', 'dark']) {
   check(results.length === measured.length && results.length >= 10 && low.length === 0, `in the ${scheme} theme, ${results.length} texts measured, every small one at least 4.5:1 and every total at least 3:1 on what it's drawn on${low.length ? `: ${JSON.stringify(low)}` : ''}`)
 }
 await theme(phone, 'light')
+
+// ---- A hit's damage, rolled from its card in Foundry instead (ROADMAP item 214) ----
+await phone.sheet()
+/**
+ * Alice hits again, and once her tray offers its damage, that's rolled from its card in Foundry.
+ * Answers how many times the hit's damage has been rolled at the table.
+ */
+async function rolledThere() {
+  await forceD20(15)
+  await lunge.click()
+  await picker.waitFor()
+  const { request } = await sent(() => picker.getByRole('button', { name: /^Goblin/ }).click(), 'the attack')
+  await unforce()
+  await phone.tray.getByRole('button', { name: 'Roll damage' }).waitFor()
+  const card = useCard(request.id)
+  if (MIDI) {
+    // Midi's card rolls it into the workflow that waits for it.
+    const workflow = MidiQOL.Workflow.getWorkflow(card.uuid)
+    await workflow.activity.rollDamage(
+      { workflow, midiOptions: { ...workflow.rollOptions, isCritical: false, fastForwardDamage: true, workflowOptions: workflow.workflowOptions } },
+      { configure: false }, { create: false },
+    )
+  } else {
+    // dnd5e reads which card from where its button was pressed (basic-roll.mjs:171-184).
+    const event = { target: { closest: () => ({ dataset: { messageId: card.id } }) } }
+    await card.getAssociatedActivity().rollDamage({ event }, { configure: false })
+  }
+  return () => (MIDI ? [card] : game.messages.contents.filter(m => m.flags?.dnd5e?.originatingMessage === card.id))
+    .flatMap(m => m.rolls).filter(roll => roll instanceof DamageRoll).length
+}
+{
+  const rolls = await rolledThere()
+  await phone.tray.getByRole('status').getByText('Hit · damage rolled in the game').waitFor({ timeout: 15_000 })
+  check(await phone.tray.getByRole('button', { name: 'Roll damage' }).count() === 0 && rolls() === 1,
+    "her hit's damage, rolled from its card in Foundry, is offered no more, and the tray says where it was rolled")
+}
+// With no chat sent, the page isn't told, and it's for the game to turn down.
+settings.set('chatEvents', false)
+{
+  const rolls = await rolledThere()
+  ;({ made } = await sent(() => phone.tray.getByRole('button', { name: 'Roll damage' }).click(), 'the damage'))
+  if (SKEW063) {
+    check(made.status === 'done' && rolls() === 2, 'with no chat sent it is still offered, and module 0.63.0 rolls it at the table again')
+  } else {
+    await phone.tray.getByRole('status').getByText('Not made at the table: it was already rolled in the game').waitFor({ timeout: 15_000 })
+    check(made.status === 'failed' && made.result.reason === 'not-waiting' && rolls() === 1,
+      'with no chat sent it is still offered, and turned down as she asks for it: rolled once at the table')
+  }
+}
 
 console.log('problems:', problems)
 check(problems.filter(p => !p.includes('Failed to load resource')).length === 0, 'no page errors, and the app took everything the module sent')

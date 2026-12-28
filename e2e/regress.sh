@@ -173,9 +173,12 @@ run laterdice 9 DND5E6=1 SHOTS=$O/shots-044
 run laterdice 9 SKEW=042 MODULE=$O/module-0.42.0 SHOTS=$O/shots-044
 run theme 15 SHOTS=$O/shots-026
 # One damage card (module 0.28.0): plain dnd5e, Midi-QOL's card, and module 0.27.0 under Midi.
-run damagecard 31 SHOTS=$O/shots-028
-run damagecard 44 MIDI=1 SHOTS=$O/shots-028
-run damagecard 42 SKEW=027 MODULE=$O/module-0.27.0 SHOTS=$O/shots-028
+# Module 0.64.0 (item 214): last in each, a hit's damage rolled from its card in Foundry, offered no
+# more, and turned down where no chat is sent; and module 0.63.0, plain dnd5e, which rolls it again.
+run damagecard 33 SHOTS=$O/shots-028
+run damagecard 46 MIDI=1 SHOTS=$O/shots-028
+run damagecard 44 SKEW=027 MODULE=$O/module-0.27.0 SHOTS=$O/shots-028
+run damagecard 33 SKEW=063 MODULE=$O/module-0.63.0
 # The feedback round (module 0.29.0): ending concentration, spending charges, Heroic Inspiration,
 # allies and search in the target picker, the tracker's colours, and hits, misses and saves on chat
 # cards; plain dnd5e, Midi-QOL, and module 0.28.0 (no new controls, no new pills).

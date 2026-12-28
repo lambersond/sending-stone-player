@@ -67,8 +67,8 @@ function noteDrawn(draft: ToastDraft, roll: LocalRoll, unseen: boolean) {
  * up on top, as do any rolls whose way to the game ended, or ended otherwise than their toasts
  * said, a toast still showing taking its full time again where it is. A roll that waits for the
  * player, as for its damage to be rolled, keeps its toast until it no longer does: then it goes at
- * once, as its damage is rolled, or else takes its full time from then. Over the cap as toasts pop
- * up, the oldest that doesn't wait for the player goes, never one popping up. Rolls met while
+ * once, as its damage is rolled here, or else takes its full time from then. Over the cap as toasts
+ * pop up, the oldest that doesn't wait for the player goes, never one popping up. Rolls met while
  * toasts are off never pop up; and while they're off none show. A roll the Gamemaster made as the
  * character (#156), which the player didn't make here, pops up only once its way to the game ends,
  * as the game makes it, or doesn't; never one whose way had ended before the page opened. A
@@ -163,7 +163,9 @@ function meet(
   if (waits && !held) {
     draft.shown = draft.shown.with(at, { ...draft.shown[at], until })
   } else if (!waits && held) {
-    const next = state?.damaged ? now + TOAST_FADE : until
+    // Its damage rolled here has a toast of its own; rolled in Foundry, this one says so.
+    const rolledHere = state?.damaged && !state.fromCard
+    const next = rolledHere ? now + TOAST_FADE : until
     draft.shown = draft.shown.with(at, { ...draft.shown[at], until: next })
   }
 }

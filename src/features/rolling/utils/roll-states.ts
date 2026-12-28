@@ -49,6 +49,28 @@ export function rollStates(
   }
 }
 
+/**
+ * The rolls' ways, where damage or healing still to roll here was rolled from its card in Foundry
+ * instead (ROADMAP item 214): it isn't to roll any more (`damaged`), as rolled there (`fromCard`).
+ * What this page sent itself, which the chat has too, isn't that. Made anew of what the chat says
+ * now, so that it's to roll again once that roll is deleted there.
+ * @param rolled - The attacks and uses whose damage the chat says was rolled, by their messages'
+ *   ids.
+ */
+export function rolledFromCards(
+  states: ReadonlyMap<string, TableRollState>,
+  rolled: ReadonlySet<string>,
+): ReadonlyMap<string, TableRollState> {
+  const next = new Map(states)
+  for (const [id, state] of states) {
+    const { damaged, messageId } = state
+    if (!damaged && messageId && rolled.has(messageId)) {
+      next.set(id, { ...state, damaged: true, fromCard: true })
+    }
+  }
+  return next
+}
+
 /** Hit dice the game stopped spending part way, which it made some of, say how many. */
 export function partly(
   state: Pick<TableRollState, 'status' | 'spent'>,
@@ -102,8 +124,10 @@ export function dueOf(
 /**
  * Why damage the game failed may have been made all the same, or was made already: damage that
  * took too long may still be made, and is told so once it is; one that failed with an error may
- * have failed after it was rolled; and damage already rolled for its attack or use, from the app
- * or in Foundry, is refused again, whatever is sent.
+ * have failed after it was rolled; and damage already rolled for its attack or use is refused
+ * again: rolled from the app, whatever is sent; from its card in Foundry, while that roll is in the
+ * chat, or for good with Midi-QOL. Turned down so once, it isn't offered again, even where that
+ * roll is deleted since: a page not told of the roll can't hear that it's gone (ROADMAP item 214).
  */
 const MAYBE_MADE: ReadonlySet<string> = new Set([
   'timeout',
