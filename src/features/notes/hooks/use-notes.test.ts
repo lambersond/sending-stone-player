@@ -526,6 +526,33 @@ describe('hooks/use-notes', () => {
       },
     )
 
+    it('answers that it couldn’t be reached where a chapter is there only as another, with the same title', async () => {
+      const server = serve({}, async () => {
+        const held = server.view
+        server.view = mockNotesView({
+          version: held.version + 1,
+          chapters: [
+            ...held.chapters,
+            {
+              ...held.chapters[0],
+              id: 'anotherChapter01',
+              title: 'Session 9',
+            },
+          ],
+        })
+        throw new TypeError('Failed to fetch')
+      })
+      const { result } = renderHook(() => useNotes(API, { active: true }))
+      await pass()
+      expect(
+        await create(result, {
+          id: 'madeAfterAll0001',
+          role: 'chapter',
+          title: 'Session 9',
+        }),
+      ).toEqual({ ok: false, reason: 'network' })
+    })
+
     it('doesn’t read the book again for a change or a delete answered by nothing', async () => {
       serve({}, () => Promise.reject(new TypeError('Failed to fetch')))
       const { result } = renderHook(() => useNotes(API, { active: true }))

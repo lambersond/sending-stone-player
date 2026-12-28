@@ -358,6 +358,12 @@ describe('rowLinkOf', () => {
         [damage(['2d6', 'cold']), damage(['1d6', 'fire'])],
         [undefined, 'use It or roll 3d6 damage'],
       ],
+      [
+        'the most of them, a die thrown again at its highest counted once',
+        deals(['4d8x4=8', 'Fire']),
+        [damage(['2d8', 'fire']), damage(['1d8x4=8', 'fire'])],
+        ['use It or roll 4d8x4=8 damage', undefined],
+      ],
     ])('is %s', (_name, parts, links, said) => {
       expect(featureOf(parts, links)).toEqual(said)
     })
