@@ -1,11 +1,11 @@
 import { createEvent, fireEvent, renderHook } from '@testing-library/react'
 import { useNoSecondTap } from './use-no-second-tap'
 
-/** An element this far down the window, to be moved, or taken away. */
+/** An element this far down the window, to be moved, down it or across, or taken away. */
 const placed = <T extends HTMLElement>(element: T, top: number) => {
   document.body.append(element)
-  const move = (to: number) => {
-    element.getBoundingClientRect = () => DOMRect.fromRect({ y: to })
+  const move = (to: number, across = 0) => {
+    element.getBoundingClientRect = () => DOMRect.fromRect({ x: across, y: to })
   }
   move(top)
   return { element, move }
@@ -95,6 +95,17 @@ describe('features/sheet/components/row-roll/use-no-second-tap', () => {
     expect(tap(item)).toBe(true)
     item.move(0)
     expect(tap(other)).toBe(false)
+  })
+
+  it('takes none on the next creature’s tab, as the one chosen slides along and it comes there', () => {
+    cast()
+    jest.advanceTimersByTime(5000)
+    const [owl, wolf] = [button(20), button(20)]
+    for (const { element } of [owl, wolf]) element.role = 'tab'
+    expect(tap(owl)).toBe(true)
+    // The one chosen until now has given up its name, and left as much room.
+    owl.move(20, -145)
+    expect(tap(wolf)).toBe(false)
   })
 
   it.each<[string, (item: HTMLElement) => void]>([

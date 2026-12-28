@@ -18,10 +18,14 @@ const tappedOn = (target: Element) =>
   target
 
 /**
- * How far down the window something ends: 0 once it has gone, or where nothing is laid out. Its top
- * wouldn't say, as a side panel's is 0 while it's open too.
+ * Whether something has moved from where its box was, by a pixel or more, down the window or across
+ * it. The box is all 0 once it has gone, or where nothing is laid out. Down goes by its foot, as
+ * its top wouldn't say: a side panel's is 0 while it's open too.
  */
-const footOf = (on: Element) => on.getBoundingClientRect().bottom
+const hasMoved = (on: Element, box: DOMRect) => {
+  const { left, bottom } = on.getBoundingClientRect()
+  return Math.hypot(left - box.left, bottom - box.bottom) >= 1
+}
 
 /**
  * Takes no second tap in one spot, for half a second, where it would meet something else:
@@ -29,6 +33,8 @@ const footOf = (on: Element) => on.getBoundingClientRect().bottom
  *   creatures is chosen from, or a dialog is answered or closed, where what the first was put to
  *   has moved from under it, or gone: another row's spell, which the game would cast, the picker's
  *   own Cast, or the line's own ×.
+ * - After a tab is chosen, where that has slid along as the one chosen until then gave up its name:
+ *   the next one, another creature's or another of the sheet's (ROADMAP item 217).
  * - After the first itself, where that has opened a dialog, which it would answer: with whoever is
  *   under the finger, say, at whom the game would then make the use.
  *
@@ -44,7 +50,7 @@ export function useNoSecondTap(id?: string): void {
   }, [id])
   useEffect(() => {
     let first:
-      | { on: Element; foot: number; x: number; y: number; at: number }
+      | { on: Element; box: DOMRect; x: number; y: number; at: number }
       | undefined
     const tapped = (event: MouseEvent) => {
       const { target, detail, clientX: x, clientY: y } = event
@@ -58,20 +64,21 @@ export function useNoSecondTap(id?: string): void {
         on !== first.on &&
         Math.hypot(x - first.x, y - first.y) < SPOT &&
         // On a dialog the first has opened; or where what that was put to has moved, or gone.
-        (on.matches('dialog') && first.foot > 0
+        (on.matches('dialog') && first.box.bottom > 0
           ? at - first.at < AGAIN
-          : at - moved.current < AGAIN &&
-            Math.abs(footOf(first.on) - first.foot) >= 1)
+          : at - moved.current < AGAIN && hasMoved(first.on, first.box))
       ) {
         event.preventDefault()
         event.stopPropagation()
         return
       }
       // Now, however late it's heard, as the next may have been meant for it too.
-      first = { on, foot: footOf(on), x, y, at: performance.now() }
+      const box = on.getBoundingClientRect()
+      first = { on, box, x, y, at: performance.now() }
       // A line's own button goes as it's pressed, be it × or its roll, and what's beneath moves up;
-      // a menu goes as it's chosen from, and a dialog as it's answered, as by the dice typed in it.
-      if (on.closest('[data-row-roll], [role=menuitem], dialog')) {
+      // a menu goes as it's chosen from, and a dialog as it's answered, as by the dice typed in it;
+      // and a tab slides along as the one chosen until then gives up its name.
+      if (on.closest('[data-row-roll], [role=menuitem], [role=tab], dialog')) {
         moved.current = first.at
       }
     }
