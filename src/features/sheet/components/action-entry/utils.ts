@@ -19,6 +19,7 @@ import {
   alonePlan,
   aloneSelection,
   mayGoAlone,
+  numberGoes,
 } from '@/utils/alone-choices'
 import { rechargeWords } from '@/utils/creature-words'
 import {
@@ -48,7 +49,6 @@ import type {
   TableDamagePlan,
   SheetActivity,
   SheetCast,
-  SheetConcentrationEffect,
   SheetForward,
   SheetSpell,
   SheetSpellSection,
@@ -130,10 +130,11 @@ export function viewOf(
       ? (anchor, modifiers) => using.onUse(action, anchor, modifiers)
       : undefined
   const { activity } = action
+  const numbers = numberGoes(!!rolling?.numbersAlone, held?.get(action.id))
   return {
     healing,
     formula,
-    target: damageTarget(action, healing, off, held?.get(action.id)),
+    target: damageTarget(action, healing, off, numbers),
     types: [
       ...new Set(action.damage.flatMap(part => (part.type ? [part.type] : []))),
     ],
@@ -169,8 +170,8 @@ function chipsOf(action: SheetAction, formula: string, using?: UseActions) {
   const save = !!use && use.type === 'save' && !!action.save
   // An enchant activity is used through a chip of its own, as a utility is, its damage rolled here;
   // and so is one used as it is, from module 0.61.0 of any kind, as Cast. Damage this device sends
-  // on its own, from module 0.36.0, goes so rather than using it; and a number alone the game
-  // wouldn't make so (`madeAlone`) is rolled here, using nothing either.
+  // on its own, from module 0.36.0, goes so rather than using it; and a number alone, where the
+  // game makes none so, as before module 0.63.0, is rolled here, using nothing either.
   const damage =
     !!use &&
     use.type !== 'utility' &&
@@ -673,15 +674,15 @@ function kindOf(action: SheetAction): string | undefined {
  * dice with what Foundry does with them, such as Great Weapon Fighting's 2d6r<=2. Unset when
  * there's none, or a formula is beyond reading, such as one with a function in it. From module
  * 0.36.0, where the game makes it on its own (`mayGoAlone`), its item and activity, its plan, and
- * what the sheet says of its spell while it's held; and from item 139 that it goes so with nothing
- * spent where its use's Cast is turned off (`free`).
- * @param held - What the sheet says of the spell it is, while the character concentrates on it.
+ * whether a number alone of it goes so; and from item 139 that it goes so with nothing spent where
+ * its use's Cast is turned off (`free`).
+ * @param numbers - Whether the game makes a number alone of it on its own, as `numberGoes` has it.
  */
 function damageTarget(
   action: SheetAction,
   healing: boolean,
   free: boolean,
-  held?: SheetConcentrationEffect,
+  numbers: boolean,
 ): DamageTarget | undefined {
   if (action.damage.length === 0) return undefined
   const parts: DamageTarget['parts'] = []
@@ -704,12 +705,12 @@ function damageTarget(
     }),
     ...(plan &&
       activity &&
-      mayGoAlone(plan, held) && {
+      mayGoAlone(plan, numbers) && {
         alone: {
           item: action.id,
           activity,
           plan,
-          ...(held && { held }),
+          ...(numbers && { numbers: true as const }),
           ...(free && { free: true as const }),
         },
         // Its row, for its choices, from module 0.41.0.
@@ -738,7 +739,7 @@ export function againTarget(
     damage,
   }: Pick<ActionRows, 'spellbook' | 'held' | 'damage'>,
 ): DamageTarget | undefined {
-  const { target } = viewOf(spell, { spellbook, held })
+  const { target } = viewOf(spell, { spellbook, held, damage })
   const plan = target?.alone?.plan
   if (!target?.alone || !plan) return target
   const own = { ...target, alone: { ...target.alone, free: true as const } }

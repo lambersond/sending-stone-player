@@ -1182,6 +1182,21 @@ describe('db/campaign-events', () => {
     },
   )
 
+  it('bridge.hello keeps, with what else it does with rolls, that its module makes a number alone on its own, by its version (item 202)', async () => {
+    await apply(
+      parseGameEvent('bridge.hello', {
+        characters: roster,
+        combats: [],
+        module: { id: 'sending-stone', version: '0.63.0' },
+      }) as GameEvent,
+    )
+    expect(prismaMock.campaign.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ rollFeatures: ['numbersAlone'] }),
+      }),
+    )
+  })
+
   it("bridge.hello keeps a sheet's dice its effects add, from module 0.42.0", async () => {
     await apply(
       parseGameEvent('bridge.hello', {

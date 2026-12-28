@@ -28,8 +28,9 @@ import type { SheetDamageRoll, AloneRow } from '@/types/roll'
  * its use would where the player asks and it spends anything; from item 139, free where its Cast is
  * turned off, spending nothing; naming the slot it's given with, where its level is settled
  * already, as a held spell's own is (`againTarget`); and rolled again, where it is, for its spell's
- * row to say what came of it. A number alone the game wouldn't make on its own (`madeAlone`), as
- * where a weapon's other ammunition throws dice and this doesn't, is rolled for the player alone.
+ * row to say what came of it. A number alone, where the game makes none on its own, as before
+ * module 0.63.0, is rolled for the player alone: as where a weapon's other ammunition throws dice
+ * and this doesn't.
  * @param name - What it's of, such as "Longsword".
  * @param alone - Its item and activity, and the game's plan of its dice.
  * @param row - The row it's of, and the spellbook, for its choices; none rolls the row's own plan.
@@ -59,7 +60,7 @@ export function aloneRollOf(
     choice.modifiers,
   )
   delete roll.use
-  if (!madeAlone(damage, alone.held)) return roll
+  if (!madeAlone(damage, !!alone.numbers)) return roll
   // A use's whose Cast is turned off spends nothing (item 139), nor a held spell's rolled again.
   const consume =
     !alone.free &&

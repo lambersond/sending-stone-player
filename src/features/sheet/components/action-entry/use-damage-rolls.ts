@@ -195,6 +195,7 @@ export function useDamageRolls(
       onMenu,
       menuOf,
       goesAlone,
+      numbersAlone: table?.numbersAlone,
       owes: source => !!table?.takes && !!table.dueFor(source),
       asksKind: source => !!toChoose(source),
     },

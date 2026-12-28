@@ -898,6 +898,8 @@ export function useTableRolls(
      */
     aloneChoices:
       kinds.includes('itemDamage') && features.includes('aloneChoices'),
+    /** Whether it makes a number alone, such as an Unarmed Strike's 1 + 3, so (item 202). */
+    numbersAlone: features.includes('numbersAlone'),
     /** Whether the player's switch for damage on its own is on, on this device. */
     aloneOn: alone === 'on',
     setAlone,

@@ -12,7 +12,6 @@ import type {
   WildShapeOutcome,
   CriticalRule,
   TableDamagePlan,
-  SheetConcentrationEffect,
   SheetEffectDie,
   SheetAction,
   SheetSpellSection,
@@ -851,8 +850,7 @@ export type SheetDamageRoll = {
    * or a held spell's own rolled again (items 191 and 192), sent so with nothing spent whatever
    * Damage on its own's switch says, and never sent itself. And `again`: rolled as "Damage again",
    * from beneath its spell's row, which then says what came of it (item 192), nor sent either. And
-   * `held`: what the sheet says of its spell while it's held, which says whether the game makes a
-   * number alone (`madeAlone`), nor sent.
+   * `numbers`: that the game makes a number alone of it so (item 202), nor sent.
    */
   alone?: {
     item: string
@@ -865,7 +863,7 @@ export type SheetDamageRoll = {
     consume?: true
     free?: true
     again?: true
-    held?: SheetConcentrationEffect
+    numbers?: true
   }
 }
 

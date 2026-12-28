@@ -134,6 +134,21 @@ describe('utils/hello-features', () => {
     expect(companionsConstant).toBe(on)
   })
 
+  // Item 202: no flag says it, so it's by the hello's module alone, whatever else the hello says.
+  it.each([
+    ['0.62.0', ['modifiers']],
+    ['0.63.0', ['modifiers', 'numbersAlone']],
+  ])(
+    'keeps of module %s, by its version, whether it makes a number alone on its own: %j',
+    (version, kept) => {
+      const { rollFeatures } = helloCampaignData(
+        { rolls: { enabled: true, kinds: [], reason: null, modifiers: true } },
+        { id: 'sending-stone', version },
+      )
+      expect(rollFeatures).toEqual(kept)
+    },
+  )
+
   it('takes no command kind as a roll, and no move feature while moves are off', () => {
     const data = helloCampaignData({
       rolls: {

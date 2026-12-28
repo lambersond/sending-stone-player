@@ -374,7 +374,7 @@ export type SheetConcentrationEffect = {
    * Of the same spells, whether or not the game can tell the level, which of the spell's activities
    * after its first spend a slot when it isn't held, by id, none for none: held, each is sent as
    * spending none. Such as Wall of Fire's Create Ring, another way to cast it, but not its Damage.
-   * Only a module that sends it makes a number alone on its own (`madeAlone`).
+   * Only a module that makes a number alone on its own sends it (`numberGoes`).
    */
   spendsSlot?: string[]
 }
@@ -677,7 +677,7 @@ export type SheetAction = {
   damage: SheetDamage[]
   /**
    * Its damage on its own, as the game would roll it; null or absent where it can't go alone. A
-   * number alone has one too, though a module before 0.63.0 refuses to make it (`madeAlone`).
+   * number alone has one too, though a module before 0.63.0 refuses to make it (`numberGoes`).
    * Module 0.36.0.
    */
   tableDamage?: TableDamagePlan | null

@@ -22,7 +22,8 @@
 // a spell slot, a Potion of Healing's use, an arrow; the kind menu and typed dice after the picker;
 // the Gamemaster's seat; the app's own refusals; under MIDI=1 Midi-QOL's Bonus Action refusing a
 // spend. Steps 6-8 open the picker first. SKEW=040 with MODULE=module-0.40.0: no choices, the chip
-// rolled at once. Every width in both themes. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs
+// rolled at once. And from module 0.63.0, as its version says (item 202), an Unarmed Strike's damage,
+// a number alone, to the table with no dice. Every width in both themes. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs
 // --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { JSDOM } from 'jsdom'
 import {
@@ -43,7 +44,8 @@ const { id: A } = await newCampaign({ title: TITLE, address: 'ashlands-alone.for
 await foundryWorld({ dice6: DND5E6 })
 const { Activity, HealActivity, SaveActivity, port } = await import('./fvtt/activity5e.mjs')
 // Changed on purpose (round 0.41.0 §8.4): the module's own version.
-game.modules.get('sending-stone').version = SKEW035 ? '0.35.0' : (SKEW040 ? '0.40.0' : '0.41.0')
+// Changed on purpose (item 202): 0.64.0, as from 0.63.0 it makes a number alone.
+game.modules.get('sending-stone').version = SKEW035 ? '0.35.0' : (SKEW040 ? '0.40.0' : '0.64.0')
 manualDice('active')
 // Thorin's player is Trusted, whom Make Manual Rolls is given to out of the box.
 game.users.get('alice').role = 2
@@ -177,6 +179,11 @@ const thorin = character({ id: 'thorin', name: 'Thorin', owners: ['alice'], mods
     {
       id: 'bow', name: 'Longbow', type: 'weapon', system: { properties: ['amm'], quantity: 1, attackType: 'ranged', equipped: true },
       activities: [{ id: 'shot', attack: { ability: 'dex' }, damage: [{ number: 1, denomination: 8, bonus: '@mod', types: ['piercing'] }], labels: { modifier: '+3', damage: [hits('1d8 + 1', 'piercing')] } }],
+    },
+    // Item 202: an Unarmed Strike, whose damage is a number alone.
+    {
+      id: 'fist', name: 'Unarmed Strike', type: 'weapon', system: { properties: [], quantity: 1, attackType: 'melee', equipped: true },
+      activities: [{ id: 'punch', attack: { ability: 'str' }, damage: [{ custom: '1 + @mod', types: ['bludgeoning'] }], labels: { modifier: '+6', damage: [hits('5', 'bludgeoning')] } }],
     },
     { id: 'arrows', name: 'Arrows', type: 'consumable', system: { type: { value: 'ammo' }, quantity: 20, properties: [] }, activities: [] },
     {
@@ -1313,6 +1320,19 @@ if (CHOICES) {
     const { request, made } = await sent(() => longsword.click(), 'the longsword\'s damage alone')
     check(await alice.page.getByRole('dialog').count() === 0 && made.status === 'done' && !['slot', 'attackMode', 'ammunition', 'consume'].some(key => key in request.payload),
       `the Longsword's chip rolls at once, no dialog, naming nothing (${JSON.stringify(request.payload)})`)
+  }
+
+  // 5a. An Unarmed Strike's, a number alone (item 202).
+  {
+    const fist = chip(alice, `Unarmed Strike damage, 5${ALONE}`)
+    await fist.waitFor({ timeout: 10_000 })
+    const { request, made } = await sent(() => fist.click(), "the Unarmed Strike's damage alone")
+    const status = statusOf(alice).filter({ hasText: 'Unarmed Strike' })
+    await status.getByText('At the table: 5 · on its own, for your Gamemaster to apply').waitFor({ timeout: 30_000 })
+    const card = madeFor(request.id)
+    check(rollFeatures().includes('numbersAlone') && request.kind === 'itemDamage' && request.payload.item === 'fist' && same(request.payload.dice, []) && made.status === 'done'
+      && kindOf(card) === 'damage' && card.rolls[0].total === 5 && card.rolls[0].options.type === 'bludgeoning',
+      `the Unarmed Strike's 5, a number alone, goes to the table with no dice, and the tray says so: Foundry's card ${card?.rolls[0].formula} = ${card?.rolls[0].total} ${card?.rolls[0].options.type} (${JSON.stringify(request.payload)})`)
   }
 
   // 5b. The Battleaxe two-handed.

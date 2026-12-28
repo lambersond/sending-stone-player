@@ -107,6 +107,25 @@ const longsword = () =>
     },
   })
 
+/** An Unarmed Strike, as the game sends it: 1 + 3, a critical hit's too, and nothing spent. */
+const unarmedStrike = () => {
+  const { damage, tableDamage } = dealing('1 + 3', 'Bludgeoning')
+  const plan = tableDamage!
+  return sheetAction({
+    id: 'unarmed',
+    name: 'Unarmed Strike',
+    type: 'weapon',
+    toHit: 5,
+    attackId: 'unarmedAttack',
+    damage,
+    tableDamage: {
+      ...plan,
+      critical: { ...plan.normal, critical: true },
+      spends: [],
+    },
+  })
+}
+
 /**
  * A Dart, as the game sends it: thrown, its one mode, so the sheet lists none, spending it as it's
  * thrown.
@@ -647,8 +666,42 @@ describe('components/character-sheet/action-entry, damage on its own’s choices
     })
   })
 
-  // A module before 0.63.0 refuses one, and only of a held spell does the sheet tell them apart.
-  it('rolls a number alone here, casting nothing, where the game may refuse it', async () => {
+  // Item 202: from module 0.63.0, as the campaign says by its hello's version.
+  it('sends a number alone with no dice, asking nothing, where the game makes one', async () => {
+    const user = userEvent.setup()
+    const posted = answering({
+      'req-1': { status: 'done', visible: true, total: 4 },
+    })
+    renderThorin({
+      actions: [unarmedStrike()],
+      features: ['modifiers', 'aloneChoices', 'numbersAlone'],
+    })
+    await showActions()
+
+    await user.click(
+      chip('Unarmed Strike damage, 1 + 3, goes to the table on its own'),
+    )
+    expect(screen.queryByRole('dialog')).toBeNull()
+    await waitFor(() => expect(posted).toHaveLength(1))
+    expect(posted[0]).toEqual({
+      kind: 'itemDamage',
+      item: 'unarmed',
+      activity: 'unarmedAttack',
+      mode: 0,
+      explicit: false,
+      extras: [],
+      dice: [],
+    })
+    const rolls = screen.getByRole('region', { name: 'Your rolls' })
+    await waitFor(() =>
+      expect(rolls).toHaveTextContent(
+        'At the table: 4 · on its own, for your Gamemaster to apply',
+      ),
+    )
+  })
+
+  // A module before 0.63.0 refuses one.
+  it('rolls a number alone here, casting nothing, where the game would refuse it', async () => {
     const user = userEvent.setup()
     const posted = answering()
     renderThorin({ actions: [spellAction(heroism)!] })

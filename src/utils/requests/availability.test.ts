@@ -48,6 +48,8 @@ describe('utils/roll-requests', () => {
         'moreTargets',
         'asIsTargets',
         'areaCheck',
+        'heldUses',
+        'numbersAlone',
       ],
     }
 
@@ -55,8 +57,9 @@ describe('utils/roll-requests', () => {
     // last. Changed on purpose (item 174): from module 0.61.0, the player's targets on a use
     // finished in Foundry, after it.
     // Changed on purpose (item 175): from module 0.61.0, Place area on an area use's card, after
-    // that.
-    it("offers what else the game does with the rolls, a typed roll's effects' dice and rerolls kept, then more targets than a count, then targets on a use finished in Foundry, then an area use's card's Place area, last", () => {
+    // that. Changed on purpose (item 202): from module 0.63.0, a number alone made on its own,
+    // last.
+    it("offers what else the game does with the rolls, a typed roll's effects' dice and rerolls kept, then more targets than a count, then targets on a use finished in Foundry, then an area use's card's Place area, then a number alone on its own, last", () => {
       expect(availableRollFeatures(campaign, NOW)).toEqual([
         'manualDice',
         'companionPrompts',
@@ -65,6 +68,7 @@ describe('utils/roll-requests', () => {
         'moreTargets',
         'asIsTargets',
         'areaCheck',
+        'numbersAlone',
       ])
       expect(
         availableRollFeatures(

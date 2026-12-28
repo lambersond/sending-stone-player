@@ -60,6 +60,8 @@ export type DamageActions = {
    * device sends damage so, the game makes it so, and no attack of its own waits for it.
    */
   goesAlone: (target: DamageTarget) => boolean
+  /** Whether the game makes a number alone, such as an Unarmed Strike's, on its own (item 202). */
+  numbersAlone?: boolean
   /** Whether the game waits for an attack's or a use's damage now, by its item and activity. */
   owes: (source: AttackSource) => boolean
   /**
@@ -146,6 +148,8 @@ export type TableDamage = {
    * nothing spent.
    */
   takesAlone?: boolean
+  /** Whether it makes a number alone, such as an Unarmed Strike's, on its own (item 202). */
+  numbersAlone?: boolean
   /** Whether it takes a spent recharge rolled here, from module 0.36.0. */
   recharges: boolean
   /**

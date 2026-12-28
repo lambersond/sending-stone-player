@@ -4,7 +4,12 @@ import {
   slotPools,
   outOfSlots,
 } from '@/utils/action-groups'
-import { alonePlan, alonePicks, madeAlone } from '@/utils/alone-choices'
+import {
+  alonePlan,
+  alonePicks,
+  madeAlone,
+  numberGoes,
+} from '@/utils/alone-choices'
 import { castIndex, castOf, castAtLevel } from '@/utils/casts'
 import { formulaDice } from '@/utils/formulas'
 import { waitsForInitiative } from '@/utils/initiative'
@@ -539,7 +544,7 @@ function checkSelf(
  * activity, whose damage the game would roll on its own; as a critical hit's only where the game
  * makes one of it; and are its dice those the game said it throws, changed as the player chose,
  * each kind chosen one it offers? None for a number alone, and only where the game makes one
- * (`madeAlone`). Not once only: it follows no attack or use. From module 0.41.0,
+ * (`numberGoes`). Not once only: it follows no attack or use. From module 0.41.0,
  * its choices only where the game sends them for the row and takes them (`slot`, `mode`, `ammo`,
  * `consume`): the slot where the spell has a pool to cast it with and isn't held, one of its pools,
  * with one left where it spends one (`slots`), as from module 0.61.0 a held spell's later part
@@ -547,7 +552,7 @@ function checkSelf(
  * its, with some left where it's spent; spending only where its use spends anything; and its dice
  * those of the plan its choices pick.
  * @param features - What else the campaign's game does with its players' rolls, as its hello said:
- *   its choices only with `aloneChoices`.
+ *   its choices only with `aloneChoices`; a number alone of anything with `numbersAlone`.
  */
 function checkItemDamage(
   input: RollRequestInput,
@@ -576,7 +581,8 @@ function checkItemDamage(
   const held = sheet.concentration?.effects.find(
     ({ item }) => item === action.id,
   )
-  return madeAlone(preview, held) ? checkDamageDice(input, preview) : 'dice'
+  const numbers = numberGoes(features.includes('numbersAlone'), held)
+  return madeAlone(preview, numbers) ? checkDamageDice(input, preview) : 'dice'
 }
 
 /**

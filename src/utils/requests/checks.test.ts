@@ -5364,7 +5364,7 @@ describe("utils/roll-requests, damage on its own of a held spell's later part, f
 })
 
 // Module 0.63.0 (item 191's review): a number alone, as the 2024 Heroism's, made with no dice.
-describe('utils/roll-requests, a number alone on its own, of a held spell', () => {
+describe('utils/roll-requests, a number alone on its own', () => {
   /** Heroism, or as it's given, with what the sheet says of it while it's held, if it is. */
   const heroic = (
     held?: Pick<SheetConcentrationEffect, 'spendsSlot'>,
@@ -5402,6 +5402,24 @@ describe('utils/roll-requests, a number alone on its own, of a held spell', () =
   ])('%s', (_, input, sheet, refusal) => {
     expect(checkAlone(input, sheet)).toBe(refusal)
   })
+
+  // Item 202: a number alone of anything, held or not, where the campaign's game makes one.
+  it.each<[string, RollRequestInput, CharacterSheet, 'dice' | undefined]>([
+    ['takes it with no dice, not held', again(), heroic(), undefined],
+    ['refuses it with one', again(thrown), heroic(), 'dice'],
+    [
+      'refuses no dice where its plan throws one',
+      again(),
+      heroic(undefined, throwing),
+      'dice',
+    ],
+  ])(
+    'where the campaign says its game makes one, %s',
+    (_, input, sheet, refusal) => {
+      const features = ['aloneChoices', 'numbersAlone']
+      expect(checkAlone(input, sheet, features)).toBe(refusal)
+    },
+  )
 })
 
 /** Thorin's spellbook: 1st-level slots `first` of 4, and Pact Magic's at 3rd level, `pact` of 2. */
