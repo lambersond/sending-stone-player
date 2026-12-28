@@ -400,6 +400,32 @@ describe('what came of a use, under its row (ROADMAP item 190)', () => {
       expect(posted).toHaveLength(1)
     })
 
+    it('is neither rolled nor cast again from its number’s menu, opened before that', async () => {
+      const user = player()
+      const posted = answering({ 'req-1': CAST })
+      const typing = {
+        rollFeatures: ['manualDice', 'modifiers'],
+        manualDice: { on: true, onChange: jest.fn() },
+      } satisfies Pane
+      const { rerender } = render(told(false, typing))
+      await show(user, 'Spells')
+      await cast(user, HEAL)
+      await waitFor(() => expect(owed()).toBeInTheDocument(), SOON)
+      await user.pointer({
+        keys: '[MouseRight]',
+        target: screen.getByRole('button', { name: HEAL }),
+      })
+
+      rerender(told(true, typing))
+      await user.click(
+        screen.getByRole('menuitem', { name: 'Roll maximum healing' }),
+      )
+      await act(() => jest.advanceTimersByTimeAsync(2000))
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(posted).toHaveLength(1)
+      expect(said()).toEqual(ROLLED_THERE)
+    })
+
     it('is never thrown here by itself, where the page heard of that roll before the use', async () => {
       const user = player()
       const posted = answering({ 'req-1': CAST })
