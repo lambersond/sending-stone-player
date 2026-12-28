@@ -33,6 +33,7 @@ import {
   ordering,
   overlay,
   rightsFor,
+  sawAsIs,
   stampOf,
   viewOf,
   waiting,
@@ -545,7 +546,7 @@ function changeStanding(
   if (seen?.mirrored && note && foundryOnly(note)) {
     return { ok: false, status: 409, reason: 'foundry-only' }
   }
-  if (stamp !== stampOf(note, write)) {
+  if (!sawAsIs(stamp, note, write)) {
     return { ok: false, status: 409, reason: 'changed' }
   }
   // On its way: waited for, unless it's thought lost. A create is waited for however long, as made
@@ -667,7 +668,7 @@ export async function deleteNote(
     return { ok: false, status: 409, reason: 'chapter' }
   }
   if (!rights.canDelete) return { ok: false, status: 403, reason: 'not-yours' }
-  if (stamp !== stampOf(note, write)) {
+  if (!sawAsIs(stamp, note, write)) {
     return { ok: false, status: 409, reason: 'changed' }
   }
   if (write?.status === 'claimed' && !lost(write)) {

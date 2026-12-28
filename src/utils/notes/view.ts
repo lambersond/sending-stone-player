@@ -123,6 +123,28 @@ export function stampOf(note?: JournalNote, write?: JournalWrite): string {
 }
 
 /**
+ * Whether a page saw a note as it is, by the stamp it sends back: the note's own now, or that of a
+ * change the game has made since, where Foundry still says just what that change wrote (ROADMAP
+ * item 218). A deletion wrote nothing, and what only Foundry can change isn't what the app wrote.
+ */
+export function sawAsIs(
+  stamp: string,
+  note?: JournalNote,
+  write?: JournalWrite,
+): boolean {
+  if (stamp === stampOf(note, write)) return true
+  if (!note || !write || stamp !== `w:${write.id}.${write.seq}`) return false
+  return (
+    write.op !== 'delete' &&
+    !foundryOnly(note) &&
+    note.title === write.title &&
+    note.chapterId === write.chapterId &&
+    // A chapter's own text is Foundry's, never in its change. Foundry trims the text it keeps.
+    (note.role === 'chapter' || note.body.trim() === write.body.trim())
+  )
+}
+
+/**
  * A note as a seat sees it (§8.8): Foundry's version, or the change made here while the module
  * hasn't made it yet, which every seat sees; and where the module didn't take a change, Foundry's
  * version with the seat's own beside it, only to a seat that may change it.

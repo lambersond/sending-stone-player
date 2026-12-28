@@ -7,6 +7,7 @@ import {
   ordering,
   overlay,
   rightsFor,
+  sawAsIs,
   stampOf,
   viewOf,
   waiting,
@@ -21,6 +22,7 @@ import {
 } from '@/mocks/journal-rows'
 import type { NotesSeat } from '@/types/notes'
 import type { HeldBook } from '@/utils/notes/types'
+import type { JournalNote, JournalWrite } from '@prisma/client'
 
 const THORIN = JOURNAL_IDS.thorin
 const VEX = JOURNAL_IDS.vex
@@ -181,6 +183,46 @@ describe('utils/notes/view', () => {
         `n:${REV}`,
       )
       expect(stampOf(undefined, undefined)).toBe('n:')
+    })
+  })
+
+  describe('sawAsIs, from the stamp of a change the game has made since (ROADMAP item 218)', () => {
+    /** Whether it’s so of the cave note, in Foundry as this change wrote it but for these. */
+    const saw = (
+      inFoundry: Partial<JournalNote>,
+      change: Partial<JournalWrite>,
+    ) => {
+      const made = journalWrite({ status: 'made', ...change })
+      const { role, title, body, chapterId } = made
+      const note = mirrorNote({ role, title, body, chapterId, ...inFoundry })
+      return sawAsIs(`w:${W1}.2`, note, made)
+    }
+
+    it.each<[string, Partial<JournalNote>, Partial<JournalWrite>]>([
+      ['what that wrote', {}, {}],
+      ['what that wrote, trimmed', { body: 'Rope.' }, { body: 'Rope. ' }],
+      [
+        'the title that wrote, over a chapter’s own text',
+        { body: 'The road.' },
+        { role: 'chapter', body: '' },
+      ],
+    ])('is so where Foundry has %s', (_, inFoundry, change) => {
+      expect(saw(inFoundry, change)).toBe(true)
+    })
+
+    it.each<[string, Partial<JournalNote>, Partial<JournalWrite>]>([
+      ['another title', { title: 'Goblins' }, {}],
+      ['other text', { body: 'Rope.' }, {}],
+      ['it in another chapter', { chapterId: SESSION }, {}],
+      [
+        'text of its own editor, where that wrote none',
+        { format: 1, body: '' },
+        { body: '' },
+      ],
+      ['it again, where that deleted it', {}, { op: 'delete' }],
+      ['what was changed here once more', {}, { seq: 3 }],
+    ])('isn’t where Foundry has %s', (_, inFoundry, change) => {
+      expect(saw(inFoundry, change)).toBe(false)
     })
   })
 

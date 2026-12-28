@@ -1389,6 +1389,28 @@ describe('db/notes', () => {
       expect(prismaMock.journalWrite.updateMany).not.toHaveBeenCalled()
     })
 
+    it('takes one from the stamp of a change the game has made since, where Foundry still says what that wrote (ROADMAP item 218)', async () => {
+      const made = write({ status: 'made' })
+      const { title, body } = made
+      const from = aChange({ stamp: `w:${W1}.2` })
+
+      heldBook({ notes: [mirror({ title, body })], writes: [made] })
+      await expect(changeNote(thorin, personal, CAVE, from)).resolves.toEqual({
+        ok: true,
+        stamp: `w:${W1}.3`,
+      })
+
+      heldBook({
+        notes: [mirror({ title, body: 'Changed in Foundry.' })],
+        writes: [made],
+      })
+      await expect(changeNote(thorin, personal, CAVE, from)).resolves.toEqual({
+        ok: false,
+        status: 409,
+        reason: 'changed',
+      })
+    })
+
     it('refuses a change while the last is on its way, 409 saving, or the game didn’t take it, 409 conflict', async () => {
       heldBook({ notes: [mirror()], writes: [write({ status: 'claimed' })] })
       await expect(
@@ -1611,6 +1633,28 @@ describe('db/notes', () => {
           title: 'The goblin cave',
           queuedAt: new Date(NOW),
         }),
+      })
+    })
+
+    it('takes one from the stamp of a change the game has made since, where Foundry still says what that wrote (ROADMAP item 218)', async () => {
+      const made = write({ status: 'made' })
+      const { title, body } = made
+      const stamp = `w:${W1}.2`
+
+      heldBook({ notes: [mirror({ title, body })], writes: [made] })
+      await expect(deleteNote(thorin, personal, CAVE, stamp)).resolves.toEqual({
+        ok: true,
+        stamp: `w:${W1}.3`,
+      })
+
+      heldBook({
+        notes: [mirror({ title, body: 'Changed in Foundry.' })],
+        writes: [made],
+      })
+      await expect(deleteNote(thorin, personal, CAVE, stamp)).resolves.toEqual({
+        ok: false,
+        status: 409,
+        reason: 'changed',
       })
     })
 
