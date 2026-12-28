@@ -3004,12 +3004,31 @@ describe('hooks/use-table-rolls', () => {
       })
     })
 
-    it("sends none of them where the game doesn't take them, or from a device that doesn't send", () => {
-      const { result, rerender } = render(['save', 'damage', 'formula'])
-      const asked: LocalAsk = { kind: 'ask', id: 'a1', label: 'Ask', at: 0 }
+    // As where it came to take none while the link's popover stood open (ROADMAP item 216).
+    it.each<[string, RollKind[], boolean, string]>([
+      ['takes no rolls', [], true, 'unavailable'],
+      ['takes none', ['save', 'damage'], true, 'asks-off'],
+      ['isn’t sent this device’s rolls', ['ask'], false, 'not-sending'],
+    ])(
+      'asks nothing of the table while the game %s, and says why',
+      (_, kinds, sending, reason) => {
+        const { result } = render(kinds)
+        const asked: LocalAsk = { kind: 'ask', id: 'a1', label: 'Ask', at: 0 }
+        act(() => result.current.setSending(sending))
+        act(() => result.current.sendAsk(asked, { text: HASH, link: 0 }))
+
+        expect(fetch).not.toHaveBeenCalled()
+        expect(result.current.states.get('a1')).toEqual({
+          status: 'refused',
+          reason,
+        })
+      },
+    )
+
+    it("sends no roll of a description's where the game doesn't take them", () => {
+      const { result } = render(['save', 'damage', 'formula'])
 
       act(() => {
-        result.current.sendAsk(asked, { text: HASH, link: 0 })
         result.current.sendDamage(
           {
             label: 'Flame damage',
@@ -3029,9 +3048,6 @@ describe('hooks/use-table-rolls', () => {
           spent(),
         )
       })
-      rerender({ kinds: ['ask', 'textDamage', 'textRoll'], features: [] })
-      act(() => result.current.setSending(false))
-      act(() => result.current.sendAsk(asked, { text: HASH, link: 0 }))
 
       expect(fetch).not.toHaveBeenCalled()
       expect(result.current.states.size).toBe(0)

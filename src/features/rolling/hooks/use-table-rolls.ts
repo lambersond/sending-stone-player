@@ -774,9 +774,19 @@ export function useTableRolls(
     [],
   )
 
+  /**
+   * Ask the table for a saving throw or check a description calls for, by its link. One that isn't
+   * sent says why, as a use does (`sendUse`): where the game has come to take none while the
+   * popover it's asked from stood open (ROADMAP item 216).
+   */
   const sendAsk = useCallback(
     (asked: LocalAsk, { text, link }: TextLink) => {
-      if (!takes(latest.current, 'ask')) return
+      const { kinds, on } = latest.current
+      const why = untaken('ask', kinds, on)
+      if (why) {
+        refuse(asked.id, {}, why)
+        return
+      }
       start(
         asked.id,
         {
@@ -789,7 +799,7 @@ export function useTableRolls(
         asked.label,
       )
     },
-    [start],
+    [start, refuse],
   )
 
   /**

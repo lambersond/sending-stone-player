@@ -62,7 +62,6 @@ export function linkActions({
       },
     }),
     ask: unlessLocked(({ label, text, link }) => {
-      if (!table.takes('ask')) return
       setDescribed(true)
       command(
         () => logAsk(label),
