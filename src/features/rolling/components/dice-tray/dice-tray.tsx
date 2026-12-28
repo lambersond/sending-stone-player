@@ -122,6 +122,10 @@ export function DiceTray({
           <button
             type='button'
             aria-disabled={empty}
+            // Enter held down repeats, each a press of its own: only the first rolls.
+            onKeyDown={event => {
+              if (event.repeat && event.key === 'Enter') event.preventDefault()
+            }}
             onClick={tray.roll}
             className='h-12 rounded-xl bg-primary px-4 font-semibold text-on-primary transition-colors hover:bg-primary-hover aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-primary'
           >
