@@ -3777,12 +3777,15 @@ describe('a row in a table, as in a list', () => {
         />
       )
       const numbers = ['Flames damage, 2d6', 'Flames (Smolder) damage, 1d6']
-      // What the dialog of its row's own number's menu says is rolled, and its last button.
+      // What its row's own number's menu and that menu's dialog say is rolled, and the dialog's
+      // last button.
       const dialogOf = async (item: string) => {
         fireEvent.contextMenu(screen.getByRole('button', { name: numbers[0] }))
+        const heading = screen.getByRole('menu').getAttribute('aria-label')
         await user.click(screen.getByRole('menuitem', { name: item }))
         const dialog = screen.getByRole('dialog')
         const says = [
+          heading,
           dialog.querySelector('p')?.textContent,
           within(dialog).getAllByRole('button').at(-1)?.textContent,
         ]
@@ -3796,6 +3799,7 @@ describe('a row in a table, as in a list', () => {
         ['Use with maximum damage', 'Use with damage modified…'],
       ])
       expect(await dialogOf('Cast with damage modified…')).toEqual([
+        'Flames damage 2d6',
         'Flames damage: 2d6 Fire',
         'Cast',
       ])
@@ -3811,6 +3815,7 @@ describe('a row in a table, as in a list', () => {
       const rolls = ['Roll maximum damage', 'Modify damage…']
       expect(numbers.map(name => menuOf(name))).toEqual([rolls, rolls])
       expect(await dialogOf('Modify damage…')).toEqual([
+        'Flames damage 4d6',
         'Flames damage: 4d6 Fire',
         'Roll',
       ])

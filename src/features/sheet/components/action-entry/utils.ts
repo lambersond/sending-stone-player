@@ -908,7 +908,14 @@ export function damageMenuChoices(
       diceTakenAway(due.damage) || unmaximizable(due.damage),
     )
     return choices.length > 0
-      ? { parts: game.parts, perDie: game.perDie, choices }
+      ? {
+          // What it owes, as the tray's own menu names it: after a critical hit, or for a spell
+          // cast higher, more dice than its row's.
+          formula: due.damage.rolls.map(roll => roll.formula).join(' + '),
+          parts: game.parts,
+          perDie: game.perDie,
+          choices,
+        }
       : undefined
   }
   if (target.alone?.plan && alone) return aloneMenu(target, modifies)
