@@ -4369,6 +4369,17 @@ describe('Place area on an area use’s card, from module 0.61.0 (item 175)', ()
   })
 })
 
+describe('A roll that counts on its spell being held, from module 0.64.0 (item 203)', () => {
+  it('reads a hello saying an attack or a use may say so, and false for what it cannot', () => {
+    const rolls = { enabled: true, kinds: ['use'], reason: null }
+    const said = (heldUses: unknown) =>
+      helloWith({ rolls: { ...rolls, heldUses } }).features.rolls.heldUses
+    expect(said(true)).toBe(true)
+    expect(said(false)).toBe(false)
+    expect(said('yes')).toBe(false)
+  })
+})
+
 /** A spell its character casts, as read from its spells' list, with these fields. */
 const spellRead = (fields: object) =>
   readSheet(
