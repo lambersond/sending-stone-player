@@ -291,7 +291,7 @@ async function takes(
   if (!held.connected) return { ok: false, status: 409, reason: 'unknown' }
   if (held.book.private) return { ok: false, status: 409, reason: 'private' }
   if (!limited) return
-  // The seat's own changes, by when it made them: made ones count too, kept an hour for it, and
+  // The seat's own changes, by when it made them: made ones count too, as they're kept an hour, and
   // each note's folded changes once. The module's claims and answers touch the rows, not this, so
   // a backlog made at once when the game comes back costs the seat nothing. From module 0.35.0 its
   // orders count with its notes' changes, each group's refolds once.

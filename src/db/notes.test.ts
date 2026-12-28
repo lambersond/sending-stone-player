@@ -1389,7 +1389,7 @@ describe('db/notes', () => {
       expect(prismaMock.journalWrite.updateMany).not.toHaveBeenCalled()
     })
 
-    it('takes one from the stamp of a change the game has made since, where Foundry still says what that wrote (ROADMAP item 218)', async () => {
+    it('takes one from the stamp of a change the game has made since, where Foundry still says what that change wrote (ROADMAP item 218)', async () => {
       const made = write({ status: 'made' })
       const { title, body } = made
       const from = aChange({ stamp: `w:${W1}.2` })
@@ -1636,7 +1636,7 @@ describe('db/notes', () => {
       })
     })
 
-    it('takes one from the stamp of a change the game has made since, where Foundry still says what that wrote (ROADMAP item 218)', async () => {
+    it('takes one from the stamp of a change the game has made since, where Foundry still says what that change wrote (ROADMAP item 218)', async () => {
       const made = write({ status: 'made' })
       const { title, body } = made
       const stamp = `w:${W1}.2`

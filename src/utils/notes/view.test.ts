@@ -199,10 +199,11 @@ describe('utils/notes/view', () => {
     }
 
     it.each<[string, Partial<JournalNote>, Partial<JournalWrite>]>([
-      ['what that wrote', {}, {}],
-      ['what that wrote, trimmed', { body: 'Rope.' }, { body: 'Rope. ' }],
+      ['what that change wrote', {}, {}],
+      ['what it wrote as a new note', {}, { op: 'create', base: null }],
+      ['what it wrote, trimmed', { body: 'Rope.' }, { body: 'Rope. ' }],
       [
-        'the title that wrote, over a chapter’s own text',
+        'the title it wrote, above a chapter’s own text',
         { body: 'The road.' },
         { role: 'chapter', body: '' },
       ],
@@ -213,14 +214,16 @@ describe('utils/notes/view', () => {
     it.each<[string, Partial<JournalNote>, Partial<JournalWrite>]>([
       ['another title', { title: 'Goblins' }, {}],
       ['other text', { body: 'Rope.' }, {}],
+      ['a line more', { body: 'Rope.\n\nTorches.' }, { body: 'Rope.' }],
       ['it in another chapter', { chapterId: SESSION }, {}],
       [
-        'text of its own editor, where that wrote none',
+        'text of its own editor, where that change wrote none',
         { format: 1, body: '' },
         { body: '' },
       ],
-      ['it again, where that deleted it', {}, { op: 'delete' }],
+      ['the note again, which that change deleted', {}, { op: 'delete' }],
       ['what was changed here once more', {}, { seq: 3 }],
+      ['what another change wrote, of the same number', {}, { id: 'another' }],
     ])('isn’t where Foundry has %s', (_, inFoundry, change) => {
       expect(saw(inFoundry, change)).toBe(false)
     })
