@@ -519,6 +519,21 @@ describe('viewOf while Cast is turned off with no slots left', () => {
       expect(view.off.damage).toBe(greyed)
     },
   )
+
+  // Item 216 with it: its last slot's cast still owes that damage, which its number rolls first.
+  it('greys no damage that a use of it still owes, its concentration gone', () => {
+    const view = viewOf(burningHandsAction({ concentration: true }), {
+      spellbook: handsBook(0, 0),
+      use: using(),
+      held: new Map(),
+      damage: rolling({ owes: () => true }),
+    })
+    expect(view.off).toEqual({ save: true, chip: false, damage: false })
+    expect(view.target?.source).toEqual({
+      item: 'hands',
+      activity: 'handsSave',
+    })
+  })
 })
 
 // A number alone goes to the table on its own only where the game makes one (ROADMAP item 202).

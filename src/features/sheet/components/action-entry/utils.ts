@@ -102,8 +102,9 @@ const KINDS: Record<string, string> = {
  * game takes spells and features, which of its chips use it there: its saving throw's and
  * damage's, for an activity that calls for one or deals it, or else one of its own. From item
  * 139, while "Turn off Cast with no slots left" greys one with no slot left, none uses it: those
- * that would are greyed (`off`), and its damage goes on its own with nothing spent (`alone.free`),
- * but a concentration spell's, greyed once the character no longer concentrates on it.
+ * that would are greyed (`off`), and its damage, once no use of it still owes any, goes on its own
+ * with nothing spent (`alone.free`), but a concentration spell's, greyed once the character no
+ * longer concentrates on it.
  */
 export function viewOf(
   action: SheetAction,
@@ -155,7 +156,7 @@ export function viewOf(
     off: {
       save: off && save,
       chip: off && chip,
-      damage: off && concentrationGone(action, held),
+      damage: off && !owed && concentrationGone(action, held),
     },
   }
 }
