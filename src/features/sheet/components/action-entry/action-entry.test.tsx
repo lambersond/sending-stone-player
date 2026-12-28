@@ -1380,11 +1380,12 @@ describe('action-entry: damage on its own and recharges, from module 0.36.0', ()
     expect(
       screen.getByRole('button', { name: 'Roll Holy Symbol: Radiance, 2d6' }),
     ).toBeDisabled()
-    expect(
-      within(rowOf("Thieves' Tools")).getByRole('button', {
-        name: "Thieves' Tools, DC 15 Dexterity (Thieves' Tools) check",
-      }),
-    ).toBeDisabled()
+    const check = within(rowOf("Thieves' Tools")).getByRole('button', {
+      name: "Thieves' Tools, DC 15 Dexterity (Thieves' Tools) check",
+    })
+    expect(check).toBeDisabled()
+    // Nor is it ringed under the pointer (ROADMAP item 215).
+    expect(check.className).not.toContain('hover:')
   })
 
   it('disables the Recharge chip while the pane’s rolls are locked', () => {

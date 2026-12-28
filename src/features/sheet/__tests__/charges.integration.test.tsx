@@ -893,6 +893,8 @@ describe('a Use with nothing left, from module 0.29.0', () => {
     const lucky = useOf('Lucky')
     expect(lucky).toHaveAttribute('aria-disabled', 'true')
     expect(lucky).toHaveAttribute('title', 'None left')
+    // Nor is it ringed under the pointer (ROADMAP item 215).
+    expect(lucky.className).not.toContain('hover:')
     await user.click(lucky)
     expect(posted).toEqual([])
     // With some left, it's used.
