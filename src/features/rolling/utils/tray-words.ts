@@ -236,7 +236,7 @@ function attackOutcome(state: TableRollState): string | undefined {
  * That the damage or healing that follows an attack or a use was rolled from its card in Foundry
  * (ROADMAP item 214): none of what's sent from here, which has words of its own.
  */
-function rolledFromCard({
+export function rolledFromCard({
   damage,
   fromCard,
 }: TableRollState): string | undefined {

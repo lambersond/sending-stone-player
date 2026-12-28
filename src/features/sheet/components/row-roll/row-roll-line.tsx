@@ -31,7 +31,9 @@ import type { RowLine, RowUse } from './types'
  * on a phone, and where its words take more: why something wasn't made, as that's said in full, or
  * the longest of results on a narrow phone. A word too long for it, such as a name typed in
  * Foundry, breaks, so as never to widen the row. No live region, as the toasts and the banner say
- * it aloud. Focus goes to the row's name with ×, and with the button once it's pressed.
+ * it aloud, all but that damage whose roll from here wasn't made was then rolled in Foundry, which
+ * only this and the list of rolls say (ROADMAP item 214). Focus goes to the row's name with ×, and
+ * with the button once it's pressed.
  */
 export function RowRollLine({
   used: { last, part },

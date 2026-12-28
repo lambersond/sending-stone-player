@@ -144,10 +144,10 @@ function isOf(source: AttackSource, action: SheetAction): boolean {
 /**
  * What a row's line says of its use, in the words the tray and the toasts say it in, and no number
  * twice: the use's way to the game; that its dice are in the air; or what they came to, and their
- * own way there. If the game didn't make them, and its damage or healing is then rolled from its
- * card in Foundry, the use's way says so in their place (ROADMAP item 214). Its damage or healing
- * is owed where the tray offers it, and where the game turned down what was rolled of it, as the
- * row's own number then rolls it.
+ * own way there. Where the game surely didn't make them, so that they're still owed, and they're
+ * then rolled from its card in Foundry, the use's way says so in their place (ROADMAP item 214).
+ * Its damage or healing is owed where the tray offers it, and where the game turned down what was
+ * rolled of it, as the row's own number then rolls it.
  * @param role - The seat it's said to.
  * @param creature - The creature the pane is for, where it isn't the character.
  */
