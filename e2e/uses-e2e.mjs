@@ -2969,13 +2969,13 @@ if (!SKEW042) {
 // ---- Font of Magic gives a slot back, by its level and what it costs (v0.61, item 144) ----
 // Sorcery Points its own uses, 4 of 5 left; Regain Spell Slot gives a slot back for points, its most
 // the 5th: dnd5e's `1 + @scaling + floor(@scaling / 3)`, written as the module's harness writes it
-// for the stand-in's bare `@scaling` and its rolls, which take no floor() (feature-slots.mjs), to the
-// same 2, 3, 5 and 6 at the 1st to the 4th, where Thorin's slots end. From module 0.61.0 its row says
-// "Regains a spell slot" and its Use opens the picker with "Slot to regain", the levels it may give
-// back and what each costs, the 2nd chosen, the lowest with a slot used; module 0.59.0 sends no
-// `slotBack`, and its Use gives the 1st back as dnd5e's activity does, full or not, for 2 points.
+// for the stand-in's rolls, which take no floor() (feature-slots.mjs), to the same 2, 3, 5 and 6 at
+// the 1st to the 4th, where Thorin's slots end. From module 0.61.0 its row says "Regains a spell
+// slot" and its Use opens the picker with "Slot to regain", the levels it may give back and what each
+// costs, the 2nd chosen, the lowest with a slot used; module 0.59.0 sends no `slotBack`, and its Use
+// gives the 1st back as dnd5e's activity does, full or not, for 2 points.
 if (!SKEW042) {
-  const FONT_POINTS = '2 + @scaling + min(@scaling, 2) - min(@scaling, 1)'
+  const FONT_POINTS = '1 + @scaling + min(@scaling, 3) - min(@scaling, 2)'
   thorin.items.set('fontOfMagic', new Item5e(thorin, {
     id: 'fontOfMagic', name: 'Font of Magic', type: 'feat', system: { properties: [], uses: { max: 5, spent: 1, recovery: [{ period: 'lr' }] } },
     activities: [{
