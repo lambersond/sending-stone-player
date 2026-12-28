@@ -11,6 +11,7 @@ import {
   tableUseItems,
 } from '../description-link/utils'
 import { askBlocked, tableUseHint } from './utils'
+import { ROLL_HOVERS, ROLL_TINTS } from '@/features/rolling/constants'
 import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
 import { useRollsLocked } from '@/hooks/use-rolls-locked'
 import { checkTitle } from '@/utils/description-links'
@@ -109,7 +110,8 @@ export function CheckChip({
         onClick={event => open(event.currentTarget)}
         className={clsx(
           chip,
-          'bg-primary/10 text-primary-text transition-colors hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary/10',
+          ROLL_TINTS.use,
+          locked ? 'cursor-not-allowed opacity-50' : ROLL_HOVERS.use,
         )}
       >
         {content}

@@ -1,6 +1,8 @@
 'use client'
 
+import clsx from 'clsx'
 import { RollButton } from '@/features/rolling/components/roll-button/roll-button'
+import { ROLL_HOVERS, ROLL_TINTS } from '@/features/rolling/constants'
 import { formatModifier } from '@/utils/format-modifier'
 import type { RollActions } from '@/features/rolling/types'
 import type { RollSource } from '@/types/roll'
@@ -22,7 +24,11 @@ export function AttackChip({
       target={{ label: `${name} attack`, modifier: toHit, mode: 0, source }}
       {...d20}
       label={`${name} attack, ${formatModifier(toHit)}`}
-      className='shrink-0 rounded-lg bg-attack/15 px-2 py-1 text-sm font-bold text-attack tabular-nums transition-colors hover:bg-attack/25'
+      className={clsx(
+        'shrink-0 rounded-lg px-2 py-1 text-sm font-bold tabular-nums',
+        ROLL_TINTS.attack,
+        ROLL_HOVERS.attack,
+      )}
     >
       {formatModifier(toHit)}
     </RollButton>

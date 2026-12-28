@@ -327,7 +327,7 @@ describe('components/character-sheet/actions-tab', () => {
     )
     expect(
       screen.getByRole('button', { name: 'Warhammer attack, +7' }),
-    ).toHaveClass('text-attack')
+    ).toHaveClass('text-attack-text')
     expect(
       screen.getByRole('button', { name: 'Warhammer damage, 1d8 + 4' }),
     ).toHaveClass('text-damage')

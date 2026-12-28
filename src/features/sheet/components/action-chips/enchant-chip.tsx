@@ -1,11 +1,13 @@
 'use client'
 
+import clsx from 'clsx'
 import { allApplied } from '../../utils/enchantments'
 import { EndButton } from '../enchantments/end-button'
 import { useEnchanting } from '../enchantments/use-enchanting'
 import { EnchantSwitch } from './enchant-switch'
 import { PlainUseChip } from './plain-use-chip'
 import { profileName } from './utils'
+import { ROLL_HOVERS, ROLL_TINTS } from '@/features/rolling/constants'
 import type { UsePress } from '../action-entry/types'
 import type {
   SheetAction,
@@ -59,7 +61,11 @@ export function EnchantChip({
         }}
         source={{ item: action.id, activity: action.activity.id }}
         onEnd={onEnd}
-        className='shrink-0 rounded-lg bg-primary/10 px-2 py-1 text-sm font-semibold text-primary-text transition-colors hover:bg-primary/20'
+        className={clsx(
+          'shrink-0 rounded-lg px-2 py-1 text-sm font-semibold',
+          ROLL_TINTS.use,
+          ROLL_HOVERS.use,
+        )}
       />
     )
   }

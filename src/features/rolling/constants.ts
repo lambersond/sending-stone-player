@@ -66,17 +66,22 @@ export const AGAIN_WORDS: Record<
  */
 export const LEFT_WORDS = 'left to the game'
 
-/** Damage and healing to roll: its words in its color, on a tint of it. */
-export const DAMAGE_TINTS = {
+/** What a row rolls, or what uses it: its words in its color, on a tint of it. */
+export const ROLL_TINTS = {
+  attack: 'bg-attack/15 text-attack-text',
   damage: 'bg-damage/15 text-damage',
   healing: 'bg-primary/10 text-primary-text',
+  use: 'bg-primary/10 text-primary-text',
 }
 
 /**
- * The same under the pointer, where a press rolls it: ringed in its color, on the tint it had, as a
- * deeper one leaves its words short of WCAG AA in one theme or both (ROADMAP item 205).
+ * The same under the pointer, where a press does something: ringed in its color, on the tint it
+ * had, as a deeper one leaves its words short of WCAG AA in one theme or both (ROADMAP items 205
+ * and 215).
  */
-export const DAMAGE_HOVERS = {
+export const ROLL_HOVERS = {
+  attack: 'hover:ring-1 hover:ring-attack',
   damage: 'hover:ring-1 hover:ring-damage',
   healing: 'hover:ring-1 hover:ring-primary',
+  use: 'hover:ring-1 hover:ring-primary',
 }

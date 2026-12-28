@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import { HeartPulse, Swords } from 'lucide-react'
 import { useDamageMenu } from '../damage-menu/use-damage-menu'
 import { RollButton } from '../roll-button/roll-button'
-import { DAMAGE_HOVERS, DAMAGE_TINTS } from '@/features/rolling/constants'
+import { ROLL_HOVERS, ROLL_TINTS } from '@/features/rolling/constants'
 import { choicesOf, damageRollOf } from '@/features/rolling/utils/damage-due'
 import { useRollsLocked } from '@/hooks/use-rolls-locked'
 import {
@@ -19,8 +19,8 @@ import type { DamageModifiers, TableRollState } from '@/types/roll'
  * their words to read as clearly.
  */
 const DAMAGE_BUTTONS = {
-  damage: clsx(DAMAGE_TINTS.damage, DAMAGE_HOVERS.damage),
-  healing: clsx(DAMAGE_TINTS.healing, DAMAGE_HOVERS.healing),
+  damage: clsx(ROLL_TINTS.damage, ROLL_HOVERS.damage),
+  healing: clsx(ROLL_TINTS.healing, ROLL_HOVERS.healing),
   damageOnTint: 'bg-card text-damage ring-1 ring-damage/40 hover:ring-damage',
   healingOnTint:
     'bg-card text-primary ring-1 ring-primary/40 hover:ring-primary',

@@ -2,7 +2,7 @@
 
 import clsx from 'clsx'
 import { RollButton } from '@/features/rolling/components/roll-button/roll-button'
-import { DAMAGE_HOVERS, DAMAGE_TINTS } from '@/features/rolling/constants'
+import { ROLL_HOVERS, ROLL_TINTS } from '@/features/rolling/constants'
 import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
 import type {
   DamageActions,
@@ -51,11 +51,11 @@ export function DamageChip({
   const kind = healing ? 'healing' : 'damage'
   const chip = clsx(
     'max-w-36 shrink-0 truncate rounded-lg px-2 py-1 text-sm font-semibold tabular-nums',
-    DAMAGE_TINTS[kind],
+    ROLL_TINTS[kind],
   )
   const alone = !!target && damage.goesAlone(target)
   const label = `${name} ${kind}${again ? ' again' : ''}, ${formula}${alone ? ', goes to the table on its own' : ''}`
-  const hover = DAMAGE_HOVERS[kind]
+  const hover = ROLL_HOVERS[kind]
   if (turnedOff) {
     return (
       <button
