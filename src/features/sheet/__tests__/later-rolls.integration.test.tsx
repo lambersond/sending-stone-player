@@ -305,7 +305,8 @@ describe('a spell’s later rolls (ROADMAP item 192)', () => {
 
     await press(user, 'False Life healing, 1d4 + 4')
     await press(user, 'Hex (Bonus Hex Damage) damage, 1d6')
-    // It never spends a slot, so it doesn't count on its spell being held (ROADMAP item 203).
+    // Hex isn't held, so this part, though it spends no slot, doesn't say that it counts on that
+    // (ROADMAP item 203).
     await waitFor(() => expect(posted.at(-1)).toMatchObject({ item: 'hex' }))
     expect(posted.at(-1)).not.toHaveProperty('held')
     const both = [

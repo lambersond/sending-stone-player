@@ -3777,15 +3777,17 @@ describe('a row in a table, as in a list', () => {
         />
       )
       const numbers = ['Flames damage, 2d6', 'Flames (Smolder) damage, 1d6']
-      // What the button says that the dialog of its row's own number's menu ends in.
-      const lastOf = async (item: string) => {
+      // What the dialog of its row's own number's menu says is rolled, and its last button.
+      const dialogOf = async (item: string) => {
         fireEvent.contextMenu(screen.getByRole('button', { name: numbers[0] }))
         await user.click(screen.getByRole('menuitem', { name: item }))
-        const buttons = within(screen.getByRole('dialog')).getAllByRole(
-          'button',
-        )
+        const dialog = screen.getByRole('dialog')
+        const says = [
+          dialog.querySelector('p')?.textContent,
+          within(dialog).getAllByRole('button').at(-1)?.textContent,
+        ]
         await user.keyboard('{Escape}')
-        return buttons.at(-1)?.textContent
+        return says
       }
       const { rerender } = render(tab())
       await user.click(toggle('Flames'))
@@ -3793,12 +3795,25 @@ describe('a row in a table, as in a list', () => {
         ['Cast with maximum damage', 'Cast with damage modified…'],
         ['Use with maximum damage', 'Use with damage modified…'],
       ])
-      expect(await lastOf('Cast with damage modified…')).toBe('Cast')
+      expect(await dialogOf('Cast with damage modified…')).toEqual([
+        'Flames damage: 2d6 Fire',
+        'Cast',
+      ])
 
-      rerender(tab({ use: 'req-1', damage: flames.tableDamage!.normal }))
+      // Cast higher, it owes more dice than its row's, its kind not to choose, as while they type
+      // in their own dice.
+      rerender(
+        tab({
+          use: 'req-1',
+          damage: dealing('4d6', 'Fire').tableDamage!.normal,
+        }),
+      )
       const rolls = ['Roll maximum damage', 'Modify damage…']
       expect(numbers.map(name => menuOf(name))).toEqual([rolls, rolls])
-      expect(await lastOf('Modify damage…')).toBe('Roll')
+      expect(await dialogOf('Modify damage…')).toEqual([
+        'Flames damage: 4d6 Fire',
+        'Roll',
+      ])
     },
   )
 

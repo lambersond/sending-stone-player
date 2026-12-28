@@ -127,7 +127,8 @@ export function ModifyDamage({
               </button>
             </div>
             <p className='text-xs text-text-secondary'>
-              Such as for a spell cast at a higher level.
+              Such as for a spell cast at a higher level, unless they’re counted
+              above already.
             </p>
           </fieldset>
 
