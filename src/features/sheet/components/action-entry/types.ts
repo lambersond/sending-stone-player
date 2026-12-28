@@ -28,12 +28,14 @@ import type {
 import type { ReactNode, RefObject } from 'react'
 
 /**
- * An action's damage or healing, ready to roll, with its formula as dnd5e shows it; and from module
- * 0.41.0 the row it's of, for damage on its own's choices.
+ * An action's damage or healing, ready to roll, with its formula as dnd5e shows it; from module
+ * 0.41.0 the row it's of, for damage on its own's choices; and what's used, while a use of it still
+ * owes that damage at the table, for its menu to change the dice owed (ROADMAP item 216).
  */
 export type DamageTarget = SheetDamageRoll & {
   formula: string
   action?: SheetAction
+  owed?: AttackSource
 }
 
 export type DamageActions = {

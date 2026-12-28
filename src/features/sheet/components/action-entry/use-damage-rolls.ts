@@ -166,14 +166,18 @@ export function useDamageRolls(
   }
   const onMenu: DamageActions['onMenu'] = (anchor, target, point, use) => {
     if (use) {
+      const { owed } = target
       const changed: RollChoice[] = damageChanges(target.parts)
-      if (!table?.modifies || changed.length === 0) return
+      // What a use of it still owes is changed as the game will throw it: more dice than its row's,
+      // where it was cast higher (ROADMAP item 216).
+      const menu = owed
+        ? menuOf({ ...target, source: owed })
+        : { ...subjectOf(target), parts: target.parts, choices: changed }
+      if (!table?.modifies || !menu || menu.choices.length === 0) return
       open(
         anchor,
         {
-          ...subjectOf(target),
-          parts: target.parts,
-          choices: changed,
+          ...menu,
           verb: use.verb,
           onChoose: ({ modifiers }) => use.onUse(modifiers),
         },

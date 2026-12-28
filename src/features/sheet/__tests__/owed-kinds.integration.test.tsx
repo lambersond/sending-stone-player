@@ -355,6 +355,70 @@ describe('components/character-sheet/action-entry, the kind of damage a row stil
     })
   })
 
+  // ROADMAP item 216: cast higher, a use owes more dice than its row's number says.
+  it.each([
+    [
+      BREATH,
+      owed('2d10', [2, 10], ['Acid', 'Fire']),
+      'damage',
+      ['Breath Weapon damage: 2d10', 'Breath Weapon 3d10', 'Roll Fire damage'],
+      'fire',
+    ],
+    [
+      PRAYER,
+      owed('2d8 + 3', [2, 8], ['Healing', 'Vitality'], { healing: true }),
+      'healing',
+      [
+        'Prayer (Mend) healing: 2d8 + 3',
+        'Prayer (Mend) 3d8 + 3',
+        'Roll Vitality',
+      ],
+      'vitality',
+    ],
+  ])(
+    'changes the dice that a use owes, from the menu of %s, not its row’s',
+    async (name, damage, kind, [dice, title, item], type) => {
+      const { user, posted } = await owing(damage, name)
+
+      fireEvent.contextMenu(button(name))
+      await user.click(
+        screen.getByRole('menuitem', { name: `Modify ${kind}…` }),
+      )
+      const dialog = screen.getByRole('dialog', { name: `Modify ${kind}` })
+      expect(dialog).toHaveTextContent(dice)
+      await user.click(
+        within(dialog).getByRole('button', { name: 'One die more' }),
+      )
+      await user.click(within(dialog).getByRole('button', { name: 'Roll' }))
+
+      const menu = screen.getByRole('menu', { name: title })
+      await user.click(within(menu).getByRole('menuitem', { name: item }))
+      await waitFor(() => expect(posted).toHaveLength(2))
+      expect(posted[1]).toMatchObject({
+        use: 'req-1',
+        types: [type],
+        modifiers: { extra: 1 },
+      })
+    },
+  )
+
+  it.each([
+    ['dice only the game can read', '(1 + 1)d10', false],
+    ['a number alone', '7', true],
+  ])(
+    'offers only the highest of %s that a use owes, whatever dice its row has',
+    async (_name, formula, plannable) => {
+      const damage = owed(formula, [1, 10], ['Acid', 'Fire'], { plannable })
+      damage.rolls[0].dice = []
+      await owing(damage, BREATH)
+
+      fireEvent.contextMenu(button(BREATH))
+      expect(
+        screen.getAllByRole('menuitem').map(({ textContent }) => textContent),
+      ).toEqual(['Roll maximum damage'])
+    },
+  )
+
   it('rolls nothing as the menu is closed, by Escape or a press outside, and it’s still owed', async () => {
     const { user, posted } = await owing(BREATHED, BREATH)
 
@@ -385,6 +449,22 @@ describe('components/character-sheet/action-entry, the kind of damage a row stil
     expect(posted).toHaveLength(2)
     expect(tray()).toHaveTextContent(/Acid/)
     expect(tray()).not.toHaveTextContent(/Fire/)
+  })
+
+  it('uses nothing again once the tray has rolled it, the dialog of its number’s menu still open', async () => {
+    const { posted } = await owing(BREATHED, BREATH)
+    fireEvent.contextMenu(button(BREATH))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Modify damage…' }))
+
+    fireEvent.click(button('Roll Acid damage'))
+    await waitFor(() => expect(posted).toHaveLength(2))
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Roll' }),
+    )
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Roll Fire damage' }))
+
+    await act(() => jest.advanceTimersByTimeAsync(2000))
+    expect(posted).toHaveLength(2)
   })
 
   it('rolls nothing once the pane’s rolls are locked, whose buttons ask nothing', async () => {

@@ -131,11 +131,11 @@ export function viewOf(
       ? (anchor, modifiers) => using.onUse(action, anchor, modifiers)
       : undefined
   const numbers = numberGoes(!!rolling?.numbersAlone, held?.get(action.id))
-  const { asksKind, verb } = owedOf(action, rolling)
+  const { asksKind, verb, owed } = owedOf(action, rolling)
   return {
     healing,
     formula,
-    target: damageTarget(action, healing, off, numbers),
+    target: damageTarget(action, healing, off, numbers, owed),
     types: [
       ...new Set(action.damage.flatMap(part => (part.type ? [part.type] : []))),
     ],
@@ -163,14 +163,17 @@ export function viewOf(
 /**
  * Whether an action's chips ask which kind first of what a use of it still owes at the table
  * (ROADMAP item 204); and what its damage's menu calls using it, such as "Cast": nothing while that
- * damage is owed, which is rolled then, with nothing cast or used (item 216).
+ * damage is owed, which is rolled then, with nothing cast or used (item 216), and what's used is
+ * named instead (`owed`).
  */
 function owedOf(action: SheetAction, rolling?: DamageActions) {
   const { id: item, activity } = action
   const source = activity && { item, activity: activity.id }
+  const owed = source && rolling?.owes(source) ? source : undefined
   return {
     asksKind: !!source && !!rolling?.asksKind(source),
-    verb: source && rolling?.owes(source) ? undefined : verbOf(action),
+    verb: owed ? undefined : verbOf(action),
+    owed,
   }
 }
 
@@ -691,12 +694,14 @@ function kindOf(action: SheetAction): string | undefined {
  * whether a number alone of it goes so; and from item 139 that it goes so with nothing spent where
  * its use's Cast is turned off (`free`).
  * @param numbers - Whether the game makes a number alone of it on its own, as `numberGoes` has it.
+ * @param owed - What's used, while a use of it still owes that damage (`owedOf`).
  */
 function damageTarget(
   action: SheetAction,
   healing: boolean,
   free: boolean,
   numbers: boolean,
+  owed: DamageTarget['owed'],
 ): DamageTarget | undefined {
   if (action.damage.length === 0) return undefined
   const parts: DamageTarget['parts'] = []
@@ -717,6 +722,7 @@ function damageTarget(
     ...(action.attackId && {
       source: { item: action.id, activity: action.attackId },
     }),
+    ...(owed && { owed }),
     ...(plan &&
       activity &&
       mayGoAlone(plan, numbers) && {
