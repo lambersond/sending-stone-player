@@ -1425,8 +1425,8 @@ export type TableRollState = Omit<
   /** For an attack or a use, whether its damage has been sent, and may be made by the game. */
   damaged?: boolean
   /**
-   * For an attack or a use, that its damage, never sent from this page, was rolled from its card in
-   * Foundry (ROADMAP item 214): `damaged` too, as it isn't to roll either.
+   * For an attack or a use, that its damage, while still to roll here, was rolled from its card in
+   * Foundry (ROADMAP item 214): `damaged` too, as it isn't to roll any more.
    */
   fromCard?: true
   /**
