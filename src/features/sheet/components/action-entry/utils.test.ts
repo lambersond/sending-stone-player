@@ -462,6 +462,17 @@ describe('viewOf while Cast is turned off with no slots left', () => {
     expect(view.off.chip).toBe(true)
   })
 
+  // Item 204 with it: its last slot spent, and the kind of the damage it owes still to choose.
+  it('says of no chip it greys that it opens a menu, its damage’s kind still to choose', () => {
+    const damage = rolling({ owes: () => true, asksKind: () => true })
+    const [greyed, castable] = [handsBook(0, 0), handsBook(0, 1)].map(
+      spellbook =>
+        viewOf(burningHandsAction(), { spellbook, use: using(), damage }),
+    )
+    expect(greyed.asksKind).toBe(false)
+    expect(castable.asksKind).toBe(true)
+  })
+
   // Item 174 with it: a spell finished from its card in Foundry greys as any other, its row still
   // saying who finishes it.
   it('greys the Cast of a spell finished from its card, its row saying both', () => {
