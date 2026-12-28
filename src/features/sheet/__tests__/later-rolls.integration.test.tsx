@@ -931,7 +931,7 @@ describe('a held spell’s later roll, pressed before its spell ended (ROADMAP i
     [
       'attack',
       'attack, +5',
-      /Storm Call \(Bolt\) attackd20 \d+ \+5Not made at the table: /,
+      /Storm Call \(Bolt\) attackd20 \d+ \+5( · Natural (20|1))?Not made at the table: /,
       [],
     ],
   ])(
