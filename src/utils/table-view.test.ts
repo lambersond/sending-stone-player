@@ -2653,6 +2653,11 @@ describe('utils/table-view for damage already rolled (ROADMAP item 214)', () => 
       ['card'],
     ],
     [
+      'nothing for Midi-QOL’s card while it holds its attack alone',
+      [{ ...card, rolls: [roll()] }],
+      [],
+    ],
+    [
       'nothing where only an attack and a save were rolled',
       [card, attack, from('save', 'save')],
       [],
