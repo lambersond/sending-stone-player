@@ -619,7 +619,7 @@ async function saveChange(
     ...content,
   }
   if (write) {
-    // Made, and kept only for the limit: it becomes this change.
+    // Made: it becomes this change.
     changedOne(
       await tx.journalWrite.updateMany({
         where: { id: write.id, seq: write.seq, status: 'made' },

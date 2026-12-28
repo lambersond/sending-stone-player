@@ -28,7 +28,7 @@ import type { JournalNote, JournalOrder, JournalWrite } from '@prisma/client'
 // shown of them. Server-side: a group's stamp is a node:crypto digest. Prisma's rows are read here
 // for their types alone.
 
-/** A change to a note that still means something: one not yet made. */
+/** A change to a note that waits or was refused: one not yet made. */
 export function waiting(
   write: JournalWrite | undefined,
 ): write is WaitingWrite {
