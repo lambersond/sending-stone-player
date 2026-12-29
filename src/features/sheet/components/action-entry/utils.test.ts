@@ -534,6 +534,34 @@ describe('viewOf while Cast is turned off with no slots left', () => {
       activity: 'handsSave',
     })
   })
+
+  // Nor a hit's, which is the attack's own: a row that attacks has no use.
+  it.each([
+    ['greys no damage that a hit still owes', true, false],
+    ['greys the damage of an attack that owes none', false, true],
+  ])('%s, its concentration gone', (_name, owes, greyed) => {
+    const hands = { item: 'hands', activity: 'handsAttack' }
+    const view = viewOf(
+      burningHandsAction({
+        concentration: true,
+        toHit: 5,
+        attackId: 'handsAttack',
+        activity: null,
+        save: null,
+      }),
+      {
+        spellbook: handsBook(0, 0),
+        use: using(),
+        held: new Map(),
+        damage: rolling({
+          owes: ({ item, activity }) =>
+            owes && item === hands.item && activity === hands.activity,
+        }),
+      },
+    )
+    expect(view.off).toEqual({ save: false, chip: false, damage: greyed })
+    expect(view.target?.source).toEqual(hands)
+  })
 })
 
 // A number alone goes to the table on its own only where the game makes one (ROADMAP item 202).

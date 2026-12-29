@@ -18,8 +18,8 @@ import type {
  * with its damage changed; or while a use of it still owes that, both roll it. Where it will go to
  * the table on its own, from module 0.36.0, it looks the same, but its name says so; and that it's
  * a held spell's own rolled again, where it is (`again`). From item 139, a concentration spell's is
- * greyed, doing nothing, where "Turn off Cast with no slots left" greys its Cast, no use of it
- * still owes any and the character no longer concentrates on it (`turnedOff`).
+ * greyed, doing nothing, where "Turn off Cast with no slots left" greys its Cast, no attack or use
+ * of it still owes any and the character no longer concentrates on it (`turnedOff`).
  */
 export function DamageChip({
   name,
