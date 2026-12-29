@@ -12,9 +12,9 @@ full when work on it starts. Open questions stay with their version until then. 
 gain items from feedback or bugs. Done work moves to [CHANGELOG.md](CHANGELOG.md), under its
 version.
 
-Released: module v0.63.0 and its app, with v0.62.0, v0.61.0, v0.60.0, v0.59.0, v0.58.0, v0.57.0,
-v0.56.0, v0.55.0, v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0, v0.46.0,
-v0.45.0 and v0.44.0 before it.
+Released: module v0.64.0 and its app, with v0.63.0, v0.62.0, v0.61.0, v0.60.0, v0.59.0, v0.58.0,
+v0.57.0, v0.56.0, v0.55.0, v0.54.0, v0.53.0, v0.52.0, v0.51.0, v0.50.0, v0.49.0, v0.48.0, v0.47.0,
+v0.46.0, v0.45.0 and v0.44.0 before it.
 
 ## v0.46 (released, to check at the table)
 
@@ -880,18 +880,20 @@ app's alone, made with the module Foundry has; 3, 4 and 5 are made with module 0
    come, open Configure Magical Cookbook, then have the Gamemaster's game send the sheet: the book
    closes, and Enter opens the cog.
 
-## v0.64 (release candidate)
+## v0.64 (released, to check at the table)
 
-Built: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc entry, the first two stages of
-batch 18 and the fixes of batches 24 and 25. Batch 25 gives it a module release, 0.64.0. The app
-goes live first and works with the module that Foundry has; what needs the new one says so there.
-Before the module is tagged, one spell is cast in Foundry and one line run in its console, which
-only reads the chat log ([worked-out-dice.md](docs/plans/batch-25/worked-out-dice.md), "What only
-the owner's Foundry can show"). A page left open from before has to be loaded again once. To go
-back, deploy the version before, then load every open page again, as one left open goes on asking
-every second; the module can go back alone. No column or setting changes, and nothing is stored in
-another form. It runs at the table for a while, as every version before it did, but it isn't the
-last before v1.0: since 2026-12-27, v1.0 comes with dnd5e 6 (batch 26).
+Released on 2026-12-29: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0 entry, the first
+two stages of batch 18 and the fixes of batches 24 and 25. Batch 25 gives it its module release,
+0.64.0. The app works with an older module too; what needs the new one says so there. One check in
+Foundry was to come before the tag, and what it showed isn't written down yet: one spell is cast,
+and one line run in the console, which only reads the newest chat message
+([worked-out-dice.md](docs/plans/batch-25/worked-out-dice.md), "What only the owner's Foundry can
+show"). Should it show otherwise, item 197 comes out again in a 0.64.1. A page left open from before
+has to be loaded again once. To go back, deploy the version before, then load every open page again,
+as one left open goes on asking every second; the module can go back alone. No column or setting
+changes, and nothing is stored in another form. It runs at the table for a while, as every version
+before it did, but it isn't the last before v1.0: since 2026-12-27, v1.0 comes with dnd5e 6
+(batch 26).
 
 **To check at the table, on its first evening** (built and tested in Chromium against stand-ins
 only: never on the live site, with a real Foundry or on a real phone), with whatever dnd5e and
@@ -1020,11 +1022,11 @@ items 175 and 176 on 2026-12-15, so the batches left were to come 19, 20 and the
 allows. On 2026-12-21, on the owner's word, 22 was set, the fix-ups found building 19 and 20, to be
 built next; 18 waited on the owner's calls. Item 188 joined 22 that day, and item 194 on 2026-12-23,
 each on the owner's word. That day too, with 22 released, 23 was set on the owner's word, to be
-built next, ahead of 18. On 2026-12-26, with v0.64.0-rc merged, 24 was set on the owner's word, the
-leftovers players notice most, and what was v1.x's item 4 moved into it. On 2026-12-27, with 24
-merged, the owner had v1.0 come with dnd5e 6: what was v2.0's list is batch 26, to be planned toward
-the end of the week of 2026-12-28. 25 was set that day too, the fixes that take both the app and the
-module, to be built first, from 2026-12-28.
+built next, ahead of 18. On 2026-12-26, with 18's first two stages merged, 24 was set on the owner's
+word, the leftovers players notice most, and what was v1.x's item 4 moved into it. On 2026-12-27,
+with 24 merged, the owner had v1.0 come with dnd5e 6: what was v2.0's list is batch 26, to be
+planned toward the end of the week of 2026-12-28. 25 was set that day too, the fixes that take both
+the app and the module, to be built first, from 2026-12-28.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -1092,7 +1094,7 @@ module, to be built first, from 2026-12-28.
     app's own questions made cheaper and then asked sooner, which is most of what Ably would bring,
     and Ably itself once enough tables play for it to pay. The owner answered its choices on
     2026-12-25 (1A, 2A and 3A). The first two, the cheaper questions and their quicker pace, are
-    done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc; and Ably waits, on the owner's word.
+    done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0; and Ably waits, on the owner's word.
 19. Items 147 and 148, the toasts and the layers: the turn's toast over the rows of tabs, and menus
     and popovers under the toasts: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
 20. Items 150 and 135, a transformation's or a summoning's creature at each seat: the tray's words
@@ -1135,7 +1137,7 @@ module, to be built first, from 2026-12-28.
     leftovers players notice most, with small ones in the same files (164, 165, 166, 170, 193, 199
     and 201, and parts of 185, 200, 205 and 206). Set on 2026-12-26, on the owner's word ("Start
     batch 24"), the app alone, planned in [docs/plans/batch-24/](docs/plans/batch-24/README.md).
-    Done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc, but for what items 185, 200, 204 and 206
+    Done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0, but for what items 185, 200, 204 and 206
     still list; what 203 and 205 still had went to batch 25.
 25. Items 214, 196, 197, 202 and 203, damage that Foundry has rolled already still offered in the
     app, dice whose number is worked out, a number alone on its own, and the last second of a held
@@ -1143,7 +1145,7 @@ module, to be built first, from 2026-12-28.
     the owner's word ("Then start planning out the work for tomorrow"), and built from 2026-12-28,
     with the module release of v0.64, planned in
     [docs/plans/batch-25/](docs/plans/batch-25/README.md). Done, in [CHANGELOG.md](CHANGELOG.md)'s
-    v0.64.0-rc; what 205 and 218 had besides left the list with it, not built.
+    v0.64.0; what 205 and 218 had besides left the list with it, not built.
 26. Items 219 and 220, dnd5e 6 and dishes under it, which were v2.0's list, with the older ones that
     wait for it, 134, 186 and 209. Set on 2026-12-27, on the owner's word: v1.0 comes with it. To be
     planned toward the end of the week of 2026-12-28, right after batch 25, as the owner said again
@@ -1186,7 +1188,7 @@ Item 86, e2e's toasts tap check under load, is done, in [CHANGELOG.md](CHANGELOG
 
 Items 87 and 88, default.env's session lifetime and a session in daily use likely to end 30 days
 after its cookie was last set, moved to v1.x on 2026-11-27, as its items 4 and 5. Item 87 is done,
-in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0, and item 88 in its v0.64.0-rc.
+in [CHANGELOG.md](CHANGELOG.md)'s v0.60.0, and item 88 in its v0.64.0.
 
 **Moved from v1.x on 2026-11-13**
 
@@ -1265,7 +1267,7 @@ Item 105, the quick wins, moved to v1.x on 2026-11-27, as its item 6, now its it
      changed, none of its scripts are needed, and the module stays as it is. On 2026-12-25 the owner
      chose the cheaper questions, asked every second while people play, before v1.0, and Ably once
      enough tables play for it to pay (1A, 2A and 3A there). The first two are done, in
-     [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc. What's left is Ably itself, that plan's third stage
+     [CHANGELOG.md](CHANGELOG.md)'s v0.64.0. What's left is Ably itself, that plan's third stage
      ([docs/plans/batch-18/instant.md](docs/plans/batch-18/instant.md)), which would save money from
      about 13 weekly tables in light play or 8 in heavy. As first designed, the app publishes each
      change to Ably after its database write, rendered for each seat on a channel only that seat's
@@ -1481,7 +1483,7 @@ and packages, and `module.zip` shipping the contributors' `CLAUDE.md`, are done,
 Items 163 to 167, the companions harness's averaged-damage rows that pinned nothing of the module's,
 the app's tree that didn't pass Prettier whole, titles of tests of the arrow keys
 that said otherwise than the tests, the `uses` suite's world with no enricher, and a tap on a
-creature's tab lost as its page loads, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
+creature's tab lost as its page loads, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0.
 
 **Found while building Batch 17**
 
@@ -1490,7 +1492,7 @@ under why there's no sheet and in Not connected, are done, in [CHANGELOG.md](CHA
 v0.63.0.
 
 Item 170, Jest's companions integration file past its timeout under load, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.64.0.
 
 Items 171 and 172, three buttons that ask first and didn't say they open a dialog, and focus dropped
 as the sheet comes under the Magical Recipe Book, are done, in [CHANGELOG.md](CHANGELOG.md)'s
@@ -1579,7 +1581,7 @@ Item 184, a held part's row showing its damage chip at the spell's own level, is
      isn't marked as needing someone, as batch 22 marks a transformation that Midi-QOL makes only at
      its targets (`targets.someone`, item 182), so the picker offers No target and the refusal comes
      once it's sent. The owner chose on 2026-12-21 to leave it to an item of its own (Q2 of batch
-     22's questions, `docs/plans/batch-22/midi-someone.md`). Since v0.64.0-rc the refusal's own
+     22's questions, `docs/plans/batch-22/midi-someone.md`). Since v0.64.0 the refusal's own
      words are true of it: "it had no target, too many, or one that can’t be picked". In no batch
      yet.
 186. **The `activity5e.mjs` stand-in and dnd5e 6's typed messages:** the module harness's stand-in
@@ -1618,7 +1620,7 @@ kept behind the expand, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.63.0.
 **Found while building Batch 22**
 
 Item 193, Jest's spells tab and manual dice files past their timeout under load, is done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.64.0.
 
 **Asked for on 2026-12-23, with batch 22's pull requests open**
 
@@ -1630,7 +1632,7 @@ one box for its creatures and nothing changed in what can be set, is done, in
 
 Items 195 to 197, a feature's text that says fewer dice than its row's number, a number of dice
 that's worked out, and a casting part's own roll at the level it was cast at, are done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
+[CHANGELOG.md](CHANGELOG.md)'s v0.64.0.
 
 198. **Five rarer setups of a constant companion's one tab:** each is as 0.62.0 had it, and was left
      by item 189, which mended three others. A renamed Duplicate of an NPC that came from a
@@ -1642,7 +1644,7 @@ that's worked out, and a casting part's own roll at the level it was cast at, ar
      "Found, for the roadmap". In no batch yet.
 
 Item 199, an enchantment's switch that said On again once its tab was left and come back to, is
-done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
+done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0.
 
 200. **What batch 23's four small fixes left:** a long name still runs off a phone's screen in some
      titles, plain lines and what opens over the page (item 168); 67 lines of the app's words still
@@ -1650,18 +1652,18 @@ done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
      where the Magical Recipe Book is opened from the cog and the sheet then goes, focus is left on
      the page (item 172's other way round). Each is listed in `docs/plans/batch-23/fixes.md`. A
      fifth, the name in Wild Shape's bar over the tabs, is done, in [CHANGELOG.md](CHANGELOG.md)'s
-     v0.64.0-rc. In no batch yet.
+     v0.64.0. In no batch yet.
 
 Items 201 to 203, a key held on a row's own number casting it again and again, a number alone on its
 own where no spell is held, and a later roll pressed just as its spell ends casting the spell anew,
-are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
+are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0.
 
 204. **A row names the first kind alone where its player chooses the kind:** "Necrotic" for the 2024
      Spirit Guardians, as the sheet does. And while nothing goes to the game, as with its Foundry
      closed or "Send to the table" off, such a row's number is rolled in the app as that first kind,
      without asking, and the dice in a feature's text roll as they're written, as the 2024 Sneak
      Attack's 1d6 does. What the item was first for, damage that a hit or a use owes rolled so for
-     the game, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc. And where a row has two rolls
+     the game, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0. And where a row has two rolls
      or more that offer different kinds to choose from, which none in dnd5e's own packs has, its
      number and the tray ask for the first's alone, and the dice in its description are rolled as
      they're written. Where they offer the same kinds, as a homebrew Chaos Bolt's do, a leveled
@@ -1672,7 +1674,7 @@ are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
      batch 23. Found joining items 190, 191 and 192. In no batch yet.
 
 Item 205, what the reviews of batch 23 left besides, is done, in [CHANGELOG.md](CHANGELOG.md)'s
-v0.64.0-rc, but for its two e2e checks, not built, as the module's own harness holds both
+v0.64.0, but for its two e2e checks, not built, as the module's own harness holds both
 ([docs/plans/batch-25/](docs/plans/batch-25/README.md)).
 
 **Found while planning Batch 18**
@@ -1696,7 +1698,7 @@ v0.64.0-rc, but for its two e2e checks, not built, as the module's own harness h
      nothing is new: what runs out by time alone stays until the next change, such as other
      characters' news at the page of a character Foundry no longer lists, and a roll the Gamemaster
      made for a character once it's a day old. Four others are done, in
-     [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc: a character given another actor in another tab; a
+     [CHANGELOG.md](CHANGELOG.md)'s v0.64.0: a character given another actor in another tab; a
      party hidden from its players or shown to them, on its open journal; a party hidden from a
      player, then shown to them again; and a renamed character's old name at its player's seat,
      which stayed however often the page was loaded. Found planning item 106. In no batch yet.
@@ -1724,7 +1726,7 @@ v0.64.0-rc, but for its two e2e checks, not built, as the module's own harness h
 
 Items 210 and 211, two sentences of the module's documents that app v0.64.0 made untrue, and a
 party's side panel and an open journal that didn't say they had lost the app, with a companion's tab
-that went on saying so, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc.
+that went on saying so, are done, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0.
 
 Item 212, only one of a Gamemaster's open Foundry tabs speaking for the table, left this list on
 2026-12-28, not built: the owner's Gamemaster account can't be logged in to a second time, so it
@@ -1753,7 +1755,7 @@ doesn't come up at their table.
 Items 214 to 218, damage rolled from its card in Foundry still offered in the app, other buttons
 whose words were hard to read under the pointer, what batch 24 left besides, two quick taps on a
 creature's picture that chose the one beside it, and a new note kept twice, are done, in
-[CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc. What else 218 listed left with it, not built: none of it
+[CHANGELOG.md](CHANGELOG.md)'s v0.64.0. What else 218 listed left with it, not built: none of it
 is worth its lines ([docs/plans/batch-25/small-ones.md](docs/plans/batch-25/small-ones.md)).
 
 **Moved from v2.0 on 2026-12-27**
@@ -1869,7 +1871,7 @@ campaigns, their secrets and every flag under it, and installs follow its manife
    changed both offline and in Foundry meanwhile is settled.
 4. **The quick wins, fewer database calls without a new service** (item 105 before v1.0, moved on
    2026-11-27, on the owner's word). Batch 18's first stage did most of it, some of it built
-   otherwise, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc
+   otherwise, in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0
    ([docs/plans/batch-18/questions.md](docs/plans/batch-18/questions.md)): the module's wait, a
    table page's question and its open mark are one statement each; each running copy of the app
    proves the module's secret once; how far the chat was read is saved at most once a minute; a
