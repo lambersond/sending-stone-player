@@ -216,7 +216,7 @@ in `e2e/lanes/lanes.conf:40` grow by a run.
   from that card privately and rolled that attack's damage in public: rare, and not worth code.
 
 Changed on 2026-12-28 to match the build: the page's part was tried in the browser under dnd5e 6
-too, for a critical hit, a private roll and a heal, by a script of the builder's own. It came to 16
+too, for a critical hit, a private roll and a heal, by a script of the builder's own. It came to 17
 files. `table-view.test.ts` has a tenth chat, Midi-QOL's card while it holds its attack alone, with
 nothing marked; and `alone` presses the app's damage once more where the other attack from the card
 came after the damage, which is turned down.

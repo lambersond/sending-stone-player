@@ -49,12 +49,12 @@ In the order their players meet them:
 Three things were put to them on 2026-12-27, and answered on 2026-12-28:
 
 1. **One line in Foundry's console, which only reads the chat log,** to see that a use leaves
-   dnd5e's own card with Midi-QOL on:
-   `[...new Set(game.messages.filter(m => m.flags["midi-qol"]).map(m => m.type))]`. They run it
-   before the module is tagged, when they are in Foundry anyway, and nobody plays before then. So
-   196 and 197 are both built. If "usage" isn't among what it prints, 197 comes out again, and
-   a roll that reads its spell's level stays as it is today
-   ([`worked-out-dice.md`](worked-out-dice.md) says how).
+   dnd5e's own card with Midi-QOL on. They run it before the module is tagged, when they are in
+   Foundry anyway. So 196 and 197 are both built. If the line says otherwise, 197 comes out again,
+   and a roll that reads its spell's level stays as it is today. The line, what it should print and
+   what comes out are in [`worked-out-dice.md`](worked-out-dice.md), "What only the owner's Foundry
+   can show"; it was changed on 2026-12-28, once this was answered, so that no old card can answer
+   it.
 2. **When it goes live.** "We can push the updates whenever." So nothing waits for an evening, and
    batch 26, dnd5e 6, is planned right after this one.
 3. **Whether Foundry is ever open twice under their own Gamemaster login** (item 212). "That is not

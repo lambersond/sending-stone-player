@@ -168,14 +168,15 @@ leaves the sheet whole, at the spell's own level; an older card last in the log 
 
 Changed on 2026-12-28 to match the build: the code isn't quite what stands above. `workOutDice`
 works each sum out in a `try` and returns nothing, as no caller asks. `dropNone` never leaves out a
-roll's last term, as Foundry can't throw a roll with none: a roll of no dice at all has no
-`rollFormula`, a plain 0d6 among them. And `usedLevelOf` asks whose each card is from the newest
-back, within its `try`, and none older than the character's own newest: one old card that couldn't
-be read, as of a token since deleted, would have kept every casting at its own level. A character's
-card is theirs by their id, so that one spoken through a token that isn't linked to them counts; any
-other creature's is by its uuid. A Wild Shape made from the app posts no card of a use or a rest, so
-it doesn't end the level. And `plannedDice` sees a die inside brackets whose size is itself a sum,
-as in `1d6 + (1d(4 + 4))`, which it had missed, so that such a roll is left to the game.
+roll's last term, as Foundry can't throw a roll with none: one with nothing but dice there are none
+of has no `rollFormula`, a plain 0d6 among them. And `usedLevelOf` asks whose each card is from the
+newest back, within its `try`, and none older than the character's own newest: one old card that
+couldn't be read, as of a token since deleted, would have kept every casting at its own level. A
+character's card is theirs by their id, so that one spoken through a token that isn't linked to them
+counts; any other creature's is by its uuid. A Wild Shape made from the app posts no card of a use
+or a rest, so it doesn't end the level. And `plannedDice` sees a die inside brackets whose size is
+itself a sum, as in `1d6 + (1d(4 + 4))`, which it had missed, so that such a roll is left to the
+game.
 
 ## The documents
 
@@ -239,13 +240,20 @@ out, yet a Roll's `total` is typed as a number. By the line in `plannedDice` the
 both, undefined and 0, and its cases are run both ways.
 
 **What only the owner's Foundry can show** is that a use leaves a card of type `usage` with Midi-QOL
-on. Both are built; before the module is tagged the owner runs a line in Foundry's console, which
-only reads the log: `[...new Set(game.messages.filter(m => m.flags["midi-qol"]).map(m => m.type))]`.
-(An empty list says nothing: cast something, and run it again.) If it prints others and no
-`"usage"`, 197 comes out again, and a roll that reads its spell's level stays as today, or 196 alone
-would offer that Sleep two dice short: `formulaRoll` then, by a test of its own, leaves a formula
-that names `@item.level` or `@scaling` as it's written, and CHANGELOG.md's words for 196 name Mirror
-Image alone. If it isn't run, the table's first check is that Sleep.
+on, which says how far above its own level a spell was cast. Both are built; before the module is
+tagged the owner casts a 1st-level spell with a 2nd-level slot there, one with no attack, save or
+damage, such as Shield, and then runs a line in Foundry's console, which only reads the newest
+message: `game.messages.contents.slice(-1).map(m => m.type + " " + m.system.scaling)`. It should
+print `usage 1`. If it prints anything else, 197 comes out again, and a roll that reads its spell's
+level stays as today, or 196 alone would offer that Sleep two dice short: `formulaRoll` then, by a
+test of its own, leaves a formula that names `@item.level` or `@scaling` as it's written, and
+CHANGELOG.md's words for 196 name Mirror Image alone. If it isn't run, the table's first check is
+that Sleep.
+
+Changed on 2026-12-28: the line first put to the owner read the type of every card of Midi-QOL's in
+the log. As a world is updated to dnd5e 5.3, dnd5e itself gives the cards of older uses the type
+`usage` (`migrateMessageData`, its `module/migration.mjs`), so an old card could have answered for
+the ones made now.
 
 **At the table,** with Midi-QOL on: cast the 2014 Sleep with a 2nd-level slot. A second or so later
 its chip says `5d8 + 2d8` and rolls seven d8, also once the Gamemaster's page is loaded again; after

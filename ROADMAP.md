@@ -885,13 +885,13 @@ app's alone, made with the module Foundry has; 3, 4 and 5 are made with module 0
 Built: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.64.0-rc entry, the first two stages of
 batch 18 and the fixes of batches 24 and 25. Batch 25 gives it a module release, 0.64.0. The app
 goes live first and works with the module that Foundry has; what needs the new one says so there.
-Before the module is tagged, one line is run in Foundry's console, which only reads the chat log
-([docs/plans/batch-25/](docs/plans/batch-25/README.md), "What the owner answered"). A
-page left open from before has to be loaded again once. To go back, deploy the version before, then
-load every open page again, as one left open goes on asking every second; the module can go back
-alone. No column or setting changes, and nothing is stored in another form. It runs at the table for
-a while, as every version before it did, but it isn't the last before v1.0: since 2026-12-27, v1.0
-comes with dnd5e 6 (batch 26).
+Before the module is tagged, one spell is cast in Foundry and one line run in its console, which
+only reads the chat log ([worked-out-dice.md](docs/plans/batch-25/worked-out-dice.md), "What only
+the owner's Foundry can show"). A page left open from before has to be loaded again once. To go
+back, deploy the version before, then load every open page again, as one left open goes on asking
+every second; the module can go back alone. No column or setting changes, and nothing is stored in
+another form. It runs at the table for a while, as every version before it did, but it isn't the
+last before v1.0: since 2026-12-27, v1.0 comes with dnd5e 6 (batch 26).
 
 **To check at the table, on its first evening** (built and tested in Chromium against stand-ins
 only: never on the live site, with a real Foundry or on a real phone), with whatever dnd5e and
@@ -987,21 +987,23 @@ Midi-QOL the table uses:
 18. **Damage rolled in Foundry first:** look in the module's settings, under General: Chat messages
     has to be ticked for the app to hear of such a roll. It's off by default, and then the button
     stays. A player hits from the app, and the Gamemaster presses Damage on that card in Foundry.
-    Within a second or two the player's Roll damage is gone, and their tray says "Hit · damage
-    rolled in the game". Try it with Midi-QOL on, as the table plays, and once with it off. With it
-    off, roll one as a private roll too: the button stays, and pressed says "Not made at the table:
-    it was already rolled in the game", with no second roll in Foundry.
+    Within a second or two the player's Roll damage gives way to "damage rolled in the game", for a
+    few seconds in a toast, and after that in the list of their rolls. Try it with Midi-QOL on, as
+    the table plays, and once with it off. With it off, roll one as a private roll too: the button
+    stays, and pressed says "Not made at the table: it was already rolled in the game", with no
+    second roll in Foundry.
 19. **A number alone:** with "Damage on its own" on, in the cog, tap an Unarmed Strike's number with
     no attack made: the tray says that it went to the table "on its own", for the Gamemaster to
     apply, and Foundry has a damage card of it. With "Turn off Cast with no slots left" on instead,
-    and no slot left, tap Aid's 5: the same, and a healing card.
+    and no slot left, tap Aid's 5, at the 2nd level if it asks: the same, and a healing card.
 20. **Dice whose number is worked out:** cast the 2014 Sleep with a 2nd-level slot. A second or so
     later its number says 5d8 + 2d8 and rolls seven d8, also once the Gamemaster's page is loaded
-    again; after any other use, or a rest, it says 5d8. Then the 2024 Mirror Image: 3d6 with three
-    images, 2d6 with two, and with none nothing to tap.
+    again; after any other use, or a rest, it says 5d8. Then the 2024 Mirror Image: its number says
+    3d6kh with three images, 2d6kh with two, and with none there's no number.
 21. **A note where the signal comes and goes:** save a new note there, type on, and save until it
-    says Saved: Foundry's journal has it once. And save one that ends in a space: the app says that
-    the player changed it last.
+    says Saved: Foundry's journal has it once. And save one that ends in a space: the app should say
+    that the player changed it last. If it says "Gamemaster in Foundry", that's an older fault: item
+    222 has it, and how to mend it.
 
 ## Before v1.0
 
@@ -1145,8 +1147,7 @@ module, to be built first, from 2026-12-28.
 26. Items 219 and 220, dnd5e 6 and dishes under it, which were v2.0's list, with the older ones that
     wait for it, 134, 186 and 209. Set on 2026-12-27, on the owner's word: v1.0 comes with it. To be
     planned toward the end of the week of 2026-12-28, right after batch 25, as the owner said again
-    that day, their next session being three weeks away; so whether it's one batch or several is
-    still to settle.
+    that day; whether it's one batch or several is still to settle.
 
 **Found while untangling the module's imports**
 
@@ -1796,16 +1797,21 @@ is worth its lines ([docs/plans/batch-25/small-ones.md](docs/plans/batch-25/smal
 
 **Found while building Batch 25**
 
-222. **Two rare holes in a note's revision,** both older than the batch: a note moved to another
-     chapter keeps the revision it had, as that covers its title and its text alone (`pageRev`, the
-     module's `scripts/journals.mjs`), so a page that saw it before the move can still save over it,
-     and the older chapter comes back; no text is lost. And where the game's answer to a new note is
-     lost, so that the note is handed to it again, and the Gamemaster has changed its page in
-     Foundry meanwhile, and the journal that the module then posts is lost too, the app shows its
-     own words as if they were theirs, and the next change from the app writes over theirs unseen
-     (`mirrorMade`, `src/db/note-sync.ts`), until the journal is next posted. Both were seen in a
-     model of the two projects' functions, the second once in its 12,000 runs, and neither was tried
-     in a browser. In no batch yet.
+222. **Two rare holes in a note's revision, and a line that may name the wrong person,** all older
+     than the batch: a note moved to another chapter keeps the revision it had, as that covers its
+     title and its text alone (`pageRev`, the module's `scripts/journals.mjs`), so a page that saw
+     it before the move can still save over it, and the older chapter comes back; no text is lost.
+     And where the game's answer to a new note is lost, so that the note is handed to it again, and
+     the Gamemaster has changed its page in Foundry meanwhile, and the journal that the module then
+     posts is lost too, the app shows its own words as if they were theirs, and the next change from
+     the app writes over theirs unseen (`mirrorMade`, `src/db/note-sync.ts`), until the journal is
+     next posted. Both were seen in a model of the two projects' functions, the second once in its
+     12,000 runs, and neither was tried in a browser. The line: a player's own note that ends in a
+     space, as a phone's keyboard often leaves it, may say "Last changed by Gamemaster in Foundry",
+     as the module marks its page by the text as sent, and Foundry trims what it keeps. Sent
+     trimmed, as the title is, it should name the player (`inputOf` and `changeOf`,
+     `src/features/notes/utils/editor.ts`). It isn't proved, as the suites' stand-in Foundry doesn't
+     trim; check 21 above looks for it. In no batch yet.
 223. **A number pressed just as what it owes is rolled uses its row again.** While a use still owes
      its healing or damage, its row's number rolls that; once it's rolled, the number uses the row.
      So where nothing has to be chosen, as a potion out of a fight, a press at the moment that the

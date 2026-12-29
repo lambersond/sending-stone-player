@@ -225,8 +225,9 @@ keyboard often leaves it, may say "Last changed by Gamemaster in Foundry": the m
 by the text as sent (module `scripts/command-notes.mjs:377`, :419), and takes one that differs for
 changed in Foundry (module `scripts/journals.mjs:946`). It isn't proved: it takes a Foundry that
 trims what it keeps, which the stand-in doesn't. If the table shows it, sending the body trimmed, as
-the title is (`inputOf`, `changeOf`), should mend it. And an edit's Save whose answer is lost,
-pressed again, is refused with "It changed…" over their own words. It stays: ROADMAP.md's item 221.
+the title is (`inputOf`, `changeOf`), should mend it: ROADMAP.md's check 21 looks for it, and its
+item 222 has it. And an edit's Save whose answer is lost, pressed again, is refused with "It
+changed…" over their own words. It stays: ROADMAP.md's item 221.
 
 ## Left out: the rest of 218
 
