@@ -58,7 +58,7 @@ function reasonsOf(role: SeatRole): Record<string, string> {
     applied: 'that enchantment is on it already',
     enchant: `it was used, but the enchantment wasn’t applied: ${applies}`,
     enchantment: 'that enchantment can’t be ended from here',
-    concentration: 'that concentration has already ended',
+    concentration: 'that concentration has ended',
     uses: 'that can’t be spent from Sending Stone',
     short: 'you haven’t that many left',
     'not-inspired': 'you have no Heroic Inspiration to use',

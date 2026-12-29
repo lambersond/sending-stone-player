@@ -1132,7 +1132,7 @@ describe('the tray and toasts, from module 0.29.0', () => {
       use({ label: 'Concentration on Bless', ending: true }),
       ['Ending it', 'Ended at the table', 'Not ended at the table', 'ended'],
       'concentration',
-      'that concentration has already ended',
+      'that concentration has ended',
     ],
     [
       'charges spent',

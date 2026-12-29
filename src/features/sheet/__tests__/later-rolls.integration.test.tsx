@@ -793,7 +793,7 @@ const caller = (kind: 'damage' | 'attack', held: boolean) => {
 /** What the tray says. */
 const tray = () => screen.getByRole('region', { name: /rolls$/ })
 
-const ENDED = 'that concentration has already ended'
+const ENDED = 'that concentration has ended'
 
 describe('a held spell’s later roll, pressed before its spell ended (ROADMAP item 203)', () => {
   it.each<['damage' | 'attack', string, string, string[]]>([

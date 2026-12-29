@@ -41,7 +41,7 @@
 //    spent. Since module 0.62.0 (item 184), its chip's name holds 4d8 at the 4th, as its row's
 //    damage is at the level held; with module 0.58.0, 3d8. Since v0.64 (item 203), its picker left
 //    open as the concentration ends in Foundry: it stays open, and Use sends nothing, the tray
-//    saying that the concentration has already ended. Since module 0.64.0 (item 203), Use pressed as
+//    saying that the concentration has ended. Since module 0.64.0 (item 203), Use pressed as
 //    it has just ended there, the page not told yet: the game turns it down, nothing spent or
 //    posted, the tray saying the same.
 // 9. Since v0.58 (item 130), the creature of a summoning by Challenge Rating chosen in the app, from the
@@ -989,11 +989,11 @@ part('8. a summoning whose creature is lost')
       const stays = await heldWords.isVisible()
       if (PLAIN) await shootBoth(alice, 'summons-held-ended', savePicker)
       await savePicker.getByRole('button', { name: /^(Use|Cast)\b/ }).last().click()
-      const said = await trayShows(alice, 'that concentration has already ended')
+      const said = await trayShows(alice, 'that concentration has ended')
       const closed = await savePicker.count() === 0
       await alice.page.waitForTimeout(1000)
       check(had.kept === 1 && concentrations().length === 0 && stays && closed && requests() === had.sent && same(slots(), had.slots)
-        && /Not used at the table: that concentration has already ended$/.test(said),
+        && /Not used at the table: that concentration has ended$/.test(said),
         `left open as the concentration ends in Foundry, its picker stays, and Use there sends nothing and spends nothing: the tray, "${said}" (${JSON.stringify({ kept: had.kept, stays, closed, sent: [had.sent, requests()], slots: [had.slots, slots()] })})`)
       if (PLAIN) await shootBoth(alice, 'summons-held-ended-tray', tray(alice))
       // New (module 0.64.0, item 203): held again at the 4th, and Use pressed as it has just ended in
@@ -1011,11 +1011,11 @@ part('8. a summoning whose creature is lost')
       const [ending] = concentrations()
       const [gone] = thorin.effects.splice(thorin.effects.findIndex(({ id }) => id === ending), 1)
       const late = await sent(() => savePicker.getByRole('button', { name: /^(Use|Cast)\b/ }).last().click(), 'its save, its spell just ended')
-      const lateSaid = await trayShows(alice, 'that concentration has already ended')
+      const lateSaid = await trayShows(alice, 'that concentration has ended')
       const nowUnder = await under()
       check(late.request.payload.held === true && late.made.status === 'failed' && late.made.result?.reason === 'concentration'
         && same(slots(), had.slots) && concentrations().length === 0 && !useCard(late.request.id)
-        && nowUnder !== hadUnder && /Not used at the table: that concentration has already ended$/.test(lateSaid),
+        && nowUnder !== hadUnder && /Not used at the table: that concentration has ended$/.test(lateSaid),
         `pressed as the concentration has just ended, the use says "held" and the game turns it down: no slot spent, nothing concentrated on, no card; the tray, "${lateSaid}", above "${nowUnder}" (${JSON.stringify({ payload: late.request.payload, made: late.made.status, reason: late.made.result?.reason, slots: [had.slots, slots()], concentrating: concentrations().length, under: hadUnder })})`)
       await Hooks.callAll('deleteActiveEffect', gone, {}, 'gm')
       await endAgain()
