@@ -239,16 +239,22 @@ its labels. The pages leave one thing open: a die's `number` is undefined while 
 out, yet a Roll's `total` is typed as a number. By the line in `plannedDice` the build holds for
 both, undefined and 0, and its cases are run both ways.
 
-**What only the owner's Foundry can show** is that a use leaves a card of type `usage` with Midi-QOL
-on, which says how far above its own level a spell was cast. Both are built; before the module is
-tagged the owner casts a 1st-level spell with a 2nd-level slot there, one with no attack, save or
-damage, such as Shield, and then runs a line in Foundry's console, which only reads the newest
-message: `game.messages.contents.slice(-1).map(m => m.type + " " + m.system.scaling)`. It should
-print `usage 1`. If it prints anything else, 197 comes out again, and a roll that reads its spell's
-level stays as today, or 196 alone would offer that Sleep two dice short: `formulaRoll` then, by a
-test of its own, leaves a formula that names `@item.level` or `@scaling` as it's written, and
-CHANGELOG.md's words for 196 name Mirror Image alone. If it isn't run, the table's first check is
-that Sleep.
+**What only the owner's Foundry can show** is that with Midi-QOL on, too, a use's card is of type
+`usage` and names its character, its activity and how far above its own level a spell was cast:
+`usedLevelOf` reads all four. Both are built; before the module is tagged the owner casts a
+1st-level spell that rolls nothing, such as Shield, with a 2nd-level slot there, and then runs this
+in Foundry's console, which only reads the newest message:
+
+```
+(m => [m.type, m.system.scaling, m.system.actor?.name, m.system.activity?.item.name])(
+  game.messages.contents.at(-1))
+```
+
+It should print `usage`, 1, the character's name and the spell's. If it prints anything else twice,
+197 comes out again, and a roll that reads its spell's level stays as today, or 196 alone would
+offer that Sleep two dice short: `formulaRoll` then, by a test of its own, leaves a formula that
+names `@item.level` or `@scaling` as it's written, and CHANGELOG.md's words for 196 name Mirror
+Image alone. If it isn't run, the table's first check is that Sleep.
 
 Changed on 2026-12-28: the line first put to the owner read the type of every card of Midi-QOL's in
 the log. As a world is updated to dnd5e 5.3, dnd5e itself gives the cards of older uses the type
