@@ -149,10 +149,10 @@ part; the times are from whoever planned each part and tried it.
    to two hours.
 3. **[Midi-QOL](midi-qol.md),** over those joined, an hour.
 4. **All of it joined, and run whole:** the module's 112 runs (10 minutes), the app's types, lint
-   and Jest (6), and the 83 browser runs on three lanes (70). Over the joined throwaways the
-   module's runs pass, all 112, and so do the app's 13,548 tests. Of the browser runs 60 had ended
-   when this was written, 58 with every check passed; the two others, typed dice with Midi-QOL and
-   without, were stopped by the suite's own set-up.
+   and Jest (6), and the 83 browser runs on three lanes (60). Over the joined throwaways all of it
+   was run on 2026-12-29: the module's 112 pass, and so do the app's 13,548 tests; of the browser
+   runs 81 passed at the first go. The two others, typed dice with Midi-QOL and without, were
+   stopped by the suite's own set-up, and pass since that's mended.
 5. **The documents of both projects, by one hand,** beside the browser runs: the module's README.md,
    with a part on moving a world to dnd5e 6, PROTOCOL.md and CLAUDE.md; the app's README.md,
    CHANGELOG.md, ROADMAP.md, and the first step of "Connect your game".

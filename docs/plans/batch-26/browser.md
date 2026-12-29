@@ -32,8 +32,8 @@ and dnd5e's `createWithContents` comes by its name, not by line numbers (:589-59
 
 ### The list: 153 runs become 83
 
-They run as today, by `npm run e2e`, all on the one dnd5e that the module pins: 83 runs in about 70
-minutes on three lanes, in place of 153 in 95 (planned so by the lanes' own script).
+They run as today, by `npm run e2e`, all on the one dnd5e that the module pins: 83 runs in an hour
+on three lanes (58 minutes, ran), in place of 153 in 95.
 
 - The 48 runs with an older module go, with `skew.sh`, `skew.conf` and what calls them
   (`rerun.sh:20`, `checks-cycle.sh:15`, `lanes/lanes-up.sh:27`), and the switch `MODULE` or
@@ -132,10 +132,9 @@ In the first pass, the lines above turned. Each was opened, in the code and in t
 - **The whole list once (ran): 82 of the 83 runs ended, 69 with every check passed,** 5,809 checks
   in all. With what was mended since, each of the 83 has passed on 6.1.2 at least once.
 - **What this batch will be (ran):** the turned suites over all parts joined, the app's own and the
-  module's. The whole list was begun over them on 2026-12-29. When this was written 60 of the 83
-  runs had ended, 58 with every check passed. The two others are typed, plain and with Midi: the
-  suite turned Elven Accuracy off in a place that 6.1.2 doesn't read. It's mended, and to be run
-  again.
+  module's. **The whole list over them on 2026-12-29: 81 of the 83 runs passed at the first go,** in
+  58 minutes. The two others were typed, plain and with Midi: the suite turned Elven Accuracy off in
+  a place that 6.1.2 doesn't read. That's mended, and both pass.
 - **Which dnd5e it was (ran):** the second reader's own runs noted dnd5e's files as they were
   loaded, some 80 a run, none of another release. 13 suites whose game posts no card (campaigns,
   conditions, favorites, favres, gm, gmerr, late-setup, layout, organize, sheet, step1 to step3)
@@ -160,10 +159,10 @@ conditions, and no fault came up. The rest go with the reading of the old shapes
 1. **With [the module's own tests](ground.md), in the same change:** the suites as they stand in the
    joined trial, 65 files, 1,947 lines in and 3,977 out, over 1,000 of each only comments. All 64
    worlds must come up.
-2. **The whole list on three lanes** over all parts joined, about 70 minutes; what fails is sorted
-   and mended.
+2. **The whole list on three lanes** over all parts joined, an hour; what fails is sorted and
+   mended.
 3. **After a later change,** the suites it touches; and the whole list once more on the commit that
-   is to be merged, 70 minutes.
+   is to be merged, another hour.
 4. **The old pair,** its 14 runs, when the app's change is finished, 26 minutes; or all 83, 56.
 
 What's left to build is small, 15 to 45 minutes, since the suites are turned and joined. The rest is
