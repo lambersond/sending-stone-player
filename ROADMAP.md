@@ -458,7 +458,7 @@ where a check says so):
    Auto-Apply Downed set to Always (in dnd5e's Configure Combat settings), drop the beast to 0 hit
    points in a fight, best while it concentrates on a spell: she comes back at 0 hit points and
    Unconscious, as the rules have it. Give her a hit point back on her sheet: Unconscious should go
-   with it, as dnd5e's own does (else item 134).
+   with it, as dnd5e's own does; with a module before 0.65.0 it can stay (item 134).
 
 ## v0.59 (released, to check at the table)
 
@@ -751,9 +751,8 @@ nine batch 20's:
     attack roll and its damage rolled later.
 15. **A held spell's damage on its own** (item 181): the 2024 Conjure Animals cast at the 4th from
     the app, as in check 7; while Thorin concentrates on it, its Save's damage on its own offers no
-    slot, and its card in Foundry reads "Conjure Animals - Damage Roll · 4th Level · nothing spent"
-    and rolls 4d10; with Spend on, no slot goes and the concentration stays. Its row's chip still
-    shows 3d10, the spell's own level's (item 184).
+    slot and rolls 4d10; with Spend on, no slot goes and the concentration stays. Its row's chip
+    still shows 3d10, the spell's own level's (item 184).
 
 ## v0.62 (released, to check at the table)
 
@@ -801,9 +800,10 @@ and 6.0.5 or Midi-QOL v14.0.x where a check says so:
    Miss. The app's table view names the attack's row and its damage's by their action and the item,
    as in a dnd5e 5.3.3 world. With Midi-QOL there too, its activities in dnd5e's place, as by
    default, the attack is Midi's, whose card tells each target's Hit or Miss where Midi shows its
-   hits, which item 183 doesn't change; with Midi's Replace dnd5e activities off, it's told as
-   dnd5e's own attack is with Midi-QOL: at one target by its total's highlight, at two each target's
-   only where players are told every result, as in a dnd5e 5.3.3 world with Midi-QOL.
+   hits, which item 183 doesn't change; with Midi's Replace dnd5e activities off, a setting that
+   14.7 no longer has, it's told as dnd5e's own attack is with Midi-QOL: at one target by its
+   total's highlight, at two each target's only where players are told every result, as in a dnd5e
+   5.3.3 world with Midi-QOL.
 6. **A held spell's damage chip** (item 184): the 2024 Conjure Animals cast at the 4th from the app;
    while its caster concentrates on it, its Save's row's damage chip says 4d10, not 3d10, and with
    this device not sending rolls to the game, a tap on the chip throws 4d10. Once the concentration
@@ -1010,11 +1010,78 @@ Midi-QOL the table uses:
     that the player changed it last. If it says "Gamemaster in Foundry", that's an older fault: item
     222 has it, and how to mend it.
 
+## v0.65 (release candidate)
+
+Built: what it holds is in [CHANGELOG.md](CHANGELOG.md)'s v0.65.0-rc entry, batch 26's work, the
+module's and the app's together. Module 0.65.0 runs on dnd5e 6.1 and later alone; v0.64.0 is the
+last for dnd5e 5. The app is merged first and is live at once: with module 0.64.0 on dnd5e 5.3.3 it
+works as before, until the world is moved and again if it goes back, and there's nothing to do in
+the database. The module is tagged on the day of the move, before the world is touched: from then on
+Foundry offers it to every world, and on an older dnd5e it does nothing but say what it needs. The
+app gets tags of its own, `v0.64.0` on 0f40c4f, what was live before this, and `v0.65.0` on what's
+merged. Should v0.64.0 need a mend first, a 0.64.1 is made from it and tagged before 0.65.0, and is
+then the last for dnd5e 5. How a world is moved, step by step, and how it goes back, is in
+[the-move.md](docs/plans/batch-26/the-move.md). A small 0.65.1 in the days after is likely: nobody
+here has seen a card of Midi-QOL 14.7.
+
+**To check at the table** once the world is moved, before anyone plays, the most telling first
+(built and tested against stand-ins only: never with a real Foundry, nor with Midi-QOL's or DAE's
+own code), with Foundry 14.371, dnd5e 6.1.2, DAE 14.6.14 and Midi-QOL 14.7.5. The Gamemaster's
+computer and one phone are enough, with the test character of
+[before-the-move.md](docs/plans/batch-26/before-the-move.md) at a player's seat:
+
+1. **An attack from the phone** (item 225), with Midi-QOL on: Hit or Miss comes in the chat, and
+   Roll damage within a second or two. Once it's rolled, the target's hit points go down once.
+2. **A hidden roll** (item 225): with Midi-QOL's _GM Attack Roll Display_ on "Hidden", a monster
+   attacks: the phone's chat shows no number of it. Then choose a skill under _Which skill checks
+   are rolled blind_, set _Blind roll display_ to "Obscured (card shown, result ??)", and roll that
+   skill in Foundry: where players see "??" there, the phone shows no number either.
+3. **A monster's save spell** (items 219 and 225) at the test character: the phone asks once, not
+   twice. Answered there, Midi-QOL goes on, and the chat says Saved or Failed. Then a monster whose
+   bite asks a save as well, until it misses: the chat says Miss, and of nobody that they failed.
+4. **Concentration** (item 219): hurt the character while it concentrates: the phone asks once and
+   names the spell; failed, the spell ends. Then press the request icon beside a save's link in a
+   journal: the phone is asked for that too.
+5. **A player's own Foundry** (item 225): in a private window, as the character's player, attack
+   until there's been a hit and a miss: the app's chat says both.
+6. **Typed dice** (item 219): with the player typing their own, cast Bless on them, then attack,
+   then cast Ice Knife: the phone asks for Bless's d4 with the attack, and later for Ice Knife's
+   2d6.
+7. **The right ability** (item 226): in Foundry, attack once with a finesse weapon's other ability;
+   then attack with it from the phone: the attack and its damage have the sheet's numbers.
+8. **A description** (item 219): tap "2d6 fire" in one: a damage card with its tray stands in
+   Foundry. Then ask the table for a save that a description names: its card stands there too, the
+   chat says what was asked, and no phone is asked.
+9. **A druid's exhaustion** (items 134 and 229), with dnd5e's _Auto-Apply Downed_ on "Always": a
+   druid with a level of exhaustion gains another as a beast, drops to 0 hit points in a fight and
+   comes back: two levels. Once healed, they're awake; after a long rest, one level.
+10. **A dish and two wolves** (items 220 and 230): serve the character a dish: its effect is on the
+    sheet at once. Then, before a fight begins, two wolves of one player: each rolls an initiative
+    of its own.
+
+The checks of the versions above were written for dnd5e 5.3.3 and 6.0.5: those still to be made are
+made on 6.1.2 from the move on.
+
+**What only the move itself can show,** and what to do meanwhile where it isn't so. For the first
+three, the second of "The two lines" in [midi-qol.md](docs/plans/batch-26/midi-qol.md), run in
+Foundry's console, prints what's needed to mend it:
+
+- **Whether Midi-QOL's card is as its author describes it.** If not, the app's chat lacks Hit, Miss,
+  Saved or Failed, and the table can play on.
+- **Whether an attack comes to its damage,** and whether Midi-QOL goes on with a save made on the
+  phone. If not: the damage by hand, from Foundry's card; and _Auto check Saves_ on "Off", so that
+  dnd5e's own card asks the phone.
+- **Whether a roll shown as "??" is still marked as it was.** If not, its number reaches the phones,
+  as it does with module 0.64.0: set _Blind roll display_ to "Hidden", which is held back either
+  way.
+- **What dnd5e's migration does to this very world:** homebrew, and numbers that drop until an item
+  is used. The numbers written down before the move show it.
+
 ## Before v1.0
 
 All the work planned before v1.0, by number, kept under where each item came from. The owner's plan
 of 2026-11-13 takes it in batches, in this order; feedback from the table, bugs found and tweaks
-needed may change it as it goes. Batches 1 to 6, 8 to 17, 19, 20 and 22 to 25 are done (14 as reset
+needed may change it as it goes. Batches 1 to 6, 8 to 17, 19, 20 and 22 to 26 are done (14 as reset
 on 2026-12-01), and so is what was to be built now of 18, whose third stage, Ably, waits until
 enough tables play (item 106); 7 moved to v1.x; 15 to 18 were set on 2026-11-30, 15 and 16 gained
 items on 2026-12-03, 15 one more on 2026-12-07, and on 2026-12-08, 15 six more and 16 one, and 19 to
@@ -1030,8 +1097,8 @@ word, the leftovers players notice most, and what was v1.x's item 4 moved into i
 with 24 merged, the owner had v1.0 come with dnd5e 6: what was v2.0's list is batch 26, to be
 planned toward the end of the week of 2026-12-28. 25 was set that day too, the fixes that take both
 the app and the module, to be built first, from 2026-12-28. On 2026-12-29, with 25 released, the
-owner had 26 planned, for dnd5e 6.1 alone: it's v0.65.0, dnd5e 5 isn't supported after it, and v1.0
-comes later on dnd5e 6, on their word.
+owner had 26 planned, for dnd5e 6.1 alone, and built as soon as the plan was ready: it's v0.65.0,
+dnd5e 5 isn't supported after it, and v1.0 comes later on dnd5e 6, on their word.
 
 1. Item 24, the module's import cycle: done, in [CHANGELOG.md](CHANGELOG.md)'s v0.48.0.
 2. Items 23, 29, 47, 41, 42, 57, 56, 70, 71, 67 and 68, Midi-QOL's reaction checks, effects carried
@@ -1152,10 +1219,11 @@ comes later on dnd5e 6, on their word.
     [docs/plans/batch-25/](docs/plans/batch-25/README.md). Done, in [CHANGELOG.md](CHANGELOG.md)'s
     v0.64.0; what 205 and 218 had besides left the list with it, not built.
 26. Items 219 and 220, dnd5e 6 and dishes under it, which were v2.0's list, with the older ones that
-    wait for it, 134, 186 and 209, and what planning it found, 225 to 231. Set on 2026-12-27, on the
-    owner's word, and planned on 2026-12-29 ([docs/plans/batch-26/](docs/plans/batch-26/README.md)):
-    one batch, for dnd5e 6.1 and later alone, released as v0.65.0. It isn't v1.0, as it was to be
-    until that day.
+    waited for it, 134, 186 and 209, and what planning it found, 225 to 231. Set on 2026-12-27, on
+    the owner's word, and planned on 2026-12-29
+    ([docs/plans/batch-26/](docs/plans/batch-26/README.md)): one batch, for dnd5e 6.1 and later
+    alone, released as v0.65.0. It isn't v1.0, as it was to be until that day. Done, in
+    [CHANGELOG.md](CHANGELOG.md)'s v0.65.0-rc; what it leaves is items 232 and 233.
 
 **Found while untangling the module's imports**
 
@@ -1397,18 +1465,8 @@ Items 131 to 133, a feature's spell-slot way at a higher level, transformations 
 the app, and a spell's card from Wild Shape after the return, are done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.59.0.
 
-134. **Wild Shape at 0 hit points under dnd5e 6's Auto-Apply Downed:** healed, the druid can stay
-     Unconscious. Under dnd5e 6 with Auto-Apply Downed set to Always (its default is Never), a form
-     dropped to 0 hit points in a fight is made Unconscious by dnd5e, as the form keeps the
-     character's actor type, with dnd5e's mark (`flags.dnd5e.autoDowned`), by which dnd5e takes it
-     off again as hit points rise above 0. The druid comes back at 0 hit points, as the 2024 Wild
-     Shape keeps her own, and so Unconscious, as the rules have it. But where dnd5e's Unconscious
-     reaches the form before the return reads its effects (dnd5e makes it unawaited, and the return
-     reads them at once where there's no concentration to end first), the module can put it on her
-     as a condition gained in form, without dnd5e's mark: healed, she then stays Unconscious until
-     the Gamemaster takes it off her token. Since module 0.40.0. The module could carry the mark
-     over with it, so that healing lifts it as it lifts dnd5e's own; v0.58's check 5 at the table
-     would show it. Found building item 76. In batch 26.
+Item 134, a druid who could stay Unconscious once healed after Wild Shape, under dnd5e 6's
+Auto-Apply Downed, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.65.0-rc.
 
 Item 135, a summoning's or a transformation's creature chosen at the Gamemaster's seat, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.61.0.
@@ -1590,15 +1648,9 @@ Item 184, a held part's row showing its damage chip at the spell's own level, is
      22's questions, `docs/plans/batch-22/midi-someone.md`). Since v0.64.0 the refusal's own
      words are true of it: "it had no target, too many, or one that can’t be picked". In no batch
      yet.
-186. **The `activity5e.mjs` stand-in and dnd5e 6's typed messages:** the module harness's stand-in
-     posts a typed message's flags as given, and under `DND5E6=1` its `use` writes dnd5e 5's
-     `flags.dnd5e` (`activity`, `item`, and `targets`, `[]` unless a harness turns on
-     `port.targets`) on 6's use cards too (`test/fvtt/activity5e.mjs:676`, `:638-644`), where 6.0.5
-     writes only `system` (`module/documents/activity/mixin.mjs:239-243`). So a card the module
-     names no targets on (Midi-QOL's use card without the module's own picks, dnd5e's own) is read
-     from those flags in the harness, not from `system` as under real dnd5e 6, and no case can show
-     item 183's `system` path for it. Under `DND5E6=1` its `use` should write only `system`, as
-     6.0.5 does. Found planning item 183 (`docs/plans/batch-22/roll-kinds.md`). In batch 26.
+
+Item 186, the module's harness posting dnd5e 5's cards on dnd5e 6 too, is done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.65.0-rc.
 
 Item 187, a held spell's later part's own roll sent at the spell's own level, is done, in
 [CHANGELOG.md](CHANGELOG.md)'s v0.63.0.
@@ -1722,11 +1774,8 @@ v0.64.0, but for its two e2e checks, not built, as the module's own harness hold
      `src/utils/table-view.ts`; seen in a run of made-up campaigns, rarely); and a server started by
      `next start` makes two database clients, as `src/clients/prisma.ts` keeps its one across
      reloads only in development (read, not tried). Found planning item 106. In no batch yet.
-209. **dnd5e 6.1.x in the module's harness:** its runs under dnd5e 6 are at 6.0.5 (`DND5E6_TAG`, the
-     module's `test/pins.env`), and 6.1.2, of 2026-11-26, is the latest release. Its one breaking
-     change, that an activity's message is now set up asynchronously, was read to touch only the
-     harness's stand-ins. Moving the pin is a change to the module's tests alone, with nothing to
-     release. Told to the owner on 2026-12-21, beside item 106's questions. In batch 26.
+
+Item 209, the module's harness on dnd5e 6.1, is done, in [CHANGELOG.md](CHANGELOG.md)'s v0.65.0-rc.
 
 **Found while building Batch 18**
 
@@ -1766,32 +1815,8 @@ is worth its lines ([docs/plans/batch-25/small-ones.md](docs/plans/batch-25/smal
 
 **Moved from v2.0 on 2026-12-27**
 
-219. **dnd5e system 6.x support.** Much already runs on dnd5e 6.0.5: critical damage rolled from the
-     app, moving items, typed dice, removing items and party sheets. The known gaps, read and tried
-     again on 2026-12-26 against 6.0.5: nobody is asked in the app for a save that one of dnd5e's
-     own cards calls for, be it the Gamemaster's "ask the table", the concentration check after
-     damage, or a monster's spell or feature, and the app's chat doesn't say what was asked, as
-     dnd5e 6 keeps a card's buttons in the message's own data and the module looks for them in its
-     text (its `scripts/chat-data.mjs` and `scripts/prompts.mjs`); without Midi-QOL, special
-     ammunition adds nothing to the damage rolled from the app, as the module reads which arrow was
-     shot from dnd5e 5's marks (`ammunitionOf`, `scripts/command-uses.mjs`); the damage and saves
-     that the app rolls from a card say which card only in the place where dnd5e 5 looks for it, and
-     the module looks for a save's card only there too (`originatingMessage`, in the module's
-     `scripts/command-uses.mjs`, `scripts/command-rolls.mjs` and `scripts/prompts.mjs`; read on
-     2026-12-27; an attack's says it both ways since batch 25); a critical hit of a die with
-     modifiers of its own, such as `1d8r<=2`, that its player changes in the app is refused with
-     another size, and with a die more is shown shared out otherwise than it's thrown, as dnd5e 6
-     gives its extra dice a term of their own (`modifiedDice`, the module's `scripts/dice-plan.mjs`
-     and the app's `src/utils/damage-modifiers.ts`; found reviewing batch 25); and what the module
-     leaves off there: effects' dice and later dice asked of a player who types in their own, a
-     description's damage and rolls, checks an item or feature makes, and dishes. Midi-QOL's own
-     saves under dnd5e 6 were never tried. The module's runs under dnd5e 6 pass as their stand-ins
-     post dnd5e 5's cards (item 186), and none is at 6.1.x yet (item 209), which is what pressing
-     Update in Foundry installs from 5.3.3. Moved here from v2.0 on 2026-12-27, on the owner's word.
-     On 2026-12-29 the owner settled its questions: it's made for dnd5e 6.1 and later, and dnd5e 5
-     isn't supported beside it. In batch 26.
-220. **Dishes under dnd5e 6:** the Magical Recipe Book's dishes, which need dnd5e 5 for now. Moved
-     here from v2.0 on 2026-12-27, with item 219. In batch 26.
+Items 219 and 220, dnd5e 6 and dishes under it, are done, for dnd5e 6.1 and later, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.65.0-rc; what they leave is in items 232 and 233.
 
 **Found while planning Batch 25**
 
@@ -1850,68 +1875,34 @@ is worth its lines ([docs/plans/batch-25/small-ones.md](docs/plans/batch-25/smal
 
 **Found while planning Batch 26**
 
-Read and tried on 2026-12-29 against dnd5e 6.1.2's own code in a stand-in Foundry, each by two
-readers; what of them a table meets, and each mend, is in
-[docs/plans/batch-26/](docs/plans/batch-26/README.md). None has been seen in a real Foundry yet.
+Items 225 to 231, Midi-QOL's new card, an attack made with another ability than its damage, what
+players can't see in Foundry leaving it, what the app's chat left out, exhaustion and the Circle of
+the Moon, small ones, and nothing said where a world's dnd5e is too old for the module, are done, in
+[CHANGELOG.md](CHANGELOG.md)'s v0.65.0-rc. They, and the two below, were read and tried on
+2026-12-29 against dnd5e 6.1.2's own code in a stand-in Foundry
+([docs/plans/batch-26/](docs/plans/batch-26/README.md)); none has been seen in a real Foundry yet.
 
-225. **Midi-QOL's new card, on dnd5e 6:** by its author's notes, Midi-QOL 14.7 keeps a card's
-     results in the message's own data, most likely in a kind of message of its own, and drops the
-     old marks with 14.8. The module reads those marks alone: the app's chat then doesn't say who
-     was hit and who saved, and a roll that Midi hides from players, as under
-     _GM Attack Roll Display_ "Hidden", can reach their phones (`midiHits`, `midiSaves` and
-     `trimRolls`, the module's `scripts/chat-data.mjs`; `gmRollTrim`, `scripts/results.mjs`). One
-     leak is as old as Midi-QOL 14.0: a roll it shows players as "??" is sent with its number. In
-     batch 26.
-226. **An attack made with another ability than its damage, on dnd5e 6:** dnd5e 6 keeps on the item
-     the ability last picked in its attack window, and takes it from then on. So a dagger once used
-     with the other ability in Foundry is rolled from the app at `1d20 + 2`, though the sheet says
-     +3 and its damage is `1d4 + 3` (`dnd5eAttack`, the module's `scripts/command-uses.mjs`). In
-     batch 26.
-227. **What players can't see in Foundry leaves it, on dnd5e 6:** the module sends a message's own
-     data less its armor classes and DCs (`systemData`, `scripts/chat-data.mjs`), and dnd5e 6 keeps
-     more there: what every creature regained as a day passed, hidden ones too, a description the
-     Gamemaster conceals, and what Midi-QOL notes of each creature. No page of the app shows any of
-     it, but the server keeps it until the chat is cleared. In batch 26.
-228. **What the app's chat leaves out on dnd5e 6:** how a death save ended, such as "Regained 1 hit
-     point"; what a clicked item says that has nothing to use; the item that an effect came from,
-     where it says "From Save"; and lines that hold a name and a time alone, as for the card of a
-     creature's turn. In batch 26.
-229. **Exhaustion and the Circle of the Moon, on dnd5e 6:** exhaustion is kept in two places there,
-     and a right click on the condition changes one of them, so that a druid back from a form can
-     end a level off (`carryBack`, the module's `scripts/wild-shape.mjs`). And dnd5e 6.1 calls the
-     circle `circle-moon`: a Moon druid is offered other druids' beasts, a third of the temporary
-     hit points and no armor class of their own (`wildShapeRules`, there). In batch 26.
-230. **Small ones on dnd5e 6:** of two companions alike, such as two wolves, the second's
-     initiative, rolled before the fight begins, fails with "it was called off in the game"; the
-     app's sheet lists an item or a feature that an effect hides from dnd5e's own; ten of dnd5e's
-     717 creatures, all of them summons, have the wrong armor class in the lists to choose from; and
-     the Gamemaster's list of Foundry settings has a row for one that Midi-QOL no longer has. In
-     batch 26.
-231. **Nothing says that a world's dnd5e is too old for the module:** `module.json` names no game
-     system, so a module that needs dnd5e 6.1 would load on 5.3.3 and half-work. It's to name it,
-     and to send nothing there but a notice to the Gamemaster. In batch 26.
 232. **Advantage that a character's own effects give, on dnd5e 6:** where an effect gives it on
      every attack or every save, for which 6.1 ships effects ready-made, the app's sheet doesn't say
      so. The roll is right, but a player who types their dice has Foundry throw the second d20. The
      first to take up after batch 26. In no batch yet.
-233. **What batch 26 leaves besides,** all of it in dnd5e 6 alone, but for the third: a bonus for
-     one kind of damage goes by the kind last rolled, not by the one picked in the app; a die that a
-     new bonus rule adds, or that an effect puts on the attacks of one ability, is thrown by Foundry
-     and not asked for; a later part of a spell that has ended, used on purpose, ends the spell held
-     now, as Foundry's own card does; Teleport on a feature or an item is used in Foundry, as is a
-     feature into one of dnd5e 6's own forms; a description's damage of two kinds has no "Critical
-     hit", nor, under _Powerful Critical_, has that of a weapon that adds dice on one; a check that
-     an item's card asks for isn't asked of the others, nor a save that a party's own request asks
-     for; and of an item with several rarities the first is shown. In no batch yet.
+233. **What batch 26 leaves besides.** In dnd5e 6 alone: a bonus for one kind of damage goes by the
+     kind last rolled, not by the one picked in the app; a die that a new bonus rule adds, or that
+     an effect puts on the attacks of one ability, is thrown by Foundry and not asked for; Teleport
+     on a feature or an item is used in Foundry, as is a feature into one of dnd5e 6's own forms; a
+     description's damage of two kinds has no "Critical hit", nor, under _Powerful Critical_, has
+     that of a weapon that adds dice on one; and of an item with several rarities the first is
+     shown. In dnd5e 5 too: a later part of a spell that has ended, used on purpose, ends the spell
+     held now, as Foundry's own card does; and a check that an item's card asks for isn't asked of
+     the others, nor a save that a party's own request asks for. In no batch yet.
 
 ## v1.0
 
-The major release of the app and the module, on dnd5e 6, on the owner's word: once batch 26 is out,
-as v0.65.0, and the latest release candidate holds up at the table, before work starts on v1.x. It's
-the first meant for other tables. Before it, from
-[docs/plans/batch-26/](docs/plans/batch-26/README.md), "Before v1.0": a license in both
-repositories, a page on running one's own app, and what's still read for dnd5e 5 and for versions
-before v0.64.0 taken out.
+The major release of the app and the module, on dnd5e 6, on the owner's word: once v0.65.0 is out
+and the latest release candidate holds up at the table, before work starts on v1.x. It's the first
+meant for other tables. Before it, from [docs/plans/batch-26/](docs/plans/batch-26/README.md),
+"Before v1.0": a license in both repositories, a page on running one's own app, and what's still
+read for dnd5e 5 and for versions before v0.64.0 taken out.
 
 The module keeps its id, `sending-stone`, though its title changed in v0.37: Foundry keeps the
 campaigns, their secrets and every flag under it, and installs follow its manifest URL.
@@ -2013,7 +2004,11 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 - When typing in dice, a die bonus no effect explains, typed into the character in Foundry, or a
   bonus the table narrates without applying it, is rolled by Foundry, or added with Modify Roll.
 - When typing in dice, an effect's die on only some kinds of attack (melee or ranged, weapon or
-  spell) is rolled by Foundry; Bless's and Bane's are on every attack.
+  spell), or on the attacks of one ability, is rolled by Foundry, and so is one that a bonus rule of
+  dnd5e 6 adds (item 233); Bless's and Bane's are on every attack.
+- When typing in dice under dnd5e 6, the second d20 of the advantage that the character's own
+  effects give on every attack or every save is thrown by Foundry, as the sheet doesn't say that
+  it's there (item 232).
 - When typing in dice with Elven Accuracy's third d20 skipped, the app's own total, and its
   "Natural 1" or "Natural 20", read the two d20s typed; the game's total, hit or miss are the
   tray's "· table" ones.
@@ -2035,8 +2030,8 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 - When typing in dice in a world on the legacy (2014) rules, a Bardic Inspiration feature that
   doesn't say which rules it's for counts as 2014's and isn't offered; dnd5e's 2024 compendium
   feature, which says, is.
-- An exploding die typed in still has Foundry throw its extra die under dnd5e 6, or with a module
-  before 0.44.0: with 0.44.0 under dnd5e 5, its player is asked for it.
+- An exploding die typed in still has Foundry throw its extra die with a module before 0.44.0, or
+  under dnd5e 6 with one before 0.65.0; else its player is asked for it.
 - Midi-QOL's optional bonuses, its Bardic Inspiration among them, are offered on the Gamemaster's
   screen after the roll, with Foundry's dice.
 - When typing in dice, two players' attacks awaiting the same Midi-QOL bonus damage at once, such
@@ -2096,9 +2091,44 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   at its own level, is a single tap: it can't be used at two from the app, though Foundry takes
   more.
 - Moving several items at once isn't planned unless it's asked for.
-- Under dnd5e 6, players aren't asked in the app for the saves that dnd5e's own cards and the
-  Gamemaster's requests call for (item 219): they roll them from the sheet, and the Gamemaster
-  compares them.
+- Sending Stone 0.65.0 needs D&D Fifth Edition 6.1 or later: a game that stays on dnd5e 5 keeps
+  0.64.0, without what [CHANGELOG.md](CHANGELOG.md)'s v0.65.0-rc says needs the newer one. A game on
+  dnd5e 6 needs 0.65.0: with an older one, among other things, nobody is asked in the app for the
+  saves that dnd5e's own cards and the Gamemaster's requests call for, and dishes do nothing.
+- Midi-QOL 14.8 isn't supported yet: it drops the old marks on its cards, and the call by which an
+  area cast from the app goes on with no template placed. With 14.7, what's here was made from its
+  author's notes, and nobody here has seen one of its cards.
+- A copy of a world opened with Sending Stone on, at the same address and in the same browser,
+  speaks for the real table: its characters, chat and notes take the place of the real ones in the
+  app. Keep the module off in it ([the-move.md](docs/plans/batch-26/the-move.md), "Trying it on a
+  copy first").
+- With a module before 0.65.0, a blind roll that Midi-QOL shows players as "??" is sent to the app
+  with its number: there, set Midi's _Blind roll display_ to "Hidden".
+- With Midi-QOL 14.7's _Auto check if attack hits target_ off, of an attack whose hit asks a save
+  the app's chat names those who saved, and nobody as failed, as Midi then lists nobody as hit.
+- While Midi-QOL's _GM Attack Roll Display_ or _GM Damage Roll Display_ hides something, what a
+  Gamemaster's macro posts with an attack, damage or a d20 of no known kind comes to the app without
+  its card's text, and without the numbers that they hide, as nothing tells it from Midi's own; a
+  macro's plain roll keeps both.
+- Hits that Midi-QOL whispers to the Gamemaster, for a private roll with _Auto check if attack hits
+  target_ on "Check - all see result", may be told in the app once the Gamemaster has loaded Foundry
+  again and the card changes.
+- An attack from the app that Midi-QOL hands on to a use for each target, by an option of its own,
+  fails there, though Foundry goes on to make it.
+- Under dnd5e 6, a bonus for one kind of damage alone goes by the kind last rolled, not by the one
+  picked in the app (item 233).
+- A later part of a spell that has ended, used on purpose, ends the spell held now, as Foundry's own
+  card does (item 233).
+- Damage in a description has no "Critical hit" under dnd5e 6 where it's of two kinds, or, under
+  _Powerful Critical_, where its weapon adds dice on one: its item's row has it (item 233).
+- A check that an item's card asks for, and a save that a party's own request asks for, aren't asked
+  in the app: they're rolled from the sheet (item 233). Nor does a player's Ask the table ask anyone
+  there: it's answered on its card in Foundry.
+- Teleport on a feature or an item is used in Foundry; a spell's is used from the app and finished
+  there (item 233).
+- Of an item with several rarities, the sheet shows the first (item 233).
+- An award that the Gamemaster posts in Foundry is told in the app's chat without its coin, as
+  "awarded 20 .", as the card has a picture of it.
 - Under dnd5e 6, in a world that shows a coin's decimals, dnd5e floors each coin to them as it reads
   the sheet, so a few amounts stored as written read a hundredth low, in Foundry and in the
   app: 4.56 gp reads 4.55.
@@ -2230,7 +2260,8 @@ campaigns, their secrets and every flag under it, and installs follow its manife
   would spend another slot; nor are a feature's later rolls.
 - The line under a row that says what a use came to (item 190) goes as the page is loaded again, as
   the dice tray's rolls do.
-- Damage on its own never spends the action itself, and with Spend off it counts nothing.
+- Damage on its own never spends the action itself, and with Spend off it counts nothing. Its card
+  in Foundry says neither that it was rolled on its own nor what was spent: its player's tray does.
 - Damage rolled with no attack asks whether to spend its spell slot, uses or charges only with
   "Damage on its own" on (in the cog; off on each device until it's turned on). Off, a spell's,
   potion's or feature's damage or healing chip that the game uses casts or uses it in Foundry,
@@ -2349,7 +2380,6 @@ campaigns, their secrets and every flag under it, and installs follow its manife
 - Where the window crosses the width at which the favorites take a column of their own (about 1436
   px with Combat and Chat beside), they're drawn anew, beside the tab or at its top, and keyboard
   focus on one goes to the page.
-- Dishes from the Magical Recipe Book need dnd5e 5 for now (item 220).
 - A dish's effect ends with world time: a table that never advances time keeps it until the next
   dish replaces it or the Gamemaster deletes it.
 - Players change only the effects their party put on their own character and their items' temporary
