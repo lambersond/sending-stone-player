@@ -102,7 +102,13 @@ so an item from it is named with its number when it was built, which may since b
   no slots left" on, the slot that a cast had just spent grayed out the spell, and its number then
   rolled the damage on its own, apart from what the cast still owed, which the tray went on
   offering: pressed in both places, it was rolled twice. Now the number, and the same dice in the
-  spell's description, roll what's owed first. With any module. (app, with item 216)
+  spell's description, roll what's owed first. So does the number of a concentration spell let go
+  before its damage was rolled, which was gray. With any module. (app, with item 216)
+- **Damage that the game can't find any more is turned down once.** Pressed more than ten minutes
+  after its attack or use, or once that one's card was deleted in Foundry, it was turned down and
+  then offered again, so that the row's next press went to it too, until the page was loaded again.
+  Now it isn't offered again, and the row's number does what it does with nothing owed: it casts or
+  uses the row anew, or rolls an attack's damage alone. With any module. (app, with item 216)
 - **A critical hit isn't offered where the game can't be asked for one.** After a hit, with Foundry
   closed or "Send to the table" turned off since, a right-click on the damage's number offered "Roll
   critical damage", and rolled it plain, as only the game knows whether the hit was one. It's no
@@ -111,7 +117,7 @@ so an item from it is named with its number when it was built, which may since b
   on a spell such as Call Lightning, its later rolls spend no slot, and a list of targets or a menu
   opened for one goes on saying so. Where the concentration ended in Foundry while it stood open,
   the use that it then made cast the spell anew and spent a slot. Now nothing is sent, and the tray
-  says "Not used at the table: that concentration has already ended". A part that never spends a
+  says "Not used at the table: that concentration has ended". A part that never spends a
   slot, such as what a spell does as it ends, is still made. One pressed in the second or so before
   the page has heard is turned down too: always with module 0.64.0 or newer, mostly with 0.61.0 to
   0.63.0. (app and module, item 203)
@@ -342,7 +348,8 @@ so an item from it is named with its number when it was built, which may since b
   126 to 127, and to 134 and 127 with `MIDI=1` and `DND5E6=1`: an Unarmed Strike's number, on its
   own (item 202). `summons` goes from 83 to 84, and to 74 and 83 there: Use pressed as the
   concentration has just ended in Foundry, which the game turns down (item 203). `toasts` taps the
-  sheet's tabs no faster in one spot than a player does (item 217). `uses` writes Font of Magic's
+  sheet's tabs no faster in one spot than a player does (item 217), and reads an earlier roll's name
+  apart from what may stand beneath it (item 214). `uses` writes Font of Magic's
   points for dnd5e's own `@scaling`, which the module's stand-ins now have (item 196).
   `e2e/README.md` counts 64 suites and 153 runs. @@E2E@@ (app)
 - **Jest tests, batch 25.** No file is new. Among those that gain cases: `table-view.test.ts`, which
@@ -353,17 +360,20 @@ so an item from it is named with its number when it was built, which may since b
   `slots.integration`, a number alone, by the module's version; `use-notes.test.ts`, `notes.test.ts`
   and `view.test.ts`, a new note saved again, and a note changed or deleted just as the game makes
   it; `owed-kinds.integration` and `actions-tab.test.tsx`, the dice that a number's dialog shows
-  while a use owes them, and a spell cast with the last slot; `roll-tray.test.tsx`, an earlier roll
-  whose damage was rolled in the game; `use-no-second-tap.test.ts`, a tab that slid along;
-  `dice-tray.test.tsx`, a held Enter; and `globals.test.ts`, the buttons' words against their
-  colors, at rest and under the pointer. Three goldens' snapshots have the new words and what a new
-  note's id and a roll's card add, all on purpose. In all, @@JEST@@, where batch 24 had 489 and
-  13,441, and 617 snapshots. (app)
+  while a use owes them, and a spell cast with the last slot; `action-entry`'s `utils.test.ts`, one
+  let go before its damage was rolled; `use-table-rolls.test.tsx`, damage that the game can't find
+  any more; `row-link.test.ts`, the 1d8 in the text of the 2024 Sorcerous Burst;
+  `roll-tray.test.tsx`, an earlier roll whose damage was rolled in the game;
+  `use-no-second-tap.test.ts`, a tab that slid along; `dice-tray.test.tsx`, a held Enter; and
+  `globals.test.ts`, the buttons' words against their colors, at rest and under the pointer. Three
+  goldens' snapshots have the new words and what a new note's id and a roll's card add, all on
+  purpose. In all, @@JEST@@, where batch 24 had 489 and 13,441, and 617 snapshots. (app)
 - **The module's harness, batch 25.** `dice-core.mjs` keeps a number of dice in brackets on its die
   as a roll of its own, as Foundry's API documents it, where it was read as the number, which had
   hidden item 196; and `activity5e.mjs`'s `@scaling` is one more than the increase, as dnd5e's is.
-  `alone` gains item 214's cases, 196's and 197's, `in-foundry` 203's, and `later-dice` a utility's
-  number of dice, worked out before its player is asked. Still 59 harnesses and 148 runs. (module)
+  `alone` gains item 214's cases, 196's and 197's, `in-foundry` 203's, and `later-dice` numbers of
+  dice worked out before their player is asked, a utility's and an arrow's. Still 59 harnesses and
+  148 runs. (module)
 - **The module's words are true again.** Its README.md and PROTOCOL.md say that the app is asked
   less from a quarter of an hour after its last page closes, and a check of `companions` says what
   it holds. (module, items 163 and 210)

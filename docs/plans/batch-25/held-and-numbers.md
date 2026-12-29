@@ -29,7 +29,8 @@ Changed on 2026-12-28 to match the build: a refused attack says so in the tray a
 line only ever tells of uses. And a later part of an at-will or an innate spell is turned down too
 once its spell has ended, though dnd5e would cast it anew for no slot: the module asks only whether
 the part itself is set to spend none, and cast anew it would have begun its concentration again and
-ended a newer one.
+ended a newer one. The words lost their "already", with which a toast on a phone 320 pixels wide had
+no room for "ended".
 
 **What is said:** `held: true`, new, on an `attack` or a `use` of a part with `heldAt`, only where
 the hello says `features.rolls.heldUses: true`, new too. The refusal is `"concentration"`.

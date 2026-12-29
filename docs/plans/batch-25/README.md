@@ -50,16 +50,13 @@ Three things were put to them on 2026-12-27, and answered on 2026-12-28:
 
 1. **One line in Foundry's console, which only reads the chat log,** to see that a use leaves
    dnd5e's own card with Midi-QOL on:
-   `[...new Set(game.messages.filter(m => m.flags["midi-qol"]).map(m => m.type))]`. "I don't have
-   access to Foundry at the moment. And I don't know if I will have it for a couple of days." So 196
-   and 197 are both built, and the line is run before the module is tagged, when they are in Foundry
-   anyway; nobody plays before then. If "usage" isn't among what it prints, 197 comes out again, and
+   `[...new Set(game.messages.filter(m => m.flags["midi-qol"]).map(m => m.type))]`. They run it
+   before the module is tagged, when they are in Foundry anyway, and nobody plays before then. So
+   196 and 197 are both built. If "usage" isn't among what it prints, 197 comes out again, and
    a roll that reads its spell's level stays as it is today
    ([`worked-out-dice.md`](worked-out-dice.md) says how).
-2. **When it goes live.** "We can push the updates whenever. My next game session is not for 3
-   weeks, so we have plenty of time. That is one reason why I'm thinking of doing D&D 6 upgrade at
-   the end of this week." So nothing waits for an evening, and batch 26, dnd5e 6, is planned right
-   after this one.
+2. **When it goes live.** "We can push the updates whenever." So nothing waits for an evening, and
+   batch 26, dnd5e 6, is planned right after this one.
 3. **Whether Foundry is ever open twice under their own Gamemaster login** (item 212). "That is not
    possible when you log in with an account." So 212 leaves the list, not built.
 
@@ -117,6 +114,9 @@ Their plan is [`held-and-numbers.md`](held-and-numbers.md).
 - **202:** the app alone, for a game with module 0.63.0 or newer, which can make such a roll
   already. A number alone goes to the game wherever dice would.
 
+Changed on 2026-12-28 to match the build: the player reads "that concentration has ended", as with
+"already" in it a toast on a phone 320 pixels wide lost the last word (203).
+
 ### The small ones
 
 Their plan is [`small-ones.md`](small-ones.md). All but the last two are the app's alone.
@@ -138,7 +138,8 @@ on a phone as one is chosen (217). A note saved, then edited before Foundry had 
 too, however often it was saved: the server now knows such a note as the one the page saw (218). And
 while damage is owed, the menu of the row's number and its "Modify damage…" show the dice that are
 owed, not the row's own, and the number of a spell cast with the last slot rolls them first, though
-Cast is turned off with no slots left (216).
+Cast is turned off with no slots left, also once it's let go (216). Damage that the game can't find
+any more is turned down once, and not offered again (216).
 
 ## Left out, and why
 

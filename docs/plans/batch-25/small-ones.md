@@ -108,7 +108,10 @@ the row's own, which "Modify damage…" would have shown. The menu's heading nam
 critical hit as well, as the tray's own does (`damageMenuChoices`, there). And where "Turn off Cast
 with no slots left" grays a row by the slot that its own cast took, its number rolls what's owed
 first, and so do the dice in its text; it rolled the damage on its own, what was owed left in the
-tray (`damageTarget`, `action-entry/utils.ts`; older than the batch).
+tray (`damageTarget`, `action-entry/utils.ts`; older than the batch). A concentration spell's
+number, let go before its damage is rolled, stays lit until it is (`viewOf`, there). And damage
+refused because the game can't find it any more is owed no longer, where each press of the number
+went to it again (`damageUnmade`, `src/features/rolling/utils/roll-states.ts`).
 
 ## 210 and 163. The module's words
 

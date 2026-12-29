@@ -225,9 +225,9 @@ app's one test line goes in with the first, as every browser suite runs on those
 judge 196 and are changed by it, so both projects are then run whole. On the throwaway all 148 of
 the module's runs pass, those two tests mended, as do the app's `uses` and `alone` suites.
 
-Changed on 2026-12-28 to match the build: three commits in the module, as 197 took a second for what
-is said of old cards above. Should 197 have to come out, both do, with 196's small test in
-`formulaRoll`: that is ready and was run.
+Changed on 2026-12-28 to match the build: 197 took more commits of its own, for what is said of old
+cards above and for what the readers found. Should it have to come out, all of them do, with 196's
+small test in `formulaRoll`: that is ready as one patch, and was run.
 
 **That Foundry keeps such a number so** is in its public API documentation (foundryvtt.com/api,
 version 14.371, read on 2026-12-27). The page DiceTerm has `_number` and `_faces` as

@@ -953,7 +953,7 @@ Midi-QOL the table uses:
     seconds later the caster ticks a target and presses "Use at 1 target": nothing is cast, no slot
     is spent, and the tray says why. With module 0.64.0, try it once more with the caster waiting at
     that button: the Gamemaster ends the concentration and says "now", and the caster presses at
-    once. The tray says that the concentration has already ended, no slot is gone, and nothing is
+    once. The tray says that the concentration has ended, no slot is gone, and nothing is
     held.
 12. **Out of touch:** on a phone with a party's panel open, and then with a journal open, turn
     airplane mode on: within several seconds "Reconnecting" stands under the party's name, or in
@@ -1806,6 +1806,34 @@ is worth its lines ([docs/plans/batch-25/small-ones.md](docs/plans/batch-25/smal
      (`mirrorMade`, `src/db/note-sync.ts`), until the journal is next posted. Both were seen in a
      model of the two projects' functions, the second once in its 12,000 runs, and neither was tried
      in a browser. In no batch yet.
+223. **A number pressed just as what it owes is rolled uses its row again.** While a use still owes
+     its healing or damage, its row's number rolls that; once it's rolled, the number uses the row.
+     So where nothing has to be chosen, as a potion out of a fight, a press at the moment that the
+     page hears of a roll made from the card in Foundry spends a second potion, or a second Second
+     Wind; and so does a second quick tap on a number alone, such as a draught's 7, which the first
+     tap had rolled. It takes a player who types in their dice, as other healing is rolled at once.
+     The second tap is older than batch 25; before its item 214, the press as Foundry rolled it
+     asked for the same dice a second time instead. The number could take no press for half a second
+     after what it owed has gone (`onUse`,
+     `src/features/sheet/components/character-pane/roll-actions.ts`), but nothing in the app keeps
+     that moment yet. Found reviewing batch 25. In no batch yet.
+224. **What the reviews of batch 25 left besides,** none of which rolls or spends anything twice. A
+     menu or "Modify damage…" opened from a Roll damage button closes by itself once that damage is
+     rolled from its card in Foundry, as its button goes: a press at that moment lands on the row
+     behind it, and keyboard focus goes to the page
+     (`src/features/rolling/components/damage-due/damage-button.tsx`). The line under the row gets
+     shorter then too, and the rows beneath it move up by as much as 36 pixels, as they do once the
+     player's own roll is made; kept in place, they would leave a gap until the row is used again.
+     With "Turn off Cast with no slots left" on, the number of a spell let go turns gray as a button
+     of its own, so that keyboard focus on it goes to the page
+     (`src/features/sheet/components/action-chips/damage-chip.tsx`; so before this batch, where the
+     spell ended with nothing owed). Damage left for more than ten minutes is turned down with "it
+     can't be found in the game any more", though its card is still in the chat: it needs a reason
+     of its own (`checkDamage`, `src/utils/requests/check-damage.ts`; older). And as the Gamemaster
+     clears the whole chat log, the module asks each use's and each rest's card in it whose it is,
+     for which Foundry builds the creature of each token that isn't linked to its actor, once until
+     it's loaded again (its `scripts/character-sync.mjs`): how long that takes in a long log wasn't
+     measured. In no batch yet.
 
 ## v1.0
 
