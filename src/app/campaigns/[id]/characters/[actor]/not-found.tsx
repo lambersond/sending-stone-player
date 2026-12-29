@@ -8,7 +8,7 @@ import Link from 'next/link'
  */
 export default function NotFound() {
   return (
-    <main className='mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-4 py-12 text-center'>
+    <div className='mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-4 py-12 text-center'>
       <UserRound aria-hidden className='size-8 text-primary' />
       <h1 className='mt-4 text-lg font-semibold'>
         This sheet isn&apos;t open here. Its character may have left the
@@ -20,6 +20,6 @@ export default function NotFound() {
       >
         Your campaigns
       </Link>
-    </main>
+    </div>
   )
 }

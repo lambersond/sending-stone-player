@@ -35,8 +35,9 @@ import type {
 // reordered its pages in Foundry, and when, as the module says.
 
 /**
- * How long a made change is kept, so the seat's limit has rows to count while Foundry is live: at
- * least, as the module's fetch prunes them at most once every PRUNE_EVERY.
+ * How long a made change is kept, so the seat's limit has rows to count while Foundry is live, and
+ * an edit begun before it was made can be saved from its stamp (ROADMAP item 218): at least, as the
+ * module's fetch prunes them at most once every PRUNE_EVERY.
  */
 export const MADE_KEPT_FOR = 3_600_000
 
@@ -370,8 +371,9 @@ type Due = {
  * under the same command id. Only to the session whose hello the app holds, and only while it takes
  * notes; the Gamemaster's only where they're the campaign's owner. At most a few at once, and so
  * many characters of titles and text, but always one. Made changes past their hour go first, at
- * most once every PRUNE_EVERY per server: nothing reads one but to count the seat's last minute, or
- * to make it its note's next change or its group's next order, which finds it there or not alike.
+ * most once every PRUNE_EVERY per server: the seat's limit counts only its last minute's; its
+ * note's next change, or its group's next order, finds one there or not alike; and an edit begun
+ * before it was made has had an hour to be saved from its stamp (ROADMAP item 218).
  * From module 0.35.0, where its hello says it takes them, the orders of groups' notes go with the
  * changes, oldest first across both (round 0.35.0 §7.10), so that a note an order places, made
  * before the order last changed, reaches Foundry first.

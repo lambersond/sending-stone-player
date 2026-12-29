@@ -56,7 +56,10 @@ export type DamageSubject = {
   choices: RollChoice[]
   /** How many dice are thrown for each die added, as a critical hit's doubled dice take two. */
   perDie?: number
-  /** For a spell or feature used with it, what using it is called, such as "Cast". */
+  /**
+   * For a spell or feature used with it, what using it is called, such as "Cast"; none for one
+   * that's rolled, as what a use still owes is.
+   */
   verb?: string
   /**
    * For damage the game rolls too, how the world's rules make a critical hit's, which the dialog's

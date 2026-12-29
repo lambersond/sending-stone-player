@@ -194,6 +194,11 @@ export type NoteTidyView = {
 
 /** A note or chapter to add. A chapter has no body and no chapter. */
 export type NoteInput = {
+  /**
+   * Made on its page, so that saved again, as where no answer came, it's never kept twice (ROADMAP
+   * item 218). A page loaded before the app took one sends none, and the server makes it.
+   */
+  id?: string
   role: NoteRole
   title: string
   body?: string

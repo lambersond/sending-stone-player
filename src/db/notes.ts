@@ -33,12 +33,14 @@ import {
   ordering,
   overlay,
   rightsFor,
+  sawAsIs,
   stampOf,
   viewOf,
   waiting,
 } from '@/utils/notes/view'
 import type { NoteAnswer, Tx } from './types'
 import type {
+  NoteInput,
   NoteOrder,
   NoteOrderResolve,
   NoteRole,
@@ -289,7 +291,7 @@ async function takes(
   if (!held.connected) return { ok: false, status: 409, reason: 'unknown' }
   if (held.book.private) return { ok: false, status: 409, reason: 'private' }
   if (!limited) return
-  // The seat's own changes, by when it made them: made ones count too, kept an hour for it, and
+  // The seat's own changes, by when it made them: made ones count too, as they're kept an hour, and
   // each note's folded changes once. The module's claims and answers touch the rows, not this, so
   // a backlog made at once when the game comes back costs the seat nothing. From module 0.35.0 its
   // orders count with its notes' changes, each group's refolds once.
@@ -410,22 +412,22 @@ function changedOne({ count }: { count: number }) {
 
 /**
  * Add a note or chapter to a book (§8.7): stored at once, whatever Foundry's state, and sent to it
- * when the Gamemaster's game next takes notes. Its id is made here, never taken from the page, and
- * becomes its page's id in Foundry.
+ * when the Gamemaster's game next takes notes. Its id is made in the browser it's written in, or
+ * here for one sent with none, and becomes its page's id in Foundry. One whose id is there already
+ * is refused, and changes nothing: only the browser knows what it sent before, and so whether it
+ * may change what's there (ROADMAP item 218).
  * @returns The note's id and stamp, or why not.
  */
 export async function createNote(
   seat: NotesSeat,
   book: NotesBook,
-  input: {
-    role: NoteRole
-    title: string
-    body?: string
-    chapterId?: string | null
-  },
+  input: NoteInput,
 ): Promise<NoteAnswer> {
   const held = await readBook(book)
   if (!held) return { ok: false, status: 404, reason: 'gone' }
+  if (input.id && (held.notes.has(input.id) || held.writes.has(input.id))) {
+    return { ok: false, status: 409, reason: 'changed' }
+  }
   const refused = await takes(held, seat, { limited: true })
   if (refused) return refused
   const body = input.role === 'entry' ? (input.body ?? '') : ''
@@ -434,7 +436,7 @@ export async function createNote(
   if (misfit) return misfit
   const now = new Date()
   const id = randomUUID()
-  const noteId = newNoteId()
+  const noteId = input.id ?? newNoteId()
   const by = changedBy(held, seat, now)
   return guarded(() =>
     prisma.$transaction(async tx => {
@@ -544,7 +546,7 @@ function changeStanding(
   if (seen?.mirrored && note && foundryOnly(note)) {
     return { ok: false, status: 409, reason: 'foundry-only' }
   }
-  if (stamp !== stampOf(note, write)) {
+  if (!sawAsIs(stamp, note, write)) {
     return { ok: false, status: 409, reason: 'changed' }
   }
   // On its way: waited for, unless it's thought lost. A create is waited for however long, as made
@@ -617,7 +619,7 @@ async function saveChange(
     ...content,
   }
   if (write) {
-    // Made, and kept only for the limit: it becomes this change.
+    // Made: it becomes this change.
     changedOne(
       await tx.journalWrite.updateMany({
         where: { id: write.id, seq: write.seq, status: 'made' },
@@ -666,7 +668,7 @@ export async function deleteNote(
     return { ok: false, status: 409, reason: 'chapter' }
   }
   if (!rights.canDelete) return { ok: false, status: 403, reason: 'not-yours' }
-  if (stamp !== stampOf(note, write)) {
+  if (!sawAsIs(stamp, note, write)) {
     return { ok: false, status: 409, reason: 'changed' }
   }
   if (write?.status === 'claimed' && !lost(write)) {

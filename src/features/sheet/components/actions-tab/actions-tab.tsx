@@ -26,7 +26,6 @@ import {
   usesName,
   viewOf,
   actionTitle,
-  verbOf,
 } from '../action-entry/utils'
 import { EnchantedMark } from '../enchantments/enchanted-mark'
 import { useFavorite } from '../favorite-mark/use-favorite'
@@ -560,7 +559,7 @@ function ActionTableRow({
                 damage={rows.damage}
                 onUse={view.uses.damage}
                 asksKind={view.asksKind}
-                verb={verbOf(action)}
+                verb={view.verb}
                 turnedOff={view.off.damage}
               />
             </span>
@@ -738,7 +737,7 @@ function ActivityTableRow({
               damage={rows.damage}
               onUse={view.uses.damage}
               asksKind={view.asksKind}
-              verb={verbOf(action)}
+              verb={view.verb}
               turnedOff={view.off.damage}
             />
           </span>

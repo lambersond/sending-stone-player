@@ -20,8 +20,9 @@ import {
   serveNotes,
 } from '@/mocks/notes-server'
 import { bigHeadings } from '@/utils/note-headings'
+import { NOTE_ID } from '@/utils/note-id'
 import type { DraftChange, NoteDraft } from '@/features/notes/types'
-import type { NoteChapterView, NoteWriteAnswer } from '@/types/notes'
+import type { NoteChapterView, NoteInput, NoteWriteAnswer } from '@/types/notes'
 
 // The journal's poll refreshes the page once signed out, as the table's does.
 jest.mock('next/navigation', () => ({
@@ -848,6 +849,7 @@ describe('components/notes/note-editor, in the journal', () => {
       url: `${API}/notes`,
       method: 'POST',
       body: {
+        id: expect.stringMatching(NOTE_ID),
         role: 'entry',
         title: 'Wolves',
         body: 'Three of them.',
@@ -1065,7 +1067,13 @@ describe('components/notes/note-editor, in the journal', () => {
       await writes.letGo()
       await waitFor(() => expect(screen.queryByRole('form')).toBeNull())
       expect(posts(server).map(({ body: sent }) => sent)).toEqual([
-        { role: 'entry', title: 'Wolves', body: 'Three.', chapterId: null },
+        {
+          id: expect.stringMatching(NOTE_ID),
+          role: 'entry',
+          title: 'Wolves',
+          body: 'Three.',
+          chapterId: null,
+        },
       ])
       expect(hasDraft(API)).toBe(false)
     })
@@ -1150,6 +1158,7 @@ describe('components/notes/note-editor, in the journal', () => {
         else expect(chapter).toBeNull()
         await user.click(save())
         expect(posts(server).at(-1)?.body).toEqual({
+          id: expect.stringMatching(NOTE_ID),
           role: 'entry',
           title: 'Wolves',
           body: '',
@@ -1224,6 +1233,41 @@ describe('components/notes/note-editor, in the journal', () => {
       expect(body()).toHaveValue('Three of them.')
       expect(save()).toBeEnabled()
       expect(server.books[API].entries).toHaveLength(2)
+    })
+
+    it('is kept once, as typed last, where the journal couldn’t be read again either and Save is pressed again (ROADMAP item 218)', async () => {
+      const user = userEvent.setup()
+      const server = serveNotes({ [API]: emptyBook() })
+      renderCard()
+      await user.click(
+        await screen.findByRole('button', { name: 'Open My Journal' }),
+      )
+      await user.click(await screen.findByRole('button', { name: 'New note' }))
+      await user.type(title(), 'Wolves')
+      await user.type(body(), 'Three of them.')
+      // The note is kept, and nothing comes back.
+      const served = globalThis.fetch
+      globalThis.fetch = jest.fn(async (url: string, init?: RequestInit) => {
+        await served(url, init)
+        throw new TypeError('Failed to fetch')
+      }) as typeof fetch
+      await user.click(save())
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Sending Stone couldn’t be reached. Your text is still here.',
+      )
+
+      globalThis.fetch = served
+      await user.type(body(), ' And a fourth.')
+      await user.click(save())
+      await waitFor(() => expect(screen.queryByRole('form')).toBeNull())
+      expect(readerHeading()).toHaveTextContent('Wolves')
+      expect(server.books[API].entries.map(({ body: kept }) => kept)).toEqual([
+        'Three of them. And a fourth.',
+      ])
+      const [first, second] = posts(server).map(
+        ({ body: sent }) => (sent as NoteInput).id,
+      )
+      expect(second).toBe(first)
     })
   })
 })

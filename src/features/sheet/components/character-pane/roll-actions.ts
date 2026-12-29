@@ -113,6 +113,7 @@ export function rollActions({
     rollDue,
     sendsAlone: table.sendsAlone,
     takesAlone: table.takesAlone,
+    numbersAlone: table.numbersAlone,
     recharges: table.takes('recharge'),
     // Its choices, from module 0.41.0, where the game takes them.
     ...(table.aloneChoices && { pickAlone }),

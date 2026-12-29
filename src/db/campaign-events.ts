@@ -391,7 +391,7 @@ async function applyHello(
   const { companions = [], companionsEverywhere, companionsConstant } = data
   const listed = companionsConstant ?? companionsEverywhere ?? companions
   const { module, foundry, system, settings } = data
-  const switches = helloCampaignData(features)
+  const switches = helloCampaignData(features, module)
   const before = await tx.campaign.findUnique({
     where: { id: campaignId },
     select: { noteFeatures: true, tidyActive: true, tidyVersion: true },

@@ -14,7 +14,13 @@ import {
   viewOf,
   waysOf,
 } from './utils'
-import { activityOf, dealing, spellOf } from '@/mocks/later-rolls'
+import {
+  activityOf,
+  bookOf,
+  dealing,
+  heroism,
+  spellOf,
+} from '@/mocks/later-rolls'
 import {
   burningHandsAction,
   sheetAction,
@@ -25,9 +31,9 @@ import {
   wildCompanionAction,
 } from '@/mocks/sending-stone'
 import { spellAction } from '@/utils/sheet-actions'
-import type { ActionRows, UseActions } from './types'
+import type { ActionRows, DamageActions, UseActions } from './types'
 import type { DueDamage } from '@/features/rolling/types'
-import type { DamageModifiers } from '@/types/roll'
+import type { DamageModifiers, SheetDamageRoll } from '@/types/roll'
 import type {
   DamagePreview,
   SheetAction,
@@ -277,23 +283,27 @@ const handsBook = (first: number, second: number) =>
       : section,
   )
 
+/** What rolling a row's damage does, nothing owed: by default, all goes to the table on its own. */
+const rolling = (fields: Partial<DamageActions> = {}): DamageActions => ({
+  onRoll: jest.fn(),
+  onMenu: jest.fn(),
+  menuOf: jest.fn(),
+  goesAlone: () => true,
+  owes: () => false,
+  asksKind: () => false,
+  ...fields,
+})
+
 /** What's rolled again of a spell held at `level`, by default where the game takes it. */
 const again = (
   spell: SheetAction,
   level?: number,
-  { spellbook = handsBook(0, 1), goesAlone = true } = {},
+  { spellbook = handsBook(0, 1), goesAlone = true, numbersAlone = false } = {},
 ) =>
   againTarget(spell, {
     spellbook,
     held: holding(spell.id, { level }),
-    damage: {
-      onRoll: jest.fn(),
-      onMenu: jest.fn(),
-      menuOf: jest.fn(),
-      goesAlone: () => goesAlone,
-      owes: () => false,
-      asksKind: () => false,
-    },
+    damage: rolling({ goesAlone: () => goesAlone, numbersAlone }),
   })
 
 // What an attack or a use still owes, as the menu that asks its kind first has it (ROADMAP item
@@ -452,6 +462,17 @@ describe('viewOf while Cast is turned off with no slots left', () => {
     expect(view.off.chip).toBe(true)
   })
 
+  // Item 204 with it: its last slot spent, and the kind of the damage it owes still to choose.
+  it('says of no chip it greys that it opens a menu, its damage’s kind still to choose', () => {
+    const damage = rolling({ owes: () => true, asksKind: () => true })
+    const [greyed, castable] = [handsBook(0, 0), handsBook(0, 1)].map(
+      spellbook =>
+        viewOf(burningHandsAction(), { spellbook, use: using(), damage }),
+    )
+    expect(greyed.asksKind).toBe(false)
+    expect(castable.asksKind).toBe(true)
+  })
+
   // Item 174 with it: a spell finished from its card in Foundry greys as any other, its row still
   // saying who finishes it.
   it('greys the Cast of a spell finished from its card, its row saying both', () => {
@@ -498,20 +519,77 @@ describe('viewOf while Cast is turned off with no slots left', () => {
       expect(view.off.damage).toBe(greyed)
     },
   )
+
+  // Item 216 with it: its last slot's cast still owes that damage, which its number rolls first.
+  it('greys no damage that a use of it still owes, its concentration gone', () => {
+    const view = viewOf(burningHandsAction({ concentration: true }), {
+      spellbook: handsBook(0, 0),
+      use: using(),
+      held: new Map(),
+      damage: rolling({ owes: () => true }),
+    })
+    expect(view.off).toEqual({ save: true, chip: false, damage: false })
+    expect(view.target?.source).toEqual({
+      item: 'hands',
+      activity: 'handsSave',
+    })
+  })
+
+  // Nor a hit's, which is the attack's own: a row that attacks has no use.
+  it.each([
+    ['greys no damage that a hit still owes', true, false],
+    ['greys the damage of an attack that owes none', false, true],
+  ])('%s, its concentration gone', (_name, owes, greyed) => {
+    const hands = { item: 'hands', activity: 'handsAttack' }
+    const view = viewOf(
+      burningHandsAction({
+        concentration: true,
+        toHit: 5,
+        attackId: 'handsAttack',
+        activity: null,
+        save: null,
+      }),
+      {
+        spellbook: handsBook(0, 0),
+        use: using(),
+        held: new Map(),
+        damage: rolling({
+          owes: ({ item, activity }) =>
+            owes && item === hands.item && activity === hands.activity,
+        }),
+      },
+    )
+    expect(view.off).toEqual({ save: false, chip: false, damage: greyed })
+    expect(view.target?.source).toEqual(hands)
+  })
 })
 
-// Only a held spell's number alone may go to the table on its own, as `madeAlone` has it.
+// A number alone goes to the table on its own only where the game makes one (ROADMAP item 202).
 describe('viewOf of a number alone, of a spell not held', () => {
-  it.each<[string, Record<number, string>, boolean]>([
-    ['never goes on its own, though the game plans it', {}, false],
-    ['may, where it throws dice cast higher', { 2: '1d6' }, true],
-  ])('%s', (_name, higher, alone) => {
+  it.each<[string, Record<number, string>, boolean, SheetDamageRoll['alone']]>([
+    ['doesn’t go on its own to a game that refuses it', {}, false, undefined],
+    [
+      'may there, where it throws dice cast higher',
+      { 2: '1d6' },
+      false,
+      expect.not.objectContaining({ numbers: true }),
+    ],
+    [
+      'goes where the game makes one',
+      {},
+      true,
+      expect.objectContaining({ numbers: true }),
+    ],
+  ])('%s', (_name, higher, numbersAlone, alone) => {
     const spell = spellOf('spell', 'Spell', [
       activityOf('cast', 'Cast', 'save', dealing('4', 'Fire', higher)),
     ])
-    const { target } = viewOf(spellAction(spell)!, { spellbook: [] })
+    const { target } = viewOf(spellAction(spell)!, {
+      spellbook: [],
+      damage: rolling({ numbersAlone }),
+    })
     expect(target?.formula).toBe('4')
-    expect(!!target?.alone).toBe(alone)
+    expect(target?.alone).toEqual(alone)
   })
 })
 
@@ -539,7 +617,10 @@ describe('againTarget', () => {
     })
   }
 
-  /** As homebrew's (2 + @item.level)d6, which its plans leave for the game alone to read. */
+  /**
+   * As homebrew's (2 + @item.level)d6 from a module before 0.64.0, which its plans leave for the
+   * game alone to read.
+   */
   const homebrew = planned([{ formula: '(2 + 1)d6' }, { formula: '(2 + 2)d6' }])
 
   const pactBook: SheetSpellSection[] = [
@@ -647,10 +728,30 @@ describe('againTarget', () => {
       item: 'copy',
       activity: 'handsSave',
       plan: copy.tableDamage,
-      held: expect.objectContaining({ item: 'copy' }),
       free: true,
     })
   })
+
+  // Its entry never says which of its later parts spend a slot, as a held spell of one's own does.
+  it.each([
+    ['refuses it', false],
+    ['makes one', true],
+  ])(
+    'of an item’s copy, a number alone, goes where the game %s: %s',
+    (_name, numbersAlone) => {
+      const copy = {
+        ...heroism,
+        castFrom: { id: 'wand', name: 'Wand of Heroism' },
+      }
+      const spellbook = bookOf([copy])
+      const target = again(spellAction(copy)!, undefined, {
+        spellbook,
+        numbersAlone,
+      })
+      expect(target?.formula).toBe('4')
+      expect(!!target?.alone).toBe(numbersAlone)
+    },
+  )
 })
 
 // Module 0.58.0 (item 129): what a row says of a use made as it is, and what the tray says is left.

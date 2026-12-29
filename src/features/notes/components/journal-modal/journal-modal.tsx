@@ -73,6 +73,7 @@ import {
   tidyShown,
 } from '@/features/notes/utils/reader'
 import { useModalDialog } from '@/hooks/use-modal-dialog'
+import { newNoteId } from '@/utils/note-id'
 import { seatWords } from '@/utils/seat-words'
 import type { JournalModalProps, JournalNotes } from './types'
 import type {
@@ -262,10 +263,19 @@ function Journal({
     })
   }
   const newNote = (chapterId: string | null, opener: 'new' | 'new-in') =>
-    begin({ key: 'new', role: 'entry', title: '', body: '', chapterId, opener })
+    begin({
+      key: 'new',
+      id: newNoteId(),
+      role: 'entry',
+      title: '',
+      body: '',
+      chapterId,
+      opener,
+    })
   const newChapter = () =>
     begin({
       key: 'new-chapter',
+      id: newNoteId(),
       role: 'chapter',
       title: '',
       body: '',

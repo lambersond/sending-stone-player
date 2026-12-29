@@ -595,16 +595,16 @@ describe('utils/roll-toasts', () => {
       expect(dueToasts(rolled, 30_000 + TOAST_FADE).shown).toEqual([])
     })
 
-    it('U17 takes its full time from then where it stops waiting otherwise', () => {
+    it.each([
+      ['no damage is to follow after all', hit({ damage: null })],
+      [
+        'its damage was rolled from its card in Foundry, as it says then',
+        hit({ damaged: true, fromCard: true }),
+      ],
+    ])('U17 takes its full time from then where %s', (_, state) => {
       const a = check('a')
       const book = popToasts(NO_TOASTS, [a], ways(['a', hit()]), 0, true)
-      const ended = popToasts(
-        book,
-        [a],
-        ways(['a', hit({ damage: null })]),
-        7000,
-        true,
-      )
+      const ended = popToasts(book, [a], ways(['a', state]), 7000, true)
 
       expect(ended.shown).toEqual([
         { id: 'a', poppedAt: 0, until: 7000 + TOAST_FOR },

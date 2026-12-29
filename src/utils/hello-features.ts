@@ -1,6 +1,7 @@
 import { COOKBOOK_VERSIONS } from '@/constants/cookbook'
 import { OWN_KINDS } from '@/constants/roll-kinds'
 import { COMPANION_UNTAKEN, ROLL_KINDS } from '@/constants/sending-stone'
+import { makesNumbersAlone } from '@/utils/alone-choices'
 import type { FoundrySnapshot } from '@/types/foundry-settings'
 import type { BridgeFeatures } from '@/types/sending-stone'
 
@@ -23,7 +24,9 @@ import type { BridgeFeatures } from '@/types/sending-stone'
  * and from module 0.56.0, make a use at more targets than its count; and from module 0.61.0, list
  * a summoning's or transformation's creatures at the Gamemaster's seat, and take the creature
  * chosen there, and take the player's targets on a use finished in Foundry, and place an area
- * use's area in Foundry from its card and say who it catches.
+ * use's area in Foundry from its card and say who it catches; and from module 0.64.0, turn down an
+ * attack or a use that counts on its spell being held, once it no longer is, where it would cast
+ * the spell anew.
  */
 export const HELLO_ROLL_FLAGS = [
   'modifiers',
@@ -45,6 +48,7 @@ export const HELLO_ROLL_FLAGS = [
   'gmCreatures',
   'asIsTargets',
   'areaCheck',
+  'heldUses',
 ] as const
 
 /**
@@ -73,8 +77,12 @@ export function kindOn(
  * The campaign's switches and what else its game does, as a hello says them, in the order the
  * campaign keeps them; replaced whole on every hello, so a module before a feature, which says
  * nothing of it, clears it.
+ * @param module - The module that says them, whose version says what no flag of its hello does.
  */
-export function helloCampaignData(features: BridgeFeatures | null | undefined) {
+export function helloCampaignData(
+  features: BridgeFeatures | null | undefined,
+  module?: FoundrySnapshot['module'] | null,
+) {
   // Whether its players may move items and coins from here, from module 0.31.0, apart from the
   // rolls. A module before it says nothing of them, which clears it.
   const transfersOn = kindOn(features?.transfers, 'transfer')
@@ -100,9 +108,11 @@ export function helloCampaignData(features: BridgeFeatures | null | undefined) {
         (ROLL_KINDS as readonly string[]).includes(kind) &&
         !(OWN_KINDS as readonly string[]).includes(kind),
     ),
-    rollFeatures: HELLO_ROLL_FLAGS.filter(
-      flag => features?.rolls?.[flag] === true,
-    ),
+    // Last, by its version, whether it makes a number alone on its own (item 202).
+    rollFeatures: [
+      ...HELLO_ROLL_FLAGS.filter(flag => features?.rolls?.[flag] === true),
+      ...(makesNumbersAlone(module) ? ['numbersAlone'] : []),
+    ],
     transfersEnabled: transfersOn,
     // What else it does with moves, from module 0.32.0, from module 0.49.0 whether a character's
     // coins may be handed out ('handOut') and a giver short of a coin pays with its other coins

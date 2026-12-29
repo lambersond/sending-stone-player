@@ -2211,6 +2211,59 @@ describe('components/character-sheet/roll-tray', () => {
       ])
     })
 
+    // ROADMAP item 214: it's offered no more then, and nothing else here says why.
+    it('says beneath an earlier attack or use that what it owed was rolled in the game', async () => {
+      const user = userEvent.setup()
+      const damage = { critical: false, plannable: true, rolls: [] }
+      const rolled: TableRollState = {
+        status: 'done',
+        visible: true,
+        total: 19,
+        damage,
+        damaged: true,
+      }
+      render(
+        <RollTray
+          rolls={[
+            roll({ id: 'r4' }),
+            roll({ id: 'r3', label: 'Longsword attack' }),
+            roll({ id: 'r2', label: 'Longsword attack' }),
+            {
+              kind: 'use',
+              id: 'r1',
+              label: 'Second Wind',
+              spell: false,
+              at: 0,
+            },
+          ]}
+          rolling={false}
+          table={table([
+            ['r3', { ...rolled, fromCard: true }],
+            // Rolled from here, in a line of its own.
+            ['r2', rolled],
+            [
+              'r1',
+              {
+                ...rolled,
+                damage: { ...damage, healing: true },
+                fromCard: true,
+              },
+            ],
+          ])}
+        />,
+      )
+
+      await user.click(screen.getByText('Earlier rolls (3)'))
+
+      expect(
+        screen.getAllByRole('listitem').map(item => item.textContent),
+      ).toEqual([
+        'Longsword attack12 +4 = 16· table 19damage rolled in the game',
+        'Longsword attack12 +4 = 16· table 19',
+        'Second Windused· at the tablehealing rolled in the game',
+      ])
+    })
+
     it('says rolls go to the table, or that Settings keeps them on this device, with no switch of its own', () => {
       const { rerender } = render(
         <RollTray rolls={[]} rolling={false} table={table()} />,

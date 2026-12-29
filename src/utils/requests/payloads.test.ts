@@ -123,6 +123,14 @@ describe('utils/requests/payloads', () => {
       expect(unmarked).not.toHaveProperty('effectDice')
       expect(unmarked).not.toHaveProperty('rerolls')
     })
+
+    // ROADMAP item 203.
+    it('says that a use counts on its spell being held only to a game that reads it, from module 0.64.0', () => {
+      const use = typedRoll({ kind: 'use', held: true, dice: [] })
+      const said = rollPayload(thorin, use, typing(['heldUses']))
+      expect(said).toHaveProperty('held', true)
+      expect(rollPayload(thorin, use, typing())).not.toHaveProperty('held')
+    })
   })
 
   describe('commandPayload', () => {

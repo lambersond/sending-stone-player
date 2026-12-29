@@ -12,7 +12,6 @@ import type {
   WildShapeOutcome,
   CriticalRule,
   TableDamagePlan,
-  SheetConcentrationEffect,
   SheetEffectDie,
   SheetAction,
   SheetSpellSection,
@@ -70,8 +69,8 @@ export type RollSource =
       /** For an area attack, those in its area, in place of a target. */
       targets?: AttackTarget[]
       /**
-       * For one of a held spell's later parts, that its spell was held as it was pressed: never
-       * sent, but what tells that it has ended since (ROADMAP item 203).
+       * For one of a held spell's later parts, that its spell was held as it was pressed: what
+       * tells that it has ended since, here and in the game (ROADMAP item 203).
        */
       held?: true
     } & AttackChoices)
@@ -100,6 +99,8 @@ export type UseSource = {
   /** At its user, besides those picked, where its user isn't among them. Module 0.22.0. */
   self?: true
   slot?: string | null
+  /** For one of a held spell's later parts, that its spell was held as it was pressed. */
+  held?: true
   enchant?: EnchantChoice
   /** For a summon activity, from module 0.54.0, the creature, and its type and size. */
   summon?: SummonChoice
@@ -407,6 +408,12 @@ export type RollRequestInput = {
    */
   slot?: string | null
   /**
+   * For an attack or a use of one of a held spell's later parts: that its spell was held as it was
+   * pressed, for no slot. Where it would spend one by now, it isn't made: by the newest sheet the
+   * app has, and from module 0.64.0 by the game as its turn comes.
+   */
+  held?: true
+  /**
    * For damage on its own, from module 0.41.0: spend what using it would, after the roll, as the
    * game would spend it.
    */
@@ -567,6 +574,11 @@ export type RollRequestView = {
   use?: UseOutcome
   /** For an attack or a use, the dice its damage or healing will throw; null when none follows. */
   damage?: DamagePreview | null
+  /**
+   * For an attack or a use that damage or healing follows, its message in the game's chat, the
+   * attack's roll or the use's card, which says once that's rolled there (ROADMAP item 214).
+   */
+  messageId?: string
   /** For a saving throw the game asked for, whether it succeeded, where its player may know. */
   outcome?: SaveOutcome
   /**
@@ -838,8 +850,7 @@ export type SheetDamageRoll = {
    * or a held spell's own rolled again (items 191 and 192), sent so with nothing spent whatever
    * Damage on its own's switch says, and never sent itself. And `again`: rolled as "Damage again",
    * from beneath its spell's row, which then says what came of it (item 192), nor sent either. And
-   * `held`: what the sheet says of its spell while it's held, which says whether the game makes a
-   * number alone (`madeAlone`), nor sent.
+   * `numbers`: that the game makes a number alone of it so (item 202), nor sent.
    */
   alone?: {
     item: string
@@ -852,7 +863,7 @@ export type SheetDamageRoll = {
     consume?: true
     free?: true
     again?: true
-    held?: SheetConcentrationEffect
+    numbers?: true
   }
 }
 
@@ -1419,6 +1430,11 @@ export type TableRollState = Omit<
   modifiers?: DamageModifiers
   /** For an attack or a use, whether its damage has been sent, and may be made by the game. */
   damaged?: boolean
+  /**
+   * For an attack or a use, that its damage, while still to roll here, was rolled from its card in
+   * Foundry (ROADMAP item 214): `damaged` too, as there is nothing left to roll here.
+   */
+  fromCard?: true
   /**
    * For damage or healing the game waited for, the id at the table of the attack or use it follows
    * (`requestId`), so that a row can say what came of its use (ROADMAP item 190).

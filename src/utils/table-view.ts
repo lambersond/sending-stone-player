@@ -117,16 +117,59 @@ export function toTableMessages(
 ): TableMessage[] {
   const byId = new Map(messages.map(message => [message.id, message]))
   const saves = savesByCard(messages, viewer)
+  const rolled = damageRolled(messages)
   return messages.map(message => {
     const from = message.dnd5e?.originatingMessage
     const card = from ? byId.get(from) : undefined
-    return toTableMessage(
+    const shown = toTableMessage(
       message,
       viewer,
       { card, saves: saves.get(message.id) },
       byGm.has(message.id),
     )
+    return rolled.has(message.id) ? { ...shown, damageRolled: true } : shown
   })
+}
+
+/**
+ * The attacks and uses whose damage or healing the chat has too, rolled in the app or in Foundry
+ * (ROADMAP item 214), by their messages' ids: an attack's roll, or a use's card. What's rolled from
+ * a card is its use's until an attack is rolled from it, then its last attack's, as dnd5e rolls it;
+ * and only where its activity is theirs, as a link in the card may roll another's. A card of
+ * Midi-QOL's holds its own.
+ * @param messages - Oldest first.
+ */
+function damageRolled(messages: SerializedMessage[]): ReadonlySet<string> {
+  const rolled = new Set<string>()
+  // What damage rolled from each card would be of by now, by the card's id.
+  const latest = new Map<string, SerializedMessage>()
+  for (const message of messages) {
+    if (isUsage(message)) {
+      latest.set(message.id, message)
+      const holdsIt = message.rolls.some(roll => isDamageRoll(rollMarks(roll)))
+      if (holdsIt) rolled.add(message.id)
+    }
+    const card = message.dnd5e?.originatingMessage
+    if (!card) continue
+    const of = latest.get(card)
+    if (message.dnd5e?.roll?.type === 'attack') latest.set(card, message)
+    else if (of && isDamageOf(message, of)) rolled.add(of.id)
+  }
+  return rolled
+}
+
+/** Is a message damage or healing rolled by the activity that made an attack or a use? */
+function isDamageOf(
+  message: SerializedMessage,
+  made: SerializedMessage,
+): boolean {
+  const type = message.dnd5e?.roll?.type
+  const activity = message.dnd5e?.activity?.uuid
+  return (
+    (type === 'damage' || type === 'healing') &&
+    !!activity &&
+    activity === made.dnd5e?.activity?.uuid
+  )
 }
 
 /**

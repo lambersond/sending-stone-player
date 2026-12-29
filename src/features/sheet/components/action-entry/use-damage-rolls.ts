@@ -50,7 +50,8 @@ export function useDamageRolls(
 } {
   const { open, dialogs } = useDamageMenu()
   const locked = useRollsLocked()
-  // Damage due on an attack made at the table goes on that attack, whatever the switch.
+  // Damage due on an attack or a use made at the table goes on that, whatever the switch, where the
+  // target names it.
   const dueOf = (target: DamageTarget) =>
     target.source && table?.dueFor(target.source)
   // What an attack or a use owes, where its player is to choose its kind.
@@ -166,14 +167,18 @@ export function useDamageRolls(
   }
   const onMenu: DamageActions['onMenu'] = (anchor, target, point, use) => {
     if (use) {
+      const { owed } = target
       const changed: RollChoice[] = damageChanges(target.parts)
-      if (!table?.modifies || changed.length === 0) return
+      // What a use of it still owes is changed as the game will throw it: more dice than its row's,
+      // where it was cast higher (ROADMAP item 216).
+      const menu = owed
+        ? menuOf({ ...target, source: owed })
+        : { ...subjectOf(target), parts: target.parts, choices: changed }
+      if (!table?.modifies || !menu || menu.choices.length === 0) return
       open(
         anchor,
         {
-          ...subjectOf(target),
-          parts: target.parts,
-          choices: changed,
+          ...menu,
           verb: use.verb,
           onChoose: ({ modifiers }) => use.onUse(modifiers),
         },
@@ -195,6 +200,7 @@ export function useDamageRolls(
       onMenu,
       menuOf,
       goesAlone,
+      numbersAlone: table?.numbersAlone,
       owes: source => !!table?.takes && !!table.dueFor(source),
       asksKind: source => !!toChoose(source),
     },

@@ -374,7 +374,7 @@ export type SheetConcentrationEffect = {
    * Of the same spells, whether or not the game can tell the level, which of the spell's activities
    * after its first spend a slot when it isn't held, by id, none for none: held, each is sent as
    * spending none. Such as Wall of Fire's Create Ring, another way to cast it, but not its Damage.
-   * Only a module that sends it makes a number alone on its own (`madeAlone`).
+   * Only a module that makes a number alone on its own sends it (`numberGoes`).
    */
   spendsSlot?: string[]
 }
@@ -677,7 +677,7 @@ export type SheetAction = {
   damage: SheetDamage[]
   /**
    * Its damage on its own, as the game would roll it; null or absent where it can't go alone. A
-   * number alone has one too, though a module before 0.63.0 refuses to make it (`madeAlone`).
+   * number alone has one too, though a module before 0.63.0 refuses to make it (`numberGoes`).
    * Module 0.36.0.
    */
   tableDamage?: TableDamagePlan | null
@@ -1556,10 +1556,14 @@ export type Dnd5eMessageData = {
     ability?: unknown
   } | null
   item: { name: string | null; type?: string | null } | null
-  activity: { name: string | null; type: string | null } | null
+  /** Its uuid, as sent, never checked: what says which of a card's rolls are its own activity's. */
+  activity: { name: string | null; type: string | null; uuid?: unknown } | null
   /** Armor class is sent only when the Gamemaster shares Gamemaster-only information. */
   targets: Dnd5eTarget[]
-  /** For damage rolled from an attack's card: that attack's message. */
+  /**
+   * For a roll made from a card in the chat, as an attack, damage, healing or a save is: the id of
+   * that card's message.
+   */
   originatingMessage?: string | null
   /**
    * For a save rolled from dnd5e's card for a save activity, from module 0.29.0: whose it is, and
@@ -1815,6 +1819,12 @@ export type BridgeFeatures = {
      * area and says on the card who it catches; nothing more is sent or taken. Module 0.61.0.
      */
     areaCheck?: boolean
+    /**
+     * Whether an attack or a use of a held spell's later part may say that it counts on the spell
+     * being held (`held`), and isn't made where it no longer is and it would cast the spell anew.
+     * Module 0.64.0.
+     */
+    heldUses?: boolean
   } | null
   /**
    * Whether its players may move items and coins from here, apart from the rolls: on, with

@@ -672,9 +672,11 @@ exports[`notes schemas a note naming its id: notes a note naming its id 1`] = `
  "success": false,
  "issues": [
   {
-   "code": "unrecognized_keys",
-   "path": [],
-   "message": "Unrecognized key: \\"id\\""
+   "code": "invalid_format",
+   "path": [
+    "id"
+   ],
+   "message": "Invalid string: must match pattern /^[A-Za-z0-9]{16}$/"
   }
  ]
 }"
@@ -5777,7 +5779,7 @@ exports[`the routes that read a body party notes, player refuses a body malforme
 
 exports[`the routes that read a body party notes, player refuses a body not one it takes: not one it takes 1`] = `
 {
-  "body": "{"reason":"invalid"}",
+  "body": "{"reason":"invalid","field":"id"}",
   "calls": "[
  {
   "model": "character",

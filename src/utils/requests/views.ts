@@ -131,9 +131,13 @@ function doneView(
   const status = 'done'
   const outcomes = outcomesOf(result)
   const spent = result.spent ? { spent: result.spent } : {}
-  // An attack's or a use's damage is the player's to roll, even of one they can't see; and what an
-  // enchant activity did to their items is theirs to know.
-  const damage = result.damage === undefined ? {} : { damage: result.damage }
+  // An attack's or a use's damage is the player's to roll, even of one they can't see, with the
+  // message by which their page finds in the chat that it was rolled from its card (ROADMAP item
+  // 214); and what an enchant activity did to their items is theirs to know.
+  const damage = {
+    ...(result.damage !== undefined && { damage: result.damage }),
+    ...(result.damage && result.messageId && { messageId: result.messageId }),
+  }
   const use = result.use ? { use: result.use } : {}
   const enchantment = result.enchantment
     ? { enchantment: result.enchantment }

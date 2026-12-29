@@ -5,6 +5,7 @@ import { actionTitle, verbOf } from '../action-entry/utils'
 import { NONE_LEFT } from '../hit-dice/constants'
 import { usePressMenu } from '../press-menu/press-menu'
 import { spendsToo } from '../uses-button/utils'
+import { ROLL_HOVERS, ROLL_TINTS } from '@/features/rolling/constants'
 import { NO_SLOTS_LEFT } from '@/features/sheet/constants'
 import type { UsePress } from '../action-entry/types'
 import type { MenuPoint } from '@/features/rolling/types'
@@ -56,7 +57,9 @@ export function PlainUseChip({
       }}
       {...press.props}
       className={clsx(
-        'shrink-0 rounded-lg bg-primary/10 px-2 py-1 text-sm font-semibold text-primary-text transition-colors hover:bg-primary/20 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-primary/10',
+        'shrink-0 rounded-lg px-2 py-1 text-sm font-semibold',
+        ROLL_TINTS.use,
+        blocked ? 'cursor-not-allowed opacity-50' : ROLL_HOVERS.use,
         press.className,
       )}
     >

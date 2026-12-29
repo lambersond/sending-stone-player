@@ -4,6 +4,7 @@ import { CharacterPane } from '../components/character-pane/character-pane'
 import { CAST_OFF_KEY, NO_SLOTS_LEFT } from '../constants'
 import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
 import { chromaticOrb } from '@/mocks/alone'
+import { activityOf, dealing, spellOf } from '@/mocks/later-rolls'
 import {
   burningHandsAction,
   characterSheet,
@@ -13,7 +14,9 @@ import {
   sheetSpell,
   utilityUse,
 } from '@/mocks/sending-stone'
+import { spellAction } from '@/utils/sheet-actions'
 import { toTableSheet } from '@/utils/table-view'
+import type { RollFeature } from '@/types/roll'
 import type { CharacterSheet } from '@/types/sending-stone'
 
 /*
@@ -289,15 +292,41 @@ const thirdLeft = () => {
   return sheet
 }
 
+/** Aid, a 2nd-level spell that heals 5, a number alone, or 10 at the 3rd. */
+const aid = spellOf(
+  'aid',
+  'Aid',
+  [
+    activityOf(
+      'aidHeal',
+      'Cast',
+      'heal',
+      dealing('5', 'Healing', { 3: '10' }, true),
+    ),
+  ],
+  { level: 2 },
+)
+
+/** Thorin as spent, Aid among his 2nd-level spells. */
+const spentWithAid = () => {
+  const sheet = spentThorin()
+  sheet.actions[0].actions.push(spellAction(aid)!)
+  sheet.spells[1].spells.push(aid)
+  return sheet
+}
+
 /** Thorin's pane, the game taking attacks, uses and damage on its own with its choices. */
-const renderSpent = (sheet: CharacterSheet = spentThorin()) =>
+const renderSpent = (
+  sheet: CharacterSheet = spentThorin(),
+  rollFeatures: RollFeature[] = ['aloneChoices'],
+) =>
   render(
     <CharacterPane
       characterId='char-1'
       name='Thorin Oakenshield'
       sheet={toTableSheet(sheet, GAME)}
       rollsToTable={['attack', 'use', 'itemDamage']}
-      rollFeatures={['aloneChoices']}
+      rollFeatures={rollFeatures}
     />,
   )
 
@@ -399,6 +428,47 @@ describe('Turn off Cast with no slots left (item 139)', () => {
     })
     expect(posted[0]).not.toHaveProperty('consume')
   })
+
+  // Item 202: Damage on its own's switch off here too.
+  it.each<[string, RollFeature[], string, object[]]>([
+    [
+      'goes so too where the game makes one',
+      ['aloneChoices', 'numbersAlone'],
+      'Aid healing, 5, goes to the table on its own',
+      [
+        {
+          kind: 'itemDamage',
+          item: 'aid',
+          activity: 'aidHeal',
+          slot: 'spell2',
+          mode: 0,
+          explicit: false,
+          extras: [],
+          dice: [],
+        },
+      ],
+    ],
+    [
+      'stays here where the game would refuse one',
+      ['aloneChoices'],
+      'Aid healing, 5',
+      [],
+    ],
+  ])(
+    'a number alone of a spell with no slot left, the switch on, %s',
+    async (_name, features, name, sent) => {
+      const user = userEvent.setup()
+      globalThis.localStorage.setItem(CAST_OFF_KEY, 'on')
+      const posted = answering()
+      renderSpent(spentWithAid(), features)
+      await user.click(screen.getByRole('tab', { name: /^Actions/ }))
+
+      await user.click(screen.getByRole('button', { name }))
+      const rolls = screen.getByRole('region', { name: 'Your rolls' })
+      await waitFor(() => expect(rolls).toHaveTextContent('5 Healing'))
+      expect(posted).toEqual(sent)
+    },
+  )
 
   it('a concentration spell with no slot left, the switch on, Thorin holding it: its damage is bright and goes on its own, free', async () => {
     const user = userEvent.setup()

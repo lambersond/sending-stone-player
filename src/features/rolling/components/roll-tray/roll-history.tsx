@@ -2,7 +2,7 @@ import { useId, useRef } from 'react'
 import clsx from 'clsx'
 import { Dices } from 'lucide-react'
 import { breakdown } from '../../utils/brief'
-import { reachOf, rechargeTitle } from '../../utils/tray-words'
+import { reachOf, rechargeTitle, rolledFromCard } from '../../utils/tray-words'
 import { DamageDue } from '../damage-due/damage-due'
 import { GmPill } from './gm-pill'
 import { LatestResult } from './latest-result'
@@ -99,30 +99,39 @@ export function RollHistory({
   )
 }
 
-/** An earlier roll, in a row: what it was, what it came to, and its way to the game, in brief. */
+/**
+ * An earlier roll, in a row: what it was, what it came to, and its way to the game, in brief; and
+ * beneath, that its damage or healing was rolled from its card in Foundry (ROADMAP item 214).
+ */
 function EarlierRoll({
   roll,
   state,
 }: Readonly<{ roll: LocalRoll; state?: TableRollState }>) {
   const total = earlierTotal(roll, state)
+  const there = state && rolledFromCard(state)
   return (
-    <li className='flex items-baseline justify-between gap-3'>
-      <span className='flex min-w-0 items-baseline gap-1.5'>
-        <span className='truncate'>{rechargeTitle(roll, state)}</span>
-        {roll.kind === 'gm' && <GmPill />}
-      </span>
-      <span className='shrink-0 text-xs text-text-secondary tabular-nums'>
-        {breakdown(roll, state)}
-        {total !== undefined && (
-          <>
-            {' = '}
-            <span className='text-sm font-semibold text-text-primary'>
-              {total}
-            </span>
-          </>
-        )}
-        <TableMark state={state} roll={roll} />
-      </span>
+    <li>
+      <div className='flex items-baseline justify-between gap-3'>
+        <span className='flex min-w-0 items-baseline gap-1.5'>
+          <span className='truncate'>{rechargeTitle(roll, state)}</span>
+          {roll.kind === 'gm' && <GmPill />}
+        </span>
+        <span className='shrink-0 text-xs text-text-secondary tabular-nums'>
+          {breakdown(roll, state)}
+          {total !== undefined && (
+            <>
+              {' = '}
+              <span className='text-sm font-semibold text-text-primary'>
+                {total}
+              </span>
+            </>
+          )}
+          <TableMark state={state} roll={roll} />
+        </span>
+      </div>
+      {there && (
+        <p className='text-right text-xs text-text-secondary'>{there}</p>
+      )}
     </li>
   )
 }

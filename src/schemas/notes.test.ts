@@ -49,6 +49,15 @@ describe('schemas/notes', () => {
       ).toEqual({ role: 'chapter', title: 'Session 1' })
     })
 
+    it.each(['chapter', 'entry'])(
+      'hands on the id its page gave a new one: %s (ROADMAP item 218)',
+      role => {
+        expect(
+          noteInputSchema.parse({ id: CHAPTER, role, title: 'Session 1' }),
+        ).toMatchObject({ id: CHAPTER, role, title: 'Session 1' })
+      },
+    )
+
     it.each([
       [
         'a chapter with a body',
@@ -76,8 +85,13 @@ describe('schemas/notes', () => {
       ],
       ['another role', { role: 'page', title: 'a' }, 'role'],
       [
-        'the note’s id',
-        { role: 'entry', title: 'a', id: 'goblinCaveNote01' },
+        'an id of another shape',
+        { role: 'entry', title: 'a', id: 'goblin-cave-note' },
+        'id',
+      ],
+      [
+        'its id by another name',
+        { role: 'entry', title: 'a', noteId: 'goblinCaveNote01' },
         undefined,
       ],
     ])('refuses %s', (_name, input, field) => {

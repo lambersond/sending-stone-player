@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BUSY_FOR, BUSY_WAIT } from '@/constants/lifecycle'
 import { NO_DICE } from '@/constants/roll-kinds'
 import {
@@ -25,9 +25,11 @@ import {
   busy,
   damageUnmade,
   dueOf,
+  rolledFromCards,
   rollStates,
 } from '@/features/rolling/utils/roll-states'
 import { useFollow } from '@/hooks/use-follow'
+import { useRolledDamage } from '@/hooks/use-rolled-damage'
 import { useStoredChoice } from '@/hooks/use-stored'
 import { useTableApi, useTableRole } from '@/hooks/use-table-api'
 import { useTableRead } from '@/hooks/use-table-read'
@@ -91,9 +93,12 @@ export function useTableRolls(
   kinds: readonly RollKind[] = [],
   features: readonly RollFeature[] = [],
 ) {
-  const [states, setStates] = useState<ReadonlyMap<string, TableRollState>>(
+  const [own, setStates] = useState<ReadonlyMap<string, TableRollState>>(
     () => new Map(),
   )
+  // With no damage left to roll that was rolled from its card in Foundry (ROADMAP item 214).
+  const rolled = useRolledDamage()
+  const states = useMemo(() => rolledFromCards(own, rolled), [own, rolled])
   const api = useTableApi(characterId)
   const gm = useTableRole() === 'gm'
   const [choice, choose] = useSendChoice(gm)
@@ -403,6 +408,8 @@ export function useTableRolls(
           // At its user too, where the game makes it so.
           ...(use.self && { self: true as const }),
           slot: use.slot ?? null,
+          // That it counts on its spell being held.
+          ...(use.held && { held: true as const }),
           // How an enchant activity enchants, and what.
           ...(use.enchant && { enchant: use.enchant }),
           // What a summon activity summons, from module 0.54.0.
@@ -767,9 +774,19 @@ export function useTableRolls(
     [],
   )
 
+  /**
+   * Ask the table for a saving throw or check a description calls for, by its link. One that isn't
+   * sent says why, as a use does (`sendUse`): where the game has come to take none while the
+   * popover it's asked from stood open (ROADMAP item 216).
+   */
   const sendAsk = useCallback(
     (asked: LocalAsk, { text, link }: TextLink) => {
-      if (!takes(latest.current, 'ask')) return
+      const { kinds, on } = latest.current
+      const why = untaken('ask', kinds, on)
+      if (why) {
+        refuse(asked.id, {}, why)
+        return
+      }
       start(
         asked.id,
         {
@@ -782,7 +799,7 @@ export function useTableRolls(
         asked.label,
       )
     },
-    [start],
+    [start, refuse],
   )
 
   /**
@@ -891,6 +908,8 @@ export function useTableRolls(
      */
     aloneChoices:
       kinds.includes('itemDamage') && features.includes('aloneChoices'),
+    /** Whether it makes a number alone, such as an Unarmed Strike's 1 + 3, so (item 202). */
+    numbersAlone: features.includes('numbersAlone'),
     /** Whether the player's switch for damage on its own is on, on this device. */
     aloneOn: alone === 'on',
     setAlone,
@@ -972,8 +991,8 @@ export function useTableRolls(
           state.source.activity === source.activity,
       ),
     /**
-     * The latest attack or use at the table made with this item and activity, if its damage is
-     * due.
+     * The latest attack or use at the table made with this item and activity whose damage is still
+     * to roll, which may be older than the newest one.
      */
     dueFor: (source: AttackSource) =>
       dueOf(

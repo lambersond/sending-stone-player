@@ -68,36 +68,26 @@ export async function answerOf(response: Response): Promise<NoteWriteAnswer> {
   }
 }
 
-/** The ids of a book's notes and chapters, as a view holds them. */
-export function idsOf(view: NotesView | undefined): Set<string> {
-  return new Set([
-    ...(view?.chapters ?? []).map(({ id }) => id),
-    ...(view?.entries ?? []).map(({ id }) => id),
-  ])
-}
-
 /**
- * The note or chapter a create made, where its answer was lost: one in the book now that wasn't
- * as it was sent, that the seat may change, holding just what was sent.
+ * The note or chapter a create made, where its answer was lost: the one in the book by the id it
+ * was sent with, where it says just what was sent. Foundry trims the text it keeps, so both are
+ * compared trimmed.
  */
 export function madeFrom(
   view: NotesView | undefined,
   input: NoteInput,
-  before: Set<string>,
 ): { id: string; stamp: string } | undefined {
   const title = input.title.trim()
   if (input.role === 'chapter') {
     return view?.chapters.find(
-      chapter =>
-        !before.has(chapter.id) && chapter.canRename && chapter.title === title,
+      chapter => chapter.id === input.id && chapter.title === title,
     )
   }
   return view?.entries.find(
     entry =>
-      !before.has(entry.id) &&
-      entry.canEdit &&
+      entry.id === input.id &&
       entry.title === title &&
-      entry.body === (input.body ?? '') &&
+      entry.body?.trim() === (input.body ?? '').trim() &&
       (entry.chapterId ?? undefined) === (input.chapterId ?? undefined),
   )
 }

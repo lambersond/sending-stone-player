@@ -28,12 +28,14 @@ import type {
 import type { ReactNode, RefObject } from 'react'
 
 /**
- * An action's damage or healing, ready to roll, with its formula as dnd5e shows it; and from module
- * 0.41.0 the row it's of, for damage on its own's choices.
+ * An action's damage or healing, ready to roll, with its formula as dnd5e shows it; from module
+ * 0.41.0 the row it's of, for damage on its own's choices; and what's used, while a use of it still
+ * owes that damage at the table, for its menu to change the dice owed (ROADMAP item 216).
  */
 export type DamageTarget = SheetDamageRoll & {
   formula: string
   action?: SheetAction
+  owed?: AttackSource
 }
 
 export type DamageActions = {
@@ -45,7 +47,7 @@ export type DamageActions = {
   onRoll: (target: DamageTarget, anchor: HTMLElement, way?: AloneChoice) => void
   /**
    * Offers other ways to roll it; or, for the damage of a spell or feature used in the game, to
-   * use it with its damage changed.
+   * use it with its damage changed, or while a use of it still owes that damage, to roll it so.
    */
   onMenu: (
     anchor: HTMLElement,
@@ -60,6 +62,8 @@ export type DamageActions = {
    * device sends damage so, the game makes it so, and no attack of its own waits for it.
    */
   goesAlone: (target: DamageTarget) => boolean
+  /** Whether the game makes a number alone, such as an Unarmed Strike's, on its own (item 202). */
+  numbersAlone?: boolean
   /** Whether the game waits for an attack's or a use's damage now, by its item and activity. */
   owes: (source: AttackSource) => boolean
   /**
@@ -84,10 +88,13 @@ export type AskKind = (
   type?: string,
 ) => boolean
 
-/** A spell or feature used in the game, its damage to follow, as its damage chip's menu uses it. */
+/**
+ * A spell or feature used in the game, its damage to follow, as its damage chip's menu uses it; or
+ * while a use of it still owes that damage, rolls it, and nothing's used (ROADMAP item 216).
+ */
 type DamageUse = {
-  /** Such as "Cast". */
-  verb: string
+  /** What using it is called, such as "Cast"; none while its damage is owed. */
+  verb?: string
   onUse: (modifiers?: DamageModifiers) => void
 }
 
@@ -146,6 +153,8 @@ export type TableDamage = {
    * nothing spent.
    */
   takesAlone?: boolean
+  /** Whether it makes a number alone, such as an Unarmed Strike's, on its own (item 202). */
+  numbersAlone?: boolean
   /** Whether it takes a spent recharge rolled here, from module 0.36.0. */
   recharges: boolean
   /**

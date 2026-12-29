@@ -25,6 +25,8 @@ export type NotesPlace = {
  */
 export type NoteDraft = {
   key: string
+  /** The id a new note or chapter is to have, sent with every Save of it (ROADMAP item 218). */
+  id?: string
   role: NoteRole
   title: string
   body: string

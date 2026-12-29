@@ -40,12 +40,14 @@ import { useChatScroll } from '@/features/table/hooks/use-chat-scroll'
 import { useCompanionRow } from '@/features/table/hooks/use-companion-row'
 import { useEncounterChoice } from '@/features/table/hooks/use-encounter-choice'
 import { usePartyOpen } from '@/features/table/hooks/use-party-open'
+import { useRolledFromChat } from '@/features/table/hooks/use-rolled-from-chat'
 import { useTableTabs } from '@/features/table/hooks/use-table-tabs'
 import { useTableView } from '@/features/table/hooks/use-table-view'
 import { useTurnEnding } from '@/features/table/hooks/use-turn-ending'
 import { useTypedDice } from '@/features/table/hooks/use-typed-dice'
 import { isMyTurnIn } from '@/features/table/utils/combat'
 import { pageConnection } from '@/features/table/utils/header'
+import { RolledDamageContext } from '@/hooks/use-rolled-damage'
 import { TableApiContext } from '@/hooks/use-table-api'
 import { TableReadContext } from '@/hooks/use-table-read'
 import { ToastPlaceContext } from '@/hooks/use-toast-place'
@@ -136,6 +138,7 @@ export function GameTable({
     setBar,
   } = useToastShare(above, tabs.sideBySide)
   const chat = useChatScroll(tabs.chatInView, view.messages)
+  const rolled = useRolledFromChat(view.messages)
   const show = (next: Tab) => {
     chat.pinFor(next)
     tabs.show(next)
@@ -322,12 +325,14 @@ export function GameTable({
           />
           {/* Every pane's cog opens the page's one Help. The table is read again as the game
               answers a roll from the sheet or the tray (ROADMAP item 39); a companion's pane reads
-              its own. */}
+              its own. Each pane stops offering damage the chat says was rolled (item 214). */}
           <ShowHelpContext value={help.show}>
             <TableReadContext value={readAgain}>
               <TurnToastContext value={toastFoot}>
                 <ToastPlaceContext value={toastShare}>
-                  {table}
+                  <RolledDamageContext value={rolled}>
+                    {table}
+                  </RolledDamageContext>
                 </ToastPlaceContext>
               </TurnToastContext>
             </TableReadContext>

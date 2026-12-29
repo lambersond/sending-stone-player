@@ -1,9 +1,10 @@
 // A suite's presses, no faster in one spot than a player's. For half a second after a menu is
-// chosen from, a dialog opens or closes, or a line comes in under a row's name or goes, the sheet
-// takes no second tap in the same spot on something else, as it may be the first one's own (item
-// 190, use-no-second-tap.ts). A script presses the next thing within a tenth of that, and now and
-// then the layout has put it just there. So a locator's press waits, where the page's last one was
-// in its spot and put to something else, until that half second is over.
+// chosen from, a dialog opens or closes, a tab slides along as it's chosen, or a line comes in
+// under a row's name or goes, the sheet takes no second tap in the same spot on something else, as
+// it may be the first one's own (items 190 and 217, use-no-second-tap.ts). A script presses the
+// next thing within a tenth of that, and now and then the layout has put it just there. So a
+// locator's press waits, where the page's last one was in its spot and put to something else, until
+// that half second is over.
 //
 // A press made at a point, by `mouse.click` or `touchscreen.tap`, waits for nothing: that is how a
 // suite taps twice in one spot. env.mjs, which every suite imports, brings this to them.

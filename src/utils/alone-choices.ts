@@ -1,4 +1,6 @@
 import { defaultPool, slotPools } from '@/utils/action-groups'
+import { atLeast } from '@/utils/module-version'
+import type { FoundrySnapshot } from '@/types/foundry-settings'
 import type {
   AloneSelection,
   AlonePicks,
@@ -23,29 +25,51 @@ import type {
  * the same rules.
  */
 
+/** The first module that makes a number alone on its own (ROADMAP item 202). */
+const NUMBERS_ALONE_FROM = [0, 63, 0] as const
+
 /**
- * Does the game make this damage or healing on its own? Any it can say the dice of; but of a number
- * alone, which throws none, such as the 2024 Heroism's temporary hit points, only a held spell's
- * whose entry has `spendsSlot`. Only a module from 0.63.0 sends that, and one before it refuses a
- * number alone.
+ * Does the campaign's module make a number alone, which throws no dice, on its own, as a hello says
+ * (its `module`): from module 0.63.0, whatever its switches? One before it refuses one.
+ */
+export function makesNumbersAlone(
+  module?: FoundrySnapshot['module'] | null,
+): boolean {
+  return atLeast(module?.version, NUMBERS_ALONE_FROM)
+}
+
+/**
+ * Does the game make a number alone of this row on its own: where its module does, as the campaign
+ * keeps (`numbersAlone`); or where the row's spell is held and its entry has `spendsSlot`, which
+ * only such a module sends, whatever version it says it is: one run from a checkout says 0.1.0.
  * @param held - What the sheet says of its spell, while the character concentrates on it.
+ */
+export function numberGoes(
+  numbersAlone: boolean,
+  held?: SheetConcentrationEffect,
+): boolean {
+  return numbersAlone || held?.spendsSlot !== undefined
+}
+
+/**
+ * Does the game make this damage or healing on its own? Any it can say the dice of; but a number
+ * alone, which throws none, such as an Unarmed Strike's or the 2024 Heroism's temporary hit points,
+ * only where it takes one.
+ * @param numbers - Whether it makes a number alone of this row on its own, as `numberGoes` has it.
  */
 export function madeAlone(
   { plannable, rolls }: DamagePreview,
-  held?: SheetConcentrationEffect,
+  numbers: boolean,
 ): boolean {
-  const thrown = rolls.some(({ dice }) => dice.length > 0)
-  return plannable && (thrown || held?.spendsSlot !== undefined)
+  return plannable && (numbers || rolls.some(({ dice }) => dice.length > 0))
 }
 
 /** May a row's damage go on its own, picked one way or another, or as a critical hit's? */
-export function mayGoAlone(
-  plan: TableDamagePlan,
-  held?: SheetConcentrationEffect,
-): boolean {
+export function mayGoAlone(plan: TableDamagePlan, numbers: boolean): boolean {
   return [plan, ...(plan.choices ?? [])].some(
     ({ normal, critical }) =>
-      madeAlone(normal, held) || (!!critical && madeAlone(critical, held)),
+      madeAlone(normal, numbers) ||
+      (!!critical && madeAlone(critical, numbers)),
   )
 }
 

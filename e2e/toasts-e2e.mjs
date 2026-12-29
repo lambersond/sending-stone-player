@@ -985,6 +985,9 @@ for (const { width, height } of [{ width: 390, height: 844 }, { width: 768, heig
   const rowTaps = []
   for (const [index, name] of tabNames.entries()) {
     const t = tabs.getByRole('tab').nth(index)
+    // Each tab chosen slides the next along, some to its own spot, where the sheet would take a tap
+    // made at once for its second (item 217): so no sooner there than a player's (player-pace.mjs).
+    await wait(await t.evaluate(tab => globalThis.untilNoSecondPress(tab)))
     const b = await t.boundingBox()
     const shown = await toasts.count()
     await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
@@ -1302,7 +1305,7 @@ for (const { width, height } of [{ width: 390, height: 844 }, { width: 768, heig
   const box = await popover.boundingBox()
   check(box.x >= 0 && box.x + box.width <= width && box.y >= 0 && box.y + box.height <= height, `${at}, it fits the screen (${JSON.stringify(box)})`)
   await popover.getByText(/^Earlier rolls/).click()
-  const earlier = await popover.locator('details li').evaluateAll(all => all.map(el => el.firstElementChild?.textContent))
+  const earlier = await popover.locator('details li').evaluateAll(all => all.map(el => el.querySelector('span')?.textContent))
   check(earlier.length === earlierCount && earlier.includes('Strength check') && earlier.includes('Longsword damage'), `${at}, the earlier rolls are listed: ${JSON.stringify(earlier)}`)
   await shoot(page, `toasts-${width}-popover`)
   // The damage menu and its dialog open inside it; Escape on the dialog closes only that.

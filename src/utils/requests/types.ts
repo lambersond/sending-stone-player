@@ -75,6 +75,8 @@ import type { DiceAnswerTerm, RollRequestInput } from '@/types/roll'
  * (`diceAsk`); or its values don't fit it (`dice`).
  * From module 0.54.0, for a summon activity: a creature, type or size not offered at the level it's
  * cast at, or a level at which it summons nothing (`creature`).
+ * For an attack or a use pressed as a held spell's later part, for no slot: its spell is held no
+ * longer, so it would be cast anew (`concentration`).
  */
 export type RollRefusal =
   | 'unavailable'

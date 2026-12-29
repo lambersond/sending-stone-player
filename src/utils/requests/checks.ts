@@ -4,7 +4,12 @@ import {
   slotPools,
   outOfSlots,
 } from '@/utils/action-groups'
-import { alonePlan, alonePicks, madeAlone } from '@/utils/alone-choices'
+import {
+  alonePlan,
+  alonePicks,
+  madeAlone,
+  numberGoes,
+} from '@/utils/alone-choices'
 import { castIndex, castOf, castAtLevel } from '@/utils/casts'
 import { formulaDice } from '@/utils/formulas'
 import { waitsForInitiative } from '@/utils/initiative'
@@ -539,7 +544,7 @@ function checkSelf(
  * activity, whose damage the game would roll on its own; as a critical hit's only where the game
  * makes one of it; and are its dice those the game said it throws, changed as the player chose,
  * each kind chosen one it offers? None for a number alone, and only where the game makes one
- * (`madeAlone`). Not once only: it follows no attack or use. From module 0.41.0,
+ * (`numberGoes`). Not once only: it follows no attack or use. From module 0.41.0,
  * its choices only where the game sends them for the row and takes them (`slot`, `mode`, `ammo`,
  * `consume`): the slot where the spell has a pool to cast it with and isn't held, one of its pools,
  * with one left where it spends one (`slots`), as from module 0.61.0 a held spell's later part
@@ -547,7 +552,7 @@ function checkSelf(
  * its, with some left where it's spent; spending only where its use spends anything; and its dice
  * those of the plan its choices pick.
  * @param features - What else the campaign's game does with its players' rolls, as its hello said:
- *   its choices only with `aloneChoices`.
+ *   its choices only with `aloneChoices`; a number alone of anything with `numbersAlone`.
  */
 function checkItemDamage(
   input: RollRequestInput,
@@ -576,7 +581,8 @@ function checkItemDamage(
   const held = sheet.concentration?.effects.find(
     ({ item }) => item === action.id,
   )
-  return madeAlone(preview, held) ? checkDamageDice(input, preview) : 'dice'
+  const numbers = numberGoes(features.includes('numbersAlone'), held)
+  return madeAlone(preview, numbers) ? checkDamageDice(input, preview) : 'dice'
 }
 
 /**
@@ -664,7 +670,8 @@ function levelsOf(
  * module 0.20.0, and never with a slot otherwise; whether the item has the charges for it is the
  * game's to check, as it spends them. An activity of anything but a spell that spends one, from
  * module 0.59.0, as `checkFeatureSlot` says, and one that gives one back, from module 0.61.0, as
- * `checkSlotBack` says; one from an older module, which names none, as before.
+ * `checkSlotBack` says; one from an older module, which names none, as before. One pressed as a
+ * held spell's later part, for no slot, can't be cast once it would spend one (`heldNoLonger`).
  */
 function checkSlot(
   input: RollRequestInput,
@@ -672,6 +679,7 @@ function checkSlot(
   sheet: CharacterSheet,
   casts: CastIndex,
 ): RollRefusal | undefined {
+  if (heldNoLonger(input, action)) return 'concentration'
   const cast = castOf(action, casts)
   if (cast && input.slot) {
     const { slot } = input
@@ -697,6 +705,16 @@ function checkSlot(
   // An activity used without spending a slot is used at its level, whether any is left or not.
   const spends = action.consumesSlot !== false
   return pool && (pool.value > 0 || !spends) ? undefined : 'slot'
+}
+
+/**
+ * Does the sheet say by now that what was pressed as a held spell's later part, for no slot, spends
+ * one, as its spell is held no longer (ROADMAP item 203)? It isn't made then, as it would cast the
+ * spell anew. The app has that sheet a moment before the page; from module 0.64.0 the game looks
+ * again itself, as the roll's turn comes.
+ */
+function heldNoLonger(input: RollRequestInput, action: SheetAction): boolean {
+  return input.held === true && action.consumesSlot !== false
 }
 
 /**

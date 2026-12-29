@@ -28,15 +28,17 @@ export function headingHint(markdown: string, lines: number[]): string {
 
 /** A draft not yet made, as it's sent to make its note or chapter. */
 export function inputOf(made: NoteDraft): NoteInput {
+  const { id } = made
   const title = made.title.trim()
   return made.role === 'entry'
     ? {
+        id,
         role: 'entry',
         title,
         body: made.body,
         chapterId: made.chapterId,
       }
-    : { role: 'chapter', title }
+    : { id, role: 'chapter', title }
 }
 
 /** A draft of a change, as it's sent to change its note or chapter from the stamp it began at. */

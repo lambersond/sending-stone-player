@@ -374,14 +374,19 @@ describe('lib/notes-routes', () => {
   })
 
   describe('notesPostResponse', () => {
-    it('adds a note, 201 with its id made on the server and its stamp', async () => {
+    it('adds a note, 201 with its id and its stamp', async () => {
       jest
         .mocked(createNote)
         .mockResolvedValue({ ok: true, id: NOTE, stamp: 'w:a.0' })
 
       const answer = await read(
         await notesPostResponse(
-          request({ role: 'entry', title: ' Wolves ', body: 'Three.' }),
+          request({
+            id: NOTE,
+            role: 'entry',
+            title: ' Wolves ',
+            body: 'Three.',
+          }),
           place,
         ),
       )
@@ -392,6 +397,7 @@ describe('lib/notes-routes', () => {
         cached: false,
       })
       expect(createNote).toHaveBeenCalledWith(place.seat, place.book, {
+        id: NOTE,
         role: 'entry',
         title: 'Wolves',
         body: 'Three.',
@@ -399,18 +405,18 @@ describe('lib/notes-routes', () => {
       })
     })
 
-    it('never takes the note’s id, or whose it is, from the body: 400', async () => {
-      for (const crafted of [
-        { role: 'entry', title: 'a', id: 'craftedNoteId001' },
-        { role: 'entry', title: 'a', noteId: 'craftedNoteId001' },
-        { role: 'entry', title: 'a', actorId: 'vex' },
+    it('never takes an id that isn’t one, or whose the note is, from the body: 400', async () => {
+      for (const [crafted, field] of [
+        [{ role: 'entry', title: 'a', id: '../vex' }, 'id'],
+        [{ role: 'entry', title: 'a', noteId: 'craftedNoteId001' }],
+        [{ role: 'entry', title: 'a', actorId: 'vex' }],
       ]) {
         const answer = await read(
           await notesPostResponse(request(crafted), place),
         )
         expect(answer).toEqual({
           status: 400,
-          body: { reason: 'invalid' },
+          body: { reason: 'invalid', field },
           cached: false,
         })
       }

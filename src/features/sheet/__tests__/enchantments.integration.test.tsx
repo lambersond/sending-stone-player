@@ -542,9 +542,15 @@ describe('enchant activities at the table, from module 0.21.0', () => {
           name: 'Use Dagger of Venom (Coat Blade)',
         }),
       ).toBeNull()
-      await user.click(
-        screen.getByRole('button', { name: 'End Venom on Dagger of Venom' }),
-      )
+      const end = screen.getByRole('button', {
+        name: 'End Venom on Dagger of Venom',
+      })
+      // Only ringed under the pointer, its tint as it was (ROADMAP item 215).
+      expect(end.className.match(/hover:\S+/g)).toEqual([
+        'hover:ring-1',
+        'hover:ring-primary',
+      ])
+      await user.click(end)
       const confirm = screen.getByRole('dialog', { name: 'End Venom?' })
       expect(confirm).toHaveTextContent(/^End Venom\?On Dagger of Venom\./)
       await user.click(within(confirm).getByRole('button', { name: 'Keep' }))

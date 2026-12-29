@@ -10,8 +10,9 @@ import type {
 } from '@/types/notes'
 
 // What a page sends to write journal notes (round 0.34.0 §8.3), from module 0.34.0: each is strict,
-// so a body naming anything more, such as a note's id or whose it is, is refused. Which book it's
-// in, who writes it and the new note's id all come from the seat and the server, never the body.
+// so a body naming anything more, such as whose a note is, is refused. Which book it's in and who
+// writes it come from the seat alone, never the body. A new note's id is its page's to give, so
+// that it's kept once, however often it's saved (ROADMAP item 218).
 
 /** A title: one line, trimmed, of 1 to 200 characters. */
 const title = z
@@ -30,6 +31,7 @@ const chapterId = z.string().regex(NOTE_ID).nullable()
 /** A note or chapter to add: a chapter has no body nor chapter, an entry's body is '' if unset. */
 export const noteInputSchema: z.ZodType<NoteInput> = z
   .strictObject({
+    id: z.string().regex(NOTE_ID).optional(),
     role: z.enum(['chapter', 'entry']),
     title,
     body: body.optional(),
@@ -54,7 +56,7 @@ export const noteInputSchema: z.ZodType<NoteInput> = z
           body: input.body ?? '',
           chapterId: input.chapterId ?? null,
         }
-      : { role: input.role, title: input.title },
+      : { id: input.id, role: input.role, title: input.title },
   )
 
 /**

@@ -204,7 +204,8 @@ export const MOST_ABILITIES = 10
  * says so (`keptRerolls`); and from module 0.56.0, make a use or an area attack at more targets
  * than its count (`moreTargets`); and from module 0.61.0, take the player's targets on a use
  * finished in Foundry (`asIsTargets`), and draw Place area on an area use's card for the
- * Gamemaster (`areaCheck`).
+ * Gamemaster (`areaCheck`); and from module 0.63.0, by its version, as no flag of its hello says
+ * it, make damage on its own that's a number alone (`numbersAlone`).
  */
 export const ROLL_FEATURES = [
   'modifiers',
@@ -222,6 +223,7 @@ export const ROLL_FEATURES = [
   'moreTargets',
   'asIsTargets',
   'areaCheck',
+  'numbersAlone',
 ] as const
 
 /** The most dice an effect adds that one roll names, or one sheet lists, from module 0.42.0. */

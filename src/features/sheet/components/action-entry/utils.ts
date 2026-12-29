@@ -19,6 +19,7 @@ import {
   alonePlan,
   aloneSelection,
   mayGoAlone,
+  numberGoes,
 } from '@/utils/alone-choices'
 import { rechargeWords } from '@/utils/creature-words'
 import {
@@ -34,6 +35,7 @@ import { activityAction, spellAction } from '@/utils/sheet-actions'
 import { finishedFromCard } from '@/utils/uses'
 import type {
   ActionRows,
+  DamageActions,
   DamageTarget,
   OtherActivity,
   UseActions,
@@ -48,7 +50,6 @@ import type {
   TableDamagePlan,
   SheetActivity,
   SheetCast,
-  SheetConcentrationEffect,
   SheetForward,
   SheetSpell,
   SheetSpellSection,
@@ -101,8 +102,9 @@ const KINDS: Record<string, string> = {
  * game takes spells and features, which of its chips use it there: its saving throw's and
  * damage's, for an activity that calls for one or deals it, or else one of its own. From item
  * 139, while "Turn off Cast with no slots left" greys one with no slot left, none uses it: those
- * that would are greyed (`off`), and its damage goes on its own with nothing spent (`alone.free`),
- * but a concentration spell's, greyed once the character no longer concentrates on it.
+ * that would are greyed (`off`), and its damage, once no attack or use of it still owes any, goes
+ * on its own with nothing spent (`alone.free`), but a concentration spell's, greyed once the
+ * character no longer concentrates on it.
  */
 export function viewOf(
   action: SheetAction,
@@ -129,11 +131,15 @@ export function viewOf(
     using && !off
       ? (anchor, modifiers) => using.onUse(action, anchor, modifiers)
       : undefined
-  const { activity } = action
+  const numbers = numberGoes(!!rolling?.numbersAlone, held?.get(action.id))
+  const { asksKind, verb, owed } = owedOf(action, rolling)
+  const target = damageTarget(action, healing, off, numbers, owed)
+  // What its number rolls first, its Cast turned off: a hit's damage, or what a use still owes.
+  const due = !!target?.source && !!rolling?.owes(target.source)
   return {
     healing,
     formula,
-    target: damageTarget(action, healing, off, held?.get(action.id)),
+    target,
     types: [
       ...new Set(action.damage.flatMap(part => (part.type ? [part.type] : []))),
     ],
@@ -146,16 +152,32 @@ export function viewOf(
       chip: chip ? onUse : undefined,
     },
     /** Whether they ask which kind first of what a use of it still owes (ROADMAP item 204). */
-    asksKind:
-      !!onUse &&
-      !!activity &&
-      !!rolling?.asksKind({ item: action.id, activity: activity.id }),
+    asksKind: !!onUse && asksKind,
+    /** What its damage's menu says using it is; none while a use of it still owes that damage. */
+    verb,
     /** Which chips the switch greys, that would use it otherwise (item 139). */
     off: {
       save: off && save,
       chip: off && chip,
-      damage: off && concentrationGone(action, held),
+      damage: off && !due && concentrationGone(action, held),
     },
+  }
+}
+
+/**
+ * Whether an action's chips ask which kind first of what a use of it still owes at the table
+ * (ROADMAP item 204); and what its damage's menu calls using it, such as "Cast": nothing while that
+ * damage is owed, which is rolled then, with nothing cast or used (item 216), and what's used is
+ * named instead (`owed`).
+ */
+function owedOf(action: SheetAction, rolling?: DamageActions) {
+  const { id: item, activity } = action
+  const source = activity && { item, activity: activity.id }
+  const owed = source && rolling?.owes(source) ? source : undefined
+  return {
+    asksKind: !!source && !!rolling?.asksKind(source),
+    verb: owed ? undefined : verbOf(action),
+    owed,
   }
 }
 
@@ -169,8 +191,8 @@ function chipsOf(action: SheetAction, formula: string, using?: UseActions) {
   const save = !!use && use.type === 'save' && !!action.save
   // An enchant activity is used through a chip of its own, as a utility is, its damage rolled here;
   // and so is one used as it is, from module 0.61.0 of any kind, as Cast. Damage this device sends
-  // on its own, from module 0.36.0, goes so rather than using it; and a number alone the game
-  // wouldn't make so (`madeAlone`) is rolled here, using nothing either.
+  // on its own, from module 0.36.0, goes so rather than using it; and a number alone, where the
+  // game makes none so, as before module 0.63.0, is rolled here, using nothing either.
   const damage =
     !!use &&
     use.type !== 'utility' &&
@@ -673,15 +695,19 @@ function kindOf(action: SheetAction): string | undefined {
  * dice with what Foundry does with them, such as Great Weapon Fighting's 2d6r<=2. Unset when
  * there's none, or a formula is beyond reading, such as one with a function in it. From module
  * 0.36.0, where the game makes it on its own (`mayGoAlone`), its item and activity, its plan, and
- * what the sheet says of its spell while it's held; and from item 139 that it goes so with nothing
- * spent where its use's Cast is turned off (`free`).
- * @param held - What the sheet says of the spell it is, while the character concentrates on it.
+ * whether a number alone of it goes so; and from item 139 that it goes so with nothing spent where
+ * its use's Cast is turned off (`free`).
+ * @param numbers - Whether the game makes a number alone of it on its own, as `numberGoes` has it.
+ * @param owed - What's used, while a use of it still owes that damage (`owedOf`): what its number
+ *   rolls first, as an attack's does, where its Cast is turned off; else what its menu rolls, as
+ *   the number uses it.
  */
 function damageTarget(
   action: SheetAction,
   healing: boolean,
   free: boolean,
-  held?: SheetConcentrationEffect,
+  numbers: boolean,
+  owed: DamageTarget['owed'],
 ): DamageTarget | undefined {
   if (action.damage.length === 0) return undefined
   const parts: DamageTarget['parts'] = []
@@ -702,14 +728,15 @@ function damageTarget(
     ...(action.attackId && {
       source: { item: action.id, activity: action.attackId },
     }),
+    ...(owed && (free ? { source: owed } : { owed })),
     ...(plan &&
       activity &&
-      mayGoAlone(plan, held) && {
+      mayGoAlone(plan, numbers) && {
         alone: {
           item: action.id,
           activity,
           plan,
-          ...(held && { held }),
+          ...(numbers && { numbers: true as const }),
           ...(free && { free: true as const }),
         },
         // Its row, for its choices, from module 0.41.0.
@@ -726,7 +753,8 @@ function damageTarget(
  * the game, the same dice are rolled here. Where the sheet doesn't say the level, as before module
  * 0.63.0, or the character has no slots of it, it's the row's own dice, the level asked as ever.
  * So it is where the level's dice would be rolled here and only the game can read them, as
- * homebrew's (@item.level)d8. A cantrip and an item's copy have their own dice, and name no slot.
+ * homebrew's (@item.level)d8 from a module before 0.64.0. A cantrip and an item's copy have their
+ * own dice, and name no slot.
  * @param spell - A spell the character concentrates on, as its row has it; of one an item casts,
  *   its copy (`spellCopyOf`), as the item's row has none of its dice.
  */
@@ -738,7 +766,7 @@ export function againTarget(
     damage,
   }: Pick<ActionRows, 'spellbook' | 'held' | 'damage'>,
 ): DamageTarget | undefined {
-  const { target } = viewOf(spell, { spellbook, held })
+  const { target } = viewOf(spell, { spellbook, held, damage })
   const plan = target?.alone?.plan
   if (!target?.alone || !plan) return target
   const own = { ...target, alone: { ...target.alone, free: true as const } }
@@ -861,11 +889,11 @@ export function owedKindMenu(
 
 /**
  * What a damage chip's menu offers, of what dice, where it isn't using its spell or feature:
- * for damage due on an attack, as the game will throw it, a critical hit's dice as it doubled
- * them, its highest only where its formula takes no die away nor explodes one, and only where it
- * may be changed (`modifies`); for damage on its own, as `aloneMenu` has it; else a critical
- * hit's, but for healing, and its dice changed. None where it would offer nothing.
- * @param due - The damage due on its attack, if any.
+ * for damage due on an attack or a use, as the game will throw it, a critical hit's dice as it
+ * doubled them, its highest only where its formula takes no die away nor explodes one, and only
+ * where it may be changed (`modifies`); for damage on its own, as `aloneMenu` has it; else a
+ * critical hit's, but for healing, and its dice changed. None where it would offer nothing.
+ * @param due - The damage due on its attack, or on a use of it, if any.
  * @param alone - Whether it goes to the table on its own.
  */
 export function damageMenuChoices(
@@ -885,7 +913,14 @@ export function damageMenuChoices(
       diceTakenAway(due.damage) || unmaximizable(due.damage),
     )
     return choices.length > 0
-      ? { parts: game.parts, perDie: game.perDie, choices }
+      ? {
+          // What it owes, as the tray's own menu names it: after a critical hit, or for a spell
+          // cast higher, more dice than its row's.
+          formula: due.damage.rolls.map(roll => roll.formula).join(' + '),
+          parts: game.parts,
+          perDie: game.perDie,
+          choices,
+        }
       : undefined
   }
   if (target.alone?.plan && alone) return aloneMenu(target, modifies)

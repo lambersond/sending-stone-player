@@ -7,7 +7,7 @@ import { LinkPill } from './link-pill'
 import { pressRowLink, rowLinkOf } from './row-link'
 import { damageRequest, damageWays, thrownBy, typeLabel } from './utils'
 import { RollButton } from '@/features/rolling/components/roll-button/roll-button'
-import { DAMAGE_HOVERS, DAMAGE_TINTS } from '@/features/rolling/constants'
+import { ROLL_HOVERS, ROLL_TINTS } from '@/features/rolling/constants'
 import { EVERY_DIE_TWICE, criticalOffered } from '@/utils/damage-modifiers'
 import { formulaTerms } from '@/utils/formulas'
 import type { LinkMenus } from './types'
@@ -130,8 +130,8 @@ export function DamageButton({
       }
   // Healing on the tint a text's other links have.
   const tint = clsx(
-    link.healing ? 'bg-primary/12 text-primary-text' : DAMAGE_TINTS.damage,
-    DAMAGE_HOVERS[kind],
+    link.healing ? 'bg-primary/12 text-primary-text' : ROLL_TINTS.damage,
+    ROLL_HOVERS[kind],
   )
   const props = {
     label: `${label}, ${row?.doing ?? `roll ${kind}`}`,

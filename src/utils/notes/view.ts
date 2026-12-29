@@ -28,7 +28,7 @@ import type { JournalNote, JournalOrder, JournalWrite } from '@prisma/client'
 // shown of them. Server-side: a group's stamp is a node:crypto digest. Prisma's rows are read here
 // for their types alone.
 
-/** A change to a note that still means something: one not yet made. */
+/** A change to a note that waits or was refused: one not yet made. */
 export function waiting(
   write: JournalWrite | undefined,
 ): write is WaitingWrite {
@@ -120,6 +120,28 @@ export function stampOf(note?: JournalNote, write?: JournalWrite): string {
   return waiting(write)
     ? `w:${write.id}.${write.seq}`
     : `n:${note?.revision ?? ''}`
+}
+
+/**
+ * Whether a page saw a note as it is, by the stamp it sends back: the note's own now, or that of a
+ * change the game has made since, where Foundry still says just what that change wrote (ROADMAP
+ * item 218). A deletion wrote nothing, and what only Foundry can change isn't what the app wrote.
+ */
+export function sawAsIs(
+  stamp: string,
+  note?: JournalNote,
+  write?: JournalWrite,
+): boolean {
+  if (stamp === stampOf(note, write)) return true
+  if (!note || !write || stamp !== `w:${write.id}.${write.seq}`) return false
+  return (
+    write.op !== 'delete' &&
+    !foundryOnly(note) &&
+    note.title === write.title &&
+    note.chapterId === write.chapterId &&
+    // A chapter's own text is Foundry's, never in its change. Foundry trims the text it keeps.
+    (note.role === 'chapter' || note.body.trim() === write.body.trim())
+  )
 }
 
 /**

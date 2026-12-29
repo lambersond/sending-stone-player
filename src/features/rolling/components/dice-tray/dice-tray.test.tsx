@@ -256,6 +256,18 @@ describe('features/rolling/components/dice-tray', () => {
     ).toBeInTheDocument()
   })
 
+  it('rolls once for an Enter held down on Roll, which a browser presses again at each repeat (ROADMAP item 216)', async () => {
+    const user = userEvent.setup()
+    const posted = rollServer()
+    tray()
+    await user.click(toggle())
+    await user.click(add('d20'))
+    screen.getByRole('button', { name: 'Roll 1d20' }).focus()
+    await user.keyboard('{Enter>3/}')
+    await waitFor(() => expect(posted).not.toHaveLength(0))
+    expect(posted).toHaveLength(1)
+  })
+
   it('says "Rolling…" while its dice tumble over the page, then the roll once they land', async () => {
     const user = userEvent.setup()
     const dice: { land?: () => void } = {}

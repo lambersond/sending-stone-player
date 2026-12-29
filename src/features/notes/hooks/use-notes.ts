@@ -9,12 +9,7 @@ import {
 } from 'react'
 import { useRouter } from 'next/navigation'
 import { ANSWERED_AGAIN, POLL_BUSY_INTERVAL } from '@/constants/polling'
-import {
-  answerOf,
-  bodyOf,
-  idsOf,
-  madeFrom,
-} from '@/features/notes/utils/answers'
+import { answerOf, bodyOf, madeFrom } from '@/features/notes/utils/answers'
 import { pollDelay, questionSignal } from '@/utils/polling'
 import { seenQuery } from '@/utils/seen-query'
 import type {
@@ -134,9 +129,19 @@ export function forgetRead(api: string): void {
   if (held?.view) put(api, { ...held, view: undefined })
 }
 
-/** Forgets every book the page holds, as a reload does. */
+/**
+ * What each new note was sent as at every Save, by its id, until it's known to be kept: where no
+ * answer came, any of them may be what the app has (ROADMAP item 218).
+ */
+const sentAs = new Map<string, NoteInput[]>()
+
+/** What leaves open whether a new note was kept: no answer, and that its id is there already. */
+const LEFT_OPEN = new Set(['network', 'changed'])
+
+/** Forgets every book the page holds, and what was sent to them, as a reload does. */
 export function forgetNotes(): void {
   for (const api of books.keys()) put(api)
+  sentAs.clear()
 }
 
 /**
@@ -158,8 +163,9 @@ function seenOf({ version, live, kind, withheld }: NotesView) {
  * the browser finds its network again or its page is answered again (`ANSWERED_AGAIN`); one read at
  * a time, and one asked for meanwhile once it's done. 404 is gone, and nothing of it stays. 401
  * stops it, as no failure, and the page is rendered again, as the table's poll does.
- * @returns whether the seat may no longer see the book, whether its last read failed, and
- * `refresh`, which reads it at once while it's polled.
+ * @returns whether the seat may no longer see the book, whether its last read failed, `refresh`,
+ * which reads it at once while it's polled, and `upToDate`: whether the last read was answered, so
+ * that what the page holds of the book is how it stands.
  */
 function useBookReads(
   api: string,
@@ -168,6 +174,7 @@ function useBookReads(
   gone: boolean
   failing: boolean
   refresh: RefObject<(() => Promise<void>) | undefined>
+  upToDate: RefObject<boolean>
 } {
   // The book the seat may no longer see, and whether its last read failed.
   const [goneFrom, setGoneFrom] = useState<string>()
@@ -175,6 +182,7 @@ function useBookReads(
   const gone = goneFrom === api
   // Reads the book at once, while it's polled: after a change, so the list shows it.
   const refresh = useRef<() => Promise<void>>(undefined)
+  const upToDate = useRef(false)
   const router = useRouter()
   // Signed out, as in another tab, or once the session lapsed: the page is rendered again, which
   // sends them to sign in and back.
@@ -194,6 +202,7 @@ function useBookReads(
     let unanswered: ReturnType<typeof questionSignal> | undefined
 
     const poll = async () => {
+      upToDate.current = false
       const held = books.get(api)?.view
       const query = held ? `?${seenQuery(seenOf(held))}` : ''
       const question = questionSignal(controller.signal, failures)
@@ -228,6 +237,7 @@ function useBookReads(
           put(api, { ...books.get(api), view })
         }
         failures = 0
+        upToDate.current = true
         setFailing(false)
       } catch {
         // The card went, or it was given up for another, asked at once: neither is a failure.
@@ -327,13 +337,14 @@ function useBookReads(
       controller.abort()
       clearTimeout(timer)
       refresh.current = undefined
+      upToDate.current = false
       document.removeEventListener('visibilitychange', onVisibilityChange)
       globalThis.removeEventListener('online', onOnline)
       globalThis.removeEventListener(ANSWERED_AGAIN, onAnsweredAgain)
     }
   }, [api, active, gone])
 
-  return { gone, failing, refresh }
+  return { gone, failing, refresh, upToDate }
 }
 
 /**
@@ -379,7 +390,7 @@ export function useNotes(
     () => books.get(api),
     onServer,
   )
-  const { gone, failing, refresh } = useBookReads(api, active)
+  const { gone, failing, refresh, upToDate } = useBookReads(api, active)
 
   const write = useCallback(
     async (
@@ -400,8 +411,10 @@ export function useNotes(
         answer = await answerOf(response)
       } catch {
         answer = { ok: false, reason: 'network' }
-        // A change or a delete is kept as it was sent or not at all, so it's simply sent again. A
-        // create answered by nothing may have made its note all the same, which only a read tells.
+        // It may have been kept all the same. For a new note the book is read again, which tells.
+        // For a change or a delete it isn't: one that was kept, and is sent again, is refused, as
+        // the note has changed since or is gone (ROADMAP item 221), but for a move alone once the
+        // game has made it, which is then taken again to no harm.
         if (method !== 'POST') return answer
       }
       // Kept or refused, the book is read again at once, so the list shows what's there now.
@@ -411,23 +424,37 @@ export function useNotes(
     [api, refresh],
   )
 
-  const create = useCallback(
-    async (input: NoteInput): Promise<NoteWriteAnswer> => {
-      const before = idsOf(books.get(api)?.view)
-      const answer = await write('', 'POST', input)
-      if (answer.ok || answer.reason !== 'network') return answer
-      // Its answer lost on the way back, it may have been kept all the same, and as the server
-      // names a note itself, sending it again would make a second. The book has been read again
-      // since: one there now that wasn't as it was sent, just as it was sent, is this one.
-      const made = madeFrom(books.get(api)?.view, input, before)
-      return made ? { ok: true, id: made.id, stamp: made.stamp } : answer
-    },
-    [api, write],
-  )
   const change = useCallback(
     (id: string, made: NoteChange) =>
       write(`/${encodeURIComponent(id)}`, 'PATCH', made),
     [write],
+  )
+  const create = useCallback(
+    async (input: NoteInput): Promise<NoteWriteAnswer> => {
+      const { id = '', role, title, body, chapterId } = input
+      const before = sentAs.get(id) ?? []
+      sentAs.set(id, [input, ...before])
+      let answer = await write('', 'POST', input)
+      if (!answer.ok && LEFT_OPEN.has(answer.reason)) {
+        // It may have been kept all the same, by this Save or one before it. The book, read again
+        // since, tells; where that read failed too, one more Save settles it.
+        if (!upToDate.current) return { ok: false, reason: 'network' }
+        const view = books.get(api)?.view
+        const kept = madeFrom(view, input)
+        const older = before.map(each => madeFrom(view, each)).find(Boolean)
+        if (kept) {
+          answer = { ok: true, stamp: kept.stamp }
+        } else if (older) {
+          // It says what an earlier Save sent: it's changed to this one's, as any other note is.
+          const entry = role === 'entry' && { body, chapterId }
+          answer = await change(id, { title, ...entry, stamp: older.stamp })
+        }
+      }
+      if (!answer.ok) return answer
+      sentAs.delete(id)
+      return { ...answer, id: answer.id ?? id }
+    },
+    [api, write, change, upToDate],
   )
   const remove = useCallback(
     (id: string, stamp: string) =>

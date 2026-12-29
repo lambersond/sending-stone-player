@@ -235,6 +235,32 @@ describe('action-entry: checks activities ask for, and activities that use other
     globalThis.localStorage.removeItem(CAST_OFF_KEY)
   })
 
+  // As the look that `globals.test.ts` measures has it.
+  it.each([
+    ['an attack’s bonus', 'Bite attack, +4', 'attack'],
+    ['Cast', 'Cast Bless', 'primary'],
+    [
+      'a check',
+      "Thieves' Tools, DC 15 Dexterity (Thieves' Tools) check",
+      'primary',
+    ],
+  ])(
+    'only rings %s under the pointer, its tint as it was (ROADMAP item 215)',
+    (_, name, color) => {
+      const sheet = checkingSheet()
+      sheet.actions[0].actions.push(
+        sheetAction({ id: 'bite', name: 'Bite', type: 'weapon', toHit: 4 }),
+      )
+      renderRook({ sheet })
+
+      const { className } = screen.getByRole('button', { name })
+      expect(className.match(/hover:\S+/g)).toEqual([
+        'hover:ring-1',
+        `hover:ring-${color}`,
+      ])
+    },
+  )
+
   it("shows a check's chip in place of the Use chip: one way's name and its DC, with a hammer for a tool's", () => {
     renderRook()
 
@@ -1354,11 +1380,12 @@ describe('action-entry: damage on its own and recharges, from module 0.36.0', ()
     expect(
       screen.getByRole('button', { name: 'Roll Holy Symbol: Radiance, 2d6' }),
     ).toBeDisabled()
-    expect(
-      within(rowOf("Thieves' Tools")).getByRole('button', {
-        name: "Thieves' Tools, DC 15 Dexterity (Thieves' Tools) check",
-      }),
-    ).toBeDisabled()
+    const check = within(rowOf("Thieves' Tools")).getByRole('button', {
+      name: "Thieves' Tools, DC 15 Dexterity (Thieves' Tools) check",
+    })
+    expect(check).toBeDisabled()
+    // Nor is it ringed under the pointer (ROADMAP item 215).
+    expect(check.className).not.toContain('hover:')
   })
 
   it('disables the Recharge chip while the pane’s rolls are locked', () => {

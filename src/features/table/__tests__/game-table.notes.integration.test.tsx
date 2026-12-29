@@ -8,6 +8,7 @@ import { TOASTS_KEY } from '@/features/rolling/utils/roll-toasts'
 import { useTableView } from '@/features/table/hooks/use-table-view'
 import { emptyBook, serveNotes } from '@/mocks/notes-server'
 import { characterSheet } from '@/mocks/sending-stone'
+import { NOTE_ID } from '@/utils/note-id'
 import { toTableSheet } from '@/utils/table-view'
 import { responding as respond } from '@/utils/test-utils'
 import type { CampaignChoice } from '@/types/campaign'
@@ -428,7 +429,13 @@ describe('components/game-table, notes', () => {
       {
         url: `${API}/notes`,
         method: 'POST',
-        body: { role: 'entry', title: 'Wolves', body: '', chapterId: null },
+        body: {
+          id: expect.stringMatching(NOTE_ID),
+          role: 'entry',
+          title: 'Wolves',
+          body: '',
+          chapterId: null,
+        },
       },
     ])
   })

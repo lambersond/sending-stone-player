@@ -776,6 +776,7 @@ describe('utils/roll-requests', () => {
         status: 'done',
         visible: false,
         damage: preview,
+        messageId: 'msg-1',
       })
     })
 
@@ -800,6 +801,7 @@ describe('utils/roll-requests', () => {
         rolls: [],
         use: { type: 'heal' },
         damage: { ...preview, healing: true },
+        messageId: 'msg-1',
       })
       expect(
         toRollRequestView(
@@ -812,6 +814,7 @@ describe('utils/roll-requests', () => {
         visible: false,
         use: { type: 'heal' },
         damage: { ...preview, healing: true },
+        messageId: 'msg-1',
       })
     })
 

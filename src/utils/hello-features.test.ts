@@ -30,12 +30,14 @@ describe('utils/hello-features', () => {
     expect(JSON.stringify(rollFeatures)).toBe(JSON.stringify(HELLO_ROLL_FLAGS))
     // From module 0.61.0 (item 135), the Gamemaster's seat's creatures, after more targets; then
     // (item 174) the player's targets on a use finished in Foundry; and (item 175) an area use's
-    // card's Place area, last.
-    expect(HELLO_ROLL_FLAGS.slice(-4)).toEqual([
+    // card's Place area. And from module 0.64.0 (item 203), last, a roll that counts on its spell
+    // being held.
+    expect(HELLO_ROLL_FLAGS.slice(-5)).toEqual([
       'moreTargets',
       'gmCreatures',
       'asIsTargets',
       'areaCheck',
+      'heldUses',
     ])
   })
 
@@ -131,6 +133,21 @@ describe('utils/hello-features', () => {
     )
     expect(companionsConstant).toBe(on)
   })
+
+  // Item 202: no flag says it, so it's by the hello's module alone, whatever else the hello says.
+  it.each([
+    ['0.62.0', ['modifiers']],
+    ['0.63.0', ['modifiers', 'numbersAlone']],
+  ])(
+    'keeps of module %s, by its version, whether it makes a number alone on its own: %j',
+    (version, kept) => {
+      const { rollFeatures } = helloCampaignData(
+        { rolls: { enabled: true, kinds: [], reason: null, modifiers: true } },
+        { id: 'sending-stone', version },
+      )
+      expect(rollFeatures).toEqual(kept)
+    },
+  )
 
   it('takes no command kind as a roll, and no move feature while moves are off', () => {
     const data = helloCampaignData({

@@ -100,7 +100,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       },
       {
         lead: 'Damage and healing.',
-        text: ' Roll critical damage, Roll maximum damage, or Modify damage…, to add dice or change a die’s size first. Healing has Roll maximum healing and Modify healing…. On a spell or feature your Gamemaster’s game casts or uses for you, they begin Cast with or Use with instead, such as Cast with maximum damage. Only what the game takes is offered.',
+        text: ' Roll critical damage, Roll maximum damage, or Modify damage…, to add dice or change a die’s size first. Healing has Roll maximum healing and Modify healing…. On a spell or feature your Gamemaster’s game casts or uses for you, they begin Cast with or Use with instead, such as Cast with maximum damage, unless its damage is still yours to roll. Only what the game takes is offered.',
       },
       {
         lead: 'Hit dice.',

@@ -162,7 +162,7 @@ export function serveNotes(
     if (method === 'POST') {
       made += 1
       return respond(
-        add(book, body, `madeHere${String(made).padStart(8, '0')}`),
+        add(book, body, body.id ?? `madeHere${String(made).padStart(8, '0')}`),
       )
     }
     return respond(change(book, method, id, body))
@@ -206,7 +206,7 @@ function order(
   return { status: 200, body: { stamp: `g:${book.version}` } }
 }
 
-/** A chapter or an entry added to a book, by the id the server made for it. */
+/** A chapter or an entry added to a book, by its page's id, or the server's where it has none. */
 function add(
   book: NotesView,
   body: {
@@ -217,6 +217,9 @@ function add(
   },
   made16: string,
 ): Answer {
+  if ([...book.chapters, ...book.entries].some(({ id }) => id === made16)) {
+    return { status: 409, body: { reason: 'changed' } }
+  }
   if (body.role === 'chapter') {
     book.chapters.push(
       noteChapter({

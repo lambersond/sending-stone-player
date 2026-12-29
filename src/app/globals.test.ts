@@ -3,7 +3,7 @@
  */
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { DAMAGE_HOVERS, DAMAGE_TINTS } from '@/features/rolling/constants'
+import { ROLL_HOVERS, ROLL_TINTS } from '@/features/rolling/constants'
 
 // The theme's colours, measured as WCAG measures text against what's behind it: the accent as
 // small text on its own tints, such as a selected option's or a badge's, over the page or a card.
@@ -112,11 +112,11 @@ const SIDE_TEXT: [string, string, string, number][] = [
 ]
 
 /**
- * What rolls damage or healing, by its classes: its text's token, and each tint it has behind that,
- * at rest or under the pointer, as its token and how strong it is.
+ * What a row rolls, or what uses it, by its classes: its text's token, and each tint it has behind
+ * that, at rest or under the pointer, as its token and how strong it is.
  */
-const rollLooks = (kind: keyof typeof DAMAGE_TINTS) => {
-  const classes = `${DAMAGE_TINTS[kind]} ${DAMAGE_HOVERS[kind]}`
+const rollLooks = (kind: keyof typeof ROLL_TINTS) => {
+  const classes = `${ROLL_TINTS[kind]} ${ROLL_HOVERS[kind]}`
   const [, text] = /\btext-([\w-]+)/.exec(classes) ?? []
   const tints = [...classes.matchAll(/\bbg-([\w-]+)\/(\d+)/g)].map(
     ([, behind, percent]) => [behind, Number(percent) / 100] as const,
@@ -230,11 +230,11 @@ describe('app/globals.css', () => {
   describe.each([
     ['light', light],
     ['dark', dark],
-  ])('what rolls damage or healing, in the %s theme', (_, theme) => {
+  ])('what a row rolls, and what uses it, in the %s theme', (_, theme) => {
     // As the tray and a row's number have it, damage in a description too, and a row's line, tinted
     // on its card.
-    it.each(['damage', 'healing'] as const)(
-      'reads %s at WCAG AA, at rest and under the pointer (ROADMAP item 205)',
+    it.each(['attack', 'damage', 'healing', 'use'] as const)(
+      'reads %s at WCAG AA, at rest and under the pointer (ROADMAP items 205 and 215)',
       kind => {
         const { text, tints } = rollLooks(kind)
         const card = rgb(theme.card)

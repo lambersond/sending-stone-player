@@ -193,8 +193,9 @@ export function sentWords(role: SeatRole): string {
 }
 
 /**
- * What came at the table of an attack, or a save the game asked for or made against a DC, or a
- * check made against one, as the game shows players: against a DC it doesn't say of, by its total.
+ * What came at the table of an attack, and of its damage where that was rolled from its card in
+ * Foundry (ROADMAP item 214), or a save the game asked for or made against a DC, or a check made
+ * against one, as the game shows players: against a DC it doesn't say of, by its total.
  * From module 0.36.0, a recharge's, whose outcome is never a save's, and damage on its own's, for
  * the Gamemaster to apply, as the seat reads it.
  */
@@ -211,6 +212,12 @@ export function outcomeOf(
   const saved = savedAt(state, dc)
   if (saved !== undefined) return verdictWord(saved, verdict)
   if (state.healed !== undefined) return `${state.healed} HP regained`
+  const told = [attackOutcome(state), rolledFromCard(state)].filter(Boolean)
+  return told.join(' · ') || undefined
+}
+
+/** What came of an attack at the table, as the game shows players. */
+function attackOutcome(state: TableRollState): string | undefined {
   const { attack } = state
   if (!attack) return undefined
   // An area attack at more than one: how many it hit, of those the game says of.
@@ -223,6 +230,18 @@ export function outcomeOf(
   if (attack.outcome === 'hit') return attack.critical ? 'Critical hit' : 'Hit'
   if (attack.outcome === 'miss') return 'Miss'
   return attack.critical ? 'Critical hit' : undefined
+}
+
+/**
+ * That the damage or healing that follows an attack or a use was rolled from its card in Foundry
+ * (ROADMAP item 214): none of what's sent from here, which has words of its own.
+ */
+export function rolledFromCard({
+  damage,
+  fromCard,
+}: TableRollState): string | undefined {
+  if (!fromCard) return undefined
+  return `${damage?.healing ? 'healing' : 'damage'} rolled in the game`
 }
 
 /** What damage on its own spent, in words, as Foundry's card says it (module 0.41.0). */
@@ -473,7 +492,8 @@ function countedVerb(roll: LocalUse, verb: string): string {
 
 /**
  * What a use made at the table says: charges spent, how many; the damage or healing that follows
- * it, where its kind needn't be chosen first; for an enchant activity, the enchantment it applied;
+ * it, where its kind needn't be chosen first, or that it was rolled from its card in Foundry
+ * (ROADMAP item 214); for an enchant activity, the enchantment it applied;
  * and for a summon activity, from module 0.54.0, who places the creature, or creatures, in Foundry,
  * from module 0.58.0 naming the one its player chose, as many as it summons: "2 × Wolf"; and from
  * module 0.59.0 a transformation with a choice, as `transformingWords` says it; and what a use
@@ -487,12 +507,14 @@ function usedAt(
 ): string {
   const { damage } = state
   const follows = damage && !state.damaged && choicesOf(damage).length === 0
+  const rolled = rolledFromCard(state)
   const enchanted = roll.ending ? undefined : enchantmentNote(state.enchantment)
   const creatures = roll.placing === 'many' ? 'creatures' : 'creature'
   return [
     countedVerb(roll, verb),
     ' at the table',
     follows ? `, its ${damage.healing ? 'healing' : 'damage'} to follow` : '',
+    rolled ? ` · ${rolled}` : '',
     enchanted ? ` ${enchanted}` : '',
     roll.placing
       ? ` · ${seatWords(role).places} ${roll.creature ?? `the ${creatures}`} in Foundry`
