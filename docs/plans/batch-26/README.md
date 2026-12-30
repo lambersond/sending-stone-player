@@ -215,7 +215,7 @@ at a player's seat. Each part's chapter has more, for whoever has time.
 10. **A dish and two wolves.** Serve the character a dish: its effect is on the sheet at once. Then,
     before a fight begins, two wolves of one player: each rolls an initiative of its own.
 
-**What only that evening can show,** and what to do meanwhile where it isn't so:
+**What only the move itself can show,** and what to do meanwhile where it isn't so:
 
 - **Whether Midi-QOL's card is as its author describes it.** If not, the app's chat lacks Hit, Miss,
   Saved or Failed, and the table can play on.

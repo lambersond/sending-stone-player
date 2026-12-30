@@ -51,10 +51,10 @@ cookbook, laterdice and typed among them), and short twins of parts. With what [
 turn on, the parts run on 6.1.2 and the twins say the same twice. **Every part so opened passes**
 but for the lines below (ran).
 
-Then what can't run any more goes: about 1,550 of 55,800 lines, in 34 suites, by a script that takes
-every `DND5E6` as true and every `SKEW` as false, with 96 names that nothing reads any more. **That
-nothing else went with them is checked (ran):** each suite before and after, put through one
-minifier with those names set, differs only in the lines changed on purpose.
+Then what can't run any more goes: about 1,550 of 55,800 lines, in 34 suites (some 2,000 in all, as
+built), by a script that takes every `DND5E6` as true and every `SKEW` as false, with 96 names that
+nothing reads any more. **That nothing else went with them is checked (ran):** each suite before and
+after, put through one minifier with those names set, differs only in the lines changed on purpose.
 
 ### Lines that expect dnd5e 5
 
@@ -103,9 +103,8 @@ with Midi laterdice, typed, results, prompts, companionsaves and feedback), 26 m
 and again for each release of the app until the world has moved; and all 83 once, 56 minutes, where
 the machine has nothing else to do.
 
-**Ran, all passing:** results and prompts, both ways, feedback plain, cookbook, and companionsaves
-with Midi, over the joined app; help, and laterdice both ways, over an earlier one. Not run yet:
-typed, both ways, companionsaves alone, and feedback with Midi.
+**Ran over the joined app on 2026-12-29: all 14 pass,** 1,041 checks. The app's change is looked
+over again before it's merged, so they're run once more then.
 
 ## 3. What failed, and why
 
