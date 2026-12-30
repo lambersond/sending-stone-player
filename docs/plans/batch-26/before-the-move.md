@@ -6,8 +6,8 @@ second person, the most telling first, so that the evening can end after any of 
 here and not after the move is the move's doing, so the same list is gone through again then.
 
 **Update Sending Stone alone to 0.64.0,** from its own page in the Bazaar or the way you have until
-now. Leave dnd5e, DAE, Midi-QOL and Foundry as they are, and don't press "Update All": it would
-bring versions made for dnd5e 6 into a world on 5.3.3.
+now. Leave Foundry, dnd5e, DAE and Midi-QOL as they are, lock the last three, each on its own page
+there, and don't press "Update All": it would bring versions made for dnd5e 6 into a world on 5.3.3.
 
 ## First: a test character at a player's seat
 
