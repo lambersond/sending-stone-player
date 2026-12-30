@@ -48,8 +48,9 @@ A player reads nothing. The app shows the campaign as "Offline" (read).
 
 **What must not change.** `module.mjs` still registers its five seams as it loads, before any hook.
 The module's `version` is never edited by hand. Under another game system our own script says and
-stops nothing, so a module loaded there works as today. But Foundry's page on module development says
-that naming a system keeps a module off in worlds of any other: **only a real Foundry can show it**.
+stops nothing, so a module loaded there works as today. But Foundry's page on module development
+says that naming a system keeps a module off in worlds of any other: **only a real Foundry can show
+it**.
 
 **PROTOCOL.md.** Nothing is sent or taken anew. In `bridge.hello`'s table `system` (:1538) becomes:
 "`{ id, title, version }` of the game system. Since module 0.65.0 the module is for D&D Fifth
@@ -137,9 +138,10 @@ Nothing else of dnd5e 5 is tried any more: module 0.64.0 has its own 148 runs at
 
 ## 3. Tests
 
-- `test/fvtt/old-dnd5e.mjs`, new, 52 lines, three runs. On 5.3.3 and 6.0.5: the notice word for
+- `test/fvtt/old-dnd5e.mjs`, new, 63 lines, three runs. On 5.3.3 and 6.0.5: the notice word for
   word, once, `permanent`; no hook but `init` and `ready`, no setting, nothing posted when a message
-  is made and a player connects; a player told nothing. On 6.1.0: the hello and a message are sent.
+  is made and a player connects; a player told nothing. On 6.1.0: the hello and a message are sent;
+  no other game system is too old; and under a dnd5e 7 no later dice are set up.
 - `test/fvtt/effects.mjs`: the three ways an effect names what it's from. `test/pins-check.sh`: one
   moved tag, and that `paths.mjs` takes the version from the checkout. `test/import-layers.mjs`: the
   new script in Ground.
@@ -151,9 +153,8 @@ Nothing else of dnd5e 5 is tried any more: module 0.64.0 has its own 148 runs at
   outcome is on its own card (rolls, typed); a condition is no effect (effects); every bonus has a
   new field (typed); the settings report has one row more, _Summary Chat Cards_
   (foundry-settings:81).
-- **One not to turn:** Elven Accuracy's third d20, in `rolls.mjs`. The stand-in gives its flag where
-  6.1.2 doesn't look (D6 `dice/d20-roll.mjs`); given in the roll's own options it's three dice, as
-  before (ran).
+- **One taken out:** Elven Accuracy's third d20, in `rolls.mjs`, on a skill check. dnd5e gives that
+  die to attacks alone (D6 `documents/activity/attack.mjs:264-265`), where `typed.mjs` tries it.
 
 ## 4. What was tried
 
