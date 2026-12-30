@@ -142,13 +142,15 @@ and never yet in a real game: what to look at there first is in [ROADMAP.md](ROA
 - **However many saves wait to be answered, the sheet stays in reach.** A save that nobody answers
   waits above the sheet for ten minutes, and on a small phone eight of them covered the sheet, and
   with nine the newest was out of reach. Now they take at most half of the sheet's place, and scroll
-  there. With any module. (app)
+  there, the character's own first and their companions' after. With any module. (app)
 - **A druid comes back from Wild Shape as they should.** One whose beast dropped to 0 hit points in
   a fight, with dnd5e's "Auto-Apply Downed" on "Always", came back Unconscious and could stay so
   once healed; now healing wakes them. A level of exhaustion gained as a beast was lost where one
-  had been taken off by a right click before; now it counts. And a druid of the Circle of the Moon
-  has their circle's beasts, temporary hit points and armor class again, as dnd5e 6.1 calls the
-  circle by another name. With module 0.65.0 or newer. (module, items 134 and 229)
+  had been taken off by a right click before; now it counts. A save or a concentration check that
+  the game asked of them in one shape, and that they answered in the other, could be refused, or not
+  count on Foundry's card; now it's made, and counts. And a druid of the Circle of the Moon has
+  their circle's beasts, temporary hit points and armor class again, as dnd5e 6.1 calls the circle
+  by another name. With module 0.65.0 or newer. (module, items 134 and 229)
 - **Each of two companions alike rolls its own initiative before a fight begins.** Of two wolves of
   one player, the second's failed: "it was called off in the game". With module 0.65.0 or newer.
   (module, item 230)
@@ -196,16 +198,17 @@ and never yet in a real game: what to look at there first is in [ROADMAP.md](ROA
   `e2e/README.md` says how. (app)
 - **Jest tests, batch 26.** No file is new. `table-view.test.ts` gains how a death save ended, and
   the lines that say nothing; `dice-asks.test.ts` and `campaign-events.dice-asks.test.ts` have the
-  dice an item rolls later asked for under dnd5e 6; `campaign-card.test.tsx` has the new words on
-  dishes, and `connect-steps.test.tsx` those of the first step. In all, @@jest-suites@@ suites and
+  dice an item rolls later asked for under dnd5e 6; `prompt-banner.test.tsx` has the order in which
+  what the game asks is said; `campaign-card.test.tsx` has the new words on dishes, and
+  `connect-steps.test.tsx` those of the first step. In all, @@jest-suites@@ suites and
   @@jest-tests@@ tests, where batch 25 had 489 and 13,545, and @@jest-snapshots@@ snapshots. (app)
 - **Docs, batch 26.** Its plan is in `docs/plans/batch-26/`: each part with what was tried, how a
   world is moved and how it goes back, and what to check before and after. PROTOCOL.md has what
   module 0.65.0 sends and takes otherwise. The module's README.md says how a world is moved to dnd5e
   6, and its CLAUDE.md what the new scripts are for. This README.md says which module and dnd5e the
   app is tried with, and its table of supported versions has a row for v0.65.0. ROADMAP.md gains a
-  v0.65 section with ten checks to make at the table, loses the items that the batch closes, and
-  keeps two that it leaves, 232 and 233. (app and module)
+  v0.65 section with ten checks to make at the table, loses the items that the batch closes, keeps
+  two that it leaves, 232 and 233, and gains three from its reviews, 234 to 236. (app and module)
 
 ## v0.64.0 — 2026-12-29
 

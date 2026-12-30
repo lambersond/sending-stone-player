@@ -1926,9 +1926,14 @@ Each of these is older than the batch, and more than a line or two.
      module's `scripts/chat-data.mjs`). For each damage on a sheet dnd5e copies all of the
      character's numbers, about half of what a sheet costs the Gamemaster's computer: a mend was
      tried, and made six sheets the same to the letter in about half the time (`damageRollsFor`, the
-     module's `scripts/dice-plan.mjs`). And a Gamemaster's page left open while a new version of the
-     app goes live fails at the first button that changes something there, such as Lend, with "This
-     page couldn't load", until it's loaded again. In no batch yet.
+     module's `scripts/dice-plan.mjs`). A rest for which dice are rolled, such as a night in which a
+     wand regains charges, shows "Long Rest (overnight)" and the dice in the app's chat, and not the
+     sentence that says what they were for (`toTableMessage`, `src/utils/table-view.ts`). A check on
+     a concentration that a druid began as a beast is refused where they answer it once they're
+     back, as Foundry makes that effect anew as they return, later than the card that asks
+     (`concentratesSince`, the module's `scripts/prompts.mjs`). And a Gamemaster's page left open
+     while a new version of the app goes live fails at the first button that changes something
+     there, such as Lend, with "This page couldn't load", until it's loaded again. In no batch yet.
 
 ## v1.0
 

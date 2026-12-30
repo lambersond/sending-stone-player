@@ -97,7 +97,7 @@ The app is one for every table, and live as soon as it's merged; the owner's wor
 module 0.64.0 on dnd5e 5.3.3 until they move it, and again if they go back. So the new app must do
 for that pair all that today's does. [`browser.md`](browser.md) says how that is held: today's own
 browser suites, as they are, over the new app with module 0.64.0 on dnd5e 5.3.3, before the app is
-merged. The app changes in about 40 lines; the 14 runs that reach them are made in any case, and all
+merged. The app changes in about 50 lines; the 14 runs that reach them are made in any case, and all
 83 once where the machine has nothing else to do. An older module than 0.64.0, or an older app,
 needs nothing.
 
@@ -165,6 +165,13 @@ part; the times are from whoever planned each part and tried it.
 opened. That rests on the throwaways, which were timed as they were built, on runs that were
 measured, and on the two batches before, which took fifteen hours and thirteen. A module 0.64.1,
 should the check on v0.64.0 call for one, adds about two.
+
+**How it went (added on 2026-12-30).** It was built on the evening of 2026-12-29, the parts side by
+side, and joined. Five readers then tried to break the whole, each in one way; two of them looked
+again at what was mended, and one a third time. They found 33 things, none of them one to hold it
+back for: 27 are mended, and the other six, all older than the batch, are in ROADMAP.md, items 234
+to 236. What the last runs said, and of which commits, is in CHANGELOG.md, under v0.65.0's
+Maintenance.
 
 **A small 0.65.1 in the days after the move is likely,** and no failure of the plan: nobody here has
 seen Midi-QOL's real card. It would be one script of the module and an hour or two.
