@@ -125,13 +125,13 @@ found what the hand-made cards hid (section 4).
 
 ### What is kept of dnd5e 5: a moved world's old data, and other modules' cards
 
-| What such a world still holds                                                                      | Where it is tried                                                                                                            |
-| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| An effect with dnd5e 5's keys, such as `system.bonuses.abilities.save`                             | `typed.mjs`, every key by its old and its new name; the new alone on a form in `wildshape.mjs`                               |
-| The three ways an effect names what it's from: a concentration, an item or its effect, an activity | `effects.mjs`, new                                                                                                           |
-| A compendium's index in the old shape (`movement.walk`, `ac.calc`)                                 | `wildshape.mjs:3118` and :3136; the new shape in `summons.mjs`                                                               |
-| A message of no dnd5e type, with `flags.dnd5e`                                                     | `outcomes.mjs:159`, `gmrolls.mjs:241`, `verdict.mjs:27`                                                                      |
-| Another module's card with its buttons in its HTML                                                 | `outcomes.mjs:215`, `scenario.mjs:153`, `verdict.mjs:45`; Midi-QOL's own, with its Place Measured Template, `area-check.mjs` |
+| What such a world still holds                                                                      | Where it is tried                                                                                          |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| An effect with dnd5e 5's keys, such as `system.bonuses.abilities.save`                             | `typed.mjs`, every key by its old and its new name; the new alone on a form in `wildshape.mjs`             |
+| The three ways an effect names what it's from: a concentration, an item or its effect, an activity | `effects.mjs`, new                                                                                         |
+| A compendium's index in the old shape (`movement.walk`, `ac.calc`)                                 | `wildshape.mjs:3118` and :3136; the new shape in `summons.mjs`                                             |
+| A message of no dnd5e type, with `flags.dnd5e`                                                     | `outcomes.mjs:159`, `gmrolls.mjs:241`                                                                      |
+| Another module's card with its buttons in its HTML                                                 | `outcomes.mjs:215`, `scenario.mjs:153`; Midi-QOL's own, with its Place Measured Template, `area-check.mjs` |
 
 Nothing else of dnd5e 5 is tried any more: module 0.64.0 has its own 148 runs at its tag.
 
