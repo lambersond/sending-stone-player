@@ -167,9 +167,10 @@ no run is added.
   _Challenge Visibility_. New: an item's words, a concealed one's nowhere; the four ways a death
   save goes; a day passing; a card of another module's type made from dnd5e's use.
 - `test/fvtt/scenario.mjs`: requests are `prompt` messages. `outcomes.mjs`: total cover misses, and
-  A6 and S13 say that `system` isn't sent. `rolls.mjs`, `typed.mjs`: a death save is one message and
-  says how it ended. `companion-saves.mjs`, `hitpoints.mjs`: how a save and dnd5e's card are found.
-  `wildshape.mjs`: a druid's check names the spell, begun before the form or in it.
+  A6 says that `system` is sent only with Gamemaster-only information on. `rolls.mjs`, `typed.mjs`: a
+  death save is one message and says how it ended. `companion-saves.mjs`, `hitpoints.mjs`: how a save
+  and dnd5e's card are found. `wildshape.mjs`: a druid's check names the spell, begun before the form
+  or in it.
 - `src/utils/table-view.test.ts`: four rows, one with a word that is no outcome.
 - [The browser suites](browser.md) are turned already. Of `e2e/results-e2e.mjs:421` they want
   `system` to be `null`, so that check fails until this part is in.

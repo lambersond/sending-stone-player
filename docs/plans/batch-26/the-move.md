@@ -135,8 +135,9 @@ Each ends with what to see before going on. If it isn't so, stop there.
 
 8. **Sending Stone 0.65.0,** unlocked, installed and turned on last.
 
-   _See:_ the campaign's card in the app, under Foundry settings, says Foundry 14.371, dnd5e 6.1.2
-   and Midi-QOL 14.7.5; the app shows as many characters, companions and notes as in step 1.
+   _See:_ the campaign's card in the app, its page loaded again if it was open, says under Foundry
+   settings Foundry 14.371, dnd5e 6.1.2 and Midi-QOL 14.7.5; the app shows as many characters,
+   companions and notes as in step 1.
 
 9. **One line in the console,** which only reads, once Sending Stone is on. It says what this
    Midi-QOL lacks of what the module calls. It's in [`midi-qol.md`](midi-qol.md), "The two lines",
