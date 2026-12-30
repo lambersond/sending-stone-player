@@ -15,8 +15,9 @@ They run locally, on Linux, from this checkout and the module's. Nothing here ru
   default `fvtt-sending-stone` beside this checkout. In it, `npm ci` and `npm run test:setup` (which
   fetches dnd5e by pinned SHA; or set `DND5E_DIR` to a checkout of it, see the module's
   `test/README.md`). The scripts check all of this before they start, link `e2e/fvtt` to its
-  `test/fvtt` (the stand-ins every suite imports as `./fvtt/…`), and print both checkouts' HEADs. A
-  stand-in changed in the module can break a suite here: keep the two branches in step.
+  `test/fvtt` (the stand-ins every suite imports as `./fvtt/…`), and print both checkouts' HEADs and
+  the dnd5e's version. A stand-in changed in the module can break a suite here: keep the two branches
+  in step.
 - **Postgres 16 or later**, and `E2E_DATABASE_URL`: an admin URL on it, for a role that may create
   databases. The e2e makes its own databases beside it, `sending_stone_e2e` for the serial run and
   `sending_stone_e2e_N` for lane N, and never touches the app's own. `local/docker-compose.yaml`'s
