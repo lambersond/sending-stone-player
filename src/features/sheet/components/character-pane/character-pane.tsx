@@ -352,7 +352,7 @@ export function CharacterPane({
     else show('effects')
   }
   // What the game asks of the character, above every tab, while the game takes the answer; and
-  // from module 0.41.0 which of their companions it asks, said under its heading.
+  // from module 0.41.0 which of their companions it asks, said last, after what they can roll.
   const asked = (waiting.length > 0 && table.available) || companionNotice
 
   return (
