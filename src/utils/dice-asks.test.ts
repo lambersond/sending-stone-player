@@ -48,6 +48,11 @@ describe('utils/dice-asks (module 0.44.0)', () => {
       ['module 0.42.0', false, hello('0.42.0')],
       ['module 0.65.0 under dnd5e 6', true, hello('0.65.0', dnd5e('6.1.2'))],
       [
+        'a dnd5e no module was tried on',
+        false,
+        hello('0.65.0', dnd5e('7.0.0')),
+      ],
+      [
         'another system',
         false,
         hello('0.44.0', { id: 'pf2e', title: 'Pathfinder', version: '5.0.0' }),

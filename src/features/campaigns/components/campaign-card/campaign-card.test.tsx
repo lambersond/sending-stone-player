@@ -1043,6 +1043,11 @@ describe('components/campaigns/campaign-card', () => {
         TICK,
       ],
       [
+        'module 0.65.0 under dnd5e 7, which it wasn’t tried on',
+        { dishes: off, foundry: foundry('0.65.0', dnd5e('7.0.0')) },
+        'Off. Dishes need D&D Fifth Edition 6 in Foundry for now.',
+      ],
+      [
         'a module that doesn’t say its version',
         { dishes: off, foundry: foundry(null, dnd5e('5.3.3')) },
         TICK,

@@ -1,4 +1,5 @@
 import { numberedNames } from '@/utils/companion-row'
+import { untriedDnd5e } from '@/utils/module-version'
 import { listed } from '@/utils/word-lists'
 import type { OwnedCampaign } from '@/types/campaign'
 
@@ -57,9 +58,10 @@ const MOVES_FROM = [0, 31, 0] as const
 
 /**
  * Whether the game takes dishes from the Magical Recipe Book, from module 0.38.0, and if not, why:
- * a module before that has no such switch; under another system than D&D Fifth Edition the switch
- * does nothing, which the hello's own system says. Which players see a dish's card is the module's
- * doing too: before 0.39.0 only Gamemasters do, and the app ships first.
+ * a module before that has no such switch; under another system than D&D Fifth Edition, or a later
+ * one than the module was tried on, the switch does nothing, which the hello's own system says.
+ * Which players see a dish's card is the module's doing too: before 0.39.0 only Gamemasters do, and
+ * the app ships first.
  */
 export function dishesText({ dishes, foundry }: OwnedCampaign): string {
   if (dishes?.enabled && before(foundry?.module?.version, DISHES_SHOWN_FROM)) {
@@ -73,6 +75,9 @@ export function dishesText({ dishes, foundry }: OwnedCampaign): string {
   }
   if (foundry?.system && foundry.system.id !== 'dnd5e') {
     return 'Off. Dishes need D&D Fifth Edition in Foundry.'
+  }
+  if (untriedDnd5e(foundry?.system)) {
+    return 'Off. Dishes need D&D Fifth Edition 6 in Foundry for now.'
   }
   return 'Off. To take dishes, tick Dishes from the Magical Recipe Book on the campaign’s Player actions tab in Sending Stone’s settings in Foundry.'
 }

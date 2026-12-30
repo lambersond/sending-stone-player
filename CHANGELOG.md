@@ -143,10 +143,10 @@ and never yet in a real game: what to look at there first is in [ROADMAP.md](ROA
 - **Each of two companions alike rolls its own initiative before a fight begins.** Of two wolves of
   one player, the second's failed: "it was called off in the game". With module 0.65.0 or newer.
   (module, item 230)
-- **The sheet leaves out what dnd5e's own does:** an item or a feature that an effect hides, and
-  Jump among the speeds. And ten of dnd5e's 717 creatures, all of them summons, have the right armor
-  class in the lists to choose from, where they were 1 to 5 off. With module 0.65.0 or newer.
-  (module, item 230)
+- **The sheet leaves out what dnd5e's own does:** an item, a feature or a spell that an effect
+  hides, and Jump among the speeds. And ten of dnd5e's 717 creatures, all of them summons, have the
+  right armor class in the lists to choose from, where they were 1 to 5 off. With module 0.65.0 or
+  newer. (module, item 230)
 - **The campaign's Foundry settings leave out one that Midi-QOL no longer has,** "Replace dnd5e
   activities with midi-qol equivalents", which had a dash. With module 0.65.0 or newer. (module,
   item 225)
