@@ -339,6 +339,6 @@ whose checks are its own timings from the start: since v0.50 the quiet fetches' 
   `wait`, a held one: the module then fetches again at once, held while the page is open.
 - **The e2e's databases** persist between passes; every run resets its own. Don't drop them unless asked.
 - Screenshot folders shared by several suites (shots-022, shots-026, shots-030) get pictures from
-  whichever lane wrote last. No two suites write the same file name; prompts and gm reuse names across
-  their own variants, which is why a suite's variants stay together.
+  whichever lane wrote last. No two suites write the same file name; prompts reuses names across its
+  own variants, which is why a suite's variants stay together.
 - Port 3999 is gmerr's "unreachable app". Nothing may listen there; `lanes-env.sh` refuses it.
