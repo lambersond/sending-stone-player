@@ -172,10 +172,9 @@ should the check on v0.64.0 call for one, adds about two.
 side, and joined. Five readers then tried to break the whole, each in one way; two of them looked
 again at what was mended, and one a third time. They found 33 things, none of them one to hold it
 back for: 27 are mended, and the other six, all older than the batch, are in ROADMAP.md, items 234
-to 236. Three more held every sentence of both projects' documents against the code, and walked
-through the release and the move: what they found is put right, above all that a world played on
-after its backup has to be backed up again. What the last runs said, and of which commits, is in
-CHANGELOG.md, under v0.65.0's Maintenance.
+to 236. Five more held both projects' documents against the code, and walked through the release and
+the move: what they found is corrected, above all which backup the way back needs. What the last
+runs said, and of which commits, is in CHANGELOG.md, under v0.65.0's Maintenance.
 
 **A small 0.65.1 in the days after the move is likely,** and no failure of the plan: nobody here has
 seen Midi-QOL's real card. It would be one script of the module and an hour or two.

@@ -635,7 +635,7 @@ const castLevelSchema: z.ZodType<SheetCastLevel> = z.looseObject({
 /**
  * One way a check an activity asks for may be made, from module 0.21.0: an ability check, or a
  * skill's or a tool's, which names its skill or tool, and only they do; and its bonus, the tool's
- * own or the activity's, a whole number, where it has one.
+ * own plus the activity's, a whole number, where it has one.
  */
 const checkOptionSchema: z.ZodType<SheetCheckOption> = z
   .looseObject({

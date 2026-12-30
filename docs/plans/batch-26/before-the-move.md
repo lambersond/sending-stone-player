@@ -60,9 +60,9 @@ Leave the character there until the evening after the move, then take it off aga
    tray says that it went to the table "on its own", and Foundry has a damage card of it.
 9. **The settings window.** Sending Stone's settings, Player actions: each setting as you had it.
    What step 1 of [the move](the-move.md) asks for can be done now too: photograph every tab,
-   Midi-QOL's and DAE's settings and the app's Foundry settings, and write down how many characters,
-   companions and notes the app shows, and each character's armor class, speed, hit points and
-   effects.
+   Midi-QOL's and DAE's settings and the app's Foundry settings, and write down every version, how
+   many characters, companions and notes the app shows, and each character's armor class, speed, hit
+   points and effects.
 
 With time left: the first line of [`midi-qol.md`](midi-qol.md), "The two lines", in the console,
 which only reads. On today's Midi-QOL it should end in `missing: nothing`: then the line itself is

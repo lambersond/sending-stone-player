@@ -20,7 +20,7 @@ several years, so a button may be named a little differently by now.
   world alone.
 - **It can stop halfway once:** Foundry itself can be updated on another day, with everything else
   as it is, and the table can play on that. Then back up again before the rest: going back goes to
-  the last backup, and what was played after it is gone.
+  that backup, and what was played after it is gone.
 - **Nothing that Sending Stone or the app keeps is harmed** by dnd5e's migration, as far as reading
   and trying it goes: characters, notes, companions, favorites, and what Wild Shape keeps to come
   back from. dnd5e itself changes a few numbers, though (step 5): write them down before.
@@ -89,9 +89,9 @@ Each ends with what to see before going on. If it isn't so, stop there.
 
 2. **Back up, twice.** On the My Foundry page, "Export Worlds" (with the Game Manager, the world and
    then "Export World"), and download the zip. If your tier is World Builder or higher, a Save Point
-   too, named "before dnd5e 6". Compendiums in modules of your own have an export of their own,
-   "Export Compendium Modules". Pictures and sounds aren't in any of these, and the move doesn't
-   touch them.
+   too, named "before dnd5e 6". If you have modules of your own with compendiums, "Export Compendium
+   Modules" as well: dnd5e 6 rewrites those too, and they aren't in the world's backup. Pictures and
+   sounds aren't in any of these, and the move doesn't touch them.
 
    _See:_ the zip is on the computer and isn't empty. Without a backup, don't go on.
 
@@ -100,8 +100,9 @@ Each ends with what to see before going on. If it isn't so, stop there.
    for your games"); stop the server, so that it starts anew. This step can be done days before.
    **If anybody plays after it, do steps 1 and 2 again on the day.**
 
-   _See:_ the world opens, and one attack from the phone lands. If not, set the version back and put
-   the world back from step 2: The Forge calls that a must once a newer Foundry has opened it.
+   _See:_ the world opens, and one attack from the phone lands. If not, set the version back, then
+   put the world back as "Going back" says in its third step: The Forge calls that a must once a
+   newer Foundry has opened it.
 
 4. **Turn the modules off.** First see that the backup is newer than the last game, and that Sending
    Stone's 0.65.0 is there to install. Then, in the world, Manage Modules: untick Sending Stone,
@@ -125,21 +126,21 @@ Each ends with what to see before going on. If it isn't so, stop there.
    dnd5e's own characters, until the item is used and its effect put on from the card. Boots of
    Speed and the Potion of Climbing are such, and so may be homebrew.
 
-6. **DAE 14.6.14:** unlock it, install it, then turn it on.
+6. **DAE 14.6.14.** Stop the game, unlock it and install it, then open the world and turn it on.
 
    _See:_ Manage Modules says 14.6.14. In its settings, "Default effect application": choose Legacy
    DAE if effects you wrote yourself use the caster's own numbers, as they did before; else dnd5e.
 
-7. **Midi-QOL 14.7.5:** unlock it, install it, then turn it on. Then, one by one, whatever else you
-   turned off that has a version for dnd5e 6.1: install that version, then turn it on.
+7. **Midi-QOL 14.7.5,** the same way, the game stopped first. Then, the same way and one by one,
+   whatever else you turned off that has a version for dnd5e 6.1.
 
-   _See:_ no red lines in the console, and Midi's settings as in the photographs. In Foundry alone,
-   one attack and one save spell go to their end.
+   _See:_ no red lines in the console, and those of Midi's settings that 14.7 still has are as in
+   the photographs. In Foundry alone, one attack and one save spell go to their end.
 
    If they don't, that's Midi-QOL's own, as Sending Stone is still off: try 14.7.4, or turn it off
    and play without it, as Sending Stone works without it too, or go back.
 
-8. **Sending Stone 0.65.0,** unlocked, installed and turned on last.
+8. **Sending Stone 0.65.0,** the same way, last.
 
    _See:_ the campaign's card in the app, its page loaded again if it was open, says under Foundry
    settings Foundry 14.371, dnd5e 6.1.2 and Midi-QOL 14.7.5; the app shows as many characters,
@@ -169,12 +170,15 @@ Step 4 is undone by turning the modules on again. From step 5 on:
 
 1. Stop the game. Don't open the world.
 2. In the Bazaar, for dnd5e, DAE, Midi-QOL and every other module that was updated, each on its own
-   page: uninstall it, choose the version written down in step 1 under "Select version to install",
-   install it, and lock it. **Sending Stone goes back to 0.64.0**, the last for dnd5e 5, by its own
-   address if the Bazaar doesn't list it, and is locked too. Foundry can stay at 14.371. The
-   modules' settings are the world's, and come back with it.
-3. Put the world back, from the newest backup: the Save Point's "Revert", or "Summon Import Wizard"
-   with the zip, over the world. It writes over what's there for good.
+   page: unlock it, uninstall it, choose the version written down in step 1 under "Select version to
+   install", install it, and lock it. **Sending Stone goes back to 0.64.0**, the last for dnd5e 5,
+   by its own address if the Bazaar doesn't list it, and is locked too. Foundry can stay at 14.371.
+   The modules' settings are the world's, and come back with it.
+3. Put the world back **from step 2's backup,** the later one if you made it twice: the Save Point's
+   "Revert", or "Summon Import Wizard" with the zip, over the world. It writes over what's there for
+   good. **Take no later Save Point:** where autosaves are on, The Forge makes one each time you
+   stop the game, and from step 5 on those are dnd5e 6's. A module of your own with compendiums is
+   put back from its export too, with the same wizard.
 4. Only then open it.
 
    _See:_ the versions in Manage Modules, one attack from the phone, and the app's counts.
@@ -184,21 +188,27 @@ https://github.com/lambersond/fvtt-sending-stone/releases/download/v0.64.0/modul
 ```
 
 The app follows by itself, as it goes on working with 0.64.0. Notes written since the backup are
-gone from both, and what was said in the chat since then stays in the app until Foundry's chat is
-cleared. A Save Point holds the world alone, as far as The Forge's page says, so the versions are
-set back by hand.
+gone from both, and what was said in the chat since then stays in the app until you press Clear chat
+on the campaign's card there. A Save Point holds the world alone, as far as The Forge's page says,
+so the versions are set back by hand.
 
 ## Trying it on a copy first
 
-It's natural to try this on a copy of the world, and it's worth it where the tier has Save Points:
-clone one into a new world and go through steps 4 to 7 there. It shows whether the migration trips
-over something of this world's own, before the real one is touched. Two things to know:
+It's worth it where the tier has Save Points. **Do steps 1 to 4 in the real world first:** once
+dnd5e 6 is in, it can't be opened for them any more without being moved. Then make another Save
+Point, now that its modules are off, clone that one into a new world, and go through steps 5 to 7 in
+the clone. It shows whether the migration trips over something of this world's own, before dnd5e 6
+opens the real one. If all is well, the real one goes on from step 5, with the versions already in.
+If not, follow "Going back" without putting the world back: the real one is as it was, once its
+modules are on again. Two things to know:
 
 - **Keep Sending Stone off in the copy.** Opened at the same address and in the same browser, the
   copy _is_ the table's campaign to the app: its characters, chat and notes take the place of the
-  real ones, and what a player does meanwhile goes to the copy and is lost to the real world.
-  Foundry opens a world with every module off by "Launch in Safe Configuration"
-  ([how](https://foundryvtt.com/article/launch-safe-configuration/)); turn on the others from there.
+  real ones, and what a player does meanwhile goes to the copy and is lost to the real world. Cloned
+  after step 4, the copy has it off from the start. One cloned earlier has it on: open that one
+  first by "Launch in Safe Configuration"
+  ([how](https://foundryvtt.com/article/launch-safe-configuration/)), with every module off, and
+  turn on the others from there.
 - **It isn't a trial for the account.** All worlds there run "on a single Foundry installation with
   shared systems and modules", as The Forge puts it. Once dnd5e 6 is in, the real world is migrated
   the next time a Gamemaster opens it, and so is every other dnd5e world there. So nobody may open
