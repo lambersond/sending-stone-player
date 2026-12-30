@@ -200,7 +200,8 @@ at a player's seat. Each part's chapter has more, for whoever has time.
    see "??" there, the phone shows no number either.
 3. **A monster's save spell** at the test character: the phone asks once, not twice. Answered there,
    Midi-QOL goes on, and the chat says Saved or Failed. Then a monster whose bite asks a save as
-   well, until it misses: the chat says Miss, and of nobody that they failed.
+   well, until it misses: the chat says Miss, and of nobody that they failed. In Foundry's chat,
+   too, the save made on the phone has Sending Stone's mark, on a card of its own or on the spell's.
 4. **Concentration.** Hurt the character while it concentrates: the phone asks once and names the
    spell; failed, the spell ends. Then press the request icon beside a save's link in a journal: the
    phone is asked for that too.
@@ -217,7 +218,8 @@ at a player's seat. Each part's chapter has more, for whoever has time.
    gains another as a beast, drops to 0 hit points in a fight and comes back: two levels. Once
    healed, awake; after a long rest, one level.
 10. **A dish and two wolves.** Serve the character a dish: its effect is on the sheet at once. Then,
-    before a fight begins, two wolves of one player: each rolls an initiative of its own.
+    before a fight begins, two wolves of one player: each rolls an initiative of its own, and a save
+    made on the phone for one of them is told under its token's name.
 
 **What only the move itself can show,** and what to do meanwhile where it isn't so:
 

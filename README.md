@@ -31,9 +31,9 @@ releases: the app takes it at its word, so the campaign page may ask for an upda
 but it still connects, as it speaks protocol 2. Foundry and The Forge offer each new release
 through the module's manifest URL, which names the latest, for the Gamemaster to install.
 
-The module needs Foundry v14 and, from 0.65.0, dnd5e 6.1 or later; 0.64.0 is the last for dnd5e 5,
-which a game that stays there keeps, as a later one sends nothing to the app from it. How to
-install either, and how a world moves to dnd5e 6, is in
+The module needs Foundry v14 and, from 0.65.0, dnd5e 6.1 or later; 0.64.0 is the last for dnd5e 5
+and for any other game system, which a game that stays there keeps, as a later one sends nothing to
+the app from it. How to install either, and how a world moves to dnd5e 6, is in
 [the module's README](https://github.com/lambersond/fvtt-sending-stone#installation). This app takes
 games on The Forge only.
 

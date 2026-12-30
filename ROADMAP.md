@@ -1039,7 +1039,9 @@ computer and one phone are enough, with the test character of
    skill in Foundry: where players see "??" there, the phone shows no number either.
 3. **A monster's save spell** (items 219 and 225) at the test character: the phone asks once, not
    twice. Answered there, Midi-QOL goes on, and the chat says Saved or Failed. Then a monster whose
-   bite asks a save as well, until it misses: the chat says Miss, and of nobody that they failed.
+   bite asks a save as well, until it misses: the chat says Miss, and of nobody that they failed. In
+   Foundry's chat, too, the save made on the phone has Sending Stone's mark, on a card of its own or
+   on the spell's.
 4. **Concentration** (item 219): hurt the character while it concentrates: the phone asks once and
    names the spell; failed, the spell ends. Then press the request icon beside a save's link in a
    journal: the phone is asked for that too.
@@ -1058,7 +1060,7 @@ computer and one phone are enough, with the test character of
    comes back: two levels. Once healed, they're awake; after a long rest, one level.
 10. **A dish and two wolves** (items 220 and 230): serve the character a dish: its effect is on the
     sheet at once. Then, before a fight begins, two wolves of one player: each rolls an initiative
-    of its own.
+    of its own, and a save made on the phone for one of them is told under its token's name.
 
 The checks of the versions above were written for dnd5e 5.3.3 and 6.0.5: those still to be made are
 made on 6.1.2 from the move on.
@@ -1896,6 +1898,37 @@ the Moon, small ones, and nothing said where a world's dnd5e is too old for the 
      shown. In dnd5e 5 too: a later part of a spell that has ended, used on purpose, ends the spell
      held now, as Foundry's own card does; and a check that an item's card asks for isn't asked of
      the others, nor a save that a party's own request asks for. In no batch yet.
+
+**Found while building Batch 26**
+
+Each of these is older than the batch, and more than a line or two.
+
+234. **A roll can be said not to be made though it was.** Where a phone's connection drops after the
+     app took a roll and before its answer came back, the page says "Not made at the table: Sending
+     Stone couldn't be reached" (`post`, `src/utils/lifecycle.ts`). The roll is made all the same,
+     and its player may send it again: a second attack. Other words won't do, as some thirty kinds
+     of request share these, and the page then offers the same roll again: it takes asking the app,
+     once it can be reached, whether it has the roll. A save that the game asked for is safe, as
+     it's asked no more once it's answered. In no batch yet.
+235. **What was drawn from a rollable table isn't in the app's chat.** It shows the d100 and "Draws
+     a result from the Trinkets table", and never what was drawn (`toTableMessage`,
+     `src/utils/table-view.ts`), at any seat. The module would have to say that a message is a draw,
+     and send its words without the dice that Foundry's own card may have among them; a real card
+     has to be looked at first. Bastions, v1.x's item 5, want it too. In no batch yet.
+236. **What the reviews of batch 26 left besides.** A proficiency in a whole kind of tools, such as
+     Artisan's Tools, is on the sheet with its total and has a number to press among the favorites,
+     but the game turns its roll down: "your character in the game can't make it". dnd5e's own roll
+     of one is a bare ability check, another number than the sheet's (`checkCommand`, the module's
+     `scripts/command-rolls.mjs`). A concentration check that the phone asked for by that name is a
+     "Constitution save" in the chat, as the module sends it as one. A check that Midi-QOL rolls for
+     a Gamemaster's creature from its card would be shown whole where it hides the same creature's
+     save: whether Midi-QOL 14.7 posts one so is to be seen in a real game (`rollsShown`, the
+     module's `scripts/chat-data.mjs`). For each damage on a sheet dnd5e copies all of the
+     character's numbers, about half of what a sheet costs the Gamemaster's computer: a mend was
+     tried, and made six sheets the same to the letter in about half the time (`damageRollsFor`, the
+     module's `scripts/dice-plan.mjs`). And a Gamemaster's page left open while a new version of the
+     app goes live fails at the first button that changes something there, such as Lend, with "This
+     page couldn't load", until it's loaded again. In no batch yet.
 
 ## v1.0
 

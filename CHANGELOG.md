@@ -70,7 +70,8 @@ and never yet in a real game: what to look at there first is in [ROADMAP.md](ROA
   there, and its card said "Off. Dishes need dnd5e 5.x in Foundry for now." A dish eaten before the
   world was moved ends at its time all the same. With module 0.65.0 or newer. Under another game
   system, with module 0.38.0 or newer, the card now says "Off. Dishes need D&D Fifth Edition in
-  Foundry." (app and module, item 220)
+  Foundry.", and under a D&D Fifth Edition later than 6, which nobody has tried yet, that they need
+  6 for now. (app and module, item 220)
 - **A Gamemaster is told which module goes with which dnd5e.** The first step of Connect Foundry
   asks for module 0.65.0 or later with D&D Fifth Edition 6.1 or later, or 0.64.0 with an older one,
   where it asked for 0.24.0 or later. And the module says so in Foundry: its `module.json` names
@@ -138,6 +139,10 @@ and never yet in a real game: what to look at there first is in [ROADMAP.md](ROA
 - **The chat has no empty lines.** The card of a creature's turn, and the damage card that Midi-QOL
   posts, came as a name and a time alone. They're left out now; a message with a word, a picture or
   a roll never is. With any module. (app, item 228)
+- **However many saves wait to be answered, the sheet stays in reach.** A save that nobody answers
+  waits above the sheet for ten minutes, and on a small phone eight of them covered the sheet, and
+  with nine the newest was out of reach. Now they take at most half of the sheet's place, and scroll
+  there. With any module. (app)
 - **A druid comes back from Wild Shape as they should.** One whose beast dropped to 0 hit points in
   a fight, with dnd5e's "Auto-Apply Downed" on "Always", came back Unconscious and could stay so
   once healed; now healing wakes them. A level of exhaustion gained as a beast was lost where one
@@ -171,23 +176,24 @@ and never yet in a real game: what to look at there first is in [ROADMAP.md](ROA
   its tag. In all, 61 harnesses and 112 runs, where there were 59 and 148. At the landing, on
   @@module-commit@@, all 112 runs passed, @@module-checks@@ checks. (module)
 - **End-to-end checks, batch 26.** All of them are on dnd5e 6.1.2, which two suites in three had
-  never seen: the pin is the module's, and no suite chooses another. The 22 runs with `DND5E6=1` are
-  gone, each the twin of one that stays, and so are the 48 with an older module, with `skew.sh` and
-  `skew.conf`: 83 runs of the 64 suites, 63 plain and 20 with `MIDI=1`, where there were 153. What
-  13 suites left out on dnd5e 6 is run there now, and without what can't be run any more the suites
-  are some 2,000 lines shorter, of 55,800. Some 60 checks of 15 suites ask for what dnd5e 6 writes,
-  such as a card's buttons in its message's own data. Eight suites count otherwise: `results` 37,
-  where it had 29, an attack and a save as dnd5e 6 posts them, and nothing of a message's own data
-  sent; `prompts` 25, and 27 with `MIDI=1`, two more each, what the chat says was asked, and ten
-  asks on a phone 320 wide; `gmroll` 74, one more, how a death save ended; `transfers` 83 and
-  `givetake` 79, as their runs with `DND5E6=1` had, for a coin's fractions; `effects` 39, one more,
-  no condition among the effects; `links` 141 in both its runs, two less, as under Powerful Critical
-  a description's damage of a weapon that adds dice on one offers no critical hit (item 233); and
-  `notesoffline` 44, three less, as it began on module 0.33.0. At the landing, on a fresh build of
-  @@app-commit@@ with the module at @@module-commit@@, all 83 runs met their counts, @@app-checks@@
-  checks, in @@app-minutes@@ minutes on three lanes. And module 0.64.0 on dnd5e 5.3.3 still has from
-  this app what it had: v0.64.0's own suites, laid over the same build with that module, met their
-  counts in all @@old-pair-runs@@ runs made of them. `e2e/README.md` says how. (app)
+  never seen: the pin is the module's, no suite chooses another, and a pass says first which one
+  it's on. The 22 runs with `DND5E6=1` are gone, each the twin of one that stays, and so are the 48
+  with an older module, with `skew.sh` and `skew.conf`: 83 runs of the 64 suites, 63 plain and 20
+  with `MIDI=1`, where there were 153. What 13 suites left out on dnd5e 6 is run there now, and
+  without what can't be run any more the suites are some 2,000 lines shorter, of 55,800. Some 60
+  checks of 15 suites ask for what dnd5e 6 writes, such as a card's buttons in its message's own
+  data. Eight suites count otherwise: `results` 37, where it had 29, an attack and a save as dnd5e 6
+  posts them, and nothing of a message's own data sent; `prompts` 25, and 27 with `MIDI=1`, two more
+  each, what the chat says was asked, and ten asks on a phone 320 wide; `gmroll` 74, one more, how a
+  death save ended; `transfers` 83 and `givetake` 79, as their runs with `DND5E6=1` had, for a
+  coin's fractions; `effects` 39, one more, no condition among the effects; `links` 141 in both its
+  runs, two less, as under Powerful Critical a description's damage of a weapon that adds dice on
+  one offers no critical hit (item 233); and `notesoffline` 44, three less, as it began on module
+  0.33.0. At the landing, on a fresh build of @@app-commit@@ with the module at @@module-commit@@,
+  all 83 runs met their counts, @@app-checks@@ checks, in @@app-minutes@@ minutes on three lanes.
+  And module 0.64.0 on dnd5e 5.3.3 still has from this app what it had: v0.64.0's own suites, laid
+  over the same build with that module, met their counts in all @@old-pair-runs@@ runs made of them.
+  `e2e/README.md` says how. (app)
 - **Jest tests, batch 26.** No file is new. `table-view.test.ts` gains how a death save ended, and
   the lines that say nothing; `dice-asks.test.ts` and `campaign-events.dice-asks.test.ts` have the
   dice an item rolls later asked for under dnd5e 6; `campaign-card.test.tsx` has the new words on
