@@ -112,9 +112,9 @@ for a card of a type of Midi's own and never one of type `"base"`; in `midiHits`
 `leftToMidi` (`scripts/prompts.mjs:104`), which leaves a save's card to Midi and never a request.
 
 **What must not change:** a prompt's shape, its ten minutes, what an answer is refused for, but for a
-save asked of a druid's form, which can be answered once the form has ended too; that a player's own
-request asks no one; that no DC or armor class goes where Foundry shows players none; `htmlToText`'s
-choice of label on another module's card; that nobody is asked twice.
+save asked of a druid in one shape, which can be answered in the other; that a player's own request
+asks no one; that no DC or armor class goes where Foundry shows players none; `htmlToText`'s choice
+of label on another module's card; that nobody is asked twice.
 
 **PROTOCOL.md's sentences.** Nothing new is taken, and a prompt is sent as it was.
 
