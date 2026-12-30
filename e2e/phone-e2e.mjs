@@ -149,8 +149,8 @@ CONFIG.DND5E = {
   healingTypes: { healing: { label: 'Healing' } },
   activityActivationTypes: { action: { label: 'Action', header: 'Actions' } },
 }
-// A condition, as dnd5e 5 lists the statuses it names.
-CONFIG.statusEffects = [{ id: 'poisoned', name: 'Poisoned', img: 'systems/dnd5e/icons/svg/statuses/poisoned.svg' }]
+// A condition, as dnd5e lists the statuses it names, by id.
+CONFIG.statusEffects = { poisoned: { id: 'poisoned', name: 'Poisoned', img: 'systems/dnd5e/icons/svg/statuses/poisoned.svg' } }
 settings.set('messageMode', 'public')
 settings.set('criticalDamageModifiers', false)
 settings.set('criticalDamageMaxDice', false)

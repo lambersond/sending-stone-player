@@ -62,7 +62,8 @@ on, and the old marks on its cards.
   each one's own page, lock dnd5e, DAE, Midi-QOL and Sending Stone to the version they have. If
   Sending Stone has no page of its own there, it can't be locked: leave its Update alone.
 - Sending Stone's 0.65.0 is best tagged on the day itself, before the world is touched. From then on
-  it's offered to every world, and on dnd5e 5 it does nothing but say that it needs 6.1.
+  it's offered to every world. On dnd5e 5 Foundry keeps it off, by its own pages; where it's loaded
+  all the same, it does nothing but say that it needs 6.1.
 - Go down the world's Manage Modules, and look up on its page each other module that's made for
   dnd5e: does it have a version for dnd5e 6.1? One that doesn't stays off after the move. If the
   table can't do without it, wait for it: this is the likeliest reason to put the day off, and it's

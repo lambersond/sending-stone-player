@@ -2,7 +2,7 @@
 // end to end, in the world of world-030.mjs, its actors' items Foundry's embedded documents. Alice
 // plays Thorin, Bob Vex; Bram and Lia are the campaign's characters too, Carol's and Dana's, who
 // have no seat in the app. The Iron Company, the primary party, Alice's user owns and Bob's
-// observes: its members Thorin, Vex, Bram, Lia and Grumble, the Gamemaster's hireling; 4 pp, 103
+// observes: its members Thorin, Vex, Bram, Lia and Grumble, the Gamemaster's hireling; 4 pp, 103.5
 // gp, 8 sp and 3 cp, 2 Rope, 3 Potions of Healing and a Backpack with a Bedroll in it. The Wardens
 // of the Vale both players own; The Silent Order neither. Moves on, rolls off. The character's
 // Currency row's Give (Send to before item 89) below its coins, at the card's left, the coins below

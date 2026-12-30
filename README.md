@@ -22,7 +22,7 @@ section is about the app as it is now.
   at that release
   ([The module for dnd5e 5](e2e/README.md#the-module-for-dnd5e-5-0640-beside-this-app)). Older
   ones aren't run.
-- **Connect Foundry asks for 0.65.0 or later with dnd5e 6.1 or later, or 0.64.0 with dnd5e 5.**
+- **Connect Foundry asks for 0.65.0 or later with dnd5e 6.1 or later, or 0.64.0 with an older one.**
 
 A campaign's **Foundry settings**, on its card on the campaign page, show the module version its
 game last reported, which each release stamps into the module it ships. A module installed from a

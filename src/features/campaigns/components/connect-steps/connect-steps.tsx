@@ -9,8 +9,8 @@ export function ConnectSteps({
       <li>
         Install the Sending Stone module in your game on The Forge: version
         0.65.0 or later with D&amp;D Fifth Edition 6.1 or later, or 0.64.0 with
-        D&amp;D Fifth Edition 5. Foundry lists it as{' '}
-        <em>illagria/sending-stone</em>. Then open the game as Gamemaster.
+        an older one. Foundry lists it as <em>illagria/sending-stone</em>. Then
+        open the game as Gamemaster.
       </li>
       <li>
         In <em>Configure Settings</em>, choose <em>Open Settings</em> under

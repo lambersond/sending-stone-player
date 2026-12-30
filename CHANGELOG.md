@@ -67,16 +67,20 @@ and never yet in a real game: what to look at there first is in [ROADMAP.md](ROA
   dice, or whose button is kept for the Gamemaster, isn't offered. With module 0.65.0 or newer.
   (module, item 219)
 - **Dishes from the Magical Recipe Book work on dnd5e 6.** Before, the campaign's switch did nothing
-  there, and its card said "Off. Dishes need dnd5e 5.x in Foundry for now." Under another game
-  system it now says "Off. Dishes need D&D Fifth Edition in Foundry." A dish eaten before the world
-  was moved ends at its time all the same. With module 0.65.0 or newer. (app and module, item 220)
+  there, and its card said "Off. Dishes need dnd5e 5.x in Foundry for now." A dish eaten before the
+  world was moved ends at its time all the same. With module 0.65.0 or newer. Under another game
+  system, with module 0.38.0 or newer, the card now says "Off. Dishes need D&D Fifth Edition in
+  Foundry." (app and module, item 220)
 - **A Gamemaster is told which module goes with which dnd5e.** The first step of Connect Foundry
-  asks for module 0.65.0 or later with D&D Fifth Edition 6.1 or later, or 0.64.0 with D&D Fifth
-  Edition 5, where it asked for 0.24.0 or later. And the module says so in Foundry: its
-  `module.json` names dnd5e 6.1.0 as the least it needs, where it named no game system. Loaded with
-  an older one all the same, it sends nothing, and tells the Gamemaster each time the world loads to
-  update the game system, or to go back to 0.64.0. Players are told nothing there, and the app shows
-  the campaign as "Offline". (app and module, item 231)
+  asks for module 0.65.0 or later with D&D Fifth Edition 6.1 or later, or 0.64.0 with an older one,
+  where it asked for 0.24.0 or later. And the module says so in Foundry: its `module.json` names
+  dnd5e 6.1.0 as the least it needs, where it named no game system. Loaded with an older one all the
+  same, it sends nothing, and tells the Gamemaster each time the world loads to update the game
+  system, or to go back to 0.64.0. Players are told nothing there, and the app shows the campaign as
+  "Offline". (app and module, item 231)
+- **A world of another game system stays on module 0.64.0,** if its chat and fights came to the app:
+  by Foundry's own pages, a module that names a game system can be turned on in that one's worlds
+  alone. The address to install 0.64.0 from is in the module's README. (module, item 231)
 
 ### Fixes
 

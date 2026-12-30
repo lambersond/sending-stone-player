@@ -48,8 +48,8 @@ A player reads nothing. The app shows the campaign as "Offline" (read).
 
 **What must not change.** `module.mjs` still registers its five seams as it loads, before any hook.
 The module's `version` is never edited by hand. Under another game system our own script says and
-stops nothing, so a module loaded there works as today. Whether Foundry keeps it off there, now that
-it names dnd5e alone, isn't on its pages: **only a real Foundry can show it**.
+stops nothing, so a module loaded there works as today. But Foundry's page on module development says
+that naming a system keeps a module off in worlds of any other: **only a real Foundry can show it**.
 
 **PROTOCOL.md.** Nothing is sent or taken anew. In `bridge.hello`'s table `system` (:1538) becomes:
 "`{ id, title, version }` of the game system. Since module 0.65.0 the module is for D&D Fifth

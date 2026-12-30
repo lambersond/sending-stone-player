@@ -7,7 +7,7 @@ describe('components/campaigns/connect-steps', () => {
     const [install, settings] = screen.getAllByRole('listitem')
 
     expect(install).toHaveTextContent(
-      'version 0.65.0 or later with D&D Fifth Edition 6.1 or later, or 0.64.0 with D&D Fifth Edition 5. Foundry lists it as illagria/sending-stone.',
+      'version 0.65.0 or later with D&D Fifth Edition 6.1 or later, or 0.64.0 with an older one. Foundry lists it as illagria/sending-stone.',
     )
     expect(
       [...install.querySelectorAll('em')].map(name => name.textContent),

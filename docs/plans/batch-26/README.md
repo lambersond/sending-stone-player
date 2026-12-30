@@ -174,10 +174,11 @@ seen Midi-QOL's real card. It would be one script of the module and an hour or t
 Each step on the owner's word.
 
 1. **The app first.** It works with both modules, so its pull request is merged first, and it's live
-   at once. There's nothing to do in the database.
+   at once. There's nothing to do in the database. A Gamemaster's page left open from before has to
+   be loaded again once.
 2. **Then the module,** merged; and **tagged v0.65.0 on the day of the move,** before the world is
-   touched. From the tag on Foundry offers it to every world, and on dnd5e 5 it does nothing but say
-   what it needs.
+   touched. From the tag on Foundry offers it to every world. On dnd5e 5 Foundry keeps it off, by its
+   own pages; where it's loaded all the same, it does nothing but say what it needs.
 3. **A 0.64.1,** if there has to be one, is made from v0.64.0 and tagged before 0.65.0, as Foundry
    follows whichever release is the latest. From then on it's the last for dnd5e 5, wherever 0.64.0
    is named.
@@ -194,7 +195,9 @@ at a player's seat. Each part's chapter has more, for whoever has time.
 1. **An attack from the phone,** with Midi-QOL on: Hit or Miss comes in the chat, Roll damage within
    a second or two, and once it's rolled the target's hit points go down once.
 2. **A hidden roll.** _GM Attack Roll Display_ to "Hidden", and a monster attacks: the phone's chat
-   shows no number of it. Then once more with the choice that shows players "??".
+   shows no number of it. Then choose a skill under _Which skill checks are rolled blind_, set _Blind
+   roll display_ to "Obscured (card shown, result ??)", and roll that skill in Foundry: where players
+   see "??" there, the phone shows no number either.
 3. **A monster's save spell** at the test character: the phone asks once, not twice. Answered there,
    Midi-QOL goes on, and the chat says Saved or Failed. Then a monster whose bite asks a save as
    well, until it misses: the chat says Miss, and of nobody that they failed.
@@ -210,8 +213,9 @@ at a player's seat. Each part's chapter has more, for whoever has time.
 8. **A description.** Tap "2d6 fire" in one: a damage card with its tray stands in Foundry. Then Ask
    the table for a description's save: its card stands there too, the chat says what was asked, and
    no phone is asked.
-9. **A druid's exhaustion.** One with a level of it gains another as a beast, drops to 0 hit points
-   in a fight and comes back: two levels. Once healed, awake; after a long rest, one level.
+9. **A druid's exhaustion,** with dnd5e's _Auto-Apply Downed_ on "Always". One with a level of it
+   gains another as a beast, drops to 0 hit points in a fight and comes back: two levels. Once
+   healed, awake; after a long rest, one level.
 10. **A dish and two wolves.** Serve the character a dish: its effect is on the sheet at once. Then,
     before a fight begins, two wolves of one player: each rolls an initiative of its own.
 
@@ -223,6 +227,6 @@ at a player's seat. Each part's chapter has more, for whoever has time.
   phone. If not: the damage by hand, from Foundry's card; and _Auto check Saves_ to Off, so that
   dnd5e's own card asks the phone.
 - **Whether a roll shown as "??" is still marked as it was.** If not, its number reaches the phones,
-  as it does today: use "Hidden", which is held back either way.
+  as it does today: set _Blind roll display_ to "Hidden", which is held back either way.
 - **What the migration does to this very world:** homebrew, and numbers that drop until an item is
   used. The numbers written down before show it.
