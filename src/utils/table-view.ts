@@ -106,7 +106,7 @@ function messageSide(viewer: Viewer, message: SerializedMessage): Side {
  * A player's view of chat messages, oldest first. Damage rolled from an attack's card names no
  * targets of its own, so it is shown against the attack's. Each card's targets say whether they
  * saved, from module 0.29.0, as the latest of their saves rolled from it that the viewer may see
- * the outcome of says (`savesByCard`).
+ * the outcome of says (`savesByCard`). One that says nothing is left out (`saysNothing`).
  * @param byGm - The messages this app knows were made for the Gamemaster's rolls as a character,
  *   by their ids: as stored, never as a message says of itself.
  */
@@ -118,7 +118,7 @@ export function toTableMessages(
   const byId = new Map(messages.map(message => [message.id, message]))
   const saves = savesByCard(messages, viewer)
   const rolled = damageRolled(messages)
-  return messages.map(message => {
+  return messages.flatMap(message => {
     const from = message.dnd5e?.originatingMessage
     const card = from ? byId.get(from) : undefined
     const shown = toTableMessage(
@@ -127,8 +127,21 @@ export function toTableMessages(
       { card, saves: saves.get(message.id) },
       byGm.has(message.id),
     )
+    if (saysNothing(shown, message)) return []
     return rolled.has(message.id) ? { ...shown, damageRolled: true } : shown
   })
+}
+
+/**
+ * Would a message be shown as a name and a time alone, as D&D Fifth Edition's card of a creature's
+ * turn is, and Midi-QOL's of the damage it did? One with HTML of its own but no words, such as a
+ * picture, isn't one of them: that somebody posted it is worth showing.
+ */
+function saysNothing(
+  { kind, label, text, targets }: TableMessage,
+  { content }: SerializedMessage,
+): boolean {
+  return kind === 'text' && !label && !text && targets.length === 0 && !content
 }
 
 /**
@@ -884,9 +897,16 @@ function messageLabel(
     if (message.rolls.length > 0) return item
     return activity && activity !== item ? `${item} · ${activity}` : item
   }
-  // Damage that recorded nothing of where it's from, as dnd5e 6's, is named as its flavor says.
+  // Damage that recorded nothing of where it's from is named as its flavor says.
   const origin = damaged ? originOf(message.flavor) : undefined
   return origin ?? htmlToText(message.flavor) ?? textOf(message.title)
+}
+
+/** What the last of a creature's death saves came to, by dnd5e's word for it. Module 0.65.0. */
+const DEATH_SAVES: Record<string, string> = {
+  revive: 'Regained 1 hit point',
+  stable: 'Stable',
+  death: 'Died',
 }
 
 /**
@@ -925,7 +945,8 @@ function rollLabel(
       return origin ?? item
     }
     case 'death': {
-      return 'Death save'
+      const ended = ownName(DEATH_SAVES, roll.outcome)
+      return ended ? `Death save · ${ended}` : 'Death save'
     }
     case 'hitDie': {
       return 'Hit Die'

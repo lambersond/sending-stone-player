@@ -1503,7 +1503,7 @@ const sheetSchema: z.ZodType<CharacterSheet | null | undefined> = z
     // now, and a 2024 druid's Wild Shape.
     form: leftOut(formSchema),
     wildShape: leftOut(wildShapeSchema),
-    // From module 0.42.0, under dnd5e 5: the dice its effects add to its d20 rolls, for its player
+    // From module 0.42.0, under dnd5e: the dice its effects add to its d20 rolls, for its player
     // to type in, read only where the hello says `effectDice`.
     effectDice: effectDiceSchema,
     // Sent from module 0.8.0.
@@ -1974,7 +1974,7 @@ const featuresSchema: z.ZodType<BridgeFeatures | null | undefined> = z
       .optional()
       .catch(null),
     // From module 0.38.0: whether the campaign takes dishes from the Magical Recipe Book, by its
-    // own switch, under dnd5e 5.x, and which cookbook body versions it reads.
+    // own switch, under dnd5e, and which cookbook body versions it reads.
     dishes: z
       .looseObject({
         enabled: z.boolean().catch(false),

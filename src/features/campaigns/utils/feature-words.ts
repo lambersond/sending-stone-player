@@ -57,10 +57,8 @@ const MOVES_FROM = [0, 31, 0] as const
 
 /**
  * Whether the game takes dishes from the Magical Recipe Book, from module 0.38.0, and if not, why:
- * a module before that, which has no such switch, says nothing of dishes; nor does one under
- * another system than dnd5e 5, where the switch does nothing. The app keeps only whether they're
- * on, so the system is read from the hello's own, which the snapshot keeps: without it, a switch
- * ticked under dnd5e 6 would read as unticked. Which players see a dish's card is the module's
+ * a module before that has no such switch; under another system than D&D Fifth Edition the switch
+ * does nothing, which the hello's own system says. Which players see a dish's card is the module's
  * doing too: before 0.39.0 only Gamemasters do, and the app ships first.
  */
 export function dishesText({ dishes, foundry }: OwnedCampaign): string {
@@ -73,9 +71,8 @@ export function dishesText({ dishes, foundry }: OwnedCampaign): string {
   if (before(foundry?.module?.version, DISHES_FROM)) {
     return 'Your Sending Stone module doesn’t take dishes yet. Version 0.38.0 or later does.'
   }
-  const system = foundry?.system
-  if (system && !(system.id === 'dnd5e' && system.version.startsWith('5.'))) {
-    return 'Off. Dishes need dnd5e 5.x in Foundry for now.'
+  if (foundry?.system && foundry.system.id !== 'dnd5e') {
+    return 'Off. Dishes need D&D Fifth Edition in Foundry.'
   }
   return 'Off. To take dishes, tick Dishes from the Magical Recipe Book on the campaign’s Player actions tab in Sending Stone’s settings in Foundry.'
 }

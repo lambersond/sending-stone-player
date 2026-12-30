@@ -117,7 +117,7 @@ run favres 21 SHOTS=$O/shots-023
 # toast still waiting once Escape has closed them.
 run toasts 161 TIMEOUT=900 SHOTS=$O/shots-026
 run gmerr 58 SHOTS=$O/shots-025
-run gmroll 73 SHOTS=$O/shots-026
+run gmroll 74 SHOTS=$O/shots-026
 # Module 0.32.0: players type in what their own dice show.
 run manualdice 29 SHOTS=$O/shots-032
 # Round 0.42.1: Elven Accuracy's third d20 on its own line, with Skip, and module 0.42.1's Bardic

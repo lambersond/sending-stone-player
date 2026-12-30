@@ -191,7 +191,7 @@ export const MOST_ABILITIES = 10
  * hit's; and ask players for the saving throws their game asks of their characters, such as
  * concentration checks (module 0.13.0); and make an area attack, such as a breath weapon's, at the
  * combatants its player picks (module 0.16.0); and make a check an activity asks for, the player's
- * own, against it, as the activity's card does (module 0.21.0, under dnd5e 5); and change a
+ * own, against it, as the activity's card does (module 0.21.0, under dnd5e); and change a
  * description's damage only on a die it adds (module 0.21.0); and make a use at its user, as its
  * request's `self` asks (module 0.22.0); and make the rolls a campaign's Gamemaster makes here as
  * one of its characters, marked as theirs (module 0.23.0), which only the Gamemaster's view reads;

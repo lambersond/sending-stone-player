@@ -730,7 +730,7 @@ export type SheetAction = {
   /**
    * For an activity that asks for a check, such as Fast Hands' Sleight of Hand or a tool's, the
    * ways it may be made, against what DC, and whether the character makes it. Module 0.21.0, under
-   * dnd5e 5; absent otherwise.
+   * dnd5e; absent otherwise.
    */
   check?: SheetCheck
   /**
@@ -1427,7 +1427,7 @@ export type CriticalRule = {
 
 /**
  * A die one of the character's effects adds to its d20 rolls, or takes from them, as dnd5e will add
- * it, for its player to type in, from module 0.42.0, under dnd5e 5: such as Bless's d4. Named by
+ * it, for its player to type in, from module 0.42.0, under dnd5e: such as Bless's d4. Named by
  * the spell or item it comes from, never by an actor, but where two share a name, a party caster's
  * added; the effect by the sheet's id for it; the die, never a d20; and the rolls it's on, every
  * roll of a kind, such as "save", or one, by its key, such as "skill.ath".
@@ -1508,7 +1508,7 @@ export type CharacterSheet = {
   wildShape?: SheetWildShape
   /**
    * The dice its effects add to its d20 rolls, for its player to type in, at most 10. Module
-   * 0.42.0, under dnd5e 5, read only where its hello says `effectDice`; absent where there are
+   * 0.42.0, under dnd5e, read only where its hello says `effectDice`; absent where there are
    * none, and before.
    */
   effectDice?: SheetEffectDie[]
@@ -1554,6 +1554,11 @@ export type Dnd5eMessageData = {
     skillId?: unknown
     toolId?: unknown
     ability?: unknown
+    /**
+     * What the last of a creature's death saves came to: 'revive', 'stable' or 'death'. Module
+     * 0.65.0.
+     */
+    outcome?: unknown
   } | null
   item: { name: string | null; type?: string | null } | null
   /** Its uuid, as sent, never checked: what says which of a card's rolls are its own activity's. */
@@ -1739,7 +1744,7 @@ export type BridgeFeatures = {
     areaAttacks?: boolean
     /**
      * Whether a check an activity asks for, the player's own, is made against it, as its card's
-     * button makes it, under dnd5e 5. Module 0.21.0.
+     * button makes it, under dnd5e. Module 0.21.0.
      */
     activityChecks?: boolean
     /**
@@ -1784,7 +1789,7 @@ export type BridgeFeatures = {
     companionPrompts?: boolean
     /**
      * Whether a typed d20 roll's effects' dice, `effectDice`, are its player's where they typed
-     * them: where `manualDice` is, under dnd5e 5, its self-test passed. Module 0.42.0.
+     * them: where `manualDice` is, under dnd5e, its self-test passed. Module 0.42.0.
      */
     effectDice?: boolean
     /**
@@ -1795,7 +1800,7 @@ export type BridgeFeatures = {
     keptRerolls?: boolean
     /**
      * Whether a player typing in their dice is asked for the dice the game rolls later in their
-     * roll's run, by an app that says `diceAsks: 1`: where `manualDice` is, under dnd5e 5, its
+     * roll's run, by an app that says `diceAsks: 1`: where `manualDice` is, under dnd5e, its
      * self-test passed. `"dice"`, the answer, is then among the kinds. Module 0.44.0.
      */
     diceAsks?: boolean
@@ -1904,7 +1909,7 @@ export type BridgeFeatures = {
   } | null
   /**
    * Whether the campaign takes dishes from the Magical Recipe Book, `"dish"` among its kinds, by
-   * its own switch under dnd5e 5, and which cookbook body versions it reads; or not, and why
+   * its own switch under dnd5e, and which cookbook body versions it reads; or not, and why
    * (`"off"`, `"system"`). Module 0.38.0.
    */
   dishes?: {

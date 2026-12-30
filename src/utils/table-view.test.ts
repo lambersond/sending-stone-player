@@ -373,6 +373,14 @@ describe('utils/table-view', () => {
       [{ type: 'damage' }, 'Longbow', 'Longbow'],
       [{ type: 'healing' }, 'Cure Wounds', 'Cure Wounds'],
       [{ type: 'death' }, undefined, 'Death save'],
+      [
+        { type: 'death', outcome: 'revive' },
+        undefined,
+        'Death save · Regained 1 hit point',
+      ],
+      [{ type: 'death', outcome: 'stable' }, undefined, 'Death save · Stable'],
+      [{ type: 'death', outcome: 'death' }, undefined, 'Death save · Died'],
+      [{ type: 'death', outcome: 'constructor' }, undefined, 'Death save'],
       [{ type: 'hitDie' }, undefined, 'Hit Die'],
       [{ type: 'concentration' }, undefined, 'Concentration'],
     ])('labels a %o roll', (roll, item, label) => {
@@ -635,6 +643,49 @@ describe('utils/table-view', () => {
         ['alone', []],
       ])
     })
+  })
+
+  it("leaves out a message that would be a name and a time alone, but not a picture's", () => {
+    const blank = { text: '', content: '' }
+    const messages = toTableMessages(
+      [
+        chatMessage({ ...blank, id: 'turn', type: 'turn' }),
+        chatMessage({
+          ...blank,
+          id: 'picture',
+          content: '<img src="map.webp">',
+        }),
+        chatMessage({
+          ...blank,
+          id: 'rest',
+          flavor: 'Thorin takes a short rest',
+        }),
+        chatMessage({ ...blank, id: 'roll', rolls: [d20] }),
+        chatMessage({
+          ...blank,
+          id: 'targets',
+          dnd5e: dnd5e({ targets: [{ name: 'Goblin' }] }),
+        }),
+        chatMessage({ ...blank, id: 'used', type: 'usage' }),
+        chatMessage({
+          ...blank,
+          id: 'ask',
+          ask: { type: 'save', abilities: ['dex'], dc: 13 },
+        }),
+        chatMessage({ id: 'said' }),
+      ],
+      viewer,
+    )
+
+    expect(messages.map(({ id }) => id)).toEqual([
+      'picture',
+      'rest',
+      'roll',
+      'targets',
+      'used',
+      'ask',
+      'said',
+    ])
   })
 
   describe('damage cards', () => {

@@ -46,8 +46,7 @@ describe('utils/dice-asks (module 0.44.0)', () => {
       ['1.0.0', true, hello('1.0.0')],
       ['module 0.43.9', false, hello('0.43.9')],
       ['module 0.42.0', false, hello('0.42.0')],
-      ['dnd5e 6, whatever the module', false, hello('0.44.0', dnd5e('6.0.5'))],
-      ['dnd5e 4', false, hello('0.44.0', dnd5e('4.4.4'))],
+      ['module 0.65.0 under dnd5e 6', true, hello('0.65.0', dnd5e('6.1.2'))],
       [
         'another system',
         false,

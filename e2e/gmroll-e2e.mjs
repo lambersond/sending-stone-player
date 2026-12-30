@@ -621,6 +621,9 @@ check(await lists(request.id, [deathRoll.id]), `${LISTED}: the death save's roll
 await atBalin.nav.getByRole('button', { name: /^Chat/ }).click()
 await until(async () => (await pillsBy(balinPage, 'Balin')).at(-1) === 'GM, rolled by the Gamemaster', 'its pill', 15_000)
 check(true, 'it is pilled GM in the app')
+const deathEntry = await balinPage.getByRole('region', { name: 'Chat' }).locator('ol[aria-label="Chat log"] > li').evaluateAll(items => items
+  .filter(item => item.querySelector('header .font-semibold')?.textContent === 'Balin').at(-1)?.textContent ?? '')
+check(deathEntry.includes('Death save · Regained 1 hit point'), `and says how it ended: "${deathEntry}"`)
 await atBalin.nav.getByRole('button', { name: /^Character/ }).click()
 
 // ---- E10: what a player can't say, what the Gamemaster can't end, and whose fetch takes what ----
