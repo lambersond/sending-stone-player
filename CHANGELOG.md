@@ -178,16 +178,16 @@ and never yet in a real game: what to look at there first is in [ROADMAP.md](ROA
   are some 2,000 lines shorter, of 55,800. Some 60 checks of 15 suites ask for what dnd5e 6 writes,
   such as a card's buttons in its message's own data. Eight suites count otherwise: `results` 37,
   where it had 29, an attack and a save as dnd5e 6 posts them, and nothing of a message's own data
-  sent; `prompts` 24, and 26 with `MIDI=1`, one more each, what the chat says was asked; `gmroll`
-  74, one more, how a death save ended; `transfers` 83 and `givetake` 79, as their runs with
-  `DND5E6=1` had, for a coin's fractions; `effects` 39, one more, no condition among the effects;
-  `links` 141 in both its runs, two less, as under Powerful Critical a description's damage of a
-  weapon that adds dice on one offers no critical hit (item 233); and `notesoffline` 44, three less,
-  as it began on module 0.33.0. At the landing, on a fresh build of @@app-commit@@ with the module
-  at @@module-commit@@, all 83 runs met their counts, @@app-checks@@ checks, in @@app-minutes@@
-  minutes on three lanes. And module 0.64.0 on dnd5e 5.3.3 still has from this app what it had:
-  v0.64.0's own suites, laid over the same build with that module, met their counts in all
-  @@old-pair-runs@@ runs made of them. `e2e/README.md` says how. (app)
+  sent; `prompts` 25, and 27 with `MIDI=1`, two more each, what the chat says was asked, and ten
+  asks on a phone 320 wide; `gmroll` 74, one more, how a death save ended; `transfers` 83 and
+  `givetake` 79, as their runs with `DND5E6=1` had, for a coin's fractions; `effects` 39, one more,
+  no condition among the effects; `links` 141 in both its runs, two less, as under Powerful Critical
+  a description's damage of a weapon that adds dice on one offers no critical hit (item 233); and
+  `notesoffline` 44, three less, as it began on module 0.33.0. At the landing, on a fresh build of
+  @@app-commit@@ with the module at @@module-commit@@, all 83 runs met their counts, @@app-checks@@
+  checks, in @@app-minutes@@ minutes on three lanes. And module 0.64.0 on dnd5e 5.3.3 still has from
+  this app what it had: v0.64.0's own suites, laid over the same build with that module, met their
+  counts in all @@old-pair-runs@@ runs made of them. `e2e/README.md` says how. (app)
 - **Jest tests, batch 26.** No file is new. `table-view.test.ts` gains how a death save ended, and
   the lines that say nothing; `dice-asks.test.ts` and `campaign-events.dice-asks.test.ts` have the
   dice an item rolls later asked for under dnd5e 6; `campaign-card.test.tsx` has the new words on
