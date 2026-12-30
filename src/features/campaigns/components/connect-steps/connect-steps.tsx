@@ -7,9 +7,10 @@ export function ConnectSteps({
   return (
     <ol className='grid list-decimal gap-3 pl-5 text-sm text-text-secondary marker:text-text-primary'>
       <li>
-        Install the Sending Stone module, version 0.24.0 or later, in your game
-        on The Forge, and open the game as Gamemaster. From 0.37.0, Foundry
-        lists it as <em>illagria/sending-stone</em>.
+        Install the Sending Stone module in your game on The Forge: version
+        0.65.0 or later with D&amp;D Fifth Edition 6.1 or later, or 0.64.0 with
+        D&amp;D Fifth Edition 5. Foundry lists it as{' '}
+        <em>illagria/sending-stone</em>. Then open the game as Gamemaster.
       </li>
       <li>
         In <em>Configure Settings</em>, choose <em>Open Settings</em> under
