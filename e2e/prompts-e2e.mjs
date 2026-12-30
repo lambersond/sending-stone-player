@@ -350,6 +350,39 @@ await deleteMessage(asked)
 await until(async () => (await banner.count()) === 0, 'the banner to go once its card is deleted', 15_000)
 check(promptRow(promptId).reason === 'gone', 'its card deleted, the prompt closes')
 
+// ---- More asks than a small phone holds ----
+// Each waits ten minutes for its answer. However many there are, they take no more than half of the
+// sheet's place and scroll there: the sheet's own rolls stay under them, and the newest is reached. With
+// the toasts, the default, as above.
+{
+  const small = await newContext({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true, colorScheme: 'dark' })
+  await small.addCookies([cookie])
+  await small.route(`${GAME}/**`, route => route.fulfill({ contentType: 'text/html', body: '' }))
+  const smallPage = await small.newPage()
+  smallPage.on('pageerror', e => problems.push(`small phone pageerror: ${e.message}`))
+  await smallPage.goto(`${BASE}/characters/sheet-thorin`)
+  const cards = []
+  for (const ability of ['str', 'dex', 'con', 'int', 'wis', 'cha', 'str', 'dex', 'con', 'wis']) cards.push(await requestCard({ abilities: [ability], dc: 10 }))
+  await until(async () => (await smallPage.getByRole('region', { name: 'Your Gamemaster asks' }).getByRole('listitem').count()) === cards.length, 'all ten asks on the small phone', 20_000)
+  await shoot(smallPage, 'phone-prompt-ten')
+  const place = await smallPage.evaluate(() => {
+    const asks = document.querySelector('section[aria-labelledby="prompts-heading"]')
+    // To its end, as a finger takes it.
+    asks.scrollTop = asks.scrollHeight
+    const newest = [...asks.querySelectorAll('button')].at(-1)
+    const { left, top, width, height } = newest.getBoundingClientRect()
+    return {
+      asks: Math.round(asks.getBoundingClientRect().height),
+      sheet: Math.round(document.querySelector('[data-sheet]').getBoundingClientRect().height),
+      newest: newest.contains(document.elementFromPoint(left + width / 2, top + height / 2)),
+    }
+  })
+  check(place.sheet >= 150 && place.newest, `with ten asks on a phone 320 wide, 150 pixels or more of the sheet are left under them, and the newest is reached (${JSON.stringify(place)})`)
+  for (const each of cards) await deleteMessage(each)
+  await until(async () => (await banner.count()) === 0, 'the ten asks to go with their cards', 20_000)
+  await small.close()
+}
+
 if (MIDI) {
   // Midi-QOL's own concentration card, which Midi rolls itself, asks no one.
   thorin.concentrateOn('Hex')

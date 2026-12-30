@@ -34,7 +34,8 @@ import type { TablePrompt, TableSheet } from '@/types/table'
  * time it gives runs out; then Midi-QOL rolls it, as it says, or leaves it to Foundry. From module
  * 0.41.0, at the character's own pane, which of their companions the game asks too is said under
  * its heading, first, and alone where the character is asked nothing; and its heading is named
- * apart in each pane, a companion's pane having its own banner.
+ * apart in each pane, a companion's pane having its own banner. However many it asks, they take at
+ * most half of the pane, and scroll there, so that the sheet under them stays in reach.
  */
 export function PromptBanner({
   ref,
@@ -67,7 +68,7 @@ export function PromptBanner({
     <section
       ref={ref}
       aria-labelledby={heading}
-      className='shrink-0 border-b border-primary/30 bg-primary/5 px-3 py-2.5 md:px-6 lg:px-7'
+      className='max-h-1/2 shrink-0 overflow-y-auto overscroll-contain border-b border-primary/30 bg-primary/5 px-3 py-2.5 md:px-6 lg:px-7'
     >
       <h2
         id={heading}

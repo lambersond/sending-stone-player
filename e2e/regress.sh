@@ -91,8 +91,8 @@ run attacks 86 MIDI=1 SHOTS=$O/shots-attacks
 # it is from the dice in the Orb's description, once it hits again.
 run uses 241 TIMEOUT=600 SHOTS=$O/shots-uses
 run uses 239 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-uses
-run prompts 24 SHOTS=$O/shots-prompts
-run prompts 26 MIDI=1 SHOTS=$O/shots-prompts
+run prompts 25 SHOTS=$O/shots-prompts
+run prompts 27 MIDI=1 SHOTS=$O/shots-prompts
 run midi 70 MIDI=1 TIMEOUT=600 SHOTS=$O/shots-027
 # v0.52.0 (items 64 and 65): part 13, Honor and Sanity, in the plain run.
 # v0.63 (item 191): part 14, 15 more in the plain run: a text's dice that its row's number casts ask
