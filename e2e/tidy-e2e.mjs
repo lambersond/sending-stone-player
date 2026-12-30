@@ -1,24 +1,23 @@
 // Tidy 5e Sheets' journal (module 0.44.0 and the app; the owner's T1 A, T2 A, T3 B, T4 B, T5 A and
-// T6 A), end to end, in the world of world-030.mjs, Tidy's flags and its own writes from the module's
-// stand-in (fvtt/tidy-core.mjs), Foundry 14's deletions in world-030's actors. Erebor, rolls off: Alice
-// plays Thorin, who keeps three entries on Tidy's Journal tab (one untitled, one with a secret) and
-// three of its Classic sheet's boxes (one named, one empty and so never sent), on a phone (390 × 844)
-// and a laptop (1280 × 800); Bob plays Vex, who keeps none until his first, dated; Balin is no
-// player's, his one entry's secret left out. The Gamemaster is Alice's own campaign, at Thorin's and
-// Balin's pages. The hello's `features.notes.tidy` and the settings card's Tidy 5e Sheets; the "From
-// Tidy 5e Sheets" section last in the contents, in Tidy's order, each entry chipped "Tidy 5e" or "Tidy
-// 5e Classic", their page and the read-only reader, undated where they were there before the app saw
-// them; Tidy's own edit, add and delete in Foundry reaching the app within a poll, dated, a deleted
-// one giving way to the next; the Gamemaster; nothing of Thorin's in Bob's browser; Tidy turned off,
-// "(not enabled)" on the settings card, then uninstalled, the entries still shown with the line that
-// says so; both widths and themes. DND5E6=1: dnd5e 6.0.5 and Tidy 14.4.1, whose delete is Foundry 14's
-// `_del`, and which no longer shows the Classic boxes. SKEW=042 with MODULE=module-0.42.0: the same
-// flags, and nothing new: no `tidy` in the hello, no journal.tidy, no section, no Tidy row on the card.
-// Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
-// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// T6 A), end to end, in the world of world-030.mjs, Tidy's flags and its own writes from the
+// module's stand-in (fvtt/tidy-core.mjs), Foundry 14's deletions in world-030's actors. Erebor,
+// rolls off: Alice plays Thorin, who keeps three entries on Tidy's Journal tab (one untitled, one
+// with a secret) and three of its Classic sheet's boxes (one named, one empty and so never sent),
+// on a phone (390 × 844) and a laptop (1280 × 800); Bob plays Vex, who keeps none until his first,
+// dated; Balin is no player's, his one entry's secret left out. The Gamemaster is Alice's own
+// campaign, at Thorin's and Balin's pages. The hello's `features.notes.tidy` and the settings
+// card's Tidy 5e Sheets; the "From Tidy 5e Sheets" section last in the contents, in Tidy's order,
+// each entry chipped "Tidy 5e" or "Tidy 5e Classic", their page and the read-only reader, undated
+// where they were there before the app saw them; Tidy's own edit, add and delete in Foundry
+// reaching the app within a poll, dated, a deleted one giving way to the next; the Gamemaster;
+// nothing of Thorin's in Bob's browser; Tidy turned off, "(not enabled)" on the settings card, then
+// uninstalled, the entries still shown with the line that says so; both widths and themes. Tidy's
+// delete is Foundry 14's `_del`, and it no longer shows the Classic boxes. Synthetic characters
+// only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots
+// to SHOTS.
 import {
-  BASE, BOB, DND5E6, SKEW042, browse, call, character, check, finish, foundryWorld, journal, launch, lastHello, newCampaign,
-  part, postsOf, reloadFoundry, same, settled, shootBoth, sideways, sql, startModule, theme, until, wait,
+  BASE, BOB, browse, call, character, check, finish, foundryWorld, journal, launch, lastHello, newCampaign, part,
+  postsOf, reloadFoundry, same, settled, shootBoth, sideways, sql, startModule, theme, until, wait,
 } from './world-030.mjs'
 import {
   button, cardCounts, closeJournal, contents, journalCard, openJournal, reader, readerShows, tidyListed,
@@ -31,8 +30,8 @@ const ADDRESS = 'erebor-tidy.forge-vtt.com'
 const SECRET = 'erebor-tidy-secret-44'
 const TITLE = 'Erebor'
 const MINE = 'My Journal'
-/** The Tidy for the system: 13.10.5 for dnd5e 5.3, 14.4.1 for dnd5e 6.0. */
-const TIDY_VERSION = DND5E6 ? '14.4.1' : '13.10.5'
+/** Tidy 5e Sheets' version for dnd5e 6. */
+const TIDY_VERSION = '14.4.1'
 const SECTION = 'From Tidy 5e Sheets'
 const OFF = 'Tidy 5e Sheets is turned off in Foundry: these are kept on Thorin, but can’t be changed until it’s back on.'
 const GONE = 'Tidy 5e Sheets isn’t installed in Foundry: these are kept on Thorin, but can’t be changed until it’s back.'
@@ -41,7 +40,7 @@ const CLASSIC_GONE = 'Tidy 5e Sheets no longer shows this: it was written on its
 await launch(GAME)
 const { id: A, invite } = await newCampaign({ title: TITLE, address: ADDRESS, secret: SECRET })
 await foundryWorld()
-game.modules.get('sending-stone').version = SKEW042 ? '0.42.0' : '0.44.0'
+game.modules.get('sending-stone').version = '0.44.0'
 
 // ---- The world: Thorin's Tidy journal, Vex with none, and Balin, no player's ----
 const SECRET_TEXT = 'He is the heir of Girion.'
@@ -120,28 +119,6 @@ async function cardVersions() {
   return rows
 }
 
-if (SKEW042) {
-  // =================================================================================================
-  // Module 0.42.0: the same flags, and nothing new
-  // =================================================================================================
-  part('module 0.42.0')
-  const notes = lastHello('erebor').data.features.notes
-  check(!('tidy' in notes) && !(lastHello('erebor').data.settings?.modules ?? []).some(m => m.id === TIDY),
-    `module 0.42.0's hello says nothing of Tidy, in features.notes or settings.modules (${JSON.stringify(Object.keys(notes))})`)
-  await wait(3000)
-  check(postsOf('journal.tidy').length === 0 && same(campaignTidy(), { active: null, version: null }) && tidyRows('thorin').length === 0,
-    `and sends no journal.tidy: the app keeps no Tidy state and no entry (${JSON.stringify(campaignTidy())})`)
-  const versions = await cardVersions()
-  check(!versions.some(row => row.startsWith('Tidy 5e Sheets')), `the settings card lists no Tidy 5e Sheets (${JSON.stringify(versions)})`)
-  await biography(alice)
-  check(await countsOf(alice) === 'No notes yet', `Thorin's journal card says "No notes yet", nothing from Tidy (${await countsOf(alice)})`)
-  const dialog = await openJournal(alice.page, MINE)
-  await dialog.getByText('No notes yet', { exact: true }).waitFor({ timeout: 15_000 })
-  check(await dialog.getByText(SECTION).count() === 0 && await dialog.getByText(/Tidy 5e/).count() === 0,
-    'and the journal opens empty: no section, no chip')
-  await finish()
-}
-
 // =================================================================================================
 // 1. The hello, and the settings card
 // =================================================================================================
@@ -191,11 +168,9 @@ check((await readerText(dialog)).includes(SECRET_TEXT) && !(await readerText(dia
 await pick(dialog, 'Persons of Interest')
 {
   const text = await readerText(dialog)
-  const classic = DND5E6
-    ? text.includes(CLASSIC_GONE) && !text.includes(WHERE)
-    : !text.includes(CLASSIC_GONE) && text.includes(WHERE)
+  const classic = text.includes(CLASSIC_GONE) && !text.includes(WHERE)
   check(text.includes('Tidy 5e Classic') && text.includes('Bard of Lake-town.') && classic,
-    `a Classic box: its chip "Tidy 5e Classic", its text, and ${DND5E6 ? `under Tidy 14 "${CLASSIC_GONE}", never where to change it` : 'where to change it'}`)
+    `a Classic box: its chip "Tidy 5e Classic", its text, and "${CLASSIC_GONE}", never where to change it`)
 }
 await pick(dialog, SECTION)
 {
@@ -231,11 +206,11 @@ await tidyIs(dialog, ['Ravenhill', 'Journal Entry 2', 'What Bard knows', 'Dale',
 await pick(dialog, 'Dale')
 check((await readerText(dialog)).includes('First seen just now') && (await readerText(dialog)).includes('The bells ring again.'),
   'an entry added in Tidy comes after its others, before the Classic boxes: "First seen just now"')
-await (DND5E6 ? tidy.delete14 : tidy.delete13)(thorin, 'tidyDaleBells0004')
+await tidy.delete14(thorin, 'tidyDaleBells0004')
 await readerShows(dialog, 'Persons of Interest', 20_000)
 await tidyIs(dialog, ['Ravenhill', 'Journal Entry 2', 'What Bard knows', 'Persons of Interest', 'Errands', 'Journal Entries'])
 check(!('tidyDaleBells0004' in thorin.flags[TIDY][JOURNAL]),
-  `deleted in Tidy (${DND5E6 ? "Tidy 14's _del" : "Tidy 13's -=<key>"}), it leaves the contents, and the reader gives way to the next, Persons of Interest, as a deleted page does`)
+  "deleted in Tidy (Tidy 14's _del), it leaves the contents, and the reader gives way to the next, Persons of Interest, as a deleted page does")
 await pick(dialog, SECTION)
 check(journal('personal', 'thorin', 'erebor') === null && game.journal.size === 0,
   'nothing was written to Foundry: no journal made, Tidy\'s flags only as Tidy wrote them')

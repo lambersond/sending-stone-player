@@ -1,58 +1,49 @@
 // Damage on its own and recharges (module 0.36.0 and the app, its contract §3, §9, §13.3, §20 items
-// 1-3), end to end, in the world of world-030.mjs. Alice plays Thorin in Ashlands, whose game rolls,
-// attacks and lets players type their dice: his longsword, Burning Hands (a save spell, two slots),
-// Second Wind (a heal), Chromatic Orb (a kind to choose), Withering Touch (damage that takes a die
-// away), Fire Breath (a save, DEX 14, 2d6 fire, one use, Recharge 5–6, spent) and Twin Bolts (two
-// uses, Recharge 6, one spent). The Gamemaster has the goblin targeted. The hello takes `itemDamage`
-// and `recharge`; the cog's "Damage on its own", Send to the table's child, off until turned on, and
-// disabled with Send off; off, a damage chip is rolled here only; on, it goes to the table as dnd5e's
-// own damage or healing card, naming no target though the Gamemaster has one, flagged `alone`, the
-// tray, the toast and the app's chat saying so; a critical hit's, the maximum and modified damage
-// from the chip's menu; a save's and a heal's chips sending only their damage or healing, nothing
-// spent, the save chip still casting; the kind menu first where it offers kinds; due damage still
-// following its attack; typed dice marked; the Gamemaster's own switch and words; Fire Breath's
-// Recharge chip left of its uses, rolled with a 5 and a 3, Twin Bolts' on a 6, refused at full.
-// MIDI=1: no workflow made, dnd5e's card. DND5E6=1: dnd5e 6.0.5's typed card, `system.targets` [].
-// SKEW=035 with MODULE=module-0.35.0: no switch, chips rolled here as before, no Recharge chip.
-// Since module 0.41.0 (its contract §8.4.1, its weapons' steps from v1's §8.4.1), part 17, damage on
-// its own with its choices: the hello's and the app's aloneChoices; the use picker before a chip
-// that has anything to choose or spend, its At level chips, a battleaxe's modes, a longbow's
-// ammunition and the Spend switch, remembered per device for the character; Foundry's card at the
-// level, in the mode and with the ammunition picked, saying what was spent, and what dnd5e spends:
-// a spell slot, a Potion of Healing's use, an arrow; the kind menu and typed dice after the picker;
-// the Gamemaster's seat; the app's own refusals; under MIDI=1 Midi-QOL's Bonus Action refusing a
-// spend. Steps 6-8 open the picker first. SKEW=040 with MODULE=module-0.40.0: no choices, the chip
-// rolled at once. And from module 0.63.0, as its version says (item 202), an Unarmed Strike's damage,
-// a number alone, to the table with no dice. Every width in both themes. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs
+// 1-3), end to end, in the world of world-030.mjs. Alice plays Thorin in Ashlands, whose game
+// rolls, attacks and lets players type their dice: his longsword, Burning Hands (a save spell, two
+// slots), Second Wind (a heal), Chromatic Orb (a kind to choose), Withering Touch (damage that
+// takes a die away), Fire Breath (a save, DEX 14, 2d6 fire, one use, Recharge 5–6, spent) and Twin
+// Bolts (two uses, Recharge 6, one spent). The Gamemaster has the goblin targeted. The hello takes
+// `itemDamage` and `recharge`; the cog's "Damage on its own", Send to the table's child, off until
+// turned on, and disabled with Send off; off, a damage chip is rolled here only; on, it goes to the
+// table as dnd5e's own damage or healing card, naming no target though the Gamemaster has one,
+// flagged `alone`, the tray, the toast and the app's chat saying so; a critical hit's, the maximum
+// and modified damage from the chip's menu; a save's and a heal's chips sending only their damage
+// or healing, nothing spent, the save chip still casting; the kind menu first where it offers
+// kinds; due damage still following its attack; typed dice marked; the Gamemaster's own switch and
+// words; Fire Breath's Recharge chip left of its uses, rolled with a 5 and a 3, Twin Bolts' on a 6,
+// refused at full. MIDI=1: no workflow made, dnd5e's card. Since module 0.41.0 (its contract
+// §8.4.1, its weapons' steps from v1's §8.4.1), part 17, damage on its own with its choices: the
+// hello's and the app's aloneChoices; the use picker before a chip that has anything to choose or
+// spend, its At level chips, a battleaxe's modes, a longbow's ammunition and the Spend switch,
+// remembered per device for the character; Foundry's card at the level, in the mode and with the
+// ammunition picked, saying what was spent, and what dnd5e spends: a spell slot, a Potion of
+// Healing's use, an arrow; the kind menu and typed dice after the picker; the Gamemaster's seat;
+// the app's own refusals; under MIDI=1 Midi-QOL's Bonus Action refusing a spend. Steps 6-8 open the
+// picker first. And from module 0.63.0, as its version says (item 202), an Unarmed Strike's damage,
+// a number alone, to the table with no dice. Every width in both themes. Synthetic characters only.
+// Run with --import ./fvtt/unref-timers.mjs
 // --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { JSDOM } from 'jsdom'
 import {
-  BASE, DND5E6, MIDI, MODULE, SHOTS_041, SKEW035, SKEW040, W, browse, call, capital, character, check, escapeRe, finish, foundryWorld, launch,
-  manualDice, newCampaign, note, npc, part, posted, same, sameJson, settled, shoot, shootBoth, sideways, sql, startModule, theme, until,
-  wait,
+  BASE, MIDI, MODULE, SHOTS_041, W, browse, call, capital, character, check, escapeRe, finish, foundryWorld,
+  launch, manualDice, newCampaign, note, npc, part, posted, same, sameJson, settled, shoot, shootBoth, sideways, sql,
+  startModule, theme, until, wait,
 } from './world-030.mjs'
 import { readAgain, watchReads } from './table-reads.mjs'
 
 const GAME = 'https://ashlands-alone.forge-vtt.com'
 const SECRET = 'ashlands-alone-36'
 const TITLE = 'Ashlands'
-const NEW = !SKEW035
-/** The game takes damage on its own's choices, from module 0.41.0. */
-const CHOICES = NEW && !SKEW040
 await launch(GAME)
 const { id: A } = await newCampaign({ title: TITLE, address: 'ashlands-alone.forge-vtt.com', secret: SECRET })
-await foundryWorld({ dice6: DND5E6 })
-const { Activity, HealActivity, SaveActivity, port } = await import('./fvtt/activity5e.mjs')
+await foundryWorld()
 // Changed on purpose (round 0.41.0 §8.4): the module's own version.
 // Changed on purpose (item 202): 0.64.0, as from 0.63.0 it makes a number alone.
-game.modules.get('sending-stone').version = SKEW035 ? '0.35.0' : (SKEW040 ? '0.40.0' : '0.64.0')
+game.modules.get('sending-stone').version = '0.64.0'
 manualDice('active')
 // Thorin's player is Trusted, whom Make Manual Rolls is given to out of the box.
 game.users.get('alice').role = 2
-// A use's and a roll's card name the Gamemaster's targets, as dnd5e's do: so a card naming none says
-// the module took them away.
-port.targets = true
-const { mergeObject, isEmpty } = foundry.utils
 // An item's update as Foundry's: written, then `updateItem` on every client, as a recharge rolled in
 // Foundry tells it, so the module sends the sheet again.
 {
@@ -61,49 +52,6 @@ const { mergeObject, isEmpty } = foundry.utils
     await update.call(this, changes)
     await Hooks.callAll('updateItem', this, foundry.utils.expandObject(changes), {}, 'gm')
     return this
-  }
-}
-
-if (DND5E6) {
-  /**
-   * dnd5e 6.0.5's damage card (D6 mixin.mjs:857-914, heal.mjs:69-74), as the module's harness ports
-   * it (test/fvtt/alone.mjs): typed `damage`, or `healing` for a heal, its activity and item and the
-   * Gamemaster's targets in its own data, no dnd5e flags.
-   */
-  const sources = activity => ({
-    activity: { id: activity.id, name: activity.name, type: activity.type, uuid: activity.uuid },
-    item: { id: activity.item.id, name: activity.item.name, type: activity.item.type, uuid: activity.item.uuid },
-  })
-  const descriptors = () => [...(game.user?.targets ?? [])].map(target => {
-    const token = target.document ?? target
-    return { actor: token.actor?.uuid, ac: token.actor?.system?.attributes?.ac?.value ?? null, name: token.name, token: token.uuid }
-  })
-  Activity.prototype.rollDamage = async function (config = {}, dialog = {}, message = {}) {
-    const rollConfig = this.getDamageConfig(config)
-    rollConfig.hookNames = [...(config.hookNames ?? []), 'damage']
-    rollConfig.subject = this
-    const messageConfig = mergeObject({
-      create: true,
-      data: {
-        flavor: `${this.item.name} - ${this.damageFlavor}`,
-        speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-        system: { ...sources(this), targets: descriptors() },
-        type: 'damage',
-      },
-    }, message)
-    const rolls = await CONFIG.Dice.DamageRoll.build(rollConfig, mergeObject({ options: {} }, dialog), messageConfig)
-    if (!rolls?.length) return
-    const lastDamageTypes = rolls.reduce((obj, roll, index) => (roll.options.type ? { ...obj, [index]: roll.options.type } : obj), {})
-    if (!isEmpty(lastDamageTypes) && this.actor?.items.has(this.item.id)) {
-      await this.actor.items.get(this.item.id).setFlag('dnd5e', `last.${this.id}.damageType`, lastDamageTypes)
-    }
-    Hooks.callAll('dnd5e.rollDamage', rolls, { subject: this })
-    Hooks.callAll('dnd5e.rollDamageV2', rolls, { subject: this })
-    return rolls
-  }
-  delete SaveActivity.prototype.rollDamage
-  HealActivity.prototype.rollDamage = function (config = {}, dialog = {}, message = {}) {
-    return Activity.prototype.rollDamage.call(this, config, dialog, mergeObject({ 'data.type': 'healing' }, message))
   }
 }
 
@@ -245,10 +193,13 @@ async function sent(tap, what) {
 /** The face the app's next dice of `sides` show, or Math.random again. */
 const force = (who, sides, value) => who.page.evaluate(([s, v]) => { globalThis.__random ??= Math.random; Math.random = () => (v - 0.5) / s }, [sides, value])
 const unforce = who => who.page.evaluate(() => { if (globalThis.__random) Math.random = globalThis.__random })
-/** A damage card's targets: dnd5e 5's flags, or dnd5e 6's own data. */
-const targetsOf = message => (DND5E6 ? message?.system?.targets : message?.flags?.dnd5e?.targets)
-/** A damage card's kind: dnd5e 5's roll type, or dnd5e 6's message type. */
-const kindOf = message => (DND5E6 ? message?.type : message?.flags?.dnd5e?.roll?.type)
+/**
+ * A damage card's targets. dnd5e names the Gamemaster's of the moment, so a card naming none says the
+ * module took them away.
+ */
+const targetsOf = message => message?.system?.targets
+/** A damage card's kind: its message's type. */
+const kindOf = message => message?.type
 /** The badge the module puts on a message's card in Foundry, as Foundry draws a chat card. */
 const { markAppRoll } = await import(`${MODULE}/scripts/command-rolls.mjs`)
 function badgeOn(message) {
@@ -423,81 +374,9 @@ const focusedName = who => who.page.evaluate(() => {
 const GAME_WORDS = 'your Gamemaster’s game'
 // Changed on purpose (round 0.41.0 §8.4): from module 0.41.0 the hint says its choices are made as
 // it's rolled.
-const CHOOSING = CHOICES ? ' You choose a spell’s level, a weapon’s mode and its ammunition as you roll, and whether to spend what it uses.' : ''
+const CHOOSING = ' You choose a spell’s level, a weapon’s mode and its ammunition as you roll, and whether to spend what it uses.'
 const HINT = `Damage you roll goes to ${GAME_WORDS} with no attack or saving throw made there, for your Gamemaster to apply.${CHOOSING}`
 const GM_HINT = `Damage you roll goes to your game with no attack or saving throw made there, for you to apply.${CHOOSING}`
-
-if (SKEW035) {
-  // =================================================================================================
-  // 16. Module 0.35.0
-  // =================================================================================================
-  part('16. module 0.35.0')
-  const features = hello().data.features ?? {}
-  const kinds = features.rolls?.kinds ?? []
-  check(!kinds.includes('itemDamage') && !kinds.includes('recharge') && !('companions' in features),
-    `module 0.35.0's hello takes neither damage on its own nor recharges (${JSON.stringify(kinds)})`)
-  await alice.tab('Actions')
-  await chip(alice, 'Longsword attack, +6').waitFor({ timeout: 15_000 })
-  const { dialog, send, alone } = await cog(alice)
-  await send.waitFor({ timeout: 15_000 })
-  await wait(1500)
-  check(await alone.count() === 0 && !(await dialog.textContent()).includes('Damage on its own'), 'the cog has no "Damage on its own"')
-  await closeCog(alice)
-  const before = requests()
-  const longsword = chip(alice, 'Longsword damage, 1d8 + 4')
-  await longsword.click()
-  await wait(3000)
-  check(await longsword.isVisible() && requests() === before && postsBy(alice).length === 0,
-    'the longsword\'s damage chip is named as before, and rolled here only: nothing is posted')
-  check(await panelOf(alice).getByRole('button', { name: /recharge/i }).count() === 0, 'and Fire Breath\'s row has no Recharge chip')
-  for (const width of [360, 1280]) {
-    const view = await browse({ width, height: width < 1024 ? 780 : 800, path: '/characters/sheet-thorin', toasts: false })
-    await view.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
-    check(await sideways(view.page) === 0, `no horizontal scroll at ${width}`)
-    await view.view.close()
-  }
-  await finish()
-}
-
-if (SKEW040) {
-  // =================================================================================================
-  // 18. Module 0.40.0 (round 0.41.0 §8.4.1)
-  // =================================================================================================
-  part('18. module 0.40.0')
-  const rolls = hello().data.features.rolls
-  check(rolls.kinds.includes('itemDamage') && !('aloneChoices' in rolls) && !('companionPrompts' in rolls),
-    `module 0.40.0's hello takes damage on its own and says nothing of its choices (${JSON.stringify(Object.keys(rolls))})`)
-  await until(() => stored().includes('itemDamage'), 'the app to keep the kinds', 15_000)
-  const features = sql(`select array_to_string("rollFeatures", ',') from campaign where id = '${A}'`).split(',')
-  check(!features.includes('aloneChoices') && JSON.parse(hello().body ?? '{}').features?.aloneChoices === 1,
-    `the app keeps no aloneChoices, though it answers aloneChoices: 1 (${features.join(',')}; ${hello().body})`)
-  await alice.tab('Actions')
-  await chip(alice, 'Longsword attack, +6').waitFor({ timeout: 15_000 })
-  const plan = (await call(alice.page, `${API}/table`)).json?.sheet?.actions?.flatMap(section => section.actions)
-    .find(action => action.id === 'hands' && action.tableDamage)?.tableDamage
-  check(!!plan && !('choices' in plan) && !('spends' in plan), `Burning Hands' plan as 0.40.0 sends it, without choices or spends (${JSON.stringify(Object.keys(plan ?? {}))})`)
-  {
-    const { alone } = await cog(alice)
-    await alone.waitFor({ timeout: 15_000 })
-    check((await switchLook(alone)).hint === HINT, `the cog's hint without its choices: "${(await switchLook(alone)).hint}"`)
-    await flip(alone)
-    await until(async () => (await switchLook(alone)).checked, 'the switch on', 5_000)
-    await closeCog(alice)
-  }
-  const hands = chip(alice, 'Burning Hands damage, 3d6, goes to the table on its own')
-  await hands.waitFor({ timeout: 10_000 })
-  await force(alice, 6, 3)
-  const { request, made } = await sent(() => hands.click(), 'Burning Hands\' damage alone')
-  await unforce(alice)
-  const card = madeFor(request.id)
-  check(await alice.page.getByRole('dialog').count() === 0 && request.kind === 'itemDamage' && !('slot' in request.payload) && !('consume' in request.payload)
-    && made.status === 'done' && card?.rolls[0].formula === '3d6' && thorin.system.spells.spell1.value === 2,
-    `Burning Hands' chip rolls 3d6 at once: no picker, nothing named, nothing spent (${JSON.stringify(request.payload)}; ${card?.rolls[0].formula})`)
-  await paced()
-  const crafted = await call(alice.page, `${API}/rolls`, { method: 'POST', body: { kind: 'itemDamage', item: 'hands', activity: 'flames', slot: 'spell1', mode: 0, explicit: false, extras: [], dice: [{ faces: 6, results: [3, 3, 3] }] } })
-  check(crafted.status === 409 && crafted.json?.reason === 'unavailable', `a crafted itemDamage naming a slot → 409 unavailable (${crafted.status} ${crafted.text})`)
-  await finish()
-}
 
 // =================================================================================================
 // 1. Offered
@@ -585,8 +464,8 @@ let aloneTotal
   check(request.kind === 'itemDamage' && sameJson(request.payload, { kind: 'itemDamage', item: 'longsword', activity: 'swing', mode: 0, explicit: false, extras: [], dice: [{ faces: 8, results: [6] }] })
     && !request.useId, `the app sends it as damage on its own, the longsword's swing, with the d8 thrown here (${JSON.stringify(request.payload)})`)
   const card = madeFor(request.id)
-  check(made.status === 'done' && card && kindOf(card) === 'damage' && (DND5E6 || card.flags.dnd5e.messageType === 'roll'),
-    `Foundry gets dnd5e's damage card (${DND5E6 ? `type ${card?.type}` : `messageType ${card?.flags?.dnd5e?.messageType}, roll.type ${card?.flags?.dnd5e?.roll?.type}`})`)
+  check(made.status === 'done' && card && kindOf(card) === 'damage',
+    `Foundry gets dnd5e's damage card (type ${card?.type})`)
   check(same(targetsOf(card), []) && W.gm.targets.size === 1, `naming no target, though the Gamemaster has the goblin targeted (${JSON.stringify(targetsOf(card))})`)
   check(card.author?.id === 'alice' && !(card.whisper?.length) && card.flags['sending-stone']?.alone === true,
     `authored as Alice, public, flagged alone (${JSON.stringify(card.flags['sending-stone'])})`)
@@ -705,7 +584,6 @@ part('6. burning hands')
   let look = null
   const { request, made } = await sent(async () => {
     await hands.click()
-    if (!CHOICES) return
     const picker = pickerOf(alice, 'Burning Hands')
     await picker.waitFor({ timeout: 10_000 })
     await setSpend(picker, false)
@@ -713,10 +591,8 @@ part('6. burning hands')
     await picker.getByRole('button', { name: 'Roll damage' }).click()
   }, 'Burning Hands\' damage alone')
   await unforce(alice)
-  if (CHOICES) {
-    check(same(look?.rows, {}) && look.spend?.name === 'Spend a 1st-level spell slot' && !look.spend.checked && request.payload.slot === 'spell1' && !('consume' in request.payload),
-      `its chip opens the picker first: no chips with one pool of slots, "Spend a 1st-level spell slot" turned off; sent at its slot, spending nothing (${JSON.stringify({ look, payload: request.payload })})`)
-  }
+  check(same(look?.rows, {}) && look.spend?.name === 'Spend a 1st-level spell slot' && !look.spend.checked && request.payload.slot === 'spell1' && !('consume' in request.payload),
+    `its chip opens the picker first: no chips with one pool of slots, "Spend a 1st-level spell slot" turned off; sent at its slot, spending nothing (${JSON.stringify({ look, payload: request.payload })})`)
   const card = madeFor(request.id)
   check(request.kind === 'itemDamage' && request.payload.item === 'hands' && request.payload.activity === 'flames' && made.status === 'done' && kindOf(card) === 'damage',
     `Burning Hands' damage chip sends its damage alone (${JSON.stringify(request.payload)})`)
@@ -762,17 +638,14 @@ part('7. second wind')
   let look = null
   const { request, made } = await sent(async () => {
     await wind.click()
-    if (!CHOICES) return
     const picker = pickerOf(alice, 'Second Wind')
     await picker.waitFor({ timeout: 10_000 })
     await setSpend(picker, false)
     look = await pickerLook(picker)
     await picker.getByRole('button', { name: 'Roll healing' }).click()
   }, 'Second Wind\'s healing alone')
-  if (CHOICES) {
-    check(same(look?.rows, {}) && look.spend?.name === 'Spend a use of Second Wind' && !look.spend.checked && !look.buttons.includes('Roll damage') && !('consume' in request.payload),
-      `the picker first: "Spend a use of Second Wind", turned off, and "Roll healing" (${JSON.stringify(look)})`)
-  }
+  check(same(look?.rows, {}) && look.spend?.name === 'Spend a use of Second Wind' && !look.spend.checked && !look.buttons.includes('Roll damage') && !('consume' in request.payload),
+    `the picker first: "Spend a use of Second Wind", turned off, and "Roll healing" (${JSON.stringify(look)})`)
   const card = madeFor(request.id)
   check(request.kind === 'itemDamage' && made.status === 'done' && kindOf(card) === 'healing' && card.flags['sending-stone']?.alone === true,
     `"Second Wind healing, 1d10 + 5${ALONE}" makes a healing card (${kindOf(card)})`)
@@ -788,7 +661,7 @@ part('8. a kind to choose')
   await orb.waitFor()
   await orb.click()
   // Changed on purpose (round 0.41.0 §8.4): the picker first, its switch off, then the kind menu.
-  if (CHOICES) {
+  {
     const picker = pickerOf(alice, 'Chromatic Orb')
     await picker.waitFor({ timeout: 10_000 })
     await setSpend(picker, false)
@@ -1172,7 +1045,7 @@ for (const [width, height] of [[360, 780], [390, 844], [768, 1024], [1280, 800]]
 // =================================================================================================
 // 17. Choices (module 0.41.0, its contract §8.4.1; the weapons' steps from v1's §8.4.1)
 // =================================================================================================
-if (CHOICES) {
+{
   part('17. choices')
   const spells = thorin.system.spells
   const slotsOf = level => spells[`spell${level}`].value

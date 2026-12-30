@@ -1,35 +1,31 @@
 // Two encounters at once (ROADMAP item 36, module 0.51.0 and the app), end to end, in the world of
-// world-030.mjs with scenes and tokens (fvtt/token-core.mjs). Ashlands, on dnd5e 5.3.3, has one
+// world-030.mjs with scenes and tokens (fvtt/token-core.mjs). Ashlands, on dnd5e 6, has one
 // campaign, Erebor, its players' rolls and attacks on. Alice plays Thorin, with two sidekicks, each
-// an owned, linked NPC: Brakka, on the arena with him, and Pip, alone on the den. Bob plays Vex. The
-// arena's fight (Goblin 20, Thorin 15, Vex 12, Brakka 10) is under way alone first: the Combat tab
-// with no tabs, as before, at 390, 768 and 1280. Then the den's (Wolf 16, Pip 8) is begun and chosen
-// for its scene too, while the Gamemaster has the arena up. At 390: a tab for each, "Encounters",
-// Thorin's shown, the arena's panel, order and header line; no dot. The den's Next Turn: Pip's tab
-// marked with its dot, said "Pip's turn, in another encounter." in its own live region alone, the
-// bar's Combat tab and Pip's tab above the sheet marked too. The Combat tab held from the Character
-// tab ends Pip's turn in the den, the arena untouched, the toast naming it, and Undo takes it back.
-// Pip's tab chosen: its panel, End turn and the header's line; End turn moves the den alone; the
-// arrow keys, Home and End between the tabs. On a shorter phone, 390 × 560, the turn's card's
-// region starts below the turn panel's strip, under the tabs, and follows it as the Combat pane
-// scrolls and the strip sticks at its top (item 147). Both turns the seat's: the hold ends Thorin's
-// in the encounter shown. Pip's initiative, cleared in Foundry, rolled from its tab into the den
-// while the Gamemaster has the arena up (module 0.51.0), the arena untouched; its attack's picker
-// lists the Wolf, not the Goblin. Bob sees the arena alone (the owner's Q2 A); the Gamemaster at
-// Thorin's page sees both tabs; at 1280 the tabs sit in the Combat column, its line following the
-// tab chosen, and at 768 in the pane beside the rail. The den unchosen, then chosen again (item
-// 19's rule, read per scene); then ended. Screenshots to SHOTS at 390, 768 and 1280, in both
-// themes. SKEW=050: module 0.50.0, the same, but Pip's tab offers no initiative into the den, which
-// that module takes only where its Gamemaster has it up, and nothing is sent; no screenshots.
-// Synthetic characters only.
-// Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
+// an owned, linked NPC: Brakka, on the arena with him, and Pip, alone on the den. Bob plays Vex.
+// The arena's fight (Goblin 20, Thorin 15, Vex 12, Brakka 10) is under way alone first: the Combat
+// tab with no tabs, as before, at 390, 768 and 1280. Then the den's (Wolf 16, Pip 8) is begun and
+// chosen for its scene too, while the Gamemaster has the arena up. At 390: a tab for each,
+// "Encounters", Thorin's shown, the arena's panel, order and header line; no dot. The den's Next
+// Turn: Pip's tab marked with its dot, said "Pip's turn, in another encounter." in its own live
+// region alone, the bar's Combat tab and Pip's tab above the sheet marked too. The Combat tab held
+// from the Character tab ends Pip's turn in the den, the arena untouched, the toast naming it, and
+// Undo takes it back. Pip's tab chosen: its panel, End turn and the header's line; End turn moves
+// the den alone; the arrow keys, Home and End between the tabs. On a shorter phone, 390 × 560, the
+// turn's card's region starts below the turn panel's strip, under the tabs, and follows it as the
+// Combat pane scrolls and the strip sticks at its top (item 147). Both turns the seat's: the hold
+// ends Thorin's in the encounter shown. Pip's initiative, cleared in Foundry, rolled from its tab
+// into the den while the Gamemaster has the arena up (module 0.51.0), the arena untouched; its
+// attack's picker lists the Wolf, not the Goblin. Bob sees the arena alone (the owner's Q2 A); the
+// Gamemaster at Thorin's page sees both tabs; at 1280 the tabs sit in the Combat column, its line
+// following the tab chosen, and at 768 in the pane beside the rail. The den unchosen, then chosen
+// again (item 19's rule, read per scene); then ended. Screenshots to SHOTS at 390, 768 and 1280, in
+// both themes. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
+// ./fvtt/dnd5e-register.mjs.
 import {
   BASE, BOB, activeScene, browse, character, check, companion, finish, foundryWorld, launch, newCampaign, note, npc,
   part, place, postsOf, same, sceneWorld, settled, shootBoth, SHOTS, sideways, sql, startModule, until, wait,
 } from './world-030.mjs'
 
-/** Module 0.50.0, which takes initiative only into the encounter the Gamemaster has up. */
-const OLD = process.env.SKEW === '050'
 const GAME = 'https://ashlands-encounters.forge-vtt.com'
 const ADDRESS = 'ashlands-encounters.forge-vtt.com'
 const SECRET = 'erebor-encounters-51'
@@ -39,7 +35,7 @@ const { id: A, invite } = await newCampaign({ title: TITLE, address: ADDRESS, se
 await foundryWorld()
 const T = await sceneWorld()
 // A checkout's module.json carries its last release's version: the one this release stamps.
-game.modules.get('sending-stone').version = OLD ? '0.50.0' : '0.51.0'
+game.modules.get('sending-stone').version = '0.51.0'
 
 // ---- The world: Thorin and Vex, Thorin's two sidekicks, and what they fight ----
 const thorin = character({ id: 'thorin', name: 'Thorin', owners: ['alice'], mods: { dex: 2 }, hp: { value: 30, max: 40, temp: 0 } }, { ac: 18, items: [] })
@@ -51,7 +47,7 @@ game.users.get('alice').character = thorin
 game.users.get('bob').character = vex
 const goblin = npc('goblin', 'Goblin', 12, { dex: 1 })
 const wolf = npc('wolf', 'Wolf', 13, { dex: 2 })
-// As dnd5e prepares an actor's initiative (D5 data/actor/templates/attributes.mjs): its modifier.
+// As dnd5e prepares an actor's initiative (data/actor/templates/attributes.mjs): its modifier.
 const brakka = companion('brakka', 'Brakka', {
   owners: ['alice'], linked: true, ac: 14,
   npc: { spec: { mods: { dex: 1 }, hp: { value: 30, max: 30, temp: 0 } }, system: { attributes: { movement: { walk: 30, units: 'ft' }, init: { total: 1 } } } },
@@ -417,34 +413,12 @@ await until(() => heardLast() === 'fight', 'the app to hear of the arena last', 
 const initiativeRows = () => Number(sql(`select count(*) from roll_request where "campaignId" = '${A}' and kind = 'initiative'`))
 const rolledFrom = initiativeRows()
 const arenaUntouched = () => same(['cbGoblin', 'cbThorin', 'cbVex', 'cbBrakka'].map(id => fight.combatants.get(id).initiative), [20, 15, 12, 10])
-/** The next answer to a seat's poll of Pip's pane; with `test`, the next whose view passes it. */
-const pipPolled = (seat, test) => seat.page.waitForResponse(async response => {
-  if (response.request().method() !== 'GET' || !new URL(response.url()).pathname.endsWith('/companions/pip/table')) return false
-  if (!test) return true
-  const view = await response.json().catch(() => undefined)
-  return Boolean(view && test(view))
-}, { timeout: 45_000 })
 await phone.character()
 const tile = phone.page.getByRole('button', { name: /^Initiative, \+2/ }).filter({ visible: true }).first()
-if (OLD) {
-  // Module 0.50.0 takes initiative only into the encounter its Gamemaster has up, which the app can't
-  // see: so it's offered only into the fight heard of last, as v0.50.0 offered it, and Pip isn't in
-  // that one. Read once the pane has drawn a view with Pip's initiative cleared: the poll that brings
-  // it, then the next.
-  const cleared = pipPolled(phone, view => view.combat?.id === 'denfight' && view.combat.combatants.some(({ id, initiative }) => id === 'cbPip' && initiative === null))
-  await switcherTab(phone, /^Pip/).click()
-  await cleared
-  await pipPolled(phone)
-  const offered = await phone.page.getByRole('button', { name: /^Initiative, \+2, to roll for the combat/ }).filter({ visible: true }).count()
-  const plain = await phone.page.getByRole('button', { name: 'Initiative, +2', exact: true }).filter({ visible: true }).count()
-  check(offered === 0 && plain === 1,
-    `with module 0.50.0, Pip's tab above the sheet offers no initiative into the den, its own encounter: "Initiative, +2" alone (${JSON.stringify({ offered, plain })})`)
-} else {
-  await switcherTab(phone, /^Pip/).click()
-  await until(async () => (await tile.getAttribute('aria-label').catch(() => null))?.includes('to roll for the combat'), 'Pip’s Initiative tile to offer the roll', 20_000)
-    .catch(async e => { note(`tile: ${await tile.getAttribute('aria-label').catch(() => 'none')}`); throw e })
-  check(true, `Pip's tab above the sheet offers its initiative for its own encounter: "${await tile.getAttribute('aria-label')}"`)
-}
+await switcherTab(phone, /^Pip/).click()
+await until(async () => (await tile.getAttribute('aria-label').catch(() => null))?.includes('to roll for the combat'), 'Pip’s Initiative tile to offer the roll', 20_000)
+  .catch(async e => { note(`tile: ${await tile.getAttribute('aria-label').catch(() => 'none')}`); throw e })
+check(true, `Pip's tab above the sheet offers its initiative for its own encounter: "${await tile.getAttribute('aria-label')}"`)
 for (const seat of [tablet, desk]) {
   if (seat.width < 1024) await seat.character()
   await switcherTab(seat, /^Pip/).click()
@@ -461,10 +435,7 @@ if (SHOTS) {
 }
 await shots('pip', seats)
 if (SHOTS) await until(async () => (await phone.page.locator('[data-turn-toast]').count()) === 0, 'the turn\'s card gone at 390', 15_000)
-if (OLD) {
-  check(initiativeRows() === rolledFrom && denFight.combatants.get('cbPip').initiative === null && arenaUntouched(),
-    `nothing is sent to the game: no initiative asked of it, the den's Pip still unrolled, the arena's untouched (${initiativeRows() - rolledFrom} sent)`)
-} else {
+{
   await tile.click()
   await until(() => initiativeRows() > rolledFrom, 'Pip’s initiative sent', 15_000)
   const rolled = () => JSON.parse(sql(`select row_to_json(r)::text from (select id, status, "actorId", payload, result from roll_request where "campaignId" = '${A}' and kind = 'initiative' order by "createdAt" desc limit 1) r`))

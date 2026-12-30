@@ -1,25 +1,23 @@
-// Notes moved to a chapter and put in order, and the journal's "Last changed by …" counting Foundry's
-// own deletes and reorders (module 0.35.0 and the app, its contract §13.5), end to end, in the world of
-// world-030.mjs, with Foundry's journals the harness's stand-in (fvtt/journal-core.mjs). Erebor: Alice
-// runs it and plays Thorin, on a laptop (1280 × 800) and a phone (390 × 844); Bob plays Vex, on a
-// tablet (768 × 1024); the Iron Company, Alice's user its Owner and Bob's an Observer. The party
-// journal's chapter of Bob's, the Gamemaster's and a Foundry-written note, reordered by Alice with the
-// mouse, by keys and by Bob with the arrow buttons, none of it hers, the module taking it as Foundry's
-// page order; the notes in no chapter reordered, a new note and a note moved in landing last; Cancel
-// and Escape; the contents locked; the Gamemaster's drag in Foundry kept, and his deletes there named
-// on every member's journal, not the module's own writes; two members reordering at once, a note
-// added meanwhile, and a 40-note chapter dragged past the pane's end; every width, both themes.
-// SKEW=034 with MODULE=module-0.34.0: no orders in the hello, an order kept and waiting, never handed
-// over, words that say so, and Foundry's deletes not counted (step 10 alone). Synthetic characters
-// only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to
-// SHOTS.
+// Notes moved to a chapter and put in order, and the journal's "Last changed by …" counting
+// Foundry's own deletes and reorders (module 0.35.0 and the app, its contract §13.5), end to end,
+// in the world of world-030.mjs, with Foundry's journals the harness's stand-in
+// (fvtt/journal-core.mjs). Erebor: Alice runs it and plays Thorin, on a laptop (1280 × 800) and a
+// phone (390 × 844); Bob plays Vex, on a tablet (768 × 1024); the Iron Company, Alice's user its
+// Owner and Bob's an Observer. The party journal's chapter of Bob's, the Gamemaster's and a
+// Foundry-written note, reordered by Alice with the mouse, by keys and by Bob with the arrow
+// buttons, none of it hers, the module taking it as Foundry's page order; the notes in no chapter
+// reordered, a new note and a note moved in landing last; Cancel and Escape; the contents locked;
+// the Gamemaster's drag in Foundry kept, and his deletes there named on every member's journal, not
+// the module's own writes; two members reordering at once, a note added meanwhile, and a 40-note
+// chapter dragged past the pane's end; every width, both themes. Synthetic characters only. Run
+// with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  BASE, BOB, SKEW034, addPageInFoundry, books, browse, call, character, check, deleteInFoundry, dragInFoundry, finish,
+  BASE, BOB, addPageInFoundry, books, browse, call, character, check, deleteInFoundry, dragInFoundry, finish,
   foundryWorld, group, hold, journal, journalWrites, lastHello, launch, newCampaign, note, notesFormat, pagesOf, part,
   posted, postsOf, same, settled, shoot, shootBoth, sideways, sql, startModule, theme, until, wait,
 } from './world-030.mjs'
 import {
-  announced, boxOf, button, cardCounts, closeJournal, contents, contentsPane, dragRow, editorOf, header, headerLastChanged,
+  announced, boxOf, button, cardCounts, closeJournal, contents, contentsPane, dragRow, editorOf, headerLastChanged,
   journalCard, journalOf, listed, moveMenu, moveTo, notesIn, openJournal, openReorder, pickGroup, pickNote, reader,
   readerShows, readerTitle, reorder, reorderList, gripOf, said, saveOrder, writeNote,
 } from './journal-ui.mjs'
@@ -32,7 +30,7 @@ const JOURNAL = `${PARTY}’s Journal`
 await launch(GAME)
 const { id: A, invite } = await newCampaign({ title: TITLE, address: 'iron-hills.forge-vtt.com', secret: SECRET })
 await foundryWorld()
-game.modules.get('sending-stone').version = SKEW034 ? '0.34.0' : '0.35.0'
+game.modules.get('sending-stone').version = '0.35.0'
 
 // ---- The world ----
 const thorin = character({ id: 'thorin', name: 'Thorin', owners: ['alice'], mods: { str: 3, con: 2 }, hp: { value: 30, max: 38, temp: 0 } }, { ac: 16, items: [] })
@@ -130,60 +128,6 @@ const cardsAre = (dialog, titles, what, ms = 15_000) => until(async () => same(a
 
 await alice.page.getByRole('heading', { name: /^Members/ }).waitFor({ timeout: 20_000 })
 await description(alice)
-
-if (SKEW034) {
-  // =================================================================================================
-  // 10. Module 0.34.0
-  // =================================================================================================
-  part('10. module 0.34.0')
-  const features = lastHello('erebor').data.features
-  check(same(features.notes, { enabled: true, kinds: ['personal', 'party'], reason: null, journals: [] }) && await notesFormat('erebor') === null,
-    `module 0.34.0's hello says notes are kept, nothing of orders or who changed a journal (${JSON.stringify(features.notes)})`)
-  const road = await post(alice, API.gm, { role: 'chapter', title: 'Road' })
-  for (const title of ['First', 'Second', 'Third']) await post(alice, API.alice, { role: 'entry', title, body: `${title}.`, chapterId: road })
-  await noted(alice, API.alice, 'Third')
-  const dialog = await openJournal(alice.page, JOURNAL)
-  await until(async () => same(await notesIn(dialog, 'Road'), ['First', 'Second', 'Third']), 'the chapter listed', 15_000)
-  const before = foundryGroups(partyBook()).Road
-  const answer = await reorder(dialog, 'Road', ['Third', 'First', 'Second'], { by: 'buttons' })
-  const words = await saidNow(dialog, text => /^Order saved/.test(text))
-  check(answer === null && words === 'Order saved. It goes to Foundry once your Gamemaster’s game has Sending Stone 0.35.0 or later.',
-    `Alice reorders Road: "${words}"`)
-  await reader(dialog).getByText('Order waiting for the game', { exact: true }).waitFor({ timeout: 10_000 })
-  const BANNER = 'The new order is kept here for now. It reaches Foundry once your Gamemaster’s game connects with Sending Stone 0.35.0 or later.'
-  await dialog.getByText(BANNER, { exact: true }).waitFor({ timeout: 10_000 })
-  const status = header(dialog).getByText('1 waiting', { exact: true })
-  check(await status.isVisible() && same(await cards(dialog), ['Third', 'First', 'Second']),
-    `its page says "Order waiting for the game", the journal "${BANNER}", the header "1 waiting", and the order is shown at once`)
-  await shootBoth(alice, 'journal-order-skew034')
-  const rows = orderRows()
-  check(rows.length === 1 && rows[0].status === 'pending', `the order kept, waiting (${JSON.stringify(rows)})`)
-  // Several of the module's fetches go by: removals keep it fetching under dnd5e, and it's handed no order.
-  const from = postsOf('fetch').length
-  await until(() => postsOf('fetch').length >= from + 3, 'three more fetches for commands', 60_000)
-  check(handed().every(c => c.note?.op !== 'order') && same(foundryGroups(partyBook()).Road, before) && orderRows()[0].status === 'pending',
-    `no answer to the module's fetches carries an order; Foundry's Road is as it was (${JSON.stringify(before)}), the order still waiting`)
-  await writeNote(dialog, { title: 'Fourth', body: 'Still syncs.', chapter: 'Road' })
-  await noted(alice, API.alice, 'Fourth')
-  check(Boolean(pageNamed(partyBook(), 'Fourth')), 'a note made meanwhile still reaches Foundry')
-  const line = await headerLastChanged(dialog)
-  await deleteInFoundry('gm', pageNamed(partyBook(), 'First'))
-  await until(async () => !entryIn(await bookOf(alice, API.alice), 'First'), 'First gone from the view', 20_000)
-  await wait(1500)
-  check(bookRecord('party')?.changedIn !== 'foundry' && books('erebor', 'party', 'company').every(p => !('changed' in (p.data.journal ?? {}))),
-    `the Gamemaster's delete in Foundry doesn't move the line, as 0.34.0 doesn't say who changed a journal (${line} → ${await headerLastChanged(dialog)})`)
-  const first = bookRecord('party')
-  await pickNote(dialog, 'Second')
-  await button(reader(dialog), 'Delete Second').click()
-  await button(alice.page.getByRole('dialog', { name: 'Delete Second?', exact: true }), 'Delete').click()
-  await saidNow(dialog, text => text === 'Deleted.')
-  await until(() => bookRecord('party')?.changedBy === 'Thorin' && bookRecord('party').changedIn === 'app', "the app's delete recorded", 10_000)
-  await until(async () => await headerLastChanged(dialog) === 'Last changed by Thorin, just now', 'the line', 10_000)
-  const after = bookRecord('party')
-  check(!first?.changedAt || Date.parse(after.changedAt) > Date.parse(first.changedAt),
-    `an app delete does: "Last changed by Thorin, just now", the book's record moved on (${JSON.stringify(first)} → ${JSON.stringify(after)})`)
-  await finish()
-}
 
 // =================================================================================================
 // 1. Reorder by drag

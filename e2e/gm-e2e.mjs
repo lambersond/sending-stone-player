@@ -269,8 +269,12 @@ const die = (faces, values) => ({ expression: `${values.length}d${faces}`, faces
 const d20 = (formula, total, value, extra = {}) => Object.assign(new D20Roll(), { formula, total, dice: [die(20, [value])], hasAdvantage: false, hasDisadvantage: false, isCritical: false, isFumble: false, ...extra })
 const damage = (formula, total, faces, values, type) => Object.assign(new DamageRoll(), { formula, total, dice: [die(faces, values)], options: { type } })
 const by = (who, owner) => ({ speakerActor: who, speaker: { actor: who.id }, alias: who.name, author: users.get(owner), _source: { author: owner } })
-const dnd5e = (roll, item, targets = [], extra = {}) => ({ flags: { dnd5e: { messageType: 'roll', roll, item: { id: item.name, type: item.type }, targets, ...extra } }, getAssociatedItem: () => item })
-const target = { name: 'Goblin Boss', uuid: 'Actor.boss', ac: 15 }
+/** dnd5e's own message of a roll: its type, the item it's of, whom it's at and the card it's from. */
+const dnd5e = (type, item, targets = [], origin = null) => ({
+  type, getAssociatedItem: () => item,
+  system: { item: { id: item.name, name: item.name, type: item.type }, activity: null, targets, origin: origin && { id: origin }, toObject() { return { ...this, origin, toObject: undefined } } },
+})
+const target = { name: 'Goblin Boss', actor: 'Actor.boss', ac: 15 }
 
 const fight = combat('cmbt1')
 await Hooks.callAll('createCombat', fight)
@@ -283,19 +287,18 @@ await idle()
 check(take().every(p => p.status === 204), 'the fight reaches Mirkwood')
 
 const say = async msg => { await Hooks.callAll('createChatMessage', msg); await idle(); return take() }
-out = await say(message('m-attack', { ...by(bard, 'bob'), rolls: [d20('1d20 + 7', 22, 15)], ...dnd5e({ type: 'attack' }, { name: 'Black Arrow', type: 'weapon' }, [target]) }))
+out = await say(message('m-attack', { ...by(bard, 'bob'), rolls: [d20('1d20 + 7', 22, 15)], ...dnd5e('attack', { name: 'Black Arrow', type: 'weapon' }, [target]) }))
 check(out.every(p => p.status === 204), 'an attack on the Goblin Boss is sent')
-await say(message('m-damage', { ...by(bard, 'bob'), rolls: [damage('2d8 + 4', 15, 8, [6, 5], 'piercing')], ...dnd5e({ type: 'damage' }, { name: 'Black Arrow', type: 'weapon' }, [], { originatingMessage: 'm-attack' }) }))
-await say(message('m-spell', { ...by(vex, 'alice'), rolls: [d20('1d20 + 5', 9, 4)], ...dnd5e({ type: 'attack' }, { name: 'Fire Bolt', type: 'spell' }, [target]) }))
-await say(message('m-heal', { ...by(vex, 'alice'), rolls: [damage('1d8 + 3', 8, 8, [5], 'healing')], ...dnd5e({ type: 'damage' }, { name: 'Cure Wounds', type: 'spell' }, [{ name: 'Bard the Bowman', uuid: 'Actor.bard' }]) }))
-await say(message('m-boss', { ...by(boss, 'gm'), rolls: [d20('1d20 + 4', 11, 7)], ...dnd5e({ type: 'attack' }, { name: 'Scimitar', type: 'weapon' }, [{ name: 'Bard the Bowman', uuid: 'Actor.bard', ac: 14 }]) }))
-// Module 0.45.0 (the ROADMAP's item 19): a public card Mirkwood's characters said, or a combatant of
-// a fight only Mirkwood is in, as the Goblin Boss, is Mirkwood's alone, so The Lonely Mountain, none
-// of whose characters is in this fight, holds none of them, though Alice plays in both; module 0.22.0
-// (SKEW=1) sent every public card to both, as it still does.
+await say(message('m-damage', { ...by(bard, 'bob'), rolls: [damage('2d8 + 4', 15, 8, [6, 5], 'piercing')], ...dnd5e('damage', { name: 'Black Arrow', type: 'weapon' }, [], 'm-attack') }))
+await say(message('m-spell', { ...by(vex, 'alice'), rolls: [d20('1d20 + 5', 9, 4)], ...dnd5e('attack', { name: 'Fire Bolt', type: 'spell' }, [target]) }))
+await say(message('m-heal', { ...by(vex, 'alice'), rolls: [damage('1d8 + 3', 8, 8, [5], 'healing')], ...dnd5e('healing', { name: 'Cure Wounds', type: 'spell' }, [{ name: 'Bard the Bowman', actor: 'Actor.bard' }]) }))
+await say(message('m-boss', { ...by(boss, 'gm'), rolls: [d20('1d20 + 4', 11, 7)], ...dnd5e('attack', { name: 'Scimitar', type: 'weapon' }, [{ name: 'Bard the Bowman', actor: 'Actor.bard', ac: 14 }]) }))
+// Module 0.45.0 (the ROADMAP's item 19): a public card Mirkwood's characters said, or a combatant
+// of a fight only Mirkwood is in, as the Goblin Boss, is Mirkwood's alone, so The Lonely Mountain,
+// none of whose characters is in this fight, holds none of them, though Alice plays in both.
 const cardsIn = id => Number(sql(`select count(*) from chat_message where "campaignId" = '${id}' and "messageId" in ('m-attack', 'm-damage', 'm-spell', 'm-heal', 'm-boss')`))
-check(cardsIn(ids.mirkwood) === 5 && cardsIn(ids.lonely) === (process.env.SKEW ? 5 : 0),
-  `the fight's five cards, the Goblin Boss's among them, are in Mirkwood's chat, and ${process.env.SKEW ? 'in The Lonely Mountain\'s too, from module 0.22.0' : "none in The Lonely Mountain's"} (${cardsIn(ids.mirkwood)}, ${cardsIn(ids.lonely)})`)
+check(cardsIn(ids.mirkwood) === 5 && cardsIn(ids.lonely) === 0,
+  `the fight's five cards, the Goblin Boss's among them, are in Mirkwood's chat, and none in The Lonely Mountain's (${cardsIn(ids.mirkwood)}, ${cardsIn(ids.lonely)})`)
 
 await bob.getByRole('button', { name: /Combat/ }).click()
 await bob.getByRole('heading', { name: 'Your turn' }).waitFor({ timeout: 10_000 })

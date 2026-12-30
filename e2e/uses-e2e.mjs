@@ -1,89 +1,75 @@
 // Players' spells and features from the app, end to end: the real module, in a stand-in Foundry
-// with dnd5e 5.3.3's real dice classes (D20Roll, DamageRoll) and its activities ported
+// with dnd5e's real dice classes (D20Roll, DamageRoll) and its activities ported
 // (fvtt/activity5e.mjs), fetches from the production app, from a browser on the game's page. Alice
 // casts from Thorin's sheet on her phone: Fireball at 4th at two of the foes, its damage following
 // with no tap; Cure Wounds on Vex; Bless on them both; Second Wind; Chromatic Orb, its kind of
-// damage chosen in the tray; and a longsword swung two-handed. Then from her other tabs: Cure Wounds
-// from the Spells tab, Witch Bolt, which she hasn't prepared, rolled on her phone alone, Second Wind
-// from Features, and a javelin she carries, not equipped, from Inventory; then Fireball cast at its
-// highest from its damage's menu, and a longsword's damage with a die more, made d12s, from the
-// tray's. Then wands cast higher for more of their charges: Magic Missile at 2nd, a dart more, and
-// Fireball at 5th, ten d6; a wand's every level on a narrower phone, those its charges don't reach
-// greyed out; Hex, which the Gamemaster gives the flame, and its damage used from beneath it,
-// spending no charge; and a wand's last charge, out of combat; the app showing what charges each
-// has left as the game sends the sheet again. Then his old-style resources, named Second Wind
-// and Bardic Inspiration, among his favorites as those features, and used from there (#151). Last,
-// from module 0.42.1, spells prepared and unprepared from their rows' menus: Witch Bolt prepared on
-// the Spells tab and unprepared on the Actions tab with a held touch, his cleric's count of spells
-// prepared following each, Bless and back, none for a spell an item casts or a cantrip, and Witch
-// Bolt among his favorites (round 0.42.1 §P). MIDI=1 puts the stand-in Midi-QOL workflow in the
-// world (fvtt/midi-fake.mjs). SKEW=042 with MODULE=module-0.42.0, from before 0.42.1: all of it but
-// the last, the app keeping no spell slots spent nor spells prepared; then no count of his cleric's
-// prepared spells, Witch Bolt's and Bless's menus with no Prepare nor Unprepare and no word why,
-// and one posted anyway turned down. Since v0.55, in every run, the picker names the level a spell
-// is cast at, and since v0.56 says nothing beneath its lead: Bless, its count written a plain 3 in
-// Foundry, cast at 2nd level at four with a warning just left of its button, on its row, the
-// button's words on one line beside it at 320 wide too, the warning's words over the dialog at 390
-// and at 320, the game casting it at all four, or, with module 0.42.0, no fourth to tick; its count
-// 3 + @scaling again, up to 4, past it with the warning, but held there under Midi-QOL, which reads
-// it as a formula; Cure Wounds, one target, a tap at 1st and, cast at 2nd, a tick list a second can
-// be ticked on with the warning, or with module 0.42.0 the tap again; and the Wand of Magic
-// Missiles' darts ticked past their count with the warning, or, with module 0.42.0, not. And the
-// Spells tab's Show: All, reading how many spells he has, every one it lists, then Prepared on its
-// right, All chosen the first time while Witch Bolt isn't prepared, and gone once it is; since item
-// 153 a radio group, one Tab stop, Tab from the search reaching All, Right choosing Prepared and
-// Left All again, focus with each, and Tab going on past it; All counting one fewer while his Wand
-// of Fireballs isn't identified, and about as wide; Prepared hiding Witch Bolt and keeping every
-// level with slots, All still reading the same, kept after a reload with Witch Bolt never drawn, a
-// spell unprepared under it from the keyboard leaving with focus on the next, and All showing it
-// again; with module 0.42.0, which sends whether a spell is prepared too, Prepared hiding Witch
-// Bolt and All showing it. Since v0.58 (ROADMAP item 127), Wild Companion led by its Wild Shape
-// way: its Use spends one of Wild Shape's uses and no slot, its spell-slot way beneath it with a
-// Use of its own; with module 0.42.0, no Use.
+// damage chosen in the tray; and a longsword swung two-handed. Then from her other tabs: Cure
+// Wounds from the Spells tab, Witch Bolt, which she hasn't prepared, rolled on her phone alone,
+// Second Wind from Features, and a javelin she carries, not equipped, from Inventory; then Fireball
+// cast at its highest from its damage's menu, and a longsword's damage with a die more, made d12s,
+// from the tray's. Then wands cast higher for more of their charges: Magic Missile at 2nd, a dart
+// more, and Fireball at 5th, ten d6; a wand's every level on a narrower phone, those its charges
+// don't reach greyed out; Hex, which the Gamemaster gives the flame, and its damage used from
+// beneath it, spending no charge; and a wand's last charge, out of combat; the app showing what
+// charges each has left as the game sends the sheet again. Then his old-style resources, named
+// Second Wind and Bardic Inspiration, among his favorites as those features, and used from there
+// (#151). Last, from module 0.42.1, spells prepared and unprepared from their rows' menus: Witch
+// Bolt prepared on the Spells tab and unprepared on the Actions tab with a held touch, his cleric's
+// count of spells prepared following each, Bless and back, none for a spell an item casts or a
+// cantrip, and Witch Bolt among his favorites (round 0.42.1 §P). MIDI=1 puts the stand-in Midi-QOL
+// workflow in the world (fvtt/midi-fake.mjs). Since v0.55, in every run, the picker names the level
+// a spell is cast at, and since v0.56 says nothing beneath its lead: Bless, its count written a
+// plain 3 in Foundry, cast at 2nd level at four with a warning just left of its button, on its row,
+// the button's words on one line beside it at 320 wide too, the warning's words over the dialog at
+// 390 and at 320, the game casting it at all four; its count 3 + @scaling again, up to 4, past it
+// with the warning, but held there under Midi-QOL, which reads it as a formula; Cure Wounds, one
+// target, a tap at 1st and, cast at 2nd, a tick list a second can be ticked on with the warning;
+// and the Wand of Magic Missiles' darts ticked past their count with the warning. And the Spells
+// tab's Show: All, reading how many spells he has, every one it lists, then Prepared on its right,
+// All chosen the first time while Witch Bolt isn't prepared, and gone once it is; since item 153 a
+// radio group, one Tab stop, Tab from the search reaching All, Right choosing Prepared and Left All
+// again, focus with each, and Tab going on past it; All counting one fewer while his Wand of
+// Fireballs isn't identified, and about as wide; Prepared hiding Witch Bolt and keeping every level
+// with slots, All still reading the same, kept after a reload with Witch Bolt never drawn, a spell
+// unprepared under it from the keyboard leaving with focus on the next, and All showing it again.
+// Since v0.58 (ROADMAP item 127), Wild Companion led by its Wild Shape way: its Use spends one of
+// Wild Shape's uses and no slot, its spell-slot way beneath it with a Use of its own.
 // Since v0.59 (item 131), that way saying "1st-level slot or higher" beneath the row, its Use
 // opening the picker with a "Spell slot" row of his slots, his 1st preset and the levels he has none
 // of not shown; at the 3rd the game spending one 3rd and no 1st, its card scaled 2; with no 1st left,
 // the 1st not to be chosen and the 2nd preset; and at 1280 in the Table layout the same.
 // And a use restored (item 128): a touch held on Wild Companion's Use opens its row's menu, using
 // nothing, and "Restore 1 · Wild Shape" gives back the one it spent, its line in Foundry's chat and
-// the tray; held again at full, greyed "None used"; at 1280 a right-click on the row opens the same;
-// and Wild Shape spent to none from its count, that count a button whose popover restores alone.
-// With module 0.42.0 none of it: no Restore, and the count at none plain text. And (item 129) Shape
-// of the Wolf, a transformation into one set creature: its row saying the Gamemaster transforms, its
-// Use posting its card, its own use counted, greyed at none and restored from its menu, held; at
-// 1280 in the Table layout, its row saying so too and Wild Companion led by Wild Shape, as in a
-// list. Under Midi-QOL and with module 0.42.0, the transformation Foundry's, in a table too.
-// Since v0.61 (batch 20), SKEW=059 with MODULE=module-0.59.0, from before the batch: all of it, the
-// app's answers turning nothing of that module's off, Shape of the Wolf's tray naming no creature,
-// as it sends no `form`, and the app keeping none of the features module 0.61.0 says.
+// the tray; held again at full, greyed "None used"; at 1280 a right-click on the row opens the
+// same; and Wild Shape spent to none from its count, that count a button whose popover restores
+// alone. And (item 129) Shape of the Wolf, a transformation into one set creature: its row saying
+// the Gamemaster transforms, its Use posting its card, its own use counted, greyed at none and
+// restored from its menu, held; at 1280 in the Table layout, its row saying so too and Wild
+// Companion led by Wild Shape, as in a list. Under Midi-QOL it's Midi's own, with a Use, its row
+// saying nothing of the Gamemaster, in a table too.
 // Since v0.61 (item 144), Font of Magic: its row saying "Regains a spell slot", its Use opening the
 // picker with "Slot to regain", Thorin's 1st to 4th each saying what it costs, those past the
 // points left greyed and the 2nd chosen; Use giving the 2nd back for 3 points; opened again with 1
-// point left, every level greyed and nothing sent. With module 0.59.0, no such row, its Use giving
-// the 1st back as dnd5e's activity does; with module 0.42.0, none of the batch's parts.
+// point left, every level greyed and nothing sent.
 // And (item 139) Turn off Cast with no slots left, the phone's switch under Send to the table,
 // hinted, and disabled with Send off: off, Bless cast at the 2nd with no 1st left, nothing asked;
 // on, Cast asking first, focus on Back, Escape keeping the picker; with no slot left, Bless's Cast
 // and Fireball's save chip greyed, "No slots left", its damage going on its own with nothing spent,
 // Chromatic Orb's attack rolled on the phone and Spirit Guardians' save each turn sent; and the
-// Gamemaster's page of Thorin, at 1280, hinting it in his words. The switch is the app's alone: the
-// same with module 0.59.0.
+// Gamemaster's page of Thorin, at 1280, hinting it in their words.
 // And (item 174) Vine Lash, a spell of another module's kind, in a second fight: its row's Cast and
 // "Gamemaster finishes", its picker saying so, cast at the goblin with a 1st spent and its card
 // posted at it, the tray saying the Gamemaster finishes it from its card; at the Gamemaster's seat,
-// "You finish". With module 0.59.0, which offers no use of a kind it doesn't know, no Cast and
-// nothing sent.
+// "You finish".
 // And (item 175) Fireball's picker saying above its tick list that the Gamemaster can check in
-// Foundry who the area catches, and at the Gamemaster's seat that you can; with an older module,
-// nothing.
+// Foundry who the area catches, and at the Gamemaster's seat that you can.
 // Since v0.63 (item 190), what a use came to in a line under its row, the row still closed: Cure
 // Wounds', in view at 390 with no sideways scroll, its total the one on Chat's card, and gone once
 // Bless, which has its own, is cast; Bless turned down by the game, its line saying why in the
 // tray's words, its × handing focus to its name; Hex cast from the flame's opened row and then its
 // damage, nothing beneath the line moved from one to the other; Second Wind, among his favorites,
 // tapped twice in one spot in its own list at the foot of the page, used once with all of its line
-// in view; and in the Table layout a row of its own across the table. The app's alone: the same
-// with every module.
+// in view; and in the Table layout a row of its own across the table.
 // And (item 192) what can be pressed twice in one spot, looked at frame by frame, a touch a quarter
 // of a second after another: the kinds a homebrew cantrip's line offers, at 390, its roll made once
 // and no row moving until it is. And the rolls a spell keeps beneath its row, the row closed: Hex's
@@ -98,29 +84,19 @@
 // Chromatic Orb's number, once it hits, asking which kind first, as the tray does, and closed with
 // none chosen rolling nothing; the dice in its description, once it hits again, asking the same and
 // rolling the kind chosen there; and so the number of Elemental Burst, a homebrew cantrip with a
-// save. The app's alone: the same with every module.
+// save.
 // Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
-const DND5E = `${DND5E5}/module/dice`
+const DND5E = `${ROOT}/module/dice`
 const GAME = 'https://lonely-mountain.forge-vtt.com'
 const SECRET = 'ashlands-secret-123'
 const SHOTS = process.env.SHOTS
 const MIDI = !!process.env.MIDI
-/** Module 0.42.0, from before 0.42.1: no spell slots spent from the app, no spells prepared from it. */
-const SKEW042 = process.env.SKEW === '042'
-/**
- * Module 0.59.0, from before batch 20 (0.61.0): it sends no transformation's creature (`form`), no
- * slot given back (`slotBack`) and no spell of another module's kind marked, says no `gmCreatures`,
- * `asIsTargets` or `areaCheck`, and draws no Place area.
- */
-const SKEW059 = process.env.SKEW === '059'
-/** A module from before batch 20, which what the batch adds has an older branch for. */
-const OLDER = SKEW042 || SKEW059
 const cookie = await cookieFor('e2e-token')
 const check = (cond, msg) => { if (!cond) throw new Error('FAIL: ' + msg); console.log('ok -', msg) }
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -135,7 +111,7 @@ async function until(test, what, ms = 30_000) {
 const shoot = async (page, name) => {
   if (!SHOTS) return
   await page.waitForTimeout(350)
-  await page.screenshot({ path: `${SHOTS}/${name}${MIDI ? '-midi' : ''}${SKEW042 ? '-skew042' : ''}${SKEW059 ? '-skew059' : ''}.png` })
+  await page.screenshot({ path: `${SHOTS}/${name}${MIDI ? '-midi' : ''}.png` })
 }
 
 // Foundry's hooks: callAll and call run their handlers at once, as Foundry's do.
@@ -222,7 +198,7 @@ await modal.getByRole('button', { name: 'Done' }).click()
 // ---- Foundry, with dnd5e's dice, items and activities ----
 // The Gamemaster's tab is in view, so Dice So Nice would show Midi's rolls.
 globalThis.document = { hidden: false }
-const { messages } = await import('./fvtt/dice-core.mjs')
+await import('./fvtt/dice-core.mjs')
 const { default: BasicDie } = await import(`${DND5E}/basic-die.mjs`)
 const { default: BasicRoll } = await import(`${DND5E}/basic-roll.mjs`)
 const { default: D20Die } = await import(`${DND5E}/d20-die.mjs`)
@@ -268,15 +244,7 @@ Collection.prototype.getByType ??= function (type) { return this.contents.filter
 globalThis.dnd5e = {
   settings: { rulesVersion: 'modern' },
   documents: { activity: { AttackActivity, SaveActivity, DamageActivity, HealActivity } },
-  registry: {
-    messages: {
-      get(id, type) {
-        return [...messages.values()].filter(m => (m.flags?.dnd5e?.originatingMessage === id) && (m.flags?.dnd5e?.roll?.type === type))
-      },
-    },
-  },
 }
-globalThis.Item = { implementation: class { constructor(data) { Object.assign(this, data); this.system ??= {} } } }
 
 users.activeGM = user('gm', 'Gamemaster', true)
 users.get('gm').targets = new Set()
@@ -537,7 +505,7 @@ await until(() => posted.some(p => p.url.endsWith('/api/bridge/commands')), "the
 const stored = () => sql(`select "rollsEnabled", array_to_string("rollKinds", ','), "bridgePolledAt" is not null from campaign where title = 'Ashlands'`)
 await until(() => stored().includes('use'), 'the app to hear the game takes spells and features', 10_000)
 // From module 0.21.0, ending an enchantment with them; and the hello says check activities' checks
-// are made (dnd5e 5) and that more dice change only a die damage adds.
+// are made and that more dice change only a die damage adds.
 // From module 0.29.0, ending a concentration, wherever players' rolls are made; and spending
 // charges and Heroic Inspiration, wherever they may attack and cast.
 // Changed on purpose (round 0.36.0 §13.4): from module 0.36.0, ending a turn wherever players' rolls
@@ -551,26 +519,17 @@ await until(() => stored().includes('use'), 'the app to hear the game takes spel
 // Changed on purpose (item 128): from module 0.58.0, charges restored, right after a spell slot.
 // Changed on purpose (item 130): from module 0.58.0, a summoning's creatures listed, right after
 // ending an enchantment.
-if (SKEW042) {
-  check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,hitDice,formula,endConcentration,endTurn,undoEndTurn,attack,use,damage,endEnchantment,spend,inspiration,textRoll,textDamage,itemDamage,recharge|t', `with module 0.42.0 the app keeps that the game takes players' attacks, spells and features, and their damage, and no spell slots spent, spells prepared or plain rolls (${stored()})`)
-} else {
-  check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,hitDice,formula,plainRoll,endConcentration,endTurn,undoEndTurn,attack,use,damage,endEnchantment,summonCreatures,spend,inspiration,spellSlot,restore,prepare,textRoll,textDamage,itemDamage,recharge|t', `the app keeps that the game takes players' attacks, spells and features, and their damage (${stored()})`)
-}
+check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,hitDice,formula,plainRoll,endConcentration,endTurn,undoEndTurn,attack,use,damage,endEnchantment,summonCreatures,spend,inspiration,spellSlot,restore,prepare,ask,textRoll,textDamage,itemDamage,recharge|t', `the app keeps that the game takes players' attacks, spells and features, and their damage (${stored()})`)
 const features = sql(`select array_to_string("rollFeatures", ',') from campaign where title = 'Ashlands'`)
 // From module 0.22.0, wherever uses are made, it makes one at its user too, as asked.
 // Changed on purpose (round 0.41.0 §8.4): from module 0.41.0, damage on its own's choices wherever it's offered.
-// Changed on purpose (item 121): from module 0.56.0, `moreTargets`, last; module 0.42.0 says nothing of it.
+// Changed on purpose (item 121): from module 0.56.0, `moreTargets`, last.
 // Changed on purpose (item 135): from module 0.61.0, `gmCreatures`, last, kept with the rolls on or off.
 // Changed on purpose (item 174): from module 0.61.0, `asIsTargets`, last, kept with the rolls on or off.
 // Changed on purpose (item 175): from module 0.61.0, `areaCheck`, last, kept with the rolls on or off.
 // Changed on purpose (item 203): from module 0.64.0, `heldUses`, last, kept with the rolls on or off.
-// Module 0.59.0 says `moreTargets` and none of 0.61.0's three, nor `heldUses`.
-let keptFeatures = 'modifiers,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,aloneChoices'
-if (!SKEW042) keptFeatures += ',moreTargets'
-if (!OLDER) keptFeatures += ',gmCreatures,asIsTargets,areaCheck,heldUses'
-const since056 = SKEW042 ? '' : ', from 0.56.0 a use at more targets than its count'
-const since061 = OLDER ? '' : ', from 0.61.0 the creature chosen at the Gamemaster\'s seat, the player\'s targets on a use finished in Foundry, and Place area on an area use\'s card, and from 0.64.0 a use that counts on its spell being held'
-check(features === keptFeatures, `and that it takes damage a player changed, makes area attacks, makes a use at its user, and, from module 0.23.0, the Gamemaster's rolls as a character, from 0.25.0 each one's result listing its messages${since056}${since061} (${features})`)
+check(features === 'modifiers,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,aloneChoices,moreTargets,gmCreatures,asIsTargets,areaCheck,heldUses',
+  `and that it takes damage a player changed, makes area attacks, makes a use at its user, and, from module 0.23.0, the Gamemaster's rolls as a character, from 0.25.0 each one's result listing its messages, from 0.56.0 a use at more targets than its count, from 0.61.0 the creature chosen at the Gamemaster's seat, the player's targets on a use finished in Foundry, and Place area on an area use's card, and from 0.64.0 a use that counts on its spell being held (${features})`)
 
 // The Gamemaster's card says so.
 await gm.reload()
@@ -725,18 +684,14 @@ check(JSON.stringify(ticks) === JSON.stringify(['Goblin', 'Hobgoblin', 'Ogre', '
   && (await fireballPicker.getByRole('checkbox').evaluateAll(boxes => boxes.map(box => box.getAttribute('aria-checked')))).every(on => on === 'false'),
   `whoever is caught in the area is ticked, Thorin himself, as Self, last, none to start with: ${JSON.stringify(ticks)}`)
 // From module 0.61.0 (item 175), which draws Place area on the card, the picker says above its tick
-// list that the Gamemaster can check in Foundry who the area catches; an older module, nothing.
+// list that the Gamemaster can check in Foundry who the area catches.
 const areaLine = await fireballPicker.evaluate(d => {
   const line = [...d.querySelectorAll('p')].find(p => /who the area catches/.test(p.textContent))
   const first = d.querySelector('[role=checkbox], input[type=checkbox]')
   return { line: line?.textContent.trim() ?? null, before: !!line && !!first && !!(line.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING) }
 })
-if (!OLDER) {
-  check(areaLine.line === 'Your Gamemaster can check in Foundry who the area catches.' && areaLine.before,
-    `above its tick list the picker says "${areaLine.line}", before the first checkbox`)
-} else {
-  check(areaLine.line === null, `with module ${SKEW042 ? '0.42.0' : '0.59.0'}, nothing is said of who the area catches (${JSON.stringify(areaLine)})`)
-}
+check(areaLine.line === 'Your Gamemaster can check in Foundry who the area catches.' && areaLine.before,
+  `above its tick list the picker says "${areaLine.line}", before the first checkbox`)
 await castAt.getByRole('radio', { name: '4th Level, 1 slot left' }).click()
 await fireballPicker.getByRole('checkbox', { name: 'Goblin', exact: true }).click()
 await fireballPicker.getByRole('checkbox', { name: 'Hobgoblin' }).click()
@@ -772,9 +727,9 @@ if (MIDI) {
   check(hp(ogre.actor) === 40 && hp(vex) === 10, 'no one else is hurt')
   check([...users.get('gm').targets].length === 1 && users.get('gm').targets.has(ogre.token.object), "the Gamemaster's own target is theirs again")
 } else {
-  check(JSON.stringify(fireCard.flags.dnd5e.targets?.map(t => t.name)) === JSON.stringify(['Goblin', 'Hobgoblin']), 'dnd5e marks the card with its two targets')
+  check(JSON.stringify(fireCard.system.targets.map(t => t.name)) === JSON.stringify(['Goblin', 'Hobgoblin']), 'dnd5e marks the card with its two targets')
   const damageMessage = madeFor(damage.id)
-  check(damageMessage?.flags.dnd5e.originatingMessage === fireCard.id && damageMessage.rolls[0].dice[0].results.map(r => r.result).join() === fire.results.join(),
+  check(damageMessage?.system.origin?.id === fireCard.id && damageMessage.rolls[0].dice[0].results.map(r => r.result).join() === fire.results.join(),
     'dnd5e rolls its damage on the card with Alice\'s d6, for the Gamemaster to apply')
 }
 await status.getByText(`At the table: ${fireTotal}`).waitFor({ timeout: 30_000 })
@@ -829,7 +784,7 @@ if (MIDI) {
   check(hp(vex) === Math.min(30, 10 + healed), `Midi heals Vex: ${hp(vex)}`)
 } else {
   const healMessage = madeFor(damage.id)
-  check(healMessage?.flags.dnd5e.roll.type === 'healing' && healMessage.rolls[0].total === healed, 'dnd5e rolls the healing on the card')
+  check(healMessage?.type === 'healing' && healMessage.rolls[0].total === healed, 'dnd5e rolls the healing on the card')
 }
 await status.getByText(`At the table: ${healed}`).waitFor({ timeout: 30_000 })
 check(/Cure Wounds healing/.test(await status.textContent()), 'the tray shows the healing')
@@ -870,7 +825,7 @@ const blessCard = useCard(request.id)
 if (MIDI) {
   check(midi.effects.filter(e => e.effect === 'Bless').map(e => e.target).sort().join() === 'tok-thorin,tok-vex', 'Midi blesses them both')
 } else {
-  check(JSON.stringify(blessCard.flags.dnd5e.targets?.map(t => t.name)) === JSON.stringify(['Thorin', 'Vex']), "dnd5e's card targets them both, for its effect")
+  check(JSON.stringify(blessCard.system.targets.map(t => t.name)) === JSON.stringify(['Thorin', 'Vex']), "dnd5e's card targets them both, for its effect")
 }
 await status.getByText('Cast at the table').waitFor({ timeout: 30_000 })
 await wait(2500)
@@ -908,7 +863,7 @@ check(lineIs(lines, 'Bless', 'Cast at the table') && offFoot === 0,
 // Foundry has a spell take no more targets higher (a plain 3) or more (dnd5e's own 3 + @scaling).
 // From module 0.56.0 a fourth may be ticked at a plain 3, with a warning beside the button, and the
 // game casts it at all four; but not past 3 + @scaling under Midi-QOL, which holds a count it reads
-// as a formula. Module 0.42.0 takes no more than the count: no fourth to tick.
+// as a formula.
 {
   const bless = thorin.items.get('bless')
   /**
@@ -1006,11 +961,7 @@ check(lineIs(lines, 'Bless', 'Cast at the table') && offFoot === 0,
     `under the list and above the Cast row, "Only those in the encounter can be targeted.", inside the dialog at 390 and at 320 wide, nothing sideways (${JSON.stringify({ only390, only320 })})`)
   for (const name of ['Self', 'Vex', 'Goblin']) await box(name).click()
   const over3 = 'Over this spell’s limit of 3 at 2nd level.'
-  if (SKEW042) {
-    check(await box('Hobgoblin').isDisabled() && await overButton.count() === 0,
-      'with module 0.42.0, three ticked at a count of 3, no fourth can be, and nothing warns')
-    await close()
-  } else {
+  {
     const open = await box('Hobgoblin').isEnabled()
     await box('Hobgoblin').click()
     const warned = await overButton.isVisible() && await overButton.getAttribute('aria-label') === over3
@@ -1106,7 +1057,7 @@ check(lineIs(lines, 'Bless', 'Cast at the table') && offFoot === 0,
       const blessed = midi.effects.slice(effectsBefore).filter(e => e.effect === 'Bless').map(e => e.target).sort()
       check(JSON.stringify(blessed) === JSON.stringify(four), `Midi blesses all four (${JSON.stringify(blessed)})`)
     } else {
-      const named = useCard(request.id)?.flags.dnd5e.targets?.map(t => t.name).sort()
+      const named = useCard(request.id)?.system.targets.map(t => t.name).sort()
       check(JSON.stringify(named) === JSON.stringify(['Goblin', 'Hobgoblin', 'Thorin', 'Vex']), `dnd5e's card targets all four, for its effect (${JSON.stringify(named)})`)
     }
   }
@@ -1116,10 +1067,10 @@ check(lineIs(lines, 'Bless', 'Cast at the table') && offFoot === 0,
   const grown = await beneath('Tick who to target. Up to 4 at 2nd level.')
   for (const name of ['Goblin', 'Hobgoblin', 'Ogre', 'Vex']) await box(name).click()
   const over4 = 'Over this spell’s limit of 4 at 2nd level.'
-  if (MIDI || SKEW042) {
+  if (MIDI) {
     const held = await box('Self').isDisabled() && await overButton.count() === 0
     check(grown.length === 0 && held,
-      `with its count 3 + @scaling again, as dnd5e writes it, at 2nd level it says "Up to 4 at 2nd level." and nothing beneath it (${JSON.stringify(grown)}); ${MIDI ? 'Midi-QOL holds it there, reading it as a formula: ' : 'with module 0.42.0, '}no fifth can be ticked`)
+      `with its count 3 + @scaling again, as dnd5e writes it, at 2nd level it says "Up to 4 at 2nd level." and nothing beneath it (${JSON.stringify(grown)}); Midi-QOL holds it there, reading it as a formula: no fifth can be ticked`)
   } else {
     await box('Self').click()
     const warned = await overButton.getAttribute('aria-label') === over4
@@ -1139,9 +1090,8 @@ check(lineIs(lines, 'Bless', 'Cast at the table') && offFoot === 0,
 // ---- Cure Wounds cast higher (v0.55, v0.56) ----
 // A spell that takes one names the level it's cast at, as the tick list does of more. From module
 // 0.56.0, cast higher, where the game takes more, it's a tick list a second can be ticked on, with
-// the warning, the picker's live line kept in the page as the list beneath changes; with module
-// 0.42.0, the tap at every level. Its count of 1 is a plain number, no formula to Midi-QOL, which
-// holds it no more than without it.
+// the warning, the picker's live line kept in the page as the list beneath changes. Its count of 1
+// is a plain number, no formula to Midi-QOL, which holds it no more than without it.
 {
   const castAt = curePicker.getByRole('radiogroup', { name: 'Cast at' })
   const tapAt = level => curePicker.getByText(`Choose who to cast it at. Up to 1 at ${level} level.`, { exact: true })
@@ -1154,12 +1104,7 @@ check(lineIs(lines, 'Bless', 'Cast at the table') && offFoot === 0,
   check(first && await boxes() === 0,
     'Cure Wounds, one target, at 1st: the picker says "Choose who to cast it at. Up to 1 at 1st level." and offers the tap, no box to tick')
   await castAt.getByRole('radio', { name: /^2nd Level/ }).click()
-  if (SKEW042) {
-    const second = await seen(tapAt('2nd'))
-    await shoot(page, 'phone-cure-second')
-    check(second && await boxes() === 0,
-      'with module 0.42.0, cast at 2nd it says "Choose who to cast it at. Up to 1 at 2nd level.", the tap again')
-  } else {
+  {
     const ticks = await seen(tickAt2)
     const chip = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? '')
     check(ticks && chip.startsWith('2nd Level') && await curePicker.isVisible(),
@@ -1213,7 +1158,7 @@ check(request.kind === 'formula' && request.payload.item === 'omen' && request.p
   && request.payload.dice.length === 1 && request.payload.dice[0].faces === 4 && made.status === 'done',
   `the app sends its d4, and the game rolls it (${JSON.stringify(request.payload)})`)
 const omenRoll = madeFor(request.id)
-check(omenRoll?.rolls[0].dice[0].results[0].result === omened && omenRoll.rolls[0].total === omened + 3 && omenRoll.flags.dnd5e.targets?.length === 0,
+check(omenRoll?.rolls[0].dice[0].results[0].result === omened && omenRoll.rolls[0].total === omened + 3 && omenRoll.system.targets.length === 0,
   `with Alice's ${omened}, for ${omenRoll?.rolls[0].total}, naming none of the Gamemaster's targets`)
 await status.getByText(`At the table: ${omened + 3}`).waitFor({ timeout: 30_000 })
 check(/Fey Omen: Omen1d4 \(\d\) \+3/.test(await status.textContent()), `the tray shows it: "${await status.textContent()}"`)
@@ -1434,7 +1379,7 @@ check(await panel.getByRole('button', { name: /^Bardic Flame/, expanded: false }
 const casts = await sent(() => reactionsBox.getByRole('button', { name: 'Cast Bardic Flame (Shield)' }).click(), 'Shield, from the flame')
 check(casts.request.kind === 'use' && casts.request.payload.item === 'flame' && casts.request.payload.activity === 'castShield' && casts.made.status === 'done',
   `Shield is cast from the flame by its Cast activity, and made in the game (${JSON.stringify(casts.request.payload)})`)
-check(thorin.items.get('flame').system.uses.spent === 1 && useCard(casts.request.id)?.flags.dnd5e.item.id === 'flameShield',
+check(thorin.items.get('flame').system.uses.spent === 1 && useCard(casts.request.id)?.system.item.id === 'flameShield',
   "the game spends a charge of the flame's, no spell slot, and posts the spell's card")
 await panel.getByRole('region', { name: 'Actions', exact: true }).getByRole('button', { name: /^Bardic Flame/, expanded: false }).click()
 const flameOthers = await panel.getByRole('list', { name: 'Bardic Flame: its other activities' }).getByRole('listitem').allTextContents()
@@ -1492,16 +1437,13 @@ check(same(mmChips, [
   ['2nd · 2 charges', '2nd Level, 2 charges', 'false', true],
   ['3rd · 3 charges', '3rd Level, 3 charges', 'false', true],
 ]), `it's cast at 1st for a charge, unless 2nd or 3rd is chosen, for a charge more each: ${JSON.stringify(mmChips)}`)
-// Three darts at 1st: a fourth target can be ticked from module 0.56.0, with a warning; with
-// module 0.42.0, not. Under Midi-QOL as without it: the darts' 2 + @item.level is written on the
-// copy's activity, not overriding the spell's target, where Midi reads no formula (Bless is the
-// count it holds).
+// Three darts at 1st: a fourth target can be ticked from module 0.56.0, with a warning. Under
+// Midi-QOL as without it: the darts' 2 + @item.level is written on the copy's activity, not
+// overriding the spell's target, where Midi reads no formula (Bless is the count it holds).
 await mmPicker.getByText('Tick who to target. Up to 3 at 1st level.').waitFor()
 for (const name of ['Goblin', 'Hobgoblin', 'Ogre']) await mmPicker.getByRole('checkbox', { name, exact: true }).click()
 const mmOver = mmPicker.getByRole('button', { name: /^Over/ })
-if (SKEW042) {
-  check(await mmPicker.getByRole('checkbox', { name: /^Vex/ }).isDisabled(), 'at 1st, its three darts are at three of them, and no more can be ticked')
-} else {
+{
   const open = await mmPicker.getByRole('checkbox', { name: /^Vex/ }).isEnabled()
   await mmPicker.getByRole('checkbox', { name: /^Vex/ }).click()
   const warned = await mmOver.getAttribute('aria-label')
@@ -1514,18 +1456,18 @@ await mmPicker.getByText('Tick who to target. Up to 4 at 2nd level.').waitFor()
 await mmPicker.getByRole('checkbox', { name: /^Vex/ }).click()
 const mmBoxes = await mmPicker.getByRole('checkbox').evaluateAll(boxes => boxes.map(b => [b.textContent, b.getAttribute('aria-checked'), b.disabled]))
 // From module 0.22.0 Thorin himself is offered too, as Self, last: with four ticked, he can be
-// ticked past them from module 0.56.0, though he isn't; with module 0.42.0, none is left for him.
+// ticked past them from module 0.56.0, though he isn't.
 check(same(mmBoxes.map(([name]) => name), ['Goblin', 'Hobgoblin', 'Ogre', 'Vex, Ally', 'Self, You'])
-  && mmBoxes.slice(0, 4).every(([, ticked]) => ticked === 'true') && mmBoxes[4][1] === 'false' && mmBoxes[4][2] === SKEW042
+  && mmBoxes.slice(0, 4).every(([, ticked]) => ticked === 'true') && mmBoxes[4][1] === 'false' && !mmBoxes[4][2]
   && await mmOver.count() === 0,
-  `at 2nd, a fourth dart: all four of them ticked, and Self, last, not ticked, ${SKEW042 ? "and can't be" : 'though he can be'}, and nothing warns (${JSON.stringify(mmBoxes)})`)
+  `at 2nd, a fourth dart: all four of them ticked, and Self, last, not ticked, though he can be, and nothing warns (${JSON.stringify(mmBoxes)})`)
 await shoot(page, 'phone-wand-levels')
 ;({ request, made } = await sent(() => mmPicker.getByRole('button', { name: 'Cast at 4 targets' }).click(), 'Magic Missile at 2nd'))
 check(request.kind === 'use' && request.payload.item === 'mmWand' && request.payload.activity === 'castMm' && request.payload.slot === 'spell2'
   && same(request.payload.targets.map(t => t.combatantId).sort(), ['cbGob', 'cbHob', 'cbOgre', 'cbVex']) && request.payload.dice.length === 0,
   `the app casts it from the wand at 2nd, at the four of them (${JSON.stringify(request.payload)})`)
 const mmCard = useCard(request.id)
-check(made.status === 'done' && spentOf('mmWand') === 2 && mmCard?.system.scaling === 1 && mmCard.flags.dnd5e.item.id === 'mm',
+check(made.status === 'done' && spentOf('mmWand') === 2 && mmCard?.system.scaling === 1 && mmCard.system.item.id === 'mm',
   `the game casts it a level higher, as dnd5e's card says (scaling ${mmCard?.system.scaling}), spending two of the wand's charges (${spentOf('mmWand')} spent)`)
 damage = await followed(request.id, "the darts' damage")
 const darts = damage.payload.dice[0]
@@ -1542,7 +1484,7 @@ check(await chargesShown(mmRow) === '5 of 7' && await factText(usesFact(mmRow)) 
   && /1–3 charges$/.test(await mmRow.textContent()),
   `once the game sends Thorin's sheet again, the app shows the wand with two charges fewer, five of seven, and opened, says so on the phone: "${await factText(usesFact(mmRow))}"`)
 // Changed on purpose (item 128): from module 0.58.0, which takes charges restored too, named for both.
-check(await usesFact(mmRow).getByRole('button', { name: `${SKEW042 ? 'Spend' : 'Spend or restore'} Wand of Magic Missiles: 5 of 7 left` }).isVisible(),
+check(await usesFact(mmRow).getByRole('button', { name: 'Spend or restore Wand of Magic Missiles: 5 of 7 left' }).isVisible(),
   'and, its count folded away beside the cast, offers to spend them there (module 0.29.0)')
 await usesFact(mmRow).scrollIntoViewIfNeeded()
 await shoot(page, 'phone-wand-charges')
@@ -1651,7 +1593,7 @@ check(await hexPicker.getByRole('radiogroup').count() === 0, "it's cast at its o
 check(request.payload.item === 'flame' && request.payload.activity === 'castHex' && request.payload.slot === null
   && same(request.payload.targets.map(t => t.combatantId), ['cbGob']) && made.status === 'done',
   `the app casts Hex from the flame at the goblin (${JSON.stringify(request.payload)})`)
-check(spentOf('flame') === 2 && useCard(request.id)?.flags.dnd5e.item.id === 'hex', "the game spends a charge of the flame's, and posts Hex's card")
+check(spentOf('flame') === 2 && useCard(request.id)?.system.item.id === 'hex', "the game spends a charge of the flame's, and posts Hex's card")
 await chargesBecome(hexRow, '8 of 10', 'the app to show the charge the flame spent')
 check(await factText(usesFact(hexRow)) === '8 of 10 left', `the app shows the flame with a charge fewer, eight of ten: "${await factText(usesFact(hexRow))}"`)
 // What came of it is said under the flame's name (v0.63, item 190), the row open: how far below the
@@ -1887,9 +1829,8 @@ const hold = async (locator, ms) => {
 // and unprepared on the Actions tab with a held touch; Bless, drawn otherwise once unprepared, goes
 // and comes back; a spell an item casts and a cantrip offer neither; the app turns down one posted
 // anyway; and Witch Bolt is prepared and unprepared among his favorites. Witch Bolt is left
-// unprepared, Bless prepared and his favorites as they were. With module 0.42.0, none of it is
-// offered, and the part ends early (`break preparing`), the rest of the suite to follow.
-preparing: {
+// unprepared, Bless prepared and his favorites as they were.
+{
   const PLAIN = { mode: 0, explicit: false, extras: [], dice: [] }
   /** As Postgres keeps JSON: each object's keys in its own order, so compared sorted. */
   const sorted = value => (Array.isArray(value) ? value.map(sorted)
@@ -1994,10 +1935,10 @@ preparing: {
     return { page: root.scrollWidth - root.clientWidth, scroller: scroller.scrollWidth - scroller.clientWidth, past: tab.getBoundingClientRect().right - innerWidth }
   })
 
-  // dnd5e counts a class's prepared spells as it prepares the character (D5 data/item/spell.mjs:
-  // 225-229, :468-473): each of its leveled spells cast in a way that prepares, prepared, and never
-  // a copy an item casts. Thorin's are all his cleric's, which may prepare ten (its formula, 7th
-  // level and Wisdom +3), as dnd5e's sheet shows it: "Prepared 5 / 10".
+  // dnd5e counts a class's prepared spells as it prepares the character (data/item/spell.mjs): each
+  // of its leveled spells cast in a way that prepares, prepared, and never a copy an item casts.
+  // Thorin's are all his cleric's, which may prepare ten (its formula, 7th level and Wisdom +3), as
+  // dnd5e's sheet shows it: "Prepared 5 / 10".
   const PREPARE_MAX = 10
   const counted = () => [...thorin.items.values()].filter(item => (item.type === 'spell') && !item.getFlag('dnd5e', 'cachedFor')
     && (item.system.level > 0) && (item.system.prepared === 1) && CONFIG.DND5E.spellcasting[item.system.method]?.prepares).length
@@ -2013,54 +1954,6 @@ preparing: {
    * favorites' rows are in their own boxes, and an open row holds no section.
    */
   const spellRows = () => panel.locator('section[aria-labelledby] > ul:not([aria-label]) > li')
-
-  if (SKEW042) {
-    // Module 0.42.0 sends no count of a class's prepared spells, and takes no spell prepared or
-    // unprepared: the Spells tab shows no count, and the menus offer neither, saying nothing of it.
-    await page.getByRole('tab', { name: 'Spells' }).click()
-    const level1 = panel.getByRole('region', { name: '1st Level', exact: true })
-    await level1.waitFor()
-    thorin.spellcastingClasses.cleric.spellcasting.preparation = { get value() { return counted() }, max: PREPARE_MAX }
-    await Hooks.callAll('updateActor', thorin, { system: {} }, {}, 'gm')
-    await wait(7_000)
-    const uncounted = await preparedFact()
-    check(uncounted === null && counted() === 5, `with module 0.42.0 the Spells tab shows no count of his cleric's prepared spells, though dnd5e counts 5 of 10 (${JSON.stringify(uncounted)})`)
-    const oldMenu = async (anchor, name, shot) => {
-      const menu = await menuFor(anchor, name)
-      // All it says: its title, the spell's name, and its items.
-      const look = { ...(await menuLook(menu)), text: (await menu.textContent()).replace(/\s+/g, ' ').trim() }
-      if (shot) await shoot(page, shot)
-      await page.keyboard.press('Escape')
-      await menu.waitFor({ state: 'hidden' }).catch(() => {})
-      return look
-    }
-    const witchMenu = await oldMenu(anchorOf('Witch Bolt', level1), 'Witch Bolt', 'phone-prepare-menu')
-    const blessMenu = await oldMenu(anchorOf('Bless', level1), 'Bless')
-    const favoritesOnly = (look, name) => same(look.items, ['Add to favorites']) && same(look.disabled, [false]) && look.text === `${name}Add to favorites`
-    check(favoritesOnly(witchMenu, 'Witch Bolt') && favoritesOnly(blessMenu, 'Bless'),
-      `Witch Bolt, not prepared, and Bless, prepared, each open a menu of Add to favorites alone: no Prepare, no Unprepare, and no word why (${JSON.stringify({ witchMenu, blessMenu })})`)
-    await paced()
-    const postedBefore = requests()
-    const refused = await page.evaluate(async body => {
-      const response = await fetch('/api/characters/sheet-thorin/rolls', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      let json = null
-      try { json = JSON.parse(await response.text()) } catch {}
-      return { status: response.status, json }
-    }, { kind: 'prepare', prepare: { op: 'prepare', id: 'witch' }, ...PLAIN })
-    check(refused.status === 409 && refused.json?.reason === 'unavailable' && requests() === postedBefore && preparedIn('witch') === 0,
-      `Witch Bolt's prepare posted anyway is turned down, ${refused.status} ${refused.json?.reason}, nothing kept, and it stays unprepared`)
-    // Module 0.42.0 sends whether a spell is prepared too (v0.55): Prepared hides Witch Bolt.
-    await showPrepared.click()
-    await until(async () => (await anchorOf('Witch Bolt', level1).count()) === 0, 'Prepared to hide Witch Bolt', 10_000).catch(() => {})
-    const hid = await anchorOf('Witch Bolt', level1).count() === 0 && await anchorOf('Bless', level1).count() === 1
-    await showAll.click()
-    await anchorOf('Witch Bolt', level1).waitFor({ timeout: 10_000 }).catch(() => {})
-    check(hid && await anchorOf('Witch Bolt', level1).count() === 1,
-      'with module 0.42.0 too, Show: Prepared hides Witch Bolt, not prepared, keeping Bless, and All shows it again')
-    // Changed on purpose (v0.58): what follows, Wild Companion and a use restored, runs with module
-    // 0.42.0 too.
-    break preparing
-  }
 
   // 1. The Spells tab: Witch Bolt, which he hasn't prepared, says so in words; his cleric's count.
   await page.getByRole('tab', { name: 'Spells' }).click()
@@ -2373,7 +2266,6 @@ preparing: {
 }
 
 // ---- Wild Companion, led by the way that spends a use (v0.58, ROADMAP item 127) ----
-// A module before 0.54.0 casts no summon: both ways are Foundry's, and the row is as it was.
 await page.getByRole('tab', { name: 'Actions' }).click()
 const companionRow = panel.getByRole('button', { name: /^Wild Companion\b/ }).first()
 const companionUse = panel.getByRole('button', { name: 'Use Wild Companion (Summon with Wild Shape)', exact: true })
@@ -2401,7 +2293,7 @@ async function openCompanionPicker(use) {
   await picker.waitFor({ timeout: 10_000 })
   return picker
 }
-if (!SKEW042) {
+{
   await companionUse.waitFor({ timeout: 20_000 })
   await companionRow.evaluate(el => el.scrollIntoView({ block: 'center' }))
   check(/Summon with Wild Shape/.test(await companionRow.textContent()) && /1 more/.test(await companionRow.textContent()),
@@ -2462,10 +2354,6 @@ if (!SKEW042) {
   await noFirst.waitFor({ state: 'hidden' })
   await setCompanionSlots(slotsHad)
   await companionRow.click()
-} else {
-  await companionRow.waitFor({ timeout: 20_000 })
-  check(await panel.getByRole('button', { name: /^Use Wild Companion\b/ }).count() === 0 && /Used in Foundry/.test(await companionRow.textContent()),
-    `with module 0.42.0, Wild Companion has no Use of either way, its row saying "Used in Foundry" (${await companionRow.textContent()})`)
 }
 
 // ---- A use restored (v0.58, ROADMAP item 128) ----
@@ -2473,12 +2361,12 @@ if (!SKEW042) {
 // Companion's Use opens it, using nothing, and "Restore 1 · Wild Shape" gives back the one it spent,
 // from the count shown, with a line in Foundry's chat; then, at full, it's greyed. Wide, a
 // right-click on the row opens the same. Wild Shape spent to none, its count is a button whose
-// popover restores alone. Module 0.42.0 offers no Restore, and its count at none stays text.
+// popover restores alone.
 {
   const wildShapeCount = () => panel.getByRole('button', { name: /Wild Shape: \d of 2 left$/ })
   const restoreItem = menu => menu.getByRole('menuitem', { name: /^Restore 1 · Wild Shape/ })
   const lastLine = () => game.messages.contents.at(-1)?.content ?? ''
-  if (!SKEW042) {
+  {
     await companionUse.evaluate(el => el.scrollIntoView({ block: 'center' }))
     const before = requests()
     await hold(companionUse, 600)
@@ -2541,7 +2429,7 @@ if (!SKEW042) {
   await spending.getByRole('button', { name: 'One more' }).click()
   const spentAll = await sent(() => spending.getByRole('button', { name: 'Spend 2', exact: true }).click(), 'Wild Shape spent to none')
   check(spentAll.made.status === 'done' && wildShapeLeft() === 0, `Wild Shape spent from its count, none left (${JSON.stringify(spentAll.made.result)})`)
-  if (!SKEW042) {
+  {
     const none = panel.getByRole('button', { name: 'Restore Wild Shape: 0 of 2 left', exact: true })
     await none.waitFor({ timeout: 20_000 })
     await none.click()
@@ -2554,31 +2442,13 @@ if (!SKEW042) {
     const fromNone = await sent(() => alone.getByRole('button', { name: 'Restore 1', exact: true }).click(), 'one of Wild Shape restored from its count')
     check(fromNone.request.payload.kind === 'restore' && fromNone.request.payload.from === 0 && fromNone.made.status === 'done' && wildShapeLeft() === 1,
       `"Restore 1" there restores one, from none (${JSON.stringify(fromNone.request.payload)})`)
-  } else {
-    await until(async () => (await panel.getByText('0/2', { exact: true }).count()) > 0, 'the sheet to show none left', 20_000)
-    check(await panel.getByRole('button', { name: /Wild Shape: 0 of 2 left$/ }).count() === 0,
-      'with module 0.42.0, at none Wild Shape\'s count is text, with no Restore')
-    const offered = await (async () => {
-      await page.getByRole('tab', { name: 'Actions' }).click()
-      await companionRow.evaluate(el => el.scrollIntoView({ block: 'center' }))
-      const box = await companionRow.boundingBox()
-      await companionRow.click({ button: 'right', position: { x: Math.min(30, box.width / 2), y: Math.min(box.height / 2, 14) } })
-      await wait(600)
-      const menu = page.getByRole('menu')
-      if (!(await menu.count())) return []
-      const { items } = await menuLook(menu.first())
-      await page.keyboard.press('Escape')
-      return items
-    })()
-    check(!offered.some(item => item.startsWith('Restore')), `nor does Wild Companion's row offer one (${JSON.stringify(offered)})`)
   }
 }
 
 // ---- A transformation finished in Foundry (v0.58, ROADMAP item 129) ----
 // From module 0.58.0, to an app that reads them, a transformation into one set creature is used from
 // here as it is: its row says the Gamemaster transforms, its Use posts its card, flagged with the
-// Wolf, and nothing is transformed; the Gamemaster presses Transform on it in Foundry. With module
-// 0.42.0 it's Foundry's, as before, with no Use.
+// Wolf, and nothing is transformed; the Gamemaster presses Transform on it in Foundry.
 // Changed on purpose (module 0.59.0, item 132): under Midi-QOL it's Midi's own, cast from here and
 // transformed as it's cast: a Use, its row saying nothing of the Gamemaster.
 {
@@ -2587,7 +2457,7 @@ if (!SKEW042) {
   await wolfRow.waitFor({ timeout: 20_000 })
   await wolfRow.evaluate(el => el.scrollIntoView({ block: 'center' }))
   const wolfUse = panel.getByRole('button', { name: 'Use Shape of the Wolf', exact: true })
-  if (!MIDI && !SKEW042) {
+  if (!MIDI) {
     await wolfUse.waitFor({ timeout: 20_000 })
     check(/Gamemaster transforms/.test(await wolfRow.textContent()) && !/Used in Foundry/.test(await wolfRow.textContent()),
       `Shape of the Wolf's row says "Gamemaster transforms", with a Use (${await wolfRow.textContent()})`)
@@ -2601,11 +2471,10 @@ if (!SKEW042) {
       && thorin.items.get('shapeOfTheWolf0').system.uses.spent === spentBefore + 1 && thorin.name === 'Thorin',
       `its Use posts its card, flagged with the Wolf, spends its use, and transforms no one (${JSON.stringify(used.made.result?.use)})`)
     // Changed on purpose (module 0.61.0, item 150): the sheet names the creature it turns into
-    // (`form`), so the tray says it. Module 0.59.0 sends no `form`: the tray says it as before.
-    const wolfTray = SKEW059 ? 'Used at the table · your Gamemaster transforms from its card in Foundry'
-      : 'Used at the table · your Gamemaster transforms the targets into a Wolf from its card in Foundry'
+    // (`form`), so the tray says it.
+    const wolfTray = 'Used at the table · your Gamemaster transforms the targets into a Wolf from its card in Foundry'
     await status.getByText(wolfTray).waitFor({ timeout: 15_000 })
-    check(true, `the tray says the Gamemaster transforms ${SKEW059 ? 'from its card, naming no creature, with module 0.59.0' : 'the targets into a Wolf'}: "${await status.textContent()}"`)
+    check(true, `the tray says the Gamemaster transforms the targets into a Wolf: "${await status.textContent()}"`)
     // Its own use counted on its row, as dnd5e prepares its "1", and restored from its menu, held.
     await until(async () => /0\/1/.test(await wolfRow.evaluate(el => el.closest('li')?.textContent ?? '')), 'the sheet to show its use spent', 20_000)
     const beforeNone = requests()
@@ -2624,17 +2493,13 @@ if (!SKEW042) {
       `its use counted, 0 of 1 once used, and "Restore 1 · Shape of the Wolf" gives it back, from 0 (${JSON.stringify(back.request.payload)})`)
     await until(async () => (await wolfUse.getAttribute('aria-disabled')) === null, 'its Use to be offered again', 20_000)
     check(true, 'restored, its Use is offered again')
-  } else if (MIDI) {
+  } else {
     await wolfUse.waitFor({ timeout: 20_000 }).catch(() => {})
     const said = await wolfRow.textContent()
     const sheet = JSON.parse(sql(`select coalesce(s.data::text, 'null') from actor_sheet s join campaign c on c.id = s."campaignId" where c.title = 'Ashlands' and s."actorId" = 'thorin'`) || 'null')
     const listed = (sheet?.actions ?? []).flatMap(section => section.actions ?? []).find(action => action.id === 'shapeOfTheWolf0')
     check(await wolfUse.count() === 1 && !/Gamemaster transforms|Used in Foundry/.test(said),
       `under Midi-QOL, Shape of the Wolf has a Use, its row saying nothing of the Gamemaster or Foundry (${said}; ${JSON.stringify(listed?.activity ?? null)})`)
-  } else {
-    const said = await wolfRow.textContent()
-    check(!/Gamemaster transforms/.test(said) && await panel.getByRole('button', { name: /^Use Shape of the Wolf\b/ }).count() === 0,
-      `with module 0.42.0, Shape of the Wolf is Foundry's, as before: no Use, nothing said of the Gamemaster (${said})`)
   }
 }
 
@@ -2776,7 +2641,7 @@ async function againTwice(name) {
 const isTwice = ({ rolls, places, line }, item, slot, dice, slots) => same(rolls, [1, 2].map(() => ['itemDamage', 'done', item, slot, null, dice]))
   && places.length === 1 && places[0] !== 'null' && line?.open === false && same(companionSlots(), slots)
 const { beginConcentrating } = thorin
-if (!OLDER) {
+{
   // Each concentration's id as Foundry makes one, letters and digits, which the app takes an effect's
   // to be: the stand-in's own (activity5e.mjs's equip) has hyphens.
   thorin.beginConcentrating = async (...args) => {
@@ -2876,29 +2741,23 @@ if (!OLDER) {
   const rowText = name => table.getByRole('button', { name: new RegExp(`^${name}\\b`) }).first().textContent()
   const wolfSays = await rowText('Shape of the Wolf')
   const companionSays = await rowText('Wild Companion')
-  if (!MIDI && !SKEW042) {
+  if (!MIDI) {
     check(/Gamemaster transforms/.test(wolfSays) && !/Used in Foundry/.test(wolfSays),
       `in a table at 1280, Shape of the Wolf's row says "Gamemaster transforms" (${wolfSays})`)
-  } else if (MIDI) {
+  } else {
     // Changed on purpose (module 0.59.0, item 132): Midi-QOL's own, with a Use, as its list row.
     check(!/Gamemaster transforms|Used in Foundry/.test(wolfSays)
       && await table.getByRole('button', { name: 'Use Shape of the Wolf', exact: true }).count() === 1,
       `under Midi-QOL, in a table Shape of the Wolf has a Use, as its list row, saying nothing of the Gamemaster or Foundry (${wolfSays})`)
-  } else {
-    check(!/Gamemaster transforms/.test(wolfSays), `in a table, Shape of the Wolf's row says nothing of the Gamemaster, as its list row (${wolfSays})`)
   }
-  if (!SKEW042) {
-    check(/Summon with Wild Shape/.test(companionSays) && /1 more/.test(companionSays)
-      && await table.getByRole('button', { name: 'Use Wild Companion (Summon with Wild Shape)', exact: true }).count() === 1,
-      `in a table, Wild Companion's row is led by "Summon with Wild Shape", its Use that way's (${companionSays})`)
-  } else {
-    check(/Used in Foundry/.test(companionSays), `with module 0.42.0, in a table Wild Companion's row says "Used in Foundry", as its list row (${companionSays})`)
-  }
+  check(/Summon with Wild Shape/.test(companionSays) && /1 more/.test(companionSays)
+    && await table.getByRole('button', { name: 'Use Wild Companion (Summon with Wild Shape)', exact: true }).count() === 1,
+    `in a table, Wild Companion's row is led by "Summon with Wild Shape", its Use that way's (${companionSays})`)
   await table.getByRole('button', { name: /^Shape of the Wolf\b/ }).first().evaluate(el => el.scrollIntoView({ block: 'center' }))
   await shoot(page, 'wide-table-layout')
   // Opened, Wild Companion's slot way, in a row of its own beneath it, says what it spends, and its
   // Use opens the picker with "Spell slot", as in a list (v0.59, item 131).
-  if (!SKEW042) {
+  {
     await table.getByRole('button', { name: /^Wild Companion\b/ }).first().click()
     const slotWayRow = table.getByRole('row').filter({ has: companionSlotUse(page) })
     await slotWayRow.waitFor({ timeout: 10_000 })
@@ -2930,7 +2789,7 @@ if (!OLDER) {
     `in a table, a row of its own beneath Cure Wounds', the table's whole width, says what it came to (${JSON.stringify([lines, across])})`)
   await shoot(page, 'wide-table-row-line')
   // Falling Stars, still held, there too; and gone from its row as its concentration ends in Foundry.
-  if (!OLDER) {
+  {
     const again = againOf('Falling Stars')
     await again.evaluate(el => el.scrollIntoView({ block: 'center' }))
     await wait(300)
@@ -2953,9 +2812,8 @@ if (!OLDER) {
 
 
 // ---- Batch 20's sections (v0.61): the phone back at 390, its Actions tab a list again ----
-// Last, so that their items and slots touch no earlier check. Module 0.42.0 spends no slot from the
-// app: they're skipped with it.
-if (!SKEW042) {
+// Last, so that their items and slots touch no earlier check.
+{
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   const settings = page.getByRole('dialog', { name: 'Settings' })
   await settings.waitFor()
@@ -2972,9 +2830,8 @@ if (!SKEW042) {
 // for the stand-in's rolls, which take no floor() outside brackets (feature-slots.mjs), to the same
 // 2, 3, 5 and 6 at the 1st to the 4th, where Thorin's slots end. From module 0.61.0 its row says
 // "Regains a spell slot" and its Use opens the picker with "Slot to regain", the levels it may give
-// back and what each costs, the 2nd chosen, the lowest with a slot used; module 0.59.0 sends no
-// `slotBack`, and its Use gives the 1st back as dnd5e's activity does, full or not, for 2 points.
-if (!SKEW042) {
+// back and what each costs, the 2nd chosen, the lowest with a slot used.
+{
   const FONT_POINTS = '1 + @scaling + min(@scaling, 3) - min(@scaling, 2)'
   thorin.items.set('fontOfMagic', new Item5e(thorin, {
     id: 'fontOfMagic', name: 'Font of Magic', type: 'feat', system: { properties: [], uses: { max: 5, spent: 1, recovery: [{ period: 'lr' }] } },
@@ -2995,7 +2852,7 @@ if (!SKEW042) {
   const fontPicker = page.getByRole('dialog', { name: /^Font of Magic\b/ })
   const regain = fontPicker.getByRole('radiogroup', { name: 'Slot to regain' })
   const pointsLeft = () => 5 - thorin.items.get('fontOfMagic').system.uses.spent
-  if (!SKEW059) {
+  {
     check(/Regains a spell slot/.test(fontSays), `Font of Magic's row says "Regains a spell slot" (${fontSays})`)
     await fontUse.click()
     await fontPicker.waitFor({ timeout: 10_000 })
@@ -3033,24 +2890,6 @@ if (!SKEW042) {
     await wait(1000)
     check(again.every(([, , checked, enabled]) => checked === 'false' && !enabled) && go && requests() === before,
       `opened again with 1 point left, every chip is greyed and none chosen, Use held; closed, nothing sent (${JSON.stringify(again)})`)
-  } else {
-    const before = requests()
-    let regainRows = 0
-    const given = await sent(async () => {
-      await fontUse.click()
-      // Module 0.59.0 asks the app nothing of it: a picker, if any, offers no slot to regain.
-      // Either the picker opens or the use is sent at once.
-      await until(async () => (await fontPicker.isVisible()) || requests() > before, 'a picker or the use sent', 10_000)
-      if (await fontPicker.isVisible()) {
-        regainRows = await regain.count()
-        await fontPicker.getByRole('button', { name: 'Use', exact: true }).click()
-      }
-    }, 'Font of Magic with module 0.59.0')
-    await until(() => thorin.system.spells.spell1.value === 5, 'the 1st to be given back', 10_000).catch(() => {})
-    check(!/Regains a spell slot/.test(fontSays) && regainRows === 0 && given.made.status === 'done' && requests() === before + 1
-      && same(companionSlots(), [5, 2, 1, 0]) && pointsLeft() === 2,
-      `with module 0.59.0, its row says nothing of a slot regained, no "Slot to regain", and its Use gives the 1st back, 5 of 4, for 2 points (${JSON.stringify({ said: fontSays, payload: given.request.payload, slots: companionSlots(), points: pointsLeft() })})`)
-    await shoot(page, 'phone-font-of-magic')
   }
   // His slots set back as they were before it, as Wild Companion's section sets back his.
   await setCompanionSlots(slotsHad)
@@ -3062,9 +2901,8 @@ if (!SKEW042) {
 // spell with none of its own level left is cast higher, asking nothing; on, the picker asks first
 // (Q3), Back leaving it as it was; and with no slot left at all, Cast and a save that would spend
 // one grey, damage goes on its own with nothing spent, an attack is rolled on the phone, and a
-// concentration spell's later part, which spends none, is used as ever. The switch is the app's
-// alone: module 0.59.0 sees the same.
-if (!SKEW042) {
+// concentration spell's later part, which spends none, is used as ever.
+{
   const CAST_OFF = 'Cast greys on a spell or feature with no spell slot left for it. Damage still goes to Foundry, and while you concentrate on a spell its later parts are free.'
   const settings = page.getByRole('dialog', { name: 'Settings' })
   const cog = async () => {
@@ -3222,12 +3060,12 @@ if (!SKEW042) {
 // the module's harness registers it (test/fvtt/in-foundry.mjs), at one creature. From module 0.61.0
 // it's cast from the app as it is, at the creature chosen, its slot spent, for the Gamemaster to
 // finish from its card; under Midi-QOL too, through dnd5e's use, as any activity not Midi's own.
-// Module 0.59.0 offers no use of it at all. It holds for a round, so that Tidy 5e's rules list it
-// among his actions, as they do a spell that lasts a round or a minute. In a second fight, the
-// goblin and Thorin, which the Gamemaster's page below is opened in too. His slots are set first,
-// whatever the sections before it left, a 1st among them: it's cast with the switch on or off.
+// It holds for a round, so that Tidy 5e's rules list it among his actions, as they do a spell that
+// lasts a round or a minute. In a second fight, the goblin and Thorin, which the Gamemaster's page
+// below is opened in too. His slots are set first, whatever the sections before it left, a 1st among
+// them: it's cast with the switch on or off.
 let vines
-if (!SKEW042) {
+{
   await setCompanionSlots([4, 3, 3, 1])
   activityTypes.homebrew ??= class HomebrewActivity extends Activity { static type = 'homebrew'; static title = 'Homebrew' }
   thorin.items.set('vineLash', new Item5e(thorin, spell('vineLash', 'Vine Lash', 1, {
@@ -3248,7 +3086,7 @@ if (!SKEW042) {
   await lashRow.waitFor({ timeout: 20_000 })
   await lashRow.evaluate(el => el.scrollIntoView({ block: 'center' }))
   const lashCast = panel.getByRole('button', { name: 'Cast Vine Lash', exact: true })
-  if (!SKEW059) {
+  {
     await lashCast.waitFor({ timeout: 20_000 })
     const lashSays = await lashRow.textContent()
     check(/Gamemaster finishes/.test(lashSays) && !/Used in Foundry/.test(lashSays),
@@ -3275,22 +3113,11 @@ if (!SKEW042) {
       && same(lashed.request.payload.targets, [{ combatId: 'vines', combatantId: 'cbVineGob' }])
       && lashed.made.status === 'done' && lashed.made.result?.use?.type === 'homebrew' && companionSlots()[0] === slotsBefore[0] - 1,
       `the goblin tapped, it is sent with "spell1", and the game casts it as it is, a 1st spent (${JSON.stringify({ payload: lashed.request.payload, use: lashed.made.result?.use, slots: companionSlots() })})`)
-    check(same(lashCard?.flags?.dnd5e?.targets?.map(t => t.name), ['Goblin']),
-      `its card is posted with the goblin its target, for the Gamemaster to finish (${JSON.stringify(lashCard?.flags?.dnd5e?.targets ?? null)})`)
+    check(same(lashCard?.system.targets.map(t => t.name), ['Goblin']),
+      `its card is posted with the goblin its target, for the Gamemaster to finish (${JSON.stringify(lashCard?.system.targets ?? null)})`)
     await status.getByText('Cast at the table · your Gamemaster finishes it from its card in Foundry').waitFor({ timeout: 20_000 })
     check(true, `the tray says the Gamemaster finishes it: "${await status.textContent()}"`)
     await shoot(page, 'phone-vine-lash-tray')
-  } else {
-    // Module 0.59.0 offers no use of a kind outside its own (its `USES`): the row has nothing to
-    // cast, and says nothing of who finishes it.
-    const lashSays = await lashRow.textContent()
-    const before = requests()
-    await lashRow.click()
-    await wait(1500)
-    check(!/Gamemaster finishes|You finish|Used in Foundry/.test(lashSays) && await lashCast.count() === 0 && requests() === before,
-      `with module 0.59.0, which offers no use of a kind it doesn't know, Vine Lash has no Cast and says nothing of who finishes it; tapped, nothing sent (${lashSays})`)
-    await shoot(page, 'phone-vine-lash-picker')
-    await lashRow.click()
   }
 }
 
@@ -3298,7 +3125,7 @@ if (!SKEW042) {
 // ---- The Gamemaster's page of Thorin (v0.61, item 139) ----
 // Opened in the Gamemaster's own browser at 1280, as summons opens it: the settings' switch hinted
 // in the Gamemaster's words, naming Thorin.
-if (!SKEW042) {
+{
   const ashlands = sql("select id from campaign where title = 'Ashlands'")
   const gmSheet = await context.newPage()
   gmSheet.on('pageerror', e => problems.push(`pageerror (the Gamemaster's page): ${e.message}`))
@@ -3323,7 +3150,7 @@ if (!SKEW042) {
   await gmLash.waitFor({ timeout: 20_000 })
   const gmLashSays = await gmLash.textContent()
   const gmBefore = requests()
-  if (!SKEW059) {
+  {
     await gmPanel.getByRole('button', { name: 'Cast Vine Lash', exact: true }).click()
     const gmLashPicker = gmSheet.getByRole('dialog', { name: 'Vine Lash' })
     await gmLashPicker.waitFor()
@@ -3333,12 +3160,9 @@ if (!SKEW042) {
     await wait(1000)
     check(/You finish/.test(gmLashSays) && !/Gamemaster finishes|Used in Foundry/.test(gmLashSays) && gmFinishing === 1 && requests() === gmBefore,
       `at the Gamemaster's seat Vine Lash's row says "You finish", its picker "You finish it in Foundry from the card."; closed, nothing sent (${gmLashSays})`)
-  } else {
-    check(!/You finish|Gamemaster finishes|Used in Foundry/.test(gmLashSays) && await gmPanel.getByRole('button', { name: 'Cast Vine Lash', exact: true }).count() === 0,
-      `with module 0.59.0, at the Gamemaster's seat Vine Lash has no Cast and says nothing of who finishes it, as before (${gmLashSays})`)
   }
   // Item 175: Fireball's picker, in the fight, says above its tick list that the seat can check in
-  // Foundry who the area catches; module 0.59.0 draws no Place area, so says nothing.
+  // Foundry who the area catches.
   await gmPanel.getByRole('button', { name: 'Fireball, DEX saving throw DC 15' }).click()
   const gmFireball = gmSheet.getByRole('dialog', { name: 'Fireball' })
   await gmFireball.waitFor()
@@ -3352,23 +3176,16 @@ if (!SKEW042) {
   await gmSheet.keyboard.press('Escape')
   await gmFireball.waitFor({ state: 'hidden' })
   await wait(1000)
-  if (!SKEW059) {
-    check(gmAreaLine.line === 'You can check in Foundry who the area catches.' && gmAreaLine.before && requests() === gmBefore,
-      `at the Gamemaster's seat Fireball's picker says "${gmAreaLine.line}" above its tick list; closed, nothing sent`)
-  } else {
-    check(gmAreaLine.line === null && requests() === gmBefore,
-      `with module 0.59.0, at the Gamemaster's seat Fireball's picker says nothing of who the area catches (${JSON.stringify(gmAreaLine)})`)
-  }
+  check(gmAreaLine.line === 'You can check in Foundry who the area catches.' && gmAreaLine.before && requests() === gmBefore,
+    `at the Gamemaster's seat Fireball's picker says "${gmAreaLine.line}" above its tick list; closed, nothing sent`)
   await gmSheet.close()
 }
 
 
 // The second fight over.
-if (vines) {
-  game.combats.delete('vines')
-  await Hooks.callAll('deleteCombat', vines)
-  await until(() => sql('select count(*) from combat') === '0', 'the second fight to end in the app', 15_000)
-}
+game.combats.delete('vines')
+await Hooks.callAll('deleteCombat', vines)
+await until(() => sql('select count(*) from combat') === '0', 'the second fight to end in the app', 15_000)
 
 await finish()
 

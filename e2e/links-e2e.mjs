@@ -1,62 +1,57 @@
-// Descriptions that roll, end to end: the real module, in a stand-in Foundry with dnd5e 5.3.3's real
-// dice classes (D20Roll, DamageRoll, BasicRoll), its conditions (config.mjs), its English
-// (lang/en.json), its createRollLabel (ported from enrichers.mjs, as fvtt/texts.mjs has it) and its
-// roll-request-card.hbs rendered by Handlebars, tells the production app, from a browser on the
-// game's page, of Thorin's sheet; its descriptions are in dnd5e 5.3.3's enriched markup, as
-// the 0.17.0 enrichers map (§2) gives it, which the stand-in's enrichHTML hands on as it is. Alice, on her
-// phone, opens Thorin's Wand of Frost: she asks the table for its save, rolls her own against its
-// DC and against the one its author hid, rolls its damage and its inline roll, and opens the rules
-// of the conditions it names; reads his biography, whose secret save isn't asked and whose forged
-// span acts on nothing; rolls from the description of the Starry Wisp his torch casts, in its
-// info dialog; and opens his Climbing Rope, whose checks work as the wand's save does: she asks
-// the table for its Athletics check, rolls her own against its DC, in plain words too and with
-// advantage, and against the DC its author hid of a tool's check, and rolls the wand's Strength
-// check; its passive checks stay text. A long-press on the wand's damage offers its other ways, as
-// an attack's damage has them: a critical hit's, made in the game with her dice as the world's rules
-// make one, dnd5e's own and, once the Gamemaster turns it on, Powerful Critical; at its highest; and
-// a die more; a tap still rolls it plainly; and a Healing Draught's healing is never a critical
-// hit's. His greataxe's damage, which dnd5e's link rolls through its attack, adds to a critical hit
-// its critical damage and his Savage Attacks' die more, which the app keeps marked never a critical
-// hit's for apps before 0.20.0: the phone offers it all the same, and throws them all, a die more
-// too, as dnd5e's own way and Powerful Critical make them; one made up without his die more or its
-// critical damage's die, the app refuses. A Blighted Rod's damage takes a d4 away: the phone offers
-// it as a critical hit's or changed, never at its highest, and a die more is of its d6, never the
-// d4, as the game makes it; one made up with a d4 more, the app refuses. On a desktop, a
-// condition's rules show on a hover, and the context menu key opens the wand's damage menu. With
-// dnd5e's Honor and Sanity on (v0.52.0, items 64 and 65), his Oathbound Signet's Sanity save, its
-// Honor check, their choices with Wisdom and his Etiquette, a skill on Honor, are buttons named as
-// his sheet names them, a choice whole; SKEW=051 (module 0.51.0), that part alone, its Sanity save
-// made by that module. Last, without Midi-QOL (v0.63.0, item 191), dice that are their row's own
+// Descriptions that roll, end to end: the real module, in a stand-in Foundry with dnd5e's real dice
+// classes (D20Roll, DamageRoll, BasicRoll), its conditions (config.mjs), its English (lang/en.json)
+// and its own words for a button that asks for a roll (enrichers.mjs), tells the production app,
+// from a browser on the game's page, of Thorin's sheet; its descriptions are in dnd5e's enriched
+// markup, as the 0.17.0 enrichers map (§2) gives it, which the stand-in's enrichHTML hands on as it
+// is. Alice, on her phone, opens Thorin's Wand of Frost: she asks the table for its save, rolls her
+// own against its DC and against the one its author hid, rolls its damage and its inline roll, and
+// opens the rules of the conditions it names; reads his biography, whose secret save isn't asked
+// and whose forged span acts on nothing; rolls from the description of the Starry Wisp his torch
+// casts, in its info dialog; and opens his Climbing Rope, whose checks work as the wand's save
+// does: she asks the table for its Athletics check, rolls her own against its DC, in plain words
+// too and with advantage, and against the DC its author hid of a tool's check, and rolls the wand's
+// Strength check; its passive checks stay text. A long-press on the wand's damage offers its other
+// ways, as an attack's damage has them: a critical hit's, made in the game with her dice as the
+// world's rules make one, dnd5e's own and, once the Gamemaster turns it on, Powerful Critical; at
+// its highest; and a die more; a tap still rolls it plainly; and a Healing Draught's healing is
+// never a critical hit's. His greataxe's damage, which dnd5e's link rolls through its attack, adds
+// to a critical hit its critical damage and his Savage Attacks' die more, which the app keeps
+// marked never a critical hit's for apps before 0.20.0: the phone offers it all the same, and
+// throws them all, a die more too, as dnd5e's own way makes them, but not under Powerful Critical,
+// where dnd5e adds more than the app is told; one made up without his die more or its critical
+// damage's die, the app refuses. A Blighted Rod's damage takes a d4 away: the phone offers it as a
+// critical hit's or changed, never at its highest, and a die more is of its d6, never the d4, as
+// the game makes it; one made up with a d4 more, the app refuses. On a desktop, a condition's rules
+// show on a hover, and the context menu key opens the wand's damage menu. With dnd5e's Honor and
+// Sanity on (v0.52.0, items 64 and 65), his Oathbound Signet's Sanity save, its Honor check, their
+// choices with Wisdom and his Etiquette, a skill on Honor, are buttons named as his sheet names
+// them, a choice whole. Last, without Midi-QOL (v0.63.0, item 191), dice that are their row's own
 // roll: his False Life's, his Sacred Flame's, which has grown past its text, and in its dialog his
 // Staff of Fire's Fireball's, ask whether to cast it or to roll them alone; the healing a cast
 // still waits for is that cast's; and the Moonbeam he concentrates on just rolls, as the Heroism he
 // turns to does, whose temporary hit points are a number alone, sent with no dice. Since v0.64 a
 // feature's too (item 195), his Sneak Attack's, whose kind he chooses once it's rolled alone; and,
-// on a desktop, Enter held down on a row's number casts it once (item 201). MIDI=1
-// puts the stand-in Midi-QOL in the world (fvtt/midi-fake.mjs), with its settings for saves and
+// on a desktop, Enter held down on a row's number casts it once (item 201). MIDI=1 puts the
+// stand-in Midi-QOL in the world (fvtt/midi-fake.mjs), with its settings for saves and
 // concentration, its dnd5e.preRollDamage hook, a Gamemaster's Midi damage roll left open on its
 // dnd5e.rollDamage hook, and its rules for a critical hit's damage, as fvtt/texts.mjs has them:
-// since module 0.32.0 (decision 5), under each of Midi-QOL's rules for the Gamemaster ("doubleDice",
-// "maxAll", "maxCrit", "maxCritRoll"), an app roll's critical hit's is dnd5e's: no sheet is sent, and
-// the wand's 4d6 and the greataxe's 3d12 + 4 + 1d6 are offered, thrown and made as dnd5e makes them,
-// a critical hit's made up as dnd5e throws it taken. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
-// Screenshots to SHOTS.
-import { createRequire } from 'node:module'
+// since module 0.32.0 (decision 5), under each of Midi-QOL's rules for the Gamemaster
+// ("doubleDice", "maxAll", "maxCrit", "maxCritRoll"), an app roll's critical hit's is dnd5e's: no
+// sheet is sent, and the wand's 4d6 and the greataxe's 3d12 + 4 + 1d6 are offered, thrown and made
+// as dnd5e makes them, a critical hit's made up as dnd5e throws it taken. Run with --import
+// ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { readFileSync } from 'node:fs'
 import { settings, user, users, actors } from './fvtt/stub.mjs'
 import { expandSheet } from './fvtt/slim-expand.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
-const DND5E_ROOT = DND5E5
-const DND5E = `${DND5E_ROOT}/module/dice`
+const DND5E = `${ROOT}/module/dice`
 const GAME = 'https://lonely-mountain.forge-vtt.com'
 const SECRET = 'ashlands-secret-123'
 const SHOTS = process.env.SHOTS
 const MIDI = Boolean(process.env.MIDI)
-// An older module (SKEW=051, module 0.51.0): part 13 alone, as that module sends it.
-const SKEW = process.env.SKEW
 const cookie = await cookieFor('e2e-token')
 const check = (cond, msg) => { if (!cond) throw new Error('FAIL: ' + msg); console.log('ok -', msg) }
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -159,7 +154,7 @@ await modal.getByLabel('Secret', { exact: true }).fill(SECRET)
 await modal.getByRole('button', { name: 'Set up campaign' }).click()
 await modal.getByRole('button', { name: 'Done' }).click()
 
-// ---- Foundry, with dnd5e's dice, its conditions, its English and its request card ----
+// ---- Foundry, with dnd5e's dice, its conditions and its English ----
 // The Gamemaster's tab is in view, so Dice So Nice would show Midi's rolls.
 globalThis.document = { hidden: false }
 const { messages } = await import('./fvtt/dice-core.mjs')
@@ -173,8 +168,8 @@ CONFIG.Dice.terms.d = BasicDie
 const ABILITIES = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' }
 const TYPES = ['slashing', 'piercing', 'bludgeoning', 'acid', 'cold', 'fire', 'lightning', 'poison', 'force', 'radiant']
 const capital = text => text.charAt(0).toUpperCase() + text.slice(1)
-// dnd5e 5.3.3's conditions, as its config.mjs has them: an object of literals only.
-const configSource = readFileSync(`${DND5E_ROOT}/module/config.mjs`, 'utf8')
+// dnd5e's conditions, as its config.mjs has them: an object of literals only.
+const configSource = readFileSync(`${ROOT}/module/config.mjs`, 'utf8')
 const conditionsAt = configSource.indexOf('DND5E.conditionTypes = {')
 const conditionTypes = new Function(`return ${configSource.slice(configSource.indexOf('{', conditionsAt), configSource.indexOf('\n};', conditionsAt) + 2)}`)()
 const ordinal = n => ['Cantrips', '1st Level', '2nd Level', '3rd Level', '4th Level'][n] ?? `${n}th Level`
@@ -204,7 +199,7 @@ CONFIG.DND5E = {
 
 // dnd5e's English, as Foundry finds a string in its lang/en.json, whose keys are partly nested and
 // partly dotted.
-const english = JSON.parse(readFileSync(`${DND5E_ROOT}/lang/en.json`, 'utf8'))
+const english = JSON.parse(readFileSync(`${ROOT}/lang/en.json`, 'utf8'))
 function translation(object, parts) {
   if (!parts.length) return object
   for (let i = parts.length; i > 0; i--) {
@@ -225,75 +220,14 @@ game.i18n.has = text => typeof translation(english, String(text).split('.')) ===
 // Foundry's escapeHTML (common/utils/helpers.mjs).
 foundry.utils.escapeHTML = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#x27;' })[ch])
 
-// dnd5e 5.3.3's createRollLabel, ported from module/enrichers.mjs:1446-1501, for saves and checks;
-// a tool's name is its base item's, from the compendium's index (as fvtt/texts.mjs has it); and
-// Trait.keyLabel, which names a tool the same way.
+// dnd5e's own words for a button that asks for a roll. A tool's name is its base item's, from the
+// compendium's index; and Trait.keyLabel names a tool the same way (as fvtt/texts.mjs has them).
+const { createRollLabel } = await import(`${ROOT}/module/enrichers.mjs`)
+Object.assign(CONFIG.DND5E.enrichmentLookup, { abilities: CONFIG.DND5E.abilities, skills: CONFIG.DND5E.skills })
+const equipment = { metadata: { id: 'dnd5e.equipment24' }, index: new Map([[THIEVES_TOOLS.split('.').at(-1), { name: "Thieves' Tools" }]]) }
+foundry.utils.parseUuid = uuid => ({ collection: equipment, documentId: uuid.split('.').at(-1) })
 const Trait = {
-  getBaseItem: id => ((id === THIEVES_TOOLS) ? { name: "Thieves' Tools" } : null),
   keyLabel: (key, { trait } = {}) => ((trait === 'tool') ? ({ thief: "Thieves' Tools" })[key] : undefined) ?? key,
-}
-function createRollLabel(config) {
-  const { label: ability, abbreviation } = CONFIG.DND5E.abilities[config.ability] ?? {}
-  const skill = CONFIG.DND5E.skills[config.skill]?.label
-  const toolUUID = CONFIG.DND5E.enrichmentLookup.tools[config.tool]
-  const tool = toolUUID?.id ? Trait.getBaseItem(toolUUID.id, { indexOnly: true })?.name : toolUUID?.label ?? null
-  const longSuffix = config.format === 'long' ? 'Long' : 'Short'
-  const showDC = config.dc && !config.hideDC
-  let label
-  switch (config.type) {
-    case 'check':
-    case 'skill':
-    case 'tool':
-      if (ability && (skill || tool)) label = game.i18n.format('EDITOR.DND5E.Inline.SpecificCheck', { ability, type: skill ?? tool })
-      else label = ability
-      if (config.passive) {
-        label = game.i18n.format(`EDITOR.DND5E.Inline.${showDC ? 'DC' : ''}Passive${longSuffix}`, { dc: config.dc, check: label })
-      } else {
-        if (showDC) label = game.i18n.format('EDITOR.DND5E.Inline.DC', { dc: config.dc, check: label })
-        label = game.i18n.format(`EDITOR.DND5E.Inline.Check${longSuffix}`, { check: label })
-      }
-      break
-    case 'concentration':
-    case 'save':
-      if (config.type === 'save') label = ability
-      else label = `${game.i18n.localize('DND5E.Concentration')} ${ability ? `(${abbreviation})` : ''}`
-      if (showDC) label = game.i18n.format('EDITOR.DND5E.Inline.DC', { dc: config.dc, check: label })
-      label = game.i18n.format(`EDITOR.DND5E.Inline.Save${longSuffix}`, { save: label })
-      break
-    default:
-      return ''
-  }
-  if (config.icon) {
-    switch (config.type) {
-      case 'check':
-      case 'skill': label = `${ICON_CHECK}${label}`; break
-      case 'tool': label = `<i class="fas fa-hammer"></i>${label}`; break
-      default: label = `<i class="fas fa-shield-heart"></i>${label}`
-    }
-  }
-  return label
-}
-const ICON_CHECK = '<i class="dnd5e-icon" data-src="systems/dnd5e/icons/svg/ability-score-improvement.svg"></i>'
-
-// Handlebars, with dnd5e's dnd5e-dataset helper (module/utils.mjs:920-934), rendering dnd5e's own
-// templates as Foundry's renderTemplate does.
-const Handlebars = createRequire(import.meta.url)('handlebars')
-Handlebars.registerHelper('dnd5e-dataset', (object) => {
-  const entries = []
-  for (let [name, value] of Object.entries(object ?? {})) {
-    if (value === undefined) continue
-    name = name.replace(/[A-Z]+(?![a-z])|[A-Z]/g, (a, b) => (b ? '-' : '') + a.toLowerCase())
-    entries.push(`data-${name}="${Handlebars.escapeExpression(value)}"`)
-  }
-  return new Handlebars.SafeString(entries.join(' '))
-})
-const rendered = []
-foundry.applications.handlebars = {
-  async renderTemplate(path, data) {
-    rendered.push(path)
-    const file = String(path).replace(/^systems\/dnd5e\//, `${DND5E_ROOT}/`)
-    return Handlebars.compile(readFileSync(file, 'utf8'))(data)
-  },
 }
 // Foundry's enrichment hands a description on as it is: the fixtures below are already enriched.
 foundry.applications.ux.TextEditor = { implementation: { async enrichHTML(html) { return html } } }
@@ -317,15 +251,8 @@ globalThis.dnd5e = {
   dice: { DamageRoll },
   enrichers: { createRollLabel },
   documents: { activity: { AttackActivity, SaveActivity, DamageActivity, HealActivity }, Trait },
-  registry: {
-    messages: {
-      get(id, type) {
-        return [...messages.values()].filter(m => (m.flags?.dnd5e?.originatingMessage === id) && (m.flags?.dnd5e?.roll?.type === type))
-      },
-    },
-  },
 }
-globalThis.Item = { implementation: class { constructor(data) { Object.assign(this, data); this.system ??= {} } } }
+
 globalThis.fromUuidSync = uuid => {
   const [type, id, embedded, embeddedId] = String(uuid).split('.')
   if (type !== 'Actor') return null
@@ -447,7 +374,7 @@ function installMidiCritical() {
   }
 }
 
-// ---- Thorin, and his descriptions in dnd5e 5.3.3's enriched markup ----
+// ---- Thorin, and his descriptions in dnd5e's enriched markup ----
 // enrichers.mjs: createRollLink, createRequestLink (with the Gamemaster's "Request Roll" link) and
 // _addDataset, which writes hideDC as data-hide-d-c; enrichDamage; enrichAttack; enrichCheck;
 // enrichReference (with the Gamemaster's "Apply Status" link); and Foundry's inline rolls, waiting to
@@ -494,7 +421,7 @@ const BIOGRAPHY = `<p>Thorin swore an oath: ${SAVE_LINK('dex', 15, 'DC 15 Dexter
 const DRAUGHT = `<p>Drunk, it restores ${wrap(HEAL_LINK('2d4 + 2'))} hit points.</p>`
 const WISP = `<p>A mote of light: a ${SAVE_LINK('dex', 13, 'DC 13 Dexterity')} saving throw, or ${DAMAGE_LINK('1d8', 'fire', 'Fire')} damage, and ${INLINE_ROLL('1d4')} motes.</p>`
 // enrichDamage's link to one of the item's activities, [[/damage activity=chop]]: the formulas of the
-// activity's damage configuration, resolved and simplified (enrichers.mjs:922-943), and its UUID, as
+// activity's damage configuration, resolved and simplified (enrichers.mjs), and its UUID, as
 // fvtt/texts.mjs makes it.
 const ACTIVITY_DAMAGE_LINK = (formula, type, label, uuid) => `<a class="roll-link-group" data-action="roll" data-type="damage" data-formulas="${formula}" data-damage-types="${type}" data-roll-type="damage" data-activity-uuid="${uuid}"><span class="roll-link">${ICON}${formula}</span> ${label}</a>`
 // The greataxe: its attack's damage, Strength +4, through the activity, with what a critical hit adds.
@@ -680,12 +607,6 @@ async function wandText(name = 'Wand of Frost') {
   return text
 }
 
-// With an older module, Honor and Sanity alone (part 13), as it sends them, then the ending.
-if (SKEW) {
-  await honorAndSanity()
-  await finish()
-}
-
 // ---- 1. The wand's description: what acts, and what is only text ----
 let wand = await wandText()
 await wand.getByRole('button').first().waitFor()
@@ -721,12 +642,12 @@ let { request, made, message } = await sent(() => menu.getByRole('menuitem', { n
 const askedAt = Date.now()
 check(request.kind === 'ask' && request.payload.text === wandHash && Number.isInteger(request.payload.link) && !('dc' in request.payload) && made.status === 'done',
   `the phone asks the game by the description's hash and the link's number, sending no DC (${JSON.stringify(request.payload)})`)
-check(rendered.at(-1) === 'systems/dnd5e/templates/chat/roll-request-card.hbs' && /data-type="save" data-ability="dex" data-dc="14"[^>]*data-action="rollRequest"/.test(message?.content ?? ''),
+check(message?.type === 'prompt' && message.system.broadcast && sorted(message.system.buttons[0]) === sorted({ type: 'save', ability: 'dex', format: 'long', visibility: 'all', dc: 14 }),
   "the game posts dnd5e's own roll request card, its button for a DC 14 Dexterity save")
 check(message.author.id === 'alice' && message.speaker.actor === 'thorin' && message.speaker.alias === 'Thorin' && message.flavor === 'Roll Request: Wand of Frost',
   `from Alice, as Thorin, naming the wand: "${message.flavor}"`)
-check(message.flags['sending-stone']?.request === request.id && message.flags['sending-stone']?.ask?.text === wandHash && message.flags.dnd5e?.item?.id === 'rod',
-  `flagged sending-stone.request and .ask, and dnd5e.item the wand (${JSON.stringify(message.flags)})`)
+check(message.flags['sending-stone']?.request === request.id && message.flags['sending-stone']?.ask?.text === wandHash,
+  `flagged sending-stone.request and .ask (${JSON.stringify(message.flags)})`)
 await status.getByText('Posted to the table’s chat').waitFor({ timeout: 15_000 })
 check(/DC 14 Dexterity saving throw/.test(await status.textContent()), `the tray says it was posted: "${await status.textContent()}"`)
 await shoot(page, 'phone-tray-asked')
@@ -751,7 +672,7 @@ const d20 = request.payload.dice?.[0]?.results?.[0]
 check(request.kind === 'save' && request.payload.key === 'dex' && request.payload.text === wandHash && Number.isInteger(request.payload.link) && !('dc' in request.payload),
   `the phone sends Thorin's Dexterity save, from the wand's link, with no DC of its own (${JSON.stringify(request.payload)})`)
 let roll = message?.rolls[0]
-check(made.status === 'done' && roll?.options.target === 14 && same(faces(roll), [[d20]]) && message.flags.dnd5e.roll.type === 'save' && message.author.id === 'alice',
+check(made.status === 'done' && roll?.options.target === 14 && same(faces(roll), [[d20]]) && message.type === 'save' && message.author.id === 'alice',
   `the game rolls it with Alice's d20 (${d20}) against the description's DC 14: ${roll?.total}`)
 let saved = roll.total >= 14
 check(made.result.outcome === (saved ? 'success' : 'failure'), `and says he ${saved ? 'saved' : 'failed'} (${made.result.outcome})`)
@@ -800,9 +721,9 @@ const d6s = request.payload.dice?.[0]?.results
 roll = message?.rolls[0]
 check(request.kind === 'textDamage' && request.payload.dice[0].faces === 6 && d6s.length === 2 && made.status === 'done',
   `the phone throws two d6 for the wand's damage, and sends them (${JSON.stringify(request.payload)})`)
-check(roll instanceof DamageRoll && same(faces(roll), [d6s]) && roll.options.type === 'cold' && message.flags.dnd5e.roll.type === 'damage'
-  && message.flags.dnd5e.item?.id === 'rod' && message.flags.dnd5e.item.uuid === 'Actor.thorin.Item.rod' && thorin.items.get('rod').name === 'Wand of Frost',
-  `the game posts a damage card made with Alice's dice (${d6s}), cold, its dnd5e.item the Wand of Frost: ${roll?.total}`)
+check(roll instanceof DamageRoll && same(faces(roll), [d6s]) && roll.options.type === 'cold' && message.type === 'damage'
+  && !message.system.item && thorin.items.get('rod').name === 'Wand of Frost',
+  `the game posts a damage card made with Alice's dice (${d6s}), cold, naming no item, as dnd5e 6 can't draw one with no activity: ${roll?.total}`)
 check(message.author.id === 'alice' && message.flavor === 'Wand of Frost - Damage Roll' && rolledDamage === 0,
   `from Alice, as "${message.flavor}", firing no dnd5e.rollDamage hook`)
 // A tap is as it was, though a long-press now offers other ways to roll it.
@@ -823,7 +744,7 @@ await shoot(page, 'phone-tray-damage')
 ;({ request, made, message } = await sent(() => wand.getByRole('button', { name: '1d4, roll it' }).click(), "the wand's inline roll"))
 roll = message?.rolls[0]
 check(request.kind === 'textRoll' && request.payload.dice[0].faces === 4 && made.status === 'done' && roll?.constructor.name === 'BasicRoll'
-  && same(faces(roll), [request.payload.dice[0].results]) && message.flavor === 'Wand of Frost' && message.flags.dnd5e.roll.type === 'generic' && message.author.id === 'alice',
+  && same(faces(roll), [request.payload.dice[0].results]) && message.flavor === 'Wand of Frost' && message.type === 'generic' && message.author.id === 'alice',
   `the game posts the inline roll with Alice's d4 (${request.payload.dice[0].results}), named for the wand: ${roll?.total}`)
 await status.getByText(`At the table: ${roll.total}`).waitFor({ timeout: 15_000 })
 check(/Wand of Frost roll/.test(await status.textContent()), `the tray shows it: "${await status.textContent()}"`)
@@ -844,7 +765,7 @@ await shoot(page, 'phone-chat-damage')
 // How the world makes a critical hit's damage, as the sheet says it: dnd5e's own way, neither of its
 // settings on, every die twice over, a weapon's extra dice thrown with its first.
 const EVERY_DIE_TWICE = { perDie: 2, multiplyNumeric: false, powerfulCritical: false, altered: false, bonusDice: 'rolled' }
-const sorted = value => JSON.stringify(value && Object.fromEntries(Object.entries(value).sort()))
+function sorted(value) { return JSON.stringify(value && Object.fromEntries(Object.entries(value).sort())) }
 const keptCritical = () => sorted(JSON.parse(sql(`select data->'critical' from actor_sheet where "actorId" = 'thorin'`) || 'null'))
 check(sorted(hello().critical) === sorted(EVERY_DIE_TWICE) && keptCritical() === sorted(EVERY_DIE_TWICE),
   `Thorin's sheet says how the world makes a critical hit's damage, dnd5e's own way, every die twice and a weapon's extra dice thrown, and the app keeps it: ${keptCritical()}`)
@@ -913,7 +834,7 @@ check(request.kind === 'textDamage' && request.payload.critical === true && !('m
   && request.payload.dice[0].faces === 6 && thrown.length === 4 && made.status === 'done',
   `the phone throws four d6, the wand's 2d6 twice over as the world makes a critical hit's, and sends them as one (${JSON.stringify(request.payload)})`)
 check(roll instanceof DamageRoll && roll.isCritical === true && roll.formula === '4d6' && same(faces(roll), [thrown]) && roll.total === sum(thrown)
-  && roll.options.type === 'cold' && message.flavor === 'Wand of Frost - Damage Roll' && message.author.id === 'alice' && message.flags.dnd5e.roll.type === 'damage'
+  && roll.options.type === 'cold' && message.flavor === 'Wand of Frost - Damage Roll' && message.author.id === 'alice' && message.type === 'damage'
   && made.result.rolls?.[0]?.critical === true,
   `the game makes it a critical hit's, 4d6, with Alice's dice as the phone threw them (${thrown}), its card's roll and the result saying so: ${roll?.total}`)
 await status.getByText(`At the table: ${roll.total}`).waitFor({ timeout: 15_000 })
@@ -971,7 +892,7 @@ await shoot(page, 'phone-tray-extra-damage')
 
 // The Gamemaster turns on Powerful Critical: a critical hit's dice once, and the most they could
 // roll added. The sheet says so; the phone throws them so, from Modify damage's Critical hit.
-const POWERFUL = { perDie: 1, multiplyNumeric: false, powerfulCritical: true, altered: false, bonusDice: 'rolled' }
+const POWERFUL = { perDie: 1, multiplyNumeric: false, powerfulCritical: true, altered: false, bonusDice: null }
 await criticalRulesChange('dnd5e.criticalDamageMaxDice', () => settings.set('criticalDamageMaxDice', true), POWERFUL)
 check(true, `the world's Powerful Critical reaches the app on Thorin's sheet: ${keptCritical()}`)
 await modifyOnceItSays('Its dice, and the most they could roll added.')
@@ -1085,7 +1006,7 @@ roll = message?.rolls[0]
 check(request.kind === 'textDamage' && same(request.payload.modifiers, { maximize: true }) && !('critical' in request.payload)
   && same(request.payload.dice, [{ faces: 4, results: [4, 4] }]) && made.status === 'done'
   && roll.total === 10 && roll.isCritical === false && roll.options.type === 'healing' && message.flavor === 'Healing Draught - Healing Roll'
-  && message.flags.dnd5e.roll.type === 'healing' && message.flags.dnd5e.item?.id === 'draught',
+  && message.type === 'healing' && !message.system.item,
   `the game rolls it at its highest, 2d4 + 2 = ${roll?.total}, as healing, no critical hit's (${JSON.stringify(request.payload)})`)
 await status.getByText('At the table: 10').waitFor({ timeout: 15_000 })
 check(/Healing Draught healing/.test(await status.textContent()) && /· Maximum/.test(await status.textContent()), `the tray shows it: "${await status.textContent()}"`)
@@ -1187,23 +1108,17 @@ check(request.payload.critical === true && same(request.payload.modifiers, { ext
 damageTray = await trayShows('Greataxe damage', roll.total)
 check(damageTray.startsWith(`${roll.total}Greataxe damage`), `the tray shows the game's total as the phone's: "${damageTray}"`)
 
-// Under Powerful Critical: its die once, Thorin's die more thrown with it, the most its own could
-// roll, and its critical damage.
+// Under Powerful Critical, dnd5e 6 adds the most of the greataxe's die once more for Thorin's die more,
+// which the app isn't told how to work out: no critical hit is offered.
 await criticalRulesChange('dnd5e.criticalDamageMaxDice', () => settings.set('criticalDamageMaxDice', true), POWERFUL)
-await modifyOnceItSays('Its dice, and the most they could roll added.', chopDamage, chopMenu)
-await modify.getByText('Critical hit', { exact: true }).tap()
-const powerfulChop = await modify.getByRole('status').textContent()
-check(powerfulChop === '2d12 + 4 + 12 + 1d6 slashing', `under Powerful Critical, Modify damage's Critical hit throws "${powerfulChop}"`)
-;({ request, made, message } = await sent(() => modify.getByRole('button', { name: 'Roll' }).tap(), "the greataxe's critical damage, under Powerful Critical"))
-;[twelves, sixes] = (request.payload.dice ?? []).map(({ results }) => results)
-roll = message?.rolls[0]
-check(request.payload.critical === true && !('modifiers' in request.payload) && same(sizes(request.payload.dice), [[12, 2], [6, 1]]) && made.status === 'done'
-  && roll.isCritical === true && roll.formula === '2d12 + 4 + 12 + 1d6' && same(faces(roll), [twelves, sixes]) && roll.total === sum(twelves) + sum(sixes) + 16,
-  `the phone throws two d12 and the d6, and the game makes them 2d12 + 4 + 12 + 1d6 with Alice's dice (${twelves}; ${sixes}): ${roll?.total}`)
-damageTray = await trayShows('Greataxe damage', roll.total)
-check(damageTray.startsWith(`${roll.total}Greataxe damage`) && damageTray.includes(`2d12 (${twelves.join(', ')}) +4 +12 +1d6 (${sixes.join(', ')}) slashing · Critical hit`),
-  `the tray shows them, the phone's total the game's: "${damageTray}"`)
-await shoot(page, 'phone-tray-greataxe-powerful')
+await until(async () => {
+  await longPress(chopDamage, chopMenu)
+  items = await chopMenu.getByRole('menuitem').allTextContents()
+  await page.keyboard.press('Escape')
+  await chopMenu.waitFor({ state: 'hidden' })
+  return !items.includes('Roll critical damage')
+}, "the phone to offer no critical hit of the greataxe's", 30_000)
+check(same(items, ['Roll maximum damage', 'Modify damage…']), `under Powerful Critical the greataxe's damage offers no critical hit: ${JSON.stringify(items)}`)
 await criticalRulesChange('dnd5e.criticalDamageMaxDice', () => settings.set('criticalDamageMaxDice', false), EVERY_DIE_TWICE)
 
 // Module 0.33.0 (its decisions): the Gamemaster turns on dnd5e's Critical Damage Modifiers, and
@@ -1428,15 +1343,14 @@ await until(() => Date.now() - askedAt > 11_000, 'the game to let Thorin ask aga
 ;({ request, made, message } = await sent(() => menu.getByRole('menuitem', { name: 'Ask the table' }).click(), "the check's ask"))
 check(request.kind === 'ask' && request.payload.text === ropeHash && Number.isInteger(request.payload.link) && !('dc' in request.payload) && made.status === 'done',
   `the phone asks the game for the check by the description's hash and the link's number, sending no DC (${JSON.stringify(request.payload)})`)
-check(rendered.at(-1) === 'systems/dnd5e/templates/chat/roll-request-card.hbs' && (message?.content.match(/<button\b/g) ?? []).length === 1
-  && message.content.includes('<button data-type="skill" data-ability="str" data-skill="ath" data-dc="15" data-format="short" data-action="rollRequest" data-visibility="all">')
-  && message.content.includes(`<span class="visible-dc">${ICON_CHECK}DC 15 Strength (Athletics)</span>`) && message.content.includes(`<span class="hidden-dc">${ICON_CHECK}Strength (Athletics)</span>`),
+check(message?.type === 'prompt' && message.system.buttons.length === 1
+  && sorted(message.system.buttons[0]) === sorted({ type: 'skill', ability: 'str', skill: 'ath', format: 'short', visibility: 'all', dc: 15 }),
   "the game posts dnd5e's own roll request card, its one button for a DC 15 Strength (Athletics) check, labelled as dnd5e labels it")
 check(message.author.id === 'alice' && message.speaker.actor === 'thorin' && message.speaker.alias === 'Thorin' && message.flavor === 'Roll Request: Climbing Rope',
   `from Alice, as Thorin, naming the rope: "${message.flavor}"`)
 check(message.flags['sending-stone']?.request === request.id && message.flags['sending-stone']?.ask?.text === ropeHash
-  && message.flags['sending-stone'].ask.link === request.payload.link && message.flags.dnd5e?.item?.id === 'rope',
-  `flagged sending-stone.request and .ask, and dnd5e.item the rope (${JSON.stringify(message.flags)})`)
+  && message.flags['sending-stone'].ask.link === request.payload.link,
+  `flagged sending-stone.request and .ask (${JSON.stringify(message.flags)})`)
 await status.getByText('Posted to the table’s chat').waitFor({ timeout: 15_000 })
 check(/DC 15 Strength \(Athletics\) check/.test(await status.textContent()), `the tray says it was posted: "${await status.textContent()}"`)
 await shoot(page, 'phone-tray-check-asked')
@@ -1466,7 +1380,7 @@ roll = message?.rolls[0]
 check(request.kind === 'skill' && request.payload.key === 'ath' && request.payload.text === ropeHash && Number.isInteger(request.payload.link) && !('dc' in request.payload),
   `the phone sends Thorin's Athletics check, from the rope's link, with no DC of its own (${JSON.stringify(request.payload)})`)
 check(made.status === 'done' && roll?.options.target === 15 && same(faces(roll), [[natural]]) && roll.total === natural + 7
-  && message.flags.dnd5e.roll.type === 'skill' && message.flags.dnd5e.roll.skillId === 'ath' && message.author.id === 'alice' && message.speaker.actor === 'thorin',
+  && message.type === 'check' && message.system.skill === 'ath' && message.author.id === 'alice' && message.speaker.actor === 'thorin',
   `the game rolls his Athletics with Alice's d20 (${natural}), +7 as the phone has it, against the description's DC 15: ${roll?.total}`)
 let passed = roll.total >= 15
 check(made.result.outcome === (passed ? 'success' : 'failure'), `and says he ${passed ? 'passed' : 'failed'} (${made.result.outcome})`)
@@ -1509,7 +1423,7 @@ natural = request.payload.dice?.[0]?.results?.[0]
 roll = message?.rolls[0]
 check(request.kind === 'tool' && request.payload.key === 'thief' && request.payload.text === ropeHash && !('dc' in request.payload) && made.status === 'done'
   && roll?.options.target === 16 && same(faces(roll), [[natural]]) && roll.total === natural + 4
-  && message.flags.dnd5e.roll.type === 'tool' && message.flags.dnd5e.roll.toolId === 'thief',
+  && message.type === 'check' && message.system.tool === 'thief',
   `the game rolls his Thieves' Tools with Alice's d20 (${natural}), +4 as the phone has it, against the DC its author hid, 16: ${roll?.total}`)
 passed = roll.total >= 16
 check(made.result.outcome === (passed ? 'success' : 'failure'), `and says whether he passed (${made.result.outcome})`)
@@ -1531,7 +1445,7 @@ natural = request.payload.dice?.[0]?.results?.[0]
 roll = message?.rolls[0]
 check(request.kind === 'ability' && request.payload.key === 'str' && request.payload.text === wandHash && made.status === 'done'
   && roll?.options.target === 12 && same(faces(roll), [[natural]]) && roll.total === natural + 4
-  && message.flags.dnd5e.roll.type === 'ability' && message.flags.dnd5e.roll.ability === 'str',
+  && message.type === 'check' && message.system.ability === 'str',
   `the game rolls his Strength check with Alice's d20 (${natural}), +4, against its DC 12: ${roll?.total}`)
 passed = roll.total >= 12
 await status.getByText(`At the table: ${roll.total} · ${passed ? 'Passed' : 'Failed'}`).waitFor({ timeout: 15_000 })
@@ -1594,12 +1508,11 @@ async function finish() {
 }
 
 // ---- 13. Honor and Sanity (v0.52.0, items 64 and 65) ----
-// dnd5e's Honor and Sanity, as its settings turn them on (D5 config.mjs DND5E.abilities, both
+// dnd5e's Honor and Sanity, as its settings turn them on (config.mjs, DND5E.abilities, both
 // mental), a world's own skill on Honor, and Thorin's Oathbound Signet: [[/save san 13]], "a Wisdom
 // or Sanity saving throw", [[/check honor 12]], "a DC 12 Wisdom or Honor check" and [[/skill eti]],
-// in dnd5e 5.3.3's markup (enrichers.mjs:488-492 writes [[/check honor]]'s ability as its key). With
-// module 0.52.0, every one a button, named as Thorin's sheet names it; with an older module (SKEW),
-// its saves alone, and its choice of Wisdom or Honor a Wisdom check.
+// in dnd5e's markup (enrichers.mjs writes [[/check honor]]'s ability as its key). With module
+// 0.52.0, every one a button, named as Thorin's sheet names it.
 async function honorAndSanity() {
   CONFIG.DND5E.abilities.hon = { label: 'Honor', abbreviation: 'Hon', type: 'mental', fullKey: 'honor' }
   CONFIG.DND5E.abilities.san = { label: 'Sanity', abbreviation: 'San', type: 'mental', fullKey: 'sanity' }
@@ -1620,7 +1533,7 @@ async function honorAndSanity() {
   const signetText = await wandText('Oathbound Signet')
   await signetText.getByRole('button').first().waitFor()
   const named = await signetText.getByRole('button').evaluateAll(buttons => buttons.map(b => b.getAttribute('aria-label') ?? b.textContent))
-  await shoot(page, `phone-honor-description${SKEW ? '-skew' : ''}`)
+  await shoot(page, 'phone-honor-description')
   /** A link's menu: its title's items, closed again. */
   const menuOf = async (button, title) => {
     await signetText.getByRole('button', { name: button, exact: true }).click()
@@ -1633,27 +1546,6 @@ async function honorAndSanity() {
   }
   const sanity = await menuOf('DC 13 Sanity', 'DC 13 Sanity saving throw')
   const wisdomOrSanity = await menuOf('Wisdom or Sanity saving throw', 'Wisdom or Sanity saving throw')
-
-  if (SKEW) {
-    check(same(sanity, ['Ask the table', 'Roll my Sanity save (+1)', 'Roll with advantage', 'Roll with disadvantage', 'Modify roll…'])
-      && same(wisdomOrSanity, ['Ask the table', 'Roll my Wisdom save (+2)', 'Roll my Sanity save (+1)']),
-    `with module 0.51.0, the signet's Sanity save and "Wisdom or Sanity" are buttons with their Sanity rows: ${JSON.stringify([sanity, wisdomOrSanity])}`)
-    const words = await signetText.textContent()
-    check(!named.includes('DC 12 Honor') && !named.includes('Honor (Etiquette)') && words.includes('DC 12 Honor check') && words.includes('Honor (Etiquette) check'),
-      `[[/check honor 12]] and [[/skill eti]] are text, as that module sends no check on Honor: ${JSON.stringify(named)}`)
-    const choice = await menuOf('DC 12 Wisdom or Honor check', 'DC 12 Wisdom check')
-    check(same(choice, ['Ask the table', 'Roll my Wisdom check (+2)', 'Roll with advantage', 'Roll with disadvantage', 'Modify roll…']),
-      `"DC 12 Wisdom or Honor check" is that module's link of Wisdom alone: ${JSON.stringify(choice)}`)
-    // The one roll this app newly offers that module, a save on Sanity from a description: it takes
-    // any ability among the link's (its linkedSave), so it makes it.
-    await signetText.getByRole('button', { name: 'DC 13 Sanity', exact: true }).click()
-    const saveMenu = page.getByRole('menu', { name: 'DC 13 Sanity saving throw' })
-    const { request: saved, made: savedMade, message: savedMessage } = await sent(() => saveMenu.getByRole('menuitem', { name: 'Roll my Sanity save (+1)' }).click(), 'the Sanity save')
-    check(saved.kind === 'save' && saved.payload.key === 'san' && savedMade.status === 'done' && savedMessage?.rolls[0]?.options.target === 13
-      && savedMessage.flags.dnd5e.roll.type === 'save' && savedMessage.flags.dnd5e.roll.ability === 'san',
-    `with module 0.51.0, "Roll my Sanity save" is made in the game as his Sanity save against DC 13 (${JSON.stringify(savedMade.result ?? savedMade.status)})`)
-    return
-  }
 
   check(same(named, ['DC 13 Sanity', 'Wisdom or Sanity saving throw', 'DC 12 Honor', 'DC 12 Wisdom or Honor check', 'Honor (Etiquette)']),
     `the signet's description has its five links as buttons, in order: ${JSON.stringify(named)}`)
@@ -1670,7 +1562,7 @@ async function honorAndSanity() {
   const rolled = log.getByRole('listitem').filter({ hasText: 'Sanity save' })
   await rolled.last().waitFor({ timeout: 15_000 }).catch(() => {})
   check(saved.kind === 'save' && saved.payload.key === 'san' && savedMade.status === 'done' && savedMessage?.rolls[0]?.options.target === 13
-    && savedMessage.flags.dnd5e.roll.type === 'save' && savedMessage.flags.dnd5e.roll.ability === 'san' && await rolled.count() >= 1,
+    && savedMessage.type === 'save' && savedMessage.system.ability === 'san' && await rolled.count() >= 1,
     `"Roll my Sanity save" is made in the game as his Sanity save against DC 13, and the chat names it "Sanity save" (${JSON.stringify(saved.payload)}, ${savedMessage?.rolls[0]?.total})`)
   await rolled.last().scrollIntoViewIfNeeded().catch(() => {})
   await shoot(page, 'phone-chat-sanity-save')
@@ -1704,7 +1596,7 @@ async function honorAndSanity() {
   await nav.getByRole('button', { name: 'Chat' }).click()
   const bubble = log.getByRole('listitem').filter({ hasText: 'Thorin asks for an Honor (Etiquette) check' })
   await bubble.waitFor({ timeout: 15_000 }).catch(() => {})
-  check(asked.status === 'done' && /data-type="skill" data-ability="hon" data-skill="eti"/.test(card?.content ?? '') && await bubble.count() === 1,
+  check(asked.status === 'done' && same(card?.system.buttons.map(b => [b.type, b.ability, b.skill]), [['skill', 'hon', 'eti']]) && await bubble.count() === 1,
     `Etiquette's Ask the table posts dnd5e's card, its button Honor (Etiquette), and the chat reads "Thorin asks for an Honor (Etiquette) check" (${await bubble.count()})`)
   await bubble.scrollIntoViewIfNeeded().catch(() => {})
   await shoot(page, 'phone-chat-honor-ask')

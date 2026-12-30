@@ -1,6 +1,6 @@
 // The saving throws the game asks of players' characters, end to end: the real module, in a
-// stand-in Foundry with dnd5e 5.3.3's real dice classes and dnd5e's concentration and chat cards,
-// tells the production app, from a browser on the game's page, what the game asks of Thorin; Alice
+// stand-in Foundry with dnd5e's real dice classes and dnd5e's concentration and chat cards, tells
+// the production app, from a browser on the game's page, what the game asks of Thorin; Alice
 // answers on her phone, and the game makes each save on the card that asked, with her dice. MIDI=1
 // adds Midi-QOL's settings, its concentration card and its concentration hook. Run with
 // --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
@@ -8,9 +8,9 @@ import { settings, user, users, actors } from './fvtt/stub.mjs'
 import { JSDOM } from 'jsdom'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
-const DND5E = `${DND5E5}/module/dice`
+const DND5E = `${ROOT}/module/dice`
 const GAME = 'https://lonely-mountain.forge-vtt.com'
 const SECRET = 'ashlands-secret-123'
 const MIDI = Boolean(process.env.MIDI)
@@ -126,6 +126,10 @@ CONFIG.DND5E = {
   defaultAbilities: { initiative: 'dex', concentration: 'con' },
 }
 globalThis.dnd5e = { settings: { rulesVersion: 'modern' } }
+// dnd5e's own words for a button that asks for a roll, as the module sends them of its card.
+const { createRollLabel } = await import(`${ROOT}/module/enrichers.mjs`)
+globalThis.dnd5e.enrichers = { createRollLabel }
+CONFIG.DND5E.enrichmentLookup = { abilities: CONFIG.DND5E.abilities, skills: CONFIG.DND5E.skills, tools: {} }
 settings.set('challengeVisibility', 'player')
 const { Character, saveCard, requestCard, midiConcentrationCard, deleteMessage } = await import('./fvtt/dnd5e-cards.mjs')
 globalThis.fromUuidSync = uuid => {
@@ -174,7 +178,7 @@ settings.set('campaigns', campaigns(true))
 await Hooks.callAll('ready')
 await until(() => posted.some(p => p.url.endsWith('/api/bridge/commands')), "the module's first fetch")
 const features = () => sql(`select array_to_string("rollFeatures", ',') from campaign where title = 'Ashlands'`)
-// From module 0.21.0 the hello also says check activities' checks are made (dnd5e 5) and that more
+// From module 0.21.0 the hello also says check activities' checks are made and that more
 // dice change only a die damage adds, wherever players' rolls are made.
 // Changed on purpose (round 0.41.0 §8.4): from module 0.41.0, and of companions too, wherever it asks
 // for players' saves.
@@ -243,7 +247,7 @@ await page.getByRole('navigation', { name: 'Table' }).getByRole('button', { name
 
 let { request, made, message, text: said } = await answer(banner.getByRole('button', { name: /^Roll Concentration check/ }), 'the concentration check')
 check(request.payload.kind === 'save' && request.payload.key === 'con' && request.payload.prompt === promptId, `the phone sends the save, answering the prompt (${JSON.stringify(request.payload)})`)
-check(made.status === 'done' && message?.flags.dnd5e.originatingMessage === asked.id && message.rolls[0].options.target === 12, 'the game makes it on the card that asked, against its DC')
+check(made.status === 'done' && message?.system.origin?.id === asked.id && message.rolls[0].options.target === 12, 'the game makes it on the card that asked, against its DC')
 check(message.rolls[0].dice[0].results[0].result === request.payload.dice[0].results[0], `with the d20 Alice rolled: ${request.payload.dice[0].results[0]}`)
 const failedCheck = message.rolls[0].total < 12
 check(failedCheck ? (thorin.ended.includes('Bless') && thorin.concentration.effects.size === 0) : thorin.concentration.effects.size === 1, `${failedCheck ? 'failed, it ends Thorin\'s concentration' : 'made, Thorin keeps concentrating'}${MIDI ? ', as Midi does' : ''} (total ${message.rolls[0].total})`)
@@ -261,7 +265,7 @@ text = await banner.textContent()
 check(/Dexterity saving throw/.test(text) && /DC 13 · Burning Hands/.test(text), `the phone asks for the save Burning Hands calls for, with its DC, as the game shows it: "${text}"`)
 ;({ request, made, message, text: said } = await answer(banner.getByRole('button', { name: /^Roll Dexterity saving throw/ }), 'the Dexterity save'))
 const saved = message.rolls[0].total >= 13
-check(message.flags.dnd5e.originatingMessage === asked.id && message.flags.dnd5e.roll.type === 'save', 'the game makes the save on the spell\'s card')
+check(message.system.origin?.id === asked.id && message.type === 'save', 'the game makes the save on the spell\'s card')
 check(said.includes(`At the table: ${message.rolls[0].total} · ${saved ? 'Saved' : 'Failed'}`), `the tray says whether he saved: "${said}"`)
 await shoot(page, 'phone-prompt-saved')
 settings.set('challengeVisibility', 'player')
@@ -309,6 +313,17 @@ promptId = `${asked.id}-thorin`
 await banner.getByText('Strength or Dexterity saving throw').waitFor({ timeout: 15_000 })
 check(await banner.getByRole('button', { name: /^Roll (Strength|Dexterity) saving throw/ }).count() === 2, 'a request offering two abilities offers a roll with each')
 await shoot(page, 'phone-prompt-request')
+{
+  // The request in the phone's chat, on a page of its own: what's asked, and no DC, which players don't see.
+  const chat = await phone.newPage()
+  await chat.goto(`${BASE}/characters/sheet-thorin`)
+  await chat.getByRole('navigation', { name: 'Table' }).getByRole('button', { name: 'Chat' }).click()
+  const entry = chat.getByRole('region', { name: 'Chat' }).getByRole('listitem').filter({ hasText: 'asks for' }).last()
+  await entry.waitFor({ timeout: 20_000 })
+  const said = await entry.textContent()
+  check(said.includes('Gamemaster asks for a Strength or Dexterity saving throw') && !/\bDC\b/.test(said), `the phone's chat says what was asked, with no DC: "${said}"`)
+  await chat.close()
+}
 await toastPage.getByRole('region', { name: 'Your Gamemaster asks' }).getByText('Strength or Dexterity saving throw').waitFor({ timeout: 15_000 })
 const perceptionAt = requests()
 await toastSheet.getByRole('button', { name: /^Perception check/ }).click()
@@ -318,7 +333,7 @@ let place = await toastPlace()
 check(place.under === 'prompts' && place.prompted === 2 && place.card !== null && place.controls > place.prompted && startsRight(place),
   `on a phone with the toasts, a check's toast starts 8 pixels below the game's prompts (${place.bottom}, toast at ${place.set}), and the prompts' two rolls and the tab row's ${place.controls - place.prompted} controls are all tappable (${place.blocked.join('; ')})`)
 await shoot(toastPage, 'phone-prompt-toast')
-await thorin.rollSavingThrow({ ability: 'str', target: 15 }, { configure: false }, { data: { flags: { dnd5e: { originatingMessage: asked.id } } } })
+await thorin.rollSavingThrow({ ability: 'str', target: 15 }, { configure: false }, { data: { system: { origin: asked.id } } })
 await until(async () => (await banner.count()) === 0, 'the banner to go once rolled in Foundry', 15_000)
 check(promptRow(promptId).reason === 'rolled', 'rolled from the card in Foundry, the prompt closes there too')
 await until(async () => (await toastPlace()).under === 'row', 'the prompts to go on the toasting phone', 15_000)

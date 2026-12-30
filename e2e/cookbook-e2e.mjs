@@ -1,18 +1,18 @@
-// Dishes from the Magical Recipe Book (module 0.38.0 and the app, its contract D§10), end to end, in
-// the world of world-030.mjs: the cookbook's server posting each dish with a player's link code
-// (cookbook-post.mjs, synthetic dishes only), the app keeping it and handing it to Foundry, the real
-// module posting its card for the Gamemaster, and the module's own applyDish and dismissDish, as the
-// card's dialog calls them, serving it to the characters chosen; their effects, the effects' hooks,
-// world time, the card's drawing and its deletion the module's harness's stand-ins
-// (fvtt/dish-core.mjs). Ashlands, on dnd5e 5.3.3, has one campaign, Erebor, with dishes on. Alice
-// plays Thorin Oakenshield at 1280 × 800 and on a phone at 390 × 844 (360 × 780 where said); Bob
-// plays Vex at 768 × 1024; the Gamemaster, Alice's own campaign, at Thorin's page and on the
-// campaigns page at 1280, 768, 390 and 360. Since round 0.39.0 (its contract §2.11) the player's
-// Magical Recipe Book is a modal, opened by Configure Magical Cookbook in the sheet's cog, offered
-// while the game takes dishes or the character has a link, read as the cog opens; the Biography tab
-// draws none. In it: a link code made, shown once and wholly, copied, kept across a close, made
-// again and revoked, by the player and by the Gamemaster; each dish's state as the module reports
-// it, waiting, with the Gamemaster, eaten, set aside and removed; the cookbook's refusals, every one
+// Dishes from the Magical Recipe Book (module 0.38.0 and the app, its contract D§10), end to end,
+// in the world of world-030.mjs: the cookbook's server posting each dish with a player's link code
+// (cookbook-post.mjs, synthetic dishes only), the app keeping it and handing it to Foundry, the
+// real module posting its card for the Gamemaster, and the module's own applyDish and dismissDish,
+// as the card's dialog calls them, serving it to the characters chosen; their effects, the effects'
+// hooks, world time, the card's drawing and its deletion the module's harness's stand-ins
+// (fvtt/dish-core.mjs). Ashlands, on dnd5e 6, has one campaign, Erebor, with dishes on. Alice plays
+// Thorin Oakenshield at 1280 × 800 and on a phone at 390 × 844 (360 × 780 where said); Bob plays
+// Vex at 768 × 1024; the Gamemaster, Alice's own campaign, at Thorin's page and on the campaigns
+// page at 1280, 768, 390 and 360. Since round 0.39.0 (its contract §2.11) the player's Magical
+// Recipe Book is a modal, opened by Configure Magical Cookbook in the sheet's cog, offered while
+// the game takes dishes or the character has a link, read as the cog opens; the Biography tab draws
+// none. In it: a link code made, shown once and wholly, copied, kept across a close, made again and
+// revoked, by the player and by the Gamemaster; each dish's state as the module reports it,
+// waiting, with the Gamemaster, eaten, set aside and removed; the cookbook's refusals, every one
 // JSON and never cached; an unknown change listed on Foundry's card; enricher syntax made inert on
 // the Effects tab; a link whose seat moved; the switch off, a revoke then, and back on; the
 // Gamemaster's section and counts, on the campaign the address chooses; phones and both themes. A
@@ -21,37 +21,31 @@
 // a stand-in chat log draws it with the module's styles. Since v0.44 the Gamemaster clears Erebor's
 // chat in the app from its card: the dish's card goes from every player's chat, Foundry's
 // untouched, and comes back to none once served; and Foundry's own Clear Chat Log empties the
-// players' chat too, removing a dish still waiting. DND5E6=1: dnd5e 6.0.5, dishes off with the
-// switch on. SKEW=037 with MODULE=module-0.37.0: no dishes at all, and a dish queued by hand never
-// handed over. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
-// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// players' chat too, removing a dish still waiting. Synthetic characters only. Run with --import
+// ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 // The cookbook's server first: it keeps Node's own fetch, which the Foundry stand-ins replace.
 import { dishBody, linkCode, postDish, postRaw } from './cookbook-post.mjs'
 import { mkdirSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
 import {
-  BOB, DND5E6, MODULE, SHOTS, SKEW037, VARIANT, W, browse, browser, call, character, check, finish, foundryWorld,
-  lastHello, launch, newCampaign, note, part, posted, postsOf, same, sameJson, settled, shoot, shootBoth, sideways, sql,
-  startFetching, startModule, stopFetching, theme, until, wait,
+  BOB, MODULE, SHOTS, VARIANT, W, browse, browser, call, character, check, finish, foundryWorld, lastHello, launch,
+  newCampaign, note, part, posted, postsOf, same, sameJson, settled, shoot, shootBoth, sideways, sql, startFetching,
+  startModule, stopFetching, theme, until, wait,
 } from './world-030.mjs'
 
 const GAME = 'https://ashlands-cookbook.forge-vtt.com'
 const ADDRESS = 'ashlands-cookbook.forge-vtt.com'
 const SECRET = 'erebor-cookbook-38'
 const TITLE = 'Erebor'
-const NEW = !SKEW037
-/** Dishes taken: module 0.38.0 under dnd5e 5. */
-const TAKING = NEW && !DND5E6
 await launch(GAME)
 const { id: A, invite } = await newCampaign({ title: TITLE, address: ADDRESS, secret: SECRET })
 await foundryWorld()
 // A checkout's module.json says 0.1.0, which the Gamemaster's card reads as before dishes: the
 // version the release would stamp (round 0.38.0 D§10.1). Changed on purpose (round 0.39.0 §2.11):
 // 0.39.0, since the card says players see a dish's card only from that version (0.38.x: GM only).
-game.modules.get('sending-stone').version = SKEW037 ? '0.37.0' : '0.39.0'
+game.modules.get('sending-stone').version = '0.39.0'
 
-// The module's harness's stand-ins for what a dish needs: the current checkout's under every
-// variant, module 0.37.0's included, which loads none of the module's dish code.
+// The module's harness's stand-ins for what a dish needs.
 const D = await import('./fvtt/dish-core.mjs')
 D.installDishCore()
 const notices = []
@@ -84,7 +78,7 @@ const campaign = changes => ({ id: 'erebor', title: TITLE, characters: ['thorin'
 await startModule({ campaigns: [campaign()], secrets: { erebor: SECRET } })
 await settled()
 // The module's own, the instance its scripts loaded: as the card's dialog calls them.
-const cards = TAKING ? await import(`${MODULE}/scripts/dish-card.mjs`) : null
+const cards = await import(`${MODULE}/scripts/dish-card.mjs`)
 
 // ---- What's kept, posted and handed over ----
 const hello = () => lastHello('erebor')
@@ -94,7 +88,6 @@ const linkRow = () => sql(`select coalesce((select id from cookbook_link where "
 /** Every command the app handed the module, as its answers to the module's fetches said them. */
 const handed = () => postsOf('fetch').filter(p => p.url.endsWith('/api/bridge/commands') && p.status === 200)
   .flatMap(p => { try { return JSON.parse(p.body).commands ?? [] } catch { return [] } })
-const fetchesAnswered = () => postsOf('fetch').filter(p => p.url.endsWith('/api/bridge/commands')).length
 /** Foundry's dish cards, in order, and one by its row in the app. */
 const dishCards = () => [...W.messages.values()].filter(m => m.flags?.['sending-stone']?.dish)
 const cardFor = id => dishCards().find(m => m.flags['sending-stone'].dish.command === `dish-${id}`)
@@ -120,8 +113,6 @@ const NOT_TAKING = 'Your Gamemaster’s game isn’t taking dishes right now.'
 const COPY_NOW = 'Copy it now: Sending Stone keeps only a check of it, so it can’t be shown again. In the Magical Recipe Book, open this character’s menu and choose Link Sending Stone, or Sending Stone Link if it’s linked already. Paste it there.'
 // Changed on purpose (round 0.39.0 §2.11): a dish's card is the campaign's players' to read too.
 const GM_ON = 'On in Foundry. Players send dishes from the Magical Recipe Book, and each reaches your game as a card its players see too; you choose who ate it.'
-const GM_BEFORE = 'Your Sending Stone module doesn’t take dishes yet. Version 0.38.0 or later does.'
-const GM_SYSTEM = 'Off. Dishes need dnd5e 5.x in Foundry for now.'
 const GM_OFF = 'Off. To take dishes, tick Dishes from the Magical Recipe Book on the campaign’s Player actions tab in Sending Stone’s settings in Foundry.'
 const flat = text => String(text ?? '').replace(/\s+/g, ' ').trim()
 
@@ -322,65 +313,6 @@ async function foundryShots(name, message, { asGm = true } = {}) {
     }
     await view.close()
   }
-}
-
-// =================================================================================================
-// Module 0.37.0, and dnd5e 6.0.5: no dishes
-// =================================================================================================
-if (!TAKING) {
-  part(SKEW037 ? 'module 0.37.0: no dishes' : 'dnd5e 6.0.5: dishes off')
-  const features = hello().data.features ?? {}
-  if (SKEW037) {
-    check(!('dishes' in features), `module 0.37.0's hello says nothing of dishes (${JSON.stringify(Object.keys(features))})`)
-  } else {
-    // Changed on purpose (round 0.39.0 §1.11): a player's own effects follow dishes.
-    // Changed on purpose (round 0.40.0 §10.4): and Wild Shape follows effects.
-    // Changed on purpose (v0.44): and hit points set from the app follow Wild Shape (module 0.44.0).
-    // Changed on purpose (item 58): and other creatures' health follows coins (module 0.50.0).
-    check(same(features.dishes, { enabled: false, kinds: [], reason: 'system', versions: [] }) && same(Object.keys(features).slice(-7), ['favorites', 'dishes', 'effects', 'wildShape', 'hitPoints', 'coins', 'health']),
-      `under dnd5e 6.0.5, with the switch on, the hello says dishes are off for the system, after favorites, before effects, Wild Shape and hit points (${JSON.stringify({ dishes: features.dishes, keys: Object.keys(features) })})`)
-  }
-  await wait(3000)
-  check(enabled() === 'f|', `the app keeps dishes off, with no versions (${enabled()})`)
-  // Changed on purpose (round 0.39.0 §2.11): Alice's cog, read as it opens, offers no Magical Recipe
-  // Book; nor does her Biography tab.
-  const offered = await cogOffers(desk)
-  await closeCog(desk)
-  check(!offered, `with dishes off and no link, Alice's cog, read as it opens, offers no ${COG_ITEM}`)
-  await biography(desk)
-  check(same((await regionsOf(desk)).slice(0, 1), ['Journal']) && !(await regionsOf(desk)).includes('Magical Recipe Book'),
-    `and her Biography tab draws no Magical Recipe Book (${JSON.stringify(await regionsOf(desk))})`)
-  const code = await linkCode('sheet-thorin', A, 'thorin')
-  const refused = await post(code, dishBody({ recipe: 'Ember Skewers' }))
-  check(refused.status === 409 && refused.body?.reason === 'off' && refused.words === OFF_WORDS,
-    `a dish through a link made by hand is refused 409 off, the cookbook telling its player "${refused.words}"`)
-  await until(() => cogOffers(desk), `her cog to offer ${COG_ITEM}, once linked`, 30_000)
-  await cookbook(desk)
-  const said = flat(await cardOf(desk).textContent())
-  check(said.includes(`Linked with a code ending …${code.slice(-4)}`) && said.includes(NOT_TAKING) && said.includes('No dishes sent yet.'),
-    `linked, her cog offers ${COG_ITEM}, whose modal says so and that the game isn't taking dishes right now: "${said}"`)
-  await closeCookbook(desk)
-  const gm = await browse({ width: 1280, height: 800, path: GM_PAGE, toasts: false })
-  await gmSection(gm).waitFor({ timeout: 15_000 })
-  const lines = await gmLines(gm)
-  check(same(lines, [SKEW037 ? GM_BEFORE : GM_SYSTEM]), `the Gamemaster's card says "${lines.join(' / ')}"`)
-  await shootBoth(gm, 'cookbook-gm', gmSection(gm))
-  if (SKEW037) {
-    // A dish queued by hand, as one from before a downgrade: module 0.37.0 is never handed it.
-    sql(`insert into cookbook_dish (id, "campaignId", "characterId", "actorId", "dishId", version, recipe, outcome, payload, "updatedAt")
-      values ('e2equeued037', '${A}', 'sheet-thorin', 'thorin', 'cme2equeued037', 1, 'Ember Skewers', 'boon', '${JSON.stringify(dishBody({ id: 'cme2equeued037' })).replaceAll("'", "''")}', now())`)
-    const from = fetchesAnswered()
-    await until(() => fetchesAnswered() >= from + 2, 'two more of the module\'s fetches answered', 120_000)
-    const row = rowOf('e2equeued037')
-    check(!handed().some(command => command.kind === 'dish') && row.status === 'queued' && row.attempts === 0,
-      `module 0.37.0 still fetches, and no answer hands it a dish: the row stays queued, never tried (${JSON.stringify({ fetches: fetchesAnswered() - from, status: row.status, attempts: row.attempts })})`)
-  } else {
-    await wait(3000)
-    check(!handed().some(command => command.kind === 'dish'), 'and nothing is ever handed over as a dish')
-  }
-  check(answers.every(a => a.headers.get('cache-control') === 'no-store' && !a.headers.get('access-control-allow-origin') && a.status !== 404),
-    'every answer the cookbook was given is never cached, has no CORS header, and none is a 404')
-  await finish()
 }
 
 // =================================================================================================

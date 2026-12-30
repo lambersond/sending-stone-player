@@ -2,29 +2,26 @@
 // item 4), end to end, in the world of world-030.mjs with scenes and tokens (fvtt/token-core.mjs),
 // dnd5e's own handling of a change of hit points from the module's stand-in (fvtt/hp-core.mjs): its
 // floating numbers, a concentration challenged where they drop, and its hooks. Ashlands, on dnd5e
-// 5.3.3, has one campaign, Erebor, saved without the switch, so "Allow Players to change their hit
-// points from the app" reads on, and its players' rolls off: hit points go on their own. Alice plays
-// Thorin Oakenshield, 22 of 30 hit points and 3 temporary, at 1280 × 800, on a tablet at 768 and on
-// a phone at 390 × 844 and 360 × 780; Brakka, a linked NPC she owns, 30 of 30, is his companion on
-// the active scene. Bob plays Vex; the Gamemaster is at Thorin's page and on the campaigns page. The
-// hello and the app's answer; the tile a button with its name; the editor by touch and by keyboard
-// alone, a heal typed past the maximum clamped; the GM's fall, temporary 3 → 0 and hit points 22 →
-// 21, the sheet ahead of the result, the tray's words, dnd5e's floating numbers, the tile waiting and
-// a crafted second post meanwhile answered 409 moving; the editor reset as the game changes the
-// numbers while it's open; a stale view refused "changed" by the module, nothing written; Brakka's
-// header tile, her own actor written, Thorin's untouched; never the Gamemaster's page nor another
-// player's seat; the campaign card; the switch off in Foundry, the tile read-only within a poll and a
-// crafted post answered 409; phones, the tablet and both themes. DND5E6=1 and MIDI=1 run the same
-// and show that this plain path holds in those worlds; neither exercises a path that differs by
-// world, since the module's command has none by dnd5e's version or for Midi-QOL. DND5E6=1: on dnd5e
-// 6.0.5, its dice and its handling of a change of hit points (hp-core.mjs's generation 6), whose one
-// addition, updateDowned, does nothing here: the suite leaves autoApplyDowned unset, which reads
-// "none". MIDI=1: with the stand-in Midi-QOL in the world (fvtt/midi-fake.mjs); nothing here makes a
-// Midi workflow, so part 3's "no Midi-QOL workflow" fails only if the module's command starts one.
-// Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
+// 6, has one campaign, Erebor, saved without the switch, so "Allow Players to change their hit
+// points from the app" reads on, and its players' rolls off: hit points go on their own. Alice
+// plays Thorin Oakenshield, 22 of 30 hit points and 3 temporary, at 1280 × 800, on a tablet at 768
+// and on a phone at 390 × 844 and 360 × 780; Brakka, a linked NPC she owns, 30 of 30, is his
+// companion on the active scene. Bob plays Vex; the Gamemaster is at Thorin's page and on the
+// campaigns page. The hello and the app's answer; the tile a button with its name; the editor by
+// touch and by keyboard alone, a heal typed past the maximum clamped; the GM's fall, temporary 3 →
+// 0 and hit points 22 → 21, the sheet ahead of the result, the tray's words, dnd5e's floating
+// numbers, the tile waiting and a crafted second post meanwhile answered 409 moving; the editor
+// reset as the game changes the numbers while it's open; a stale view refused "changed" by the
+// module, nothing written; Brakka's header tile, her own actor written, Thorin's untouched; never
+// the Gamemaster's page nor another player's seat; the campaign card; the switch off in Foundry,
+// the tile read-only within a poll and a crafted post answered 409; phones, the tablet and both
+// themes. MIDI=1 runs the same with the stand-in Midi-QOL in the world (fvtt/midi-fake.mjs), and
+// shows that this plain path holds there: the module's command has none of its own for Midi-QOL, and
+// nothing here makes a Midi workflow, so part 3's "no Midi-QOL workflow" fails only if the command
+// starts one. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
 // ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  BOB, DND5E6, MIDI, W, activeScene, browse, call, character, check, companion, finish, foundryWorld, launch, newCampaign,
+  BOB, MIDI, W, activeScene, browse, call, character, check, companion, finish, foundryWorld, launch, newCampaign,
   note, part, place, posted, postsOf, relay, same, sameJson, sceneWorld, settled, shootBoth, sideways, sql, startModule, until,
   wait,
 } from './world-030.mjs'
@@ -35,11 +32,11 @@ const SECRET = 'erebor-hitpoints-44'
 const TITLE = 'Erebor'
 await launch(GAME)
 const { id: A } = await newCampaign({ title: TITLE, address: ADDRESS, secret: SECRET })
-await foundryWorld({ dice6: DND5E6 })
+await foundryWorld()
 await sceneWorld()
 // A checkout's module.json carries its last release's version: the one this release stamps.
 game.modules.get('sending-stone').version = '0.44.0'
-// What an NPC's sheet names, as dnd5e configures it (D5 config.mjs:2407-2430, actorSizes).
+// What an NPC's sheet names, as dnd5e configures it (config.mjs, actorSizes).
 Object.assign(CONFIG.DND5E, {
   movementTypes: { walk: { label: 'DND5E.MOVEMENT.Type.Speed' } },
   movementUnits: { ft: { label: 'Feet', abbreviation: 'DND5E.DistFtAbbr' } },
@@ -47,8 +44,6 @@ Object.assign(CONFIG.DND5E, {
 })
 // dnd5e's handling of a change of hit points, from the module's harness.
 const { hpLog, withHitPoints } = await import('./fvtt/hp-core.mjs')
-/** Whose handling of a change of hit points: dnd5e 5.3.3's, or with DND5E6=1 6.0.5's. */
-const generation = DND5E6 ? 6 : 5
 
 // The module's results to the app, held while `results.held` is, as a result on its way takes its time.
 const results = { held: null, release: null }
@@ -73,7 +68,7 @@ const releaseResults = () => {
 
 // ---- The world: Thorin, Alice's, and Brakka, his companion; Vex, Bob's ----
 // world-030's character fires updateActor itself: dnd5e's hit points go around it.
-const thorin = withHitPoints(character({ id: 'thorin', name: 'Thorin Oakenshield', owners: ['alice'], mods: { str: 3, con: 2 }, hp: { value: 22, max: 30, temp: 3 } }, { ac: 16, items: [] }), { coreHooks: false, generation })
+const thorin = withHitPoints(character({ id: 'thorin', name: 'Thorin Oakenshield', owners: ['alice'], mods: { str: 3, con: 2 }, hp: { value: 22, max: 30, temp: 3 } }, { ac: 16, items: [] }), { coreHooks: false })
 thorin.system.details = { level: 5 }
 const vex = character({ id: 'vex', name: 'Vex', owners: ['bob'], mods: { dex: 3, wis: 2 }, hp: { value: 20, max: 30, temp: 0 } }, { ac: 14, items: [] })
 vex.system.details = { level: 5 }
@@ -86,7 +81,7 @@ const brakka = withHitPoints(companion('brakka', 'Brakka', {
     spec: { mods: { str: 3, dex: 1, con: 2 }, prof: 2, hp: { value: 30, max: 30, temp: 0 } },
     system: { traits: { important: true, size: 'med' }, details: { cr: 2, type: { value: 'humanoid', label: 'Humanoid' }, alignment: 'Neutral' }, attributes: { movement: { walk: 30, units: 'ft' }, init: { total: 1 } } },
   },
-}), { generation })
+}))
 const arena = await activeScene('arena')
 for (const actor of [thorin, vex, brakka]) await place(arena, actor, { id: `tok-${actor.id}`, actorLink: true, tell: false })
 // Saved before 0.44.0: no hitPoints key, so it reads on; the players' rolls off.

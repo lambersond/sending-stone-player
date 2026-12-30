@@ -1,20 +1,20 @@
 // Phones and tablets, end to end (#152, #154, #155): the real module, in a stand-in Foundry with
-// dnd5e 5.3.3's real dice classes, sends Thorin's sheet (attacks, a spell, a condition) in a
-// fight on his turn, and takes his player's rolls. At 360, 390, 768 and 1024 pixels Alice's
-// character page has no app bar, fills the screen without scrolling either way, and opens on
-// the character; the cog beside the sheet's tabs opens its settings, which close by Escape, a
-// tap elsewhere or the cog again; their switch stops and resumes sending her rolls to the game,
-// and it, the theme and the Actions tab's layout (offered only where the sheet is wide enough)
-// are kept across a reload. A screen that narrows from side by side to one pane shows the
-// character; the characters list keeps the app bar, with Campaigns and Sign out. Run with
+// dnd5e's real dice classes, sends Thorin's sheet (attacks, a spell, a condition) in a fight on his
+// turn, and takes his player's rolls. At 360, 390, 768 and 1024 pixels Alice's character page has
+// no app bar, fills the screen without scrolling either way, and opens on the character; the cog
+// beside the sheet's tabs opens its settings, which close by Escape, a tap elsewhere or the cog
+// again; their switch stops and resumes sending her rolls to the game, and it, the theme and the
+// Actions tab's layout (offered only where the sheet is wide enough) are kept across a reload. A
+// screen that narrows from side by side to one pane shows the character; the characters list keeps
+// the app bar, with Campaigns and Sign out. Run with
 // --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { mkdirSync } from 'node:fs'
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
-const DND5E = `${DND5E5}/module/dice`
+const DND5E = `${ROOT}/module/dice`
 const GAME = 'https://lonely-mountain.forge-vtt.com'
 const SECRET = 'ashlands-secret-123'
 const SHOTS = process.env.SHOTS
@@ -122,7 +122,7 @@ await context.close()
 
 // ---- Foundry, with dnd5e's dice, items and attacks ----
 globalThis.document = { hidden: false }
-const { messages } = await import('./fvtt/dice-core.mjs')
+await import('./fvtt/dice-core.mjs')
 const { default: BasicDie } = await import(`${DND5E}/basic-die.mjs`)
 const { default: BasicRoll } = await import(`${DND5E}/basic-roll.mjs`)
 const { default: D20Die } = await import(`${DND5E}/d20-die.mjs`)
@@ -162,15 +162,7 @@ const { placeables } = await import('./fvtt/midi-fake.mjs')
 globalThis.dnd5e = {
   settings: { rulesVersion: 'modern' },
   documents: { activity: { AttackActivity } },
-  registry: {
-    messages: {
-      get(id, type) {
-        return [...messages.values()].filter(m => (m.flags?.dnd5e?.originatingMessage === id) && (m.flags?.dnd5e?.roll?.type === type))
-      },
-    },
-  },
 }
-globalThis.Item = { implementation: class { constructor(data) { Object.assign(this, data); this.system ??= {} } } }
 
 users.activeGM = user('gm', 'Gamemaster', true)
 users.get('gm').targets = new Set()

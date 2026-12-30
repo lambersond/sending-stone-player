@@ -15,29 +15,26 @@
 // until it's left, and numbers kept; the rights; the Gamemaster's page and card; the keyboard; five
 // panes at most; the pane's loading, too-large and gone states; every width in both themes. End
 // Turn's screens (§8.11, §13.8) wait for the user's prototype and aren't here. MIDI=1: Brakka's
-// attack through Midi-QOL's workflow on its token, and the initiatives. DND5E6=1: dnd5e 6.0.5's
-// dice. SKEW=035 with MODULE=module-0.35.0: no companions in the hello, no tablist, every companion
-// route 404s, Thorin's sheet and rolls as before. Module 0.51.0 (ROADMAP item 18): a companion on
-// another scene keeps its tab, marked, with a note on its sheet, and is still rolled for; SKEW=050
-// with MODULE=module-0.50.0: the summons on another scene marked gone, as before. Synthetic characters only. Run with
+// attack through Midi-QOL's workflow on its token, and the initiatives. Module 0.51.0 (ROADMAP item
+// 18): a companion on another scene keeps its tab, marked, with a note on its sheet, and is still
+// rolled for. Synthetic characters only. Run with
 // --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  BASE, BOB, DND5E6, MIDI, MODULE, SKEW035, SKEW050, W, activeScene, actors, browse, call, capital, character, check, companion,
-  finish, foundryWorld, launch, startFetching, stopFetching, newCampaign, note, npc, part, place, posted, postsOf, same, sceneWorld, settings,
-  settled, shoot, shootBoth, sideways, sql, startModule, summoned, until, wait,
+  BASE, BOB, MIDI, MODULE, W, activeScene, actors, browse, call, capital, character, check,
+  companion, finish, foundryWorld, launch, startFetching, stopFetching, newCampaign, note, npc, part, place, posted,
+  postsOf, same, sceneWorld, settings, settled, shoot, shootBoth, sideways, sql, startModule, summoned, until, wait,
 } from './world-030.mjs'
 
 const GAME = 'https://ashlands.forge-vtt.com'
 const SECRET = 'ashlands-companions-36'
 const TITLE = 'Ashlands'
-const NEW = !SKEW035
 await launch(GAME)
 const { id: A, invite } = await newCampaign({ title: TITLE, address: 'ashlands.forge-vtt.com', secret: SECRET })
-await foundryWorld({ dice6: DND5E6 })
+await foundryWorld()
 const T = await sceneWorld()
-game.modules.get('sending-stone').version = SKEW035 ? '0.35.0' : '0.36.0'
-// What an NPC's sheet names, as dnd5e configures it (D5 config.mjs:2407-2430, actorSizes,
-// activityActivationTypes:1053-1072): its speeds by kind, their unit, its size, and the legendary
+game.modules.get('sending-stone').version = '0.36.0'
+// What an NPC's sheet names, as dnd5e configures it (config.mjs, actorSizes and
+// activityActivationTypes): its speeds by kind, their unit, its size, and the legendary
 // actions a legendary action spends.
 Object.assign(CONFIG.DND5E, {
   movementTypes: { walk: { label: 'DND5E.MOVEMENT.Type.Speed' }, fly: { label: 'DND5E.MOVEMENT.Type.Fly' } },
@@ -45,7 +42,7 @@ Object.assign(CONFIG.DND5E, {
   actorSizes: { tiny: { label: 'DND5E.SizeTiny' }, med: { label: 'DND5E.SizeMedium' }, lg: { label: 'DND5E.SizeLarge' } },
 })
 CONFIG.DND5E.activityActivationTypes.legendary = { label: 'Legendary Action', header: 'Legendary Actions', consume: { property: 'resources.legact' } }
-// dnd5e's Dexterity tiebreaker (D5 documents/actor/actor.mjs:1818-1820): the ability's score over
+// dnd5e's Dexterity tiebreaker (documents/actor/actor.mjs): the ability's score over
 // 100 added to every initiative roll, while the setting is on.
 settings.set('initiativeDexTiebreaker', true)
 Hooks.on('dnd5e.preConfigureInitiative', (actor, config) => {
@@ -114,7 +111,7 @@ const brakka = companion('brakka', 'Brakka', {
       traits: { important: true, size: 'med' },
       details: { cr: 2, type: { value: 'humanoid', label: 'Humanoid' }, alignment: 'Neutral' },
       currency: { pp: 0, gp: 0, ep: 0, sp: 0, cp: 0 },
-      // As dnd5e prepares an actor's initiative (D5 data/actor/templates/attributes.mjs): its modifier.
+      // As dnd5e prepares an actor's initiative (data/actor/templates/attributes.mjs): its modifier.
       attributes: { movement: { walk: 30, units: 'ft' }, init: { total: 1 } },
     },
   },
@@ -304,32 +301,6 @@ const avatarOf = (who, key) => tabOf(who, key).evaluate(tab => {
 const tray = (who, scope = who.page) => scope.getByRole('region', { name: /rolls$/ }).first()
 const statusIn = (who, key) => panelOf(who, key).getByRole('region', { name: /rolls$/ }).getByRole('status')
 
-if (SKEW035) {
-  // =================================================================================================
-  // 18. Module 0.35.0
-  // =================================================================================================
-  part('18. module 0.35.0')
-  check(!('companions' in hello().data) && !('companions' in (hello().data.features ?? {})), `module 0.35.0's hello says nothing of companions (${JSON.stringify(Object.keys(hello().data.features ?? {}))})`)
-  await wait(3000)
-  check(await switcher(alice).count() === 0, 'Thorin\'s page has no tablist of companions')
-  for (const [path, method, body] of [
-    [`${companionApi('brakka')}/table`, 'GET'],
-    [`${companionApi('brakka')}/rolls`, 'POST', { kind: 'skill', key: 'prc', mode: 0, explicit: false, extras: [], dice: [{ faces: 20, results: [10] }] }],
-    [`${companionApi('brakka')}/rolls/never-sent`, 'GET'],
-    [`${companionApi('brakka')}/texts/abc`, 'GET'],
-  ]) {
-    const answer = await call(alice.page, path, { method, body })
-    check(answer.status === 404, `${method} ${path.replace(API, '…')} → 404 (${answer.status})`)
-  }
-  await sheetTab(alice, 'self', 'character').click()
-  const perception = alice.page.locator('#sheet-panel').getByRole('button', { name: /^Perception/ }).first()
-  await perception.waitFor({ timeout: 15_000 })
-  const { request, made } = await sent(() => perception.click(), "Thorin's Perception")
-  check(request.kind === 'skill' && made.status === 'done' && request.actorId === 'thorin', `Thorin's sheet and rolls as before: his Perception made (${request.kind}, ${made.status})`)
-  check(await sideways(alice.page) === 0, 'no horizontal scroll')
-  await finish()
-}
-
 // =================================================================================================
 // 1. The hello and the answer
 // =================================================================================================
@@ -348,10 +319,8 @@ part('1. the hello and the answer')
   check(JSON.parse(hello().body ?? '{}').features?.companions === 4, `the app answers companions: 4 (${hello().body})`)
   // Module 0.51.0 (ROADMAP item 18): the hello lists the companions on every scene too, each saying
   // whether it's on another scene, and features.companions says so.
-  if (!SKEW050) {
-    check(features.away === true && same((data.companionsEverywhere ?? []).map(c => [c.key, c.away]), [['brakka', false]]),
-      `its features.companions.away, and its companionsEverywhere Brakka, not away (${JSON.stringify(data.companionsEverywhere)})`)
-  }
+  check(features.away === true && same((data.companionsEverywhere ?? []).map(c => [c.key, c.away]), [['brakka', false]]),
+    `its features.companions.away, and its companionsEverywhere Brakka, not away (${JSON.stringify(data.companionsEverywhere)})`)
   const order = posted.map(p => `${p.type}:${p.data?.character?.id ?? p.data?.companion?.key ?? ''}`)
   const thorinAt = order.indexOf('character.updated:thorin')
   const brakkaAt = order.indexOf('companion.updated:brakka')
@@ -399,33 +368,6 @@ await until(async () => (await tabNames(alice)).length === 5, 'five tabs', 30_00
 check(same(await tabNames(alice), ['Thorin', 'Brakka', 'Bat 1', 'Bat 2', 'Drake']) && same(listedKeys(), ['brakka', BAT1, BAT2, DRAKE]),
   `the tabs Thorin, Brakka, Bat 1, Bat 2, Drake (${JSON.stringify(await tabNames(alice))}; keys ${JSON.stringify(listedKeys())})`)
 
-if (SKEW050) {
-  // ===============================================================================================
-  // 18b. Module 0.50.0
-  // ===============================================================================================
-  part('18b. module 0.50.0')
-  check(!('companionsEverywhere' in hello().data) && !('away' in hello().data.features.companions),
-    `module 0.50.0's hello lists no companions on every scene (${JSON.stringify(Object.keys(hello().data))})`)
-  await T.activate(den)
-  await until(async () => {
-    for (const key of [BAT1, BAT2, DRAKE]) if ((await tabOf(alice, key).getAttribute('data-kind')) !== 'gone') return false
-    return true
-  }, 'the summons marked gone', 30_000)
-  const marked = await switcher(alice).getByRole('tab').evaluateAll(tabs => tabs.filter(tab => tab.dataset.away).length)
-  check(await tabOf(alice, 'brakka').getAttribute('data-kind') === 'owned' && marked === 0,
-    `the active scene switched to one without them → the summons' tabs marked gone, as before 0.51.0; Brakka's, linked, stays; none says it's on another scene (${marked})`)
-  await alice.page.getByRole('button', { name: 'Help', exact: true }).click()
-  const help = alice.page.getByRole('dialog', { name: 'Help' })
-  await help.getByText('Companions and conditions.', { exact: true }).waitFor({ timeout: 15_000 })
-  check(await help.getByText('Companions elsewhere.', { exact: true }).count() === 0, 'Help says nothing of companions on another scene')
-  await alice.page.keyboard.press('Escape')
-  await help.waitFor({ state: 'hidden' })
-  await alice.page.reload()
-  await switcher(alice).waitFor({ timeout: 20_000 })
-  await until(async () => (await tabNames(alice)).length === 2, 'the reload to clear them', 20_000)
-  check(same(await tabNames(alice), ['Thorin', 'Brakka']), 'a reload clears them')
-  await finish()
-}
 {
   const face = await tabOf(alice, BAT1).evaluate(tab => ({ name: tab.querySelector('.truncate')?.textContent ?? null, badge: [...tab.querySelectorAll('span[aria-hidden]')].map(s => s.textContent).find(t => /^\d+$/.test(t)) ?? null }))
   const shown = await tabOf(alice, BAT1).isVisible()
@@ -1151,7 +1093,7 @@ const GONE = 'No longer with Thorin in your Gamemaster’s game'
   // Changed on purpose (module 0.51.0, ROADMAP item 18): the active scene switched to one without
   // them, and back. Their tabs stay, each marked on another scene, and they're still rolled for; a
   // hello sent again before the app has answered keeps them; so does a reload; back on their scene,
-  // the marks go. (SKEW=050 checks the old way, the summons marked gone.)
+  // the marks go.
   const AWAY = [
     ['brakka', 'owned', 'Thorin’s companion, on another scene'],
     ['arena-bat4', 'summoned', 'Summoned by Thorin with Find Familiar, on another scene'],

@@ -4,8 +4,7 @@
 # lane: lane N on localhost:PORT_BASE+N with its own DB_DATABASE_URL_POOLED, DB_POSTGRES_URL and
 # BETTER_AUTH_URL, and the pass's E2E_AUTH_SECRET as BETTER_AUTH_SECRET, on the command line
 # (../env.sh), so no .env is read for them. Needs E2E_DATABASE_URL, E2E_AUTH_SECRET (checks-lanes.sh
-# makes one) and the module checkout; extracts the SKEW runs' older modules (../skew.sh). Run it
-# under flock -o e2e/.out/e2e.lock.
+# makes one) and the module checkout. Run it under flock -o e2e/.out/e2e.lock.
 # Lane servers left from an earlier pass are stopped first; a lane port held by anything else is refused.
 L=$(cd "$(dirname "$0")" && pwd)
 . "$L/lanes-env.sh"
@@ -24,7 +23,6 @@ else
   echo "build: reusing $APP/.next from $(date -r "$APP/.next/BUILD_ID" '+%F %T')"
 fi
 heads
-sh "$E/skew.sh" || exit 1
 
 # A database per lane, made once (E2E_DATABASE_URL's role may create databases), then reset.
 for n in $(lanes); do make_db $(lane_db $n) || exit 1; done

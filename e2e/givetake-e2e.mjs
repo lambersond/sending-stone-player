@@ -1,57 +1,47 @@
-// The give/take feedback (module 0.32.0 and the app, its contract §11 and §14.4, decisions 6-10), end
-// to end, in the world of world-030.mjs, its actors' items Foundry's embedded documents. Alice plays
-// Thorin, Bob Vex; Bram and Lia are the campaign's characters too, Carol's and Dana's, who have no
-// seat in the app. The Iron Company, the primary party, Alice's user owns and Bob's observes: its
-// members Thorin, Vex, Bram, Lia and Grumble, the Gamemaster's hireling; 4 pp, 103 gp, 8 sp and 3 cp,
-// 2 Rope, 3 Potions of Healing and a Backpack with a Bedroll in it. The Wardens of the Vale both
-// players own; The Silent Order neither. Moves on, rolls off. The character's Currency row's Give
-// (Send to before item 89) below its coins, at the card's left, the coins below the label, opening
-// 0.31.0's Give coins, with
-// module 0.49.0 the characters ticked; half a space between a coin's amount and its abbreviation;
-// "Send to…" in an item's own menu by a right-click, a held touch and Shift+F10, never among the
-// favorites, a press on Take left to Take. The party's Currency row: Take, Send to, Give and
-// Distribute, below its coins too since item 89. Distribute shares gold among the four, 3 gp left
-// with the party and saying so in Foundry's chat, and silver with none left; refused when the
-// members change under it, as the app or only the module knows. The party's coins and a Rope sent
-// to Vex and to the Wardens, a potion stacking there; Thorin's gold given to the party; a potion
-// sent to Thorin a take. Bob, an Observer, has none of it, and is refused; the Wardens' Owner sends
-// from them. Crafted refusals. The Gamemaster sends to The Silent Order and distributes platinum
-// from Vex's page; the party page keeps Take. A race between Alice's phone and tablet, refused by
-// the app, by the module, and while a move is on its way. Every width in both themes. Since module
-// 0.33.0: "Remove…" after "Send to…" in the character's item menu (not under module 0.31.0), and on
-// the party's sheet one spinner by "Currency" or by the item's name while it's on its way, its
-// buttons disabled with none of their own, the row or group busy; the character's own Give keeps
-// its spinner where it's the row's only button, and once sent by Enter keeps focus, waiting,
-// dimmed, until the give is made (item 85). DND5E6=1: dnd5e 6.0.5's fractional gold. SKEW=031
-// with MODULE=module-0.31.0: gives only. Since module 0.51.0 (item 91) a character's Give ticks the
-// parties as it does the characters, none ticked as it opens, and the party sheet's Give is a
-// hand-out to the party, "held" beside each coin and no All; part 19 gives 2 gp each to the
-// Company, Vex and Bram in one hand-out, the Company's line for everyone and the characters
-// whispered, then 1 gp to the Wardens, of whom Thorin is none, their sheet posted ahead of the
-// result and shown in the app; and Bob's crafted give to the Company he observes is refused.
-// SKEW=050 with MODULE=module-0.50.0: v0.50.0's dialog, the parties radios, and part 20, a give to
-// the Company by its radio, then the Company's own Give, "of" what's held with All, a give `to` it,
-// then done. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
-// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// The give/take feedback (module 0.32.0 and the app, its contract §11 and §14.4, decisions 6-10),
+// end to end, in the world of world-030.mjs, its actors' items Foundry's embedded documents. Alice
+// plays Thorin, Bob Vex; Bram and Lia are the campaign's characters too, Carol's and Dana's, who
+// have no seat in the app. The Iron Company, the primary party, Alice's user owns and Bob's
+// observes: its members Thorin, Vex, Bram, Lia and Grumble, the Gamemaster's hireling; 4 pp, 103
+// gp, 8 sp and 3 cp, 2 Rope, 3 Potions of Healing and a Backpack with a Bedroll in it. The Wardens
+// of the Vale both players own; The Silent Order neither. Moves on, rolls off. The character's
+// Currency row's Give (Send to before item 89) below its coins, at the card's left, the coins below
+// the label, opening 0.31.0's Give coins, with module 0.49.0 the characters ticked; half a space
+// between a coin's amount and its abbreviation; "Send to…" in an item's own menu by a right-click,
+// a held touch and Shift+F10, never among the favorites, a press on Take left to Take. The party's
+// Currency row: Take, Send to, Give and Distribute, below its coins too since item 89. Distribute
+// shares gold among the four, 3 gp left with the party and saying so in Foundry's chat, and silver
+// with none left; refused when the members change under it, as the app or only the module knows.
+// The party's coins and a Rope sent to Vex and to the Wardens, a potion stacking there; Thorin's
+// gold given to the party; a potion sent to Thorin a take. Bob, an Observer, has none of it, and is
+// refused; the Wardens' Owner sends from them. Crafted refusals. The Gamemaster sends to The Silent
+// Order and distributes platinum from Vex's page; the party page keeps Take. A race between Alice's
+// phone and tablet, refused by the app, by the module, and while a move is on its way. Every width
+// in both themes. Since module 0.33.0: "Remove…" after "Send to…" in the character's item menu,
+// and on the party's sheet one spinner by "Currency" or by the item's name while it's on its way,
+// its buttons disabled with none of their own, the row or group busy; the
+// character's own Give keeps its spinner where it's the row's only button, and once sent by Enter
+// keeps focus, waiting, dimmed, until the give is made (item 85). dnd5e 6's fractional gold. Since
+// module 0.51.0 (item 91) a character's Give ticks the parties as it does the characters, none
+// ticked as it opens, and the party sheet's Give is a hand-out to the party, "held" beside each
+// coin and no All; part 19 gives 2 gp each to the Company, Vex and Bram in one hand-out, the
+// Company's line for everyone and the characters whispered, then 1 gp to the Wardens, of whom
+// Thorin is none, their sheet posted ahead of the result and shown in the app; and Bob's crafted
+// give to the Company he observes is refused. Synthetic characters only. Run with --import
+// ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  BASE, BOB, DND5E6, SHOTS_033, SKEW031, W, actors, browse, call, changeMembers, character, check, coinsInFoundry, embedded, finish, focusInside, foundryWorld,
-  group, holdWrite, launch, newCampaign, note, npc, part, posted, postsOf, same, sameJson, settled, shoot, shootBoth, sideways, sql, startModule,
-  theme, until, wait, writes,
+  BASE, BOB, SHOTS_033, W, actors, browse, call, changeMembers, character, check, coinsInFoundry, embedded, finish,
+  focusInside, foundryWorld, group, holdWrite, launch, newCampaign, note, npc, part, posted, postsOf, same, sameJson,
+  settled, shoot, shootBoth, sideways, sql, startModule, theme, until, wait, writes,
 } from './world-030.mjs'
 
 const GAME = 'https://iron-ford.forge-vtt.com'
 const SECRET = 'iron-ford-givetake-32'
 const TITLE = 'Iron Ford'
-const NEW = !SKEW031
-// Module 0.50.0 (item 91's skew): a character's Give chooses one party apart, by its radio.
-const SKEW050 = process.env.SKEW === '050'
-// Module 0.51.0: a character's Give ticks parties and characters together.
-const PARTIES = NEW && !SKEW050
 await launch(GAME)
 const { id: A, invite } = await newCampaign({ title: TITLE, address: 'iron-ford.forge-vtt.com', secret: SECRET })
 await foundryWorld({ more: true })
-const VERSIONS = { skew031: '0.31.0', skew050: '0.50.0', now: '0.32.0' }
-game.modules.get('sending-stone').version = VERSIONS[(SKEW031 && 'skew031') || (SKEW050 && 'skew050') || 'now']
+game.modules.get('sending-stone').version = '0.32.0'
 
 // ---- The world ----
 const POTION = 'Compendium.dnd5e.items.Item.phb-potion'
@@ -81,7 +71,7 @@ embedded(lia, {})
 const grumble = npc('grumble', 'Grumble', 11)
 const company = group('company', 'The Iron Company', {
   members: [thorin, vex, bram, lia, grumble], ownership: { alice: 3, bob: 2 },
-  currency: { pp: 4, gp: DND5E6 ? 103.5 : 103, sp: 8, cp: 3 },
+  currency: { pp: 4, gp: 103.5, sp: 8, cp: 3 },
 })
 embedded(company, {
   items: [
@@ -133,19 +123,15 @@ const gp = actor => actor._source.system.currency.gp
 const held = (actor, key) => actor._source.system.currency[key]
 const holding = (actor, name) => [...actor.items].filter(it => it.name === name)
 
-if (NEW) {
+{
   // Changed on purpose (item 68): a character's coins handed out, and paid with other coins (module 0.49.0).
-  // Changed on purpose (item 91): with module 0.51.0, to the campaign's parties too; module 0.50.0 says nothing of it.
-  const transfers = { enabled: true, kinds: ['transfer'], reason: null, partySends: true, distribute: true, handOut: true, change: true, ...(PARTIES && { handOutParties: true }) }
-  const KEPT = PARTIES ? 'partySends,distribute,handOut,change,handOutParties' : 'partySends,distribute,handOut,change'
+  // Changed on purpose (item 91): with module 0.51.0, to the campaign's parties too.
+  const transfers = { enabled: true, kinds: ['transfer'], reason: null, partySends: true, distribute: true, handOut: true, change: true, handOutParties: true }
+  const KEPT = 'partySends,distribute,handOut,change,handOutParties'
   check(same(hello().data.features.transfers, transfers),
-    `the hello says moves are made, a party's things may be sent by its Owner, its coin distributed, and a character's coins handed out${PARTIES ? ', to parties too' : ''} (${JSON.stringify(hello().data.features.transfers)})`)
+    `the hello says moves are made, a party's things may be sent by its Owner, its coin distributed, and a character's coins handed out, to parties too (${JSON.stringify(hello().data.features.transfers)})`)
   await until(() => features() === KEPT, 'the app to keep them', 15_000)
   check(features() === KEPT, `and the app keeps them (${features()})`)
-} else {
-  check(same(hello().data.features.transfers, { enabled: true, kinds: ['transfer'], reason: null }), `module 0.31.0's hello says moves are made, nothing more (${JSON.stringify(hello().data.features.transfers)})`)
-  await wait(1000)
-  check(features() === '', `and the app keeps no party sends nor distribution (${JSON.stringify(features())})`)
 }
 
 // ---- Alice plays Thorin; Bob, Vex ----
@@ -225,8 +211,7 @@ await sheetTab.getByRole('group', { name: 'Currency', exact: true }).waitFor({ t
 {
   const names = await currencyButtons(sheetTab)
   // Changed on purpose (item 89): the buttons are below the coins, the first at the card's left,
-  // and the coins below the label, under either module (the card is the app's); they were on the
-  // label's row, the last at its right.
+  // and the coins below the label; they were on the label's row, the last at its right.
   const look = await sheetTab.getByRole('group', { name: 'Currency', exact: true }).evaluate(group => {
     const card = group.closest('dl > div') ?? group.parentElement.parentElement
     const dt = card.querySelector('dt')
@@ -237,68 +222,25 @@ await sheetTab.getByRole('group', { name: 'Currency', exact: true }).waitFor({ t
     return { below: buttons.every(b => b.top >= coins.bottom - 0.5), stacked: coins.top >= dt.getBoundingClientRect().bottom - 0.5, left: buttons[0].left - contentLeft, label: dt.textContent.trim() }
   })
   // Changed on purpose (items 67 and 68): with module 0.49.0 the row's buttons are Add or take away,
-  // Send to and Hand out, in that order, which may wrap under the label on a phone; with module
-  // 0.31.0, Send to alone, on the label's row, as before. Changed on purpose (item 89): Add or take
-  // away reads Add or remove, and Send to and Hand out are one Give.
-  check(same(names, NEW ? ['Add or remove', 'Give'] : ['Give']) && look.below && look.stacked && Math.abs(look.left) <= 1 && /^currency$/i.test(look.label) && await sheetTab.getByRole('button', { name: 'Give coins' }).count() === 0,
-    `Thorin's Currency row has ${NEW ? 'Add or remove and Give, in that order,' : 'one button, "Give",'} below its coins, the first at the card's left edge, its coins below its label, and none named Give coins (${JSON.stringify([names, look])})`)
+  // Send to and Hand out, in that order, which may wrap under the label on a phone. Changed on
+  // purpose (item 89): Add or take away reads Add or remove, and Send to and Hand out are one Give.
+  check(same(names, ['Add or remove', 'Give']) && look.below && look.stacked && Math.abs(look.left) <= 1 && /^currency$/i.test(look.label) && await sheetTab.getByRole('button', { name: 'Give coins' }).count() === 0,
+    `Thorin's Currency row has Add or remove and Give, in that order, below its coins, the first at the card's left edge, its coins below its label, and none named Give coins (${JSON.stringify([names, look])})`)
 }
 await sheetTab.getByRole('group', { name: 'Currency', exact: true }).getByRole('button', { name: 'Give', exact: true }).click()
 let dialog = alice.page.getByRole('dialog', { name: 'Give coins' })
 await dialog.waitFor()
 {
-  // Changed on purpose (item 89): with module 0.49.0 the characters are ticked, the parties still chosen.
-  // Changed on purpose (item 91): with module 0.51.0 the parties are ticked too, none as it opens.
+  // Changed on purpose (items 89 and 91): the characters are ticked with module 0.49.0, the parties
+  // too with 0.51.0, none as it opens.
   const radios = await radiosOf(dialog)
   const boxes = await dialog.getByRole('checkbox').evaluateAll(bs => bs.map(b => b.closest('label').textContent.trim()))
   const ticked = await dialog.getByRole('checkbox').evaluateAll(bs => bs.filter(b => b.checked).length)
-  let looks = same(radios, ['The Iron Company Primary', 'Wardens of the Vale', 'Vex', 'Bram', 'Lia']) && boxes.length === 0
-  if (NEW) looks = same(radios, ['The Iron Company Primary', 'Wardens of the Vale']) && same(boxes, ['Select all', 'Vex', 'Bram', 'Lia'])
-  if (PARTIES) looks = radios.length === 0 && same(boxes, ['The Iron Company Primary', 'Wardens of the Vale', 'Select all', 'Vex', 'Bram', 'Lia']) && ticked === 0
-  let ways = ''
-  if (NEW) ways = ', the characters ticked under Select all'
-  if (PARTIES) ways = ', the parties and the characters ticked alike, none as it opens'
-  check(looks, `Give opens 0.31.0's "Give coins", its To without Thorin${ways} (${JSON.stringify([radios, boxes, ticked])})`)
+  const looks = radios.length === 0 && same(boxes, ['The Iron Company Primary', 'Wardens of the Vale', 'Select all', 'Vex', 'Bram', 'Lia']) && ticked === 0
+  check(looks, `Give opens 0.31.0's "Give coins", its To without Thorin, the parties and the characters ticked alike, none as it opens (${JSON.stringify([radios, boxes, ticked])})`)
 }
 await dialog.getByRole('button', { name: 'Cancel' }).click()
 await dialog.waitFor({ state: 'hidden' })
-
-// =================================================================================================
-// 20. Module 0.50.0: a party chosen alone (item 91's skew)
-// =================================================================================================
-if (SKEW050) {
-  part('20. module 0.50.0: a party chosen alone')
-  await sheetTab.getByRole('group', { name: 'Currency', exact: true }).getByRole('button', { name: 'Give', exact: true }).click()
-  dialog = alice.page.getByRole('dialog', { name: 'Give coins' })
-  await dialog.waitFor()
-  check(await dialog.getByRole('radio', { name: /^The Iron Company/ }).isChecked(), 'Give coins opens on the Company, chosen by its radio, as v0.50.0 did')
-  await dialog.getByRole('textbox', { name: 'Gold' }).fill('2')
-  await dialog.getByRole('button', { name: 'Give coins' }).click()
-  const given = await answeredNext('2 gp to the Company by its radio')
-  check(given.status === 'done' && sameJson(given.payload.transfer, { from: 'thorin', to: 'company', currency: { gp: 2 } }) && lastLine()?.text === 'Gives 2 gp to The Iron Company',
-    `it's sent as a give to the Company, "${lastLine()?.text}" (${JSON.stringify(given.payload.transfer)})`)
-  const refused = await crafted(alice, ALICE_API, { from: 'thorin', each: ['company'], currency: { gp: 1 } })
-  check(refused.status === 422 && refused.json?.reason === 'unknown', `crafted, a hand-out naming the Company is ${refused.status} ${refused.json?.reason}, as module 0.50.0 would refuse it`)
-  // The Company's own Give is v0.50.0's too: "of" what Thorin holds, with All, and a give `to` it.
-  const panel = await openParty(alice)
-  await panel.getByRole('button', { name: 'Give', exact: true }).click()
-  dialog = alice.page.getByRole('dialog', { name: 'Give coins' })
-  await dialog.waitFor()
-  const coins = dialog.getByRole('group', { name: 'Coins' })
-  await until(async () => (await coins.textContent()).includes('38 gp'), "the Company's Give to show Thorin's 38 gp", 15_000)
-  const coinsText = await coins.textContent()
-  const all = await dialog.getByRole('button', { name: /^All / }).evaluateAll(bs => bs.map(b => b.getAttribute('aria-label')))
-  check(await dialog.getByRole('radio').count() === 0 && coinsText.includes('of 38 gp') && !coinsText.includes('held') && same(all, ['All Gold']),
-    `the Company's Give opens v0.50.0's "Give coins": no To, Thorin's "of 38 gp" with All (${JSON.stringify([coinsText, all])})`)
-  await dialog.getByRole('textbox', { name: 'Gold' }).fill('3')
-  await dialog.getByRole('button', { name: 'Give coins' }).click()
-  const into = await answeredNext("3 gp into the Company by its sheet's Give")
-  check(into.status === 'done' && sameJson(into.payload.transfer, { from: 'thorin', to: 'company', currency: { gp: 3 } }) && lastLine()?.text === 'Gives 3 gp to The Iron Company'
-    && gp(thorin) === 35 && held(company, 'gp') === 108,
-    `it's sent as a give to the Company, no hand-out, "${lastLine()?.text}": Thorin ${gp(thorin)}, the Company ${held(company, 'gp')} (${JSON.stringify(into.payload.transfer)})`)
-  await panel.getByRole('button', { name: 'Close' }).click()
-  await finish()
-}
 
 // =================================================================================================
 // 2. Coin spacing
@@ -331,12 +273,12 @@ part('3. the item menu')
   // Below the pointer, or above it where it doesn't fit below: an edge of it within 60 px.
   const pointer = { x: box.x + 30, y: (await summaryEl.boundingBox()).y + box.height / 2 }
   const near = Math.min(Math.abs(at.y - pointer.y), Math.abs(at.y + at.height - pointer.y))
-  // Module 0.33.0 removes items too, so its menu has "Remove…" after "Send to…"; module 0.31.0 doesn't.
+  // Module 0.33.0 removes items too, so its menu has "Remove…" after "Send to…".
   // Changed on purpose (round 0.37.0 §12.3): his Rope is one of his favorites, which module 0.37.0
   // removes from the app, first in its menu.
-  const MENU = NEW ? ['Remove from favorites', 'Send to…', 'Remove…'] : ['Send to…']
+  const MENU = ['Remove from favorites', 'Send to…', 'Remove…']
   check(same(items, MENU) && near < 60 && at.x <= pointer.x + 60 && at.x + at.width >= pointer.x - 60,
-    `a right-click on the Rope's name opens its menu, "Rope", at the pointer, with ${NEW ? '"Remove from favorites", "Send to…" then "Remove…", as module 0.37.0 removes favorites and 0.33.0 items' : '"Send to…" alone, as module 0.31.0 removes nothing'} (${JSON.stringify([items, pointer, at])})`)
+    `a right-click on the Rope's name opens its menu, "Rope", at the pointer, with "Remove from favorites", "Send to…" then "Remove…", as module 0.37.0 removes favorites and 0.33.0 items (${JSON.stringify([items, pointer, at])})`)
   await menu.getByRole('menuitem', { name: 'Send to…' }).click()
   dialog = alice.page.getByRole('dialog', { name: 'Give Rope' })
   await dialog.waitFor()
@@ -359,12 +301,12 @@ part('3. the item menu')
   await alice.page.keyboard.press('Escape')
   await menu.waitFor({ state: 'hidden' })
 }
-// The favorites strip's Rope: no menu under module 0.31.0; Remove from favorites alone under 0.37.0.
+// The favorites strip's Rope: Remove from favorites alone, under module 0.37.0.
 {
   const strip = alice.page.getByRole('region', { name: 'Favorites' })
   if (await strip.count()) {
     await strip.getByText('Rope', { exact: true }).first().click({ button: 'right' })
-    if (NEW) {
+    {
       const menu = alice.page.getByRole('menu', { name: 'Rope' })
       await menu.waitFor({ timeout: 10_000 }).catch(() => {})
       const items = await menu.getByRole('menuitem').allTextContents()
@@ -373,10 +315,6 @@ part('3. the item menu')
         `a right-click on the Rope among his favorites opens its menu, "Rope", "Remove from favorites" alone (${JSON.stringify(items)})`)
       await alice.page.keyboard.press('Escape')
       await menu.waitFor({ state: 'hidden' })
-    } else {
-      await wait(500)
-      check(await alice.page.getByRole('menu').count() === 0, 'a right-click on the Rope among his favorites opens no menu')
-      await alice.page.keyboard.press('Escape')
     }
   } else note('no favorites strip on Inventory at 390')
 }
@@ -404,7 +342,7 @@ await desk.tab('Inventory')
   }), (await rope.boundingBox()).y + (await rope.boundingBox()).height)
   // Changed on purpose (round 0.37.0 §12.3): under module 0.37.0 the first item, "Remove from
   // favorites", takes focus.
-  const FIRST = NEW ? 'Remove from favorites' : 'Send to…'
+  const FIRST = 'Remove from favorites'
   check(look.below && look.focused === FIRST, `Shift+F10 on the focused Rope row opens its menu below it, "${FIRST}" focused (${JSON.stringify(look)})`)
   await desk.page.keyboard.press('Escape')
   await menu.waitFor({ state: 'hidden' })
@@ -420,10 +358,8 @@ await desk.tab('Inventory')
   // animation frame): an Enter in between, as under three lanes' load, would reach the row instead.
   await until(() => desk.page.evaluate(first => document.activeElement?.textContent?.trim() === first, FIRST), `"${FIRST}" to take focus`, 5_000)
   // Changed on purpose (round 0.37.0 §12.3): the arrow key down to "Send to…", after "Remove from favorites".
-  if (NEW) {
-    await desk.page.keyboard.press('ArrowDown')
-    await until(() => desk.page.evaluate(() => document.activeElement?.textContent?.trim() === 'Send to…'), '"Send to…" to take focus', 5_000)
-  }
+  await desk.page.keyboard.press('ArrowDown')
+  await until(() => desk.page.evaluate(() => document.activeElement?.textContent?.trim() === 'Send to…'), '"Send to…" to take focus', 5_000)
   await desk.page.keyboard.press('Enter')
   const give = desk.page.getByRole('dialog', { name: 'Give Rope' })
   await give.waitFor()
@@ -435,36 +371,6 @@ await desk.tab('Inventory')
   const returned = await rope.evaluate(el => document.activeElement === el)
   check(inside && returned, 'Shift+F10 and Enter on "Send to…" opens "Give Rope" with focus inside it; Escape closes it, focus back on the Rope row')
   await desk.page.setViewportSize({ width: 1280, height: 800 })
-}
-
-if (SKEW031) {
-  // ===============================================================================================
-  // 18. Module 0.31.0: gives only
-  // ===============================================================================================
-  part('18. module 0.31.0')
-  const panel = await openParty(alice)
-  await panel.getByText('Bedroll').first().waitFor({ timeout: 15_000 }).catch(() => {})
-  await panel.getByRole('group', { name: 'Currency', exact: true }).waitFor({ timeout: 15_000 })
-  const names = await currencyButtons(panel)
-  check(same(names, ['Take coins from The Iron Company', 'Give']) && await panel.getByRole('button', { name: 'Send to…' }).count() === 0,
-    `the Company's Currency row holds Take and Give alone, and its stash no Send to… (${JSON.stringify(names)})`)
-  await panel.locator('summary', { hasText: 'Rope' }).first().click({ button: 'right' })
-  await wait(400)
-  check(await alice.page.getByRole('menu').count() === 0, 'nor does its stash have a menu')
-  await panel.getByRole('button', { name: 'Give', exact: true }).click()
-  dialog = alice.page.getByRole('dialog', { name: 'Give coins' })
-  await dialog.waitFor()
-  await dialog.getByRole('textbox', { name: 'Gold' }).fill('15')
-  check(await summary(dialog) === 'You give 15 gp to The Iron Company.', `Give: "${await summary(dialog)}"`)
-  await dialog.getByRole('button', { name: 'Give coins' }).click()
-  const made = await answered(2, 'the give into the party')
-  check(made.status === 'done' && lastLine()?.text === 'Gives 15 gp to The Iron Company', `a give into the party, as 0.31.0 makes it: "${lastLine()?.text}"`)
-  await panel.getByRole('button', { name: 'Close' }).click()
-  const sent = await crafted(alice, ALICE_API, { from: 'company', to: 'vex', currency: { gp: 1 } })
-  const shared = await crafted(alice, ALICE_API, { from: 'company', among: ['bram', 'lia', 'thorin', 'vex'], currency: { gp: 4 } })
-  check(sent.status === 422 && sent.json?.reason === 'not-yours' && shared.status === 409 && shared.json?.reason === 'unavailable',
-    `crafted, the Company to Vex is ${sent.status} ${sent.json?.reason}, a distribution ${shared.status} ${shared.json?.reason}`)
-  await finish()
 }
 
 // =================================================================================================
@@ -527,7 +433,7 @@ let made = await answered(2, 'the distribution of gold')
   check(made.status === 'done' && line?.text === `Distributes 100 gp among ${AMONG} (25 gp each); 3 gp stays with The Iron Company` && line.actor === 'thorin' && line.author === 'alice',
     `Foundry's line "${line?.text}", spoken by Thorin, by Alice`)
   await statusIn(panel).getByText(`Distributed 100 gp among ${AMONG} (25 gp each)`).waitFor({ timeout: 15_000 })
-  check(held(company, 'gp') === (DND5E6 ? 3.5 : 3) && gp(thorin) === 65 && gp(vex) === 37 && gp(bram) === 25 && gp(lia) === 25 && made.result?.transfer?.to === null,
+  check(held(company, 'gp') === 3.5 && gp(thorin) === 65 && gp(vex) === 37 && gp(bram) === 25 && gp(lia) === 25 && made.result?.transfer?.to === null,
     `the status over the stash says so; the Company ${held(company, 'gp')} gp, Thorin 65, Vex 37, Bram 25, Lia 25; the result's transfer.to null`)
   await until(async () => JSON.stringify((await call(alice.page, `${ALICE_API}/table`)).json?.messages ?? []).includes('Distributes 100 gp among'), "the line in the app's chat", 15_000)
   // On the wide screen, in the chat a tab away from Combat.
@@ -603,7 +509,7 @@ await dialog.waitFor()
 made = await answeredNext('the Company\'s 2 gp sent to Vex')
 await statusIn(panel).getByText('Sent 2 gp from The Iron Company to Vex').waitFor({ timeout: 15_000 })
 check(made.status === 'done' && lastLine()?.text === 'Sends 2 gp from The Iron Company to Vex' && lastLine().actor === 'thorin' && lastLine().author === 'alice'
-  && held(company, 'gp') === (DND5E6 ? 1.5 : 1) && gp(vex) === 39,
+  && held(company, 'gp') === 1.5 && gp(vex) === 39,
   `"${lastLine()?.text}", spoken by Thorin, by Alice; the status says so; the Company ${held(company, 'gp')} gp, Vex 39`)
 
 // ---- 9. The party's Rope to the Wardens, and a potion that stacks there ----
@@ -654,16 +560,16 @@ await dialog.waitFor()
   // what's held beside each coin, no All.
   const coinsText = await dialog.getByRole('group', { name: 'Coins' }).textContent()
   const all = await dialog.getByRole('button', { name: /^All / }).count()
-  check(await dialog.getByRole('radio').count() === 0 && (PARTIES ? coinsText.includes('65 gp held') && all === 0 : coinsText.includes('of 65 gp')),
-    `"Give coins" has no To, and Thorin's coins: ${PARTIES ? '"65 gp held", no All' : '"of 65 gp"'} (${coinsText})`)
+  check(await dialog.getByRole('radio').count() === 0 && coinsText.includes('65 gp held') && all === 0,
+    `"Give coins" has no To, and Thorin's coins: "65 gp held", no All (${coinsText})`)
 }
 await dialog.getByRole('textbox', { name: 'Gold' }).fill('15')
 check(await summary(dialog) === 'You give 15 gp to The Iron Company.', `"${await summary(dialog)}"`)
 await dialog.getByRole('button', { name: 'Give coins' }).click()
 made = await answeredNext('the give into the party')
 {
-  const sent = PARTIES ? { from: 'thorin', each: ['company'], currency: { gp: 15 } } : { from: 'thorin', to: 'company', currency: { gp: 15 } }
-  check(made.status === 'done' && sameJson(made.payload.transfer, sent) && lastLine()?.text === 'Gives 15 gp to The Iron Company' && gp(thorin) === 50 && held(company, 'gp') === (DND5E6 ? 16.5 : 16),
+  const sent = { from: 'thorin', each: ['company'], currency: { gp: 15 } }
+  check(made.status === 'done' && sameJson(made.payload.transfer, sent) && lastLine()?.text === 'Gives 15 gp to The Iron Company' && gp(thorin) === 50 && held(company, 'gp') === 16.5,
     `"${lastLine()?.text}": Thorin 50, the Company ${held(company, 'gp')}, sent ${JSON.stringify(made.payload.transfer)}`)
 }
 
@@ -782,10 +688,8 @@ part('14. the Gamemaster')
   await gm.view.close()
 }
 
-if (DND5E6) {
-  // ---- 17. dnd5e 6.0.5's fractional gold, through every move so far (the race below sets it whole) ----
-  check(company._source.system.currency.gp === 16.5, `under dnd5e 6.0.5 the Company's gold kept its half throughout: ${company._source.system.currency.gp}`)
-}
+// ---- 17. dnd5e's fractional gold, through every move so far (the race below sets it whole) ----
+check(company._source.system.currency.gp === 16.5, `the Company's gold kept its half throughout: ${company._source.system.currency.gp}`)
 // ---- 15. A race between Alice's phone and tablet ----
 part('15. a race')
 {
@@ -911,8 +815,7 @@ part('15. a race')
     await dialog.waitFor()
     // Changed on purpose (item 89): with module 0.49.0 Vex is ticked, a hand-out to one, whose
     // giver's write still comes first.
-    if (NEW) await dialog.getByRole('checkbox', { name: /^Vex/ }).locator('xpath=ancestor::label[1]').click()
-    else await pick(dialog, /^Vex/)
+    await dialog.getByRole('checkbox', { name: /^Vex/ }).locator('xpath=ancestor::label[1]').click()
     await dialog.getByRole('textbox', { name: 'Gold' }).fill('1')
     await dialog.getByRole('button', { name: 'Give coins' }).focus()
     await alice.page.keyboard.press('Enter')
@@ -926,16 +829,12 @@ part('15. a race')
       `sent by Enter, focus is back on his Give, which waits while the give is on its way (focus on ${await alice.page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent?.trim() ?? document.activeElement?.tagName)})`)
     const look = await currencyLook(group)
     // Changed on purpose (items 67 and 68): with module 0.49.0 his row has more than one button, and says what's
-    // on its way once, by its label, as a party's does; with an older one Give, alone, keeps its own spinner.
+    // on its way once, by its label, as a party's does.
     // Changed on purpose (item 89): the row's buttons are Add or remove and Give.
     // Changed on purpose (item 85): a character's buttons wait without being disabled, so that
     // focus stays on them, dimmed as they were.
-    check(NEW
-      ? look.busy === 'true' && look.buttons.length === 2 && look.buttons.every(b => b.waits && !b.disabled && b.opacity === '0.6' && b.svgs === 0) && look.termSpinners === 1 && look.right && look.name === 'Currency'
-      : look.buttons.length === 1 && look.buttons[0].waits && !look.buttons[0].disabled && look.buttons[0].opacity === '0.6' && look.buttons[0].svgs === 1 && look.termSpinners === 0 && look.busy === null,
-    NEW
-      ? `on Thorin's own sheet: while his give is on its way, his Currency row is busy, both its buttons waiting, dimmed, with no spinner of their own, one spinner right of the label (${JSON.stringify(look)})`
-      : `on Thorin's own sheet, as before: while his give is on its way, his Give waits, dimmed, with its own spinner, his "Currency" label none, the group not busy (${JSON.stringify(look)})`)
+    check(look.busy === 'true' && look.buttons.length === 2 && look.buttons.every(b => b.waits && !b.disabled && b.opacity === '0.6' && b.svgs === 0) && look.termSpinners === 1 && look.right && look.name === 'Currency',
+    `on Thorin's own sheet: while his give is on its way, his Currency row is busy, both its buttons waiting, dimmed, with no spinner of their own, one spinner right of the label (${JSON.stringify(look)})`)
     giveHold.release()
     // The give is the last move posted: it was taken before its write was held.
     await answered(moves().length, "Thorin's 1 gp to Vex")
@@ -1005,7 +904,7 @@ await theme(alice, 'light')
 // =================================================================================================
 // 19. To a party and two characters (module 0.51.0, item 91)
 // =================================================================================================
-if (PARTIES) {
+{
   part('19. to a party and two characters')
   /** Foundry's messages from the `since`th on: their text, whom they're whispered to, as whom and by whom. */
   const said = since => [...W.messages.values()].slice(since).map(m => ({ text: (m.content ?? '').replace(/<[^>]+>/g, ''), whisper: [...(m.whisper ?? [])].toSorted(), actor: m.speaker?.actor, author: m.author?.id ?? m.author }))

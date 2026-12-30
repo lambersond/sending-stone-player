@@ -5,7 +5,7 @@
 import { actor, settings, user, users } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
 const GAME = 'https://lonely-mountain.forge-vtt.com'
 const SECRET = 'ashlands-secret-123'
@@ -82,7 +82,7 @@ const serveAssets = ctx => ctx.route(`${GAME}/**`, route => {
   return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Foundry VTT</title>' })
 })
 
-// ---- Foundry, with Vex as dnd5e 5.3 prepares her ----
+// ---- Foundry, with Vex as dnd5e prepares her ----
 const translations = {
   'TYPES.Item.weaponPl': 'Weapons', 'TYPES.Item.equipmentPl': 'Equipment', 'TYPES.Item.consumablePl': 'Consumables',
   'TYPES.Item.toolPl': 'Tools', 'TYPES.Item.lootPl': 'Loot', 'DND5E.Items': 'Items',
@@ -134,8 +134,8 @@ CONFIG.DND5E = {
   itemRarity: { rare: 'DND5E.ItemRarityRare' },
   spellcasting: { spell: multi, pact, atwill: plain('atwill', 'At-Will', -30), innate: plain('innate', 'Innate', -20), ritual: plain('ritual', 'Ritual', -10) },
   actorSizes: { med: { label: 'DND5E.SizeMedium' } },
-  senses: { darkvision: 'DND5E.SenseDarkvision' },
-  movementTypes: { walk: { label: 'DND5E.MovementWalk' }, fly: { label: 'DND5E.MovementFly' } },
+  senses: { darkvision: { label: 'DND5E.SenseDarkvision', grantsSight: true, visionMode: 'darkvision' } },
+  movementTypes: { walk: { label: 'DND5E.MovementWalk' }, climb: { label: 'DND5E.MovementClimb', walkFallback: true }, fly: { label: 'DND5E.MovementFly', travel: 'air' }, jump: { label: 'DND5E.MovementJump', hidden: true } },
   communicationTypes: { telepathy: { label: 'DND5E.Telepathy' } },
   traits: {
     saves: { labels: { title: 'DND5E.ClassSaves' } }, skills: { labels: { title: 'DND5E.Skills' } },
@@ -148,7 +148,7 @@ CONFIG.DND5E = {
   conditionTypes: {},
   limitedUsePeriods: { lr: { label: 'DND5E.USES.Recovery.Period.LongRest.Label' }, dawn: { label: 'DND5E.USES.Recovery.Period.Dawn.Label' } },
 }
-CONFIG.statusEffects = []
+CONFIG.statusEffects = {}
 CONFIG.Item = { typeLabels: {}, dataModels: {
   weapon: { inventorySection: { id: 'weapons', order: 100, label: 'TYPES.Item.weaponPl' } },
   equipment: { inventorySection: { id: 'equipment', order: 200, label: 'TYPES.Item.equipmentPl' } },
@@ -166,15 +166,15 @@ globalThis.dnd5e = {
 }
 // Foundry's Roll, which the module checks a description's formulas with, and dnd5e's damage types.
 await import('./fvtt/dice-core.mjs')
-// dnd5e 5.3.3's real DamageRoll, which the module builds a damage link's parts with, to see that a
+// dnd5e's real DamageRoll, which the module builds a damage link's parts with, to see that a
 // player can throw their dice (module 0.21.0).
-const { default: DamageRoll } = await import(`${DND5E5}/module/dice/damage-roll.mjs`)
+const { default: DamageRoll } = await import(`${ROOT}/module/dice/damage-roll.mjs`)
 CONFIG.Dice.DamageRoll = DamageRoll
 Object.assign(CONFIG.DND5E, { damageTypes: { fire: { label: 'Fire' } }, healingTypes: { healing: { label: 'Healing' }, temphp: { label: 'Temporary Hit Points' } } })
 foundry.applications.ux.TextEditor = { implementation: { async enrichHTML(html) {
   return html
     .replace(/\[\[\/(damage|heal) ([^\]]+)\]\]/g, (_, kind, config) => {
-      // dnd5e 5.3.3's damage and healing links, as its enricher makes them.
+      // dnd5e's damage and healing links, as its enricher makes them.
       const words = config.trim().split(/\s+/)
       const type = /^[a-z]+$/.test(words.at(-1)) ? words.pop() : (kind === 'heal' ? 'healing' : '')
       const formula = words.join(' ')
@@ -207,7 +207,7 @@ vex.system = {
   },
   attributes: {
     hp: { value: 0, max: 38, temp: 0 }, ac: { value: 13 }, prof: 3, init: { total: 2 },
-    movement: { walk: 30, fly: 60, hover: true, speed: 30, units: 'ft' },
+    movement: { speeds: { walk: 30, burrow: 0, climb: 0, fly: 60, jump: 4, swim: 0 }, max: 60, hover: true, speed: 30, units: 'ft' },
     senses: { ranges: { darkvision: 60 }, units: 'ft', special: 'Sees invisibility within 10 ft' },
     encumbrance: { value: 62.5, max: 255, thresholds: { encumbered: 85, heavilyEncumbered: 170 } },
     attunement: { value: 1, max: 3 },
@@ -251,11 +251,11 @@ item('dagger', 'weapon', 'Dagger', { sort: 2, labels: { properties: [{ label: 'F
   system: physical({ quantity: 2, weight: { value: 1, units: 'lb' }, priceLabel: '2 GP', equipped: true }) })
 item('staff', 'weapon', 'Staff of Fire', { sort: 1, labels: { properties: [{ label: 'Magical' }] },
   text: '<p>You have resistance to fire damage while you hold this staff. It has 10 charges; cast <em>Fireball</em> for 3 of them, dealing [[/damage 8d6 fire]].</p>',
-  system: physical({ weight: { value: 4, units: 'lb' }, priceLabel: '5000 GP', equipped: true, attunement: 'required', attuned: true, rarity: 'rare',
+  system: physical({ weight: { value: 4, units: 'lb' }, priceLabel: '5000 GP', equipped: true, attunement: 'required', attuned: true, rarities: new Set(['rare']),
     uses: { max: 10, spent: 3, value: 7, recovery: [{ period: 'dawn' }] } }) })
 item('mystery', 'equipment', 'Plain Ring', { labels: { properties: [{ label: 'Magical' }] },
   system: physical({ identified: false, unidentified: { description: '<p>A plain iron ring, cold to the touch.</p>' }, description: { value: '<p>A Ring of Three Wishes.</p>' },
-    priceLabel: '50000 GP', attunement: 'required', rarity: 'rare', uses: { max: 3, value: 3, recovery: [] } }) })
+    priceLabel: '50000 GP', attunement: 'required', rarities: new Set(['rare']), uses: { max: 3, value: 3, recovery: [] } }) })
 item('potion', 'consumable', 'Potion of Healing', { text: '<p>You regain [[/heal 2d4 + 2]] hit points when you drink this potion.</p>',
   system: physical({ quantity: 3, weight: { value: 1.5, units: 'lb' }, priceLabel: '150 GP' }) })
 item('kit', 'tool', "Thieves' Tools", { system: physical({ weight: { value: 1, units: 'lb' }, priceLabel: '25 GP' }) })

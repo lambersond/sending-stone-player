@@ -1,17 +1,16 @@
-// Quieter fetching while Foundry is open and nobody is in the app (module 0.50.0 and the app, ROADMAP
-// item 61), end to end, in the world of world-030.mjs: the real module fetching from the production
-// app, which answers a fetch that hands over nothing while nobody is in the app with `quiet`, 20
-// seconds, and a quiet look after the campaign's lookup alone, unless a dish waits. Erebor, rolls and
-// dishes on (the module's test/fvtt/dish-core.mjs), on dnd5e 5.3.3; Bob plays Vex. 1. Foundry open,
-// nobody in the app: full fetches every 10 seconds for two minutes after the hello, then looks every
-// 20 seconds, each answered with nothing and `quiet`, the game counted as fetching throughout. 2. Bob
-// arrives and rolls at once: never refused, the game live and no "isn't connected" in Help, his roll
-// made within 28 seconds, and, the module's fetches held, his next at once. 3. Everyone leaves; a dish
-// posted by the Magical Recipe Book's server is found by the next look and handed over, its card in
-// Foundry within 25 seconds. 4. Notes written while Foundry is closed, nobody there as it reconnects:
-// the new page's first fetch is full and hands the note over within 5 seconds. SKEW=049 with
-// MODULE=module-0.49.0: parts 1 and 2 only, the fetches as before, every 10 seconds, saying nothing of
-// quiet and told nothing of it. Its bounds are its own timings: it runs alone after the lanes (`solo`).
+// Quieter fetching while Foundry is open and nobody is in the app (module 0.50.0 and the app,
+// ROADMAP item 61), end to end, in the world of world-030.mjs: the real module fetching from the
+// production app, which answers a fetch that hands over nothing while nobody is in the app with
+// `quiet`, 20 seconds, and a quiet look after the campaign's lookup alone, unless a dish waits.
+// Erebor, rolls and dishes on (the module's test/fvtt/dish-core.mjs), on dnd5e 6; Bob plays Vex. 1.
+// Foundry open, nobody in the app: full fetches every 10 seconds for two minutes after the hello,
+// then looks every 20 seconds, each answered with nothing and `quiet`, the game counted as fetching
+// throughout. 2. Bob arrives and rolls at once: never refused, the game live and no "isn't
+// connected" in Help, his roll made within 28 seconds, and, the module's fetches held, his next at
+// once. 3. Everyone leaves; a dish posted by the Magical Recipe Book's server is found by the next
+// look and handed over, its card in Foundry within 25 seconds. 4. Notes written while Foundry is
+// closed, nobody there as it reconnects: the new page's first fetch is full and hands the note over
+// within 5 seconds. Its bounds are its own timings: it runs alone after the lanes (`solo`).
 // Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
 // ./fvtt/dnd5e-register.mjs, with TIMEOUT=600. No screenshots.
 // The cookbook's server first: it keeps Node's own fetch, which the Foundry stand-ins replace.
@@ -21,7 +20,6 @@ import {
   part, posted, postsOf, reloadFoundry, same, settled, sql, startFetching, startModule, stopFetching, until, wait,
 } from './world-030.mjs'
 
-const SKEW049 = process.env.SKEW === '049'
 const GAME = 'https://quiet-erebor.forge-vtt.com'
 const SECRET = 'erebor-quiet-61'
 const TITLE = 'Erebor'
@@ -42,7 +40,7 @@ await launch(GAME)
 const { id: A } = await newCampaign({ title: TITLE, address: 'quiet-erebor.forge-vtt.com', secret: SECRET })
 await foundryWorld()
 // A checkout's module.json says 0.1.0: the version the release stamps.
-game.modules.get('sending-stone').version = SKEW049 ? '0.49.0' : '0.50.0'
+game.modules.get('sending-stone').version = '0.50.0'
 const D = await import('./fvtt/dish-core.mjs')
 D.installDishCore()
 
@@ -81,15 +79,7 @@ const fromQuietLook = f => same(f.answer, { commands: [], wait: COLD, quiet: QUI
 
 part('1. Foundry open, nobody in the app')
 await until(() => fetches().length >= 1, 'the first fetch')
-if (SKEW049) {
-  // Three minutes with nobody in the app: the fetches as before, every 10 seconds.
-  const from = Date.now()
-  await wait(180_000)
-  const list = fetches(from).filter(f => f.at < from + 180_000)
-  check(list.every(f => f.look === undefined), `module 0.49.0's fetches say nothing of quiet (${list.length} fetches)`)
-  check(list.every(f => !('quiet' in f.answer) && (f.answer.wait === COLD)), 'and every answer is as before: wait 10000, no quiet')
-  check((list.length >= 15) && (list.length <= 19), `about 6 fetches a minute for three minutes with nobody in the app: ${list.length}`)
-} else {
+{
   // The usual pace for two minutes after the hello, each fetch saying it's a full one.
   await until(() => Date.now() >= helloAt() + 115_000, 'nearly two minutes after the hello', 130_000)
   const usual = fetches(helloAt()).filter(f => f.at < helloAt() + 115_000)
@@ -127,8 +117,8 @@ const first = await roll(bob)
 check(first.status === 202, `his roll, sent the moment his table shows, is taken: ${first.status}${first.json?.reason ? ` ${first.json.reason}` : ''}, never 409 unavailable`)
 await until(() => resultOf(first.json.id), 'the roll made in the game', 40_000)
 const firstWait = resultOf(first.json.id).at - shown
-check(firstWait <= (SKEW049 ? 15_000 : 28_000) && statusOf(first.json.id) === 'done',
-  `and made in the game within ${SKEW049 ? 15 : 28} s: ${(firstWait / 1000).toFixed(1)} s, never expired (${statusOf(first.json.id)})`)
+check(firstWait <= 28_000 && statusOf(first.json.id) === 'done',
+  `and made in the game within 28 s: ${(firstWait / 1000).toFixed(1)} s, never expired (${statusOf(first.json.id)})`)
 const handing = fetches(shown).find(f => f.answer.commands.some(c => c.id === first.json.id))
 check(handing && !('quiet' in handing.answer), 'the fetch that hands it over says nothing of quiet')
 // The header's status, as gm-e2e reads it, from the table's next poll at the latest.
@@ -142,9 +132,9 @@ check((await help.getByText(NOT_CONNECTED, { exact: true }).count()) === 0, `Hel
 await bob.page.keyboard.press('Escape')
 await help.waitFor({ state: 'hidden' })
 // His next roll once the module's fetches are held. The fetch that took his first may have been
-// answered at once, before his page's first poll noted him there (module 0.49.0's, every 10
-// seconds), its `wait` then waited before the next fetch. A held fetch's answer says no `wait`, and
-// the module fetches again at once, held while he's there.
+// answered at once, before his page's first poll noted him there, its `wait` then waited before the
+// next fetch. A held fetch's answer says no `wait`, and the module fetches again at once, held while
+// he's there.
 const heldFrom = Date.now()
 await until(() => !('wait' in fetches().at(-1).answer), 'a held answer, saying no wait', 40_000)
 note(`a held answer ${((Date.now() - heldFrom) / 1000).toFixed(1)} s after Help closed; his first roll's fetch said ${'wait' in handing.answer ? `wait ${handing.answer.wait}` : 'no wait'}`)
@@ -156,10 +146,6 @@ check(second.status === 202 && secondWait <= 5_000, `his next roll is made at on
 const whileThere = fetches(resultOf(first.json.id).at).filter(f => f.at <= resultOf(second.json.id).at)
 check(whileThere.every(f => !('quiet' in f.answer)) && (whileThere.every(f => f.look !== true)),
   `while he's there no answer says quiet and no fetch is a look (${whileThere.length})`)
-if (SKEW049) {
-  check(fetches().every(f => (f.look === undefined) && !('quiet' in f.answer)), 'module 0.49.0: no fetch said quiet, no answer had it, from start to end')
-  await finish()
-}
 
 part('3. Everyone leaves; a dish comes')
 const left = Date.now()

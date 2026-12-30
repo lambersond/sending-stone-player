@@ -95,7 +95,7 @@ const serveAssets = ctx => ctx.route(`${GAME}/**`, route => {
   return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Foundry VTT</title>' })
 })
 
-// ---- Foundry, with Vex as dnd5e 5.3 prepares her ----
+// ---- Foundry, with Vex as dnd5e prepares her ----
 const translations = {
   'TYPES.Item.weaponPl': 'Weapons', 'TYPES.Item.equipmentPl': 'Equipment', 'TYPES.Item.consumablePl': 'Consumables',
   'TYPES.Item.toolPl': 'Tools', 'TYPES.Item.lootPl': 'Loot', 'DND5E.Items': 'Items',

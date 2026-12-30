@@ -1,40 +1,38 @@
 // An item removed from a character (module 0.33.0 and the app, its contract §9.3, decisions 2), end
-// to end, in the world of world-030.mjs, its actors' items Foundry's embedded documents. Alice plays
-// Thorin and runs "Iron Hills", rolls and moves off at first; Bob plays Vex. Thorin holds 3 Potions
-// of Healing (a compendium's, which he can drink: its row rolls), a Rope (one of his favorites), a
-// Backpack with a Bedroll and a Pouch holding a Gem, an unidentified Strange Vial (a Potion of Giant
-// Strength), 0 Arrows, an equipped and attuned Ring of Protection, a Longsword (an attack's row), a
-// Sealed Chest (an unidentified Iron Strongbox) hiding a Letter, a Pebble with nothing to open (a
-// plain row), 3 Torches, 2 of "Pick <b>Axe</b>", a Sack holding a Candle and a lantern with a long name. The Iron Company, the
-// primary party, Alice's user owns; it holds a Rope. With rolls and moves off: the hello offers
-// removals and the module fetches all the same; "Remove…" in the item's own menu by a right-click,
-// a held touch, Shift+F10 on a row that rolls and on a plain row; never among the favorites nor on
-// the party's sheet. The confirmation for one, for part of a stack ("How many", set to all), for a
-// container ("Everything in it goes too."), for one in a container, one that hides what it holds,
-// an unidentified one, a worn one and a stack of none, each with its public line "Removes …" in
-// Foundry's chat as Thorin, badged, and in the app's, the tray and a toast. Refused by the module
-// (fewer than asked, or how many there are has changed, in Foundry alone) and by the app (crafted);
-// `typed` never badges a line. While a removal is on its way, "Remove…" waits, and a second is
-// refused; moves on, a give on its way does too; the Gamemaster's removal racing it finds it gone.
-// The Gamemaster's own, marked theirs. Every width in both themes. DND5E6=1: steps 1-10 under dnd5e
-// 6.0.5's stand-ins. SKEW=032 with MODULE=module-0.32.0: no Remove at all, and with rolls and moves
-// off no fetching. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
-// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// to end, in the world of world-030.mjs, its actors' items Foundry's embedded documents. Alice
+// plays Thorin and runs "Iron Hills", rolls and moves off at first; Bob plays Vex. Thorin holds 3
+// Potions of Healing (a compendium's, which he can drink: its row rolls), a Rope (one of his
+// favorites), a Backpack with a Bedroll and a Pouch holding a Gem, an unidentified Strange Vial (a
+// Potion of Giant Strength), 0 Arrows, an equipped and attuned Ring of Protection, a Longsword (an
+// attack's row), a Sealed Chest (an unidentified Iron Strongbox) hiding a Letter, a Pebble with
+// nothing to open (a plain row), 3 Torches, 2 of "Pick <b>Axe</b>", a Sack holding a Candle and a
+// lantern with a long name. The Iron Company, the primary party, Alice's user owns; it holds a
+// Rope. With rolls and moves off: the hello offers removals and the module fetches all the same;
+// "Remove…" in the item's own menu by a right-click, a held touch, Shift+F10 on a row that rolls
+// and on a plain row; never among the favorites nor on the party's sheet. The confirmation for one,
+// for part of a stack ("How many", set to all), for a container ("Everything in it goes too."), for
+// one in a container, one that hides what it holds, an unidentified one, a worn one and a stack of
+// none, each with its public line "Removes …" in Foundry's chat as Thorin, badged, and in the
+// app's, the tray and a toast. Refused by the module (fewer than asked, or how many there are has
+// changed, in Foundry alone) and by the app (crafted); `typed` never badges a line. While a removal
+// is on its way, "Remove…" waits, and a second is refused; moves on, a give on its way does too;
+// the Gamemaster's removal racing it finds it gone. The Gamemaster's own, marked theirs. Every
+// width in both themes. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs
+// --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { JSDOM } from 'jsdom'
 import {
-  BASE, BOB, DND5E6, MODULE, SKEW032, W, actors, browse, call, character, check, embedded, escapeRe, finish, focusInside,
-  foundryWorld, group, holdWrite, launch, newCampaign, note, part, posted, postsOf, quantityInFoundry, same, sameJson, settled, shoot,
-  shootBoth, sideways, sql, startModule, theme, until, wait, writes,
+  BASE, BOB, MODULE, W, actors, browse, call, character, check, embedded, escapeRe, finish, focusInside, foundryWorld,
+  group, holdWrite, launch, newCampaign, note, part, posted, postsOf, quantityInFoundry, same, sameJson, settled,
+  shoot, shootBoth, sideways, sql, startModule, theme, until, wait, writes,
 } from './world-030.mjs'
 
 const GAME = 'https://iron-hills.forge-vtt.com'
 const SECRET = 'iron-hills-removals-33'
 const TITLE = 'Iron Hills'
-const NEW = !SKEW032
 await launch(GAME)
 const { id: A, invite } = await newCampaign({ title: TITLE, address: 'iron-hills.forge-vtt.com', secret: SECRET })
 await foundryWorld()
-game.modules.get('sending-stone').version = SKEW032 ? '0.32.0' : '0.33.0'
+game.modules.get('sending-stone').version = '0.33.0'
 
 // When the module's fetches for commands begin.
 const fetchStarts = []
@@ -151,7 +149,7 @@ function badgeOn(message) {
 const BADGE = 'Rolled on Sending Stone'
 const BADGE_GM = 'Rolled on Sending Stone by the Gamemaster'
 
-if (NEW) {
+{
   part('1. the hello and fetching')
   const features = hello().data.features
   check(same(features.removals, { enabled: true, kinds: ['remove'], reason: null }) && features.transfers?.enabled === false && features.rolls?.enabled === false,
@@ -160,11 +158,6 @@ if (NEW) {
   check(removalsEnabled() === 't', 'the app keeps removalsEnabled on in the campaign row')
   await until(() => fetchStarts.length > 0, 'the module to fetch', 20_000)
   check(fetchStarts.length > 0, `with rolls and moves off, the module fetches /api/bridge/commands all the same (${fetchStarts.length} so far)`)
-} else {
-  part('19. module 0.32.0')
-  check(!('removals' in (hello().data.features ?? {})), `module 0.32.0's hello says nothing of removals (${JSON.stringify(Object.keys(hello().data.features ?? {}))})`)
-  await wait(4000)
-  check(removalsEnabled() === 'f', `the app keeps removalsEnabled off (${removalsEnabled()})`)
 }
 
 // ---- Alice plays Thorin; Bob follows the invite and chooses Vex ----
@@ -253,32 +246,9 @@ part('2. the menu, moves off')
 await alice.tab('Inventory')
 const sheetTab = tabpanel(alice)
 await rowOf(sheetTab, 'Rope').waitFor({ timeout: 15_000 })
-if (NEW) await until(() => removesNow(alice, ALICE_API), 'the view to let Alice remove items', 15_000)
+await until(() => removesNow(alice, ALICE_API), 'the view to let Alice remove items', 15_000)
 check(await sheetTab.getByRole('button', { name: /^Give/ }).count() === 0 && await sheetTab.getByRole('button', { name: /^Send to/ }).count() === 0,
   'moves off: no "Give…" nor the Currency row\'s Give anywhere on Thorin\'s Inventory')
-
-if (SKEW032) {
-  // Module 0.32.0: no menu at all with moves off, and "Send to…" alone with them on.
-  await targetOf(rowOf(sheetTab, 'Rope')).click({ button: 'right' })
-  await wait(600)
-  check(await alice.page.getByRole('menu').count() === 0 && await alice.page.getByRole('menuitem', { name: 'Remove…' }).count() === 0 && !(await removesNow(alice, ALICE_API)),
-    'with module 0.32.0 and moves off, a right-click on the Rope opens no menu, and there\'s no "Remove…" anywhere')
-  await alice.page.keyboard.press('Escape')
-  const refused = await crafted(alice, ALICE_API, { item: 'rope', quantity: 1, held: 1 })
-  check(refused.status === 409 && refused.json?.reason === 'unavailable', `a crafted removal: ${refused.status} ${refused.json?.reason}`)
-  check(fetchStarts.length === 0, `with rolls and moves off, module 0.32.0 never fetches (${fetchStarts.length})`)
-  const hellos = postsOf('bridge.hello').length
-  await game.settings.set('sending-stone', 'campaigns', [campaign({ transfers: true })])
-  await until(() => postsOf('bridge.hello').length > hellos && transfersEnabled(), 'moves on', 15_000)
-  // Changed on purpose (item 89): the Currency row's Send to is Give.
-  await until(async () => (await alice.currency(sheetTab).getByRole('button', { name: 'Give', exact: true }).count()) > 0, 'the moves to show', 15_000)
-  const menu = await menuOf(alice, rowOf(sheetTab, 'Rope'), 'Rope')
-  const items = await itemsOf(menu)
-  check(same(items, ['Send to…']), `moves on, the Rope's menu is "Send to…" alone (${JSON.stringify(items)})`)
-  await alice.page.keyboard.press('Escape')
-  check(removalsEnabled() === 'f', 'and the app still keeps removals off')
-  await finish()
-}
 
 {
   const rope = targetOf(rowOf(sheetTab, 'Rope'))
@@ -585,12 +555,6 @@ part('10. an empty stack')
   const made = await answered(8, 'the Arrows removed')
   check(made.status === 'done' && lastLine()?.text === 'Removes 0 Arrows' && !thorin.items.get('arrows') && sameJson(sentBy.get(alice).at(-1)?.remove, { item: 'arrows', quantity: 0, held: 0 }),
     `"${lastLine()?.text}", sent as none of none`)
-}
-
-if (DND5E6) {
-  note('DND5E6=1: steps 1-10 under dnd5e 6.0.5\'s stand-ins')
-  check(lines().every(l => same(l.whisper, [])), 'every line of a removal is public')
-  await finish()
 }
 
 // =================================================================================================

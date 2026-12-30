@@ -80,7 +80,7 @@ const serveAssets = ctx => ctx.route(`${GAME}/**`, route => {
   return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Foundry VTT</title>' })
 })
 
-// ---- Foundry, with Thorin as dnd5e 5.3 prepares him: features, conditions and effects ----
+// ---- Foundry, with Thorin as dnd5e prepares him: features, conditions and effects ----
 const translations = {
   'DND5E.FeaturesBackground': 'Background Features', 'DND5E.FeaturesOther': 'Other Features',
   'DND5E.Species.Features': 'Species Features',
@@ -104,14 +104,14 @@ CONFIG.DND5E = {
   },
   limitedUsePeriods: { lr: { label: 'DND5E.USES.Recovery.Period.LongRest.Label' }, sr: { label: 'DND5E.USES.Recovery.Period.ShortRest.Label' } },
 }
-CONFIG.statusEffects = [
+const staticID = id => id.padEnd(16, '0').slice(0, 16)
+CONFIG.statusEffects = Object.fromEntries([
   { id: 'poisoned', name: 'DND5E.ConPoisoned', img: `${STATUS}/poisoned.svg`, reference: `${RULES}.poisoned` },
   { id: 'exhaustion', name: 'DND5E.ConExhaustion', img: `${STATUS}/exhaustion.svg`, reference: `${RULES}.exhaustion` },
   { id: 'concentrating', name: 'EFFECT.DND5E.StatusConcentrating', img: `${STATUS}/concentrating.svg` },
-]
+].map(each => [each.id, { ...each, _id: staticID(`dnd5e${each.id}`), order: Infinity }]))
 CONFIG.specialStatusEffects = { CONCENTRATING: 'concentrating' }
 CONFIG.Item = { typeLabels: { subclass: 'TYPES.Item.subclass' } }
-const staticID = id => id.padEnd(16, '0').slice(0, 16)
 globalThis.dnd5e = { utils: { staticID } }
 // Foundry's enrichment, as far as these descriptions need it: links and rolls become its markup.
 foundry.applications.ux.TextEditor = { implementation: { async enrichHTML(html) {
@@ -198,7 +198,7 @@ const effect = (id, name, fields = {}) => ({
   duration: { remaining: null, label: '', value: null }, updateDuration() {}, ...fields,
 })
 const thorinEffects = [
-  effect(staticID('dnd5epoisoned'), 'Poisoned', { statuses: new Set(['poisoned']) }),
+  effect(staticID('dnd5epoisoned'), 'Poisoned', { type: 'condition', statuses: new Set(['poisoned']) }),
   effect('blessed', 'Bless', { isTemporary: true, origin: 'Actor.bombur.Item.bless', description: '<p>Whenever you make an attack roll or a saving throw, add [[/roll 1d4]].</p>', duration: { remaining: 9, label: '9 Rounds', value: 10 } }),
   effect('protection', 'Ring of Protection', { parent: ring, description: '<p>You gain a +1 bonus to AC and saving throws.</p>' }),
   effect('elvenkind', 'Elvenkind', { parent: cloak, isSuppressed: true }),

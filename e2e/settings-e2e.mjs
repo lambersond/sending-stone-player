@@ -1,19 +1,19 @@
-// The Foundry settings section on the Gamemaster's campaign card (module 0.30.0 and the app,
-// its contract §7 settings-e2e.mjs, decision 8), end to end, in the world of world-030.mjs. Alice
-// runs the campaign and plays Thorin in it. Her card at /campaigns has "Foundry settings", closed;
-// open, Foundry's version, dnd5e's and Sending Stone's as a dev checkout reports them (module.json),
-// the campaign's own switches and every campaign's by their labels in Foundry, dnd5e's two visibility
+// The Foundry settings section on the Gamemaster's campaign card (module 0.30.0 and the app, its
+// contract §7 settings-e2e.mjs, decision 8), end to end, in the world of world-030.mjs. Alice runs
+// the campaign and plays Thorin in it. Her card at /campaigns has "Foundry settings", closed; open,
+// Foundry's version, dnd5e's and Sending Stone's as a dev checkout reports them (module.json), the
+// campaign's own switches and every campaign's by their labels in Foundry, dnd5e's two visibility
 // settings in its own words, and what players see in chat; with MIDI=1, Midi-QOL among the modules
 // and a section of its settings by Midi's own labels, and its lines, the Gamemaster's rolls among
 // them. Challenge Visibility changed in Foundry sends one bridge.settings, which a reload shows,
 // while her open page as Thorin's player fetches nothing anew; and neither her table view nor her
-// party view as a player carries any of it. SKEW=029 with MODULE=module 0.29.0: the versions, and
-// that this module doesn't report its settings. At 390 px in both themes, nothing to scroll sideways.
+// party view as a player carries any of it. At 390 px in both themes, nothing to scroll sideways.
 // Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
 // ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  BASE, MIDI, NEW, SHOTS, SHOTS_031, SKEW, VARIANT, actors, browse, call, changeSetting, character, check, finish, foundryWorld, group, item, launch,
-  newCampaign, part, postsOf, same, sameJson, settings, settled, sideways, sql, startModule, theme, until, wait,
+  BASE, MIDI, SHOTS, SHOTS_031, VARIANT, actors, browse, call, changeSetting, character, check, finish, foundryWorld,
+  group, item, launch, newCampaign, part, postsOf, same, sameJson, settings, settled, sideways, sql, startModule,
+  theme, until, wait,
 } from './world-030.mjs'
 
 const GAME = 'https://skyhold-keep.forge-vtt.com'
@@ -49,7 +49,7 @@ const FOUNDRY = game.version
 // ---- What the app keeps ----
 part('1. the hello')
 await until(() => stored(), 'the app to keep what Foundry said of itself')
-if (NEW) {
+{
   const settingsSent = hello.data.settings
   check(settingsSent.format === 1 && same(settingsSent.sections.map(s => s.id), ['campaign', 'sending-stone', 'dnd5e', ...(MIDI ? ['midi-qol'] : [])])
     && same(settingsSent.results.map(r => r.id), MIDI ? ['hits', 'midiHits', 'saves', 'checks', 'midiSaves', 'gmRolls'] : ['hits', 'saves', 'checks']),
@@ -59,9 +59,6 @@ if (NEW) {
     'never the campaign\'s secret, nor where the app is')
   check(sameShape(stored(), { receivedAt: true, module: true, foundry: true, system: true, settings: true }) && sameJson(stored().settings, settingsSent),
     `the app keeps them, with the versions, as the campaign's, from the hello (${JSON.stringify(Object.keys(stored()))})`)
-} else {
-  check(!('settings' in hello.data) && !('settings' in stored()) && stored().module?.version === '0.1.0',
-    `module 0.29.0 says nothing of its settings; the app keeps the versions alone (${JSON.stringify(stored())})`)
 }
 function sameShape(object, keys) { return same(Object.keys(object).sort(), Object.keys(keys).sort()) }
 
@@ -86,18 +83,9 @@ const rowsUnder = heading => section.locator('h4', { hasText: heading }).first()
 const read = async heading => (await rowsUnder(heading)).map(([label, value, note]) => `${label}: ${value}${note ? ` (${note})` : ''}`)
 {
   const versions = await read('Versions')
-  const expected = [`Foundry: ${FOUNDRY}`, 'D&D Fifth Edition: 5.3.3', 'Sending Stone: 0.1.0', ...(NEW ? [...(MIDI ? ['Midi QOL: 14.1.2'] : []), 'libWrapper: 1.12.13.0 (not enabled)'] : [])]
+  const expected = [`Foundry: ${FOUNDRY}`, 'D&D Fifth Edition: 6.1.2', 'Sending Stone: 0.1.0', ...(MIDI ? ['Midi QOL: 14.7.5'] : []), 'libWrapper: 1.12.13.0 (not enabled)']
   check(/^14\./.test(FOUNDRY) && same(versions, expected), `open, its versions: ${JSON.stringify(versions)}`)
   check(await section.getByText(/^As Foundry sent them at /).isVisible(), 'and when Foundry sent them')
-}
-if (SKEW) {
-  check(await section.getByText("Sending Stone 0.1.0 in Foundry doesn't report its settings. Update it to 0.30.0 or later to see them here.").isVisible()
-    && await section.getByRole('heading', { name: 'What players see in chat' }).count() === 0,
-    'with module 0.29.0, the notice: "Sending Stone 0.1.0 in Foundry doesn\'t report its settings. Update it to 0.30.0 or later to see them here."')
-  const text = await section.textContent()
-  check(!text.includes('Hit/miss and save results in the app') && !text.includes('Players move items and coins'), 'and neither the results setting\'s row nor the moves switch\'s')
-  await widths()
-  await finish()
 }
 {
   const campaignRows = await read('This campaign')
@@ -124,7 +112,7 @@ if (SKEW) {
     ...(MIDI ? ["Run players' attacks through Midi: On", 'Allow targets off your screen: Off'] : [])]),
     `every campaign's: ${JSON.stringify(world)}`)
   const dnd5e = await read('D&D Fifth Edition')
-  check(same(dnd5e, ['Attack Result Visibility: Hide all', 'Challenge Visibility: Show only from other players']), `dnd5e's, in its own words: ${JSON.stringify(dnd5e)}`)
+  check(same(dnd5e, ['Attack Result Visibility: Hide all', 'Challenge Visibility: Show only from other players', 'Summary Chat Cards (this browser): Off']), `dnd5e's, in its own words: ${JSON.stringify(dnd5e)}`)
 }
 const RESULTS_X = [
   ['hidden', 'Hit and miss: hidden (Attack Result Visibility: Hide all)'],

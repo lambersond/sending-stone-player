@@ -4,8 +4,8 @@
 // - dbUrl and sql(), the app's database: E2E_DB_URL, the lane's own (or the serial run's) database.
 // - authSecret and cookieFor(), the app's signed session cookie for one of seed.sql's sessions:
 //   E2E_AUTH_SECRET, the secret the scripts made for this pass and started the app with.
-// - MODULE, the module under test: MODULE or MODULE_DIR (a SKEW run's older module), else
-//   SENDING_STONE_MODULE, the module's checkout, else fvtt-sending-stone beside this checkout.
+// - MODULE, the module under test: SENDING_STONE_MODULE, the module's checkout, else fvtt-sending-stone
+//   beside this checkout.
 import { execFileSync } from 'node:child_process'
 import { webcrypto } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -33,6 +33,5 @@ export const cookieFor = async token => {
   return { name: 'better-auth.session_token', value: encodeURIComponent(`${token}.${sig}`), url: BASE }
 }
 
-export const SENDING_STONE_MODULE = process.env.SENDING_STONE_MODULE
+export const MODULE = process.env.SENDING_STONE_MODULE
   || fileURLToPath(new URL('../../fvtt-sending-stone', import.meta.url))
-export const MODULE = process.env.MODULE ?? process.env.MODULE_DIR ?? SENDING_STONE_MODULE

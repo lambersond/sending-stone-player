@@ -1,26 +1,25 @@
-// A character's own journal (module 0.35.0 and the app, its contract §13.2; module 0.34.0's §13.2 before
-// it), end to end, in the world of world-030.mjs, with Foundry's journals the harness's stand-in
-// (fvtt/journal-core.mjs). Alice runs two campaigns, Erebor and Mirkwood, rolls and moves off (removals
-// have no switch under dnd5e, so the module fetches for them too), and plays Thorin in Erebor, on a
-// phone (390 × 844) and a laptop (1280 × 800); Bob plays Vex there, and in step 17 claims Thorin in
-// Mirkwood. The Gamemaster, Alice's own campaign, at Thorin's page. The Iron Company is Erebor's party,
-// for its panel over the sheet. The journal is a card, first on the Biography tab, under the sheet's
-// seven tabs, no tab added; or, with no sheet (held back as too large, or never sent), under why there's
-// none; its button opens the journal's modal: its header, its contents (a drawer on a phone) and its
-// reader (journal-ui.mjs). A chapter and a note written live, the journal Foundry is made to hold, its
-// pages and flags; headings refused, the preview; a note moved by Edit and by Move, each landing last in
-// its group in Foundry; a delete and the journal's "Last changed by"; privacy (nothing of Thorin's
-// reaches Bob's browser, 404s); the Gamemaster writing; Foundry's own edits, its rich-text editor, pages
-// added and deleted there, the journal deleted; the keyboard; every width in both themes; another
-// campaign's journal for the same character; unsafe HTML; the phone editor, and a keyboard's inset;
-// the sheet withheld and sent again with a note half written; a draft kept with the journal closed;
-// and what the journal's header says while the journal can't be read.
-// SKEW=033 with MODULE=module-0.33.0: no notes in the hello, notes kept and waiting, and no note
-// command handed over. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
-// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// A character's own journal (module 0.35.0 and the app, its contract §13.2; module 0.34.0's §13.2
+// before it), end to end, in the world of world-030.mjs, with Foundry's journals the harness's
+// stand-in (fvtt/journal-core.mjs). Alice runs two campaigns, Erebor and Mirkwood, rolls and moves
+// off (removals have no switch under dnd5e, so the module fetches for them too), and plays Thorin
+// in Erebor, on a phone (390 × 844) and a laptop (1280 × 800); Bob plays Vex there, and in step 17
+// claims Thorin in Mirkwood. The Gamemaster, Alice's own campaign, at Thorin's page. The Iron
+// Company is Erebor's party, for its panel over the sheet. The journal is a card, first on the
+// Biography tab, under the sheet's seven tabs, no tab added; or, with no sheet (held back as too
+// large, or never sent), under why there's none; its button opens the journal's modal: its header,
+// its contents (a drawer on a phone) and its reader (journal-ui.mjs). A chapter and a note written
+// live, the journal Foundry is made to hold, its pages and flags; headings refused, the preview; a
+// note moved by Edit and by Move, each landing last in its group in Foundry; a delete and the
+// journal's "Last changed by"; privacy (nothing of Thorin's reaches Bob's browser, 404s); the
+// Gamemaster writing; Foundry's own edits, its rich-text editor, pages added and deleted there, the
+// journal deleted; the keyboard; every width in both themes; another campaign's journal for the
+// same character; unsafe HTML; the phone editor, and a keyboard's inset; the sheet withheld and
+// sent again with a note half written; a draft kept with the journal closed; and what the journal's
+// header says while the journal can't be read. Synthetic characters only. Run with --import
+// ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  BOB, MODULE, SKEW033, addPageInFoundry, browse, browser, call, character, check, deleteInFoundry, editInFoundry,
-  finish, foundryTab, foundryWorld, group, hold, journal, journalWrites, launch, lastHello, newCampaign, note, pagesOf, part,
+  BOB, MODULE, addPageInFoundry, browse, browser, call, character, check, deleteInFoundry, editInFoundry, finish,
+  foundryTab, foundryWorld, group, hold, journal, journalWrites, launch, lastHello, newCampaign, note, pagesOf, part,
   postsOf, same, settings, settled, shoot, shootBoth, sideways, sql, startModule, theme, until, wait,
 } from './world-030.mjs'
 import {
@@ -40,7 +39,7 @@ await launch(GAME)
 const { id: A, invite } = await newCampaign({ title: EREBOR, address: ADDRESS, secret: SECRET })
 const { id: M, invite: inviteM } = await newCampaign({ title: MIRKWOOD, address: ADDRESS, secret: SECRET_M })
 await foundryWorld()
-game.modules.get('sending-stone').version = SKEW033 ? '0.33.0' : '0.35.0'
+game.modules.get('sending-stone').version = '0.35.0'
 
 // When the module's fetches for commands begin, and what the app answers them.
 const fetchStarts = []
@@ -169,42 +168,6 @@ async function saidNow(dialog, test = text => text !== '') {
   let text = ''
   await until(async () => test(text = (await said(dialog).textContent()).trim()), `the header to say it (${JSON.stringify(text)})`, 15_000)
   return text
-}
-
-if (SKEW033) {
-  // =================================================================================================
-  // 16. Module 0.33.0
-  // =================================================================================================
-  part('16. module 0.33.0')
-  const features = lastHello('erebor').data.features ?? {}
-  check(!('notes' in features) && 'removals' in features, `module 0.33.0's hello says nothing of notes (${JSON.stringify(Object.keys(features))})`)
-  await wait(3000)
-  check(notesEnabled() === 'f', `the app keeps notesEnabled off (${notesEnabled()})`)
-  await biography(alice)
-  const dialog = await open(alice)
-  const BANNER = 'Notes are kept here for now. They reach Foundry once your Gamemaster’s game connects with Sending Stone 0.34.0 or later.'
-  await dialog.getByText(BANNER, { exact: true }).waitFor({ timeout: 15_000 })
-  check(true, `the journal's modal says "${BANNER}"`)
-  await writeNote(dialog, { title: 'Kept for later', body: 'Written while the module was 0.33.0.' })
-  const kept = await noted(alice, ALICE_API, 'Kept for later', { state: 'waiting' })
-  await readerShows(dialog, 'Kept for later')
-  await reader(dialog).locator('article').getByText('Waiting for the game', { exact: true }).waitFor({ timeout: 15_000 })
-  check(true, 'the reader shows it, its chip "Waiting for the game"')
-  const rows = writeRows()
-  check(rows.length === 1 && rows[0].status === 'pending' && rows[0].op === 'create' && rows[0].noteId === kept.id,
-    `Alice's note is kept: one write, pending, the note's id (${JSON.stringify(rows)})`)
-  const words = await saidNow(dialog)
-  check(words === 'Saved. It goes to Foundry when your Gamemaster’s game is next open.', `the header says it's saved, and when it goes (${words})`)
-  await shootBoth(alice, 'journal-skew033')
-  // Several of the module's fetches go by: removals keep it fetching under dnd5e, and the app hands it no note.
-  const from = fetchStarts.length
-  await until(() => fetchStarts.length >= from + 3, 'three more fetches for commands', 60_000)
-  const answers = postsOf('fetch').filter(p => p.url.endsWith('/api/bridge/commands') && p.status === 200)
-    .flatMap(p => { try { return JSON.parse(p.body).commands ?? [] } catch { return [] } })
-  check(fetchStarts.length > 0 && answers.every(command => command.kind !== 'note'),
-    `module 0.33.0 still fetches (${fetchStarts.length} fetches, for removals), and no answer carries a note command (${answers.length} commands in all)`)
-  check(game.journal.size === 0 && writeRows()[0].status === 'pending', 'and Foundry holds no journal; the write still waits')
-  await finish()
 }
 
 // =================================================================================================

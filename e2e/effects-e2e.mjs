@@ -2,7 +2,7 @@
 // contract §1.11), end to end, in the world of world-030.mjs, the effects the module's harness's
 // stand-ins (fvtt/effects-core.mjs, on fvtt/dish-core.mjs's withDishes): each updated and deleted
 // as Foundry does, its pre-hook first, and who put it there read from its origin. Ashlands, on
-// dnd5e 5.3.3, has one campaign, Erebor, with "Allow Players to disable & remove their own active
+// dnd5e 6, has one campaign, Erebor, with "Allow Players to disable & remove their own active
 // effects" on. Alice plays Thorin Oakenshield at 1280 × 800, on a tablet at 768 and on a phone at
 // 390 × 844 (360 × 780 where said), with the contract's §1.2 effects on him: Bless from Vex's
 // concentration; Invisibility, Shield of Faith turned off from the app and Heroism turned off in
@@ -16,12 +16,10 @@
 // from a closed row's menu; Rage turned on in Foundry and off and on from the app; a dish's effect
 // deleted; an effect gone meanwhile; two taps, and a crafted second post; the Gamemaster's campaign
 // page, and the switch off; never the Gamemaster's page nor another player's seat; phones and both
-// themes; and the cog's Help links (item 3). DND5E6=1: dnd5e 6.0.5, its condition effects none,
-// Turn off and Delete as under 5.3.3. SKEW=038 with MODULE=module-0.38.1: no effects, no `ops`, no
-// controls, and an effect queued by hand never handed over. Synthetic characters only. Run with
+// themes; and the cog's Help links (item 3). Synthetic characters only. Run with
 // --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  BOB, DND5E6, SKEW038, W, browse, call, character, check, escapeRe, favoring, finish, foundryWorld, launch,
+  BOB, W, browse, call, character, check, escapeRe, favoring, finish, foundryWorld, launch,
   newCampaign, note, npc, part, posted, postsOf, relay, same, sameJson, settled, shoot, shootBoth, sideways, sql, startModule,
   theme, until, wait,
 } from './world-030.mjs'
@@ -30,17 +28,16 @@ const GAME = 'https://ashlands-effects.forge-vtt.com'
 const ADDRESS = 'ashlands-effects.forge-vtt.com'
 const SECRET = 'erebor-effects-39'
 const TITLE = 'Erebor'
-const NEW = !SKEW038
 await launch(GAME)
 const { id: A } = await newCampaign({ title: TITLE, address: ADDRESS, secret: SECRET })
 await foundryWorld()
 // A checkout's module.json says 0.1.0, which the Gamemaster's page reads as before effects: the
 // version the release would stamp, as round 0.38.0's suite does.
-game.modules.get('sending-stone').version = SKEW038 ? '0.38.1' : '0.39.0'
+game.modules.get('sending-stone').version = '0.39.0'
 // What favorites need of Foundry's constants (common/constants.mjs), for Add to favorites.
 CONST.SORT_INTEGER_DENSITY = 100000
 
-// The module's harness's stand-ins for effects, the current checkout's under every variant.
+// The module's harness's stand-ins for effects.
 const D = await import('./fvtt/dish-core.mjs')
 D.installDishCore()
 const E = await import('./fvtt/effects-core.mjs')
@@ -85,7 +82,7 @@ for (const foe of [bandit, cultist]) foe.hasPlayerOwner = false
 favoring(thorin, [])
 E.withEffects(thorin, { hp: { value: 30, max: 40 } })
 E.withEffects(vex, { hp: { value: 20, max: 30 } })
-const fx = E.partyEffects({ thorin, vex, bandit, cultist }, { dnd5e6: DND5E6 })
+const fx = E.partyEffects({ thorin, vex, bandit, cultist })
 game.users.get('alice').character = thorin
 game.users.get('bob').character = vex
 // Rolls on, as its concentration's End needs them; effects apart from them.
@@ -107,10 +104,6 @@ async function answered(count, what) {
   return made
 }
 const resultOf = row => postsOf('command.result').find(p => p.data?.id === row.id)?.data
-/** Every command the app handed the module, as its answers to the module's fetches said them. */
-const handed = () => postsOf('fetch').filter(p => p.url.endsWith('/api/bridge/commands') && p.status === 200)
-  .flatMap(p => { try { return JSON.parse(p.body).commands ?? [] } catch { return [] } })
-const fetchesAnswered = () => postsOf('fetch').filter(p => p.url.endsWith('/api/bridge/commands')).length
 /** Thorin's effects as the app keeps his sheet: each row's id, name and `ops`, by section. */
 const storedSheet = () => JSON.parse(sql(`select coalesce((select data::text from actor_sheet where "campaignId" = '${A}' and "actorId" = 'thorin'), 'null')`))
 const storedRows = () => (storedSheet()?.effects ?? []).flatMap(section => section.effects.map(row => ({ ...row, section: section.id })))
@@ -218,44 +211,6 @@ const sheetSays = (who, test, what) => until(async () => {
 }, what, 20_000)
 
 // =================================================================================================
-// Module 0.38.1: no effects
-// =================================================================================================
-if (SKEW038) {
-  part('module 0.38.1: no effects')
-  const features = hello().data.features ?? {}
-  check(!('effects' in features) && same(Object.keys(features).slice(-2), ['favorites', 'dishes']),
-    `module 0.38.1's hello says nothing of effects (${JSON.stringify(Object.keys(features))})`)
-  await wait(3000)
-  check(effectsEnabled() === 'f', `the app keeps effectsEnabled off (${effectsEnabled()})`)
-  await until(() => storedRows().some(row => row.id === 'bless'), "Thorin's sheet with Bless", 20_000)
-  check(storedRows().length > 0 && storedRows().every(row => !('ops' in row)), `its sheet's effect rows carry no ops (${JSON.stringify(storedRows().map(row => Object.keys(row)))})`)
-  await effectsTab(desk)
-  const bless = rowIn(sectionOf(desk, 'temporary'), 'Bless')
-  await bless.waitFor({ timeout: 15_000 })
-  const offered = await controlsOf(bless)
-  const menu = await menuOf(desk, bless, 'Bless')
-  const items = await itemsOf(menu)
-  await desk.page.keyboard.press('Escape')
-  check(offered.names.length === 0 && !items.some(item => /^(Turn|Delete)/.test(item)),
-    `Bless, opened, offers no control, nor its menu (${JSON.stringify({ offered, items })})`)
-  const gm = await browse({ width: 1280, height: 800, path: GM_PAGE })
-  const section = gm.page.getByRole('article', { name: TITLE }).locator('section').filter({ has: gm.page.getByRole('heading', { name: "Players' effects" }) })
-  await section.waitFor({ timeout: 15_000 })
-  const said = (await section.locator('p').allTextContents()).join(' ')
-  check(said === 'Your Sending Stone module doesn’t let players change their effects yet. Version 0.39.0 or later does.', `the Gamemaster's campaign page: "${said}"`)
-  await shootBoth(gm, 'effects-gm', section)
-  // An effect queued by hand, as one from before a downgrade: module 0.38.1 is never handed it.
-  sql(`insert into roll_request (id, "campaignId", "characterId", role, "requestedById", "actorId", kind, label, payload, status, "updatedAt")
-    values ('e2equeued038', '${A}', 'sheet-thorin', 'player', 'e2e-user', 'thorin', 'effect', 'Bless', '${JSON.stringify({ kind: 'effect', effect: { op: 'disable', id: 'bless' }, ...PLAIN })}', 'pending', now())`)
-  const from = fetchesAnswered()
-  await until(() => fetchesAnswered() >= from + 2, "two more of the module's fetches answered", 120_000)
-  const status = sql(`select status from roll_request where id = 'e2equeued038'`)
-  check(!handed().some(command => command.kind === 'effect') && status === 'pending' && fx.bless.disabled === false,
-    `module 0.38.1 still fetches, and no answer hands it an effect: the row stays pending, Bless on (${JSON.stringify({ fetches: fetchesAnswered() - from, status })})`)
-  await finish()
-}
-
-// =================================================================================================
 // 1. The hello and the answer
 // =================================================================================================
 part('1. the hello and the answer')
@@ -276,17 +231,19 @@ part('1. the hello and the answer')
 // =================================================================================================
 // 2. `ops` on the sheet
 // =================================================================================================
-if (!DND5E6) {
+{
   part('2. ops on the sheet')
   await until(() => storedRows().some(row => row.id === 'bless'), "Thorin's sheet with Bless", 20_000)
   const rows = storedRows()
   const wrong = []
-  for (const [name, ops] of Object.entries(E.EXPECTED_OPS)) {
+  // All but Prone's, as dnd5e 6 lists conditions apart from effects.
+  const expected = Object.entries(E.EXPECTED_OPS).filter(([name]) => name !== 'prone')
+  for (const [name, ops] of expected) {
     const row = rows.find(each => each.id === sheetId(fx[name]))
     if (!row || !same(row.ops, ops)) wrong.push({ name, id: sheetId(fx[name]), ops: row?.ops ?? 'missing', want: ops })
   }
   check(wrong.length === 0 && rows.every(row => Array.isArray(row.ops)),
-    `each of Thorin's ${Object.keys(E.EXPECTED_OPS).length} effects carries the contract's ops, Rage's [] while off as dnd5e keeps it (${JSON.stringify(wrong)})`)
+    `each of Thorin's ${expected.length} effects carries the contract's ops, Rage's [] while off as dnd5e keeps it (${JSON.stringify(wrong)})`)
   const vexRows = (JSON.parse(sql(`select data::text from actor_sheet where "campaignId" = '${A}' and "actorId" = 'vex'`))?.effects ?? []).flatMap(section => section.effects)
   check(vexRows.some(row => row.name === 'Concentrating: Bless') && vexRows.every(row => same(row.ops, [])),
     `Vex's own concentration on Bless, End's alone, offers nothing (${JSON.stringify(vexRows.map(row => [row.name, row.ops]))})`)
@@ -308,20 +265,18 @@ await rowIn(sectionOf(desk, 'temporary'), 'Bless').waitFor({ timeout: 20_000 })
   for (const name of ['Heroism', 'Mage Armor']) lone[name] = (await controlsOf(rowOf(desk, name))).words
   check(Object.values(lone).every(words => same(words, ['Delete…'])), `Heroism, turned off in Foundry, and Mage Armor, expired: "Delete…" alone (${JSON.stringify(lone)})`)
   const none = {}
-  for (const name of ['Rage', 'Ring of Protection', 'Boots of Speed', 'Blessing of the Raven Queen', 'Bane', 'Hold Person', ...(DND5E6 ? [] : ['Prone']), 'Haste']) {
+  for (const name of ['Rage', 'Ring of Protection', 'Boots of Speed', 'Blessing of the Raven Queen', 'Bane', 'Hold Person', 'Haste']) {
     none[name] = (await controlsOf(rowOf(desk, name))).names
   }
   check(Object.values(none).every(names => names.length === 0) && await rowIn(sectionOf(desk, 'suppressed'), 'Boots of Speed').count() === 1,
-    `Rage (off), the Ring's, the Boots' (unavailable, unworn), the Raven Queen's, Bane, Hold Person${DND5E6 ? '' : ', Prone'} and Haste: none (${JSON.stringify(none)})`)
+    `Rage (off), the Ring's, the Boots' (unavailable, unworn), the Raven Queen's, Bane, Hold Person and Haste: none (${JSON.stringify(none)})`)
   const concentration = rowOf(desk, 'Concentrating: Haste')
   await openRow(concentration)
   check(await concentration.getByRole('button', { name: /^End/ }).count() === 1 && (await controlsOf(concentration)).names.length === 0,
     `Concentrating: Haste keeps End, and nothing else (${JSON.stringify({ buttons: await concentration.getByRole('button').evaluateAll(all => all.map(b => [b.getAttribute('aria-label'), b.textContent])) })})`)
-  if (DND5E6) {
-    const names = await tabSections(desk).locator('li .font-medium').allTextContents()
-    check(!names.includes('Prone') && !names.includes('Invisible'),
-      `under dnd5e 6.0.5, its condition effects, Prone and Invisible, aren't among the effects, so nothing offers to change them (${JSON.stringify(names)})`)
-  }
+  const names = await tabSections(desk).locator('li .font-medium').allTextContents()
+  check(!names.includes('Prone') && !names.includes('Invisible'),
+    `dnd5e's condition effects, Prone and Invisible, aren't among the effects, so nothing offers to change them (${JSON.stringify(names)})`)
   await shootBoth(desk, 'effects', () => sectionOf(desk, 'temporary'))
 }
 
@@ -390,7 +345,6 @@ part('5. delete… from its button')
     && focus.tag === 'summary' && focus.name === next,
     `Delete: gone in Foundry and from the tab, focus on the next row's summary, ${next} (${JSON.stringify({ effect: resultOf(made)?.effect, focus })})`)
 }
-if (DND5E6) await finish()
 
 // =================================================================================================
 // 6. Delete… from a closed row's menu

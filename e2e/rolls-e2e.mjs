@@ -1,13 +1,13 @@
-// Players' rolls from the app, end to end: the real module, in a stand-in Foundry with dnd5e
-// 5.3.3's real dice classes, fetches from the production app, from a browser on the game's page;
-// Alice rolls from Thorin's sheet on her phone and sees what the game made of each roll. Run with
+// Players' rolls from the app, end to end: the real module, in a stand-in Foundry with dnd5e's real
+// dice classes, fetches from the production app, from a browser on the game's page; Alice rolls
+// from Thorin's sheet on her phone and sees what the game made of each roll. Run with
 // --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
-const DND5E = `${DND5E5}/module/dice`
+const DND5E = `${ROOT}/module/dice`
 const GAME = 'https://lonely-mountain.forge-vtt.com'
 const SECRET = 'ashlands-secret-123'
 const SHOTS = process.env.SHOTS
@@ -157,7 +157,7 @@ const stored = () => sql(`select "rollsEnabled", array_to_string("rollKinds", ',
 // Changed on purpose (round 0.36.0 §13.4): from module 0.36.0, ending a turn too, wherever players' rolls are made.
 // Changed on purpose (round 0.36.0 §13.4, v6): and taking back a turn ended, right after it.
 // Changed on purpose (v0.44): from module 0.44.0, a plain roll, right after a formula.
-check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,hitDice,formula,plainRoll,endConcentration,endTurn,undoEndTurn,textRoll|t', `the app keeps that the game takes players' rolls, hit dice and formulas among them, and the module is fetching them (${stored()})`)
+check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,hitDice,formula,plainRoll,endConcentration,endTurn,undoEndTurn,ask,textRoll|t', `the app keeps that the game takes players' rolls, hit dice and formulas among them, and the module is fetching them (${stored()})`)
 const hello = posted.find(p => p.type === 'bridge.hello')
 check(JSON.parse(hello.body).features?.commands === true, 'the app tells the module, answering its hello, that it has rolls to fetch')
 // From module 0.44.0: the app says it takes hit points set from the app, and keeps the campaign's own
@@ -307,7 +307,7 @@ check(Math.abs(hitPointsTile.y - hitDiceTile.y) < 1 && hitDiceTile.x > hitPoints
 const [hitDieRolled] = request.payload.dice[0].results
 check(request.payload.kind === 'hitDie' && request.payload.denomination === 'd10' && request.payload.dice.length === 1, `the d10 in his Hit dice tile spends one, with the die Alice rolled (${JSON.stringify(request.payload)})`)
 const healed = Math.min(Math.max(1, hitDieRolled + 3), 40 - hpBefore)
-check(message?.flags.dnd5e.roll.type === 'hitDie' && message.rolls[0].dice[0].results[0].result === hitDieRolled, `the game spends Thorin's hit die with her ${hitDieRolled} (${message?.rolls[0].formula})`)
+check(message?.type === 'hitDie' && message.rolls[0].dice[0].results[0].result === hitDieRolled, `the game spends Thorin's hit die with her ${hitDieRolled} (${message?.rolls[0].formula})`)
 check(thorin.system.attributes.hp.value === hpBefore + healed && made.result.healed === healed && thorin._classes[0].system.hd.spent === 3, `dnd5e heals Thorin ${healed}, to ${thorin.system.attributes.hp.value}, and marks the die spent`)
 check(text.includes(`At the table: ${message.rolls[0].total} · ${healed} HP regained`), `the tray says what it gave back: "${text}"`)
 await shoot(page, 'phone-hit-die')
@@ -339,7 +339,7 @@ check(requests() === requestsBeforeTwo + 1 && spentTwo.payload.kind === 'hitDice
   && spentTwo.payload.mode === 0 && spentTwo.payload.explicit === false && same(spentTwo.payload.extras, []),
   `one request for both, with the dice Alice rolled (${JSON.stringify(spentTwo.payload)})`)
 const twoCards = cardsFor(spentTwo.id)
-check(spentTwo.status === 'done' && same(twoCards.map(m => [m.flags.dnd5e.roll.type, m.rolls[0].dice[0].results[0].result]), [['hitDie', first], ['hitDie', second]]),
+check(spentTwo.status === 'done' && same(twoCards.map(m => [m.type, m.rolls[0].dice[0].results[0].result]), [['hitDie', first], ['hitDie', second]]),
   `the game spends them a card each, with her ${first} then her ${second} (${twoCards.map(m => m.rolls[0].formula)})`)
 check(thorin._classes[0].system.hd.spent === 5 && same(spentOf(spentTwo), [2, 2]), `dnd5e marks both spent (${thorin._classes[0].system.hd.spent} of 5)`)
 const healedTwo = spentTwo.result.healed
@@ -416,7 +416,7 @@ check(requests() === requestsBeforeMixed + 1 && mixed.payload.kind === 'hitDice'
   && same(mixed.payload.dice.map(({ faces, results }) => [faces, results.length]), [[10, 2], [8, 1]]),
   `one request for all three, the largest first, with the dice Alice rolled (${JSON.stringify(mixed.payload)})`)
 const mixedCards = cardsFor(mixed.id)
-check(mixed.status === 'done' && same(mixedCards.map(m => [m.flags.dnd5e.roll.type, m.rolls[0].dice[0].faces, m.rolls[0].dice[0].results[0].result]), [['hitDie', 10, tens[0]], ['hitDie', 10, tens[1]], ['hitDie', 8, eights[0]]]),
+check(mixed.status === 'done' && same(mixedCards.map(m => [m.type, m.rolls[0].dice[0].faces, m.rolls[0].dice[0].results[0].result]), [['hitDie', 10, tens[0]], ['hitDie', 10, tens[1]], ['hitDie', 8, eights[0]]]),
   `the game spends them a card each, in the order she rolled them: ${tens}, then ${eights} (${mixedCards.map(m => m.rolls[0].formula)})`)
 check(fighter.spent === 4 && rogue.spent === 1 && wizard.spent === 0 && same(spentOf(mixed), [3, 3]),
   `dnd5e marks two d10s and a d8 spent (${[fighter.spent, rogue.spent, wizard.spent]})`)
@@ -550,7 +550,7 @@ const requestsBeforeEach = requests()
 await watchKeepOpen()
 // Changed on purpose (round 0.36.0 §13.4): from module 0.36.0, ending a turn too, wherever players' rolls are made.
 // Changed on purpose (round 0.36.0 §13.4, v6): and taking back a turn ended, right after it.
-check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,formula,plainRoll,endConcentration,endTurn,undoEndTurn,textRoll|t', `the app has it the game takes a hit die at a time, not several at once (${stored()})`)
+check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,formula,plainRoll,endConcentration,endTurn,undoEndTurn,ask,textRoll|t', `the app has it the game takes a hit die at a time, not several at once (${stored()})`)
 // The game takes three seconds over each, as a busy one may: the tray asks to keep the page open
 // only while it waits on the game once its own dice have settled, which a game making both within
 // half a second never has it do.
@@ -574,7 +574,7 @@ check(eachText.includes('Hit dice (1d10 + 1d8)') && (await saidKeepOpen()), `the
 sql(`update campaign set "rollKinds" = string_to_array('${kindsHeld}', ',') where title = 'Ashlands'`)
 // Changed on purpose (round 0.36.0 §13.4): from module 0.36.0, ending a turn too, wherever players' rolls are made.
 // Changed on purpose (round 0.36.0 §13.4, v6): and taking back a turn ended, right after it.
-check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,hitDice,formula,plainRoll,endConcentration,endTurn,undoEndTurn,textRoll|t', `the app has it again that the game takes several at once (${stored()})`)
+check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,hitDice,formula,plainRoll,endConcentration,endTurn,undoEndTurn,ask,textRoll|t', `the app has it again that the game takes several at once (${stored()})`)
 
 // ---- No more than twenty at once ----
 // A barbarian's level gives Thorin a d12, and a boon twenty more besides, as dnd5e counts a class's
@@ -725,7 +725,7 @@ await deathSave.scrollIntoViewIfNeeded()
 await shoot(page, 'phone-death-save')
 ;({ request, made, message, text } = await rollAtTable(deathSave, 'a death save'))
 const d20 = request.payload.dice[0].results[0]
-check(request.payload.kind === 'death' && message.flags.dnd5e.roll.type === 'death', 'the death save button rolls a death saving throw in the game')
+check(request.payload.kind === 'death' && message.type === 'save' && message.system.type === 'death', 'the death save button rolls a death saving throw in the game')
 check(d20 === 20 ? thorin.system.attributes.hp.value === 1 : (d20 >= 10 ? thorin.system.attributes.death.success === 2 : thorin.system.attributes.death.failure >= 1), `dnd5e marks it on Thorin, as it would (d20 ${d20})`)
 thorin.system.attributes.hp.value = 30
 thorin.system.attributes.death.success = 0

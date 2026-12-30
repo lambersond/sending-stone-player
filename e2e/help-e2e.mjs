@@ -1,40 +1,38 @@
-// Help (ROADMAP item 12, the owner's decisions H1-H6 and D1-D4, the prototype's option A, Chips), end
-// to end, in the world of world-030.mjs with module 0.44.0 under dnd5e 5.3.3. Alice plays Thorin,
+// Help (ROADMAP item 12, the owner's decisions H1-H6 and D1-D4, the prototype's option A, Chips),
+// end to end, in the world of world-030.mjs with module 0.44.0 under dnd5e 6. Alice plays Thorin,
 // Trusted, so Make Manual Rolls is hers; Bob plays Seraphina Nightingale-Ashworth; Alice runs Help
-// Desk, whose players roll in the app, at first without typing in their dice. Thorin's page at 360 ×
-// 780: the header's ? (after Live, before Full screen) opens Help in the side panel, the whole
-// width, its title focused, subtitled "Playing from Sending Stone", the "In this game, for Thorin" box
-// at the top reading the campaign (typing "Not in this game", no typing rows), then the Go to chips
-// and the ten sections, the paragraph on the dice an item rolls later among them, as the module
-// is 0.44.0 under dnd5e 5, whatever its switches (round 3's decision 3); the panel's content
-// measured (no section cut short or overlapping, its content scrolling to the last section), nothing
-// to scroll sideways; a chip focuses its section's heading and scrolls it to 12 px from the top,
-// smoothly, or at once with reduced motion; Escape gives the ? its focus back. The cog's "How to use
-// Sending Stone", first in its Help group, opens the same panel at its title, and Escape gives the
-// cog its focus back; with the cog's Send to the table off, the box says what he sends stays here.
-// At 1280 × 800 the panel is 448 px at the right. The campaign lets players type in their dice:
-// "Allowed: turn it on in Settings", the paragraph still shown; Thorin's Enter dice results manually
-// on: "On", the dice his effects add and those an item rolls later "Asked for"; with Send to the
-// table off, both "Not while Send is off" (round 3's decision 2). The Gamemaster's page for Seraphina
-// at 360 × 780: the room her name has in the header, with the ? and without it, measured; Help "What
-// your player sees", its note naming her, its own box, the same sections and paragraphs as her
-// player's, but for Lending a character's In Foundry, which tells the Gamemaster not to make a guest
-// an Owner in Foundry (its headings and the paragraph on the dice an item rolls later are what's
-// checked); at 1280 the same; at 390 with their Send to the table off, their rolls stay here.
-// SKEW=042 (module 0.42.0) and DND5E6=1 (dnd5e 6.0.5, whose dice the module never asks for), typing
-// allowed and on: no row and no paragraph for the dice an item rolls later, at either seat. First,
-// Thorin's page and the Gamemaster's for Seraphina at 360, their scripts held: Live and Help stand
-// where they'll stay before the page hydrates, Full screen's room kept empty, then Full screen in it
-// (item 82). Screenshots at twice the pixels, to SHOTS: the panel at 360, 390, 768 and 1280, in both themes at
-// 390 and 1280; the Gamemaster's at 390 and 1280, and at 390 with their Send off; the box with typing
-// off, on, and on with Send off; the paragraph with typing off; Lending a character at 390, at the
-// player's seat and the Gamemaster's, for the owner's read of its words; the settings menu; the
-// Gamemaster's header at 360; under SKEW=042 and DND5E6=1, the box at 390. Focus and scrolling are
-// waited for as they happen, never for a fixed time. Synthetic characters only. Run with --import
+// Desk, whose players roll in the app, at first without typing in their dice. Thorin's page at 360
+// × 780: the header's ? (after Live, before Full screen) opens Help in the side panel, the whole
+// width, its title focused, subtitled "Playing from Sending Stone", the "In this game, for Thorin"
+// box at the top reading the campaign (typing "Not in this game", no typing rows), then the Go to
+// chips and the ten sections, the paragraph on the dice an item rolls later among them, as the
+// module is 0.44.0, whatever its switches (round 3's decision 3); the panel's content measured (no
+// section cut short or overlapping, its content scrolling to the last section), nothing to scroll
+// sideways; a chip focuses its section's heading and scrolls it to 12 px from the
+// top, smoothly, or at once with reduced motion; Escape gives the ? its focus back. The cog's "How
+// to use Sending Stone", first in its Help group, opens the same panel at its title, and Escape
+// gives the cog its focus back; with the cog's Send to the table off, the box says what he sends
+// stays here. At 1280 × 800 the panel is 448 px at the right. The campaign lets players type in
+// their dice: "Allowed: turn it on in Settings", the paragraph still shown; Thorin's Enter dice
+// results manually on: "On", the dice his effects add and those an item rolls later "Asked for";
+// with Send to the table off, both "Not while Send is off" (round 3's decision 2). The Gamemaster's
+// page for Seraphina at 360 × 780: the room her name has in the header, with the ? and without it,
+// measured; Help "What your player sees", its note naming her, its own box, the same sections and
+// paragraphs as her player's, but for Lending a character's In Foundry, which tells the Gamemaster
+// not to make a guest an Owner in Foundry (its headings and the paragraph on the dice an item rolls
+// later are what's checked); at 1280 the same; at 390 with their Send to the table off, their rolls
+// stay here. First, Thorin's page and the Gamemaster's for Seraphina at 360, their scripts held:
+// Live and Help stand where they'll stay before the page hydrates, Full screen's room kept empty,
+// then Full screen in it (item 82). Screenshots at twice the pixels, to SHOTS: the panel at 360,
+// 390, 768 and 1280, in both themes at 390 and 1280; the Gamemaster's at 390 and 1280, and at 390
+// with their Send off; the box with typing off, on, and on with Send off; the paragraph with typing
+// off; Lending a character at 390, at the player's seat and the Gamemaster's, for the owner's read
+// of its words; the settings menu; the Gamemaster's header at 360. Focus and scrolling are waited
+// for as they happen, never for a fixed time. Synthetic characters only. Run with --import
 // ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
 import {
-  BASE, DND5E6, SKEW042, browse, character, check, finish, foundryWorld, launch, manualDice, newCampaign, note, part, same,
-  settled, shoot, sideways, sql, startModule, theme, until,
+  BASE, browse, character, check, finish, foundryWorld, launch, manualDice, newCampaign, note, part, same, settled,
+  shoot, sideways, sql, startModule, theme, until,
 } from './world-030.mjs'
 
 const GAME = 'https://help-desk.forge-vtt.com'
@@ -44,7 +42,7 @@ const LONG = 'Seraphina Nightingale-Ashworth'
 await launch(GAME)
 const { id: A } = await newCampaign({ title: TITLE, address: 'help-desk.forge-vtt.com', secret: SECRET })
 await foundryWorld()
-game.modules.get('sending-stone').version = SKEW042 ? '0.42.0' : '0.44.0'
+game.modules.get('sending-stone').version = '0.44.0'
 manualDice('active')
 game.users.get('alice').role = 2
 
@@ -57,8 +55,7 @@ const CAMPAIGN = ({ typing = false } = {}) => ({ id: 'camp-help', title: TITLE, 
 await startModule({ campaigns: [CAMPAIGN()], secrets: { 'camp-help': SECRET } })
 await settled()
 const kinds = () => sql(`select array_to_string("rollKinds", ',') from campaign where id = '${A}'`).split(',')
-// Module 0.42.0 makes no plain rolls: its checks, then.
-await until(() => kinds().includes(SKEW042 ? 'skill' : 'plainRoll'), 'the app to keep the rolls the game takes', 15_000)
+await until(() => kinds().includes('plainRoll'), 'the app to keep the rolls the game takes', 15_000)
 /** What the app keeps of the hello: its module's and game system's versions, and so whether it asks for later dice. */
 const versions = () => sql(`select concat_ws(' ', foundry->'module'->>'version', foundry->'system'->>'id', foundry->'system'->>'version', "laterDice") from campaign where id = '${A}'`)
 sql(`insert into "character" (id, name, "gameUrl", "campaignTitle", "campaignId", "actorId", "userId", "updatedAt")
@@ -147,13 +144,13 @@ const boxOf = who => panelOf(who).getByRole('region', { name: /^In this game, fo
 const rowsOf = who => boxOf(who).locator('dl > div').evaluateAll(rows => rows.map(row => `${row.querySelector('dt').textContent}: ${row.querySelector('dd').textContent}`))
 /**
  * The coins' row at either seat, since module 0.49.0: from here wherever the campaign's module lets
- * coins be added and taken away, on unless its Gamemaster turns it off; never with module 0.42.0.
+ * coins be added and taken away, on unless its Gamemaster turns it off.
  * Changed on purpose (item 89): the row reads "Adding and removing coins", as Add or remove does.
  */
-const COINS_ROW = `Adding and removing coins: ${SKEW042 ? 'Not from here' : 'From here'}`
+const COINS_ROW = 'Adding and removing coins: From here'
 /**
  * Other creatures' health's row at either seat, since the app's item 58: not shown in this campaign,
- * whose switch is off, nor with module 0.42.0, which has none.
+ * whose switch is off.
  */
 const HEALTH_ROW = 'Other creatures’ health: Not shown'
 const shown = async (who, text) => (await panelOf(who).getByText(text, { exact: true }).count()) > 0
@@ -185,32 +182,6 @@ const layoutOf = who => panelOf(who).evaluate(dialog => {
   const { width, left } = dialog.getBoundingClientRect()
   return { width, left, scrollHeight: scroller.scrollHeight, clientHeight: scroller.clientHeight, sections, display: getComputedStyle(scroller).display }
 })
-
-if (SKEW042 || DND5E6) {
-  // =================================================================================================
-  // Module 0.42.0, or dnd5e 6.0.5: no dice an item rolls later asked, whatever the switches
-  // =================================================================================================
-  const which = SKEW042 ? 'module 0.42.0, under dnd5e 5' : 'module 0.44.0 under dnd5e 6, whose later dice it never asks for'
-  part(SKEW042 ? 'module 0.42.0' : 'dnd5e 6')
-  await game.settings.set('sending-stone', 'campaigns', [CAMPAIGN({ typing: true })])
-  sql(`update "character" set "manualDice" = true where id = 'sheet-thorin'`)
-  check(versions() === (SKEW042 ? '0.42.0 dnd5e 5.3.3 f' : '0.44.0 dnd5e 6.0.5 f'), `the app keeps the hello's versions, and that its module asks for no later dice: ${versions()}`)
-  const player = await open(390, 844, '/characters/sheet-thorin')
-  await ready(player)
-  await openHelp(player)
-  await until(async () => (await rowsOf(player)).includes('Typing in your dice: On'), 'the box to say typing is on', 20_000)
-  const rows = await rowsOf(player)
-  check(rows.some(row => row.startsWith('Dice your effects add: ')) && !rows.some(row => row.startsWith('Dice an item rolls later'))
-    && !(await shown(player, LATER)) && await shown(player, 'Dice your effects add.'),
-    `${which}, typing allowed and on: the box has the dice his effects add, but no row for the dice an item rolls later, and Help no paragraph on them (${JSON.stringify(rows.slice(5, 8))})`)
-  await shoot(player, 'help-box-no-later-dice', boxOf(player))
-  const gm = await open(390, 844, `/campaigns/${A}/characters/seraphina`)
-  await ready(gm)
-  await openHelp(gm)
-  check(same(await panelOf(gm).locator('section h3').allTextContents(), [`In this game, for ${LONG}`, ...SECTIONS]) && !(await shown(gm, LATER)),
-    "and the Gamemaster's Help has the same ten sections, without that paragraph")
-  await finish()
-}
 
 // =================================================================================================
 part('1. a player at 360: the header, the panel and its box')
@@ -250,7 +221,7 @@ check(await focused(phone) === 'h2 Help' && await panelOf(phone).getByText('Play
     && rows.includes('Attacks, spells and features: Stay here') && rows.includes('Typing in your dice: Not in this game')
     && !rows.some(row => row.startsWith('Dice your effects add') || row.startsWith('Dice an item rolls later')),
     'the box reads the campaign: rolls, the dice tray and End turn made there, attacks not, typing not in this game, and no typing rows')
-  check(versions() === '0.44.0 dnd5e 5.3.3 t' && await shown(phone, LATER) && await panelOf(phone).getByText('Missing something?', { exact: false }).isVisible(),
+  check(versions() === '0.44.0 dnd5e 6.1.2 t' && await shown(phone, LATER) && await panelOf(phone).getByText('Missing something?', { exact: false }).isVisible(),
     `the paragraph on the dice an item rolls later, as the app keeps the module's hello (${versions()}), though the campaign doesn't let players type theirs in; the box says why something may be missing`)
   const chips = await panelOf(phone).getByRole('navigation', { name: 'Go to a section' }).getByRole('button').allTextContents()
   check(same(chips, SECTIONS) && await panelOf(phone).getByText('Go to', { exact: true }).isVisible(), `a "Go to" label above ten chips: ${chips.join(', ')}`)

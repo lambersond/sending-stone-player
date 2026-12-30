@@ -1,38 +1,36 @@
 // End Turn (module 0.36.0 and the app, its contract §2.8, §5.5, §6.13, §6.14, §8.11, §13.8, §13.9),
 // end to end, in the world of world-030.mjs with scenes and tokens (fvtt/token-core.mjs), its
 // screens as the user's End Turn prototype draws them, with Undo. Alice plays Thorin, with Brakka
-// (owned, linked) and a Bat the Gamemaster summoned with Thorin's Find Familiar; Bob plays Vex, with
-// his own wolf; a goblin; a fight started at round 1 on Thorin (Thorin 20, Brakka 18, the Bat 15, the
-// goblin 12, Vex 10, the wolf 8), moved as Foundry's Next Turn moves it. The hello takes `endTurn`
-// and `undoEndTurn`, a companion's kinds neither. On Alice's phone: the turn panel's End turn, its
-// hint, on its way and once the turn has moved on, with the toast and Undo, which takes the turn back
-// by one write with Foundry's turn events off; the toast's 8 seconds, paused under the pointer; the
-// Combat tab held from the Character tab, by a real touch: its fill from the left, nothing for its
-// first sixth, the toast at half a second, the end at a second with a buzz, the clicks after it
-// quiet, a finger kept down; an early let-go, a tap and a drift; the tablet's rail and the laptop's
-// column, held by a touch and by a mouse, and a right-click; refusals from the button and from the
-// hold, and Undo's once the turn has moved; a companion's turn; nobody's, Bob's, and the
-// Gamemaster's page; stale and doubled requests; the keyboard; the words a screen reader hears;
-// reduced motion; Banner and Send to the table off; the turn moving under a hold, and a tap as it
-// moves; a rewind; a companion's tab chosen; numbered companions; every width in both themes.
-// Where the card starts (item 147): below the turn panel's strip on Combat at 390 and 768, below
-// the sheet's row of tabs on Character at 390 and 1280; at 1280 stepped below a control under it
-// with keyboard focus, and held there while focus is in it or a press is on it, a press in the
+// (owned, linked) and a Bat the Gamemaster summoned with Thorin's Find Familiar; Bob plays Vex,
+// with his own wolf; a goblin; a fight started at round 1 on Thorin (Thorin 20, Brakka 18, the Bat
+// 15, the goblin 12, Vex 10, the wolf 8), moved as Foundry's Next Turn moves it. The hello takes
+// `endTurn` and `undoEndTurn`, a companion's kinds neither. On Alice's phone: the turn panel's End
+// turn, its hint, on its way and once the turn has moved on, with the toast and Undo, which takes
+// the turn back by one write with Foundry's turn events off; the toast's 8 seconds, paused under
+// the pointer; the Combat tab held from the Character tab, by a real touch: its fill from the left,
+// nothing for its first sixth, the toast at half a second, the end at a second with a buzz, the
+// clicks after it quiet, a finger kept down; an early let-go, a tap and a drift; the tablet's rail
+// and the laptop's column, held by a touch and by a mouse, and a right-click; refusals from the
+// button and from the hold, and Undo's once the turn has moved; a companion's turn; nobody's,
+// Bob's, and the Gamemaster's page; stale and doubled requests; the keyboard; the words a screen
+// reader hears; reduced motion; Banner and Send to the table off; the turn moving under a hold, and
+// a tap as it moves; a rewind; a companion's tab chosen; numbered companions; every width in both
+// themes. Where the card starts (item 147): below the turn panel's strip on Combat at 390 and 768,
+// below the sheet's row of tabs on Character at 390 and 1280; at 1280 stepped below a control under
+// it with keyboard focus, and held there while focus is in it or a press is on it, a press in the
 // instant the pointer comes onto it too (item 180); held by focus on Undo as a phone is turned from
 // 390 × 844 to 844 × 390, at the turned phone's start below the header; under a resting pointer,
-// below the prompts of a save the game asks meanwhile (item 179); on a phone turned sideways,
-// 844 × 390, below the header, with a roll result waiting below it; and below the header on a
-// phone too short for the card and a result below the strip, 390 × 520 (the room rule).
-// MIDI=1: an area damage of Vex's holding the Gamemaster's targets, then Alice's Undo, made after
-// it. DND5E6=1: the same. SKEW=035 with MODULE=module-0.35.0: no End Turn in the hello or on the
-// page, and the app refuses one. Holds on a touch screen are CDP touches, as a phone's; the page's
-// timings are read on the page itself (performance.now), never from here. Synthetic characters
-// only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots
-// to SHOTS.
+// below the prompts of a save the game asks meanwhile (item 179); on a phone turned sideways, 844 ×
+// 390, below the header, with a roll result waiting below it; and below the header on a phone too
+// short for the card and a result below the strip, 390 × 520 (the room rule). MIDI=1: an area
+// damage of Vex's holding the Gamemaster's targets, then Alice's Undo, made after it. Holds on a
+// touch screen are CDP touches, as a phone's; the page's timings are read on the page itself
+// (performance.now), never from here. Synthetic characters only. Run with --import
+// ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  BASE, BOB, MIDI, SHOTS, SKEW035, VARIANT, W, activeScene, actors, browse, call, capital, character, check, companion, finish,
-  foundryWorld, launch, newCampaign, note, npc, part, place, postsOf, problems, same, sceneWorld, settled, shootBoth, sideways, sql,
-  startModule, summoned, theme, until, wait,
+  BASE, BOB, MIDI, SHOTS, VARIANT, W, activeScene, actors, browse, call, capital, character, check, companion, finish,
+  foundryWorld, launch, newCampaign, note, npc, part, place, postsOf, problems, same, sceneWorld, settled, shootBoth,
+  sideways, sql, startModule, summoned, theme, until, wait,
 } from './world-030.mjs'
 
 const GAME = 'https://ashlands-turns.forge-vtt.com'
@@ -42,7 +40,7 @@ await launch(GAME)
 const { id: A, invite } = await newCampaign({ title: TITLE, address: 'ashlands-turns.forge-vtt.com', secret: SECRET })
 await foundryWorld()
 const T = await sceneWorld()
-game.modules.get('sending-stone').version = SKEW035 ? '0.35.0' : '0.36.0'
+game.modules.get('sending-stone').version = '0.36.0'
 
 // ---- The world ----
 const hits = (formula, type) => ({ formula, damageType: type, label: `${formula} ${capital(type)}` })
@@ -551,29 +549,6 @@ const cardSettled = who => who.page.locator('[data-turn-toast]').evaluate(el => 
 /** Forcing the next d20 the app throws, as toasts-e2e does, or Math.random again. */
 const forceD20 = (who, value) => who.page.evaluate(v => { globalThis.__random ??= Math.random; Math.random = () => (v - 0.5) / 20 }, value)
 const unforce = who => who.page.evaluate(() => { if (globalThis.__random) Math.random = globalThis.__random })
-
-if (SKEW035) {
-  // =================================================================================================
-  // 26. Module 0.35.0
-  // =================================================================================================
-  part('26. module 0.35.0')
-  const kinds = hello().data.features?.rolls?.kinds ?? []
-  check(!kinds.includes('endTurn') && !kinds.includes('undoEndTurn'), `module 0.35.0's hello takes no endTurn or undoEndTurn (${JSON.stringify(kinds)})`)
-  await viewOn(alice, API, 'Thorin')
-  await untilHeading(alice, 'Your turn')
-  await wait(1500)
-  check(await button(alice).count() === 0 && await hint(alice).count() === 0, 'no End turn and no hint on Thorin\'s turn')
-  const m = await hold(alice, 2000)
-  await wait(400)
-  const after = await since(alice, m)
-  const tab = await combatTab(alice).evaluate(el => ({ described: el.getAttribute('aria-describedby'), cls: el.className }))
-  check(after.posts.length === 0 && after.cards.length === 0 && after.presses[0]?.frames.every(f => f.w === null) && tab.described === null && !/touch-manipulation|select-none/.test(tab.cls),
-    `a 2 s hold of the Combat tab: nothing sent, no toast, no fill; the tab as before (${JSON.stringify({ posts: after.posts.length, cards: after.cards.length, tab })})`)
-  const answer = await endTurn(alice, API, turnOf('cbThorin'))
-  await wait(2000)
-  check(answer.status !== 202 && fight.advances === 0 && current() === 'cbThorin', `a POST of endTurn is refused, and nothing moves (${answer.status} ${answer.text})`)
-  await finish()
-}
 
 // =================================================================================================
 // 1. Offered

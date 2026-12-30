@@ -1,41 +1,32 @@
 // The Gamemaster at any sheet of their campaign, rolling as the character (#156), end to end: the
-// real module, in a stand-in Foundry with dnd5e 5.3.3's real dice classes and its attacks ported,
-// fetches from the production app, from a browser on the game's page. Alice runs "Ashlands", whose
-// roster is Thorin, whom Bob plays, and Balin, whom nobody has claimed; both are in a fight with a
-// goblin. From her campaign card Alice opens each one's sheet without claiming it and rolls as
-// them, on a tablet and a phone: checks, a save, attacks, a hit die, a death save and the answer to
-// a save the game asks for. Each is made in the game as the character's, by the same author as its
-// player's would be, and every message it makes is flagged and badged "GM" in Foundry and pilled
-// "GM" in the app, for Bob too. Bob, as Thorin's player and as the Gamemaster of another campaign,
-// "Mirkwood", made by SQL, reaches none of Ashlands' Gamemaster pages; nor does Alice Mirkwood's.
-// Since module 0.25.0 each roll's result lists the messages it made, and only those get the pill:
-// a message of Bob's with a roll's flags copied gets none. Since module 0.53.0 a roll that makes
-// more than 20 messages lists 21 to this app, which says it reads them: the 21st gets its pill,
-// the 22nd none. With the module's chat events off, Bob sees Alice's rolls as Thorin as his own,
-// as toasts on his phone and in the banner on his tablet, marked GM, with the game's result and
-// nothing to roll after them. Her area attack as Thorin at three bandits and a lurker says whom it
-// hit, "Hit 3 of 4: Bandit 1, Bandit 3, Lurker", in the order they were picked, by the names Bob's
-// own view of the fight gives them; once the Gamemaster hides the lurker, which the app then keeps
-// hidden, Bob's pages count it, "and 1 more", and its name is nowhere in them nor in what the app
-// sends him.
-// SKEW=1 with MODULE (or MODULE_DIR) set to module 0.22.0 checks the app's side against a module
-// that can't mark a roll: the Gamemaster's rolls stay in the app. SKEW=024 with module 0.24.0,
-// against one that marks them but lists no messages: the app keeps its rule from before, the pill on
-// a message the character speaks while the roll is recent, so the copy gets one. Synthetic
-// characters only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
-// Screenshots to SHOTS.
+// real module, in a stand-in Foundry with dnd5e's real dice classes and its attacks ported, fetches
+// from the production app, from a browser on the game's page. Alice runs "Ashlands", whose roster
+// is Thorin, whom Bob plays, and Balin, whom nobody has claimed; both are in a fight with a goblin.
+// From her campaign card Alice opens each one's sheet without claiming it and rolls as them, on a
+// tablet and a phone: checks, a save, attacks, a hit die, a death save and the answer to a save the
+// game asks for. Each is made in the game as the character's, by the same author as its player's
+// would be, and every message it makes is flagged and badged "GM" in Foundry and pilled "GM" in the
+// app, for Bob too. Bob, as Thorin's player and as the Gamemaster of another campaign, "Mirkwood",
+// made by SQL, reaches none of Ashlands' Gamemaster pages; nor does Alice Mirkwood's. Since module
+// 0.25.0 each roll's result lists the messages it made, and only those get the pill: a message of
+// Bob's with a roll's flags copied gets none. Since module 0.53.0 a roll that makes more than 20
+// messages lists 21 to this app, which says it reads them: the 21st gets its pill, the 22nd none.
+// With the module's chat events off, Bob sees Alice's rolls as Thorin as his own, as toasts on his
+// phone and in the banner on his tablet, marked GM, with the game's result and nothing to roll
+// after them. Her area attack as Thorin at three bandits and a lurker says whom it hit, "Hit 3 of
+// 4: Bandit 1, Bandit 3, Lurker", in the order they were picked, by the names Bob's own view of the
+// fight gives them; once the Gamemaster hides the lurker, which the app then keeps hidden, Bob's
+// pages count it, "and 1 more", and its name is nowhere in them nor in what the app sends him.
+// Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
+// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { mkdirSync, readFileSync } from 'node:fs'
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { JSDOM } from 'jsdom'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
-// Module 0.24.0, which makes the Gamemaster's rolls but lists none of their messages.
-const OLD_RULE = process.env.SKEW === '024'
-// Module 0.22.0, which can't make them.
-const SKEW = !!process.env.SKEW && !OLD_RULE
-const DND5E = `${DND5E5}/module/dice`
+const DND5E = `${ROOT}/module/dice`
 const GAME = 'https://lonely-mountain.forge-vtt.com'
 const SECRET = 'ashlands-secret-123'
 const SHOTS = process.env.SHOTS
@@ -55,7 +46,7 @@ async function until(test, what, ms = 30_000) {
 const shoot = async (page, name, options = {}) => {
   if (!SHOTS) return
   await page.waitForTimeout(350)
-  await page.screenshot({ path: `${SHOTS}/${name}${SKEW ? '-skew' : ''}${OLD_RULE ? '-skew024' : ''}.png`, ...options })
+  await page.screenshot({ path: `${SHOTS}/${name}.png`, ...options })
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
@@ -183,15 +174,8 @@ const { requestCard } = await import('./fvtt/dnd5e-cards.mjs')
 globalThis.dnd5e = {
   settings: { rulesVersion: 'modern' },
   documents: { activity: { AttackActivity } },
-  registry: {
-    messages: {
-      get(id, type) {
-        return [...messages.values()].filter(m => (m.flags?.dnd5e?.originatingMessage === id) && (m.flags?.dnd5e?.roll?.type === type))
-      },
-    },
-  },
 }
-globalThis.Item = { implementation: class { constructor(data) { Object.assign(this, data); this.system ??= {} } } }
+
 globalThis.fromUuidSync = uuid => {
   const [type, id] = String(uuid).split('.')
   return type === 'Actor' ? (actors.get(id) ?? null) : null
@@ -273,21 +257,16 @@ const byGm = messageId => sql(`select "byGm" from chat_message where "messageId"
 const resultOf = id => posted.findLast(p => p.type === 'command.result' && p.data?.id === id)?.data
 /**
  * Whether a Gamemaster's roll's result lists exactly these messages, as module 0.25.0's does, in
- * any order; or, from module 0.24.0, lists none.
+ * any order.
  */
 const lists = async (id, ids) => {
   await until(() => resultOf(id), `${id}'s result`, 15_000)
-  return OLD_RULE ? !('messages' in resultOf(id)) : same([...(resultOf(id).messages ?? ['none'])].sort(), [...ids].sort())
+  return same([...(resultOf(id).messages ?? ['none'])].sort(), [...ids].sort())
 }
-const LISTED = OLD_RULE ? 'its result, from module 0.24.0, lists no messages' : 'its result lists exactly its messages'
+const LISTED = 'its result lists exactly its messages'
 
-// ---- Skew: the Gamemaster's roll pending from a newer module, then 0.22.0 starts ----
+/** A roll as the app's page posts it. */
 const PAYLOAD = { kind: 'skill', key: 'prc', mode: 0, explicit: false, extras: [], dice: [{ faces: 20, results: [11] }] }
-if (SKEW) {
-  sql(`update campaign set "rollFeatures" = '{gmRolls}', "helloSession" = 'old' where id = '${A}'`)
-  sql(`insert into roll_request (id, "campaignId", "characterId", role, "requestedById", "actorId", kind, payload, status, "updatedAt")
-    values ('gm-pending-e2e', '${A}', null, 'gm', 'e2e-user', 'balin', 'skill', '${JSON.stringify(PAYLOAD)}', 'pending', now())`)
-}
 
 await import(`${MODULE}/scripts/module.mjs`)
 await Hooks.callAll('init')
@@ -299,20 +278,11 @@ settings.set('campaigns', [{ id: 'camp-ash', title: 'Ashlands', characters: ['th
 await Hooks.callAll('ready')
 await until(() => posted.some(p => p.url.endsWith('/api/bridge/commands')), "the module's first fetch")
 const features = () => sql(`select array_to_string("rollFeatures", ',') from campaign where id = '${A}'`)
-await until(() => SKEW ? !features().split(',').includes('gmRolls') : features().split(',').includes('gmRolls'), 'the hello to be taken', 15_000)
+await until(() => features().split(',').includes('gmRolls'), 'the hello to be taken', 15_000)
 const hello = posted.find(p => p.type === 'bridge.hello')
-if (SKEW) {
-  check(!features().split(',').includes('gmRolls') && !('gmRolls' in hello.data.features.rolls),
-    `module 0.22.0's hello says nothing of the Gamemaster's rolls, and the app keeps none (${features()})`)
-} else if (OLD_RULE) {
-  check(features().split(',').includes('gmRolls') && hello.data.features.rolls.gmRolls === true
-    && !features().split(',').includes('gmRollMessages') && !('gmRollMessages' in hello.data.features.rolls),
-    `module 0.24.0's hello says it makes the Gamemaster's rolls as a character, but not that their results list their messages, and the app keeps that (${features()})`)
-} else {
-  check(features().split(',').includes('gmRolls') && hello.data.features.rolls.gmRolls === true
-    && features().split(',').includes('gmRollMessages') && hello.data.features.rolls.gmRollMessages === true,
-    `module 0.25.0's hello says it makes the Gamemaster's rolls as a character, each result listing the messages it made, and the app keeps that (${features()})`)
-}
+check(features().split(',').includes('gmRolls') && hello.data.features.rolls.gmRolls === true
+  && features().split(',').includes('gmRollMessages') && hello.data.features.rolls.gmRollMessages === true,
+  `module 0.25.0's hello says it makes the Gamemaster's rolls as a character, each result listing the messages it made, and the app keeps that (${features()})`)
 
 // A fight: the goblin has gone, and it's Thorin's turn, Balin after him.
 const fight = combat('fight1')
@@ -373,34 +343,6 @@ const overflow = page => page.evaluate(() => document.scrollingElement.scrollWid
 const gmPath = (campaign, actor) => `/campaigns/${campaign}/characters/${actor}`
 const gmApi = (campaign, actor) => `/api/campaigns/${campaign}/characters/${actor}`
 const GM_REACH = 'Checks, saves, attacks, spells and hit dice you roll, cast or spend here are made in your game too, with the same dice.'
-
-// ---- Skew: module 0.22.0 can't mark the Gamemaster's rolls, so they stay in the app ----
-if (SKEW) {
-  await wait(6_000)
-  const pending = rollRow('gm-pending-e2e')
-  check(['pending', 'expired', 'failed'].includes(pending.status) && pending.claimToken === null && !fetchedCommand('gm-pending-e2e')
-    && !messages.contents.some(m => JSON.stringify(m.flags ?? {}).includes('gm-pending-e2e')),
-    `the Gamemaster's roll left pending from before is never handed to module 0.22.0, nor made (${pending.status})`)
-  const { view, page } = await browse({ width: 768, height: 1024, who: ALICE })
-  await page.goto(`${BASE}${gmPath(A, 'balin')}`)
-  const { sheet, status } = sheetOf(page)
-  await sheet.getByRole('button', { name: /^Perception check/ }).waitFor({ timeout: 20_000 })
-  const note = "You're at Balin's sheet as the Gamemaster. Your rolls stay here: update Sending Stone in Foundry to 0.23.0 to make them in your game as Balin's."
-  check(await page.getByText(note).isVisible(), `Balin's sheet tells Alice her rolls stay in the app until the module is updated: "${note}"`)
-  const before = requests()
-  await sheet.getByRole('button', { name: /^Perception check/ }).click()
-  await status.getByText('Perception check').waitFor({ timeout: 25_000 })
-  await wait(1_500)
-  check(requests() === before && !/At the table|Sending/.test(await status.textContent()), `her Perception check is rolled in the app only: "${await status.textContent()}"`)
-  const posting = await call(page, `${gmApi(A, 'balin')}/rolls`, { method: 'POST', body: PAYLOAD })
-  check(posting.status === 409 && posting.json?.reason === 'unavailable' && requests() === before, `a Gamemaster's roll posted all the same is refused 409 (${posting.text})`)
-  await shoot(page, 'gm-sheet-tablet')
-  await view.close()
-  console.log('problems:', problems)
-  check(problems.filter(p => !p.includes('Failed to load resource')).length === 0, 'no page errors, and the app took everything the module sent')
-  await browser.close()
-  process.exit(0)
-}
 
 // ---- Bob plays Thorin: he follows the campaign's invite and chooses him ----
 await setup.reload()
@@ -499,7 +441,7 @@ let card1 = messageFor(balinAttack, 'use')
 let roll1 = messageFor(balinAttack)
 check(request.kind === 'attack' && request.role === 'gm' && made.status === 'done' && made.result.attack?.outcome === 'hit' && fetchedCommand(balinAttack)?.by === 'gm',
   `Balin's mattock attack at the goblin is the Gamemaster's, made in the game: a hit (${JSON.stringify(made.result.attack)})`)
-check(same(cardFlags(card1), { use: balinAttack, by: 'gm' }) && same(ownFlags(roll1), { request: balinAttack, by: 'gm' }) && roll1.flags.dnd5e.originatingMessage === card1.id,
+check(same(cardFlags(card1), { use: balinAttack, by: 'gm' }) && same(ownFlags(roll1), { request: balinAttack, by: 'gm' }) && roll1.system.origin?.id === card1.id,
   `its card and its attack roll are both flagged as the Gamemaster's (${JSON.stringify([cardFlags(card1), ownFlags(roll1)])})`)
 badge = await badgeOn(card1, 'gm-foundry-attack-card')
 check(same(badge, GM_BADGE) && /At the table: 20 · Hit/.test(text), `the attack's card carries the GM badge, and the tray says "${text}"`)
@@ -557,8 +499,7 @@ await until(async () => (await pillsBy(bobPage, 'Thorin')).at(-1) === 'GM, rolle
 check(true, "Bob's chat shows the GM pill on it")
 // Bob copies the save's flags onto a message of his own as Thorin, from his browser, at once. The
 // module can't tell it from the save's and sends it claiming the roll, but the roll's result doesn't
-// list it, so the app gives it no pill. From module 0.24.0, whose results list nothing, the app
-// keeps its rule from before: the character's message while the roll is recent, so it gets one.
+// list it, so the app gives it no pill.
 const copy = Object.assign(Object.create(Object.getPrototypeOf(message)), message, {
   id: 'copiedThorinSav1', uuid: 'ChatMessage.copiedThorinSav1', timestamp: Date.now(), author: users.get('bob'),
   _source: { author: 'bob' }, content: '<p>The Gamemaster rolled this for me</p>', flags: JSON.parse(JSON.stringify(message.flags)),
@@ -572,10 +513,8 @@ await until(async () => (await pillsBy(bobPage, 'Thorin')).length > thorinsBefor
 const copyPost = posted.find(p => p.type === 'chat.message.created' && p.data.message.id === copy.id)
 const copyPills = await pillsBy(bobPage, 'Thorin')
 check(copyPost.status < 300 && copyPost.data.message.gmRoll === thorinSave && copiedAfter < 60_000 && byGm(message.id) === 't'
-  && byGm(copy.id) === (OLD_RULE ? 't' : 'f') && same(copyPills.slice(-2), ['GM, rolled by the Gamemaster', OLD_RULE ? 'GM, rolled by the Gamemaster' : null]),
-  OLD_RULE
-    ? `a message of Bob's as Thorin, the save's flags copied ${Math.round(copiedAfter / 1000)} s after it, claims the roll and, with module 0.24.0, gets the pill by the rule from before (${JSON.stringify(copyPills.slice(-2))})`
-    : `a message of Bob's as Thorin, the save's flags copied ${Math.round(copiedAfter / 1000)} s after it, claims the roll but isn't among its result's messages, so it gets no pill; the save keeps its own (${JSON.stringify(copyPills.slice(-2))})`)
+  && byGm(copy.id) === 'f' && same(copyPills.slice(-2), ['GM, rolled by the Gamemaster', null]),
+  `a message of Bob's as Thorin, the save's flags copied ${Math.round(copiedAfter / 1000)} s after it, claims the roll but isn't among its result's messages, so it gets no pill; the save keeps its own (${JSON.stringify(copyPills.slice(-2))})`)
 await shoot(bobPage, 'gm-player-chat-phone')
 await bobs.nav.getByRole('button', { name: /^Character/ }).click()
 await alice.nav.getByRole('button', { name: /^Character/ }).click()
@@ -652,7 +591,7 @@ const gmAsks = balinPage.getByRole('region', { name: 'Your game asks' })
 await gmAsks.waitFor({ timeout: 15_000 })
 ;({ request, made } = await atBalin.rollAtTable(() => gmAsks.getByRole('button', { name: /^Roll Dexterity saving throw/ }).click(), "Balin's answer"))
 message = messageFor(request.id)
-check(request.payload.prompt === `${asked.id}-balin` && request.role === 'gm' && same(ownFlags(message), { request: request.id, by: 'gm' }) && message.flags.dnd5e.originatingMessage === asked.id,
+check(request.payload.prompt === `${asked.id}-balin` && request.role === 'gm' && same(ownFlags(message), { request: request.id, by: 'gm' }) && message.system.origin?.id === asked.id,
   `Alice answers the save asked of Balin from her own banner, made on the card that asked, flagged as hers (${JSON.stringify(ownFlags(message))})`)
 await until(() => promptRow(`${asked.id}-balin`).reason === 'answered', 'the prompt to close', 15_000)
 const bobAsks = bobPage.getByRole('region', { name: 'Your Gamemaster asks' })
@@ -674,15 +613,14 @@ await forceD20(balinPage, 20)
 ;({ request, made, text } = await atBalin.rollAtTable(() => deathSave.click(), "Balin's death save"))
 await unforce(balinPage)
 const deathRoll = messageFor(request.id)
-const outcome = messageFor(request.id, 'outcome')
 check(request.kind === 'death' && request.payload.dice[0].results[0] === 20 && balin.system.attributes.hp.value === 1
-  && same(ownFlags(deathRoll), { request: request.id, by: 'gm' }) && same(ownFlags(outcome), { outcome: request.id, by: 'gm' }),
-  `a natural 20 brings Balin to 1 hit point; the roll, and dnd5e 5.3's message of what came of it, are both flagged as the Gamemaster's (${JSON.stringify([ownFlags(deathRoll), ownFlags(outcome)])})`)
-await until(() => byGm(deathRoll.id) === 't' && byGm(outcome.id) === 't', 'the app to mark both', 15_000)
-check(await lists(request.id, [deathRoll.id, outcome.id]), `${LISTED}: the death save's roll and dnd5e 5.3's message of its outcome (${JSON.stringify(resultOf(request.id).messages)})`)
+  && same(ownFlags(deathRoll), { request: request.id, by: 'gm' }) && deathRoll.system.outcome === 'revive' && !messageFor(request.id, 'outcome'),
+  `a natural 20 brings Balin to 1 hit point; the roll, whose own card says what came of it, is flagged as the Gamemaster's (${JSON.stringify([ownFlags(deathRoll), deathRoll?.system?.outcome])})`)
+await until(() => byGm(deathRoll.id) === 't', 'the app to mark it', 15_000)
+check(await lists(request.id, [deathRoll.id]), `${LISTED}: the death save's roll alone (${JSON.stringify(resultOf(request.id).messages)})`)
 await atBalin.nav.getByRole('button', { name: /^Chat/ }).click()
-await until(async () => (await pillsBy(balinPage, 'Balin')).slice(-2).every(pill => pill === 'GM, rolled by the Gamemaster'), 'both pills', 15_000)
-check(true, 'both are pilled GM in the app')
+await until(async () => (await pillsBy(balinPage, 'Balin')).at(-1) === 'GM, rolled by the Gamemaster', 'its pill', 15_000)
+check(true, 'it is pilled GM in the app')
 await atBalin.nav.getByRole('button', { name: /^Character/ }).click()
 
 // ---- E10: what a player can't say, what the Gamemaster can't end, and whose fetch takes what ----
@@ -980,8 +918,8 @@ await bannerAt.view.close()
 // rolls harness has one do, makes 21 more for Alice's Perception check as Thorin: 22 in all. The app
 // answers that it reads up to 21 (`gmRollMessages`), so the module lists the first 21, its own
 // first, and the app marks those as the Gamemaster's; the 22nd claims the roll too, but isn't
-// listed, so it gets no pill. Module 0.24.0 lists none, so its run leaves this out.
-if (!OLD_RULE) {
+// listed, so it gets no pill.
+{
   hellosNow = posted.filter(p => p.type === 'bridge.hello').length
   await game.settings.set('sending-stone', 'chatEvents', true)
   await until(() => posted.filter(p => p.type === 'bridge.hello').length > hellosNow, 'the hello saying chat events are on again', 15_000)

@@ -17,7 +17,6 @@ names=" $* "
   done
 } > "$O/rerun-now.sh"
 grep -q '^run ' "$O/rerun-now.sh" || { echo "regress.sh has no runs of$names" >&2; exit 2; }
-sh "$E/skew.sh" || exit 1
 pid=$(port_pid $SERIAL_PORT)
 if [ -n "$E2E_AUTH_SECRET" ] && [ -n "$pid" ] && [ "$(server_db $pid)" = $SERIAL_DB ] && server_has_secret $pid; then
   echo "serial: reusing the server on localhost:$SERIAL_PORT (pid $pid)"
