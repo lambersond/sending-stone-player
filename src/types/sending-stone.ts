@@ -1116,8 +1116,8 @@ export type SheetCheckOption = {
   /** The skill's or tool's key, such as "slt" or "thief"; none for an ability check. */
   key?: string
   /**
-   * For a tool check made with the tool the activity is of, the tool's own bonus, such as 1, which
-   * dnd5e adds to it; absent for none.
+   * What dnd5e adds to it, such as 1: the tool's own bonus where it's made with the tool the
+   * activity is of, and from module 0.65.0 the activity's own; absent for none.
    */
   bonus?: number
 }

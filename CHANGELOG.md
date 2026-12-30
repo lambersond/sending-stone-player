@@ -58,7 +58,8 @@ and never yet in a real game: what to look at there first is in [ROADMAP.md](ROA
   roll"). "Ask the table", on a save or a check that it names, posts a request that anyone in
   Foundry can answer, and the chat says what was asked, such as "Thorin asks for a DC 15 Dexterity
   saving throw"; before, it was grayed out ("Your Gamemaster’s game can’t be asked from Sending
-  Stone yet"). No phone is asked, as on dnd5e 5. With module 0.65.0 or newer. (module, item 219)
+  Stone yet"). No phone is asked, as on dnd5e 5. Where the description hides its DC, the request has
+  none, so that the Gamemaster says who made it. With module 0.65.0 or newer. (module, item 219)
 - **A check that an item or a feature makes is rolled from the app on dnd5e 6 too.** Its row has the
   check, such as Fast Hands' Sleight of Hand, or Thieves' Tools' against DC 15, with "Ask the table"
   and the character's own roll; before, it had none. And a spell that calls for one, such as Maze,
@@ -137,8 +138,8 @@ and never yet in a real game: what to look at there first is in [ROADMAP.md](ROA
   And an effect on the sheet names what it came from, such as "From Fire Burst", where it said "From
   Save". With module 0.65.0 or newer. (app and module, item 228)
 - **The chat has no empty lines.** The card of a creature's turn, and the damage card that Midi-QOL
-  posts, came as a name and a time alone. They're left out now; a message with a word, a picture or
-  a roll never is. With any module. (app, item 228)
+  posts, came as a name and a time alone. They're left out now; only a picture with no words still
+  comes so. With any module. (app, item 228)
 - **However many saves wait to be answered, the sheet stays in reach.** A save that nobody answers
   waits above the sheet for ten minutes, and on a small phone eight of them covered the sheet, and
   with nine the newest was out of reach. Now they take at most half of the sheet's place, and scroll
@@ -148,9 +149,10 @@ and never yet in a real game: what to look at there first is in [ROADMAP.md](ROA
   once healed; now healing wakes them. A level of exhaustion gained as a beast was lost where one
   had been taken off by a right click before; now it counts. A save or a concentration check that
   the game asked of them in one shape, and that they answered in the other, could be refused, or not
-  count on Foundry's card; now it's made, and counts. And a druid of the Circle of the Moon has
-  their circle's beasts, temporary hit points and armor class again, as dnd5e 6.1 calls the circle
-  by another name. With module 0.65.0 or newer. (module, items 134 and 229)
+  count on Foundry's card; now it's made, and counts, but for a check on a concentration begun as a
+  beast (item 236). And a druid of the Circle of the Moon has their circle's beasts, temporary hit
+  points and armor class again, as dnd5e 6.1 calls the circle by another name. With module 0.65.0 or
+  newer. (module, items 134 and 229)
 - **Each of two companions alike rolls its own initiative before a fight begins.** Of two wolves of
   one player, the second's failed: "it was called off in the game". With module 0.65.0 or newer.
   (module, item 230)
@@ -181,7 +183,7 @@ and never yet in a real game: what to look at there first is in [ROADMAP.md](ROA
   never seen: the pin is the module's, no suite chooses another, and a pass says first which one
   it's on. The 22 runs with `DND5E6=1` are gone, each the twin of one that stays, and so are the 48
   with an older module, with `skew.sh` and `skew.conf`: 83 runs of the 64 suites, 63 plain and 20
-  with `MIDI=1`, where there were 153. What 13 suites left out on dnd5e 6 is run there now, and
+  with `MIDI=1`, where there were 153. What 11 suites left out on dnd5e 6 is run there now, and
   without what can't be run any more the suites are some 2,000 lines shorter, of 55,800. Some 60
   checks of 15 suites ask for what dnd5e 6 writes, such as a card's buttons in its message's own
   data. Eight suites count otherwise: `results` 37, where it had 29, an attack and a save as dnd5e 6
@@ -207,8 +209,8 @@ and never yet in a real game: what to look at there first is in [ROADMAP.md](ROA
   module 0.65.0 sends and takes otherwise. The module's README.md says how a world is moved to dnd5e
   6, and its CLAUDE.md what the new scripts are for. This README.md says which module and dnd5e the
   app is tried with, and its table of supported versions has a row for v0.65.0. ROADMAP.md gains a
-  v0.65 section with ten checks to make at the table, loses the items that the batch closes, keeps
-  two that it leaves, 232 and 233, and gains three from its reviews, 234 to 236. (app and module)
+  v0.65 section with ten checks to make at the table, loses the items that the batch closes, and
+  gains two that it leaves, 232 and 233, and three from its reviews, 234 to 236. (app and module)
 
 ## v0.64.0 — 2026-12-29
 

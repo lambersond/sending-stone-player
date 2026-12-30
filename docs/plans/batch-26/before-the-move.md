@@ -15,8 +15,8 @@ What the game asks of a player is asked only at a player's seat, never at the Ga
 test character saves every player's slots.
 
 1. In Foundry, duplicate a player's druid; the copy keeps its owner. Drop on it, from dnd5e's
-   compendiums: Shield, the 2014 Sleep, the 2024 Mirror Image and Moonbeam, and a longsword. Give it
-   a long rest.
+   compendiums: Shield, the 2014 Sleep, the 2024 Mirror Image and Moonbeam, and a longsword. Prepare
+   the four spells: from the phone the game casts none that isn't prepared. Give it a long rest.
 2. In Sending Stone's settings, on the campaign's Players tab, press Add characters, add it, and
    save. Under General, see that Chat messages is ticked.
 3. On the phone, open the campaign's invite link and choose it. Keep its page open.
@@ -29,14 +29,15 @@ Leave the character there until the evening after the move, then take it off aga
    (F12), which only reads the newest message:
 
    ```
-   (m => [m.type, m.system.scaling, m.system.actor?.name, m.system.activity?.item.name])(
-     game.messages.contents.at(-1))
+   (m => [m.type, m.system.scaling, m.getAssociatedActor()?.name,
+     m.getAssociatedActivity()?.item.name])(game.messages.contents.at(-1))
    ```
 
    It should print `usage`, 1, the character's name and `Shield`. If it prints anything else, cast
    it once more and run it again. If it's wrong twice, note what it printed: then one change of
    v0.64 comes out again, in a 0.64.1. Update to that one then, and it's the one that the way back
-   rests on.
+   rests on. **After the move** the first word may be another, for a card of Midi-QOL's own; if one
+   of the other three is wrong there, note it, as that's for a 0.65.1.
 
 2. **An attack from the phone, at one target.** Hit or Miss comes on the phone, then Roll damage
    within a second or two. Roll it: the target's hit points go down once. Attack again, and press

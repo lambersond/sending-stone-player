@@ -16,9 +16,11 @@ several years, so a button may be named a little differently by now.
 - **It's all or nothing.** DAE's and Midi-QOL's versions for dnd5e 6 don't run on dnd5e 5, and
   today's don't run on dnd5e 6. dnd5e, DAE and Midi-QOL go together, in that order, and Sending
   Stone comes last.
-- **Until the day, never press "Update All".** It can put any one of them into the world alone.
+- **Never press "Update All",** before the move or after it. It can put any one of them into the
+  world alone.
 - **It can stop halfway once:** Foundry itself can be updated on another day, with everything else
-  as it is, and the table can play on that.
+  as it is, and the table can play on that. Then back up again before the rest: going back goes to
+  the last backup, and what was played after it is gone.
 - **Nothing that Sending Stone or the app keeps is harmed** by dnd5e's migration, as far as reading
   and trying it goes: characters, notes, companions, favorites, and what Wild Shape keeps to come
   back from. dnd5e itself changes a few numbers, though (step 5): write them down before.
@@ -61,9 +63,11 @@ on, and the old marks on its cards.
 - Update Sending Stone, alone, to 0.64.0: it's what the way back rests on. Then, in the Bazaar, on
   each one's own page, lock dnd5e, DAE, Midi-QOL and Sending Stone to the version they have. If
   Sending Stone has no page of its own there, it can't be locked: leave its Update alone.
-- Sending Stone's 0.65.0 is best tagged on the day itself, before the world is touched. From then on
-  it's offered to every world. On dnd5e 5 Foundry keeps it off, by its own pages; where it's loaded
-  all the same, it does nothing but say that it needs 6.1.
+- Sending Stone's 0.65.0 is best tagged on the day itself, before the world is touched. Wait until
+  its [release page](https://github.com/lambersond/fvtt-sending-stone/releases) lists `module.json`
+  and `module.zip`, a few minutes at most: without them there's nothing to install in step 8. From
+  the tag on it's offered to every world. On dnd5e 5 Foundry keeps it off, by its own pages; where
+  it's loaded all the same, it does nothing but say that it needs 6.1.
 - Go down the world's Manage Modules, and look up on its page each other module that's made for
   dnd5e: does it have a version for dnd5e 6.1? One that doesn't stays off after the move. If the
   table can't do without it, wait for it: this is the likeliest reason to put the day off, and it's
@@ -77,8 +81,8 @@ Each ends with what to see before going on. If it isn't so, stop there.
 
 1. **Quiet the world.** Everyone out. End every Wild Shape, concentration, fight and one-off
    summons; take off conditions and exhaustion that aren't meant to stay. Write down the version of
-   everything in the first table; how many characters, companions and notes the app shows; and of
-   each character its armor class, speed, hit points and which effects are on. Photograph the
+   Foundry, of dnd5e and of every module; how many characters, companions and notes the app shows;
+   and of each character its armor class, speed, hit points and which effects are on. Photograph the
    settings windows of Midi-QOL, DAE and Sending Stone.
 
    _See:_ the app's Combat is empty, and nothing in it says that it's waiting.
@@ -94,13 +98,15 @@ Each ends with what to see before going on. If it isn't so, stop there.
 3. **Foundry 14.371, all else as it is.** On the My Foundry page, "Foundry VTT Server Version" at
    the bottom, then "Save Changes" (with the Game Manager, "Select the default Foundry VTT Version
    for your games"); stop the server, so that it starts anew. This step can be done days before.
+   **If anybody plays after it, do steps 1 and 2 again on the day.**
 
    _See:_ the world opens, and one attack from the phone lands. If not, set the version back and put
    the world back from step 2: The Forge calls that a must once a newer Foundry has opened it.
 
-4. **Turn the modules off.** In the world, Manage Modules: untick Sending Stone, Midi-QOL, DAE and
-   everything else made for dnd5e. Their settings stay. With Sending Stone off, the old chat that
-   dnd5e is about to rewrite isn't sent to the app again.
+4. **Turn the modules off.** First see that the backup is newer than the last game, and that Sending
+   Stone's 0.65.0 is there to install. Then, in the world, Manage Modules: untick Sending Stone,
+   Midi-QOL, DAE and everything else made for dnd5e. Their settings stay. With Sending Stone off,
+   the old chat that dnd5e is about to rewrite isn't sent to the app again.
 
    _See:_ the world loads without them, and within two minutes the app says "Offline".
 
@@ -124,8 +130,8 @@ Each ends with what to see before going on. If it isn't so, stop there.
    _See:_ Manage Modules says 14.6.14. In its settings, "Default effect application": choose Legacy
    DAE if effects you wrote yourself use the caster's own numbers, as they did before; else dnd5e.
 
-7. **Midi-QOL 14.7.5:** unlock it, install it, then turn it on, with whatever else you turned off
-   that has a version for dnd5e 6.1.
+7. **Midi-QOL 14.7.5:** unlock it, install it, then turn it on. Then, one by one, whatever else you
+   turned off that has a version for dnd5e 6.1: install that version, then turn it on.
 
    _See:_ no red lines in the console, and Midi's settings as in the photographs. In Foundry alone,
    one attack and one save spell go to their end.
@@ -137,11 +143,13 @@ Each ends with what to see before going on. If it isn't so, stop there.
 
    _See:_ the campaign's card in the app, its page loaded again if it was open, says under Foundry
    settings Foundry 14.371, dnd5e 6.1.2 and Midi-QOL 14.7.5; the app shows as many characters,
-   companions and notes as in step 1.
+   companions and notes as in step 1. Then lock dnd5e, DAE, Midi-QOL and Sending Stone again, each
+   on its own page.
 
-9. **One line in the console,** which only reads, once Sending Stone is on. It says what this
-   Midi-QOL lacks of what the module calls. It's in [`midi-qol.md`](midi-qol.md), "The two lines",
-   with what to do for each answer; the second there is only for where the phone stays silent.
+9. **One line in the console,** which only reads, once Sending Stone is on. It looks for nine of
+   Midi-QOL's functions that the module calls. It's in [`midi-qol.md`](midi-qol.md), "The two
+   lines", with what to do for each answer; the second there is only for where the phone stays
+   silent.
 
    _See:_ it ends in `missing: nothing`.
 
@@ -160,13 +168,13 @@ second line prints is the first thing needed.
 Step 4 is undone by turning the modules on again. From step 5 on:
 
 1. Stop the game. Don't open the world.
-2. In the Bazaar, for dnd5e, DAE and Midi-QOL each, on its own page: uninstall it, choose the
-   version written down in step 1 under "Select version to install", install it, and lock it.
-   **Sending Stone goes back to 0.64.0**, the last for dnd5e 5, by its own address if the Bazaar
-   doesn't list it, and is locked too. Foundry can stay at 14.371. The modules' settings are the
-   world's, and come back with it.
-3. Put the world back: the Save Point's "Revert", or "Summon Import Wizard" with the zip, over the
-   world. It writes over what's there for good.
+2. In the Bazaar, for dnd5e, DAE, Midi-QOL and every other module that was updated, each on its own
+   page: uninstall it, choose the version written down in step 1 under "Select version to install",
+   install it, and lock it. **Sending Stone goes back to 0.64.0**, the last for dnd5e 5, by its own
+   address if the Bazaar doesn't list it, and is locked too. Foundry can stay at 14.371. The
+   modules' settings are the world's, and come back with it.
+3. Put the world back, from the newest backup: the Save Point's "Revert", or "Summon Import Wizard"
+   with the zip, over the world. It writes over what's there for good.
 4. Only then open it.
 
    _See:_ the versions in Manage Modules, one attack from the phone, and the app's counts.
@@ -194,7 +202,7 @@ over something of this world's own, before the real one is touched. Two things t
 - **It isn't a trial for the account.** All worlds there run "on a single Foundry installation with
   shared systems and modules", as The Forge puts it. Once dnd5e 6 is in, the real world is migrated
   the next time a Gamemaster opens it, and so is every other dnd5e world there. So nobody may open
-  the real world until it's moved too, or all three are set back.
+  the real world until it's moved too, or all of it is set back.
 
 ## What the migration does to what Sending Stone keeps
 

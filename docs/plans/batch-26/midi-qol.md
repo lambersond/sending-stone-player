@@ -24,8 +24,9 @@ the app's chat has no empty lines, and no sheet lists what dnd5e hides from its 
 ## 2. The two lines
 
 For the Gamemaster. Both only read. **The first, once right after the move:** open Foundry's console
-(F12), paste it and press Enter. It says what this Midi lacks of what the module calls and the
-papers don't name. On today's Midi, the evening before, it says `nothing` too.
+(F12), paste it and press Enter. It looks for nine of Midi's functions that the module calls and the
+papers don't name, those that matter most. On today's Midi, the evening before, it says `nothing`
+too.
 
 ```
 (() => {

@@ -15,9 +15,9 @@ app's. dnd5e's own files are named as such.
 
 ## What the owner said
 
-On 2026-12-29: "After we migrate to dnd 6.x we will no longer support 5.x. I am the only one using
-it and it will only be publicly available after moving to 6.x. At some point 6.x we will go to 1.0
-on each and then have the ability for folks to fork at the tag to run it at older versions."
+On 2026-12-29: "After we migrate to dnd 6.x we will no longer support 5.x. [...] it will only be
+publicly available after moving to 6.x. At some point 6.x we will go to 1.0 on each and then have
+the ability for folks to fork at the tag to run it at older versions."
 
 So:
 
@@ -81,8 +81,8 @@ to press in a real Foundry afterwards.
    and Failed in the app's chat, and no number of a roll that's hidden. Then the small ones: Wild
    Shape and exhaustion, the Circle of the Moon, two wolves alike, a wrong armor class in the lists
    of creatures to choose from, what dnd5e hides on its own sheet. And a line for Foundry's console
-   that says in a minute what this Midi-QOL lacks of what the module calls, with a second for where
-   the phone stays silent.
+   that looks in a minute for what the module needs most of Midi-QOL, with a second for where the
+   phone stays silent.
 5. [`browser.md`](browser.md), **the app's browser suites on dnd5e 6.1.2,** 83 runs in place of 153,
    and today's suites once more over the pair of the hour between.
 
@@ -159,7 +159,9 @@ part; the times are from whoever planned each part and tried it.
 6. **Readers of the whole,** one of them for what players may see and one for the old pair. What
    they find is mended, each with a test of its own.
 7. **The old pair's runs,** and the answer of [the check on v0.64.0](before-the-move.md) taken in.
-8. **Everything once more,** on the two commits that are to be merged.
+8. **Everything once more,** on the two commits that are to be merged. (The last runs went before
+   that check was made: its answer changes nothing in 0.65.0 but, where a 0.64.1 comes, the number
+   that is named as the last for dnd5e 5.)
 
 **Ten to thirteen hours in all,** from the owner's word to two pull requests that are ready to be
 opened. That rests on the throwaways, which were timed as they were built, on runs that were
@@ -170,8 +172,10 @@ should the check on v0.64.0 call for one, adds about two.
 side, and joined. Five readers then tried to break the whole, each in one way; two of them looked
 again at what was mended, and one a third time. They found 33 things, none of them one to hold it
 back for: 27 are mended, and the other six, all older than the batch, are in ROADMAP.md, items 234
-to 236. What the last runs said, and of which commits, is in CHANGELOG.md, under v0.65.0's
-Maintenance.
+to 236. Three more held every sentence of both projects' documents against the code, and walked
+through the release and the move: what they found is put right, above all that a world played on
+after its backup has to be backed up again. What the last runs said, and of which commits, is in
+CHANGELOG.md, under v0.65.0's Maintenance.
 
 **A small 0.65.1 in the days after the move is likely,** and no failure of the plan: nobody here has
 seen Midi-QOL's real card. It would be one script of the module and an hour or two.
@@ -180,31 +184,36 @@ seen Midi-QOL's real card. It would be one script of the module and an hour or t
 
 Each step on the owner's word.
 
-1. **The app first.** It works with both modules, so its pull request is merged first, and it's live
-   at once. There's nothing to do in the database. A Gamemaster's page left open from before has to
-   be loaded again once.
+1. **The app first,** once [the check on v0.64.0](before-the-move.md) is done, the first of that
+   list. It works with both modules, so its pull request is merged first, and it's live at once.
+   There's nothing to do in the database. A Gamemaster's page left open from before has to be loaded
+   again once.
 2. **Then the module,** merged; and **tagged v0.65.0 on the day of the move,** before the world is
    touched. From the tag on Foundry offers it to every world. On dnd5e 5 Foundry keeps it off, by its
    own pages; where it's loaded all the same, it does nothing but say what it needs.
 3. **A 0.64.1,** if there has to be one, is made from v0.64.0 and tagged before 0.65.0, as Foundry
    follows whichever release is the latest. From then on it's the last for dnd5e 5, wherever 0.64.0
-   is named.
+   is named. 0.65.0 keeps the change that a 0.64.1 would take out (item 197), as it reads Midi-QOL's
+   own cards as well.
 4. **The app's own tags:** `v0.64.0` on 0f40c4f, which is what's live today, and `v0.65.0` on what's
-   merged.
+   merged. Both are set after the merge.
 5. **The world is moved after both,** whenever it suits the owner: [the move](the-move.md).
 
 ## To check at the table
 
 After [the move](the-move.md), before anyone plays, the most telling first. The Gamemaster's
 computer and one phone are enough, with the test character of [before the move](before-the-move.md)
-at a player's seat. Each part's chapter has more, for whoever has time.
+at a player's seat. Give it Ice Knife, prepared, and a dagger; give its player two wolves, their
+tokens named apart; and have a creature at hand that can cast Bless. Each part's chapter has more,
+for whoever has time.
 
 1. **An attack from the phone,** with Midi-QOL on: Hit or Miss comes in the chat, Roll damage within
    a second or two, and once it's rolled the target's hit points go down once.
 2. **A hidden roll.** _GM Attack Roll Display_ to "Hidden", and a monster attacks: the phone's chat
-   shows no number of it. Then choose a skill under _Which skill checks are rolled blind_, set _Blind
-   roll display_ to "Obscured (card shown, result ??)", and roll that skill in Foundry: where players
-   see "??" there, the phone shows no number either.
+   shows no number of it. Then choose a skill under _Which skill checks are rolled blind_, set
+   _Blind roll display_ to "Obscured (card shown, result ??)", and roll that skill in Foundry: where
+   a player's own window, as in 5, shows "??", the phone shows no number either. Then set all three
+   back.
 3. **A monster's save spell** at the test character: the phone asks once, not twice. Answered there,
    Midi-QOL goes on, and the chat says Saved or Failed. Then a monster whose bite asks a save as
    well, until it misses: the chat says Miss, and of nobody that they failed. In Foundry's chat,
@@ -216,17 +225,19 @@ at a player's seat. Each part's chapter has more, for whoever has time.
    been a hit and a miss: the app's chat says both.
 6. **Typed dice.** With the player typing their own, cast Bless on them, then attack, then cast Ice
    Knife: the phone asks for Bless's d4, and later for Ice Knife's own dice.
-7. **The right ability.** In Foundry, attack once with a finesse weapon's other ability; then attack
-   with it from the phone: the attack and its damage have the sheet's numbers.
+7. **The right ability.** In Foundry, attack once with the dagger, by the other of its two
+   abilities; then attack with it from the phone: the attack and its damage have the sheet's
+   numbers.
 8. **A description.** Tap "2d6 fire" in one: a damage card with its tray stands in Foundry. Then Ask
    the table for a description's save: its card stands there too, the chat says what was asked, and
    no phone is asked.
 9. **A druid's exhaustion,** with dnd5e's _Auto-Apply Downed_ on "Always". One with a level of it
    gains another as a beast, drops to 0 hit points in a fight and comes back: two levels. Once
-   healed, awake; after a long rest, one level.
-10. **A dish and two wolves.** Serve the character a dish: its effect is on the sheet at once. Then,
-    before a fight begins, two wolves of one player: each rolls an initiative of its own, and a save
-    made on the phone for one of them is told under its token's name.
+   healed, awake; after a long rest, one level. Then set _Auto-Apply Downed_ back.
+10. **A dish and two wolves.** Where the table has the Magical Recipe Book, serve the character a
+    dish and press Apply… on its card in Foundry: its effect is on the sheet at once. Then, before a
+    fight begins, the two wolves: each rolls an initiative of its own, and a save made on the phone
+    for one of them is told under its token's name.
 
 **What only the move itself can show,** and what to do meanwhile where it isn't so:
 

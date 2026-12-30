@@ -1029,14 +1029,17 @@ here has seen a card of Midi-QOL 14.7.
 (built and tested against stand-ins only: never with a real Foundry, nor with Midi-QOL's or DAE's
 own code), with Foundry 14.371, dnd5e 6.1.2, DAE 14.6.14 and Midi-QOL 14.7.5. The Gamemaster's
 computer and one phone are enough, with the test character of
-[before-the-move.md](docs/plans/batch-26/before-the-move.md) at a player's seat:
+[before-the-move.md](docs/plans/batch-26/before-the-move.md) at a player's seat. Give it Ice Knife,
+prepared, and a dagger; give its player two wolves, their tokens named apart; and have a creature at
+hand that can cast Bless:
 
 1. **An attack from the phone** (item 225), with Midi-QOL on: Hit or Miss comes in the chat, and
    Roll damage within a second or two. Once it's rolled, the target's hit points go down once.
 2. **A hidden roll** (item 225): with Midi-QOL's _GM Attack Roll Display_ on "Hidden", a monster
    attacks: the phone's chat shows no number of it. Then choose a skill under _Which skill checks
    are rolled blind_, set _Blind roll display_ to "Obscured (card shown, result ??)", and roll that
-   skill in Foundry: where players see "??" there, the phone shows no number either.
+   skill in Foundry: where a player's own window, as in 5, shows "??", the phone shows no number
+   either. Then set all three back.
 3. **A monster's save spell** (items 219 and 225) at the test character: the phone asks once, not
    twice. Answered there, Midi-QOL goes on, and the chat says Saved or Failed. Then a monster whose
    bite asks a save as well, until it misses: the chat says Miss, and of nobody that they failed. In
@@ -1050,17 +1053,20 @@ computer and one phone are enough, with the test character of
 6. **Typed dice** (item 219): with the player typing their own, cast Bless on them, then attack,
    then cast Ice Knife: the phone asks for Bless's d4 with the attack, and later for Ice Knife's
    2d6.
-7. **The right ability** (item 226): in Foundry, attack once with a finesse weapon's other ability;
-   then attack with it from the phone: the attack and its damage have the sheet's numbers.
+7. **The right ability** (item 226): in Foundry, attack once with the dagger, by the other of its
+   two abilities; then attack with it from the phone: the attack and its damage have the sheet's
+   numbers.
 8. **A description** (item 219): tap "2d6 fire" in one: a damage card with its tray stands in
    Foundry. Then ask the table for a save that a description names: its card stands there too, the
    chat says what was asked, and no phone is asked.
 9. **A druid's exhaustion** (items 134 and 229), with dnd5e's _Auto-Apply Downed_ on "Always": a
    druid with a level of exhaustion gains another as a beast, drops to 0 hit points in a fight and
-   comes back: two levels. Once healed, they're awake; after a long rest, one level.
-10. **A dish and two wolves** (items 220 and 230): serve the character a dish: its effect is on the
-    sheet at once. Then, before a fight begins, two wolves of one player: each rolls an initiative
-    of its own, and a save made on the phone for one of them is told under its token's name.
+   comes back: two levels. Once healed, they're awake; after a long rest, one level. Then set
+   _Auto-Apply Downed_ back.
+10. **A dish and two wolves** (items 220 and 230): where the table has the Magical Recipe Book,
+    serve the character a dish and press Apply… on its card in Foundry: its effect is on the sheet
+    at once. Then, before a fight begins, the two wolves: each rolls an initiative of its own, and a
+    save made on the phone for one of them is told under its token's name.
 
 The checks of the versions above were written for dnd5e 5.3.3 and 6.0.5: those still to be made are
 made on 6.1.2 from the move on.
