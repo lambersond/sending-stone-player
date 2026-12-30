@@ -58,11 +58,11 @@ Leave the character there until the evening after the move, then take it off aga
    Delete the new one in Foundry: the pin goes back to the old.
 8. **A number alone.** With "Damage on its own" on, in the cog, tap an Unarmed Strike's number: the
    tray says that it went to the table "on its own", and Foundry has a damage card of it.
-9. **The settings window.** Sending Stone's settings, Player actions: each setting as you had it.
-   What step 1 of [the move](the-move.md) asks for can be done now too: photograph every tab,
-   Midi-QOL's and DAE's settings and the app's Foundry settings, and write down every version, how
-   many characters, companions and notes the app shows, and each character's armor class, speed, hit
-   points and effects.
+9. **The settings window.** Sending Stone's settings, Player actions: each setting as you had it. Of
+   what step 1 of [the move](the-move.md) asks for, the photographs can be taken now: every tab of
+   it, Midi-QOL's and DAE's settings, Manage Modules with every version, and the app's Foundry
+   settings. The app's counts and each character's numbers are for the day itself, as every session
+   changes them.
 
 With time left: the first line of [`midi-qol.md`](midi-qol.md), "The two lines", in the console,
 which only reads. On today's Midi-QOL it should end in `missing: nothing`: then the line itself is

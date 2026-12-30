@@ -17,17 +17,22 @@ several years, so a button may be named a little differently by now.
   today's don't run on dnd5e 6. dnd5e, DAE and Midi-QOL go together, in that order, and Sending
   Stone comes last.
 - **Never press "Update All",** before the move or after it. It can put any one of them into the
-  world alone.
+  world alone. If it was pressed, don't open the world until each is back at its version of today.
 - **It can stop halfway once:** Foundry itself can be updated on another day, with everything else
   as it is, and the table can play on that. Then back up again before the rest: going back goes to
   that backup, and what was played after it is gone.
 - **Nothing that Sending Stone or the app keeps is harmed** by dnd5e's migration, as far as reading
   and trying it goes: characters, notes, companions, favorites, and what Wild Shape keeps to come
   back from. dnd5e itself changes a few numbers, though (step 5): write them down before.
-- **The players do nothing.** They install and press nothing; a page of the app left open on a phone
-  goes on through it all, and says "Offline" while Sending Stone is off.
-- **Every dnd5e world on the same Forge account moves with it,** as they share one installation. If
-  one has to stay on 5.3.3, give it an account of its own first, or wait.
+- **The players do nothing,** but stay out of Foundry from step 1 until you tell them. A page of the
+  app left open on a phone goes on through it all, and says "Offline" while Sending Stone is off.
+- **Every dnd5e world on the same Forge account moves with it,** as they share one installation:
+  steps 1, 2 and 4, and the way back, are for each of them. If one has to stay on 5.3.3, give it an
+  account of its own first, or wait.
+- **A module of your own that holds compendiums,** if you have one, moves too: dnd5e 6 rewrites them
+  as it moves a world that has the module on, and they aren't in the world's backup. So export it in
+  step 2 as well ("Export Compendium Modules"), and leave it on in step 4. Going back, after a trial
+  on a copy too, put it back from that export, with "Summon Import Wizard".
 
 ## What goes in
 
@@ -72,6 +77,9 @@ on, and the old marks on its cards.
   dnd5e: does it have a version for dnd5e 6.1? One that doesn't stays off after the move. If the
   table can't do without it, wait for it: this is the likeliest reason to put the day off, and it's
   known beforehand.
+- See that the account has room: "View Data Storage" on the My Foundry page says how much is left.
+  dnd5e 6 writes much of the world anew, and a copy to try the move on takes the world's size once
+  more. Over its limit The Forge starts no game at all.
 - Keep the game private while its Foundry is older than 14.371, as [The Forge asks][f6]: older ones
   don't get that version's security fix.
 
@@ -79,52 +87,59 @@ on, and the old marks on its cards.
 
 Each ends with what to see before going on. If it isn't so, stop there.
 
-1. **Quiet the world.** Everyone out. End every Wild Shape, concentration, fight and one-off
-   summons; take off conditions and exhaustion that aren't meant to stay. Write down the version of
-   Foundry, of dnd5e and of every module; how many characters, companions and notes the app shows;
-   and of each character its armor class, speed, hit points and which effects are on. Photograph the
-   settings windows of Midi-QOL, DAE and Sending Stone.
+**To stop the game, close every tab that has it open, the players' too, and then stop the server**
+from The Forge's own page. An open tab starts it again, and a world that's open while it's backed up
+or put back may not come through whole. Stop it too whenever you leave before the end: a player's
+visit starts one that's only idle.
+
+1. **Quiet the world.** Everyone out, until step 10 is done. End every Wild Shape, concentration,
+   fight and one-off summons; take off conditions and exhaustion that aren't meant to stay. Write
+   down the version of Foundry, of dnd5e and of every module; how many characters, companions and
+   notes the app shows; and of each character its armor class, speed, hit points and which effects
+   are on. Photograph the settings windows of Midi-QOL, DAE and Sending Stone.
 
    _See:_ the app's Combat is empty, and nothing in it says that it's waiting.
 
-2. **Back up, twice.** On the My Foundry page, "Export Worlds" (with the Game Manager, the world and
-   then "Export World"), and download the zip. If your tier is World Builder or higher, a Save Point
-   too, named "before dnd5e 6". If you have modules of your own with compendiums, "Export Compendium
-   Modules" as well: dnd5e 6 rewrites those too, and they aren't in the world's backup. Pictures and
-   sounds aren't in any of these, and the move doesn't touch them.
+2. **Stop the game, and back up twice.** On the My Foundry page, "Export Worlds" (with the Game
+   Manager, the world and then "Export World"); download the zip, and name it "before dnd5e 6". If
+   your tier is World Builder or higher, a Save Point too, of the same name. Pictures and sounds
+   aren't in either, and the move doesn't touch them.
 
-   _See:_ the zip is on the computer and isn't empty. Without a backup, don't go on.
+   _See:_ the zip opens on the computer and has the world in it, a `world.json` and a `data` folder
+   if it's in Foundry's own layout. Without a backup, don't go on.
 
-3. **Foundry 14.371, all else as it is.** On the My Foundry page, "Foundry VTT Server Version" at
-   the bottom, then "Save Changes" (with the Game Manager, "Select the default Foundry VTT Version
-   for your games"); stop the server, so that it starts anew. This step can be done days before.
-   **If anybody plays after it, do steps 1 and 2 again on the day.**
+3. **Foundry 14.371, all else as it is.** With the game stopped, on the My Foundry page, "Foundry
+   VTT Server Version" at the bottom, then "Save Changes" (with the Game Manager, "Select the
+   default Foundry VTT Version for your games"). This step can be done days before. **If anybody
+   plays after it, do steps 1 and 2 again on the day.**
 
-   _See:_ the world opens, and one attack from the phone lands. If not, set the version back, then
-   put the world back as "Going back" says in its third step: The Forge calls that a must once a
-   newer Foundry has opened it.
+   _See:_ the world opens, and one attack from the phone lands. If not, stop the game, set the
+   version back, and put the world back from step 2's backup, as under "Going back": The Forge calls
+   that a must once a newer Foundry has opened it.
 
-4. **Turn the modules off.** First see that the backup is newer than the last game, and that Sending
-   Stone's 0.65.0 is there to install. Then, in the world, Manage Modules: untick Sending Stone,
-   Midi-QOL, DAE and everything else made for dnd5e. Their settings stay. With Sending Stone off,
-   the old chat that dnd5e is about to rewrite isn't sent to the app again.
+4. **Turn the modules off.** First see that Sending Stone's 0.65.0 is there to install. Then, in the
+   world, Manage Modules: untick Sending Stone, Midi-QOL, DAE and everything else made for dnd5e.
+   Their settings stay. With Sending Stone off, the old chat that dnd5e is about to rewrite isn't
+   sent to the app again.
 
    _See:_ the world loads without them, and within two minutes the app says "Offline".
 
-5. **dnd5e 6.1.2, alone.** Stop the game, unlock dnd5e, choose 6.1.2 on its page and install it, and
-   nothing else. Open the world as the only one there, as the Gamemaster, and touch nothing until
-   the notice says that the migration is complete.
+5. **dnd5e 6.1.2, alone.** From here on the backup is the only way back: **if anybody has played
+   since you made it, begin again at step 1.** Stop the game, unlock dnd5e, choose 6.1.2 on its page
+   and install it, and nothing else. Open the world as the only one there, as the Gamemaster, and
+   touch nothing until the notice says that the migration is complete.
 
    _See:_ that notice isn't in the color of a warning, and the browser's console (F12) has no
    "Failed dnd5e system migration". Open a caster, a druid, a character with a companion, an item of
    your own making and a journal: they look right. If something failed, photograph it and stop: the
    way back is still short.
 
-   Then hold each character against the numbers of step 1. **A number that dropped is most likely
-   dnd5e's own doing:** from 6.1 on, an effect that one of its item's activities puts on somebody no
-   longer works by itself. A warlock with Armor of Shadows goes from armor class 15 to 12, tried on
-   dnd5e's own characters, until the item is used and its effect put on from the card. Boots of
-   Speed and the Potion of Climbing are such, and so may be homebrew.
+   Then hold each character against the numbers of step 1, and once more after step 7, as what DAE
+   or another module adds is missing until it's on. **A number that dropped is most likely dnd5e's
+   own doing:** from 6.1 on, an effect that one of its item's activities puts on somebody no longer
+   works by itself. A warlock with Armor of Shadows goes from armor class 15 to 12, tried on dnd5e's
+   own characters, until the item is used and its effect put on from the card. Boots of Speed and
+   the Potion of Climbing are such, and so may be homebrew.
 
 6. **DAE 14.6.14.** Stop the game, unlock it and install it, then open the world and turn it on.
 
@@ -156,7 +171,8 @@ Each ends with what to see before going on. If it isn't so, stop there.
 
 10. **What to press,** in [the plan](README.md), "To check at the table", before anyone plays, and
     [the list for 5.3.3](before-the-move.md) once more. What worked there and doesn't here is the
-    move's doing.
+    move's doing. When all of it holds, back up once more as in step 2, by the name "after the
+    move", and let the players in.
 
 **What's worth going back for:** a migration that failed. With a session close by, also an attack
 from the phone that never comes to its damage, or a roll you hide that shows in the app; with days
@@ -168,20 +184,26 @@ second line prints is the first thing needed.
 
 Step 4 is undone by turning the modules on again. From step 5 on:
 
-1. Stop the game. Don't open the world.
-2. In the Bazaar, for dnd5e, DAE, Midi-QOL and every other module that was updated, each on its own
-   page: unlock it, uninstall it, choose the version written down in step 1 under "Select version to
-   install", install it, and lock it. **Sending Stone goes back to 0.64.0**, the last for dnd5e 5,
-   by its own address if the Bazaar doesn't list it, and is locked too. Foundry can stay at 14.371.
+1. **Stop the game, every tab closed,** and don't open the world. Export it once more as it is now,
+   and name that zip "on dnd5e 6": the third step writes over the world for good, and so over what
+   was played since the move.
+2. **Set the versions back.** In the Bazaar, for dnd5e, DAE, Midi-QOL and every other module that
+   was updated, each on its own page: unlock it, uninstall it, choose the version written down in
+   step 1 under "Select version to install" (where it isn't listed any more, DAE's or Midi-QOL's
+   newest 14.0), install it, and lock it. **Sending Stone goes back to 0.64.0**, the last for dnd5e
+   5, by its own address if the Bazaar doesn't list it, and is locked too. Foundry stays at 14.371.
    The modules' settings are the world's, and come back with it.
-3. Put the world back **from step 2's backup,** the later one if you made it twice: the Save Point's
-   "Revert", or "Summon Import Wizard" with the zip, over the world. It writes over what's there for
-   good. **Take no later Save Point:** where autosaves are on, The Forge makes one each time you
-   stop the game, and from step 5 on those are dnd5e 6's. A module of your own with compendiums is
-   put back from its export too, with the same wizard.
-4. Only then open it.
+3. **Put the world back from step 2's backup,** "before dnd5e 6", the later one if you made it
+   twice: the Save Point's "Revert", or "Summon Import Wizard" with the zip, over the world. **Take
+   no later Save Point:** where autosaves are on, The Forge makes one each time you stop the game,
+   and from step 5 on those are dnd5e 6's.
+4. **Open it once The Forge says that it's back,** and not before.
 
-   _See:_ the versions in Manage Modules, one attack from the phone, and the app's counts.
+   _See:_ first, that it's the old world. In the console (F12),
+   `game.settings.get("dnd5e", "systemMigrationVersion")` says 5.3 and something, not 6.1.2, and the
+   modules are on by themselves. If not, it wasn't put back, and dnd5e 5 doesn't say so: stop the
+   game and do the third step again. Then the versions in Manage Modules, one attack from the phone,
+   and the app's counts.
 
 ```
 https://github.com/lambersond/fvtt-sending-stone/releases/download/v0.64.0/module.json
@@ -194,13 +216,18 @@ so the versions are set back by hand.
 
 ## Trying it on a copy first
 
-It's worth it where the tier has Save Points. **Do steps 1 to 4 in the real world first:** once
-dnd5e 6 is in, it can't be opened for them any more without being moved. Then make another Save
-Point, now that its modules are off, clone that one into a new world, and go through steps 5 to 7 in
-the clone. It shows whether the migration trips over something of this world's own, before dnd5e 6
-opens the real one. If all is well, the real one goes on from step 5, with the versions already in.
-If not, follow "Going back" without putting the world back: the real one is as it was, once its
-modules are on again. Two things to know:
+It's worth it, if the account has the room. **Do steps 1 to 4 in the real world first:** once dnd5e
+6 is in, it can't be opened for them any more without being moved. Then, its modules now off, stop
+the game and make the copy: "Clone World" on the My Foundry page, or the "Clone" of a new Save
+Point, with a name of its own. Go through steps 5 to 7 in the copy. It shows whether the migration
+trips over something of this world's own, before dnd5e 6 opens the real one.
+
+- **If all is well,** the real one goes on from step 5, with the versions already in.
+- **If not, or if the table plays first,** follow "Going back". The world itself doesn't have to be
+  put back if nobody has opened it since: with its modules on again, it's as it was. Don't open the
+  copy again.
+
+Two things to know:
 
 - **Keep Sending Stone off in the copy.** Opened at the same address and in the same browser, the
   copy _is_ the table's campaign to the app: its characters, chat and notes take the place of the
@@ -212,7 +239,8 @@ modules are on again. Two things to know:
 - **It isn't a trial for the account.** All worlds there run "on a single Foundry installation with
   shared systems and modules", as The Forge puts it. Once dnd5e 6 is in, the real world is migrated
   the next time a Gamemaster opens it, and so is every other dnd5e world there. So nobody may open
-  the real world until it's moved too, or all of it is set back.
+  the real world until it's moved too, or all of it is set back: whenever you aren't in the copy,
+  the game stays stopped.
 
 ## What the migration does to what Sending Stone keeps
 
@@ -235,7 +263,9 @@ Read in dnd5e 6.1.2's `module/migration.mjs`; "tried" where its own code was run
 
 - **The Forge:** [updating Foundry][f1] and [choosing its version][f2], also for what's shared;
   [backups][f3] and [Save Points][f4]; [an older version of a package, and its lock][f5]; [the
-  notice on 14.371][f6]; [Safe Configuration][f7].
+  notice on 14.371][f6]; [Safe Configuration][f7]; [a world put back while it was open][f8]; [an
+  open tab][f9] and [an idle game][f10]; [a world's clone][f11]; [how full the account is][f12], and
+  [what being over its limit does][f13].
 - **The packages:** [dnd5e](https://foundryvtt.com/packages/dnd5e),
   [DAE](https://foundryvtt.com/packages/dae), [Midi-QOL](https://foundryvtt.com/packages/midi-qol),
   and [Foundry's releases](https://foundryvtt.com/releases/).
@@ -247,3 +277,9 @@ Read in dnd5e 6.1.2's `module/migration.mjs`; "tried" where its own code was run
 [f5]: https://forums.forge-vtt.com/t/token-auras-module-versioning-is-wonky/15588
 [f6]: https://forums.forge-vtt.com/t/security-and-you-on-the-forge/199901
 [f7]: https://forums.forge-vtt.com/t/how-to-enable-safe-configuration/16750
+[f8]: https://forums.forge-vtt.com/t/reloading-a-backup/100800
+[f9]: https://forums.forge-vtt.com/t/139612
+[f10]: https://forums.forge-vtt.com/t/game-server-keeps-going-idle/127979
+[f11]: https://forums.forge-vtt.com/t/8944
+[f12]: https://forums.forge-vtt.com/t/15307
+[f13]: https://blog.forge-vtt.com/premium-package-data-usage-bug
