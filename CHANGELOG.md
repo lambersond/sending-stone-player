@@ -178,7 +178,7 @@ and never yet in a real game: what to look at there first is in [ROADMAP.md](ROA
   describe them, and the stand-in Midi-QOL is made after the same two (item 225). The other suites
   gain cases for what the batch mends. dnd5e 5 isn't run any more: module 0.64.0 has its own runs at
   its tag. In all, 61 harnesses and 112 runs, where there were 59 and 148. At the landing, on
-  @@module-commit@@, all 112 runs passed, @@module-checks@@ checks. (module)
+  547e99c, all 112 runs passed, 3,094 checks. (module)
 - **End-to-end checks, batch 26.** All of them are on dnd5e 6.1.2, which two suites in three had
   never seen: the pin is the module's, no suite chooses another, and a pass says first which one
   it's on. The 22 runs with `DND5E6=1` are gone, each the twin of one that stays, and so are the 48
@@ -193,17 +193,16 @@ and never yet in a real game: what to look at there first is in [ROADMAP.md](ROA
   coin's fractions; `effects` 39, one more, no condition among the effects; `links` 141 in both its
   runs, two less, as under Powerful Critical a description's damage of a weapon that adds dice on
   one offers no critical hit (item 233); and `notesoffline` 44, three less, as it began on module
-  0.33.0. At the landing, on a fresh build of @@app-commit@@ with the module at @@module-commit@@,
-  all 83 runs met their counts, @@app-checks@@ checks, in @@app-minutes@@ minutes on three lanes.
-  And module 0.64.0 on dnd5e 5.3.3 still has from this app what it had: v0.64.0's own suites, laid
-  over the same build with that module, met their counts in all @@old-pair-runs@@ runs made of them.
-  `e2e/README.md` says how. (app)
+  0.33.0. At the landing, on a fresh build of 1e8eeee with the module at 547e99c, all 83 runs met
+  their counts, 5,863 checks, in 59 minutes on three lanes. And module 0.64.0 on dnd5e 5.3.3 still
+  has from this app what it had: v0.64.0's own suites, laid over the same build with that module,
+  met their counts in all 83 runs made of them. `e2e/README.md` says how. (app)
 - **Jest tests, batch 26.** No file is new. `table-view.test.ts` gains how a death save ended, and
   the lines that say nothing; `dice-asks.test.ts` and `campaign-events.dice-asks.test.ts` have the
   dice an item rolls later asked for under dnd5e 6; `prompt-banner.test.tsx` has the order in which
   what the game asks is said; `campaign-card.test.tsx` has the new words on dishes, and
-  `connect-steps.test.tsx` those of the first step. In all, @@jest-suites@@ suites and
-  @@jest-tests@@ tests, where batch 25 had 489 and 13,545, and @@jest-snapshots@@ snapshots. (app)
+  `connect-steps.test.tsx` those of the first step. In all, 489 suites and 13,551 tests, where batch
+  25 had 489 and 13,545, and 617 snapshots. (app)
 - **Docs, batch 26.** Its plan is in `docs/plans/batch-26/`: each part with what was tried, how a
   world is moved and how it goes back, and what to check before and after. PROTOCOL.md has what
   module 0.65.0 sends and takes otherwise. The module's README.md says how a world is moved to dnd5e

@@ -103,8 +103,9 @@ with Midi laterdice, typed, results, prompts, companionsaves and feedback), 26 m
 and again for each release of the app until the world has moved; and all 83 once, 56 minutes, where
 the machine has nothing else to do.
 
-**Ran over the joined app on 2026-12-29: all 14 pass,** 1,041 checks. The app's change is looked
-over again before it's merged, so they're run once more then.
+**The 14 ran over the joined app on 2026-12-29: all pass,** 1,041 checks. **All 83 ran on 2026-12-30
+over 1e8eeee,** which is what's to be merged but for its words, with nothing else on the machine:
+all pass, 5,851 checks, in 60 minutes.
 
 ## 3. What failed, and why
 

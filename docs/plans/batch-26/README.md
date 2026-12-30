@@ -189,8 +189,8 @@ Each step on the owner's word.
    There's nothing to do in the database. A Gamemaster's page left open from before has to be loaded
    again once.
 2. **Then the module,** merged; and **tagged v0.65.0 on the day of the move,** before the world is
-   touched. From the tag on Foundry offers it to every world. On dnd5e 5 Foundry keeps it off, by its
-   own pages; where it's loaded all the same, it does nothing but say what it needs.
+   touched. From the tag on Foundry offers it to every world. On dnd5e 5 Foundry keeps it off, by
+   its own pages; where it's loaded all the same, it does nothing but say what it needs.
 3. **A 0.64.1,** if there has to be one, is made from v0.64.0 and tagged before 0.65.0, as Foundry
    follows whichever release is the latest. From then on it's the last for dnd5e 5, wherever 0.64.0
    is named. 0.65.0 keeps the change that a 0.64.1 would take out (item 197), as it reads Midi-QOL's
