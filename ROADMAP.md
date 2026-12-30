@@ -1017,10 +1017,11 @@ module's and the app's together. Module 0.65.0 runs on dnd5e 6.1 and later alone
 last for dnd5e 5. The app is merged first and is live at once: with module 0.64.0 on dnd5e 5.3.3 it
 works as before, until the world is moved and again if it goes back, and there's nothing to do in
 the database. The module is tagged on the day of the move, before the world is touched: from then on
-Foundry offers it to every world, and on an older dnd5e it does nothing but say what it needs. The
-app gets tags of its own, `v0.64.0` on 0f40c4f, what was live before this, and `v0.65.0` on what's
-merged. Should v0.64.0 need a mend first, a 0.64.1 is made from it and tagged before 0.65.0, and is
-then the last for dnd5e 5. How a world is moved, step by step, and how it goes back, is in
+Foundry offers it to every world. On an older dnd5e Foundry keeps it off, by its own pages; where
+it's loaded all the same, it does nothing but say what it needs. The app gets tags of its own,
+`v0.64.0` on 0f40c4f, what was live before this, and `v0.65.0` on what's merged. Should v0.64.0 need
+a mend first, a 0.64.1 is made from it and tagged before 0.65.0, and is then the last for dnd5e 5.
+How a world is moved, step by step, and how it goes back, is in
 [the-move.md](docs/plans/batch-26/the-move.md). A small 0.65.1 in the days after is likely: nobody
 here has seen a card of Midi-QOL 14.7.
 
