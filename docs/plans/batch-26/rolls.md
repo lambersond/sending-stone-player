@@ -115,11 +115,11 @@ the move (0.64.0 on 6.1.2) Help has one paragraph too many, its row being right.
 **Today (ran)** the switch does nothing. **Instead** dishes work. In a world of another system the
 app says "Off. Dishes need D&D Fifth Edition in Foundry."
 (`src/features/campaigns/utils/feature-words.ts:78`; in the hour of the move, that the switch is to
-be ticked, though it is, until the next hello), and under a dnd5e 7 Foundry says "Dishes need dnd5e
-6.x for now." (`lang/en.json:213`, one word). **Change:** `dishSystem` and `mapChange`
-(`dish-effects.mjs:91`, `:130`) with dnd5e 6's own keys, and `cardContext` (`dish-card.mjs:174`),
-which reads them. A dish from before the move ends at its time all the same. A card still waiting
-has no buttons under 0.64.0 on dnd5e 6, and has them again with 0.65.0 (read).
+be ticked, though it is, until the next hello), and under a dnd5e 7 Foundry says "Dishes need D&D
+Fifth Edition 6 for now." (`lang/en.json:213`), and the app the like. **Change:** `dishSystem` and
+`mapChange` (`dish-effects.mjs:91`, `:130`) with dnd5e 6's own keys, and `cardContext`
+(`dish-card.mjs:174`), which reads them. A dish from before the move ends at its time all the same.
+A card still waiting has no buttons under 0.64.0 on dnd5e 6, and has them again with 0.65.0 (read).
 
 **Exhaustion** (`dish-card.mjs:492`). dnd5e 6 keeps it twice: the condition's level, which counts,
 and a number stored. A right click lowers the condition alone, so the sum a dish then writes may be
