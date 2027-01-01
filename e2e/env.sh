@@ -10,27 +10,27 @@ export E2E_DIR="$E"
 # ---- The module checkout ----
 # SENDING_STONE_MODULE (absolute; by default fvtt-sending-stone beside this checkout) at the commit
 # that matches this one, with `npm ci` and `npm run test:setup` done in it. The suites take its
-# stand-ins through e2e/fvtt, a link to its test/fvtt that this makes, and run it as the module under
-# test unless a run names another (MODULE or MODULE_DIR: SKEW runs, skew.sh).
+# stand-ins through e2e/fvtt, a link to its test/fvtt that this makes, and run it as the module
+# under test.
 SENDING_STONE_MODULE=${SENDING_STONE_MODULE:-$(dirname "$APP")/fvtt-sending-stone}
 export SENDING_STONE_MODULE
+# The dnd5e they load: DND5E_DIR, else the module's own pin, read in a subshell so that its names stay
+# out of the scripts that source this file.
+dnd5e_dir() { (. "$SENDING_STONE_MODULE/test/pins.env" && echo "${DND5E_DIR:-$SENDING_STONE_MODULE/.cache/dnd5e/$DND5E_TAG}"); }
 module_ready() {
   M=$SENDING_STONE_MODULE
   grep -qE '"id": *"sending-stone"' "$M/module.json" 2>/dev/null \
     || { echo "no Sending Stone module checkout at $M: set SENDING_STONE_MODULE (e2e/README.md)" >&2; return 1; }
   [ -f "$M/test/fvtt/stub.mjs" ] || { echo "$M has no test/fvtt: check out the module's commit that matches this one" >&2; return 1; }
   [ -d "$M/node_modules/jsdom" ] || { echo "$M has no node_modules: run npm ci there" >&2; return 1; }
-  # dnd5e's releases by the module's own pins, read in a subshell so that their names stay out of the
-  # scripts that source this file.
-  ( . "$M/test/pins.env"
-    for dir in "${DND5E5_DIR:-$M/.cache/dnd5e/$DND5E5_TAG}" "${DND5E6_DIR:-$M/.cache/dnd5e/$DND5E6_TAG}"; do
-      [ -f "$dir/module/dice/d20-roll.mjs" ] || { echo "no dnd5e at $dir: run npm run test:setup in $M, or set DND5E5_DIR and DND5E6_DIR" >&2; exit 1; }
-    done ) || return 1
+  D=$(dnd5e_dir) || return 1
+  [ -f "$D/module/dice/d20-roll.mjs" ] || { echo "no dnd5e at $D: run npm run test:setup in $M, or set DND5E_DIR" >&2; return 1; }
   ln -sfn "$M/test/fvtt" "$E/fvtt"
 }
 heads() {
   echo "app: $(git -C "$APP" log --oneline -1 2>/dev/null | cut -c1-72)$(git -C "$APP" status --porcelain 2>/dev/null | grep -q . && echo ' (uncommitted changes)')"
   echo "module: $(git -C "$SENDING_STONE_MODULE" log --oneline -1 2>/dev/null | cut -c1-72)$(git -C "$SENDING_STONE_MODULE" status --porcelain 2>/dev/null | grep -q . && echo ' (uncommitted changes)') at $SENDING_STONE_MODULE"
+  echo "dnd5e: $(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$(dnd5e_dir)/system.json") at $(dnd5e_dir)"
 }
 
 # ---- The database ----

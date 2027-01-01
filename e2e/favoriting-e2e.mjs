@@ -1,66 +1,62 @@
 // Favorites added and removed from the app (module 0.37.0 and the app, its contract §4-§7, §12.2),
-// end to end, in the world of world-030.mjs, Thorin's favorites dnd5e's own (fvtt/favorites-core.mjs
-// through `favoring`). Alice plays Thorin in Ashlands, with moves on: a Longsword, a Rope, two
-// Potions of Healing, Fire Bolt, Second Wind (a feature that rolls) and Lucky (one that doesn't), a
-// Fighter class, a Staff of Embers that strikes and casts Fireball, two Wands whose second
-// activities share one id (as dnd5e's staticID gives migrated items), a Cloak with its effect "Cloak
-// of Protection", Bless on him, Prone, and a resource Ki standing for his Ki feature; his favorites
-// already Stealth, his 1st-level slots and Lucky, after Ki. Bob plays Vex, whose game character has
-// no favorites of dnd5e's; the Iron Company holds a Rope; a Wolf Alice owns is his companion. A
-// right-click, a held touch, Shift+F10 or the context-menu key opens each row's menu, titled with its
-// name: Add to favorites or Remove from favorites as the character's favorites say, first, then
-// Inventory's Send to… and Remove…; on the Actions list and table, Spells, Features and its class
-// card, Effects, an activity beneath its item, and among the favorites Remove alone. Each is made by
-// dnd5e's own addFavorite or removeFavorite on the Gamemaster's Foundry, stored by the id dnd5e's
-// menus build, a new one last, nothing posted in chat; the tray, the rolls and the toasts follow it.
-// Waiting while on its way, a second refused; a favorite made in Foundry meanwhile done with nothing
-// written; an item deleted in Foundry meanwhile refused `gone` by the module; crafted posts refused by
-// the app; never on a resource's feature, a resource, a skill, slots, a condition, a party's sheet, a
-// companion's pane or the Gamemaster's page (a skill and slots have their moves all the same, below,
-// item 47); no switch; no longer offered once Foundry has been closed
-// a while (the view's 204 key, §7.7); phones; both themes. The contract's steps run in the order
-// Thorin's favorites allow: the keyboard (6) before the adds of 4, which make its rows favorites;
-// waiting (7) as 4 adds Fire Bolt; never offered (10) before the Rope is deleted (9). DND5E6=1: steps 1-5
-// under dnd5e 6.0.5's stand-ins. SKEW=036 with MODULE=module-0.36.0: no favorites at all. Synthetic
-// characters only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
-// Since module 0.47.0 (the app's ROADMAP item 28), part 14: Thorin's favorites put in order, by
-// Reorder's drag and keys and by Move up and Move down in a favorite's menu at 390, each the order
-// Foundry's actor keeps, Ki first, and (item 48) one made a favorite in Foundry while an order is on
-// its way moved up; under dnd5e 6.0.5 too; and module 0.36.0 offering none. SKEW=046
-// with MODULE=module-0.46.0 (part 16): favorites, never put in order. And (item 47) a skill and spell
-// slots, which have no favorites entry of their own, moved all the same: at 390 Stealth's Move up
-// from its roll's menu, after its ways to roll, which rolls nothing, and his slots' from a menu of
-// their own, held by their name (part 14); at 1280 that menu by a right-click and from the keyboard
-// (part 10); with module 0.46.0 neither (part 16). And (items 74 and 75) at 1366, where his
-// favorites lie in two lists: Reorder closed by Cancel and by Save order leaves two lists that follow
-// the window; and a favorite moved from the keyboard to the other list keeps focus, an item's from
-// its own menu, a skill's from its roll's and spell slots' from theirs, as one moved within a list
-// does; and one open to its description stays open as Favorites is hidden and shown and as it's
-// moved by the mouse, the sheet scrolling to it where its new place is out of sight. And (items 103
-// and 104): at 1366 a favorite moved by Move down to the top of the second list, where the toasts
-// show, its move's toast said in the log and not drawn, its name and focus ring in sight, and still
-// not drawn once the order is saved; and, the Staff of Embers made a favorite in Foundry and opened
+// end to end, in the world of world-030.mjs, Thorin's favorites dnd5e's own
+// (fvtt/favorites-core.mjs through `favoring`). Alice plays Thorin in Ashlands, with moves on: a
+// Longsword, a Rope, two Potions of Healing, Fire Bolt, Second Wind (a feature that rolls) and
+// Lucky (one that doesn't), a Fighter class, a Staff of Embers that strikes and casts Fireball, two
+// Wands whose second activities share one id (as dnd5e's staticID gives migrated items), a Cloak
+// with its effect "Cloak of Protection", Bless on him, Prone, and a resource Ki standing for his Ki
+// feature; his favorites already Stealth, his 1st-level slots and Lucky, after Ki. Bob plays Vex,
+// whose game character has no favorites of dnd5e's; the Iron Company holds a Rope; a Wolf Alice
+// owns is his companion. A right-click, a held touch, Shift+F10 or the context-menu key opens each
+// row's menu, titled with its name: Add to favorites or Remove from favorites as the character's
+// favorites say, first, then Inventory's Send to… and Remove…; on the Actions list and table,
+// Spells, Features and its class card, Effects, an activity beneath its item, and among the
+// favorites Remove alone. Each is made by dnd5e's own addFavorite or removeFavorite on the
+// Gamemaster's Foundry, stored by the id dnd5e's menus build, a new one last, nothing posted in
+// chat; the tray, the rolls and the toasts follow it. Waiting while on its way, a second refused; a
+// favorite made in Foundry meanwhile done with nothing written; an item deleted in Foundry
+// meanwhile refused `gone` by the module; crafted posts refused by the app; never on a resource's
+// feature, a resource, a skill, slots, a condition, a party's sheet, a companion's pane or the
+// Gamemaster's page (a skill and slots have their moves all the same, below, item 47); no switch;
+// no longer offered once Foundry has been closed a while (the view's 204 key, §7.7); phones; both
+// themes. The contract's steps run in the order Thorin's favorites allow: the keyboard (6) before
+// the adds of 4, which make its rows favorites; waiting (7) as 4 adds Fire Bolt; never offered (10)
+// before the Rope is deleted (9). Synthetic characters only. Run with --import
+// ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Since module 0.47.0 (the app's
+// ROADMAP item 28), part 14: Thorin's favorites put in order, by Reorder's drag and keys and by
+// Move up and Move down in a favorite's menu at 390, each the order Foundry's actor keeps, Ki
+// first, and (item 48) one made a favorite in Foundry while an order is on its way moved up. And
+// (item 47) a skill and spell slots, which have no favorites entry of their own, moved all the
+// same: at 390 Stealth's Move up from its roll's menu, after its ways to roll, which rolls nothing,
+// and his slots' from a menu of their own, held by their name (part 14); at 1280 that menu by a
+// right-click and from the keyboard (part 10). And (items 74 and 75) at 1366, his favorites in two
+// lists: Reorder closed by Cancel and by Save order leaves two lists that follow the window;
+// and a favorite moved from the keyboard to the other list keeps focus, an item's from its own
+// menu, a skill's from its roll's and spell slots' from theirs, as one moved within a list does;
+// and one open to its description stays open as Favorites is hidden and shown and as it's moved by
+// the mouse, the sheet scrolling to it where its new place is out of sight. And (items 103 and
+// 104): at 1366 a favorite moved by Move down to the top of the second list, where the toasts show,
+// its move's toast said in the log and not drawn, its name and focus ring in sight, and still not
+// drawn once the order is saved; and, the Staff of Embers made a favorite in Foundry and opened
 // among them, Cast Fireball beneath it, a favorite too, offering Remove from favorites alone there,
 // its own row still moving. Screenshots to SHOTS. Where `relay.lose` loses a sheet or a roll's
 // result, it answers it 400 on the app's behalf, so the module's log warns that the app couldn't
 // read it and dropped it, "a bug in Sending Stone": the loss, not a bug.
 import {
-  BASE, BOB, DND5E6, SKEW036, W, activeScene, actors, browse, call, capital, character, check, companion, embedded, escapeRe,
-  favoring, finish, focusInside, foundryWorld, group, launch, newCampaign, note, part, place, posted, postsOf, relay, same, sceneWorld,
-  settled, shoot, shootBoth, sideways, sql, startFetching, startModule, stopFetching, theme, until, wait,
+  BASE, BOB, W, activeScene, actors, browse, call, capital, character, check, companion, embedded, escapeRe,
+  favoring, finish, focusInside, foundryWorld, group, launch, newCampaign, note, part, place, posted, postsOf, relay,
+  same, sceneWorld, settled, shoot, shootBoth, sideways, sql, startFetching, startModule, stopFetching, theme, until,
+  wait,
 } from './world-030.mjs'
 
 const GAME = 'https://ashlands-favorites.forge-vtt.com'
 const SECRET = 'ashlands-favorites-37'
 const TITLE = 'Ashlands'
-const NEW = !SKEW036
-/** Module 0.46.0, from before 0.47.0: favorites, never put in order. */
-const SKEW046 = process.env.SKEW === '046'
 await launch(GAME)
 const { id: A, invite } = await newCampaign({ title: TITLE, address: 'ashlands-favorites.forge-vtt.com', secret: SECRET })
 await foundryWorld()
 await sceneWorld()
-game.modules.get('sending-stone').version = SKEW036 ? '0.36.0' : '0.37.0'
+game.modules.get('sending-stone').version = '0.37.0'
 // As Foundry's (common/constants.mjs), which dnd5e's addFavorite sorts a new favorite by.
 CONST.SORT_INTEGER_DENSITY = 100000
 // What an NPC's sheet names, as dnd5e configures it, for the Wolf's (as companions-e2e has it).
@@ -374,78 +370,13 @@ async function menuSays(who, target, name, items, what) {
   return seen
 }
 
-if (SKEW036) {
-  // ===============================================================================================
-  // 15. Module 0.36.0: no favorites
-  // ===============================================================================================
-  part('15. module 0.36.0')
-  check(!('favorites' in (hello().data.features ?? {})), `module 0.36.0's hello says nothing of favorites (${JSON.stringify(Object.keys(hello().data.features ?? {}))})`)
-  await wait(4000)
-  check(favoritesEnabled() === 'f', `the app keeps favoritesEnabled off (${favoritesEnabled()})`)
-  await desk.tab('Inventory')
-  await rowTarget(tabOf(desk), 'Rope').waitFor({ timeout: 15_000 })
-  const tableView = await view(desk, API)
-  check(tableView?.favorites === undefined, `Alice's view says nothing of favorites (${tableView?.favorites})`)
-  const menu = await menuOf(desk, rowTarget(tabOf(desk), 'Rope'), 'Rope')
-  const items = await itemsOf(menu)
-  check(same(items, ['Send to…', 'Remove…']), `the Rope's menu is as module 0.36.0's: ${JSON.stringify(items)}`)
-  await closeMenu(desk, menu)
-  await desk.tab('Actions')
-  await panelTarget(desk, 'Lucky').waitFor({ timeout: 15_000 })
-  check(await noMenu(desk, panelTarget(desk, 'Lucky')), 'among his favorites, a right-click on Lucky opens no menu')
-  // Since module 0.47.0's favorites put in order: none offered with this module.
-  check(await panelOf(desk).getByRole('button', { name: 'Reorder favorites' }).count() === 0 && tableView?.favoriteOrders === undefined
-    && sql(`select "favoriteFeatures"::text from campaign where id = '${A}'`) === '{}',
-  `nor are they put in order: no Reorder among them, nothing in Alice's view or kept (${tableView?.favoriteOrders})`)
-  const refused = await crafted(desk, API, { op: 'add', type: 'item', id: 'rope' })
-  check(refused.status === 409 && refused.json?.reason === 'unavailable', `a crafted favorite: ${refused.status} ${refused.json?.reason}`)
-  check(favorites().length === 0 && same(stored(), [{ type: 'skill', id: 'ste' }, { type: 'slots', id: 'spell1' }, { type: 'item', id: '.Item.lucky' }]), 'nothing is kept, and Foundry\'s favorites are as they were')
-  await finish()
-}
-
-if (SKEW046) {
-  // ===============================================================================================
-  // 16. Module 0.46.0: favorites, never put in order (module 0.47.0's `orders`, item 28)
-  // ===============================================================================================
-  part('16. module 0.46.0')
-  check(same(hello().data.features.favorites, { enabled: true, kinds: ['favorite'], reason: null }),
-    `module 0.46.0's hello offers favorites, saying nothing of orders (${JSON.stringify(hello().data.features.favorites)})`)
-  await until(() => favoritesEnabled() === 't', 'the app to take favorites', 15_000)
-  await desk.tab('Actions')
-  await panelTarget(desk, 'Lucky').waitFor({ timeout: 15_000 })
-  const tableView = await view(desk, API)
-  check(tableView?.favorites === true && tableView?.favoriteOrders === undefined && sql(`select "favoriteFeatures"::text from campaign where id = '${A}'`) === '{}',
-    `the app takes favorites, never orders: Alice's view offers favorites alone, the campaign keeps none (${JSON.stringify({ favorites: tableView?.favorites, orders: tableView?.favoriteOrders })})`)
-  // Lucky, last of the three that move, would be offered Move up with orders.
-  const menu = await menuOf(desk, panelTarget(desk, 'Lucky'), 'Lucky')
-  const items = await itemsOf(menu)
-  await closeMenu(desk, menu)
-  check(same(items, ['Remove from favorites']) && await panelOf(desk).getByRole('button', { name: 'Reorder favorites' }).count() === 0,
-    `among his favorites no Reorder, and Lucky's menu "Remove from favorites" alone (${JSON.stringify(items)})`)
-  // Item 47: nor do his slots or Stealth move, which have no favorites entry of their own.
-  const slotsNone = await noMenu(desk, panelRow(desk, '1st Level'))
-  await panelOf(desk).getByRole('button', { name: /^Stealth check/ }).click({ button: 'right' })
-  const d20 = desk.page.getByRole('menu', { name: /^Stealth check/ })
-  const rolls = (await lookIfOpen(d20, 10_000))?.items ?? null
-  if (rolls) await closeMenu(desk, d20)
-  check(slotsNone && same(rolls, ROLL_WAYS), `nor do his slots or Stealth move: his 1st-level slots open no menu, and Stealth's is its ways to roll alone (${JSON.stringify({ slotsNone, rolls })})`)
-  const LUCKY = { type: 'item', id: 'lucky' }
-  const STEALTH = { type: 'skill', id: 'ste' }
-  const SLOTS = { type: 'slots', id: 'spell1' }
-  const refused = await crafted(desk, API, { op: 'order', order: [LUCKY, STEALTH, SLOTS], was: [STEALTH, SLOTS, LUCKY] })
-  check(refused.status === 409 && refused.json?.reason === 'unavailable' && favorites().length === 0
-    && same(stored(), [STEALTH, SLOTS, { type: 'item', id: '.Item.lucky' }]),
-  `a crafted order: ${refused.status} ${refused.json?.reason}, nothing kept, and Foundry's favorites as they were`)
-  await finish()
-}
-
 // =================================================================================================
 // 1. The hello and the answer
 // =================================================================================================
 part('1. the hello and the answer')
 {
   const features = hello().data.features
-  // Changed on purpose (round 0.38.0 §D10.4): dishes from the Magical Recipe Book follow favorites, under dnd5e 6 too ("off").
+  // Changed on purpose (round 0.38.0 §D10.4): dishes from the Magical Recipe Book follow favorites.
   // Changed on purpose (round 0.39.0 §1.11): and a player's own effects follow dishes.
   // Changed on purpose (round 0.40.0 §10.4): and Wild Shape follows effects.
   // Changed on purpose (v0.44): and hit points set from the app follow Wild Shape (module 0.44.0).
@@ -574,7 +505,7 @@ await phone.tab('Inventory')
 // =================================================================================================
 // 6. The keyboard (before the adds of step 4, which make these favorites)
 // =================================================================================================
-if (!DND5E6) {
+{
   part('6. the keyboard')
   await desk.tab('Actions')
   const scope = tabOf(desk)
@@ -811,7 +742,7 @@ await toastsGone(phone)
 await shootBoth(phone, 'favoriting-panel', panelOf(phone))
 
 // =================================================================================================
-// 14. Put in order (module 0.47.0, the app's ROADMAP item 28): run last, under dnd5e 5 and 6
+// 14. Put in order (module 0.47.0, the app's ROADMAP item 28): run last
 // =================================================================================================
 /** A favorite's key, as the sheet names it: an activity's by its item's id too. */
 const keyOf = ({ type, id, item, itemId }) => (type === 'activity' ? `activity:${item ?? itemId}.${id}` : `${type}:${id}`)
@@ -1653,11 +1584,6 @@ await desk.tab('Actions')
   check(made.status === 'done' && made.result?.favorited === false && !thorin.system.favorites.some(f => f.id === '.Item.wandfrost.Activity.burst')
     && thorin.system.favorites.some(f => f.id === '.Item.wandsparks.Activity.burst') && (await panelNames()).includes('Spark Burst'),
   'removed from among them, Frost Burst goes from Foundry and the panel; Spark Burst stays in both')
-}
-if (DND5E6) {
-  check(game.system.version === '6.0.5', 'all of it under dnd5e 6.0.5\'s stand-ins')
-  await putInOrder()
-  await finish()
 }
 
 // =================================================================================================

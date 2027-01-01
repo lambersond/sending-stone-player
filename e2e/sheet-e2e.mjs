@@ -75,7 +75,7 @@ await modal.getByLabel('Secret', { exact: true }).fill(SECRET)
 await modal.getByRole('button', { name: 'Set up campaign' }).click()
 await modal.getByRole('button', { name: 'Done' }).click()
 
-// ---- Foundry, with Thorin as dnd5e 5.3 prepares him ----
+// ---- Foundry, with Thorin as dnd5e prepares him ----
 CONFIG.DND5E = {
   abilities: {
     str: { label: 'Strength', abbreviation: 'str' }, dex: { label: 'Dexterity', abbreviation: 'dex' },

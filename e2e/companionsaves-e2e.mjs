@@ -5,25 +5,23 @@
 // Spirit the Gamemaster summoned for Thorin with Summon Dragon, owned by no player. The hello says
 // companionPrompts and the app answers companions: 4 (2 or more reads companions' saves; 3, every
 // scene's companions, since v0.51.0; 4, the Gamemaster's constant companions, since v0.54.0); a
-// save card at both Bats asks each, filed under
-// its key, on its own pane, its tab marked, the phone's Character tab dotted, and Thorin's own banner
-// saying so, with Show, which switches to it and posts nothing; Bat 1 answers on its pane with its own
-// modifier, rolled in Foundry on its token's creature as Alice; the Gamemaster answers Bat 2 from her
-// page; Brakka's concentration card asked on her pane, closed when her concentration is ended from
-// the app; the Spirit's whispered to the Gamemaster alone asked on Alice's Spirit pane; a Gamemaster's
-// request in chat asks Thorin alone; a Bat that leaves the list has its prompt closed; Thorin's own
-// seat can't answer a Bat's; since v0.52.0 (item 64), with dnd5e's Sanity on, a save card asking Bat 1
-// for a Sanity save named in Thorin's notice as his sheet names it, and a world's own Utility "a
-// Utility saving throw" (item 96); every width in both themes.
-// MIDI=1: Midi-QOL's own save of Bat 1 while Thorin's page is open waits, on its pane and in his
-// notice, at 390 and 1280, and is answered there; with his page closed Midi rolls one its own way.
-// DND5E6=1: dnd5e 6.0.5's dice. SKEW=040 with MODULE=module-0.40.0: no companionPrompts, a Bat asked
-// nothing, a crafted answer refused.
-// Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
-// Screenshots to SHOTS.
+// save card at both Bats asks each, filed under its key, on its own pane, its tab marked, the
+// phone's Character tab dotted, and Thorin's own banner saying so, with Show, which switches to it
+// and posts nothing; Bat 1 answers on its pane with its own modifier, rolled in Foundry on its
+// token's creature as Alice; the Gamemaster answers Bat 2 from her page; Brakka's concentration
+// card asked on her pane, closed when her concentration is ended from the app; the Spirit's
+// whispered to the Gamemaster alone asked on Alice's Spirit pane; a Gamemaster's request in chat
+// asks Thorin alone; a Bat that leaves the list has its prompt closed; Thorin's own seat can't
+// answer a Bat's; since v0.52.0 (item 64), with dnd5e's Sanity on, a save card asking Bat 1 for a
+// Sanity save named in Thorin's notice as his sheet names it, and a world's own Utility "a Utility
+// saving throw" (item 96); every width in both themes. MIDI=1: Midi-QOL's own save of Bat 1 while
+// Thorin's page is open waits, on its pane and in his notice, at 390 and 1280, and is answered
+// there; with his page closed Midi rolls one its own way. Synthetic characters only. Run with
+// --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  DND5E6, MIDI, SKEW040, W, activeScene, browse, call, character, check, companion, finish, foundryWorld, launch, newCampaign,
-  npc, part, place, posted, postsOf, same, sceneWorld, settled, shootBoth, sideways, sql, startModule, summoned, until, wait,
+  MIDI, W, activeScene, browse, call, character, check, companion, finish, foundryWorld, launch, newCampaign,
+  npc, part, place, posted, postsOf, same, sceneWorld, settled, shootBoth, sideways, sql, startModule, summoned,
+  until, wait,
 } from './world-030.mjs'
 
 const GAME = 'https://ashlands-saves.forge-vtt.com'
@@ -31,10 +29,10 @@ const SECRET = 'ashlands-saves-41'
 const TITLE = 'Ashlands'
 await launch(GAME)
 const { id: A } = await newCampaign({ title: TITLE, address: 'ashlands-saves.forge-vtt.com', secret: SECRET })
-await foundryWorld({ dice6: DND5E6 })
+await foundryWorld()
 const T = await sceneWorld()
-game.modules.get('sending-stone').version = SKEW040 ? '0.40.0' : '0.41.0'
-// What an NPC's sheet names, as dnd5e configures it (D5 config.mjs:2407-2430, actorSizes).
+game.modules.get('sending-stone').version = '0.41.0'
+// What an NPC's sheet names, as dnd5e configures it (config.mjs, actorSizes).
 Object.assign(CONFIG.DND5E, {
   movementTypes: { walk: { label: 'DND5E.MOVEMENT.Type.Speed' }, fly: { label: 'DND5E.MOVEMENT.Type.Fly' } },
   movementUnits: { ft: { label: 'Feet', abbreviation: 'DND5E.DistFtAbbr' } },
@@ -178,33 +176,6 @@ const bannerOf = (who, key, words = 'Your Gamemaster asks') => panelOf(who, key)
 const noticeOf = who => bannerOf(who, 'self').getByRole('list', { name: 'Companions asked' })
 const noticeRows = who => noticeOf(who).getByRole('listitem').evaluateAll(items => items.map(li => li.querySelector('p')?.textContent.replace(/\s+/g, ' ').trim()))
 
-if (SKEW040) {
-  // =================================================================================================
-  // 12. Module 0.40.0
-  // =================================================================================================
-  part('12. module 0.40.0')
-  const rolls = hello().data.features.rolls
-  check(rolls.prompts === true && !('companionPrompts' in rolls) && !features().includes('companionPrompts'),
-    `module 0.40.0's hello asks its players for their saves and says nothing of companions' (${JSON.stringify(Object.keys(rolls))}; ${features().join(',')})`)
-  // Changed on purpose (module 0.51.0, ROADMAP item 18): the app reads companions on every scene too.
-  // Changed on purpose (module 0.54.0, ROADMAP item 98): and the Gamemaster's constant companions.
-  check(JSON.parse(hello().body ?? '{}').features?.companions === 4, `the app answers companions: 4 all the same (${hello().body})`)
-  await switcher(alice).waitFor({ timeout: 20_000 })
-  await until(async () => (await tabNames(alice)).length === 5, 'five tabs', 30_000)
-  const card = await saveAt(bat1)
-  await settled()
-  await wait(4000)
-  check(same(promptsOf(card.id), []) && !opened().some(prompt => prompt.messageId === card.id),
-    `a save card at Bat 1 asks nothing in the app: no prompt kept (${JSON.stringify(promptsOf(card.id))})`)
-  check(same(await tabNames(alice), ['Thorin', 'Brakka', 'Bat 1', 'Bat 2', 'Draconic Spirit']) && await noticeOf(alice).count() === 0,
-    `no tab marked, no notice on Thorin's banner (${JSON.stringify(await tabNames(alice))})`)
-  await paced()
-  const crafted = await call(alice.page, `${companionApi(BAT1)}/rolls`, { method: 'POST', body: { kind: 'save', key: 'dex', prompt: `${card.id}-bat1`, mode: 0, explicit: false, extras: [], dice: [{ faces: 20, results: [12] }] } })
-  check(crafted.status === 422 && crafted.json?.reason === 'prompt', `a crafted answer as Bat 1 to that card → 422 prompt (${crafted.status} ${crafted.text})`)
-  check(await sideways(phone.page) === 0, 'no horizontal scroll at 390')
-  await finish()
-}
-
 // =================================================================================================
 // 1. The hello and the answer
 // =================================================================================================
@@ -215,9 +186,8 @@ part('1. the hello and the answer')
   const keys = Object.keys(rolls)
   // Changed on purpose (round 0.42.0 §8.5): module 0.42.0's effectDice and keptRerolls come after
   // it, the last of v0.41's flags; and since module 0.44.0 (item 11), its diceAsks and
-  // diceAsksReason after them, under dnd5e 6 too, there diceAsks false; and since module 0.52.0
-  // (item 65), its anyAbility, true whatever the rolls; and since module 0.54.0 (item 59) its
-  // summons, true whatever the rolls.
+  // diceAsksReason after them; and since module 0.52.0 (item 65), its anyAbility, true whatever the
+  // rolls; and since module 0.54.0 (item 59) its summons, true whatever the rolls.
   // Changed on purpose (item 121): since module 0.56.0, its moreTargets, last.
   // Changed on purpose (module 0.59.0, item 132): its transforms follows, last.
   // Changed on purpose (module 0.61.0, item 135): its gmCreatures follows, last.
@@ -315,7 +285,7 @@ part('4. bat 1 answers')
   check(request.kind === 'save' && request.actorId === BAT1 && request.payload.prompt === BAT1_PROMPT && request.payload.key === 'dex' && made.status === 'done',
     `sent through Bat 1's own route, answering its prompt (${JSON.stringify({ actorId: request.actorId, payload: request.payload })})`)
   check(message?.speaker?.token === 'bat1' && message.author?.id === 'alice' && message.flags['sending-stone']?.companion === BAT1
-    && message.flags.dnd5e?.originatingMessage === both.id && message.rolls[0].total === 16,
+    && message.system.origin?.id === both.id && message.rolls[0].total === 16,
     `in Foundry the save on Bat 1's token's creature, authored by Alice, flagged companion, on the card, 14 + 2 (${JSON.stringify({ speaker: message?.speaker, author: message?.author?.id, flags: message?.flags?.['sending-stone'], total: message?.rolls?.[0]?.total })})`)
   await until(() => promptRow(BAT1_PROMPT)?.closed, 'Bat 1\'s prompt to close', 15_000).catch(() => {})
   check(promptRow(BAT1_PROMPT)?.reason === 'answered' && promptRow(BAT2_PROMPT)?.closed === false, `Bat 1's prompt closed answered; Bat 2's open (${JSON.stringify(promptsOf(both.id))})`)
@@ -454,9 +424,9 @@ part('9. leaving')
 // =================================================================================================
 // 13. A Sanity save (v0.52.0, item 64): the plain run only
 // =================================================================================================
-if (!MIDI && !DND5E6) {
+if (!MIDI) {
   part('13. a sanity save')
-  // dnd5e's Sanity, as its setting turns it on (D5 config.mjs DND5E.abilities.san), on Thorin's sheet
+  // dnd5e's Sanity, as its setting turns it on (config.mjs, DND5E.abilities.san), on Thorin's sheet
   // and the Bat's; and a world's own Utility, whose "u" is said "you" (item 96). Taken away again
   // after, so that the parts after see dnd5e's six.
   CONFIG.DND5E.abilities.san = { label: 'Sanity', abbreviation: 'san', type: 'mental', fullKey: 'sanity' }
@@ -559,7 +529,7 @@ if (MIDI) {
 // 11. Widths and themes
 // =================================================================================================
 part('11. widths and themes')
-if (!DND5E6) {
+{
   const card = await saveAt(bat1)
   await until(async () => (await noticeRows(alice)).length === 1, 'Bat 1 asked again', 30_000).catch(() => {})
   for (const [width, height] of [[360, 780], [390, 844], [1280, 800]]) {

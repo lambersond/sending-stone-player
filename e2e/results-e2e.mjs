@@ -1,24 +1,23 @@
 // Hits, misses, saves and checks on chat cards (module 0.30.0 and the app, its contract §1a, §3.7
 // F1-F7 and §7 results-e2e.mjs), end to end, in the world of world-030.mjs: one case for each
 // combination the Gamemaster's world could use, each read as a pill by the player who sees it in
-// Foundry, and absent, from what the app gives the page too, for the player who doesn't. Alice plays
-// Thorin, Bob plays Vex, each on a phone; the Gamemaster's creatures are a goblin, an orc and
-// Corvin. Plain dnd5e: attacks under each Attack Result Visibility; saves from the Gamemaster's card
-// under each Challenge Visibility; request cards' saves, the Gamemaster's and a player's; a save from
-// a link in a description, its outcome its roller's alone; checks from a request card, "Success" and
-// "Failure"; total cover, a hit as dnd5e 5.3.3 draws it. MIDI=1, Midi-QOL at its own defaults but as
-// each case sets it: Midi's cards' hits (H1, H2, H3) and saves, by Midi's own rules (§1a M1-M16),
-// dnd5e's own attacks in a Midi world (A7), and the Gamemaster's rolls on Midi's cards trimmed as
-// GM Attack Roll Display and GM Damage Roll Display show them (M8). With Gamemaster-only information
-// on, everything. DND5E6=1, dnd5e 6.0.5's typed messages: an attack, and since module 0.62.0 the
-// same with the module's own flags on it, as from the app; a save by its `system.origin`; and no
-// armor class or DC from `system`. SKEW=029 with MODULE=module 0.29.0: what 0.29.0 withheld
-// is still withheld, and nothing is refused. Screenshots of the chat under dnd5e's defaults and
-// Midi-QOL's. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
-// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// Foundry, and absent, from what the app gives the page too, for the player who doesn't. Alice
+// plays Thorin, Bob plays Vex, each on a phone; the Gamemaster's creatures are a goblin, an orc and
+// Corvin. Plain dnd5e: attacks under each Attack Result Visibility; saves from the Gamemaster's
+// card under each Challenge Visibility; request cards' saves, the Gamemaster's and a player's; a
+// save from a link in a description, its outcome its roller's alone; checks from a request card,
+// "Success" and "Failure"; total cover, a miss as dnd5e 6 draws it. MIDI=1, Midi-QOL at its own
+// defaults but as each case sets it: Midi's cards' hits (H1, H2, H3) and saves, by Midi's own rules
+// (§1a M1-M16), dnd5e's own attacks in a Midi world (A7), and the Gamemaster's rolls on Midi's
+// cards trimmed as GM Attack Roll Display and GM Damage Roll Display show them (M8). With
+// Gamemaster-only information on, everything. And an attack as dnd5e 6 posts it; a save by its
+// `system.origin`; and no armor class or DC from `system`. Screenshots of the chat under dnd5e's
+// defaults and Midi-QOL's. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs
+// --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  BOB, DND5E6, MIDI, MIDI_DEFAULTS, MIDI_WORDS, NEW, SHOTS_031, SKEW, actors, browse, call, character, check, faces, finish, foundryWorld, launch, newCampaign, note,
-  npc, part, postsOf, posted, same, settings, settled, shoot, shootBoth, sideways, sql, startModule, until, wait,
+  BOB, MIDI, MIDI_DEFAULTS, MIDI_WORDS, SHOTS_031, actors, browse, call, character, check, faces, finish,
+  foundryWorld, launch, newCampaign, note, npc, part, postsOf, posted, same, settings, settled, shoot, shootBoth,
+  sideways, sql, startModule, until, wait,
 } from './world-030.mjs'
 
 const GAME = 'https://ashen-vale.forge-vtt.com'
@@ -152,30 +151,36 @@ const damage = async (formula, type, thrown, section = 'defaultDamage') => {
   faces.push(...thrown)
   return new CONFIG.Dice.DamageRoll(formula, {}, { type, ...(MIDI && { 'midi-qol': { rollType: section } }) }).evaluate()
 }
-const descriptor = (actor, ac = actor.system.attributes.ac.value) => ({ name: actor.name, img: '', uuid: actor.uuid, ac })
+/** One of a card's targets, as dnd5e describes it. */
+const target = (actor, ac = actor.system.attributes.ac.value) => ({ name: actor.name, img: null, actor: actor.uuid, token: tokenOf[actor.id], ac })
 const speakerOf = actor => ChatMessage.getSpeaker({ actor })
+/** What a card of Thorin's Thundering Strike, or a roll from it, says it is of. */
+const STRIKE = {
+  item: { id: 'strike', name: 'Thundering Strike', type: 'spell', img: null, uuid: 'Actor.thorin.Item.strike' },
+  activity: { id: 'atk', name: 'Attack', type: 'attack', img: null, uuid: 'Actor.thorin.Item.strike.Activity.atk' },
+}
 /** dnd5e's attack roll message: by `by`, at these targets, [actor, its armor class as the card has it]. */
-async function attack({ author = 'gm', by = goblin, targets, face, bonus = 4, flavor = 'Scimitar - Attack Roll', target }) {
-  const roll = await roll20(face, bonus, { rollType: 'attack', ...(target && { target }) })
+async function attack({ author = 'gm', by = goblin, targets, face, bonus = 4, flavor = 'Scimitar - Attack Roll', aimed }) {
+  const roll = await roll20(face, bonus, { rollType: 'attack', ...(aimed && { target: aimed }) })
   return ChatMessage.create({
-    author, speaker: speakerOf(by), rolls: [roll], flavor,
-    flags: { dnd5e: { messageType: 'roll', roll: { type: 'attack' }, targets: targets.map(([actor, ac]) => descriptor(actor, ac)) } },
+    type: 'attack', author, speaker: speakerOf(by), rolls: [roll], flavor, system: { targets: targets.map(([actor, ac]) => target(actor, ac)) },
   })
 }
 /** A creature's saving throw or check, as dnd5e's roll message is, from a card or from none. */
 async function rollOf({ author, by, kind = 'save', face, bonus = 1, dc, from, flavor }) {
   const roll = await roll20(face, bonus, { target: dc })
-  const type = kind === 'save' ? { type: 'save', ability: 'dex' } : { type: 'skill', skillId: 'prc' }
   return ChatMessage.create({
-    author, speaker: speakerOf(by), rolls: [roll], flavor: flavor ?? (kind === 'save' ? 'Dexterity Saving Throw' : 'Perception Check'),
-    flags: { dnd5e: { messageType: 'roll', roll: type, ...(from && { originatingMessage: from.id }) } },
+    type: kind, author, speaker: speakerOf(by), rolls: [roll], flavor: flavor ?? (kind === 'save' ? 'Dexterity Saving Throw' : 'Perception Check'),
+    system: { ...((kind === 'save') ? { ability: 'dex' } : { ability: 'wis', skill: 'prc' }), ...(from && { origin: from.id }) },
   })
 }
+/** One of dnd5e's own messages, of this type, as it's stored. */
+const typed = (type, system, fields) => ChatMessage.create({ type, system, ...fields })
 
 // =================================================================================================
-// Plain dnd5e, and what module 0.29.0 told of it
+// Plain dnd5e
 // =================================================================================================
-if (!MIDI && !DND5E6) {
+if (!MIDI) {
   part('dnd5e: attacks')
   const AT = [[thorin], [vex]]
   for (const [visibility, shown] of [['none', false], ['hideAC', true], ['all', true]]) {
@@ -205,15 +210,14 @@ if (!MIDI && !DND5E6) {
   {
     const request = await W.cards.requestCard({ type: 'save', abilities: ['dex'], dc: 12, author: 'gm' })
     const save = await rollOf({ author: 'alice', by: thorin, face: 15, dc: 12, from: request })
-    // Module 0.29.0 names no creature on a save but one from a save activity's card: no line of targets.
-    const want = NEW ? ['Thorin, Saved'] : []
-    await expect(`Thorin's save from the Gamemaster's request card under "Show all"${SKEW ? ', which 0.29.0 never told' : ''}`, save, { alice: want, bob: want })
+    const want = ['Thorin, Saved']
+    await expect(`Thorin's save from the Gamemaster's request card under "Show all"`, save, { alice: want, bob: want })
   }
   settings.set('challengeVisibility', 'player')
   {
     const request = await W.cards.requestCard({ type: 'save', abilities: ['dex'], dc: 12, author: 'alice' })
     const save = await rollOf({ author: 'bob', by: vex, face: 5, dc: 12, from: request })
-    const want = NEW ? ['Vex, Failed'] : []
+    const want = ['Vex, Failed']
     await expect(`Vex's save from a request card Alice posted, under "Show only from other players"`, save, { alice: want, bob: want })
   }
 
@@ -222,8 +226,8 @@ if (!MIDI && !DND5E6) {
   {
     const save = await rollOf({ author: 'alice', by: thorin, face: 17, dc: 14, flavor: 'Dexterity Saving Throw (DC 14)' })
     await expect('Thorin\'s save from a [[/save]] link Alice rolled, under "Hide all": hers to see, not Bob\'s', save,
-      { alice: NEW ? ['Thorin, Saved'] : [], bob: NEW ? ['Thorin'] : [] })
-    if (NEW) check(same(toldOf(save.id).dnd5e.save, { target: 'Actor.thorin', outcome: 'success', readers: ['thorin'] }), 'the module tells its outcome for Thorin\'s player alone')
+      { alice: ['Thorin, Saved'], bob: ['Thorin'] })
+    check(same(toldOf(save.id).dnd5e.save, { target: 'Actor.thorin', outcome: 'success', readers: ['thorin'] }), 'the module tells its outcome for Thorin\'s player alone')
     await shootBoth(bob, 'results-link-save-hidden')
   }
 
@@ -232,19 +236,18 @@ if (!MIDI && !DND5E6) {
   {
     const request = await W.cards.requestCard({ type: 'skill', abilities: ['wis'], dc: 12, author: 'gm' })
     const passed = await rollOf({ author: 'alice', by: thorin, kind: 'check', face: 14, dc: 12, from: request })
-    await expect('a Perception check from the Gamemaster\'s request card, 15 against 12', passed, { alice: NEW ? ['Thorin, Success'] : [], bob: NEW ? ['Thorin, Success'] : [] })
+    await expect('a Perception check from the Gamemaster\'s request card, 15 against 12', passed, { alice: ['Thorin, Success'], bob: ['Thorin, Success'] })
     const failed = await rollOf({ author: 'alice', by: thorin, kind: 'check', face: 3, dc: 12, from: request })
-    await expect('and another, 4', failed, { alice: NEW ? ['Thorin, Failure'] : [], bob: NEW ? ['Thorin, Failure'] : [] })
-    if (NEW) await shootBoth(alice, 'results-checks')
-    else check(!('check' in toldOf(passed.id).dnd5e), 'module 0.29.0 sends no check')
+    await expect('and another, 4', failed, { alice: ['Thorin, Failure'], bob: ['Thorin, Failure'] })
+    await shootBoth(alice, 'results-checks')
   }
 
   part('dnd5e: total cover')
   settings.set('attackRollVisibility', 'hideAC')
   {
     const message = await attack({ targets: [[thorin, null]], face: 10 })
-    const want = NEW ? ['Thorin, Hit'] : ['Thorin, Miss']
-    await expect(`an attack at Thorin under total cover, under "Show only results": ${NEW ? 'a hit, as dnd5e 5.3.3 draws it' : 'module 0.29.0 told it a miss'}`, message, { alice: want, bob: want })
+    const want = ['Thorin, Miss']
+    await expect('an attack at Thorin under total cover, under "Show only results": a miss, as dnd5e 6 draws it', message, { alice: want, bob: want })
   }
 }
 
@@ -255,23 +258,23 @@ if (MIDI) {
   const midi = W.midi.settings
   const set = changes => Object.assign(midi, MIDI_DEFAULTS, changes)
   const uuid = actor => tokenOf[actor.id]
-  /** Midi-QOL's card, as its workflow writes its flags once it has checked hits and saves. */
+  /**
+   * Midi-QOL's card once it has checked hits and saves, as its own notes have it on dnd5e 6: a kind of
+   * its own, each target marked with whether it saved, and its old flags, kept until 14.8.0.
+   */
   async function midiCard({ author = 'alice', by = thorin, targets, hit, saved, attackFace, bonus = 5, aimed, damages = [], speaker = true, rollMode, flavor = 'Thundering Strike', isHit, isCritical, isFumble }) {
     const attackRoll = (attackFace !== undefined) ? [await roll20(attackFace, bonus, { 'midi-qol': { rollType: 'attack' }, ...(aimed && { target: aimed }) })] : []
     const rolls = [...attackRoll, ...await Promise.all(damages.map(([formula, type, thrown, section]) => damage(formula, type, thrown, section)))]
     return ChatMessage.create({
-      author, speaker: speaker ? speakerOf(by) : { actor: null, alias: 'Gamemaster' }, rolls, flavor,
+      type: 'midi-qol.usage', author, speaker: speaker ? speakerOf(by) : { actor: null, alias: 'Gamemaster' }, rolls, flavor,
+      system: { ...STRIKE, targets: targets.map(actor => ({ ...target(actor), ...(saved && { saved: saved.includes(actor) }) })) },
       content: '<div class="midi-qol-hits-display"><div>hit</div></div><div class="midi-qol-saves-display"><div>save</div></div>',
       flags: {
         'midi-qol': {
           messageType: 'attack', GMOnlyAttackRoll: false, targets: targets.map(actor => ({ uuid: uuid(actor) })),
-          ...(hit && { hitTargetUuids: hit.map(uuid), hitECTargetUuids: [] }),
+          hitTargetUuids: (hit ?? []).map(uuid), hitECTargetUuids: [],
           ...(saved && { saveUuids: saved.map(uuid), failedSaveUuids: targets.filter(actor => !saved.includes(actor)).map(uuid) }),
           ...((isHit !== undefined) && { isHit }), ...((isCritical !== undefined) && { isCritical }), ...((isFumble !== undefined) && { isFumble }),
-        },
-        dnd5e: {
-          messageType: 'usage', item: { id: 'strike', type: 'spell' }, activity: { id: 'atk', type: 'attack' },
-          targets: targets.map(actor => ({ ...descriptor(actor), ...(saved && { saved: saved.includes(actor) }) })),
         },
       },
     }, rollMode ? { rollMode } : {})
@@ -356,7 +359,7 @@ if (MIDI) {
   settings.set('attackRollVisibility', 'hideAC')
   await expect('a dnd5e attack card at Thorin and Vex in a Midi world, "Show only results": no tray, so no pills (A7)', await attack({ targets: [[thorin], [vex]], face: 11 }),
     { alice: ['Thorin', 'Vex'], bob: ['Thorin', 'Vex'] })
-  await expect('at Vex alone, its d20 against AC 14: dnd5e\'s own highlight (A7)', await attack({ targets: [[vex]], face: 11, target: 14 }),
+  await expect('at Vex alone, its d20 against AC 14: dnd5e\'s own highlight (A7)', await attack({ targets: [[vex]], face: 11, aimed: 14 }),
     { alice: ['Vex, Hit'], bob: ['Vex, Hit'] })
 
   part('Midi: saves')
@@ -394,20 +397,9 @@ if (MIDI) {
 }
 
 // =================================================================================================
-// dnd5e 6.0.5's typed messages
+// dnd5e's typed messages
 // =================================================================================================
-if (DND5E6) {
-  /** dnd5e 6's typed message, as its data model has it: `system` with its getters and toObject(). */
-  function typed(type, system, fields = {}) {
-    const { origin, ...stored } = system
-    const model = {
-      ...structuredClone(stored), origin: origin ?? null,
-      get forceSuccess() { return (type === 'save') && (this.resisted === true) },
-      toObject: () => ({ ...structuredClone(stored), origin: origin?.id ?? null }),
-    }
-    return ChatMessage.create({ type, system: model, flags: {}, ...fields })
-  }
-  const target = (who, ac) => ({ ac, actor: who.uuid, img: '', name: who.name, token: tokenOf[who.id] })
+if (!MIDI) {
   part('dnd5e 6')
   settings.set('attackRollVisibility', 'hideAC')
   settings.set('challengeVisibility', 'player')
@@ -418,30 +410,11 @@ if (DND5E6) {
       targets: [target(goblin, 13), target(orc, 18)],
     }, { author: 'alice', speaker: speakerOf(thorin), rolls: [await roll20(12, 5, { rollType: 'attack' })] })
     const view = await expect('a dnd5e 6 attack at the goblin and the orc, 17, under "Show only results"', message, { alice: ['Goblin, Hit', 'Orc, Miss'], bob: ['Goblin, Hit', 'Orc, Miss'] })
-    check(view.targets.every(t => !('ac' in t)) && !('ac' in (toldOf(message.id).system.targets[0] ?? {})), 'no armor class, in the app\'s view or in the `system` the module sent')
-  }
-  {
-    // Since module 0.62.0 (item 183): the same attack with the module's own flags on it, as an attack
-    // from the app is, rolled from its card: the card's id, and the picks as `targets`. Before, it was
-    // told from those flags alone, with no roll and so no hit or miss; now by its type and `system`.
-    const sources = {
-      activity: { id: 'chop', name: 'Attack', type: 'attack', uuid: 'Actor.thorin.Item.axe.Activity.chop' },
-      item: { id: 'axe', name: 'Battleaxe', type: 'weapon', uuid: 'Actor.thorin.Item.axe' },
-    }
-    const picks = [target(goblin, 13), target(orc, 18)]
-    const flagged = [descriptor(goblin, 13), descriptor(orc, 18)]
-    const card = await typed('usage', { ...sources, targets: picks },
-      { author: 'alice', speaker: speakerOf(thorin), content: '<p>Battleaxe</p>', flags: { dnd5e: { targets: flagged } } })
-    const message = await typed('attack', { ...sources, targets: picks }, {
-      author: 'alice', speaker: speakerOf(thorin), rolls: [await roll20(12, 5, { rollType: 'attack' })],
-      flags: { dnd5e: { originatingMessage: card.id, targets: flagged } },
-    })
-    await expect('the same attack with the module\'s own flags on it, its card\'s id and the picks, under "Show only results"', message,
-      { alice: ['Goblin, Hit', 'Orc, Miss'], bob: ['Goblin, Hit', 'Orc, Miss'] })
+    check(view.targets.every(t => !('ac' in t)) && toldOf(message.id).system === null, 'no armor class in the app\'s view, and nothing of its `system` in what the module sent')
   }
   {
     const card = await ChatMessage.create({ author: 'alice', speaker: speakerOf(thorin), content: '<p>Thunderclap</p>', flavor: 'Thunderclap' })
-    const save = await typed('save', { ability: 'con', type: 'ability', origin: card, targets: [] },
+    const save = await typed('save', { ability: 'con', type: 'ability', origin: card.id, targets: [] },
       { author: 'bob', speaker: speakerOf(vex), rolls: [await roll20(15, 1, { target: 13 })] })
     await expect("Vex's save by its system.origin, Alice's card, under \"Show only from other players\"", save, { alice: ['Vex, Saved'], bob: ['Vex, Saved'] })
   }
@@ -460,30 +433,28 @@ if (DND5E6) {
 // =================================================================================================
 // Gamemaster-only information on: everything
 // =================================================================================================
-if (!SKEW) {
-  part('GM-only details on')
-  settings.set('gmContent', true)
-  settings.set('attackRollVisibility', 'none')
-  settings.set('challengeVisibility', 'none')
-  if (MIDI) Object.assign(W.midi.settings, MIDI_DEFAULTS)
-  {
-    const message = await attack({ targets: [[thorin], [vex]], face: 11 })
-    const want = ['Thorin, Miss', 'Vex, Hit']
-    const view = await expect('with Gamemaster-only information on, an attack under "Hide all"', message, { alice: want, bob: want })
-    check(same(view.targets.map(t => t.ac), [16, 14]), 'the armor classes with them')
-    const card = await W.cards.saveCard({ by: corvin, item: corvin.items.get('hail'), dc: 13, abilities: ['dex'], targets: [goblin], author: 'gm' })
-    const save = await rollOf({ author: 'gm', by: goblin, face: 16, bonus: 0, dc: 13, from: card })
-    await expect('and a save from the Gamemaster\'s card under "Hide all"', save, { alice: ['Goblin, Saved'], bob: ['Goblin, Saved'] })
-  }
-  settings.set('gmContent', false)
+part('GM-only details on')
+settings.set('gmContent', true)
+settings.set('attackRollVisibility', 'none')
+settings.set('challengeVisibility', 'none')
+if (MIDI) Object.assign(W.midi.settings, MIDI_DEFAULTS)
+{
+  const message = await attack({ targets: [[thorin], [vex]], face: 11 })
+  const want = ['Thorin, Miss', 'Vex, Hit']
+  const view = await expect('with Gamemaster-only information on, an attack under "Hide all"', message, { alice: want, bob: want })
+  check(same(view.targets.map(t => t.ac), [16, 14]), 'the armor classes with them')
+  const card = await W.cards.saveCard({ by: corvin, item: corvin.items.get('hail'), dc: 13, abilities: ['dex'], targets: [goblin], author: 'gm' })
+  const save = await rollOf({ author: 'gm', by: goblin, face: 16, bonus: 0, dc: 13, from: card })
+  await expect('and a save from the Gamemaster\'s card under "Hide all"', save, { alice: ['Goblin, Saved'], bob: ['Goblin, Saved'] })
 }
+settings.set('gmContent', false)
 
 // =================================================================================================
 // Hit/miss and save results in the app: Always show them to players (module 0.31.0)
 // =================================================================================================
 // Under dnd5e's "Hide all" and "Show none", and with GM-only details off: every hit, miss and save
 // told, but never an armor class or a DC; whispers and blind rolls still only where they may be read.
-if (!SKEW) {
+{
   part('Always show them to players')
   settings.set('chatResults', 'always')
   settings.set('gmContent', false)
@@ -491,7 +462,7 @@ if (!SKEW) {
   settings.set('challengeVisibility', 'none')
   if (MIDI) Object.assign(W.midi.settings, MIDI_DEFAULTS)
   const noAc = id => (toldOf(id).dnd5e?.targets ?? []).every(t => !('ac' in t))
-  if (!MIDI && !DND5E6) {
+  if (!MIDI) {
     {
       const message = await attack({ targets: [[thorin], [vex]], face: 11 })
       const view = await expect('Always, an attack at Thorin and Vex, 15, under "Hide all"', message, { alice: ['Thorin, Miss', 'Vex, Hit'], bob: ['Thorin, Miss', 'Vex, Hit'] })
@@ -517,14 +488,12 @@ if (!SKEW) {
     {
       const roll = await roll20(11, 4, { rollType: 'attack' })
       const whispered = await ChatMessage.create({
-        author: 'alice', speaker: speakerOf(thorin), rolls: [roll], flavor: 'Longsword - Attack Roll',
-        flags: { dnd5e: { messageType: 'roll', roll: { type: 'attack' }, targets: [descriptor(goblin)] } },
+        type: 'attack', author: 'alice', speaker: speakerOf(thorin), rolls: [roll], flavor: 'Longsword - Attack Roll', system: { targets: [target(goblin)] },
       }, { rollMode: 'gmroll' })
       await expect('Alice\'s attack whispered to the Gamemaster: hers to read, with its pill; never Bob\'s', whispered, { alice: ['Goblin, Hit'], bob: null })
       const blindRoll = await roll20(11, 4, { rollType: 'attack' })
       const blind = await ChatMessage.create({
-        author: 'alice', speaker: speakerOf(thorin), rolls: [blindRoll], flavor: 'Longsword - Attack Roll',
-        flags: { dnd5e: { messageType: 'roll', roll: { type: 'attack' }, targets: [descriptor(goblin)] } },
+        type: 'attack', author: 'alice', speaker: speakerOf(thorin), rolls: [blindRoll], flavor: 'Longsword - Attack Roll', system: { targets: [target(goblin)] },
       }, { rollMode: 'blindroll' })
       await settled()
       await wait(1500)
@@ -538,17 +507,14 @@ if (!SKEW) {
     const card = async ({ author = 'alice', by = thorin, targets, hit, saved, attackFace, bonus = 5, aimed }) => {
       const attackRoll = (attackFace !== undefined) ? [await roll20(attackFace, bonus, { 'midi-qol': { rollType: 'attack' }, ...(aimed && { target: aimed }) })] : []
       return ChatMessage.create({
-        author, speaker: speakerOf(by), rolls: attackRoll, flavor: 'Thundering Strike',
+        type: 'midi-qol.usage', author, speaker: speakerOf(by), rolls: attackRoll, flavor: 'Thundering Strike',
+        system: { ...STRIKE, targets: targets.map(actor => ({ ...target(actor), ...(saved && { saved: saved.includes(actor) }) })) },
         content: '<div class="midi-qol-hits-display"><div>hit</div></div><div class="midi-qol-saves-display"><div>save</div></div>',
         flags: {
           'midi-qol': {
             messageType: 'attack', GMOnlyAttackRoll: false, targets: targets.map(actor => ({ uuid: uuid(actor) })),
-            ...(hit && { hitTargetUuids: hit.map(uuid), hitECTargetUuids: [] }),
+            hitTargetUuids: (hit ?? []).map(uuid), hitECTargetUuids: [],
             ...(saved && { saveUuids: saved.map(uuid), failedSaveUuids: targets.filter(actor => !saved.includes(actor)).map(uuid) }),
-          },
-          dnd5e: {
-            messageType: 'usage', item: { id: 'strike', type: 'spell' }, activity: { id: 'atk', type: 'attack' },
-            targets: targets.map(actor => ({ ...descriptor(actor), ...(saved && { saved: saved.includes(actor) }) })),
           },
         },
       })
@@ -583,21 +549,15 @@ if (!SKEW) {
       // A save Midi shows players as "??": told nothing, Always or not.
       const roll = await roll20(15, 1, { target: 13 })
       const save = await ChatMessage.create({
-        author: 'gm', speaker: speakerOf(goblin), rolls: [roll], flavor: 'Dexterity Saving Throw',
-        flags: { dnd5e: { messageType: 'roll', roll: { type: 'save', ability: 'dex' } }, 'midi-qol': { obscureRoll: true } },
+        type: 'save', author: 'gm', speaker: speakerOf(goblin), rolls: [roll], flavor: 'Dexterity Saving Throw', system: { ability: 'dex' },
+        flags: { 'midi-qol': { obscureRoll: true } },
       })
       await wait(1500)
       const toldSave = toldOf(save.id)
       check(!toldSave || !toldSave.dnd5e?.save?.outcome, `an obscured save tells no outcome (${JSON.stringify(toldSave?.dnd5e?.save ?? null)})`)
     }
   }
-  if (DND5E6) {
-    function typed(type, system, fields = {}) {
-      const { origin, ...stored } = system
-      const model = { ...structuredClone(stored), origin: origin ?? null, get forceSuccess() { return false }, toObject: () => ({ ...structuredClone(stored), origin: origin?.id ?? null }) }
-      return ChatMessage.create({ type, system: model, flags: {}, ...fields })
-    }
-    const target = (who, ac) => ({ ac, actor: who.uuid, img: '', name: who.name, token: tokenOf[who.id] })
+  if (!MIDI) {
     {
       const message = await typed('attack', {
         activity: { id: 'chop', name: 'Attack', type: 'attack', uuid: 'Actor.thorin.Item.axe.Activity.chop' },
@@ -609,7 +569,7 @@ if (!SKEW) {
     }
     {
       const origin = await ChatMessage.create({ author: 'alice', speaker: speakerOf(thorin), content: '<p>Thunderclap</p>', flavor: 'Thunderclap' })
-      const save = await typed('save', { ability: 'con', type: 'ability', origin, targets: [] },
+      const save = await typed('save', { ability: 'con', type: 'ability', origin: origin.id, targets: [] },
         { author: 'bob', speaker: speakerOf(vex), rolls: [await roll20(15, 1, { target: 13 })] })
       await expect('Vex\'s save by its system.origin, Alice\'s card, under "Show none"', save, { alice: ['Vex, Saved'], bob: ['Vex, Saved'] })
       check(!/"dc"|DC 13/.test(JSON.stringify(toldOf(save.id).system ?? {})), 'with no DC in the `system` sent')

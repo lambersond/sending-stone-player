@@ -19,7 +19,199 @@ one. ROADMAP.md began with v0.34, so the versions before it have none, and an it
 version's list names that version, such as v0.44 item 4. v1.x's list is renumbered as it changes,
 so an item from it is named with its number when it was built, which may since be another's.
 
-## v0.64.0-rc
+## v0.65.0-rc
+
+This version is for D&D Fifth Edition (dnd5e) 6.1, with DAE 14.6 and Midi-QOL 14.7 where a game uses
+them; Midi-QOL 14.8 isn't supported yet. Module 0.65.0 needs dnd5e 6.1 or later. **v0.64.0 is the
+last version for dnd5e 5:** a game that stays there keeps module 0.64.0, with which this app works
+as before. How a world is moved, and how it goes back, is in
+[docs/plans/batch-26/the-move.md](docs/plans/batch-26/the-move.md).
+
+Most of the app worked on dnd5e 6 already. "Before", below, is v0.64.0 on dnd5e 6, unless it says
+otherwise. All of this was tried on dnd5e 6.1.2's own code, with stand-ins for Foundry and Midi-QOL,
+and never yet in a real game: what to look at there first is in [ROADMAP.md](ROADMAP.md).
+
+### Features
+
+- **The saves that the game asks for are asked in the app on dnd5e 6 too.** With the campaign's
+  "Save and concentration prompts" on, a save that a monster's spell or feature calls for stands at
+  the top of the character's sheet: "Your Gamemaster asks", which save, what it's for, such as
+  "Burning Hands", and Roll. So does a save that the Gamemaster asks the table for, by the request
+  icon beside a save's link in a journal or by `/save dex 15 request` in Foundry's chat; and so does
+  the concentration check after damage, which names the spell, in Wild Shape too. A companion is
+  asked as well, but not what the Gamemaster asks the table for. A save made so counts on Foundry's
+  card: where it halves the damage, Foundry's damage card offers half to whoever saved. A bonus that
+  the save itself gives, new in dnd5e 6, is added. The chat says what was asked, such as "Gamemaster
+  asks for a Dexterity saving throw", with the DC where Foundry's "Challenge Visibility" shows it to
+  players; a check that the Gamemaster asks the table for is said there alone. Before, nobody was
+  asked, the chat said "Roll Request", and whoever saved from their sheet was still offered all of
+  the damage. Where Midi-QOL checks the saves of what's used, they're asked through it, as on dnd5e
+  5, and nobody is asked twice. With module 0.65.0 or newer. (module, item 219)
+- **A player who types in their dice is asked for them on dnd5e 6 as on dnd5e 5:** the die that an
+  effect adds to a d20, such as Bless's d4, the dice that an item rolls after its first, such as Ice
+  Knife's 2d6, and one more where a typed die explodes. Before, Foundry threw these. Help's rows
+  "Dice your effects add" and "Dice an item rolls later" now say "Asked for". With module 0.65.0 or
+  newer. (app and module, item 219)
+- **Dice, saves and checks in a description reach the table on dnd5e 6 too.** Damage or healing
+  tapped in one, such as "2d6 fire", makes a damage card in Foundry, from which it can be applied,
+  and its other dice are rolled there too; before, they stayed in the app ("Only you see this
+  roll"). "Ask the table", on a save or a check that it names, posts a request that anyone in
+  Foundry can answer, and the chat says what was asked, such as "Thorin asks for a DC 15 Dexterity
+  saving throw"; before, it was grayed out ("Your Gamemaster’s game can’t be asked from Sending
+  Stone yet"). No phone is asked, as on dnd5e 5. Where the description hides its DC, the request has
+  none, so that the Gamemaster says who made it. With module 0.65.0 or newer. (module, item 219)
+- **A check that an item or a feature makes is rolled from the app on dnd5e 6 too.** Its row has the
+  check, such as Fast Hands' Sleight of Hand, or Thieves' Tools' against DC 15, with "Ask the table"
+  and the character's own roll; before, it had none. And a spell that calls for one, such as Maze,
+  is used from the app at its targets, where the Gamemaster had to finish it in Foundry. A
+  whole-number bonus that the check itself gives, new in dnd5e 6, is added. One whose bonus rolls
+  dice, or whose button is kept for the Gamemaster, isn't offered. With module 0.65.0 or newer.
+  (module, item 219)
+- **Dishes from the Magical Recipe Book work on dnd5e 6.** Before, the campaign's switch did nothing
+  there, and its card said "Off. Dishes need dnd5e 5.x in Foundry for now." A dish eaten before the
+  world was moved ends at its time all the same. With module 0.65.0 or newer. Under another game
+  system, with module 0.38.0 or newer, the card now says "Off. Dishes need D&D Fifth Edition in
+  Foundry.", and under a D&D Fifth Edition later than 6, which nobody has tried yet, that they need
+  6 for now. (app and module, item 220)
+- **A Gamemaster is told which module goes with which dnd5e.** The first step of Connect Foundry
+  asks for module 0.65.0 or later with D&D Fifth Edition 6.1 or later, or 0.64.0 with an older one,
+  where it asked for 0.24.0 or later. And the module says so in Foundry: its `module.json` names
+  dnd5e 6.1.0 as the least it needs, where it named no game system. Loaded with an older one all the
+  same, it sends nothing, and tells the Gamemaster each time the world loads to update the game
+  system, or to go back to 0.64.0. Players are told nothing there, and the app shows the campaign as
+  "Offline". (app and module, item 231)
+- **A world of another game system stays on module 0.64.0,** if its chat and fights came to the app:
+  by Foundry's own pages, a module that names a game system can be turned on in that one's worlds
+  alone. The address to install 0.64.0 from is in the module's README. (module, item 231)
+
+### Fixes
+
+- **The app's chat says Hit, Miss, Saved and Failed with Midi-QOL 14.7.** By its author's notes,
+  Midi-QOL now keeps whom an attack hit and who saved in its card's own data, and lets the old marks
+  on the card be read only until 14.8. The module read those marks alone: on such a card the chat no
+  longer said who saved, nor, where the card is of a kind of Midi-QOL's own, whom an attack hit. Now
+  it says both, of what players use in their own Foundry too, and goes on doing so once Foundry is
+  loaded again. With module 0.65.0 or newer. (module, item 225)
+- **No number of a roll that Midi-QOL hides reaches the app.** On cards made as those notes say, a
+  monster's attack was sent whole though "GM Attack Roll Display" was on "Hidden". And a blind roll
+  that players see in Foundry as "??" was sent with its number, since Midi-QOL 14.0, with module
+  0.64.0 on dnd5e 5 too: a game that stays there keeps it from the app with "Blind roll display" on
+  "Hidden". Now neither's formula, dice or total is sent. A save that Midi-QOL rolls for a creature
+  that no player owns is sent with what "Auto check Saves" shows players of it. And while "GM Attack
+  Roll Display" or "GM Damage Roll Display" hides something, what a Gamemaster's macro posts with an
+  attack, damage or a d20 of no known kind comes without its card's text, and without the numbers
+  that they hide, as nothing tells it from Midi-QOL's own. With module 0.65.0 or newer. (module,
+  item 225)
+- **An attack from the app comes to its damage with Midi-QOL 14.7, and no use holds up the next.**
+  With "Auto check if attack hits target" off, Midi-QOL from 14.7.1 on ends an attack without
+  waiting for its damage, by its notes, and the app then offered none. Now it does, rolled as
+  dnd5e's own. And a use whose saves are left to be checked by hand, or that Midi-QOL refuses or
+  calls off, could hold up the next one for up to five minutes. With module 0.65.0 or newer.
+  (module, item 225)
+- **An attack from the app is made with the ability that its sheet shows.** dnd5e 6 keeps on a
+  weapon the ability last picked in Foundry's attack window, and takes it from then on. So a dagger
+  once used there with the other of its two abilities was rolled at 1d20 + 2 from the app, though
+  the sheet says +3 and its damage is 1d4 + 3. Now it's 1d20 + 3, with Midi-QOL and without. With
+  module 0.65.0 or newer. (module, item 226)
+- **Special ammunition counts, and so does a save that halves the damage.** Without Midi-QOL, an
+  Arrow of Fire's 1d4, an Arrow +1's 1 and an Arrow of Slaying's 6d10 were missing from the damage
+  that the app offered and rolled; Foundry's damage card offered all of the damage rolled from the
+  app to a creature that had saved; and the chat didn't say "Half damage on a save". Now all of it
+  is as when Damage is pressed on the card in Foundry. And in Foundry, a feature's own roll and an
+  enchantment's card no longer name whoever the Gamemaster has targeted at that moment. With module
+  0.65.0 or newer. (module, item 219)
+- **A critical hit whose dice have a rule of their own can be changed like any other.** With Great
+  Weapon Fighting's 2d6min3, or Sorcerous Burst's d8 that's rolled again at each 8, a critical hit
+  was made of two parts, 2d6min3 + 2d6min3: a die more was shown and thrown differently, and another
+  size was refused. Now it's one, 4d6min3, and each change is taken. Dice of which some are kept or
+  dropped, such as 3d6kh2, still come as two. With module 0.65.0 or newer. (module, item 219)
+- **What dnd5e 6 keeps from players in its messages stays in Foundry.** The module sent the app a
+  message's own data, less only its armor classes and DCs, and dnd5e 6 keeps more in it: what every
+  creature regained as a day passed, hidden ones too, a description that the Gamemaster conceals,
+  and what Midi-QOL notes of each creature. No page of the app was sent that data, but its server
+  kept it until the chat was cleared. Now it's sent only with "GM-only details" on. And a day's
+  passing says what dnd5e says of it, such as "A new day has begun.", where the chat showed the dice
+  of what the creatures regained. With module 0.65.0 or newer. (module, item 227)
+- **The chat says what dnd5e 6's cards say.** The last of a character's death saves says how it
+  ended: "Death save · Regained 1 hit point", "Death save · Stable" or "Death save · Died". An item
+  with nothing to use, clicked in Foundry, says its description, unless the Gamemaster conceals it.
+  And an effect on the sheet names what it came from, such as "From Fire Burst", where it said "From
+  Save". With module 0.65.0 or newer. (app and module, item 228)
+- **The chat has no empty lines.** The card of a creature's turn, and the damage card that Midi-QOL
+  posts, came as a name and a time alone. They're left out now; only a picture with no words still
+  comes so. With any module. (app, item 228)
+- **However many saves wait to be answered, the sheet stays in reach.** A save that nobody answers
+  waits above the sheet for ten minutes, and on a small phone eight of them covered the sheet, and
+  with nine the newest was out of reach. Now they take at most half of the sheet's place, and scroll
+  there, the character's own first and their companions' after. With any module. (app)
+- **A druid comes back from Wild Shape as they should.** One whose beast dropped to 0 hit points in
+  a fight, with dnd5e's "Auto-Apply Downed" on "Always", came back Unconscious and could stay so
+  once healed; now healing wakes them. A level of exhaustion gained as a beast was lost where one
+  had been taken off by a right click before; now it counts. A save or a concentration check that
+  the game asked of them in one shape, and that they answered in the other, could be refused, or not
+  count on Foundry's card; now it's made, and counts, but for a check on a concentration begun as a
+  beast (item 236). And a druid of the Circle of the Moon has their circle's beasts, temporary hit
+  points and armor class again, as dnd5e 6.1 calls the circle by another name. With module 0.65.0 or
+  newer. (module, items 134 and 229)
+- **Each of two companions alike rolls its own initiative before a fight begins.** Of two wolves of
+  one player, the second's failed: "it was called off in the game". With module 0.65.0 or newer.
+  (module, item 230)
+- **The sheet leaves out what dnd5e's own does:** an item, a feature or a spell that an effect
+  hides, and Jump among the speeds. And ten of dnd5e's 717 creatures, all of them summons, have the
+  right armor class in the lists to choose from, where they were 1 to 5 off. With module 0.65.0 or
+  newer. (module, item 230)
+- **The campaign's Foundry settings leave out one that Midi-QOL no longer has,** "Replace dnd5e
+  activities with midi-qol equivalents", which had a dash. With module 0.65.0 or newer. (module,
+  item 225)
+
+### Maintenance
+
+- **The module's harness, batch 26.** Every run is on dnd5e 6.1.2: `test/pins.env` has one pin, and
+  the version, read from the checkout's own `system.json`, is said first. Before, 109 of the 148
+  runs were on 5.3.3, and a harness that never asked which dnd5e it was on ran on that one even
+  where the run was meant for 6 (item 209). The tests' messages are made by dnd5e's own
+  `ChatMessage5e` and data models, on a stand-in for Foundry's data fields, and a use's steps are
+  dnd5e's own code, where both were written by hand: of the 108 different runs, 56 failed once the
+  cards were true to 6.1.2 (item 186). A field that dnd5e's model has no place for, or changes,
+  fails the run. `old-dnd5e.mjs`, new, has the module say what it needs on 5.3.3 and 6.0.5, and work
+  on 6.1.0 (item 231). `midi-cards.mjs`, new, reads Midi-QOL's cards as two papers by its author
+  describe them, and the stand-in Midi-QOL is made after the same two (item 225). The other suites
+  gain cases for what the batch mends. dnd5e 5 isn't run any more: module 0.64.0 has its own runs at
+  its tag. In all, 61 harnesses and 112 runs, where there were 59 and 148. At the landing, on
+  547e99c, all 112 runs passed, 3,094 checks. (module)
+- **End-to-end checks, batch 26.** All of them are on dnd5e 6.1.2, which two suites in three had
+  never seen: the pin is the module's, no suite chooses another, and a pass says first which one
+  it's on. The 22 runs with `DND5E6=1` are gone, each the twin of one that stays, and so are the 48
+  with an older module, with `skew.sh` and `skew.conf`: 83 runs of the 64 suites, 63 plain and 20
+  with `MIDI=1`, where there were 153. What 11 suites left out on dnd5e 6 is run there now, and
+  without what can't be run any more the suites are some 2,000 lines shorter, of 55,800. Some 60
+  checks of 15 suites ask for what dnd5e 6 writes, such as a card's buttons in its message's own
+  data. Eight suites count otherwise: `results` 37, where it had 29, an attack and a save as dnd5e 6
+  posts them, and nothing of a message's own data sent; `prompts` 25, and 27 with `MIDI=1`, two more
+  each, what the chat says was asked, and ten asks on a phone 320 wide; `gmroll` 74, one more, how a
+  death save ended; `transfers` 83 and `givetake` 79, as their runs with `DND5E6=1` had, for a
+  coin's fractions; `effects` 39, one more, no condition among the effects; `links` 141 in both its
+  runs, two less, as under Powerful Critical a description's damage of a weapon that adds dice on
+  one offers no critical hit (item 233); and `notesoffline` 44, three less, as it began on module
+  0.33.0. At the landing, on a fresh build of 1e8eeee with the module at 547e99c, all 83 runs met
+  their counts, 5,863 checks, in 59 minutes on three lanes. And module 0.64.0 on dnd5e 5.3.3 still
+  has from this app what it had: v0.64.0's own suites, laid over the same build with that module,
+  met their counts in all 83 runs made of them. `e2e/README.md` says how. (app)
+- **Jest tests, batch 26.** No file is new. `table-view.test.ts` gains how a death save ended, and
+  the lines that say nothing; `dice-asks.test.ts` and `campaign-events.dice-asks.test.ts` have the
+  dice an item rolls later asked for under dnd5e 6; `prompt-banner.test.tsx` has the order in which
+  what the game asks is said; `campaign-card.test.tsx` has the new words on dishes, and
+  `connect-steps.test.tsx` those of the first step. In all, 489 suites and 13,551 tests, where batch
+  25 had 489 and 13,545, and 617 snapshots. (app)
+- **Docs, batch 26.** Its plan is in `docs/plans/batch-26/`: each part with what was tried, how a
+  world is moved and how it goes back, and what to check before and after. PROTOCOL.md has what
+  module 0.65.0 sends and takes otherwise. The module's README.md says how a world is moved to dnd5e
+  6, and its CLAUDE.md what the new scripts are for. This README.md says which module and dnd5e the
+  app is tried with, and its table of supported versions has a row for v0.65.0. ROADMAP.md gains a
+  v0.65 section with ten checks to make at the table, loses the items that the batch closes, and
+  gains two that it leaves, 232 and 233, and three from its reviews, 234 to 236. (app and module)
+
+## v0.64.0 — 2026-12-29
 
 ### Fixes
 

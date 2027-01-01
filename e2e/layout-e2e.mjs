@@ -91,7 +91,7 @@ const by = who => ({ speakerActor: who, speaker: { actor: who.id }, alias: who.n
 const DamageRoll = CONFIG.Dice.DamageRoll
 const die = (faces, values) => ({ expression: `${values.length}d${faces}`, faces, number: values.length, results: values.map(result => ({ result, active: true })) })
 const damage = (total, values) => Object.assign(new DamageRoll(), { formula: '2d8 + 4', total, dice: [die(8, values)], options: { type: 'piercing' } })
-const rolled = i => i % 4 === 0 ? { rolls: [damage(15, [6, 5])], flags: { dnd5e: { messageType: 'roll', roll: { type: 'damage' }, item: { id: 'axe', type: 'weapon' }, targets: [] } }, getAssociatedItem: () => ({ name: 'Axe', type: 'weapon' }) } : {}
+const rolled = i => i % 4 === 0 ? { rolls: [damage(15, [6, 5])], type: 'damage', system: { item: { id: 'axe', name: 'Axe', type: 'weapon' }, targets: [], origin: null }, getAssociatedItem: () => ({ name: 'Axe', type: 'weapon' }) } : {}
 for (let i = 1; i <= 40; i++) {
   const line = i % 3 === 0 ? 'A longer line of table talk, to wrap across the bubble on a narrow screen and fill it out.' : `Message ${i}`
   await Hooks.callAll('createChatMessage', message(`m${i}`, { ...by(i % 2 ? thorin : goblins[i % 11]), content: `<p>${line}</p>`, timestamp: Date.now() - (40 - i) * 60_000, ...rolled(i) }))

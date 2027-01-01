@@ -261,6 +261,10 @@ the log. As a world is updated to dnd5e 5.3, dnd5e itself gives the cards of old
 `usage` (`migrateMessageData`, its `module/migration.mjs`), so an old card could have answered for
 the ones made now.
 
+Changed on 2026-12-29: module 0.64.0 was tagged before the line's answer was written down here. The
+line reads dnd5e's own card, so it prints the same with 0.64.0 in Foundry, and if it prints anything
+else twice, 197 comes out again in a 0.64.1.
+
 **At the table,** with Midi-QOL on: cast the 2014 Sleep with a 2nd-level slot. A second or so later
 its chip says `5d8 + 2d8` and rolls seven d8, also once the Gamemaster's page is loaded again; after
 any other use, or a rest, it says `5d8`. Then the 2024 Mirror Image with three images and with two;

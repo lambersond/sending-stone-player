@@ -1,103 +1,94 @@
-// Players typing in what their own dice show (module 0.32.0 and the app, its contract §9.2), end to end,
-// in the world of world-030.mjs, with dnd5e 5.3.3's real dice classes or, with DND5E6=1, 6.0.5's. Alice
-// plays Thorin, his assigned Character in Foundry, with the Trusted role, which Make Manual Rolls is
-// given to by default; Bob plays Vex with the Player role, which it isn't. The campaign rolls, attacks
-// and asks in the app and allows players to enter their dice results, and Manual Dice is on: the hello
-// says Thorin's player may and Vex's may not, so Thorin's cog has the switch, Vex's and the
-// Gamemaster's page's don't. Turned on at 390, a 768 page follows. Then every roll Thorin makes with
-// his own dice asks for them, a box each, typed on the dialog's keypad: a Perception check (no dice
-// thrown, the toast at once, `typed: true` on the request and the keyboard badge on Foundry's card);
-// advantage and disadvantage from the menu, and from Modify Roll, the first box focused once it closes;
-// Elven Accuracy's third d20 on the rapier (a finesse weapon, Dexterity over Strength), two on the
-// greataxe; Modify Roll's +1d4 its own box, and the rapier's own magic d4 Foundry's; the rapier's damage after a hit,
-// a typed natural 20 asking for the game's doubled 2d8, its card 2d8 + 3 (under Midi-QOL's "Double
-// Rolled Damage" for the Gamemaster too), more dice and another die changing the boxes, maximum asking
-// for none; Fireball at two foes, its damage offered and waiting for a tap, eight boxes, the tap made
-// from the Combat tab at 390 and at 768, the dialog over the page and not in the hidden sheet, and
-// since v0.63 (item 190) at 390 from the line under its row, once cancelled from its toast; hit
-// dice, a d10's 0 typed as 10, and three of two sizes at once; Light's 1d4, a description's 1d100 typed
-// 00 and its damage as a critical, and its save link; a death save and initiative; a save the game asks
-// for, its time left shown. A d6 typed 7 says what a d6 shows, Done with a box empty says to type every
-// die; Escape cancels, posting nothing, the damage still offered; with Send to the table off, nothing
-// posted. Make Manual Rolls taken away, the switch goes within a poll and the next roll is thrown and
-// sent untyped, the choice kept; given back, it's on again. The dialog at 360×640, 390×844, 768×1024,
-// 1280×800 and 844×390 in both themes, and with 40 boxes at 390×844 and 844×390, scrolled, the keypad
-// and Done kept flush in view. Since module 0.33.0's feedback: no "Next die" on a single die's keypad
-// nor on the last box, back again on an earlier one; Enter on it, from the keyboard at 1280, focusing
-// the last box; and the keypad a row shorter with no gap at 390×844 (two dice, and 40 that scroll), the
-// compact one the same height with Delete four keys wide at 844×390. The Gamemaster's page throws its dice. MIDI=1: Midi-QOL's prompt, its
-// 5 s shown and closing the dialog by itself, and a prompt rolled in Foundry closing it; the rapier's
-// attack through Midi's workflow takes the three typed d20s. DND5E6=1: the check, Elven Accuracy,
-// damage (Modify damage and Maximum offered, as under 5.3.3), the use's damage and hit dice under dnd5e
-// 6.0.5's dice. SKEW=031 with MODULE=module-0.31.0: no switch for anyone, two d20s thrown for Elven
-// Accuracy, and a crafted `typed` taken (202) and stripped. Since module 0.42.0 (its contract §8.5),
-// the dice Thorin's effects add, as the module's harness has effects (fvtt/effects-core.mjs): the
-// Gamemaster applies Vex's Bless, from his concentration, and within a poll Thorin's sheet lists it as
-// "Bless", never Vex; Perception asks no die for it, a Dexterity save asks "Bless: +1d4" with Skip,
-// typed (the card's d4 the typed one, the tray's total the table's) or skipped (the game's, said in the
-// total), then typed in again; Grukk, a goblin shaman, adds Bane, "Bane: −1d4", Grukk named nowhere in
-// the dialog; Bane alone, a lone −1d4; the rapier's Bless; Athletic Guidance on Athletics, not
-// Acrobatics; at 1280 from the keyboard, Skip to the next box, Next die past a skipped die, Enter on
-// the last box shown as Done; at 390×844, 360×640 and 844×390 the rapier's three d20s, Bless and Bane,
-// Skip and Type it in 44 px tall on a phone and clear of the keypad once focused, beside the dice in
-// the compact layout; dnd5e's concentration card asking a die only concentration adds. Rerolls at the
-// table: the greatsword's 2d6r<=2 typed 1 and 5 stands, without r<=2, the dialog's note said and the
-// tray's total at once; a Halfling's typed 1 stands; an exploding 1d6x, no note, its die more (since
-// module 0.44.0 asked under dnd5e 5, its dialog opening by itself, typed, the tray meanwhile "Waiting
-// for your dice…", then the die typed "Added to its roll at the table"; Foundry's under dnd5e 6) and
-// the game's total on the formula's line in the tray;
-// screenshots to shots-042. MIDI=1 also: Midi's save asks Bless's die, and Midi's
-// concentration check, made with dnd5e's, asks the die only a concentration check adds too, its total
-// the game's. DND5E6=1: no effect's die, rerolls kept.
+// Players typing in what their own dice show (module 0.32.0 and the app, its contract §9.2), end to
+// end, in the world of world-030.mjs. Alice plays Thorin, his assigned Character in Foundry, with
+// the Trusted role, which Make Manual Rolls is given to by default; Bob plays Vex with the Player
+// role, which it isn't. The campaign rolls, attacks and asks in the app and allows players to enter
+// their dice results, and Manual Dice is on: the hello says Thorin's player may and Vex's may not,
+// so Thorin's cog has the switch, Vex's and the Gamemaster's page's don't. Turned on at 390, a 768
+// page follows. Then every roll Thorin makes with his own dice asks for them, a box each, typed on
+// the dialog's keypad: a Perception check (no dice thrown, the toast at once, `typed: true` on the
+// request and the keyboard badge on Foundry's card); advantage and disadvantage from the menu, and
+// from Modify Roll, the first box focused once it closes; Elven Accuracy's third d20 on the rapier
+// (a finesse weapon, Dexterity over Strength), two on the greataxe; Modify Roll's +1d4 its own box,
+// and the rapier's own magic d4 Foundry's; the rapier's damage after a hit, a typed natural 20
+// asking for the game's doubled 2d8, its card 2d8 + 3 (under Midi-QOL's "Double Rolled Damage" for
+// the Gamemaster too), more dice and another die changing the boxes, maximum asking for none;
+// Fireball at two foes, its damage offered and waiting for a tap, eight boxes, the tap made from
+// the Combat tab at 390 and at 768, the dialog over the page and not in the hidden sheet, and since
+// v0.63 (item 190) at 390 from the line under its row, once cancelled from its toast; hit dice, a
+// d10's 0 typed as 10, and three of two sizes at once; Light's 1d4, a description's 1d100 typed 00
+// and its damage as a critical, and its save link; a death save and initiative; a save the game
+// asks for, its time left shown. A d6 typed 7 says what a d6 shows, Done with a box empty says to
+// type every die; Escape cancels, posting nothing, the damage still offered; with Send to the table
+// off, nothing posted. Make Manual Rolls taken away, the switch goes within a poll and the next
+// roll is thrown and sent untyped, the choice kept; given back, it's on again. The dialog at
+// 360×640, 390×844, 768×1024, 1280×800 and 844×390 in both themes, and with 40 boxes at 390×844 and
+// 844×390, scrolled, the keypad and Done kept flush in view. Since module 0.33.0's feedback: no
+// "Next die" on a single die's keypad nor on the last box, back again on an earlier one; Enter on
+// it, from the keyboard at 1280, focusing the last box; and the keypad a row shorter with no gap at
+// 390×844 (two dice, and 40 that scroll), the compact one the same height with Delete four keys
+// wide at 844×390. The Gamemaster's page throws its dice. MIDI=1: Midi-QOL's prompt, its 5 s shown
+// and closing the dialog by itself, and a prompt rolled in Foundry closing it; the rapier's attack
+// through Midi's workflow takes the three typed d20s. Since module 0.42.0 (its contract §8.5), the
+// dice Thorin's effects add, as the module's harness has effects (fvtt/effects-core.mjs): the
+// Gamemaster applies Vex's Bless, from his concentration, and within a poll Thorin's sheet lists it
+// as "Bless", never Vex; Perception asks no die for it, a Dexterity save asks "Bless: +1d4" with
+// Skip, typed (the card's d4 the typed one, the tray's total the table's) or skipped (the game's,
+// said in the total), then typed in again; Grukk, a goblin shaman, adds Bane, "Bane: −1d4", Grukk
+// named nowhere in the dialog; Bane alone, a lone −1d4; the rapier's Bless; Athletic Guidance on
+// Athletics, not Acrobatics; at 1280 from the keyboard, Skip to the next box, Next die past a
+// skipped die, Enter on the last box shown as Done; at 390×844, 360×640 and 844×390 the rapier's
+// three d20s, Bless and Bane, Skip and Type it in 44 px tall on a phone and clear of the keypad
+// once focused, beside the dice in the compact layout; dnd5e's concentration card asking a die only
+// concentration adds. Rerolls at the table: the greatsword's 2d6r<=2 typed 1 and 5 stands, without
+// r<=2, the dialog's note said and the tray's total at once; a Halfling's typed 1 stands; an
+// exploding 1d6x, no note, its die more (since module 0.44.0 asked, its dialog opening by itself,
+// typed, the tray meanwhile "Waiting for your dice…", then the die typed "Added to its roll at the
+// table") and the game's total on the formula's line in the tray; screenshots to shots-042. MIDI=1
+// also: Midi's save asks Bless's die, and Midi's concentration check, made with dnd5e's, asks the
+// die only a concentration check adds too, its total the game's.
 // Since app 0.42.1 (round 0.42.1 §7.4): Elven Accuracy's third d20 on a line of its own, "Elven
-// Accuracy: third d20", after the two of "d20, advantage", with Skip where the roll goes to the game:
-// typed, the card's d20s the three typed; skipped, "The game rolls Elven Accuracy’s d20." and the total
-// "not counting" it, Type it in bringing its box back, two d20s sent and the card's third Foundry's,
-// the tray's table total the card's; no Skip with Send to the table off; at 390×844, 360×640 and
-// 844×390 its Skip and Type it in beside Bless's and Bane's. Since module 0.42.1, step 5c: Vex, a
-// level 4 bard, has the 2024 Bardic Inspiration, its Inspired effect and a d6 on his scale; the
-// Gamemaster applies Inspired to Thorin, and within a poll his sheet offers "Bardic Inspiration", a d6,
-// on every kind but initiative. A Strength save asks no die for it, but has the offer's row in the
-// dialog's sticky block, "Add it if your Gamemaster says the roll fails." and Add, left out: Done
-// sends nothing more, and nothing is spent. At 1280 from the keyboard: the typed d20 moves focus to
-// Add, Enter adds its d6 box last among the dice, Leave out and Add again, the d6 typed, Done: sent as
-// one of the roll's extras, the card's d6 the typed one, the tray's "Bardic Inspiration +1d6 (5)";
-// once made, Inspired removed from the app, its line logged beneath the save, which stays the latest,
-// and nothing offered after. The rapier's hit keeps Roll damage with Inspired removed beneath it. With
-// the campaign's effects switch off, "Ask your Gamemaster to remove Inspired.", nothing sent, and the
-// spent die not offered again on that page. As toasts, the save's toast says its die whole and the
-// spent line, and Inspired's toast pops. Vex's scale a d8, a world-time tick re-sends Thorin, and the
-// offer is a d8. MIDI=1: Midi-QOL's save prompt asks Bless's die but offers nothing. At 390×844 and
-// 360×640, Add in view in the sticky block with focus in the first box, 44 px tall, that box whole
-// above the block, its d6 box above the keypad once tapped; at 844×390 (round 0.42.1's review) the
-// offer's row in a sticky block at the foot of the dice column, Add, Done and the first box whole in
-// view, Add's d6 box above that row. Screenshots to shots-0421. DND5E6=1: no offer. SKEW=041: the Elven line with
-// Skip, two d20s sent and the card's third Foundry's, and no offer.
-// SKEW=041 with MODULE=module-0.41.0: no effect's die asked, a crafted effectDice and rerolls taken
-// (202) and stripped, and the greatsword's typed 1 rerolled by Foundry, the tray waiting for the
-// game's total. SKEW=042 with MODULE=module-0.42.0, from before 0.42.1: Bless's d4 among Thorin's
-// effectDice, asked and typed, the card's d4 the typed one; the greatsword's typed 1 kept, as rerolled
-// at the table; and Vex's Inspired on Thorin offering nothing. Synthetic characters only. Run with
-// --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// Accuracy: third d20", after the two of "d20, advantage", with Skip where the roll goes to the
+// game: typed, the card's d20s the three typed; skipped, "The game rolls Elven Accuracy’s d20." and
+// the total "not counting" it, Type it in bringing its box back, two d20s sent and the card's third
+// Foundry's, the tray's table total the card's; no Skip with Send to the table off; at 390×844,
+// 360×640 and 844×390 its Skip and Type it in beside Bless's and Bane's. Since module 0.42.1, step
+// 5c: Vex, a level 4 bard, has the 2024 Bardic Inspiration, its Inspired effect and a d6 on his
+// scale; the Gamemaster applies Inspired to Thorin, and within a poll his sheet offers "Bardic
+// Inspiration", a d6, on every kind but initiative. A Strength save asks no die for it, but has the
+// offer's row in the dialog's sticky block, "Add it if your Gamemaster says the roll fails." and
+// Add, left out: Done sends nothing more, and nothing is spent. At 1280 from the keyboard: the
+// typed d20 moves focus to Add, Enter adds its d6 box last among the dice, Leave out and Add again,
+// the d6 typed, Done: sent as one of the roll's extras, the card's d6 the typed one, the tray's
+// "Bardic Inspiration +1d6 (5)"; once made, Inspired removed from the app, its line logged beneath
+// the save, which stays the latest, and nothing offered after. The rapier's hit keeps Roll damage
+// with Inspired removed beneath it. With the campaign's effects switch off, "Ask your Gamemaster to
+// remove Inspired.", nothing sent, and the spent die not offered again on that page. As toasts, the
+// save's toast says its die whole and the spent line, and Inspired's toast pops. Vex's scale a d8,
+// a world-time tick re-sends Thorin, and the offer is a d8. MIDI=1: Midi-QOL's save prompt asks
+// Bless's die but offers nothing. At 390×844 and 360×640, Add in view in the sticky block with
+// focus in the first box, 44 px tall, that box whole above the block, its d6 box above the keypad
+// once tapped; at 844×390 (round 0.42.1's review) the offer's row in a sticky block at the foot of
+// the dice column, Add, Done and the first box whole in view, Add's d6 box above that row.
+// Screenshots to shots-0421. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs
+// --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { mkdirSync, readFileSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
 import {
-  BOB, DND5E6, MIDI, MODULE, SHOTS, SHOTS_033, SHOTS_042, SKEW031, SKEW041, SKEW042, VARIANT, W, actors, browse, call, capital, character, check, faces, finish, foundryWorld,
-  launch, manualDice, midiCritical, newCampaign, note, npc, part, posted, postsOf, same, sameJson, setPermissions, settings, settled, shoot,
-  shootBoth, sideways, sql, startModule, theme, until, wait,
+  BOB, MIDI, MODULE, SHOTS, SHOTS_033, SHOTS_042, VARIANT, W, actors, browse, call, capital, character, check,
+  faces, finish, foundryWorld, launch, manualDice, midiCritical, newCampaign, note, npc, part, posted, postsOf, same,
+  sameJson, setPermissions, settings, settled, shoot, shootBoth, sideways, sql, startModule, theme, until, wait,
 } from './world-030.mjs'
 import { combat, combatant, user } from './fvtt/stub.mjs'
 
 const GAME = 'https://dice-hollow.forge-vtt.com'
 const SECRET = 'dice-hollow-typed-32'
 const TITLE = 'Dice Hollow'
-const NEW = !SKEW031
 /** Round 0.42.1's pictures, beside the others, whatever folder a run's SHOTS is. */
 const SHOTS_0421 = SHOTS && `${SHOTS.replace(/\/[^/]*\/?$/, '')}/shots-0421`
 if (SHOTS_0421) mkdirSync(SHOTS_0421, { recursive: true })
 await launch(GAME)
 const { id: A, invite } = await newCampaign({ title: TITLE, address: 'dice-hollow.forge-vtt.com', secret: SECRET })
-await foundryWorld({ dice6: DND5E6 })
+await foundryWorld()
 manualDice('active')
 // Thorin's player is Trusted, whom Make Manual Rolls is given to out of the box; Vex's a Player.
 game.users.get('alice').role = 2
@@ -105,7 +96,7 @@ game.users.get('bob').role = 1
 
 // ---- The world ----
 const hits = (formula, type) => ({ formula, damageType: type, label: `${formula} ${capital(type)}` })
-// dnd5e 5.3.3's enriched links, as fvtt/texts.mjs and links-e2e.mjs have them: an inline roll, a
+// dnd5e's enriched links, as fvtt/texts.mjs and links-e2e.mjs have them: an inline roll, a
 // damage link and a save link.
 const ICON = '<i class="fa-solid fa-dice-d20" inert=""></i>'
 const wrap = html => `<enriched-content data-enricher-id="dnd5e-enricher">${html}</enriched-content>`
@@ -177,11 +168,14 @@ CONFIG.DND5E.skills.acr = { label: 'Acrobatics', ability: 'dex' }
 Object.assign(thorin.system.skills.ath, { total: 4, passive: 14 })
 Object.assign(thorin.system.skills.acr, { total: 6, passive: 16 })
 thorin.system.attributes.init.total = 3
-// dnd5e 5.3.3 and 6.0.5 give Elven Accuracy to attacks alone (attack.mjs:97-98, d20-roll.mjs:53):
+// dnd5e gives Elven Accuracy to attacks alone (attack.mjs, d20-roll.mjs):
 // the stand-in's skill and tool checks pass the flag on as well, so they're told it isn't theirs.
 for (const method of ['rollSkill', 'rollToolCheck']) {
   const roll = thorin[method].bind(thorin)
-  thorin[method] = (config = {}, ...rest) => roll({ elvenAccuracy: false, ...config }, ...rest)
+  thorin[method] = (config = {}, ...rest) => {
+    const [first, ...others] = config.rolls ?? []
+    return roll({ ...config, rolls: [{ ...first, options: { elvenAccuracy: false, ...first?.options } }, ...others] }, ...rest)
+  }
 }
 // His classes, as dnd5e lists them among his items' types, for his hit dice.
 {
@@ -227,14 +221,14 @@ const grukkBane = concentrating(grukk, 'grukkBane', 'Bane')
 // his sheet, adds a d4 to his concentration checks alone.
 const ATTACK_KINDS = ['mwak', 'rwak', 'msak', 'rsak']
 const change = (key, value) => ({ key: `system.${key}`, type: 'add', value, phase: 'initial' })
-const SAVES_AND_ATTACKS = ['bonuses.abilities.save', ...ATTACK_KINDS.map(kind => `bonuses.${kind}.attack`)]
+const SAVES_AND_ATTACKS = ['rolls.ability.save.bonus', ...ATTACK_KINDS.map(kind => `rolls.attack.${kind}.bonus`)]
 const fromSpell = (id, name, concentration, changes) => ({
   _id: id, name, origin: concentration.uuid, duration: { rounds: 10, value: 10, units: 'rounds', remaining: 10 }, system: { changes },
 })
 const BLESSED = fromSpell('thorinBlessed', 'Blessed', vexBless, SAVES_AND_ATTACKS.map(key => change(key, '1d4')))
 const BANED = fromSpell('thorinBane', 'Bane', grukkBane, SAVES_AND_ATTACKS.map(key => change(key, '-1d4')))
-const GUIDED = fromSpell('thorinGuidance', 'Athletic Guidance', vexGuidance, [change('skills.ath.bonuses.check', '1d4')])
-const STEADY = { _id: 'thorinSteady', name: 'Steady Mind', system: { changes: [change('attributes.concentration.bonuses.save', '1d4')] } }
+const GUIDED = fromSpell('thorinGuidance', 'Athletic Guidance', vexGuidance, [change('skills.ath.roll.bonus', '1d4')])
+const STEADY = { _id: 'thorinSteady', name: 'Steady Mind', system: { changes: [change('attributes.concentration.roll.bonus', '1d4')] } }
 // Round 0.42.1 §7.4: Vex, a level 4 bard, with the 2024 Bardic Inspiration as dnd5e's compendium
 // has it (PK classes24/bard/class-features/bardic-inspiration.yml): the feature by its identifier,
 // for the 2024 rules; its Inspire effect, Inspired, with no change and not transferred; and the
@@ -254,11 +248,11 @@ const inspiring = () => ({
   _id: `thorinInspired${++inspirations}`, name: 'Inspired', origin: vexInspiredSource.uuid, duration: { seconds: 3600 }, system: { changes: [] },
 })
 const ROUND_EFFECTS = [BLESSED, BANED, GUIDED, STEADY, { name: 'Inspired' }].map(effect => effect.name)
-const EFFECT_FIELDS = [...SAVES_AND_ATTACKS, 'skills.ath.bonuses.check', 'attributes.concentration.bonuses.save']
+const EFFECT_FIELDS = [...SAVES_AND_ATTACKS, 'skills.ath.roll.bonus', 'attributes.concentration.roll.bonus']
 /**
  * Thorin's fields as dnd5e prepares them from his effects, which the stand-in doesn't apply: each
- * field's ADDs in the effects' order, Bless's and Bane's "1d4 - 1d4", Bane's alone "-1d4" (D5
- * data/fields/formula-field.mjs:63-68).
+ * field's ADDs in the effects' order, Bless's and Bane's "1d4 - 1d4", Bane's alone "-1d4"
+ * (data/fields/formula-field.mjs).
  */
 function prepareThorin() {
   const fields = {}
@@ -356,10 +350,10 @@ const roster = () => JSON.parse(sql(`select characters::text from campaign where
 const stored = () => sql(`select "manualDice" from "character" where id = 'sheet-thorin'`)
 
 part('1. the gate')
-check(same(hello().data.characters.map(c => [c.id, c.manualDice]), NEW ? [['thorin', true], ['vex', false]] : [['thorin', false], ['vex', false]])
+check(same(hello().data.characters.map(c => [c.id, c.manualDice]), [['thorin', true], ['vex', false]])
   && hello().data.features.rolls.manualDice === true,
-  `the hello says ${NEW ? "Thorin's player may enter his dice results, Vex's may not" : 'no one may, as module 0.31.0 says of everyone'} (${JSON.stringify(hello().data.characters.map(c => [c.id, c.manualDice]))})`)
-await until(() => same(roster(), NEW ? [['thorin', true], ['vex', false]] : [['thorin', false], ['vex', false]]), 'the roster as the hello says', 15_000)
+  `the hello says Thorin's player may enter his dice results, Vex's may not (${JSON.stringify(hello().data.characters.map(c => [c.id, c.manualDice]))})`)
+await until(() => same(roster(), [['thorin', true], ['vex', false]]), 'the roster as the hello says', 15_000)
 
 // ---- Alice plays Thorin; Bob, Vex ----
 sql(`insert into "character" (id, name, "gameUrl", "campaignTitle", "campaignId", "actorId", "userId", "updatedAt")
@@ -407,9 +401,9 @@ watchPosts(alice)
 {
   const { manual: aliceSwitch } = await cog(alice)
   const { manual: bobSwitch } = await cog(bob)
-  if (NEW) await aliceSwitch.waitFor({ timeout: 15_000 })
-  check((await aliceSwitch.count()) === (NEW ? 1 : 0) && (await bobSwitch.count()) === 0,
-    NEW ? "Thorin's cog has the switch, and Vex's, whose player may not, doesn't" : "with module 0.31.0, neither Thorin's cog nor Vex's has it")
+  await aliceSwitch.waitFor({ timeout: 15_000 })
+  check((await aliceSwitch.count()) === 1 && (await bobSwitch.count()) === 0,
+    "Thorin's cog has the switch, and Vex's, whose player may not, doesn't")
   await closeCog(bob)
 }
 const gmPage = await browse({ width: 390, height: 844, path: `/campaigns/${A}/characters/thorin` })
@@ -815,38 +809,6 @@ async function effectsSwitch(on) {
   await wait(7_000)
 }
 
-if (SKEW031) {
-  // =================================================================================================
-  // Module 0.31.0: no gate, so no one types; three d20s are never sent, and `typed` is stripped
-  // =================================================================================================
-  part('21. module 0.31.0')
-  await setPermissions([1, 2, 3, 4])
-  await wait(4000)
-  const { manual } = await cog(alice)
-  check(await manual.count() === 0 && same(roster(), [['thorin', false], ['vex', false]]), 'given Make Manual Rolls by every role, the app still shows no switch, as the module never says he may')
-  await closeCog(alice)
-  await alice.tab('Actions')
-  await panel(alice).getByRole('button', { name: 'Rapier attack, +6' }).click({ button: 'right' })
-  const menu = alice.page.getByRole('menu')
-  await menu.waitFor()
-  const before = { requests: requests(), posts: sentBy.get(alice).length }
-  await menu.getByRole('menuitem', { name: 'Roll with advantage' }).click()
-  const picker = alice.page.getByRole('dialog', { name: 'Rapier attack' })
-  await picker.waitFor()
-  await picker.getByRole('button', { name: /^Goblin/ }).click()
-  await until(() => requests() > before.requests, 'the attack to be sent')
-  const attack = rollRow()
-  await until(() => settledRow(rollRow(attack.id)), 'the attack to be made', 30_000)
-  check(attack.payload.dice[0].faces === 20 && attack.payload.dice[0].results.length === 2 && !('typed' in attack.payload) && await entryOf(alice).count() === 0,
-    `the rapier with advantage throws two of the app's d20s, Elven Accuracy's third Foundry's, no dialog and nothing typed (${JSON.stringify(attack.payload.dice)})`)
-  const crafted = await call(alice.page, '/api/characters/sheet-thorin/rolls', { method: 'POST', body: { kind: 'skill', key: 'prc', mode: 0, explicit: false, extras: [], dice: [{ faces: 20, results: [12] }], typed: true } })
-  await until(() => settledRow(rollRow()), 'the crafted roll to be made', 30_000)
-  const kept = rollRow()
-  check(crafted.status === 202 && !('typed' in kept.payload) && kept.status === 'done',
-    `a crafted check with typed: true is taken (${crafted.status}), and stored without it (${JSON.stringify(kept.payload)})`)
-  await finish()
-}
-
 // =================================================================================================
 // 2. Turned on
 // =================================================================================================
@@ -869,170 +831,6 @@ await tabletSwitch.waitFor({ timeout: 15_000 })
   check(await tabletSwitch.isChecked(), `her 768 page shows it on within a poll (${((Date.now() - at) / 1000).toFixed(1)} s)`)
   await closeCog(alice)
   await closeCog(tablet)
-}
-
-if (SKEW041) {
-  // =================================================================================================
-  // Module 0.41.0: no effect's die asked, no rerolls kept, a crafted effectDice and rerolls stripped
-  // =================================================================================================
-  part('22. module 0.41.0')
-  await resultsAs(alice, 'Banner')
-  const blessed = await putOn(BLESSED)
-  await sheetWith([alice], ['Blessed'])
-  {
-    const rolls = hello().data.features.rolls
-    check(storedDice() === null && !('effectDice' in rolls) && !('keptRerolls' in rolls) && !rollFeatures().includes('effectDice') && !rollFeatures().includes('keptRerolls'),
-      `Bless applied, module 0.41.0 lists no effectDice on Thorin's sheet, its hello says neither effectDice nor keptRerolls, and the app keeps neither (${JSON.stringify(Object.keys(rolls))}; ${rollFeatures().join(',')})`)
-  }
-  await alice.tab('Character')
-  faces.push(2)
-  let entry = await asked(alice, () => dexSave(alice).click(), 'a Dexterity save, Blessed, with module 0.41.0')
-  check(same(await groupsOf(entry.dialog), [{ name: 'd20', boxes: ['d20'] }]) && await entry.dialog.getByRole('button', { name: /^Skip / }).count() === 0,
-    `a Dexterity save asks only its d20: no line for Bless, no Skip (${JSON.stringify(await groupsOf(entry.dialog))})`)
-  await keys(entry.dialog, '1', '2')
-  let made = await done(alice, entry)
-  check(!('effectDice' in (made.body ?? {})) && !('rerolls' in (made.body ?? {})) && !('effectDice' in made.request.payload) && same(d4sOf(made.message?.rolls[0]), [[2]]) && faces.length === 0,
-    `sent with neither effectDice nor rerolls (${JSON.stringify(made.body)}), Bless's d4 Foundry's, 2 (${made.message?.rolls[0]?.formula})`)
-  await paced()
-  const crafted = await call(alice.page, '/api/characters/sheet-thorin/rolls', {
-    method: 'POST',
-    body: { kind: 'save', key: 'dex', mode: 0, explicit: false, extras: [], dice: [{ faces: 20, results: [12] }], typed: true, rerolls: 'kept', effectDice: [{ faces: 4, sign: 1, results: [3] }] },
-  })
-  await until(() => settledRow(rollRow()), 'the crafted save to be made', 30_000)
-  {
-    const kept = rollRow()
-    const has = key => sql(`select (payload ? '${key}')::text from roll_request where id = '${kept.id}'`)
-    check(crafted.status === 202 && kept.payload.typed === true && has('effectDice') === 'false' && has('rerolls') === 'false' && kept.status === 'done',
-      `a crafted typed save with effectDice and rerolls kept is taken (${crafted.status}), and stored typed without either, module 0.41.0 taking neither (${JSON.stringify(kept.payload)})`)
-  }
-  await takeOff(blessed)
-  await sheetWith([alice], [])
-  // The greatsword's 2d6r<=2 typed 1 and 5: no rerolls sent, so Foundry rerolls the 1, as before 0.42.0.
-  await alice.tab('Actions')
-  const greatsword = panel(alice).getByRole('button', { name: 'Greatsword attack, +4' })
-  const picker = alice.page.getByRole('dialog', { name: 'Greatsword attack' })
-  entry = await asked(alice, async () => {
-    await greatsword.click()
-    await picker.waitFor()
-    await picker.getByRole('button', { name: /^Goblin/ }).click()
-  }, 'the greatsword')
-  await keys(entry.dialog, '1', '5')
-  await done(alice, entry)
-  await tray(alice).getByRole('button', { name: 'Roll damage' }).waitFor({ timeout: 30_000 })
-  entry = await asked(alice, () => tray(alice).getByRole('button', { name: 'Roll damage' }).click(), "the greatsword's damage")
-  const note = await entry.dialog.getByText(REROLL_NOTE).count()
-  await keys(entry.dialog, '1', '5')
-  faces.push(4)
-  made = await done(alice, entry)
-  const roll = MIDI ? W.midi.made.at(-1)?.damageRolls?.[0] : made.message?.rolls[0]
-  await until(async () => (await trayLatest(alice)).total === String(roll?.total), "the tray to show the game's total", 20_000).catch(() => {})
-  const later = await trayMade(alice)
-  check(note === 0 && made.request.payload.typed === true && !('rerolls' in made.request.payload) && !('rerolls' in (made.body ?? {}))
-    && same(roll?.dice[0].results.filter(r => r.rerolled).map(r => r.result), [1]) && roll.formula.includes('r<=2') && roll.total === 10 && faces.length === 0
-    && later.total === '10' && atTable(later) === '10',
-    `with module 0.41.0 the greatsword's damage has no note, is sent typed without rerolls, Foundry rerolls the typed 1 (a 4: ${roll?.formula} = ${roll?.total}), and the tray shows the game's total once made (${JSON.stringify(later)})`)
-  // Round 0.42.1 §7.4: Elven Accuracy's third d20 on its own line, with Skip, against module 0.41.0,
-  // which throws the third itself where two are sent, as every module from 0.32.0 does.
-  const rapierPicker = alice.page.getByRole('dialog', { name: 'Rapier attack' })
-  // The third d20, Foundry's: 19; then the rapier's own magic d4: 3.
-  faces.push(19, 3)
-  entry = await asked(alice, async () => {
-    await fromMenu(alice, panel(alice).getByRole('button', { name: 'Rapier attack, +6' }), 'Roll with advantage')
-    await rapierPicker.waitFor()
-    await rapierPicker.getByRole('button', { name: /^Goblin/ }).click()
-  }, 'the rapier with advantage, with module 0.41.0')
-  check(same(await groupsOf(entry.dialog), ELVEN_GROUPS) && await skipElven(entry.dialog).isVisible(),
-    `with module 0.41.0, the rapier with advantage asks "d20, advantage" and "Elven Accuracy: third d20", with "Skip Elven Accuracy’s d20" (${JSON.stringify(await groupsOf(entry.dialog))})`)
-  await skipElven(entry.dialog).click()
-  await keys(entry.dialog, '3', '1', '8')
-  made = await done(alice, entry)
-  {
-    const roll = MIDI ? W.midi.made.at(-1)?.attackRoll : made.message?.rolls[0]
-    check(same(made.request.payload.dice[0].results, [3, 18]) && made.request.payload.typed === true && same(d20sOf(roll), [3, 18, 19]) && roll.dice[0].total === 19 && faces.length === 0,
-      `Elven Accuracy's d20 skipped: sent as two d20s, [3, 18], and module 0.41.0's card has three, Foundry's 19 the third and kept (${roll?.formula} = ${roll?.total})`)
-  }
-  // And Inspired on Thorin: module 0.41.0 lists no effectDice, so nothing is offered.
-  const inspired = await putOn(inspiring())
-  await sheetWith([alice], ['Inspired'])
-  await alice.tab('Character')
-  entry = await asked(alice, () => strSave(alice).click(), 'a Strength save, Inspired, with module 0.41.0')
-  {
-    const look = await offerLook(entry.dialog)
-    check(storedDice() === null && look === null && await entry.dialog.getByText(OFFER_LINE).count() === 0 && same(await groupsOf(entry.dialog), [{ name: 'd20', boxes: ['d20'] }]),
-      `Vex's Inspired on Thorin, module 0.41.0's sheet lists no effectDice, and a Strength save offers nothing: no Add, no "${OFFER_LINE}" (${JSON.stringify(look)})`)
-  }
-  await entry.dialog.getByRole('button', { name: 'Cancel' }).click()
-  await entry.dialog.waitFor({ state: 'hidden' })
-  await takeOff(inspired)
-  await finish()
-}
-
-if (SKEW042) {
-  // =================================================================================================
-  // Module 0.42.0: the dice effects add asked and typed, rerolls kept; no Bardic Inspiration offered
-  // =================================================================================================
-  part('23. module 0.42.0')
-  await resultsAs(alice, 'Banner')
-  const blessed = await putOn(BLESSED)
-  await sheetWith([alice], ['Blessed'])
-  {
-    const rolls = hello().data.features.rolls
-    check(sameJson(storedDice(), [{ name: 'Bless', effect: 'thorinBlessed', faces: 4, count: 1, sign: 1, on: ['attack', 'save', 'death', 'concentration'] }])
-      && rolls.effectDice === true && rolls.keptRerolls === true && rollFeatures().includes('effectDice') && rollFeatures().includes('keptRerolls'),
-      `Bless applied, module 0.42.0 lists Bless's d4 among Thorin's effectDice, its hello says effectDice and keptRerolls, and the app keeps both (${JSON.stringify(storedDice())}; ${rollFeatures().join(',')})`)
-  }
-  await alice.tab('Character')
-  let entry = await asked(alice, () => dexSave(alice).click(), 'a Dexterity save, Blessed, with module 0.42.0')
-  {
-    const groups = await groupsOf(entry.dialog)
-    check(same(groups, [{ name: 'd20', boxes: ['d20'] }, { name: 'Bless: +1d4', boxes: ['d4'] }]), `a Dexterity save asks its d20 and "Bless: +1d4" (${JSON.stringify(groups)})`)
-  }
-  await keys(entry.dialog, '1', '2', '3')
-  let made = await done(alice, entry)
-  {
-    const roll = made.message?.rolls[0]
-    check(sameJson(made.request.payload.effectDice, [{ faces: 4, sign: 1, results: [3] }]) && same(made.request.payload.dice, [{ faces: 20, results: [12] }])
-      && same(d4sOf(roll), [[3]]) && roll.total === 18,
-      `typed 12 and 3: sent with Bless's d4 as effectDice, and module 0.42.0's card has the typed 3, 18 (${roll?.formula} = ${roll?.total})`)
-  }
-  await takeOff(blessed)
-  await sheetWith([alice], [])
-  // The greatsword's 2d6r<=2 typed 1 and 5: rerolls kept, so the 1 stands, as rerolled at the table.
-  await alice.tab('Actions')
-  const greatsword = panel(alice).getByRole('button', { name: 'Greatsword attack, +4' })
-  const picker = alice.page.getByRole('dialog', { name: 'Greatsword attack' })
-  entry = await asked(alice, async () => {
-    await greatsword.click()
-    await picker.waitFor()
-    await picker.getByRole('button', { name: /^Goblin/ }).click()
-  }, 'the greatsword')
-  await keys(entry.dialog, '1', '5')
-  await done(alice, entry)
-  await tray(alice).getByRole('button', { name: 'Roll damage' }).waitFor({ timeout: 30_000 })
-  entry = await asked(alice, () => tray(alice).getByRole('button', { name: 'Roll damage' }).click(), "the greatsword's damage")
-  const note = await entry.dialog.getByText(REROLL_NOTE, { exact: true }).isVisible()
-  await keys(entry.dialog, '1', '5')
-  made = await done(alice, entry)
-  {
-    const roll = made.message?.rolls[0]
-    check(note && made.request.payload.typed === true && made.request.payload.rerolls === 'kept' && same(made.request.payload.dice, [{ faces: 6, results: [1, 5] }])
-      && same(roll?.dice[0].results.map(r => [r.result, r.active !== false, r.rerolled === true]), [[1, true, false], [5, true, false]]) && !roll.formula.includes('r<=2') && roll.total === 7,
-      `the greatsword's damage says "${REROLL_NOTE}", is sent with rerolls "kept", and module 0.42.0's card has the 1 and the 5, neither rerolled, without r<=2 (${roll?.formula} = ${roll?.total})`)
-  }
-  // And Inspired on Thorin: module 0.42.0 offers no die, so nothing is offered.
-  const inspired = await putOn(inspiring())
-  await sheetWith([alice], ['Inspired'])
-  await alice.tab('Character')
-  entry = await asked(alice, () => strSave(alice).click(), 'a Strength save, Inspired, with module 0.42.0')
-  {
-    const look = await offerLook(entry.dialog)
-    check(storedDice() === null && look === null && await entry.dialog.getByText(OFFER_LINE).count() === 0 && same(await groupsOf(entry.dialog), [{ name: 'd20', boxes: ['d20'] }]),
-      `Vex's Inspired on Thorin, module 0.42.0's sheet offers no die, and a Strength save offers nothing: no Add, no "${OFFER_LINE}" (${JSON.stringify(look)})`)
-  }
-  await entry.dialog.getByRole('button', { name: 'Cancel' }).click()
-  await entry.dialog.waitFor({ state: 'hidden' })
-  await takeOff(inspired)
-  await finish()
 }
 
 // =================================================================================================
@@ -1220,14 +1018,9 @@ await sheetWith([alice], ['Blessed'])
 {
   const dice = storedDice()
   const rolls = hello().data.features.rolls
-  if (DND5E6) {
-    check(dice === null && rolls.effectDice === false && rolls.keptRerolls === true && !rollFeatures().includes('effectDice') && rollFeatures().includes('keptRerolls'),
-      `dnd5e 6.0.5: Bless applied, Thorin's sheet lists no effectDice; the hello says effectDice false and keptRerolls true, and the app keeps keptRerolls alone (${JSON.stringify(dice)}; ${rollFeatures().join(',')})`)
-  } else {
-    check(sameJson(dice, [{ name: 'Bless', effect: 'thorinBlessed', faces: 4, count: 1, sign: 1, on: BLESS_ON }]) && !/Vex|Grukk/.test(JSON.stringify(dice))
-      && rolls.effectDice === true && rolls.keptRerolls === true && rollFeatures().includes('effectDice') && rollFeatures().includes('keptRerolls'),
-      `Bless applied from Vex's concentration: within a poll the app keeps Thorin's sheet with effectDice naming "Bless", never Vex, a d4 on ${BLESS_ON.join(', ')}; the hello says effectDice and keptRerolls, and the app keeps both (${JSON.stringify(dice)})`)
-  }
+  check(sameJson(dice, [{ name: 'Bless', effect: 'thorinBlessed', faces: 4, count: 1, sign: 1, on: BLESS_ON }]) && !/Vex|Grukk/.test(JSON.stringify(dice))
+    && rolls.effectDice === true && rolls.keptRerolls === true && rollFeatures().includes('effectDice') && rollFeatures().includes('keptRerolls'),
+    `Bless applied from Vex's concentration: within a poll the app keeps Thorin's sheet with effectDice naming "Bless", never Vex, a d4 on ${BLESS_ON.join(', ')}; the hello says effectDice and keptRerolls, and the app keeps both (${JSON.stringify(dice)})`)
 }
 // 2. Perception: Bless isn't on checks.
 await alice.tab('Character')
@@ -1236,39 +1029,30 @@ check(same(await groupsOf(entry.dialog), [{ name: 'd20', boxes: ['d20'] }]), `Pe
 await entry.dialog.getByRole('button', { name: 'Cancel' }).click()
 await entry.dialog.waitFor({ state: 'hidden' })
 // 3. A Dexterity save: Bless's d4 asked, typed.
-if (DND5E6) faces.push(2)
 entry = await asked(alice, () => dexSave(alice).click(), 'a Dexterity save, Blessed')
 {
   const groups = await groupsOf(entry.dialog)
-  if (DND5E6) {
-    check(same(groups, [{ name: 'd20', boxes: ['d20'] }]) && await skipBless(entry.dialog).count() === 0, `dnd5e 6.0.5: a Dexterity save asks only its d20, no line for Bless (${JSON.stringify(groups)})`)
-    await keys(entry.dialog, '1', '2')
-    made = await done(alice, entry)
-    check(!('effectDice' in (made.body ?? {})) && !('effectDice' in made.request.payload) && same(d4sOf(made.message?.rolls[0]), [[2]]) && faces.length === 0,
-      `and sends no effectDice, Bless's d4 Foundry's, 2 (${made.message?.rolls[0]?.formula} = ${made.message?.rolls[0]?.total})`)
-  } else {
-    check(same(groups, [{ name: 'd20', boxes: ['d20'] }, blessLine]) && await skipBless(entry.dialog).isVisible() && await skipBless(entry.dialog).textContent() === 'Skip',
-      `a Dexterity save asks its d20 and "Bless: +1d4", a box and Skip ("Skip Bless’s d4") (${JSON.stringify(groups)})`)
-    await keys(entry.dialog, '1', '2', '3')
-    const total = await totalOf(entry.dialog)
-    made = await done(alice, entry)
-    const roll = made.message?.rolls[0]
-    check(same(made.body?.effectDice, [{ faces: 4, sign: 1, results: [3] }]) && sameJson(made.request.payload.effectDice, [{ faces: 4, sign: 1, results: [3] }])
-      && same(made.request.payload.dice, [{ faces: 20, results: [12] }]) && same(d4sOf(roll), [[3]]) && roll.total === 18 && total === 'Total 18',
-      `typed 12 and 3 ("${total}"): sent with effectDice [{ faces: 4, sign: 1, results: [3] }], its dice the d20 alone; the card's d4 is the 3 (${roll?.formula} = ${roll?.total})`)
-    const shown = await trayMade(alice)
-    check(shown.total === '18' && shown.lines.some(line => /Bless \+1d4 \(3\)$/.test(line)) && atTable(shown) === '18',
-      `the tray's breakdown ends with "Bless +1d4 (3)", and its 18 is the table's (${JSON.stringify(shown)})`)
-    // Crafted: an effect's d20, or rerolls kept on a roll not typed, refused by the app.
-    const before = requests()
-    const plain = { kind: 'save', key: 'dex', mode: 0, explicit: false, extras: [], dice: [{ faces: 20, results: [12] }] }
-    const twenty = await call(alice.page, '/api/characters/sheet-thorin/rolls', { method: 'POST', body: { ...plain, typed: true, effectDice: [{ faces: 20, sign: 1, results: [12] }] } })
-    const untyped = await call(alice.page, '/api/characters/sheet-thorin/rolls', { method: 'POST', body: { ...plain, rerolls: 'kept' } })
-    check(twenty.status === 400 && untyped.status === 400 && requests() === before,
-      `crafted, a d20 among a save's effectDice is refused (${twenty.status}), and rerolls kept on a roll not typed (${untyped.status}); nothing kept`)
-  }
+  check(same(groups, [{ name: 'd20', boxes: ['d20'] }, blessLine]) && await skipBless(entry.dialog).isVisible() && await skipBless(entry.dialog).textContent() === 'Skip',
+    `a Dexterity save asks its d20 and "Bless: +1d4", a box and Skip ("Skip Bless’s d4") (${JSON.stringify(groups)})`)
+  await keys(entry.dialog, '1', '2', '3')
+  const total = await totalOf(entry.dialog)
+  made = await done(alice, entry)
+  const roll = made.message?.rolls[0]
+  check(same(made.body?.effectDice, [{ faces: 4, sign: 1, results: [3] }]) && sameJson(made.request.payload.effectDice, [{ faces: 4, sign: 1, results: [3] }])
+    && same(made.request.payload.dice, [{ faces: 20, results: [12] }]) && same(d4sOf(roll), [[3]]) && roll.total === 18 && total === 'Total 18',
+    `typed 12 and 3 ("${total}"): sent with effectDice [{ faces: 4, sign: 1, results: [3] }], its dice the d20 alone; the card's d4 is the 3 (${roll?.formula} = ${roll?.total})`)
+  const shown = await trayMade(alice)
+  check(shown.total === '18' && shown.lines.some(line => /Bless \+1d4 \(3\)$/.test(line)) && atTable(shown) === '18',
+    `the tray's breakdown ends with "Bless +1d4 (3)", and its 18 is the table's (${JSON.stringify(shown)})`)
+  // Crafted: an effect's d20, or rerolls kept on a roll not typed, refused by the app.
+  const before = requests()
+  const plain = { kind: 'save', key: 'dex', mode: 0, explicit: false, extras: [], dice: [{ faces: 20, results: [12] }] }
+  const twenty = await call(alice.page, '/api/characters/sheet-thorin/rolls', { method: 'POST', body: { ...plain, typed: true, effectDice: [{ faces: 20, sign: 1, results: [12] }] } })
+  const untyped = await call(alice.page, '/api/characters/sheet-thorin/rolls', { method: 'POST', body: { ...plain, rerolls: 'kept' } })
+  check(twenty.status === 400 && untyped.status === 400 && requests() === before,
+    `crafted, a d20 among a save's effectDice is refused (${twenty.status}), and rerolls kept on a roll not typed (${untyped.status}); nothing kept`)
 }
-if (!DND5E6) {
+{
   // 4. Skipped: the game's, said in the total; typed in again, its box back.
   faces.push(2)
   entry = await asked(alice, () => dexSave(alice).click(), 'a Dexterity save, Bless skipped')
@@ -1460,10 +1244,6 @@ if (!DND5E6) {
   await sheetWith([alice, desk], [])
   check(!('effectDice' in (storedSheet() ?? { effectDice: 0 })), "all three taken off, Thorin's sheet has no effectDice again")
 }
-if (DND5E6) {
-  await takeOff(blessed)
-  await sheetWith([alice], [])
-}
 
 // =================================================================================================
 // 5c. Module 0.42.1: the 2024 Bardic Inspiration offered, spent and removed (round 0.42.1 §7.4)
@@ -1481,11 +1261,7 @@ part('5c. bardic inspiration')
   // 1. The Gamemaster applies Vex's Inspired to Thorin, as dnd5e's Apply does: from his feature's effect.
   let inspired = await putOn(inspiring())
   await sheetWith([alice], ['Inspired'])
-  if (DND5E6) {
-    check(storedDice() === null, `dnd5e 6.0.5: Vex's Inspired on Thorin, his sheet lists no effectDice, so nothing is offered (${JSON.stringify(storedSheet()?.effectDice)})`)
-    await takeOff(inspired)
-    await sheetWith([alice], [])
-  } else {
+  {
     check(sameJson(storedDice(), [offered(inspired.id)]) && !JSON.stringify(storedDice()).includes('Vex') && same(storedEffect('Inspired')?.ops, ['disable', 'delete']),
       `Vex's Inspired applied: within a poll the app keeps Thorin's sheet offering {name "Bardic Inspiration", a d6, count 1, sign 1, on ${OFFER_ON.join(', ')}, offer true}, its effect Inspired, Vex named nowhere; and Inspired his to turn off or delete (${JSON.stringify(storedDice())}; ${JSON.stringify(storedEffect('Inspired')?.ops)})`)
 
@@ -1874,11 +1650,10 @@ made = await done(alice, entry)
   check(roll?.formula === '2d8 + 3' && same(roll.dice[0].results.map(r => r.result), [4, 6]) && roll.total === 13,
     `the card's formula is 2d8 + 3${MIDI ? ' under Midi-QOL\'s "Double Rolled Damage" for the Gamemaster too' : ''}, the typed 4 and 6, 13 (${roll?.formula})`)
 }
-// More dice and another die, from Modify damage: the game lets players change their damage under
-// dnd5e 6.0.5's dice as under 5.3.3's, now that the module marks the critical damage dnd5e 6 adds
-// unmarked (its load self-test failed on it before, and took Modify damage and Maximum away).
+// More dice and another die, from Modify damage: the game lets players change their damage, as the
+// module marks the critical damage dnd5e adds unmarked.
 const modifies = sql(`select array_to_string("rollFeatures", ',') from campaign where id = '${A}'`).split(',').includes('modifiers')
-check(modifies, `the game lets players change their damage${DND5E6 ? ", under dnd5e 6.0.5's dice too" : ''}: the hello's rolls have modifiers, so Modify damage and Maximum are offered`)
+check(modifies, "the game lets players change their damage: the hello's rolls have modifiers, so Modify damage and Maximum are offered")
 {
 entry = await asked(alice, async () => {
   await rapier.click()
@@ -1968,18 +1743,15 @@ part('7b. rerolls at the table')
   check(made.request.payload.rerolls === 'kept' && same(save?.dice[0].results.map(r => [r.result, r.rerolled === true]), [[1, false]]) && !save.formula.includes('r1=1') && save.total === 4,
     `Thorin a Halfling, a typed 1 on a save, sent with rerolls "kept": the card's one d20, the 1, stands, its formula without r1=1 (${save?.formula} = ${save?.total})`)
   // An exploding die: no note, its die more, the game's total. Changed on purpose (module 0.44.0,
-  // item 11, D2 B): under dnd5e 5 the game asks for the die it throws again, one die, in a dialog
-  // of its own that opens by itself on this page, the one the roll came from (D4 C), typed 3, as
-  // laterdice-e2e.mjs proves at length; under dnd5e 6, whose later dice are off, Foundry's 3, as
-  // before.
+  // item 11, D2 B): the game asks for the die it throws again, one die, in a dialog of its own that
+  // opens by itself on this page, the one the roll came from (D4 C), typed 3, as laterdice-e2e.mjs
+  // proves at length.
   await alice.tab('Spells')
-  if (DND5E6) faces.push(3)
   entry = await asked(alice, () => panel(alice).getByRole('button', { name: 'Roll Wild Sparks: Burst, 1d6x' }).click(), 'the 1d6x formula')
   const sparks = await groupsOf(entry.dialog)
   const noted = await entry.dialog.getByText(REROLL_NOTE).count()
   await keys(entry.dialog, '6')
-  if (DND5E6) made = await done(alice, entry)
-  else {
+  {
     await entry.dialog.getByRole('button', { name: 'Done', exact: true }).click()
     await entry.dialog.waitFor({ state: 'hidden', timeout: 5_000 })
     const again = alice.page.getByRole('dialog').filter({ hasText: 'The game asks for these dice' })
@@ -1998,16 +1770,12 @@ part('7b. rerolls at the table')
     made = { request, made: rollRow(request.id), message: madeFor(request.id) }
   }
   const burst = made.message?.rolls[0]
-  // The formula's own line says the game's 9 once made: under dnd5e 6 the tray's latest; under
-  // dnd5e 5 the latest is the die typed for the game, named as the formula is (module 0.45.0), 1d6
-  // (3), its own 3 added to its roll, never the 9 (ROADMAP items 26 and 27), and the formula's line
-  // is the newest of its name beneath it, among the earlier rolls, its typed 6 beside the table's 9.
+  // The formula's own line says the game's 9 once made: the tray's latest is the die typed for the
+  // game, named as the formula is (module 0.45.0), 1d6 (3), its own 3 added to its roll, never the 9
+  // (ROADMAP items 26 and 27), and the formula's line is the newest of its name beneath it, among the
+  // earlier rolls, its typed 6 beside the table's 9.
   let shown
-  if (DND5E6) {
-    await until(async () => (await trayLatest(alice)).total === String(burst?.total), "the tray to show the game's total", 20_000).catch(() => {})
-    const later = await trayMade(alice)
-    shown = { later, made: later.total === '9' && atTable(later) === '9' }
-  } else {
+  {
     const formulaLine = async () => (await tray(alice).locator('details li').evaluateAll(items => items.map(li => li.textContent.replace(/\s+/g, ' ').trim())))
       .find(line => line.startsWith('Wild Sparks: Burst'))
     await until(async () => / table 9$/.test(await formulaLine() ?? '') && (await trayLatest(alice)).lines.includes(ADDED), "the formula's line to show the table's 9", 20_000).catch(() => {})
@@ -2017,7 +1785,7 @@ part('7b. rerolls at the table')
   }
   check(same(sparks, [{ name: '1d6x', boxes: ['d6'] }]) && noted === 0 && made.request.payload.rerolls === 'kept' && same(burst?.dice[0].results.map(r => r.result), [6, 3])
     && burst.total === 9 && faces.length === 0 && shown.made,
-    `Wild Sparks' 1d6x asks one d6 and says no note, as it doesn't reroll; typed 6, ${DND5E6 ? 'Foundry throws' : 'the game asks for'} its die more, a 3 (${burst?.formula} = ${burst?.total}), and the tray shows the game's 9 once made${DND5E6 ? '' : `, on the formula's line beneath the die typed, its own 3 "${ADDED}"`} (${JSON.stringify(shown)})`)
+    `Wild Sparks' 1d6x asks one d6 and says no note, as it doesn't reroll; typed 6, the game asks for its die more, a 3 (${burst?.formula} = ${burst?.total}), and the tray shows the game's 9 once made, on the formula's line beneath the die typed, its own 3 "${ADDED}" (${JSON.stringify(shown)})`)
   // The note at 1280 too.
   if (desk) {
     await desk.tab('Actions')
@@ -2150,10 +1918,6 @@ const healTotal = await totalOf(entry.dialog)
 made = await done(alice, entry)
 check(made.request.payload.kind === 'hitDice' && same(made.request.payload.dice, [{ faces: 10, results: [6, 3] }, { faces: 8, results: [5] }]),
   `sent as typed (${JSON.stringify(made.request.payload.dice)}); the dialog said "${healTotal}"`)
-if (DND5E6) {
-  note('DND5E6=1: the check, Elven Accuracy, damage, Modify damage, a use\'s damage and hit dice made under dnd5e 6.0.5\'s dice')
-  await finish()
-}
 
 // ---- 10. A formula, and descriptions ----
 part('10. formulas and descriptions')
@@ -2226,7 +1990,7 @@ entry = await asked(alice, () => asks.getByRole('button', { name: /^Roll Dexteri
     `the dialog shows the time left to answer, a timer, never read out: "${timer.trim()}"`)
   await keys(entry.dialog, '1', '6')
   made = await done(alice, entry)
-  check(made.request.payload.prompt === `${askedCard.id}-thorin` && made.request.payload.typed === true && made.message?.flags.dnd5e.originatingMessage === askedCard.id,
+  check(made.request.payload.prompt === `${askedCard.id}-thorin` && made.request.payload.typed === true && made.message?.system.origin?.id === askedCard.id,
     'Done answers it, on the card that asked')
   await until(async () => (await asks.count()) === 0, 'the banner to go once answered', 15_000)
   // ---- 12b. Module 0.42.0: dnd5e's concentration card asks the die only a concentration check adds ----

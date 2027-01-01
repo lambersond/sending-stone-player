@@ -23,7 +23,7 @@ export function named(words: string, name: string): string {
 
 /**
  * Help's sections, with "Dice an item rolls later" only where the campaign's module is one that
- * asks a typing player for those dice, module 0.44.0 or later under dnd5e 5, as its hello said last
+ * asks a typing player for those dice, module 0.44.0 or later under dnd5e, as its hello said last
  * (`TableView['laterDice']`), at either seat, however its Gamemaster's switches stand and whether
  * or not the game polls now (H6 B; the owner's round 3 decision 3): Help never describes what its
  * game can't do, and its words never shift as the switches change. And "Companions elsewhere." only

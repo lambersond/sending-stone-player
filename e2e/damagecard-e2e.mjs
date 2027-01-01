@@ -1,5 +1,5 @@
 // One damage card (module 0.28.0 and the app), end to end: the real module, in a stand-in Foundry
-// with dnd5e 5.3.3's real dice classes (D20Roll, DamageRoll) and its activities ported
+// with dnd5e's real dice classes (D20Roll, DamageRoll) and its activities ported
 // (fvtt/activity5e.mjs), fetches from the production app, from a browser on the game's page. A
 // message's damage rolls fold into one damage card in Alice's chat: its formula, a chip for each
 // kind of damage, the total, and each roll's dice behind a tap; one roll's dice inline. Corvin, the
@@ -7,40 +7,30 @@
 // skipped: one card, "5 Piercing + 7 Poison = 12". His Mind Lash, one roll of a damage type of the
 // world's own, halved on a save. Alice's Rapier from her phone, its attack and its damage; then a
 // critical hit, gold on her own bubble; one of her private rolls in Foundry, a whisper, gold and
-// dashed; and a Potion of Healing, a Healing card. Every small text it adds is measured against what
-// it's drawn on, in both themes, at 390 and 768 pixels. Last, the damage of two more hits of hers,
-// rolled from their cards in Foundry instead (item 214): her page, told in the chat, offers the first
-// no more, and says where it was rolled; the second, with no chat sent, is turned down as she asks.
-// MIDI=1 puts the stand-in Midi-QOL workflow in the world (fvtt/midi-fake.mjs), which tags its rolls
-// and writes them on its item card as Midi does: Corvin's dagger on Midi's card; his Serpent Fang's
-// poison as Midi's other damage, a card of its own; Alice's attack and damage on one card, under one
-// header, her Sneak Attack tagged, and her Hunter's Mark, of Midi's type "none", damage of no type
-// that Midi counts, in the card's total as in Midi's; and dnd5e's own two-part damage message, one
-// card too.
-// SKEW=027 with MODULE (or MODULE_DIR) set to module 0.27.0, Midi in the world: that module marks
-// no roll, and the app folds by class and damage type alone; Midi's other damage is counted on the
-// main card, its bonus untagged, and a type of the world's own named from its key, the known limits.
-// SKEW=063 with MODULE set to module 0.63.0, plain dnd5e: the page offers the first no more there
-// too, while that module rolls the second at the table again.
-// Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
-// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// dashed; and a Potion of Healing, a Healing card. Every small text it adds is measured against
+// what it's drawn on, in both themes, at 390 and 768 pixels. Last, the damage of two more hits of
+// hers, rolled from their cards in Foundry instead (item 214): her page, told in the chat, offers
+// the first no more, and says where it was rolled; the second, with no chat sent, is turned down as
+// she asks. MIDI=1 puts the stand-in Midi-QOL workflow in the world (fvtt/midi-fake.mjs), which
+// tags its rolls and writes them on its item card as Midi does: Corvin's dagger on Midi's card; his
+// Serpent Fang's poison as Midi's other damage, a card of its own; Alice's attack and damage on one
+// card, under one header, her Sneak Attack tagged, and her Hunter's Mark, of Midi's type "none",
+// damage of no type that Midi counts, in the card's total as in Midi's; and dnd5e's own two-part
+// damage message, one card too. Synthetic characters only. Run with --import
+// ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { mkdirSync } from 'node:fs'
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
-// Module 0.27.0, from before the module marked each roll; under Midi, as its rolls are written.
-const SKEW = process.env.SKEW === '027'
-// Module 0.63.0, the last to roll damage again that was rolled from its card on dnd5e's own cards.
-const SKEW063 = process.env.SKEW === '063'
-const MIDI = !!process.env.MIDI || SKEW
-const DND5E = `${DND5E5}/module/dice`
+const MIDI = !!process.env.MIDI
+const DND5E = `${ROOT}/module/dice`
 const GAME = 'https://lonely-mountain.forge-vtt.com'
 const SECRET = 'ashlands-secret-123'
 const SHOTS = process.env.SHOTS
 if (SHOTS) mkdirSync(SHOTS, { recursive: true })
-const VARIANT = SKEW ? '-skew027' : (MIDI ? '-midi' : '')
+const VARIANT = MIDI ? '-midi' : ''
 const cookie = await cookieFor('e2e-token')
 const check = (cond, msg) => { if (!cond) throw new Error('FAIL: ' + msg); console.log('ok -', msg) }
 const note = msg => console.log('note -', msg)
@@ -138,7 +128,7 @@ await setupView.close()
 
 // ---- Foundry, with dnd5e's dice, items and activities, and Midi-QOL if asked ----
 globalThis.document = { hidden: false }
-const { messages } = await import('./fvtt/dice-core.mjs')
+await import('./fvtt/dice-core.mjs')
 const { default: BasicDie } = await import(`${DND5E}/basic-die.mjs`)
 const { default: BasicRoll } = await import(`${DND5E}/basic-roll.mjs`)
 const { default: D20Die } = await import(`${DND5E}/d20-die.mjs`)
@@ -178,15 +168,7 @@ const { midi, placeables, installMidi } = await import('./fvtt/midi-fake.mjs')
 globalThis.dnd5e = {
   settings: { rulesVersion: 'modern' },
   documents: { activity: { AttackActivity, SaveActivity, DamageActivity, HealActivity } },
-  registry: {
-    messages: {
-      get(id, type) {
-        return [...messages.values()].filter(m => (m.flags?.dnd5e?.originatingMessage === id) && (m.flags?.dnd5e?.roll?.type === type))
-      },
-    },
-  },
 }
-globalThis.Item = { implementation: class { constructor(data) { Object.assign(this, data); this.system ??= {} } } }
 
 users.activeGM = user('gm', 'Gamemaster', true)
 const gmUser = users.get('gm')
@@ -444,7 +426,7 @@ if (MIDI) {
   corvinCard = used.message
   const workflow = midi.made.at(-1)
   await until(() => storedRolls(corvinCard.id) !== null, "Midi's card in the app")
-  check(storedRolls(corvinCard.id).length === 0 && corvinCard.type === 'usage', "Midi posts Corvin's dagger as its item card, with no roll yet")
+  check(storedRolls(corvinCard.id).length === 0 && /(^|\.)usage$/.test(corvinCard.type), "Midi posts Corvin's dagger as its item card, with no roll yet")
   workflow.currentAction = workflow.WorkflowState_WaitForDamageRoll
   await workflow.activity.rollDamage(
     { workflow, midiOptions: { ...workflow.rollOptions, isCritical: false, fastForwardDamage: true, workflowOptions: workflow.workflowOptions } },
@@ -456,17 +438,13 @@ if (MIDI) {
   const told = toldOf(corvinCard.id)
   check(told.changes?.includes('rolls') && same(told.message.rolls.map(roll => [roll.class, roll.damageType]), [['DamageRoll', 'piercing'], ['DamageRoll', 'poison']]),
     `Midi writes its damage on the card, and the module sends the card again with both rolls, piercing then poison (${JSON.stringify(told.changes)})`)
-  if (SKEW) {
-    check(told.message.rolls.every(roll => same(marksOf(roll), {})), 'module 0.27.0 marks neither roll: no damage, label or section')
-  } else {
-    check(same(storedRolls(corvinCard.id).map(marksOf), [
-      { damage: true, damageLabel: 'Piercing', section: 'damage' },
-      { damage: true, damageLabel: 'Poison', section: 'damage' },
-    ]), "module 0.28.0 marks each as damage, with its label and Midi's section for the item's own damage, as the app keeps them")
-  }
+  check(same(storedRolls(corvinCard.id).map(marksOf), [
+    { damage: true, damageLabel: 'Piercing', section: 'damage' },
+    { damage: true, damageLabel: 'Poison', section: 'damage' },
+  ]), "module 0.28.0 marks each as damage, with its label and Midi's section for the item's own damage, as the app keeps them")
 } else {
   // dnd5e names the Gamemaster's targets on its damage message (mixin.mjs:136-142).
-  await dagger.rollDamage({}, { configure: false }, { data: { flags: { dnd5e: { targets: [{ name: 'Thorin', uuid: 'Actor.thorin', ac: 16 }] } } } })
+  await dagger.rollDamage({}, { configure: false }, { data: { system: { targets: [{ name: 'Thorin', actor: 'Actor.thorin', ac: 16, img: null, token: null }] } } })
   corvinCard = latestMessage()
   await until(() => storedRolls(corvinCard.id)?.length === 2, "the dagger's damage in the app")
   check(same(storedRolls(corvinCard.id).map(roll => [roll.damageType, marksOf(roll)]), [
@@ -522,16 +500,15 @@ await corvin.items.get('lash').system.activities.get('whip').rollDamage({}, { co
 const lash = latestMessage()
 await until(() => storedRolls(lash.id)?.length === 1, 'the Mind Lash in the app')
 const lashRoll = lash.rolls[0]
-check(lash.flags.dnd5e.roll.damageOnSave === 'half', "dnd5e records that a save halves it")
-const lashWord = SKEW ? 'Psionic' : 'Psionic Energy'
+check(lash.system.onSave === 'half', "dnd5e records that a save halves it")
+const lashWord = 'Psionic Energy'
 {
   const item = await messageWith(phone, 'Mind Lash')
   const card = item.locator(DAMAGE_CARD)
   check(await card.locator('summary, details').count() === 0 && same(await card.locator('ul[aria-label="Dice"] > li').allTextContents(), diceOf(lashRoll)),
     `one roll on the card: no summary to tap, its dice inline, ${JSON.stringify(diceOf(lashRoll))}`)
   check(same(await chipsOf(card), [`${lashRoll.total} ${lashWord}`]) && await totalOf(card) === String(lashRoll.total),
-    SKEW ? `with module 0.27.0, which sends no label, its chip names the world's own type from its key: "${lashRoll.total} Psionic"`
-      : `its chip names the world's own type as the game does: "${lashRoll.total} Psionic Energy"`)
+    `its chip names the world's own type as the game does: "${lashRoll.total} Psionic Energy"`)
   check(await card.getByText('Half damage on a save', { exact: true }).isVisible(), 'and it says a save halves it')
   measure('Mind Lash: save line', card.getByText('Half damage on a save', { exact: true }))
 }
@@ -552,28 +529,22 @@ if (MIDI) {
   midi.otherDamage = null
   await until(() => storedRolls(fangCard.id)?.length === 2, "the fang's damage and its other damage in the app")
   const [bite, poison] = fangCard.rolls
-  check(poison.options['midi-qol'].rollType === 'otherDamage' && (SKEW ? !('section' in storedRolls(fangCard.id)[1]) : storedRolls(fangCard.id)[1].section === 'other'),
-    SKEW ? "Midi's other damage reaches the app with module 0.27.0 unmarked" : "Midi's other damage reaches the app marked as such")
-  const item = await messageWith(phone, 'Serpent Fang', { cards: SKEW ? 1 : 2 })
+  check(poison.options['midi-qol'].rollType === 'otherDamage' && storedRolls(fangCard.id)[1].section === 'other',
+    "Midi's other damage reaches the app marked as such")
+  const item = await messageWith(phone, 'Serpent Fang', { cards: 2 })
   const cards = item.locator(DAMAGE_CARD)
-  if (SKEW) {
-    check(await cards.count() === 1 && same(await chipsOf(cards), [`${bite.total} Piercing`, `${poison.total} Poison`]) && await totalOf(cards) === String(bite.total + poison.total)
-      && await item.getByText('Other damage').count() === 0,
-      `with module 0.27.0 the other damage is counted on the main card, the known limit: ${bite.total} + ${poison.total}`)
-  } else {
-    const [main, other] = [cards.nth(0), cards.nth(1)]
-    check(await cards.count() === 2 && same(await chipsOf(main), [`${bite.total} Piercing`]) && await totalOf(main) === String(bite.total)
-      && await main.getByText('Other damage').count() === 0,
-      `the fang's own damage is the main card: ${bite.total} Piercing`)
-    check(await other.getByText('Other damage', { exact: true }).isVisible() && same(await chipsOf(other), [`${poison.total} Poison`]) && await totalOf(other) === String(poison.total)
-      && same(await other.locator('ul[aria-label="Dice"] > li').allTextContents(), diceOf(poison)),
-      `its poison is a card of its own below it, captioned "Other damage", ${poison.total} Poison, its dice inline`)
-    check(await main.getByText('Thorin', { exact: true }).count() === 1 && await other.getByText('Thorin', { exact: true }).count() === 0
-      && await main.getByText('Serpent Fang', { exact: true }).isVisible() && await other.getByText('Serpent Fang', { exact: true }).isVisible(),
-      'its target is named once, on the main card; with no attack card above, both cards name the item')
-    measure('Other damage caption', other.getByText('Other damage', { exact: true }))
-  }
-  await shootAll('other-damage', 'Serpent Fang', SKEW ? 1 : 2)
+  const [main, other] = [cards.nth(0), cards.nth(1)]
+  check(await cards.count() === 2 && same(await chipsOf(main), [`${bite.total} Piercing`]) && await totalOf(main) === String(bite.total)
+    && await main.getByText('Other damage').count() === 0,
+    `the fang's own damage is the main card: ${bite.total} Piercing`)
+  check(await other.getByText('Other damage', { exact: true }).isVisible() && same(await chipsOf(other), [`${poison.total} Poison`]) && await totalOf(other) === String(poison.total)
+    && same(await other.locator('ul[aria-label="Dice"] > li').allTextContents(), diceOf(poison)),
+    `its poison is a card of its own below it, captioned "Other damage", ${poison.total} Poison, its dice inline`)
+  check(await main.getByText('Thorin', { exact: true }).count() === 1 && await other.getByText('Thorin', { exact: true }).count() === 0
+    && await main.getByText('Serpent Fang', { exact: true }).isVisible() && await other.getByText('Serpent Fang', { exact: true }).isVisible(),
+    'its target is named once, on the main card; with no attack card above, both cards name the item')
+  measure('Other damage caption', other.getByText('Other damage', { exact: true }))
+  await shootAll('other-damage', 'Serpent Fang', 2)
 
   // dnd5e's own message of the dagger's two parts, Midi or not: one card.
   const after = await phone.log.locator(':scope > li').count()
@@ -582,7 +553,7 @@ if (MIDI) {
   await until(() => storedRolls(plain.id)?.length === 2, "dnd5e's own dagger damage in the app")
   const plainItem = await messageWith(phone, 'Dagger (Melee)', { after })
   const plainCard = plainItem.locator(DAMAGE_CARD)
-  check(plain.flags.dnd5e.roll.type === 'damage' && await plainItem.locator(CARD).count() === 1
+  check(plain.type === 'damage' && await plainItem.locator(CARD).count() === 1
     && await plainCard.locator('summary').textContent() === `1d4 + 4 + 2d6, ${plain.rolls[0].total} Piercing + ${plain.rolls[1].total} Poison = ${plain.rolls[0].total + plain.rolls[1].total}`,
     "dnd5e's own damage message of the dagger's two parts is one card too")
 }
@@ -651,8 +622,7 @@ await phone.chat()
       'the attack and its damage are one message under one header: the attack card, then the damage card below it')
     check(await attackCard.getByText('Attack', { exact: true }).isVisible() && await attackCard.getByText('Hit', { exact: true }).isVisible()
       && await attackCard.getByText('Goblin', { exact: true }).isVisible() && (await attackCard.textContent()).includes('21'),
-      SKEW ? "with module 0.27.0, the attack is found as the card's D20Roll: marked Attack, a hit on the goblin, 21"
-        : 'the attack, marked so by the module, is marked Attack: a hit on the goblin, 21')
+      'the attack, marked so by the module, is marked Attack: a hit on the goblin, 21')
     check(await card.getByText('Damage', { exact: true }).isVisible() && await card.getByText('Rapier', { exact: true }).count() === 0
       && await attackCard.getByText('Rapier', { exact: true }).isVisible() && await card.getByText('Goblin').count() === 0,
       "the damage card is marked Damage, and doesn't name the rapier or the goblin again under its attack's card")
@@ -664,10 +634,10 @@ await phone.chat()
     const listed = await rowsOf(card)
     check(same(listed, [
       { tag: null, formula: '1d8 + 3', dice: diceOf(base), total: `${base.total} Piercing` },
-      { tag: SKEW ? null : 'Sneak Attack', formula: '2d6', dice: diceOf(bonus), total: `${bonus.total} Piercing` },
-      { tag: SKEW ? null : "Hunter's Mark", formula: '1d6', dice: diceOf(mark), total: `${mark.total} No Type` },
-    ]), SKEW ? `with module 0.27.0, the bonus rolls are listed, untagged: ${JSON.stringify(listed)}` : `opened, each bonus roll is tagged with its name: ${JSON.stringify(listed)}`)
-    if (!SKEW) measure('Sneak Attack tag', card.locator('ul[aria-label="Rolls"] > li').nth(1).getByText('Sneak Attack', { exact: true }), 4.5, card)
+      { tag: 'Sneak Attack', formula: '2d6', dice: diceOf(bonus), total: `${bonus.total} Piercing` },
+      { tag: "Hunter's Mark", formula: '1d6', dice: diceOf(mark), total: `${mark.total} No Type` },
+    ]), `opened, each bonus roll is tagged with its name: ${JSON.stringify(listed)}`)
+    measure('Sneak Attack tag', card.locator('ul[aria-label="Rolls"] > li').nth(1).getByText('Sneak Attack', { exact: true }), 4.5, card)
   } else {
     check(await card.count() === 1 && await item.locator(CARD).count() === 1 && same(await chipsOf(card), [`${base.total} Piercing`])
       && await card.getByText('Rapier', { exact: true }).isVisible() && await card.getByText('Goblin', { exact: true }).isVisible()
@@ -805,7 +775,7 @@ async function rolledThere() {
     const event = { target: { closest: () => ({ dataset: { messageId: card.id } }) } }
     await card.getAssociatedActivity().rollDamage({ event }, { configure: false })
   }
-  return () => (MIDI ? [card] : game.messages.contents.filter(m => m.flags?.dnd5e?.originatingMessage === card.id))
+  return () => (MIDI ? [card] : game.messages.contents.filter(m => m.system?.origin?.id === card.id))
     .flatMap(m => m.rolls).filter(roll => roll instanceof DamageRoll).length
 }
 {
@@ -819,13 +789,9 @@ settings.set('chatEvents', false)
 {
   const rolls = await rolledThere()
   ;({ made } = await sent(() => phone.tray.getByRole('button', { name: 'Roll damage' }).click(), 'the damage'))
-  if (SKEW063) {
-    check(made.status === 'done' && rolls() === 2, 'with no chat sent it is still offered, and module 0.63.0 rolls it at the table again')
-  } else {
-    await phone.tray.getByRole('status').getByText('Not made at the table: it was already rolled in the game').waitFor({ timeout: 15_000 })
-    check(made.status === 'failed' && made.result.reason === 'not-waiting' && rolls() === 1,
-      'with no chat sent it is still offered, and turned down as she asks for it: rolled once at the table')
-  }
+  await phone.tray.getByRole('status').getByText('Not made at the table: it was already rolled in the game').waitFor({ timeout: 15_000 })
+  check(made.status === 'failed' && made.result.reason === 'not-waiting' && rolls() === 1,
+    'with no chat sent it is still offered, and turned down as she asks for it: rolled once at the table')
 }
 
 console.log('problems:', problems)

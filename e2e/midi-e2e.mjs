@@ -1,42 +1,38 @@
 // Midi-QOL's own saves asked in the app (module 0.27.0), end to end: the real module, in a stand-in
-// Foundry with dnd5e 5.3.3's real dice classes, dnd5e's actors, concentration and activities
-// ported, and Midi's workflow (fvtt/midi-fake.mjs) with its saves on it (fvtt/midi-saves.mjs:
-// checkSaves, its branches, concentration in both modes and OverTime turn saves, modelled on
-// Midi's source), fetches from the production app, from a browser on the game's page. Alice runs
-// "Ashlands" and plays Thorin, a fighter in a fight with a goblin shaman. While Thorin's page isn't
-// open, Midi rolls his saves as it's set up and nobody is asked. Once his phone has it open, the
-// goblin's Hold Person asks him on the phone, Midi waiting: answered with his d20, Midi's verdict is
-// his; with the advantage Midi gives him, both his d20s; unanswered, with the wait shortened to five
-// seconds, "Midi is rolling…", then "Midi rolled it", Midi's own way taken once. With Alice in
-// Foundry too, asked in Midi's chat request: "Answer here or in Foundry", a roll in Foundry first
-// closing it as "Rolled in Foundry", and the wait over, "Left to Foundry". On her tablet, a save of
-// two abilities, and his concentration in Midi's chat mode (its card held, so Midi's Gamemaster
-// doesn't roll it) and in its item mode. OverTime turn saves: a Wisdom save at the end of his turn,
-// and an Athletics or Acrobatics check to escape at its start, Midi's workflow removing the effect.
-// The Gamemaster answers one from her own page at his sheet. Thorin's Fireball from the app, with
-// himself caught in it, asks him for his save while his own spell waits on it. An aborted workflow's
-// prompt goes quietly; a hello while one waits keeps it. With only the Gamemaster's page at his
-// sheet, he isn't open, and Midi rolls at once. The green text this round fixed is measured against
-// what it's drawn on, in both themes. At 390 and 768 pixels. Under Midi's Activity Prefix, his
-// actions are named as dnd5e names them (module 0.55.0): Bless, and Shield of Faith, whose one
+// Foundry with dnd5e's real dice classes, dnd5e's actors, concentration and activities ported, and
+// Midi's workflow (fvtt/midi-fake.mjs) with its saves on it (fvtt/midi-saves.mjs: checkSaves, its
+// branches, concentration in both modes and OverTime turn saves, modelled on Midi's source),
+// fetches from the production app, from a browser on the game's page. Alice runs "Ashlands" and
+// plays Thorin, a fighter in a fight with a goblin shaman. While Thorin's page isn't open, Midi
+// rolls his saves as it's set up and nobody is asked. Once his phone has it open, the goblin's Hold
+// Person asks him on the phone, Midi waiting: answered with his d20, Midi's verdict is his; with
+// the advantage Midi gives him, both his d20s; unanswered, with the wait shortened to five seconds,
+// "Midi is rolling…", then "Midi rolled it", Midi's own way taken once. With Alice in Foundry too,
+// asked in Midi's chat request: "Answer here or in Foundry", a roll in Foundry first closing it as
+// "Rolled in Foundry", and the wait over, "Left to Foundry". On her tablet, a save of two
+// abilities, and his concentration in Midi's chat mode (its card held, so Midi's Gamemaster doesn't
+// roll it) and in its item mode. OverTime turn saves: a Wisdom save at the end of his turn, and an
+// Athletics or Acrobatics check to escape at its start, Midi's workflow removing the effect. The
+// Gamemaster answers one from her own page at his sheet. Thorin's Fireball from the app, with
+// himself caught in it, asks him for his save while his own spell waits on it. An aborted
+// workflow's prompt goes quietly; a hello while one waits keeps it. With only the Gamemaster's page
+// at his sheet, he isn't open, and Midi rolls at once. The green text this round fixed is measured
+// against what it's drawn on, in both themes. At 390 and 768 pixels. Under Midi's Activity Prefix,
+// his actions are named as dnd5e names them (module 0.55.0): Bless, and Shield of Faith, whose one
 // activity is stored "Cast", cast from his phone with no rolls, read by their item alone in the
 // chat, and his Ember Axe's save, beneath its attack, reads "Save" in its row and "Ember Axe
-// (Save)" in its picker, with no "Midi" in any.
-// SKEW=026 with MODULE (or MODULE_DIR) set to module 0.26.0: that module asks the app nothing of
-// Midi's saves, whatever the app says is open, and Midi rolls them as ever. Synthetic characters
-// only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots
-// to SHOTS; with NAMES_SHOTS set to a folder too, the names' card, row and picker at 390 and 1366
-// pixels, dark and light, at twice the pixels, checking nothing more.
+// (Save)" in its picker, with no "Midi" in any. Synthetic characters only. Run with --import
+// ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS; with
+// NAMES_SHOTS set to a folder too, the names' card, row and picker at 390 and 1366 pixels, dark and
+// light, at twice the pixels, checking nothing more.
 import { mkdirSync } from 'node:fs'
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { JSDOM } from 'jsdom'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
-// Module 0.26.0, from before Midi's saves were asked in the app.
-const SKEW = process.env.SKEW === '026'
-const DND5E = `${DND5E5}/module/dice`
+const DND5E = `${ROOT}/module/dice`
 const GAME = 'https://lonely-mountain.forge-vtt.com'
 const SECRET = 'ashlands-secret-123'
 const SHOTS = process.env.SHOTS
@@ -54,7 +50,7 @@ async function until(test, what, ms = 30_000) {
 const shoot = async (page, name, options = {}) => {
   if (!SHOTS) return
   await page.waitForTimeout(350)
-  await page.screenshot({ path: `${SHOTS}/${name}${SKEW ? '-skew026' : ''}.png`, ...options })
+  await page.screenshot({ path: `${SHOTS}/${name}.png`, ...options })
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
@@ -189,15 +185,8 @@ Collection.prototype.getByType ??= function (type) { return this.contents.filter
 globalThis.dnd5e = {
   settings: { rulesVersion: 'modern' },
   documents: { activity: { AttackActivity, SaveActivity, DamageActivity, HealActivity } },
-  registry: {
-    messages: {
-      get(id, type) {
-        return [...messages.values()].filter(m => (m.flags?.dnd5e?.originatingMessage === id) && (m.flags?.dnd5e?.roll?.type === type))
-      },
-    },
-  },
 }
-globalThis.Item = { implementation: class { constructor(data) { Object.assign(this, data); this.system ??= {} } } }
+
 globalThis.fromUuidSync = uuid => {
   const [type, id, embedded, embeddedId] = String(uuid).split('.')
   if (type !== 'Actor') return null
@@ -206,16 +195,16 @@ globalThis.fromUuidSync = uuid => {
   return (embedded === 'Item') ? (actor?.items?.get?.(embeddedId) ?? null) : null
 }
 
-// Midi-QOL 13, its saves checked and shown to everyone, the Gamemaster's saves fast-forwarded.
+// Midi-QOL 14, its saves checked and shown to everyone, the Gamemaster's saves fast-forwarded.
 installMidi()
-game.modules.set('midi-qol', { active: true, version: '13.0.60' })
+game.modules.set('midi-qol', { active: true, version: '14.7.5' })
 const { midiSaves, saveWorkflow, runSaves, saveActivity, itemConcentrationCheck, overTimeTurn, installMidiSaves } = await import('./fvtt/midi-saves.mjs')
 installMidiSaves({ actorClasses: [Actor5e], concentrationClass: Character })
 Object.assign(midi.settings, { autoCheckSaves: 'all', requiresTargets: 'none', gmAutoFastForward: ['save'] })
 // Midi's Activity Prefix, on by Midi's own default, titles an activity with no name of its own "Midi
 // Use" or "Midi Save" (module 0.55.0 sends dnd5e's names): set before Thorin's items are built, as
-// Midi titles its classes as it's set up. Off for module 0.26.0, whose run stays as it was.
-midi.settings.activityNamePrefix = !SKEW
+// Midi titles its classes as it's set up.
+midi.settings.activityNamePrefix = true
 
 // ---- The world ----
 users.activeGM = user('gm', 'Gamemaster', true)
@@ -231,7 +220,7 @@ const spell = (id, name, level, activity) => ({
   activities: [activity],
 })
 // Thorin, Alice's: Strength +4, Constitution +3 and a +6 save, Athletics +7, Acrobatics +1, and
-// Fireball, which can catch him too. Since module 0.55.0, but for module 0.26.0's run: dnd5e's 2024
+// Fireball, which can catch him too. Since module 0.55.0: dnd5e's 2024
 // Bless, its one activity unnamed; Shield of Faith as dnd5e's 2014 spells have it, its one activity
 // stored "Cast"; neither concentrating, as the concentration below counts his; with the 1st-level
 // slots to cast them; and the Ember Axe, its attack and its save each unnamed.
@@ -246,14 +235,15 @@ Object.defineProperty(thorin, 'concentration', { value: null, writable: true, co
 equip(thorin, {
   ac: 18,
   spells: Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map(level => {
-    const slots = { 1: SKEW ? 0 : 2, 3: 2 }[level] ?? 0
+    const slots = { 1: 2, 3: 2 }[level] ?? 0
     return [`spell${level}`, { value: slots, max: slots, level }]
   })),
-  items: [spell('fireball', 'Fireball', 3, {
-    id: 'blast', type: 'save', template: 'sphere', affects: 'creature', save: ['dex'], dc: 15,
-    damage: [{ number: 8, denomination: 6, types: ['fire'], scaling: 1 }],
-    labels: { damage: [{ formula: '8d6', damageType: 'fire', label: '8d6 Fire' }] },
-  }), ...(SKEW ? [] : [
+  items: [
+    spell('fireball', 'Fireball', 3, {
+      id: 'blast', type: 'save', template: 'sphere', affects: 'creature', save: ['dex'], dc: 15,
+      damage: [{ number: 8, denomination: 6, types: ['fire'], scaling: 1 }],
+      labels: { damage: [{ formula: '8d6', damageType: 'fire', label: '8d6 Fire' }] },
+    }),
     spell('bless24', 'Bless', 1, { id: 'blessing', type: 'utility', affects: 'ally', count: '@item.level + 2' }),
     spell('faith14', 'Shield of Faith', 1, { id: 'faithCast', name: 'Cast', type: 'utility', affects: 'ally', count: 1 }),
     {
@@ -269,12 +259,12 @@ equip(thorin, {
         },
       ],
     },
-  ])],
+  ],
 })
 delete thorin.concentration
 delete thorin.beginConcentrating
 delete thorin.endConcentration
-thorin.system.attributes.concentration = { ability: 'con', limit: 1, roll: { mode: 0, max: null, min: null }, bonuses: { save: '' } }
+thorin.system.attributes.concentration = { ability: 'con', limit: 1, roll: { mode: 0, max: null, min: null, bonus: '' } }
 thorin.system.details = { level: 5 }
 thorin.system.attributes.spellcasting = 'wis'
 thorin.system.attributes.spell = { dc: 13, attack: 5, mod: 2 }
@@ -321,20 +311,15 @@ await until(() => features().includes('prompts'), 'the hello to be taken', 15_00
 const hello = posted.find(p => p.type === 'bridge.hello')
 const helloAnswer = JSON.parse(hello.body || 'null')
 check(helloAnswer?.features?.midiPrompts === 1, `the app answers the hello saying it reads Midi's prompts, format 1 (${hello.body})`)
-if (SKEW) {
-  check(!('midiPrompts' in hello.data.features.rolls) && !features().split(',').includes('midiPrompts'),
-    `module 0.26.0's hello says nothing of Midi's saves, and the app keeps nothing of them (${features()})`)
-} else {
-  // Changed on purpose (round 0.41.0 §8.4): from module 0.41.0, damage on its own's choices wherever
-  // it's offered, and companions' saves wherever players are asked for theirs.
-  // Changed on purpose (item 121): from module 0.56.0, a use at more targets than its count, last.
-  // Changed on purpose (item 135): from module 0.61.0, the creature chosen at the Gamemaster's seat, last.
-  // Changed on purpose (item 174): from module 0.61.0, the player's targets on a use finished in Foundry, last.
-  // Changed on purpose (item 175): from module 0.61.0, Place area on an area use's card, last.
-  // Changed on purpose (item 203): from module 0.64.0, a use that counts on its spell being held, last.
-  check(hello.data.features.rolls.midiPrompts === true && features() === 'modifiers,prompts,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,midiPrompts,aloneChoices,companionPrompts,moreTargets,gmCreatures,asIsTargets,areaCheck,heldUses',
-    `module 0.27.0's hello says Midi's saves are asked in the app, and the app keeps that (${features()})`)
-}
+// Changed on purpose (round 0.41.0 §8.4): from module 0.41.0, damage on its own's choices wherever
+// it's offered, and companions' saves wherever players are asked for theirs.
+// Changed on purpose (item 121): from module 0.56.0, a use at more targets than its count, last.
+// Changed on purpose (item 135): from module 0.61.0, the creature chosen at the Gamemaster's seat, last.
+// Changed on purpose (item 174): from module 0.61.0, the player's targets on a use finished in Foundry, last.
+// Changed on purpose (item 175): from module 0.61.0, Place area on an area use's card, last.
+// Changed on purpose (item 203): from module 0.64.0, a use that counts on its spell being held, last.
+check(hello.data.features.rolls.midiPrompts === true && features() === 'modifiers,prompts,areaAttacks,activityChecks,signedDice,selfTargets,gmRolls,gmRollMessages,midiPrompts,aloneChoices,companionPrompts,moreTargets,gmCreatures,asIsTargets,areaCheck,heldUses',
+  `module 0.27.0's hello says Midi's saves are asked in the app, and the app keeps that (${features()})`)
 
 // A fight: the goblin shaman has gone; it's Thorin's turn.
 const fight = combat('fight')
@@ -486,31 +471,6 @@ await sheet.getByRole('button', { name: /^Athletics check/ }).first().waitFor({ 
 // The module hears it at the next fetch's answer: one held for as long as nothing changes.
 await until(() => lastOpen()?.includes('thorin'), 'the module to hear Thorin is open', 45_000)
 check(same(lastOpen(), ['thorin']), `with his page open on her phone, the app tells the module Thorin is open (${JSON.stringify(lastOpen())}, ${Math.round((Date.now() - openedFrom) / 1000)} s after it opened)`)
-
-if (SKEW) {
-  // Module 0.26.0 takes no notice: Midi's own way at once, and nobody is asked.
-  queued = midiSaves.queued.length
-  count = opened().length
-  promptsBefore = prompts()
-  started = Date.now()
-  ;({ workflow, running } = await monsterSpell())
-  await running
-  check(midiSaves.queued.length === queued + 1 && Date.now() - started < 3_000, `module 0.26.0 leaves Thorin's save to Midi at once, though his page is open (${Date.now() - started} ms)`)
-  await wait(3_000)
-  check(opened().length === count && prompts() === promptsBefore && (await banner.count()) === 0, 'and nothing is asked in the app')
-  midi.settings.doConcentrationCheck = 'chat'
-  thorin.concentrateOn('Bless')
-  const rolls = midiSaves.concentrationRolls.length
-  await thorin.challengeConcentration({ dc: 12 })
-  await wait(3_000)
-  check(midiSaves.concentrationRolls.length === rolls + 1 && midiSaves.concentrationRolls.at(-1).via === 'gm' && prompts() === promptsBefore && (await banner.count()) === 0,
-    "Midi's concentration card is Midi's Gamemaster's to roll, as ever, and asks the app nothing")
-  await shoot(page, 'phone-skew-nothing-asked')
-  console.log('problems:', problems)
-  check(problems.filter(p => !p.includes('Failed to load resource')).length === 0, 'no page errors, and the app took everything the module sent')
-  await browser.close()
-  process.exit(0)
-}
 
 // ---- His actions named as dnd5e names them, under Midi's Activity Prefix (module 0.55.0) ----
 // Midi titles an activity with no name of its own "Midi Use" or "Midi Save"; the module sends

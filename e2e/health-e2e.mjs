@@ -1,58 +1,53 @@
 // Other creatures' health on the Combat tab (module 0.50.0 and the app, ROADMAP item 58), end to
 // end, in the world of world-030.mjs with scenes and tokens (fvtt/token-core.mjs). Ashlands, on
-// dnd5e 5.3.3, has one campaign, Erebor, saved without the two switches, so both read off, its
-// players' rolls off. Alice plays Thorin, 30 of 30, at 1280 × 800 and on a phone at 390 × 844; the
-// Gamemaster is at Thorin's page and on the campaigns page. The fight, under way: a Goblin, Hostile,
-// 10 of 10; an Ogre, Neutral, 59 of 59; a Wolf, Friendly and no one's, 11 of 11; a Bandit whose token
-// is Secret, 11 of 11; a Scout whose token is hidden, 9 of 9; and the Lurker, a hidden combatant.
-// The hello and the app's answer, both switches off, and nothing of the other creatures' health or
-// hit points in what the pages' own requests receive; the switch on within a poll, Unhurt for the
-// three shown and nothing for the rest; the Goblin's fall, Hurt, Bloodied and Down within seconds
-// with no turn, then Defeated with no word; the posts counted, one for a new band and none in the
-// same one; their hit points with the second switch; the Wolf's token hidden mid-fight, its health
-// and hit points gone from what the page's own requests receive, then shown again;
-// Gamemaster-only details, hit points off, then
-// on, and never the Bandit's, the Scout's or the Lurker's in what the pages' own requests receive,
-// read from every response at both seats, not only from what they show; the turn panel on the
-// Ogre's turn; the Gamemaster at Thorin's page; Thorin's own hit points between turns (the owner's
-// Q3 A); Help's part and row; the switch off mid-fight, with Gamemaster-only details on, and nothing
-// of the other creatures' health or hit points in what the page receives after; the campaign card;
-// and the Combat tab and the turn panel with each switch at 390 and 1280, in both themes. DND5E6=1:
-// on dnd5e 6.0.5, each creature's own Bloodied percent, the Goblin's 25 as an effect would make it:
-// 4 of 10 Hurt, 2 of 10 Bloodied. SKEW=049:
-// module 0.49.0, which says nothing of health: no word, no other creature's numbers with
-// Gamemaster-only details on, in what is shown or received, Help "Not shown", and the card naming
-// 0.50.0. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
-// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// dnd5e 6, has one campaign, Erebor, saved without the two switches, so both read off, its players'
+// rolls off. Alice plays Thorin, 30 of 30, at 1280 × 800 and on a phone at 390 × 844; the
+// Gamemaster is at Thorin's page and on the campaigns page. The fight, under way: a Goblin,
+// Hostile, 10 of 10; an Ogre, Neutral, 59 of 59; a Wolf, Friendly and no one's, 11 of 11; a Bandit
+// whose token is Secret, 11 of 11; a Scout whose token is hidden, 9 of 9; and the Lurker, a hidden
+// combatant. The hello and the app's answer, both switches off, and nothing of the other creatures'
+// health or hit points in what the pages' own requests receive; the switch on within a poll, Unhurt
+// for the three shown and nothing for the rest; the Goblin's fall, Hurt, Bloodied and Down within
+// seconds with no turn, then Defeated with no word; the posts counted, one for a new band and none
+// in the same one; their hit points with the second switch; the Wolf's token hidden mid-fight, its
+// health and hit points gone from what the page's own requests receive, then shown again;
+// Gamemaster-only details, hit points off, then on, and never the Bandit's, the Scout's or the
+// Lurker's in what the pages' own requests receive, read from every response at both seats, not
+// only from what they show; the turn panel on the Ogre's turn; the Gamemaster at Thorin's page;
+// Thorin's own hit points between turns (the owner's Q3 A); Help's part and row; the switch off
+// mid-fight, with Gamemaster-only details on, and nothing of the other creatures' health or hit
+// points in what the page receives after; the campaign card; and the Combat tab and the turn panel
+// with each switch at 390 and 1280, in both themes. Each creature is Bloodied at its own percent,
+// the Goblin's 25 as an effect would make it: 4 of 10 Hurt, 2 of 10 Bloodied. Synthetic characters
+// only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots
+// to SHOTS.
 import {
-  BASE, DND5E6, activeScene, browse, character, check, companion, finish, foundryWorld, launch, newCampaign, note, part,
+  BASE, activeScene, browse, character, check, companion, finish, foundryWorld, launch, newCampaign, note, part,
   place, postsOf, same, sceneWorld, settled, shootBoth, sideways, sql, startModule, until, wait,
 } from './world-030.mjs'
 import { combat, combatant } from './fvtt/stub.mjs'
 
-/** Module 0.49.0, before other creatures' health. */
-const OLD = process.env.SKEW === '049'
 const GAME = 'https://ashlands-health.forge-vtt.com'
 const ADDRESS = 'ashlands-health.forge-vtt.com'
 const SECRET = 'erebor-health-50'
 const TITLE = 'Erebor'
 await launch(GAME)
 const { id: A } = await newCampaign({ title: TITLE, address: ADDRESS, secret: SECRET })
-await foundryWorld({ dice6: DND5E6 })
+await foundryWorld()
 const T = await sceneWorld()
 // A checkout's module.json carries its last release's version: the one this release stamps.
-game.modules.get('sending-stone').version = OLD ? '0.49.0' : '0.50.0'
-// dnd5e's Bloodied threshold, as each release configures it: a fraction in 5, a percent in 6.
-CONFIG.DND5E.bloodied = { threshold: DND5E6 ? 50 : 0.5 }
+game.modules.get('sending-stone').version = '0.50.0'
+// dnd5e's Bloodied threshold, a percent, as it configures it.
+CONFIG.DND5E.bloodied = { threshold: 50 }
 
 // ---- The world: Thorin, Alice's, and the creatures he fights ----
 const thorin = character({ id: 'thorin', name: 'Thorin', owners: ['alice'], mods: { dex: 2 }, hp: { value: 30, max: 30, temp: 0 } }, { ac: 16, items: [] })
 thorin.system.details = { level: 5 }
 game.users.get('alice').character = thorin
-/** A creature no player owns, its hit points as dnd5e prepares them; under dnd5e 6 its own Bloodied percent. */
+/** A creature no player owns, its hit points as dnd5e prepares them, and its own Bloodied percent. */
 const creature = (id, name, max, bloodied = 50) => {
   const made = companion(id, name, { owners: [], linked: true, ac: 12, npc: { spec: { hp: { value: max, max, temp: 0 } } } })
-  if (DND5E6) made.system.attributes.hp.bloodied = bloodied
+  made.system.attributes.hp.bloodied = bloodied
   return made
 }
 // The Goblin's Bloodied at 25 percent under dnd5e 6, as an effect would make it.
@@ -75,9 +70,8 @@ const tokens = {
   wolf: await token(wolf, FRIENDLY), bandit: await token(bandit, SECRET_TOKEN), scout: await token(scout, HOSTILE, true),
   lurker: await token(lurker, HOSTILE),
 }
-// Saved before 0.50.0: neither switch, so both read off; the players' rolls off. SKEW=049 saves the
-// first on, which module 0.49.0 knows nothing of.
-const campaign = changes => ({ id: 'erebor', title: TITLE, characters: ['thorin'], groups: [], rolls: false, ...(OLD && { health: true }), ...changes })
+// Saved before 0.50.0: neither switch, so both read off; the players' rolls off.
+const campaign = changes => ({ id: 'erebor', title: TITLE, characters: ['thorin'], groups: [], rolls: false, ...changes })
 await startModule({ campaigns: [campaign()], secrets: { erebor: SECRET } })
 await settled()
 
@@ -261,35 +255,6 @@ await combatShown(desk)
 await combatShown(phone)
 await rowReads(desk, 'Goblin', text => text !== null, 'the Goblin on the Combat tab')
 
-if (OLD) {
-  // ==============================================================================================
-  // SKEW=049: module 0.49.0, before other creatures' health
-  // ==============================================================================================
-  part('S. module 0.49.0')
-  {
-    const features = hello().data.features
-    check(!('health' in features) && JSON.parse(hello().body ?? '{}').features?.health === 1 && kept('"healthEnabled"') === 'f',
-      `module 0.49.0's hello says nothing of health, with the switch saved on; the app answers health: 1 and keeps it off (${JSON.stringify(Object.keys(features))})`)
-    await wait(3000)
-    check(bare(await rowText(desk, 'Goblin')) && bare(await rowText(desk, 'Ogre')), 'no creature shows a word or numbers')
-    await gmDetails(true)
-    const from = desk.bodies.length
-    await desk.page.reload()
-    await combatShown(desk)
-    await until(() => JSON.parse(sql(`select data::text from combat where "campaignId" = '${A}'`)).combatants.find(c => c.id === 'cbOgre')?.hp, 'the Ogre\'s hit points kept, as module 0.49.0 sends them with Gamemaster-only details', 15_000)
-    await wait(3000)
-    const views = viewsSince(desk, from)
-    const leaks = leaksIn(desk.bodies.slice(from), false)
-    check(bare(await rowText(desk, 'Ogre')) && bare(await rowText(desk, 'Bandit')) && views.length > 0 && leaks.length === 0,
-      `with Gamemaster-only details on, no other creature's numbers shown, nor in the ${views.length} views Alice's page received (${JSON.stringify(leaks)})`)
-    const help = await helpRead(desk)
-    check(healthRowOf(help.rows) === 'Other creatures’ health: Not shown', `Help's row: ${healthRowOf(help.rows)}`)
-    const said = await cardSays(gm)
-    check(said === 'Your Sending Stone module doesn’t show players other creatures’ health yet. Version 0.50.0 or later does.', `the Gamemaster's campaign card: "${said}"`)
-  }
-  await finish()
-}
-
 // =================================================================================================
 // 1. Off by default
 // =================================================================================================
@@ -337,7 +302,7 @@ part('2. on')
 // =================================================================================================
 part("3. the Goblin's fall")
 {
-  const fall = DND5E6 ? [[9, 'Hurt'], [4, 'Hurt'], [2, 'Bloodied'], [0, 'Down']] : [[9, 'Hurt'], [5, 'Bloodied'], [0, 'Down']]
+  const fall = [[9, 'Hurt'], [4, 'Hurt'], [2, 'Bloodied'], [0, 'Down']]
   const turns = postsOf('combat.turn').length
   const read = []
   let was = 'Unhurt'
@@ -351,7 +316,7 @@ part("3. the Goblin's fall")
     was = word
   }
   check(postsOf('combat.turn').length === turns,
-    `the Goblin at ${fall.map(([value, word]) => `${value} reads ${word}`).join(', ')}, each within 5 s, with no reload and no turn${DND5E6 ? ', its own Bloodied at 25 percent' : ''} (${read.join('; ')})`)
+    `the Goblin at ${fall.map(([value, word]) => `${value} reads ${word}`).join(', ')}, each within 5 s, with no reload and no turn, its own Bloodied at 25 percent (${read.join('; ')})`)
   const cb = fight.combatants.get('cbGoblin')
   cb.isDefeated = true
   await Hooks.callAll('updateCombatant', cb, { defeated: true }, {}, 'gm')

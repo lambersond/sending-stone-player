@@ -1,37 +1,35 @@
-// Wild Shape from the app (module 0.40.0 and the app, its contract §10.4), end to end, in the world of
-// world-030.mjs with dnd5e's transformation and return as the module's harness ports them
-// (fvtt/transform5e.mjs: dnd5e 5.3.3's own 2024 Beasts in its Actors, its Monsters' Wolf, a
-// Gamemaster's own pack of Secret Beasts, and the contract's druids), on two scenes (fvtt/token-core.mjs),
-// with world time and rests (fvtt/dish-core.mjs) and effects (fvtt/effects-core.mjs). Ashlands, on
-// dnd5e 5.3.3, has one campaign, Erebor, with "Allow Players to use Wild Shape from the app" on and the
-// 2024 Actors its Beasts' pack. Alice plays Elowen, a druid 5 with Wild Resurgence, 2 of 2 uses and no
+// Wild Shape from the app (module 0.40.0 and the app, its contract §10.4), end to end, in the world
+// of world-030.mjs with dnd5e's transformation and return as the module's harness ports them
+// (fvtt/transform5e.mjs: dnd5e's own 2024 Beasts in its Actors, its Monsters' Wolf, a Gamemaster's
+// own pack of Secret Beasts, and the contract's druids), on two scenes (fvtt/token-core.mjs), with
+// world time and rests (fvtt/dish-core.mjs) and effects (fvtt/effects-core.mjs). Ashlands, on dnd5e
+// 6, has one campaign, Erebor, with "Allow Players to use Wild Shape from the app" on and the 2024
+// Actors its Beasts' pack. Alice plays Elowen, a druid 5 with Wild Resurgence, 2 of 2 uses and no
 // forms yet, at 1280 × 800 and on a phone at 390 × 844 (360 × 780 where said); Bob plays Rowan, a
 // Circle of the Moon druid 6 who knows the Brown Bear and the Black Bear, on a phone; Carol plays
-// Thorin, a fighter. Elowen's linked token is on both scenes, the Gamemaster viewing the Forest, and in
-// a started fight with a bandit and Thorin, its combatant following its token. The Gamemaster is at
-// Elowen's page and on the campaigns page. The hello and the answer; the block on her stored sheet;
-// choosing forms from the Beasts her Gamemaster's pack offers; becoming a Wolf, its use, tokens, sheet,
-// header, ribbon, Character tab, toast, focus and chat line; the seat while shaped (the Bite, a merged
-// skill, End Turn on the wolf's turn, controls hidden, her familiar, a save card asked of the form);
-// time left; a refusal while the game isn't taking Wild Shape; changing while shaped; Return and its
-// confirm, and since module 0.49.0 the effects kept and taken off by it (Shield of Faith, cast on the
-// Black Bear, hers after it until its caster stops concentrating; Bless, taken off the bear, gone),
-// since 0.58.0 her Moonbeam begun as a beast kept, and since 0.59.0 its card hers after the return,
-// in Foundry and in the app's chat (under both releases); the endings (its hours, 0 hit points) and
-// the banner; the replacement after a Long Rest;
-// the Moon; a Polymorph made in Foundry; the Gamemaster's page; two taps; a Wild Shape made in Foundry
-// and returned from the app; a form deleted by hand; the Favorites strip; known forms put there in
+// Thorin, a fighter. Elowen's linked token is on both scenes, the Gamemaster viewing the Forest,
+// and in a started fight with a bandit and Thorin, its combatant following its token. The
+// Gamemaster is at Elowen's page and on the campaigns page. The hello and the answer; the block on
+// her stored sheet; choosing forms from the Beasts her Gamemaster's pack offers; becoming a Wolf,
+// its use, tokens, sheet, header, ribbon, Character tab, toast, focus and chat line; the seat while
+// shaped (the Bite, a merged skill, End Turn on the wolf's turn, controls hidden, her familiar, a
+// save card asked of the form); time left; a refusal while the game isn't taking Wild Shape;
+// changing while shaped; Return and its confirm, and since module 0.49.0 the effects kept and taken
+// off by it (Shield of Faith, cast on the Black Bear, hers after it until its caster stops
+// concentrating; Bless, taken off the bear, gone), since 0.58.0 her Moonbeam begun as a beast kept,
+// and since 0.59.0 its card hers after the return, in Foundry and in the app's chat; the endings
+// (its hours, 0 hit points) and the banner; the replacement after a Long Rest; the Moon; a
+// Polymorph made in Foundry; the Gamemaster's page; two taps; a Wild Shape made in Foundry and
+// returned from the app; a form deleted by hand; the Favorites strip; known forms put there in
 // Foundry outside the pool, and known forms from anywhere (module 0.54.0), shared or not; the
 // campaign page and the switch; phones, where the ribbon's button shows "Return" alone and has a
-// line of its own with text twice as large (ROADMAP item 200), and both themes. DND5E6=1: dnd5e
-// 6.0.5, steps 1, 3, 4, 10 and 14. SKEW=039 with MODULE=module-0.39.0: no Wild Shape in the hello
-// or on any sheet, a druid shaped in Foundry keeping her own sheet with no End Turn, the campaign
-// page's words, and a Wild Shape queued by hand never handed over. Synthetic characters only.
-// Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// line of its own with text twice as large (ROADMAP item 200), and both themes. Synthetic
+// characters only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
+// Screenshots to SHOTS.
 import {
-  BOB, CAROL, DND5E6, SKEW039, W, browse, call, check, companion, escapeRe, finish, focusInside, foundryWorld, launch, newCampaign,
-  note, npc, part, postsOf, same, sameJson, sceneWorld, setPermission, settings, settled, SHOTS, shootBoth, sideways, sql,
-  startFetching, startModule, stopFetching, summoned, until, wait,
+  BOB, CAROL, W, browse, call, check, companion, escapeRe, finish, focusInside, foundryWorld, launch, newCampaign,
+  note, npc, part, postsOf, same, sameJson, sceneWorld, setPermission, settings, settled, SHOTS, shootBoth, sideways,
+  sql, startFetching, startModule, stopFetching, summoned, until, wait,
 } from './world-030.mjs'
 
 const GAME = 'https://ashlands-wildshape.forge-vtt.com'
@@ -43,12 +41,12 @@ const { id: A } = await newCampaign({ title: TITLE, address: ADDRESS, secret: SE
 await foundryWorld({ more: true })
 // A checkout's module.json says 0.1.0, which the Gamemaster's page reads as before Wild Shape: the
 // version the release would stamp, as round 0.39.0's suite does.
-game.modules.get('sending-stone').version = SKEW039 ? '0.39.0' : '0.40.0'
+game.modules.get('sending-stone').version = '0.40.0'
 // What favorites need of Foundry's constants (common/constants.mjs), for the Favorites strip.
 CONST.SORT_INTEGER_DENSITY = 100000
 
 // The module's harness's stand-ins: scenes and tokens, then dnd5e's transformation, its packs and
-// druids, with world time, rests and effects; the current checkout's under every variant.
+// druids, with world time, rests and effects.
 const T = await sceneWorld()
 const t5 = await import('./fvtt/transform5e.mjs')
 t5.installTransformCore()
@@ -90,7 +88,7 @@ const forest = t5.withTokenBatches(T.scene('forest', { name: 'The Forest' }))
 T.faults.canvasScene = 'forest'
 const tokenOf = (on, base, id) => {
   const token = T.placeToken(on, base, { id, actorLink: true })
-  Object.assign(token, { bar1: { attribute: 'attributes.hp' }, displayBars: 40, disposition: base.type === 'npc' ? -1 : 1, rotation: 0, elevation: 0, flags: {}, ...(DND5E6 && { level: 2 }) })
+  Object.assign(token, { bar1: { attribute: 'attributes.hp' }, displayBars: 40, disposition: base.type === 'npc' ? -1 : 1, rotation: 0, elevation: 0, flags: {}, level: 2 })
   W.placeables.set(token.id, token.object)
   return token
 }
@@ -142,10 +140,6 @@ async function answered(count, what, ms = 45_000) {
   await until(() => postsOf('command.result').some(p => p.data?.id === made.id), `${what}: its result as posted`, 10_000)
   return made
 }
-/** Every command the app handed the module, as its answers to the module's fetches said them. */
-const handed = () => postsOf('fetch').filter(p => p.url.endsWith('/api/bridge/commands') && p.status === 200)
-  .flatMap(p => { try { return JSON.parse(p.body).commands ?? [] } catch { return [] } })
-const fetchesAnswered = () => postsOf('fetch').filter(p => p.url.endsWith('/api/bridge/commands')).length
 /** A character's sheet as the app keeps it. */
 const stored = (actorId = 'elowen') => JSON.parse(sql(`select coalesce((select data::text from actor_sheet where "campaignId" = '${A}' and "actorId" = '${actorId}'), 'null')`))
 /** A Wild Shape posted as a page would post it, through a seat's API. */
@@ -280,29 +274,26 @@ async function effectNames(who) {
 }
 /**
  * Module 0.49.0 (item 29): Rowan concentrating on Shield of Faith, and the effect it keeps up put on a
- * form of Elowen's, as dnd5e applies one: by `origin` under dnd5e 5, by `system.origin` under 6.
+ * form of Elowen's, as dnd5e applies one, by `system.origin`.
  */
 async function shieldOfFaithOn(form) {
   const { concentrateOn } = await import('./fvtt/effects-core.mjs')
   const conc = concentrateOn(rowan, new PlainEffect(rowan, {
     _id: 'rowanSofConc0000', name: 'Concentrating: Shield of Faith', origin: 'Actor.rowan.Item.rowanBless000000', disabled: false,
-    duration: { value: 10, units: 'minutes', expiry: null, seconds: 600, remaining: 600 }, ...(DND5E6 && { type: 'condition' }),
+    duration: { value: 10, units: 'minutes', expiry: null, seconds: 600, remaining: 600 }, type: 'condition',
   }))
   await form.createEmbeddedDocuments('ActiveEffect', [{
     _id: 'sofOnTheForm0000', name: 'Shield of Faith', disabled: false, duration: { value: 100, units: 'rounds', expiry: null, rounds: 100, remaining: 93 },
     flags: { dnd5e: { dependentOn: conc.uuid, spellLevel: 1 } },
-    ...(DND5E6
-      ? { system: { origin: { activity: 'Actor.rowan.Item.rowanBless000000.Activity.castShieldFaith0', effect: conc.uuid }, changes: [{ key: 'system.attributes.ac.bonus', type: 'add', value: '2' }] } }
-      : { origin: conc.uuid, changes: [{ key: 'system.attributes.ac.bonus', mode: 2, value: '2' }] }),
+    system: { origin: { activity: 'Actor.rowan.Item.rowanBless000000.Activity.castShieldFaith0', effect: conc.uuid }, changes: [{ key: 'system.attributes.ac.bonus', type: 'add', value: '2' }] },
   }], { keepId: true })
   return conc
 }
 /**
- * Module 0.58.0 (item 76): her own Moonbeam cast and concentrated on as a form of hers, as dnd5e makes
- * the concentration (its item and activity the form's copy of the spell's), and Moonlit, applied from
- * its card to the form and kept up by it: by `origin` under dnd5e 5, by `system.origin` under 6.
- * Since module 0.59.0 (item 133) its card too, spoken by the form and naming the form's copy, with
- * dnd5e 5.3.3's flags under both releases (`saveCard`).
+ * Module 0.58.0 (item 76): her own Moonbeam cast and concentrated on as a form of hers, as dnd5e
+ * makes the concentration (its item and activity the form's copy of the spell's), and Moonlit,
+ * applied from its card to the form and kept up by it, by `system.origin`. Since module 0.59.0
+ * (item 133) its card too, spoken by the form and naming the form's copy (`saveCard`).
  */
 async function moonbeamBegunOn(form, tag) {
   const id = stem => `${stem}${tag}`.padEnd(16, '0')
@@ -316,11 +307,11 @@ async function moonbeamBegunOn(form, tag) {
     {
       _id: concId, name: 'Concentrating: Moonbeam', statuses: ['concentrating'], origin: item, disabled: false, duration, start,
       flags: { dnd5e: { item: { type: 'spell', id: 'elowenMoonbeam00', uuid: item }, activity: { type: 'save', id: 'moonbeamSave0000', uuid: activity }, spellLevel: 2 } },
-      ...(DND5E6 && { system: { type: 'concentrating' } }),
+      system: { type: 'concentrating' },
     },
     {
       _id: litId, name: 'Moonlit', disabled: false, duration, start, flags: { dnd5e: { dependentOn: concUuid } },
-      ...(DND5E6 ? { system: { origin: { effect: concUuid, activity } } } : { origin: concUuid }),
+      system: { origin: { effect: concUuid, activity } },
     },
   ], { keepId: true })
   const moonbeam = { id: 'elowenMoonbeam00', name: 'Moonbeam', img: 'icons/moonbeam.webp', uuid: item }
@@ -335,10 +326,10 @@ async function moonbeamBegunOn(form, tag) {
 async function cardKept(who, begun, from) {
   const HERS = 'Actor.elowen.Item.elowenMoonbeam00'
   const card = () => W.messages.get(begun.cardId)
-  await until(() => card()?.flags?.dnd5e?.item?.uuid === HERS, 'the card pointed at her Moonbeam', 20_000).catch(() => {})
-  const flags = card()?.flags?.dnd5e
-  check(flags?.item?.uuid === HERS && flags.activity?.uuid === `${HERS}.Activity.save` && card().speaker?.actor === 'elowen',
-    `0.59.0: the card of her Moonbeam, cast as the ${from}, names her own after the return, its spell and save, spoken by her (${JSON.stringify({ item: flags?.item?.uuid, activity: flags?.activity?.uuid, speaker: card()?.speaker?.actor })})`)
+  await until(() => card()?.system.item?.uuid === HERS, 'the card pointed at her Moonbeam', 20_000).catch(() => {})
+  const named = card()?.system
+  check(named?.item?.uuid === HERS && named.activity?.uuid === `${HERS}.Activity.save` && card().speaker?.actor === 'elowen',
+    `0.59.0: the card of her Moonbeam, cast as the ${from}, names her own after the return, its spell and save, spoken by her (${JSON.stringify({ item: named?.item?.uuid, activity: named?.activity?.uuid, speaker: card()?.speaker?.actor })})`)
   const rows = () => JSON.parse(sql(`select coalesce(json_agg(json_build_object('uuid', data->'dnd5e'->'item'->>'uuid', 'name', data->'dnd5e'->'item'->>'name', 'character', data->>'character'))::text, '[]')
     from chat_message where "campaignId" = '${A}' and "messageId" = '${begun.cardId}'`))
   await until(() => rows()[0]?.uuid === HERS, "the app's copy of the card, hers", 20_000).catch(() => {})
@@ -419,56 +410,6 @@ async function returnFrom(who) {
   await until(() => !stored()?.form, 'her own sheet kept', 20_000)
   await until(async () => (await ribbon(who).count()) === 0, 'the ribbon to go', 20_000)
   return made
-}
-
-// =================================================================================================
-// Module 0.39.0: no Wild Shape
-// =================================================================================================
-if (SKEW039) {
-  part('module 0.39.0: no Wild Shape')
-  const features = hello().data.features ?? {}
-  check(!('wildShape' in features) && same(Object.keys(features).slice(-2), ['dishes', 'effects']),
-    `module 0.39.0's hello says nothing of Wild Shape (${JSON.stringify(Object.keys(features))})`)
-  await wait(3000)
-  check(wildShapeEnabled() === 'f', `the app keeps wildShapeEnabled off (${wildShapeEnabled()})`)
-  await until(() => stored('elowen') && stored('rowan'), "Elowen's and Rowan's sheets", 20_000)
-  check(!('wildShape' in stored('elowen')) && !('wildShape' in stored('rowan')) && !('form' in stored('elowen')), 'no Wild Shape block on any druid\'s sheet')
-  // Shaped in Foundry by the Gamemaster: her own sheet stays hers, and End Turn isn't offered on her turn.
-  const desk = await browse({ width: 1280, height: 800, path: '/characters/sheet-elowen', toasts: false })
-  await desk.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
-  // The Gamemaster on the fight's scene, the Hall, so that dnd5e's own switch reaches her combatant's token.
-  T.faults.canvasScene = 'hall'
-  await elowen.transformInto(await fromUuid(t5.beastUuid('Wolf')), transformation('wildshape'))
-  const wolf = formOf()
-  await until(() => elowenHall.actorId === wolf?.id, "the Hall's token the Wolf's", 10_000)
-  await settled()
-  await wait(4000)
-  const shown = await view(desk)
-  check(!shown?.sheet?.form && shown?.sheet?.speed?.value === 30 && fight.combatants.get('cbElowen').actor?.id === wolf.id && await ribbon(desk).count() === 0,
-    `shaped in Foundry, her combatant the Wolf's, Elowen's page keeps her own sheet: no form, her own Walk ${shown?.sheet?.speed?.value} ft (the Wolf's 40), no ribbon`)
-  // Her initiative written again in the Gamemaster's tracker, so that her combatant is sent again.
-  await fight.setInitiative(fight.combatants.get('cbElowen'), 17)
-  const snapshot = () => JSON.parse(sql(`select coalesce((select data::text from combat where "campaignId" = '${A}' limit 1), 'null')`))
-  await until(() => (snapshot()?.combatants ?? []).find(cb => cb.id === 'cbElowen')?.character !== 'elowen', 'the fight sent again', 20_000)
-  await column(desk, 'Combat')
-  await desk.page.locator('#turn-heading').waitFor({ timeout: 20_000 })
-  await wait(4000)
-  check(await turnButton(desk).count() === 0, `on her turn, her combatant the Wolf's token and no one's character, End Turn isn't offered (${await desk.page.locator('#turn-heading').textContent()})`)
-  const gm = await browse({ width: 1280, height: 800, path: GM_PAGE })
-  const section = gm.page.getByRole('article', { name: TITLE }).locator('section').filter({ has: gm.page.getByRole('heading', { name: 'Wild Shape' }) })
-  await section.waitFor({ timeout: 15_000 })
-  const said = (await section.locator('p').allTextContents()).join(' ')
-  check(said === 'Your Sending Stone module doesn’t take Wild Shape yet. Version 0.40.0 or later does.', `the Gamemaster's campaign page: "${said}"`)
-  await shootBoth(gm, 'wildshape-gm', section)
-  // A Wild Shape queued by hand, as one from before a downgrade: module 0.39.0 is never handed it.
-  sql(`insert into roll_request (id, "campaignId", "characterId", role, "requestedById", "actorId", kind, payload, status, "updatedAt")
-    values ('e2equeued039', '${A}', 'sheet-elowen', 'player', 'e2e-user', 'elowen', 'wildShape', '${JSON.stringify({ kind: 'wildShape', wildShape: { op: 'revert' }, ...PLAIN })}', 'pending', now())`)
-  const from = fetchesAnswered()
-  await until(() => fetchesAnswered() >= from + 2, "two more of the module's fetches answered", 120_000)
-  const status = sql(`select status from roll_request where id = 'e2equeued039'`)
-  check(!handed().some(command => command.kind === 'wildShape') && status === 'pending' && formOf()?.id === wolf.id,
-    `module 0.39.0 still fetches, and no answer hands it a Wild Shape: the row stays pending, Elowen still the Wolf (${JSON.stringify({ fetches: fetchesAnswered() - from, status })})`)
-  await finish()
 }
 
 // =================================================================================================
@@ -663,26 +604,9 @@ let started
   await lineInChat.waitFor({ timeout: 20_000 })
   check(await lineInChat.locator('article').getAttribute('data-side') === 'me', 'in app chat, "Elowen uses Wild Shape and becomes a Wolf." on her side')
 }
-if (DND5E6) {
-  // 10, then 14, under dnd5e 6.0.5.
-  part('10. return (dnd5e 6.0.5)')
-  // Module 0.49.0: Shield of Faith on the Wolf, its origin where dnd5e 6 keeps it.
-  const conc6 = await shieldOfFaithOn(formOf())
-  const begun6 = await moonbeamBegunOn(formOf(), 'w6')
-  await returnFrom(desk)
-  check(!formOf() && same(bothTokens(), ['elowen', 'elowen']) && elowen.system.attributes.hp.temp === 5,
-    `returned: the form deleted, both tokens hers, 5 temporary hit points kept (${elowen.system.attributes.hp.temp})`)
-  const kept6 = () => (stored()?.effects ?? []).flatMap(section => section.effects).find(effect => effect.name === 'Shield of Faith')
-  await until(() => kept6(), 'Shield of Faith on her stored sheet', 20_000).catch(() => {})
-  check(same(kept6()?.ops, ['disable', 'delete']) && elowen.effects.get('sofOnTheForm0000')?.toObject().system.origin.effect === conc6.uuid,
-    `0.49.0: Shield of Faith, cast on the Wolf, is on her stored sheet after the return, hers to turn off or delete, its origin in system.origin (${JSON.stringify(kept6()?.ops)})`)
-  await rowan.endConcentration(conc6)
-  await begunKept(desk, begun6, 'Wolf')
-  await cardKept(desk, begun6, 'Wolf')
-}
 
 // =================================================================================================
-// 14. The Moon (Bob at 390), here under dnd5e 6.0.5
+// 14. The Moon (Bob at 390)
 // =================================================================================================
 async function moon() {
   part('14. the Moon')
@@ -707,10 +631,6 @@ async function moon() {
   check(sheet.ac === 16 && sheet.form.flooredAc === true && /\b16\b/.test(ac) && ac.includes('circle of the moon'),
     `Become a Black Bear: AC 16, tagged Circle of the Moon ("${ac}")`)
   return bob
-}
-if (DND5E6) {
-  await moon()
-  await finish()
 }
 
 // =================================================================================================
@@ -853,7 +773,7 @@ part('20. a save asked of the form')
   await until(() => postsOf('command.result').some(p => p.data?.id === answer.id), 'its result posted', 10_000)
   const made = postsOf('command.result').find(p => p.data?.id === answer.id)?.data
   const message = W.messages.get(made?.messageId)
-  check(made?.status === 'done' && message?.speaker?.actor === wolf.id && message.flags?.dnd5e?.originatingMessage === asked.id
+  check(made?.status === 'done' && message?.speaker?.actor === wolf.id && message.system.origin?.id === asked.id
     && made.rolls[0].total === answer.payload.dice[0].results[0] + wolf.system.abilities.dex.save.value,
   `Roll: the save rolled on the form in Foundry, the wolf's Dex (${wolf.system.abilities.dex.save.value}), the card answered`)
   await until(async () => (await banner.count()) === 0, 'the banner to go', 20_000)

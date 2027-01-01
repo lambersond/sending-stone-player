@@ -87,7 +87,7 @@ export function helloCampaignData(
   // rolls. A module before it says nothing of them, which clears it.
   const transfersOn = kindOn(features?.transfers, 'transfer')
   // Whether the campaign takes dishes from the Magical Recipe Book, from module 0.38.0, by its own
-  // switch under dnd5e 5.
+  // switch under dnd5e.
   const dishesOn = kindOn(features?.dishes, 'dish')
   // Whether its players may add coins to their characters and take them away from here, from
   // module 0.49.0, by its own switch under dnd5e.
@@ -138,7 +138,7 @@ export function helloCampaignData(
         ? ['orders']
         : [],
     // Whether the module takes dishes from the Magical Recipe Book for the app, and which body
-    // versions, from module 0.38.0, by its own switch under dnd5e 5: a module before it says
+    // versions, from module 0.38.0, by its own switch under dnd5e: a module before it says
     // nothing of dishes, which clears both.
     dishesEnabled: dishesOn,
     dishVersions: dishesOn

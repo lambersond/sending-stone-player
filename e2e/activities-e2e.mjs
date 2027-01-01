@@ -1,18 +1,18 @@
 // Check, forward and enchant activities from the app, end to end (module 0.21.0): the real module,
-// in a stand-in Foundry with dnd5e 5.3.3's real dice classes, its activities ported
-// (fvtt/activity5e.mjs, check and forward among them) and its enchantments (fvtt/enchant5e.mjs),
-// fetches from the production app, from a browser on the game's page. Four characters, as
-// fvtt/activities.mjs and fvtt/enchant.mjs have them, with dnd5e's own items, each on a phone 390
-// wide. Rook, a Thief, rolls Fast Hands' Sleight of Hand, and his Thieves' Tools against their DC 15,
-// with his own d20; asks the table with Fast Hands, its card in the app's chat; binds the goblin
-// with Manacles, spending their use, then rolls to bind it. Zanna, a wizard, casts Maze at the goblin
-// and concentrates on it; uses Entangle's Escape Plants check, which spends no slot and takes no
+// in a stand-in Foundry with dnd5e's real dice classes, its activities ported (fvtt/activity5e.mjs,
+// check and forward among them) and its enchantments (fvtt/enchant5e.mjs), fetches from the
+// production app, from a browser on the game's page. Four characters, as fvtt/activities.mjs and
+// fvtt/enchant.mjs have them, with dnd5e's own items, each on a phone 390 wide. Rook, a Thief,
+// rolls Fast Hands' Sleight of Hand, and his Thieves' Tools against their DC 15, with his own d20;
+// asks the table with Fast Hands, its card in the app's chat; binds the goblin with Manacles,
+// spending their use, then rolls to bind it. Zanna, a wizard, casts Maze at the goblin and
+// concentrates on it; uses Entangle's Escape Plants check, which spends no slot and takes no
 // concentration; casts Hellish Rebuke through its free casting, its damage with her dice, and Bless
-// through its, Perrin's seven listed as one. Gorm, a fighter, casts Misty Step through his. Ari puts
-// Shillelagh on her club, and leaves it on its card; Magic Weapon at 4th on her longsword, then at
-// 2nd on her quarterstaff, the concentration that ends taking the longsword's +2 with it; ends it;
-// sets her Flame Tongue alight and puts it out with its switch. What each phone shows and sends,
-// what the game makes of it, and the sheet it sends back; requests the phone never offered,
+// through its, Perrin's seven listed as one. Gorm, a fighter, casts Misty Step through his. Ari
+// puts Shillelagh on her club, and leaves it on its card; Magic Weapon at 4th on her longsword,
+// then at 2nd on her quarterstaff, the concentration that ends taking the longsword's +2 with it;
+// ends it; sets her Flame Tongue alight and puts it out with its switch. What each phone shows and
+// sends, what the game makes of it, and the sheet it sends back; requests the phone never offered,
 // refused by the app or by the game; then the phones at 360, and a sheet as a module before 0.21.0
 // sends it. MIDI=1 puts the stand-in Midi-QOL workflow in the world (fvtt/midi-fake.mjs), with its
 // enchant activity (fvtt/enchant5e.mjs): the goblin's checks and saves are its, which proves only
@@ -22,9 +22,9 @@
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
-const DND5E = `${DND5E5}/module/dice`
+const DND5E = `${ROOT}/module/dice`
 const GAME = 'https://lonely-mountain.forge-vtt.com'
 const SECRET = 'ashlands-secret-123'
 const SHOTS = process.env.SHOTS
@@ -234,14 +234,8 @@ globalThis.dnd5e = {
   utils: { staticID },
   registry: {
     enchantments,
-    messages: {
-      get(id, type) {
-        return [...messages.values()].filter(m => (m.flags?.dnd5e?.originatingMessage === id) && (m.flags?.dnd5e?.roll?.type === type))
-      },
-    },
   },
 }
-globalThis.Item = { implementation: class { constructor(data) { Object.assign(this, data); this.system ??= {} } } }
 
 users.activeGM = user('gm', 'Gamemaster', true)
 users.get('gm').targets = new Set()
@@ -670,7 +664,7 @@ check(request.kind === 'skill' && request.payload.key === 'slt' && request.paylo
   && !('dc' in request.payload) && same(request.payload.dice, [{ faces: 20, results: [12] }]),
   `the phone sends his Sleight of Hand for Fast Hands' check, with his d20 and no DC: ${JSON.stringify(request.payload)}`)
 check(made.status === 'done' && made.result.rolls[0].total === 17 && made.result.outcome === null && same(faces(message.rolls[0]), [[12]])
-  && message.rolls[0].options.target === undefined && message.flags.dnd5e.roll.type === 'skill' && messages.size === messagesBefore + 1,
+  && message.rolls[0].options.target === undefined && message.type === 'check' && message.system.skill === 'slt' && messages.size === messagesBefore + 1,
   `the game rolls it with his 12, +5, for 17, against no DC, posting the roll alone, no card (${JSON.stringify(made.result.outcome)})`)
 let tray = await trayShows(rookP, 'At the table: 17')
 check(!/·/.test(tray.split('At the table')[1]), `the tray shows the game's 17, with no verdict: "${tray}"`)
@@ -712,7 +706,10 @@ await handsChip.click()
 menu = rookP.page.getByRole('menu')
 ;({ request, made } = await sent(rookP, () => menu.getByRole('menuitem', { name: 'Ask the table' }).click(), 'the table asked'))
 let card = useCard(request.id)
-let buttons = [...new DOMParser().parseFromString(card?.content ?? '', 'text/html').querySelectorAll('button[data-action="rollCheck"]')].map(b => ({ ...b.dataset }))
+/** The checks a card offers, as dnd5e 6 keeps them. */
+const checksOf = card => (card?.system.buttons ?? []).filter(b => b.action === 'rollCheck')
+  .map(b => Object.fromEntries(Object.entries({ ...b.dataset, action: b.action, visibility: b.visibility }).map(([key, value]) => [key, String(value)])))
+let buttons = checksOf(card)
 check(request.kind === 'use' && request.payload.item === 'hands' && request.payload.activity === 'sltCheck' && same(request.payload.targets, [])
   && made.status === 'done' && same(made.result.use, { type: 'check' }) && same(buttons, [{ ability: 'dex', action: 'rollCheck', visibility: 'all', skill: 'slt' }]),
   `Fast Hands is used in the game: dnd5e's card, a button for his Sleight of Hand, no DC (${JSON.stringify(buttons)})`)
@@ -734,7 +731,7 @@ check(/1 use/.test(await knackRow.textContent()), `Steady Knack, led by its forw
 ;({ request, made } = await sent(rookP, () => knackChip.click(), 'the knack used'))
 card = useCard(request.id)
 check(request.payload.item === 'knack' && request.payload.activity === 'knackFwd' && made.status === 'done' && same(made.result.use, { type: 'utility' })
-  && usesLeft(rook, 'knack') === 1 && card?.flags.dnd5e.activity.id === 'knackUse' && card.system.cause === '.Item.knack.Activity.knackFwd'
+  && usesLeft(rook, 'knack') === 1 && card?.system.activity.id === 'knackUse' && card.system.cause === '.Item.knack.Activity.knackFwd'
   && await rookP.page.getByRole('dialog').count() === 0,
   `a tap uses it through its forward, on Rook, nothing to choose: one of its two uses spent, Steady Hands' card, the forward its cause (${JSON.stringify(request.payload)})`)
 await until(async () => /1\/2/.test(await rookP.panel.getByRole('listitem').filter({ hasText: 'Steady Knack' }).first().textContent()), 'the knack to show a use left')
@@ -754,7 +751,7 @@ await shoot(rookP.page, 'manacles-picker-390')
 const bindChecks = midi.rolledChecks.length
 ;({ request, made } = await sent(rookP, () => picker.getByRole('button', { name: /^Goblin/ }).click(), 'the goblin bound'))
 card = useCard(request.id)
-buttons = [...new DOMParser().parseFromString(card?.content ?? '', 'text/html').querySelectorAll('button[data-action="rollCheck"]')].map(b => ({ ...b.dataset }))
+buttons = checksOf(card)
 check(request.payload.activity === 'bind' && same(request.payload.targets, [{ combatId: 'fight', combatantId: 'cbGob' }]) && made.status === 'done'
   && usesLeft(rook, 'manacles') === 0 && same(buttons.map(b => [b.skill, b.dc]), [['slt', '13']]),
   `Bind at the goblin spends the manacles' use, its card's button a DC 13 Sleight of Hand (${JSON.stringify(buttons)})`)
@@ -792,7 +789,7 @@ if (MIDI) {
   tray = await trayShows(rookP, 'it can’t be used from Sending Stone')
   check(true, `the tray says why: "${tray}"`)
 } else {
-  buttons = [...new DOMParser().parseFromString(useCard(request.id)?.content ?? '', 'text/html').querySelectorAll('button[data-action="rollCheck"]')].map(b => ({ ...b.dataset }))
+  buttons = checksOf(useCard(request.id))
   check(made.status === 'done' && same(buttons, [{ ability: 'dex', action: 'rollCheck', visibility: 'all', dc: '15', tool: 'thief' }]),
     `the tools used: dnd5e's card, its button his Thieves' Tools against DC 15 (${JSON.stringify(buttons)})`)
 }
@@ -825,7 +822,7 @@ check(await zannaP.page.getByRole('menu').count() === 0 && /^MazeChoose who to c
 const mazeChecks = midi.rolledChecks.length
 ;({ request, made } = await sent(zannaP, () => picker.getByRole('button', { name: /^Goblin/ }).click(), 'Maze'))
 card = useCard(request.id)
-buttons = [...new DOMParser().parseFromString(card?.content ?? '', 'text/html').querySelectorAll('button[data-action="rollCheck"]')].map(b => [b.dataset.skill, b.dataset.dc])
+buttons = checksOf(card).map(b => [b.skill, b.dc])
 check(request.kind === 'use' && request.payload.item === 'maze' && request.payload.activity === 'banish' && request.payload.slot === null
   && same(request.payload.targets, [{ combatId: 'fight', combatantId: 'cbGob' }]) && made.status === 'done' && same(made.result.use, { type: 'check' })
   && slots(zanna).spell8 === 0 && same(buttons, [['inv', '20']]),
@@ -928,7 +925,7 @@ check(await picker.getByRole('radiogroup', { name: 'Cast at' }).count() === 0, '
 await picker.getByRole('checkbox', { name: /^Rook/ }).click()
 ;({ request, made } = await sent(zannaP, () => picker.getByRole('button', { name: 'Cast at 1 target' }).click(), 'Bless, free'))
 check(request.payload.activity === '2QtNAQPwdzdUtbif' && made.status === 'done' && usesLeft(zanna, 'bless') === 0 && slots(zanna).spell1 === 0
-  && useCard(request.id)?.flags.dnd5e.activity.id === 'dnd5eactivity000',
+  && useCard(request.id)?.system.activity.id === 'dnd5eactivity000',
   `Bless cast at Rook through its free casting: its use spent, Bless's own card (${JSON.stringify(request.payload)})`)
 await until(() => same(concentratingOn(zanna), ['dnd5eactivity000']), 'concentration on Bless, in place of Maze')
 check(true, 'Zanna now concentrates on Bless, Maze ended, as dnd5e ends the one before')
@@ -950,7 +947,7 @@ await zanna.updateEmbeddedDocuments('Item', [{ _id: 'rebuke', 'system.uses.spent
 await until(() => lastSheet('zanna') && JSON.stringify(lastSheet('zanna')).includes('"value":1,"max":1'), 'the sheet with the use back', 15_000)
 forgery = await forged(zannaP, { kind: 'use', item: 'rebuke', activity: 'rebukeFree', slot: 'spell1', targets: [{ combatId: 'fight', combatantId: 'cbGob' }], mode: 0, explicit: false, extras: [], dice: [] }, 'an older app\'s free casting')
 card = forgery.request && useCard(forgery.request.id)
-check(forgery.made?.status === 'done' && slots(zanna).spell1 === 0 && usesLeft(zanna, 'rebuke') === 0 && card?.system?.scaling === undefined,
+check(forgery.made?.status === 'done' && slots(zanna).spell1 === 0 && usesLeft(zanna, 'rebuke') === 0 && card?.system?.scaling === 0,
   `an older app's free casting, with a 1st-level slot none of which is left, is cast at 1st level, spending no slot (${JSON.stringify(forgery.made?.result?.status ?? forgery.answer)})`)
 
 // Gorm's Misty Step, through its free casting, with no slot to cast it with.

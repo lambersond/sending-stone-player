@@ -18,28 +18,24 @@
 // uses: no tab of its own (module 0.62.0); moved to the den, its pin then the struck pin and the
 // away note; deleted, by the next read back to no token. The Gamemaster's card and seat, the
 // keyboard, and Help, each checked by what the campaign gives it and where it's drawn, the words
-// being the unit tests'.
-// MIDI=1: the attack through Midi-QOL's stand-in, its workflow at no one, whose own card stands for
-// it in chat in place of the roll card. DND5E6=1: dnd5e 6.0.5's dice. SKEW=053 with
-// MODULE=module-0.53.0: no constant tab, the card's row naming 0.54.0, Help without the part.
-// Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
-// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// being the unit tests'. MIDI=1: the attack through Midi-QOL's stand-in, its workflow at no one,
+// whose own card stands for it in chat in place of the roll card. Synthetic characters only. Run
+// with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  BASE, DND5E6, MIDI, SKEW053, W, activeScene, browse, capital, character, check, companion, finish, foundryWorld, launch, newCampaign,
-  npc, part, place, postsOf, same, sceneWorld, settled, shootBoth, sideways, sql, startModule, summoned, until, wait,
-  changeSetting,
+  BASE, MIDI, W, activeScene, browse, capital, character, check, companion, finish, foundryWorld, launch,
+  newCampaign, npc, part, place, postsOf, same, sceneWorld, settled, shootBoth, sideways, sql, startModule, summoned,
+  until, wait, changeSetting,
 } from './world-030.mjs'
 
 const GAME = 'https://ashlands-constant.forge-vtt.com'
 const SECRET = 'ashlands-constant-54'
 const TITLE = 'Ashlands'
-const NEW = !SKEW053
 await launch(GAME)
 const { id: A } = await newCampaign({ title: TITLE, address: 'ashlands-constant.forge-vtt.com', secret: SECRET })
-await foundryWorld({ dice6: DND5E6 })
+await foundryWorld()
 const T = await sceneWorld()
-game.modules.get('sending-stone').version = SKEW053 ? '0.53.0' : '0.54.0'
-// What an NPC's sheet names, as dnd5e configures it (D5 config.mjs:2407-2430, actorSizes).
+game.modules.get('sending-stone').version = '0.54.0'
+// What an NPC's sheet names, as dnd5e configures it (config.mjs, actorSizes).
 Object.assign(CONFIG.DND5E, {
   movementTypes: { walk: { label: 'DND5E.MOVEMENT.Type.Speed' }, fly: { label: 'DND5E.MOVEMENT.Type.Fly' } },
   movementUnits: { ft: { label: 'Feet', abbreviation: 'DND5E.DistFtAbbr' } },
@@ -107,7 +103,7 @@ const steelNpc = flags => ({
   spec: { mods: { str: 2, dex: 1, con: 2 }, prof: 2, hp: { value: 20, max: 20, temp: 0 } },
   system: { traits: { size: 'med' }, details: { cr: null, type: { value: 'construct', label: 'Construct' }, alignment: 'Neutral' }, attributes: { movement: { walk: 40, units: 'ft' }, init: { total: 1 } } },
 })
-const steel = withHitPoints(companion('steel', 'Steel Defender', { linked: false, ac: 15, gear: steelGear, npc: steelNpc() }), { generation: DND5E6 ? 6 : 5 })
+const steel = withHitPoints(companion('steel', 'Steel Defender', { linked: false, ac: 15, gear: steelGear, npc: steelNpc() }))
 const steelCopy = companion('steelCopy', 'Steel Defender', { linked: false, ac: 15, gear: steelGear, npc: steelNpc({ dnd5e: { isAutoImported: true } }) })
 const arena = await activeScene('arena')
 const den = T.scene('den')
@@ -195,13 +191,8 @@ part('1. the hello')
 {
   const { data } = hello()
   const answer = JSON.parse(hello().body ?? '{}')
-  if (NEW) {
-    check(Array.isArray(data.companionsConstant) && data.features?.companions?.constant === true && answer.features?.companions === 4,
-      `the hello carries companionsConstant and features.companions.constant, and the app answers companions: 4 (${answer.features?.companions})`)
-  } else {
-    check(!('companionsConstant' in data) && !data.features?.companions?.constant && answer.features?.companions === 4,
-      `module 0.53.0's hello carries no companionsConstant, the app answering 4 all the same (${answer.features?.companions})`)
-  }
+  check(Array.isArray(data.companionsConstant) && data.features?.companions?.constant === true && answer.features?.companions === 4,
+    `the hello carries companionsConstant and features.companions.constant, and the app answers companions: 4 (${answer.features?.companions})`)
 }
 
 // =================================================================================================
@@ -216,7 +207,7 @@ check(await tabOf(alice, SD1).getAttribute('data-kind') === 'summoned' && await 
 const marks = [campaign({ constantCompanions: [{ actorId: 'steel', characterId: 'thorin' }] })]
 await game.settings.set('sending-stone', 'campaigns', marks)
 await changeSetting('sending-stone', 'campaigns', marks)
-if (NEW) {
+{
   await until(async () => (await tabKeys(alice)).includes(STEEL), 'the constant tab', 30_000)
   await until(async () => (await tabOf(alice, SD1).getAttribute('data-kind')) === 'gone', 'the summoned tab marked gone', 30_000)
   const keys = await tabKeys(alice)
@@ -228,11 +219,6 @@ if (NEW) {
   check(keys.at(-1) === STEEL && marked.kind === 'constant' && marked.icons[0] === 'lucide-pin',
     `the Gamemaster's mark saved: the summoned tab shows gone and the constant tab comes last, pinned (${JSON.stringify(keys)}, ${JSON.stringify(marked)})`)
   await until(async () => !(await tabKeys(alice)).includes(SD1), 'the gone tab to go', 15_000)
-} else {
-  await settled()
-  await wait(4_000)
-  check(!(await tabKeys(alice)).includes(STEEL) && await tabOf(alice, SD1).getAttribute('data-kind') === 'summoned',
-    'module 0.53.0 keeps no mark: the summoned tab as it was, no constant tab')
 }
 // Its token taken off: no token of it on any scene.
 await sd1.delete()
@@ -242,7 +228,7 @@ await settled()
 // 3. No token, at 390 and 1280
 // =================================================================================================
 part('3. no token')
-if (NEW) {
+{
   await until(async () => (await tabOf(alice, STEEL).getAttribute('data-unplaced')) === 'true', 'the Steel Defender marked on no scene', 30_000)
   const look = await lookOf(alice, STEEL)
   check(same(await tabKeys(alice), ['self', 'brakka', 'arena-bat1', STEEL]) && look.kind === 'constant' && look.ring === 'dashed'
@@ -343,17 +329,13 @@ if (NEW) {
   await wait(500)
   check(await tabOf(late, 'brakka').getAttribute('aria-selected') === 'true', 'and so is one pressed on its initials, which gave way to its new picture')
   await late.view.close()
-} else {
-  // Its summoned tab shows gone until Alice leaves it, as it always has.
-  await until(async () => (await tabOf(alice, SD1).getAttribute('data-kind')) === 'gone', 'the summoned tab marked gone', 30_000)
-  check(!(await tabKeys(alice)).includes(STEEL), 'module 0.53.0: with its token gone, its summoned tab shows gone and no constant tab comes')
 }
 
 // =================================================================================================
 // 4. The note, the sheet's line, the portrait
 // =================================================================================================
 part('4. the note and the header')
-if (NEW) {
+{
   await choose(alice, STEEL)
   await noteOf(alice).waitFor({ timeout: 20_000 })
   const header = await panelOf(alice, STEEL).locator(`section[aria-labelledby="creature-${STEEL}-creature-name"]`).evaluate(section => {
@@ -371,7 +353,7 @@ if (NEW) {
 // 5. Rolled for and used, on the NPC marked
 // =================================================================================================
 part('5. rolls and uses')
-if (NEW) {
+{
   await openSheetTab(alice, STEEL, 'character')
   const strength = panelOf(alice, STEEL).getByRole('button', { name: /^Strength check/ }).first()
   await strength.waitFor({ timeout: 20_000 })
@@ -456,7 +438,7 @@ if (NEW) {
 // 6. A token of it placed, and moved
 // =================================================================================================
 part('6. a token placed and moved')
-if (NEW) {
+{
   const at = Date.now()
   const placedAt = await place(arena, steel, { id: 'sdtok', name: 'Steel Defender', actorLink: false, delta: { system: { attributes: { hp: { value: 12, max: 20 } } } } })
   await until(async () => (await tabOf(alice, STEEL).getAttribute('data-unplaced')) === null, 'the mark to go', 30_000)
@@ -521,18 +503,14 @@ part('8. the gamemaster')
   const row = card.getByRole('heading', { name: 'Constant companions' })
   await row.waitFor({ timeout: 20_000 })
   const said = (await row.evaluate(heading => heading.nextElementSibling?.textContent ?? '')).trim()
-  if (NEW) {
-    const line = card.getByText(/^Companions: /).first()
-    await until(async () => /Steel Defender \(constant, not on a scene\)$/.test((await line.textContent().catch(() => '')).trim()), 'the card\'s line', 30_000)
-    check(said.startsWith('One in Foundry: Steel Defender, Thorin’s.')
-      && await row.evaluate(heading => Boolean(heading.querySelector('.lucide-pin'))),
-    `the card's line ends "Steel Defender (constant, not on a scene)", and its row, pinned, reads "${said}"`)
-  } else {
-    check(said.includes('0.54.0') && !said.includes('in Foundry:'), `with module 0.53.0 the card's row names 0.54.0, and none in Foundry: "${said}"`)
-  }
+  const line = card.getByText(/^Companions: /).first()
+  await until(async () => /Steel Defender \(constant, not on a scene\)$/.test((await line.textContent().catch(() => '')).trim()), 'the card\'s line', 30_000)
+  check(said.startsWith('One in Foundry: Steel Defender, Thorin’s.')
+    && await row.evaluate(heading => Boolean(heading.querySelector('.lucide-pin'))),
+  `the card's line ends "Steel Defender (constant, not on a scene)", and its row, pinned, reads "${said}"`)
   await shootBoth(cards, 'constant-gm-card', card)
   await cards.view.close()
-  if (NEW) {
+  {
     const gm = await browse({ width: 1280, height: 800, path: `/campaigns/${A}/characters/thorin`, toasts: false })
     await switcher(gm).waitFor({ timeout: 20_000 })
     await until(async () => (await tabKeys(gm)).includes(STEEL), 'the Gamemaster\'s constant tab', 20_000)
@@ -549,7 +527,7 @@ part('8. the gamemaster')
 // 9. Keyboard
 // =================================================================================================
 part('9. keyboard')
-if (NEW) {
+{
   await choose(alice, 'self')
   await tabOf(alice, 'self').focus()
   await alice.page.keyboard.press('End')
@@ -575,13 +553,9 @@ part('10. help')
   const help = alice.page.getByRole('dialog', { name: 'Help' })
   await help.getByText('Companions and conditions.', { exact: true }).waitFor({ timeout: 15_000 })
   const lead = help.getByText('Constant companions.', { exact: true })
-  if (NEW) {
-    // Its words are help-panel.test.tsx's; here, that the module's 0.54.0 shows it, and where.
-    const before = (await lead.evaluate(el => el.closest('p')?.previousElementSibling?.textContent ?? '')).trim()
-    check(await lead.count() === 1 && before.startsWith('Companions elsewhere.'), `Help has its "Constant companions." part, after "${before.slice(0, 40)}…"`)
-  } else {
-    check(await lead.count() === 0, 'with module 0.53.0 Help has no "Constant companions." part')
-  }
+  // Its words are help-panel.test.tsx's; here, that the module's 0.54.0 shows it, and where.
+  const before = (await lead.evaluate(el => el.closest('p')?.previousElementSibling?.textContent ?? '')).trim()
+  check(await lead.count() === 1 && before.startsWith('Companions elsewhere.'), `Help has its "Constant companions." part, after "${before.slice(0, 40)}…"`)
   await alice.page.keyboard.press('Escape')
 }
 

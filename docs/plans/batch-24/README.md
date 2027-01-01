@@ -8,6 +8,9 @@ each finding wrong. It's the app alone: nothing in the module changes, and none 
 
 Code is cited as path:line in the app, unless it's said to be the module's (fvtt-sending-stone).
 
+Changed on 2026-12-29: its notes were released with module v0.64.0 that day, so this plan's
+`v0.64.0-rc` reads as v0.64.0 in CHANGELOG.md.
+
 ## The items
 
 In the order their players meet them:

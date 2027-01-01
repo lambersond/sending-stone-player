@@ -1,49 +1,42 @@
 // Module 0.30.0's end-to-end world (its contract §7), shared by party-e2e, fullscreen-e2e,
-// settings-e2e and results-e2e: the real module, in a stand-in Foundry with dnd5e 5.3.3's real dice
+// settings-e2e and results-e2e: the real module, in a stand-in Foundry with dnd5e's real dice
 // classes, its activities and concentration ported (fvtt/activity5e.mjs, fvtt/dnd5e-cards.mjs),
 // dnd5e's Group actors as data/actor/group.mjs prepares them, and with MIDI=1 the Midi-QOL stand-in
-// (fvtt/midi-fake.mjs) at Midi's own defaults for what it shows players; fetching the production app
-// from a browser on the game's page. Its words are the game's in English: the module's own, dnd5e's
-// and, with Midi, Midi-QOL's for its options as the 0.30.0 contract §3.6 has them, Midi's own files never
-// being run or loaded. Synthetic characters and groups only. Each suite imports it first; then
-// `launch()`, `newCampaign()`, `foundryWorld()`, its actors, `startModule()`, and its pages with `browse()`.
-// MODULE (or MODULE_DIR) runs another module, as SKEW=029 does module 0.29.0, and SKEW=030 module
-// 0.30.0. Since module 0.31.0 (its contract §9), `embedded()` gives an actor Foundry's embedded items
-// and writes, with dnd5e's own createWithContents read from its source, for moving items and coins;
-// `startModule({ results })` sets "Hit/miss and save results in the app", and its campaigns may
-// carry `transfers`. Since module 0.32.0 (its contract §9, §14.2): SKEW=031 is module 0.31.0; users
-// have roles and core's Make Manual Rolls (fvtt/stub.mjs), changed with `setPermissions`; Manual Dice
-// by `manualDice(state)`; Elven Accuracy's abilities; `dnd5e.dice.DamageRoll`, as dnd5e publishes it;
-// with `foundryWorld({ dice6 })` dnd5e 6.0.5's dice classes, and `{ more }` two more players, Carol and
-// Dana; Midi-QOL's rules for critical hits by `startModule({ midiCritical })`; and on a page, its
-// party list on Inventory (`party(name)`), the Currency row (`currency(scope)`), an item's menu
-// (`itemMenu(row, how)`) and the half space between a coin's amount and its abbreviation
-// (`halfSpace(li)`). A group's members change by `changeMembers`, and coins in Foundry alone by
-// `coinsInFoundry`. Since module 0.33.0: SKEW=032 is module 0.32.0; an item's quantity changes in
-// Foundry alone by `quantityInFoundry`. Since module 0.34.0 (its contract §13.1): Foundry's journals,
-// the harness's own stand-in (fvtt/journal-core.mjs), so every world has them, as every Foundry does;
-// SKEW=033 is module 0.33.0; a book's journal by `journal(kind, actorId, campaignId)`, and its pages
-// changed, added, duplicated or deleted in Foundry as a user there (`editInFoundry`, `addPageInFoundry`,
-// `duplicateInFoundry`, `deleteInFoundry`); the Gamemaster gone and back (`gmAway`, `gmBack`); the
-// module's fetches for commands held, as with Foundry closed (`stopFetching`, `startFetching`), the
-// fetch under way first let reach the app where its polls are aged with it (`fetchesNoted`, also
-// for a suite that ages them itself); the Foundry page reloaded, its module afresh
-// (`reloadFoundry`); and what was posted (`lastHello`, `books`).
-// Since module 0.35.0 (its contract §13.1): SKEW=034 is module 0.34.0; pages reordered in Foundry as
-// a user there (`dragInFoundry`); and the notes format the module keeps from the app's answers
-// (`notesFormat`). Since module 0.36.0 (its contract §13.1): SKEW=035 is module 0.35.0; scenes, tokens
-// and companions, the module's own stand-ins (fvtt/token-core.mjs), loaded by `sceneWorld()` after
-// `foundryWorld()` only in a world that has them, so no other world has scenes; a companion's world
-// actor (`companion`), the active scene (`activeScene`), a token placed on it (`place`) and a token
-// summoned with a character's item (`summoned`). Since module 0.37.0 (its contract §12.1): SKEW=036 is
-// module 0.36.0; a character given dnd5e's favorites, ported (fvtt/favorites-core.mjs), its effects
-// and its items' found by id (`favoring`). Since module 0.38.0 (its contract D§10.1): SKEW=037 is
-// module 0.37.0. Since module 0.39.0 (its contract §1.11): SKEW=038 is module 0.38.1. Since module
-// 0.40.0 (its contract §10.4): SKEW=039 is module 0.39.0. Since module 0.41.0 (its contract §8.4):
-// SKEW=040 is module 0.40.0. Since module 0.42.0 (its contract §8.5): SKEW=041 is module 0.41.0. Since
-// module 0.42.1 and 0.44.0 (v0.44): SKEW=042 is module 0.42.0. Since module 0.50.0 (item 61): each
-// fetch for commands `posted` keeps its own `quiet`, as `look`: true a quiet look, false a full fetch,
-// left out by a module before 0.50.0. Since module 0.54.0 (item 60): any of core's permissions given
+// (fvtt/midi-fake.mjs) at Midi's own defaults for what it shows players; fetching the production
+// app from a browser on the game's page. Its words are the game's in English: the module's own,
+// dnd5e's and, with Midi, Midi-QOL's for its options as the 0.30.0 contract §3.6 has them, Midi's
+// own files never being run or loaded. Synthetic characters and groups only. Each suite imports it
+// first; then `launch()`, `newCampaign()`, `foundryWorld()`, its actors, `startModule()`, and its
+// pages with `browse()`. Since module 0.31.0 (its contract §9), `embedded()` gives an actor
+// Foundry's embedded items and writes, with dnd5e's own createWithContents read from its source,
+// for moving items and coins; `startModule({ results })` sets "Hit/miss and save results in the
+// app", and its campaigns may carry `transfers`. Since module 0.32.0 (its contract §9, §14.2):
+// users have roles and core's Make Manual Rolls (fvtt/stub.mjs), changed with `setPermissions`;
+// Manual Dice by `manualDice(state)`; Elven Accuracy's abilities; `dnd5e.dice.DamageRoll`, as dnd5e
+// publishes it; with `foundryWorld({ more })` two more players, Carol and Dana; Midi-QOL's rules
+// for critical hits by `startModule({ midiCritical })`; and on a page, its party list on Inventory
+// (`party(name)`), the Currency row (`currency(scope)`), an item's menu (`itemMenu(row, how)`) and
+// the half space between a coin's amount and its abbreviation (`halfSpace(li)`). A group's members
+// change by `changeMembers`, and coins in Foundry alone by `coinsInFoundry`. Since module 0.33.0:
+// an item's quantity changes in Foundry alone by `quantityInFoundry`. Since module 0.34.0 (its
+// contract §13.1): Foundry's journals, the harness's own stand-in (fvtt/journal-core.mjs), so every
+// world has them, as every Foundry does; a book's journal by `journal(kind, actorId, campaignId)`,
+// and its pages changed, added, duplicated or deleted in Foundry as a user there (`editInFoundry`,
+// `addPageInFoundry`, `duplicateInFoundry`, `deleteInFoundry`); the Gamemaster gone and back
+// (`gmAway`, `gmBack`); the module's fetches for commands held, as with Foundry closed
+// (`stopFetching`, `startFetching`), the fetch under way first let reach the app where its polls
+// are aged with it (`fetchesNoted`, also for a suite that ages them itself); the Foundry page
+// reloaded, its module afresh (`reloadFoundry`); and what was posted (`lastHello`, `books`). Since
+// module 0.35.0 (its contract §13.1): pages reordered in Foundry as a user there (`dragInFoundry`);
+// and the notes format the module keeps from the app's answers (`notesFormat`). Since module 0.36.0
+// (its contract §13.1): scenes, tokens and companions, the module's own stand-ins
+// (fvtt/token-core.mjs), loaded by `sceneWorld()` after `foundryWorld()` only in a world that has
+// them, so no other world has scenes; a companion's world actor (`companion`), the active scene
+// (`activeScene`), a token placed on it (`place`) and a token summoned with a character's item
+// (`summoned`). Since module 0.37.0 (its contract §12.1): a character given dnd5e's favorites,
+// ported (fvtt/favorites-core.mjs), its effects and its items' found by id (`favoring`). Since
+// module 0.50.0 (item 61): each fetch for commands `posted` keeps its own `quiet`, as `look`: true
+// a quiet look, false a full fetch. Since module 0.54.0 (item 60): any of core's permissions given
 // to roles by `setPermission(key, roles)`, as Create New Actors.
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -54,45 +47,12 @@ import { JSDOM } from 'jsdom'
 import { chromium, devices } from 'playwright'
 export { chromium, devices }
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5, DND5E6 as DND5E6_ROOT } from './fvtt/paths.mjs'
+import { itemWithContents } from './fvtt/dnd5e-source.mjs'
+import { DND5E as ROOT, DND5E_VERSION } from './fvtt/paths.mjs'
 export { BASE, MODULE, cookieFor, sql }
 export { actors, settings, user, users }
 
-/** Module 0.29.0, from before this round, against this round's app. */
-export const SKEW = process.env.SKEW === '029'
-export const NEW = !SKEW
-/** Module 0.30.0, from before 0.31.0, against this round's app: no moves, no results setting. */
-export const SKEW030 = process.env.SKEW === '030'
-/** Module 0.31.0, from before 0.32.0, against this round's app: no typed dice, no party sends. */
-export const SKEW031 = process.env.SKEW === '031'
-/** Module 0.32.0, from before 0.33.0, against this round's app: no removals. */
-export const SKEW032 = process.env.SKEW === '032'
-/** Module 0.33.0, from before 0.34.0, against this round's app: no journal notes. */
-export const SKEW033 = process.env.SKEW === '033'
-/** Module 0.34.0, from before 0.35.0, against this round's app: no orders, nor who changed a journal. */
-export const SKEW034 = process.env.SKEW === '034'
-/** Module 0.35.0, from before 0.36.0, against this round's app: no companions, no damage on its own, no recharges. */
-export const SKEW035 = process.env.SKEW === '035'
-/** Module 0.36.0, from before 0.37.0, against this round's app: no favorites added or removed from the app. */
-export const SKEW036 = process.env.SKEW === '036'
-/** Module 0.37.0, from before 0.38.0, against this round's app: no dishes from the Magical Recipe Book. */
-export const SKEW037 = process.env.SKEW === '037'
-/** Module 0.38.1, from before 0.39.0, against this round's app: no player's own effects changed from the app. */
-export const SKEW038 = process.env.SKEW === '038'
-/** Module 0.39.0, from before 0.40.0, against this round's app: no Wild Shape from the app. */
-export const SKEW039 = process.env.SKEW === '039'
-/** Module 0.40.0, from before 0.41.0, against this round's app: no choices for damage on its own, no companions' saves. */
-export const SKEW040 = process.env.SKEW === '040'
-/** Module 0.41.0, from before 0.42.0, against this round's app: no effects' dice typed, no rerolls kept at the table. */
-export const SKEW041 = process.env.SKEW === '041'
-/** Module 0.42.0, from before 0.42.1, against this round's app: no Bardic Inspiration offered, no plain rolls made in the game. */
-export const SKEW042 = process.env.SKEW === '042'
-/** Module 0.50.0, from before 0.51.0, against this round's app: companions only while on the active scene. */
-export const SKEW050 = process.env.SKEW === '050'
-/** Module 0.53.0, which keeps no constant companions (the app's ROADMAP item 98). */
-export const SKEW053 = process.env.SKEW === '053'
 export const MIDI = Boolean(process.env.MIDI)
-export const DND5E6 = Boolean(process.env.DND5E6)
 export const SHOTS = process.env.SHOTS
 if (SHOTS) mkdirSync(SHOTS, { recursive: true })
 /** Module 0.31.0's pictures, beside the others, whatever folder a run's SHOTS is. */
@@ -107,7 +67,7 @@ if (SHOTS_041) mkdirSync(SHOTS_041, { recursive: true })
 /** Module 0.42.0's pictures, beside the others, whatever folder a run's SHOTS is. */
 export const SHOTS_042 = SHOTS && `${SHOTS.replace(/\/[^/]*\/?$/, '')}/shots-042`
 if (SHOTS_042) mkdirSync(SHOTS_042, { recursive: true })
-export const VARIANT = `${SKEW ? '-skew029' : ''}${SKEW030 ? '-skew030' : ''}${SKEW031 ? '-skew031' : ''}${SKEW032 ? '-skew032' : ''}${SKEW033 ? '-skew033' : ''}${SKEW034 ? '-skew034' : ''}${SKEW035 ? '-skew035' : ''}${SKEW036 ? '-skew036' : ''}${SKEW037 ? '-skew037' : ''}${SKEW038 ? '-skew038' : ''}${SKEW039 ? '-skew039' : ''}${SKEW040 ? '-skew040' : ''}${SKEW041 ? '-skew041' : ''}${SKEW042 ? '-skew042' : ''}${SKEW050 ? '-skew050' : ''}${SKEW053 ? '-skew053' : ''}${MIDI ? '-midi' : ''}${DND5E6 ? '-dnd5e6' : ''}`
+export const VARIANT = MIDI ? '-midi' : ''
 export const ALICE = await cookieFor('e2e-token')
 export const BOB = await cookieFor('e2e-bob-token')
 /** Carol, a third player in the app, for guests-e2e and wildshape-e2e (seed.sql). */
@@ -295,12 +255,11 @@ export const W = {}
  * Foundry with dnd5e: its dice, its configuration as far as sheets and cards use it, its settings as
  * it registers them, the Gamemaster, Alice and Bob; and Midi-QOL, with MIDI=1.
  */
-export async function foundryWorld({ system = DND5E6 ? '6.0.5' : '5.3.3', dice6 = false, more = false } = {}) {
+export async function foundryWorld({ more = false } = {}) {
   globalThis.document = { hidden: false }
   globalThis.DOMParser = new JSDOM('').window.DOMParser
   CONST.DOCUMENT_OWNERSHIP_LEVELS = { INHERIT: -1, NONE: 0, LIMITED: 1, OBSERVER: 2, OWNER: 3 }
-  // dnd5e 5.3.3's dice classes; or, `dice6`, 6.0.5's, as a suite that rolls them under each asks.
-  const DND5E = dice6 ? `${DND5E6_ROOT}/module/dice` : `${DND5E5}/module/dice`
+  const DND5E = `${ROOT}/module/dice`
   const { messages } = await import('./fvtt/dice-core.mjs')
   const { default: BasicDie } = await import(`${DND5E}/basic-die.mjs`)
   const { default: BasicRoll } = await import(`${DND5E}/basic-roll.mjs`)
@@ -326,7 +285,7 @@ export async function foundryWorld({ system = DND5E6 ? '6.0.5' : '5.3.3', dice6 
     spellcasting: { spell: leveled },
     damageTypes: Object.fromEntries(['piercing', 'slashing', 'fire', 'cold', 'thunder'].map(type => [type, { label: capital(type) }])),
     healingTypes: { healing: { label: 'Healing' } },
-    // Each with dnd5e's rate, how many make one gp (D5 config.mjs, DND5E.currencies), since module 0.49.0.
+    // Each with dnd5e's rate, how many make one gp (config.mjs, DND5E.currencies), since module 0.49.0.
     currencies: Object.fromEntries(Object.entries({ pp: 0.1, gp: 1, ep: 2, sp: 10, cp: 100 }).map(([id, conversion]) => [id, { label: `DND5E.Currency${id.toUpperCase()}`, abbreviation: `DND5E.CurrencyAbbr${id.toUpperCase()}`, conversion }])),
     weightUnits: { lb: { abbreviation: 'lb' } },
     activityActivationTypes: {
@@ -337,7 +296,8 @@ export async function foundryWorld({ system = DND5E6 ? '6.0.5' : '5.3.3', dice6 
     // config.mjs:4292-4298: the abilities Elven Accuracy is for.
     characterFlags: { elvenAccuracy: { abilities: ['dex', 'int', 'wis', 'cha'] } },
   }
-  const dnd5eLang = JSON.parse(readFileSync(`${system.startsWith('6') ? DND5E6_ROOT : DND5E5}/lang/en.json`, 'utf8'))
+  CONFIG.DND5E.enrichmentLookup = { abilities: CONFIG.DND5E.abilities, skills: CONFIG.DND5E.skills, tools: {} }
+  const dnd5eLang = JSON.parse(readFileSync(`${ROOT}/lang/en.json`, 'utf8'))
   Object.assign(words, Object.fromEntries(flat(dnd5eLang)), Object.fromEntries(flat(JSON.parse(readFileSync(`${MODULE}/lang/en.json`, 'utf8')))))
   if (MIDI) {
     for (const [prefix, options] of Object.entries(MIDI_WORDS)) {
@@ -345,7 +305,7 @@ export async function foundryWorld({ system = DND5E6 ? '6.0.5' : '5.3.3', dice6 
     }
   }
   game.i18n.localize = k => words[k] ?? k
-  // dnd5e's spell levels, in words, as it preLocalizes them (D5 config.mjs:3256-3268), which the
+  // dnd5e's spell levels, in words, as it preLocalizes them (config.mjs), which the
   // module names a level by on the card of damage on its own since 0.41.0.
   CONFIG.DND5E.spellLevels = Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(level => [level, words[`DND5E.SpellLevel${level}`]]))
   game.i18n.has = k => Object.hasOwn(words, k)
@@ -361,10 +321,10 @@ export async function foundryWorld({ system = DND5E6 ? '6.0.5' : '5.3.3', dice6 
   CONFIG.statusEffects = [{ id: 'concentrating', name: 'Concentrating', img: 'systems/dnd5e/icons/svg/statuses/concentrating.svg' }]
   CONFIG.specialStatusEffects = { CONCENTRATING: 'concentrating' }
   // The game, and dnd5e, as a dev checkout of each reports itself.
-  Object.assign(game.system, { id: 'dnd5e', title: 'D&D Fifth Edition', version: system })
+  Object.assign(game.system, { id: 'dnd5e', title: 'D&D Fifth Edition', version: DND5E_VERSION })
   game.modules.set('sending-stone', { id: 'sending-stone', title: 'Sending Stone', active: true, version: JSON.parse(readFileSync(`${MODULE}/module.json`, 'utf8')).version })
   game.documentTypes = { Actor: ['character', 'npc', 'vehicle', 'group', 'encounter'] }
-  // dnd5e's settings that decide what players see, as it registers them (D5 settings.mjs:538-578).
+  // dnd5e's settings that decide what players see, as it registers them (settings.mjs).
   game.settings.settings = new Map([
     ['dnd5e.attackRollVisibility', {
       name: 'SETTINGS.DND5E.VISIBILITY.Attack.Name', scope: 'world', default: 'none',
@@ -374,7 +334,7 @@ export async function foundryWorld({ system = DND5E6 ? '6.0.5' : '5.3.3', dice6 
       name: 'SETTINGS.DND5E.VISIBILITY.Challenge.Name', scope: 'world', default: 'player',
       choices: { all: 'SETTINGS.DND5E.VISIBILITY.Challenge.All', player: 'SETTINGS.DND5E.VISIBILITY.Challenge.Player', none: 'SETTINGS.DND5E.VISIBILITY.Challenge.None' },
     }],
-    ...(system.startsWith('6') ? [['dnd5e.chatCardSummary', { name: 'SETTINGS.DND5E.SUMMARIZECHAT.Name', scope: 'client', default: true, type: Boolean }]] : []),
+    ['dnd5e.chatCardSummary', { name: 'SETTINGS.DND5E.SUMMARIZECHAT.Name', scope: 'client', default: true, type: Boolean }],
   ])
   settings.set('messageMode', 'public')
   settings.set('criticalDamageModifiers', false)
@@ -388,16 +348,12 @@ export async function foundryWorld({ system = DND5E6 ? '6.0.5' : '5.3.3', dice6 
   const { AttackActivity, SaveActivity, DamageActivity, HealActivity, Collection, Item5e, itemPreparers, equip } = await import('./fvtt/activity5e.mjs')
   const midiFake = await import('./fvtt/midi-fake.mjs')
   Collection.prototype.getByType ??= function (type) { return this.contents.filter(activity => activity.type === type) }
+  // dnd5e's own words for a button that asks for a roll, as the module sends them of its card.
+  const { createRollLabel } = await import(`${ROOT}/module/enrichers.mjs`)
   globalThis.dnd5e = {
     settings: { rulesVersion: 'modern' },
+    enrichers: { createRollLabel },
     documents: { activity: { AttackActivity, SaveActivity, DamageActivity, HealActivity } },
-    registry: {
-      messages: {
-        get(id, type) {
-          return [...messages.values()].filter(m => (m.flags?.dnd5e?.originatingMessage === id) && (m.flags?.dnd5e?.roll?.type === type))
-        },
-      },
-    },
     // dnd5e's own aggregateDamageRolls splits rolls into parts by damage type; for whole rolls of
     // one type each, that is a part per type, its total the sum of its rolls'.
     // As dnd5e publishes its dice when its script loads (dnd5e.mjs:38-43), before any module's init.
@@ -410,7 +366,7 @@ export async function foundryWorld({ system = DND5E6 ? '6.0.5' : '5.3.3', dice6 
       },
     },
   }
-  globalThis.Item = { implementation: class { constructor(data) { Object.assign(this, data); this.system ??= {} } } }
+
   users.activeGM = user('gm', 'Gamemaster', true)
   const gm = users.get('gm')
   gm.active = true
@@ -428,7 +384,7 @@ export async function foundryWorld({ system = DND5E6 ? '6.0.5' : '5.3.3', dice6 
   if (MIDI) {
     midiFake.installMidi()
     Object.assign(midiFake.midi.settings, MIDI_DEFAULTS)
-    game.modules.set('midi-qol', { id: 'midi-qol', title: 'Midi QOL', version: '14.1.2', active: true })
+    game.modules.set('midi-qol', { id: 'midi-qol', title: 'Midi QOL', version: '14.7.5', active: true })
   }
   game.modules.set('lib-wrapper', { id: 'lib-wrapper', title: 'libWrapper', version: '1.12.13.0', active: false })
   globalThis.fromUuidSync = uuid => {
@@ -505,7 +461,7 @@ export function npc(id, name, ac, mods = {}) {
 }
 
 /**
- * A Group actor, as dnd5e 5.3.3 prepares one (data/actor/group.mjs:148-172): its members, each
+ * A Group actor, as dnd5e prepares one (data/actor/group.mjs): its members, each
  * `{actor}`, with their ids; its own items; who may see it, by user, as Foundry's ownership; and its
  * description and coin. Foundry tells every client of a change to it.
  */
@@ -577,25 +533,17 @@ async function writing(kind, target, payload) {
 }
 let documents = false
 /**
- * dnd5e's Item5e, as far as moving uses it: its own createWithContents, read from its source,
- * 5.3.3's or with DND5E6=1 6.0.5's (D5 documents/item.mjs:1278-1310; D6 :1303-1335), with
- * PhysicalItemTemplate.MAX_DEPTH 5; Foundry's fromCompendium [core, unverified: what it keeps]; and
- * each embedded item prepared as dnd5e prepares it: an unidentified one by its unidentified name
- * (identifiable.mjs:58-62), a container with what it holds (container.mjs:107-140).
+ * dnd5e's Item5e, as far as moving uses it: its own createWithContents (fvtt/dnd5e-source.mjs);
+ * Foundry's fromCompendium [core, unverified: what it keeps]; and each embedded item prepared as
+ * dnd5e prepares it: an unidentified one by its unidentified name (identifiable.mjs), a container
+ * with what it holds (container.mjs).
  */
 function documentsReady() {
   if (documents) return
   documents = true
-  const D = DND5E6 ? `${DND5E6_ROOT}/module` : `${DND5E5}/module`
-  const [first, last] = DND5E6 ? [1303, 1335] : [1278, 1310]
-  const method = readFileSync(`${D}/documents/item.mjs`, 'utf8').split('\n').slice(first - 1, last).join('\n')
-  if (!/^\s*static async createWithContents\(items, \{ container, keepId=false, transformAll, transformFirst \}=\{\}\) \{/.test(method)) {
-    throw new Error(`dnd5e's createWithContents isn't at ${D}/documents/item.mjs:${first}-${last}`)
-  }
   // `instanceof Item` in it: an item document, as Foundry's Item is.
   class Item { static [Symbol.hasInstance](value) { return (value?.documentName === 'Item') && (typeof value.toObject === 'function') } }
-  const Item5e = new Function('Item', 'PhysicalItemTemplate', `return class Item5e extends Item {\n${method}\n}`)(Item, { MAX_DEPTH: 5 })
-  CONFIG.Item = { ...(CONFIG.Item ?? {}), documentClass: Item5e }
+  CONFIG.Item = { ...(CONFIG.Item ?? {}), documentClass: itemWithContents(Item) }
   game.items = {
     ...(game.items ?? {}),
     fromCompendium(document, { keepId = false, clearSort = true, clearOwnership = true } = {}) {
@@ -656,9 +604,9 @@ function addDocument(actor, data) {
   actor.items.set(item.id, item)
   return item
 }
-/** dnd5e's coin as prepared from what's stored: 6.0.5 rounds it down for the sheet (D6 data/shared/currency.mjs:43-47). */
+/** dnd5e's coin as prepared from what's stored: rounded down for the sheet (data/shared/currency.mjs). */
 export function prepareCoins(actor) {
-  actor.system.currency = Object.fromEntries(Object.entries(actor._source.system.currency).map(([key, value]) => [key, DND5E6 ? Math.floor(value) : value]))
+  actor.system.currency = Object.fromEntries(Object.entries(actor._source.system.currency).map(([key, value]) => [key, Math.floor(value)]))
 }
 /**
  * An actor, a character or a group, with its items as Foundry's embedded documents and its coin as
@@ -836,10 +784,9 @@ export let midiCritical = null
  * "Hit/miss and save results in the app", "foundry" or "always", left at its default unset. With
  * MIDI=1, `midiCritical` (`{ gm, player }`) puts Midi-QOL's rules for critical hits in place of
  * dnd5e's (fvtt/midi-critical.mjs), as Midi wraps dnd5e at its init, after the module's scripts load.
- * `module`, another module's checkout than MODULE, as one updated later by `reloadFoundry` (0.34.0).
  */
-export async function startModule({ campaigns, secrets, gmContent = false, results, midiCritical: rules, module = MODULE }) {
-  await import(`${module}/scripts/module.mjs`)
+export async function startModule({ campaigns, secrets, gmContent = false, results, midiCritical: rules }) {
+  await import(`${MODULE}/scripts/module.mjs`)
   if (MIDI && rules) {
     const stand = await import('./fvtt/midi-critical.mjs')
     stand.installMidiCritical(CONFIG.Dice.DamageRoll)
@@ -1088,12 +1035,11 @@ export function dragInFoundry(userId, list) {
 }
 /**
  * The notes format the running module keeps for one of its campaigns (its id there), from the app's
- * answers: 2 where the app reads who changed a journal (module 0.35.0); null for a module that keeps
- * none (0.34.0 keeps only whether it reads notes).
+ * answers: 2 where the app reads who changed a journal (module 0.35.0).
  */
-export async function notesFormat(campaignId, module = MODULE) {
-  const journals = await import(`${module}/scripts/journals.mjs`)
-  return (typeof journals.notesFormat === 'function') ? journals.notesFormat(campaignId) : null
+export async function notesFormat(campaignId) {
+  const journals = await import(`${MODULE}/scripts/journals.mjs`)
+  return journals.notesFormat(campaignId)
 }
 /** The Gamemaster leaves Foundry, so nothing is sent or fetched; and comes back, the bridge again, with a hello. */
 export const gmAway = () => J.bridgeOff()
@@ -1155,19 +1101,18 @@ const reloads = []
  * The game's page reloaded, as the Gamemaster's browser does: the module there is gone with it,
  * whatever it was doing (a write held in Foundry stays held, and is never made), and what it sends
  * or fetches from then on goes nowhere; then the module starts again in the new page, afresh, as
- * Foundry starts it, with its settings as stored, and a new session. `module`, another module, as a
- * Gamemaster updating it does: `version`, as its module.json says.
+ * Foundry starts it, with its settings as stored, and a new session.
  */
-export async function reloadFoundry({ module = MODULE, version } = {}) {
+export async function reloadFoundry() {
   for (const p of posted) if (p.session) deadSessions.add(p.session)
   await gmTab.evaluate(() => { for (const controller of Object.values(globalThis.__aborts ?? {})) controller.abort() }).catch(() => {})
   // A copy of its files, so that every one of its scripts is loaded anew, as a page load does.
   const dir = mkdtempSync(`${tmpdir()}/sending-stone-reload-`)
   reloads.push(dir)
   for (const part of ['module.json', 'scripts', 'lang', 'templates']) {
-    try { cpSync(`${module}/${part}`, `${dir}/${part}`, { recursive: true }) } catch (error) { if (error.code !== 'ENOENT') throw error }
+    try { cpSync(`${MODULE}/${part}`, `${dir}/${part}`, { recursive: true }) } catch (error) { if (error.code !== 'ENOENT') throw error }
   }
-  game.modules.get('sending-stone').version = version ?? JSON.parse(readFileSync(`${module}/module.json`, 'utf8')).version
+  game.modules.get('sending-stone').version = JSON.parse(readFileSync(`${MODULE}/module.json`, 'utf8')).version
   const before = postsOf('bridge.hello').length
   await import(`${dir}/scripts/module.mjs`)
   await Hooks.callAll('init')

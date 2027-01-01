@@ -14,6 +14,12 @@ Code is cited as path:line in the repository its root names: `scripts/`, `test/`
 are the module's (fvtt-sending-stone); `src/`, `e2e/`, `docs/`, `ROADMAP.md` and `CHANGELOG.md` the
 app's.
 
+Changed on 2026-12-29, after the merge: both pull requests were merged that morning (Eastern), the
+module's at 0c7ec42 and the app's at 0f40c4f, and module v0.64.0 was tagged and released right
+after. This plan's text is kept: its `v0.64.0-rc` reads as v0.64.0 in CHANGELOG.md, dated
+2026-12-29, and ROADMAP.md's v0.64 as released. What the line in Foundry's console printed isn't
+written down yet; if it says otherwise, 197 comes out again in a 0.64.1.
+
 ## The items
 
 In the order their players meet them:

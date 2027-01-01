@@ -6,6 +6,7 @@ import { PromptBanner } from './prompt-banner'
 import { characterSheet } from '@/mocks/sending-stone'
 import { toTableSheet } from '@/utils/table-view'
 import type { TablePrompt } from '@/types/table'
+import type { ReactNode } from 'react'
 
 const sheet = toTableSheet(characterSheet(), 'https://my-game.forge-vtt.com')
 
@@ -30,13 +31,18 @@ const concentration: TablePrompt = {
 
 const renderBanner = (
   prompts: TablePrompt[],
-  { answering = new Set<string>(), sending = true } = {},
+  {
+    answering = new Set<string>(),
+    sending = true,
+    notice,
+  }: { answering?: Set<string>; sending?: boolean; notice?: ReactNode } = {},
 ) => {
   const onRoll = jest.fn()
   const onSend = jest.fn()
   render(
     <PromptBanner
       prompts={prompts}
+      notice={notice}
       sheet={sheet}
       answering={answering}
       sending={sending}
@@ -129,7 +135,26 @@ describe('PromptBanner', () => {
     expect(within(check).getByRole('button')).toBeInTheDocument()
   })
 
-  it('says where this device keeps its rolls, and offers to send them', async () => {
+  it('asks the character first, then says which of their companions are asked', () => {
+    // On a small phone the banner scrolls: what's first in it is what shows.
+    renderBanner([burning, concentration], {
+      notice: (
+        <ul>
+          <li>Bat 1 is asked for a Dexterity saving throw</li>
+        </ul>
+      ),
+    })
+
+    expect(
+      screen.getAllByRole('listitem').map(({ textContent }) => textContent),
+    ).toEqual([
+      expect.stringContaining('Burning Hands'),
+      expect.stringContaining('Concentration check'),
+      expect.stringContaining('Bat 1'),
+    ])
+  })
+
+  it('says where this device keeps its rolls, above what it can’t roll, and offers to send them', async () => {
     const user = userEvent.setup()
     const { onSend } = renderBanner([burning], { sending: false })
 
@@ -137,8 +162,10 @@ describe('PromptBanner', () => {
       screen.queryByRole('button', { name: /Roll Dexterity/ }),
     ).not.toBeInTheDocument()
     expect(
-      screen.getByText(/This device doesn't send your rolls to the table/),
-    ).toBeInTheDocument()
+      screen
+        .getByText(/This device doesn't send your rolls to the table/)
+        .compareDocumentPosition(screen.getByRole('listitem')),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
 
     await user.click(screen.getByRole('button', { name: 'Send them' }))
     expect(onSend).toHaveBeenCalled()

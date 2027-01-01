@@ -29,12 +29,14 @@ import type { TablePrompt, TableSheet } from '@/types/table'
  * Each rolls as the sheet rolls that save, a tap as the sheet has it, or a right-click or
  * long-press for advantage, disadvantage or a modified roll; the game makes it with the same dice,
  * on the card that asked. Answered, it waits for the game; and where this device doesn't send the
- * player's rolls to the game, it says so. What Midi-QOL asks, from module 0.27.0, which may be an
- * ability or skill check too, is rolled only as Midi-QOL has it rolled, with a tap, before the
- * time it gives runs out; then Midi-QOL rolls it, as it says, or leaves it to Foundry. From module
- * 0.41.0, at the character's own pane, which of their companions the game asks too is said under
- * its heading, first, and alone where the character is asked nothing; and its heading is named
- * apart in each pane, a companion's pane having its own banner.
+ * player's rolls to the game, it says so first. What Midi-QOL asks, from module 0.27.0, which may
+ * be an ability or skill check too, is rolled only as Midi-QOL has it rolled, with a tap, before
+ * the time it gives runs out; then Midi-QOL rolls it, as it says, or leaves it to Foundry. From
+ * module 0.41.0, at the character's own pane, which of their companions the game asks too is said
+ * last, after what the character can roll here, and alone where the character is asked nothing;
+ * and its heading is named apart in each pane, a companion's pane having its own banner. However
+ * many it asks, they take at most half of the pane, and scroll there, so that the sheet under them
+ * stays in reach: what comes last may be out of sight.
  */
 export function PromptBanner({
   ref,
@@ -67,7 +69,7 @@ export function PromptBanner({
     <section
       ref={ref}
       aria-labelledby={heading}
-      className='shrink-0 border-b border-primary/30 bg-primary/5 px-3 py-2.5 md:px-6 lg:px-7'
+      className='max-h-1/2 shrink-0 overflow-y-auto overscroll-contain border-b border-primary/30 bg-primary/5 px-3 py-2.5 md:px-6 lg:px-7'
     >
       <h2
         id={heading}
@@ -76,7 +78,18 @@ export function PromptBanner({
         <BellRing aria-hidden className='size-3.5' />
         {asks}
       </h2>
-      {notice}
+      {!sending && (
+        <p className='mt-2 text-xs text-text-secondary'>
+          This device doesn&apos;t send your rolls to the table.{' '}
+          <button
+            type='button'
+            onClick={onSend}
+            className='font-semibold text-primary-text underline-offset-2 hover:underline'
+          >
+            Send them
+          </button>
+        </p>
+      )}
       {prompts.length > 0 && (
         <ul className='mt-1.5 grid gap-2'>
           {prompts.map(prompt =>
@@ -102,18 +115,7 @@ export function PromptBanner({
           )}
         </ul>
       )}
-      {!sending && (
-        <p className='mt-2 text-xs text-text-secondary'>
-          This device doesn&apos;t send your rolls to the table.{' '}
-          <button
-            type='button'
-            onClick={onSend}
-            className='font-semibold text-primary-text underline-offset-2 hover:underline'
-          >
-            Send them
-          </button>
-        </p>
-      )}
+      {notice}
       {dialogs}
     </section>
   )

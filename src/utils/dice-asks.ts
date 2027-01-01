@@ -1,5 +1,5 @@
 import { DICE_ASK_WAIT } from '@/constants/sending-stone'
-import { atLeast } from '@/utils/module-version'
+import { atLeast, untriedDnd5e } from '@/utils/module-version'
 import type { SheetSeat } from '@/types/character'
 import type { DiceAskData, HeldDiceAsk } from '@/types/dice-asks'
 import type { FoundrySnapshot } from '@/types/foundry-settings'
@@ -42,19 +42,17 @@ const LATER_DICE_FROM = [0, 44, 0] as const
 /**
  * Is the campaign's module one that asks a player typing in their dice for the dice an item rolls
  * later, wherever its Gamemaster's switches let it, as a hello says (its `module` and `system`,
- * which the campaign keeps in its `foundry` too): from module 0.44.0, under dnd5e 5 alone, as the
- * module checks it (PROTOCOL.md, "Dice the game rolls later"; later-dice.mjs, `dnd5e5`). Under
- * any other system, dnd5e 6 among them, it never asks, whatever the switches. Whether it asks now,
- * which the switches and its self-test decide, is the hello's `diceAsks`, never read here.
+ * which the campaign keeps in its `foundry` too): from module 0.44.0, under D&D Fifth Edition
+ * alone, and none later than it was tried on. Whether it asks now, which the switches and its
+ * self-test decide, is the hello's `diceAsks`, never read here.
  */
 export function asksLaterDice(
   foundry?: Pick<FoundrySnapshot, 'module' | 'system'> | null,
 ): boolean {
-  const system = foundry?.system
   return (
-    system?.id === 'dnd5e' &&
-    Number.parseInt(String(system.version), 10) === 5 &&
-    atLeast(foundry?.module?.version, LATER_DICE_FROM)
+    foundry?.system?.id === 'dnd5e' &&
+    !untriedDnd5e(foundry.system) &&
+    atLeast(foundry.module?.version, LATER_DICE_FROM)
   )
 }
 

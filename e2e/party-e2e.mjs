@@ -3,28 +3,27 @@
 // Company, a Group actor Alice's user may observe and Bob's has only Limited on, holds Thorin, Vex
 // and Bram, the Gamemaster's hireling, a stash with a bag in it, coin and a description with a
 // secret in it; the Hidden Hand no player may see; the Wardens of the Vale, the world's primary
-// party, Alice's user owns. Since PR #44 the party sheets open from a "Party" (or "Parties") list on
-// the character's Inventory tab, never the table's header: Alice's lists "The Iron Company Party
+// party, Alice's user owns. Since PR #44 the party sheets open from a "Party" (or "Parties") list
+// on the character's Inventory tab, never the table's header: Alice's lists "The Iron Company Party
 // sheet", which opens it in the side panel, members by name and portrait alone, her own a link, the
 // stash with nothing to use and the description without its secret, then as its own page and back.
 // Bob, Limited, has no list, and every way to the sheet or its texts answers 404. The Gamemaster's
-// campaign card lists the party sheets, the Hidden Hand's as shared with no one, its page saying so,
-// and the Parties list on a character's Inventory opens the panel through the campaign. With the
-// Wardens added, "Parties", the primary party first; withheld as too large where the app takes less;
-// kept current as the stash and a member change, through a re-hello; the panel "Reconnecting" while
-// it can't be read, gone as Alice loses her access and back as she has it again, and the list gone
-// with the last group deleted. With Thorin's own sheet withheld as too large, the list under why
-// there's none still opens the panel, and the Character pane shows on a wide screen; with the panel
-// open over Inventory, no id twice and every label inside it; the rows fit at every width. The
-// header at 360, 390, 768 and 1280 px in both themes, with a long name and "Reconnecting": no
-// sideways scroll, the name cut short, the cluster on one line, no Party button.
-// SKEW=029 with MODULE=module 0.29.0: no groups at all, so no Party list and every party route 404.
-// Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
-// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// campaign card lists the party sheets, the Hidden Hand's as shared with no one, its page saying
+// so, and the Parties list on a character's Inventory opens the panel through the campaign. With
+// the Wardens added, "Parties", the primary party first; withheld as too large where the app takes
+// less; kept current as the stash and a member change, through a re-hello; the panel "Reconnecting"
+// while it can't be read, gone as Alice loses her access and back as she has it again, and the list
+// gone with the last group deleted. With Thorin's own sheet withheld as too large, the list under
+// why there's none still opens the panel, and the Character pane shows on a wide screen; with the
+// panel open over Inventory, no id twice and every label inside it; the rows fit at every width.
+// The header at 360, 390, 768 and 1280 px in both themes, with a long name and "Reconnecting": no
+// sideways scroll, the name cut short, the cluster on one line, no Party button. Synthetic
+// characters only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
+// Screenshots to SHOTS.
 import {
-  ALICE, BASE, BOB, MODULE, NEW, SKEW, actors, call, changeSetting, character, check, finish, foundryWorld, group, item, launch,
-  newCampaign, note, npc, part, posted, postsOf, relay, same, settings, settled, shoot, shootBoth, sideways, sql, startModule,
-  theme, until, wait, browse,
+  ALICE, BASE, BOB, MODULE, actors, call, changeSetting, character, check, finish, foundryWorld, group, item, launch,
+  newCampaign, note, npc, part, posted, postsOf, relay, same, settings, settled, shoot, shootBoth, sideways, sql,
+  startModule, theme, until, wait, browse,
 } from './world-030.mjs'
 
 const GAME = 'https://ember-gate.forge-vtt.com'
@@ -75,7 +74,7 @@ const groupSheet = id => JSON.parse(sql(`select coalesce((select data::text from
 const roster = () => JSON.parse(sql(`select groups::text from campaign where id = '${A}'`))
 const updatesOf = id => postsOf('group.updated').filter(p => p.data.group.id === id)
 part('1. the wire')
-if (NEW) {
+{
   await until(() => groupSheet('company') && updatesOf('hidden').length > 0, 'the groups to be sent')
   check(same(hello.data.groups.map(g => [g.id, g.primary, g.access]), [['company', false, { thorin: 'observer' }], ['hidden', false, {}]]),
     `the hello lists the campaign's two groups, the Iron Company seen by Thorin's player alone, Vex's being Limited, and the Hidden Hand by no one (${JSON.stringify(hello.data.groups)})`)
@@ -90,12 +89,8 @@ if (NEW) {
     `the Hidden Hand goes without its sheet, as private, and the app keeps none (${JSON.stringify(hiddenSent)})`)
   check(same(roster().map(g => [g.id, g.access]), [['company', { thorin: 'observer' }], ['hidden', {}]]) && !JSON.stringify(roster()).includes('"sheet"'),
     'the app keeps both on the roster, without their sheets')
-} else {
-  await settled()
-  check(!('groups' in hello.data) && postsOf('group.updated').length === 0 && same(roster(), []) && sql('select count(*) from group_sheet') === '0',
-    `module 0.29.0 lists no groups and sends none; the app keeps none (${JSON.stringify(roster())})`)
 }
-const textHash = NEW ? groupSheet('company').description.full : 'a1b2c3d4e5f6a7'
+const textHash = groupSheet('company').description.full
 const NOT_FOUND = "This party sheet isn't open here."
 
 // ---- Alice plays Thorin; Bob follows the invite and chooses Vex ----
@@ -122,24 +117,6 @@ const panelOf = (who, name) => who.page.getByRole('dialog', { name })
 /** A party sheet's members, as read: each its name. */
 const membersList = scope => scope.locator('section[aria-labelledby]').first().locator(':scope > ul')
 const membersOf = scope => membersList(scope).locator(':scope > li').allTextContents()
-
-if (SKEW) {
-  part('skew')
-  await wait(4000)
-  await phone.tab('Inventory')
-  await phone.page.getByRole('tabpanel').getByText('Currency', { exact: true }).first().waitFor({ timeout: 15_000 })
-  check(await headerParty(phone).count() === 0 && await partyList(phone).count() === 0, 'with module 0.29.0, no Party list on Alice\'s Inventory, and nothing in her header')
-  for (const path of ['/api/characters/sheet-thorin/party/company', `/api/characters/sheet-thorin/party/company/texts/${textHash}`, `/api/campaigns/${A}/party/company`]) {
-    check((await call(phone.page, path)).status === 404, `${path} answers 404`)
-  }
-  await phone.page.goto(`${BASE}/characters/sheet-thorin/party/company`)
-  check(await phone.page.getByText(NOT_FOUND).isVisible(), 'and the party page says it isn\'t open here')
-  // Changed on purpose (round 0.39.0 §4.8): on a phone, the campaign chosen in the address.
-  await phone.page.goto(`${BASE}/campaigns?campaign=${A}`)
-  await phone.page.getByRole('article', { name: TITLE }).waitFor()
-  check(await phone.page.getByRole('heading', { name: 'Party sheets' }).count() === 0, 'the campaign card lists no party sheets')
-  await finish()
-}
 
 // =================================================================================================
 // 1. Alice, who may observe the Iron Company

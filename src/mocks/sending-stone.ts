@@ -2803,7 +2803,7 @@ export const TAKING_DISHES = switchedOn('dish', { versions: [1] })
 /** What it says with the campaign's switch off, the default. */
 export const DISHES_SWITCHED_OFF = switchedOff('off', { versions: [] })
 
-/** What it says with the switch on under another system, or under dnd5e 6. */
+/** What it says with the switch on under another system. */
 export const DISHES_OTHER_SYSTEM = switchedOff('system', { versions: [] })
 
 /** A dish's card posted in Foundry, waiting for the Gamemaster. */

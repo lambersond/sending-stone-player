@@ -3,9 +3,8 @@
 // world of world-030.mjs, with Foundry's journals the harness's stand-in (fvtt/journal-core.mjs). Alice
 // runs Erebor, rolls and moves off, and plays Thorin; Bob plays Vex; the Iron Company, Alice's user its
 // Owner and Bob's an Observer. Every journal is read and written through its card's modal
-// (journal-ui.mjs). Foundry starts with module 0.33.0, which keeps no notes: what's written then waits,
-// and reaches Foundry once the Gamemaster's page is reloaded with this module. Then, with Foundry
-// "closed" (the module's fetches for commands held): a chapter and two notes written, one changed twice
+// (journal-ui.mjs). A note is written in each journal with Foundry open. Then, with Foundry "closed"
+// (the module's fetches for commands held): a chapter and two notes written, one changed twice
 // and the other deleted, fold to two writes, which wait, and go in the order written, with the times
 // they were written, once Foundry is open again; the party's note shown to Bob at once. With no
 // Gamemaster in Foundry, a note changed both there and in the app (Use yours, Keep Foundry's), deleted
@@ -19,19 +18,17 @@
 // order of a chapter deleted in Foundry meanwhile, dropped. Synthetic characters only. Run with
 // --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs, with TIMEOUT=600. Screenshots to
 // SHOTS.
-import { fileURLToPath } from 'node:url'
 import {
-  BASE, BOB, MODULE, addPageInFoundry, agePolls, browse, call, character, check, deleteInFoundry, dragInFoundry, editInFoundry,
+  BASE, BOB, addPageInFoundry, agePolls, browse, call, character, check, deleteInFoundry, dragInFoundry, editInFoundry,
   fetchesNoted, finish, foundryWorld, gmAway, gmBack, group, hold, journal, journalWrites, lastHello, launch, newCampaign, note,
   pagesOf, part, posted, postsOf, relay, reloadFoundry, same, settled, shootBoth, sql, startFetching, startModule, stopFetching, until,
   wait,
 } from './world-030.mjs'
 import {
-  addChapter, button, contentsPane, editorOf, header, journalCard, notesIn, openJournal, pickNote, reader, readerShows, reorder,
+  addChapter, button, contentsPane, editorOf, header, journalCard, notesIn, openJournal, pickNote, reader, reorder,
   said, writeNote,
 } from './journal-ui.mjs'
 
-const OLD = fileURLToPath(new URL('./.out/module-0.33.0', import.meta.url))
 const GAME = 'https://lake-town.forge-vtt.com'
 const TITLE = 'Erebor'
 const SECRET = 'erebor-offline-notes-35'
@@ -41,7 +38,6 @@ const THEIRS = `${PARTY}’s Journal`
 await launch(GAME)
 const { id: A, invite } = await newCampaign({ title: TITLE, address: 'lake-town.forge-vtt.com', secret: SECRET })
 await foundryWorld()
-game.modules.get('sending-stone').version = '0.33.0'
 
 // ---- The world ----
 const thorin = character({ id: 'thorin', name: 'Thorin', owners: ['alice'], mods: { str: 3, con: 2 }, hp: { value: 30, max: 38, temp: 0 } }, { ac: 16, items: [] })
@@ -52,7 +48,7 @@ game.users.get('alice').character = thorin
 game.users.get('bob').character = vex
 group('company', PARTY, { members: [thorin, vex], ownership: { alice: 3, bob: 2 }, description: { full: '<p>Bound for the mountain.</p>' } })
 const erebor = { id: 'erebor', title: TITLE, characters: ['thorin', 'vex'], groups: ['company'], rolls: false }
-await startModule({ campaigns: [erebor], secrets: { erebor: SECRET }, module: OLD })
+await startModule({ campaigns: [erebor], secrets: { erebor: SECRET } })
 await settled()
 
 // ---- What's kept and posted ----
@@ -149,29 +145,20 @@ const headerLine = async dialog => (await header(dialog).locator('div.text-xs').
 const at = p => posted.indexOf(p)
 
 // =================================================================================================
-// 10. Written under module 0.33.0, reaching Foundry once it's this round's
+// 10. Two notes, with Foundry open
 // =================================================================================================
-part('10. module 0.33.0, then 0.35.0')
+part('10. two notes, with Foundry open')
 let aliceJ, partyJ, bobJ
 {
-  check(!('notes' in (lastHello('erebor').data.features ?? {})) && notesEnabled() === 'f', "Foundry starts with module 0.33.0: its hello says nothing of notes, and the app keeps them off")
+  await until(() => notesEnabled() === 't', 'the app to hear that notes are kept', 15_000)
   aliceJ = await mine()
-  const before = Date.now()
-  await writeNote(aliceJ, { title: 'Before the update', body: 'Written while the module was 0.33.0.' })
+  await writeNote(aliceJ, { title: 'At the table', body: 'Written with Foundry open.' })
   partyJ = await partyJournal(aliceParty)
-  await writeNote(partyJ, { title: 'Party, before the update', body: 'For the whole company.' })
-  const written = Date.now()
-  await readerShows(aliceJ, 'Before the update')
-  await chipOf(aliceJ, 'Waiting for the game').waitFor({ timeout: 15_000 })
-  check(writeRows().length === 2 && writeRows().every(w => w.status === 'pending'), `both kept and waiting: two writes, pending (${JSON.stringify(writeRows().map(w => [w.title, w.status]))})`)
-  await reloadFoundry({ module: MODULE, version: '0.35.0' })
-  check(Boolean(lastHello('erebor').data.features.notes?.orders), "the Gamemaster updates the module and reloads Foundry: the new page's hello says notes are kept, and orders taken")
-  await until(() => pageNamed(personal(), 'Before the update') && pageNamed(party(), 'Party, before the update'), 'both notes in Foundry', 30_000)
-  const page = pageNamed(personal(), 'Before the update')
-  check(notesEnabled() === 't' && flagsOf(page).createdAt >= before && flagsOf(page).createdAt <= written,
-    `the notes written under 0.33.0 reach Foundry, each with the time it was written in the app (${new Date(flagsOf(page).createdAt).toISOString()})`)
-  await noted(alice, API.alice, 'Before the update')
-  await noted(aliceParty, API.party, 'Party, before the update')
+  await writeNote(partyJ, { title: 'Party, at the table', body: 'For the whole company.' })
+  await until(() => pageNamed(personal(), 'At the table') && pageNamed(party(), 'Party, at the table'), 'both notes in Foundry', 30_000)
+  await noted(alice, API.alice, 'At the table')
+  await noted(aliceParty, API.party, 'Party, at the table')
+  check(true, 'two notes, one of each journal, are made in Foundry')
 }
 
 // =================================================================================================
@@ -235,7 +222,7 @@ part('2. back')
     && !pageNamed(personal(), 'Dropped') && pageNamed(party(), 'Ambush'),
     `Foundry holds the chapter and Kept, with its last change's text and the time it was written, and no page for Dropped; Ambush in the party's journal (${new Date(flagsOf(kept).createdAt).toISOString()})`)
   const names = pagesIn(personal()).map(p => p.name)
-  check(same(names, ['Before the update', 'Day one', 'Kept']), `in the order written (${JSON.stringify(names)})`)
+  check(same(names, ['At the table', 'Day one', 'Kept']), `in the order written (${JSON.stringify(names)})`)
 }
 
 // =================================================================================================

@@ -1,5 +1,5 @@
 // Players entering their own dice results (module 0.26.0's setting, live from module 0.32.0), end
-// to end. The real module, in a stand-in Foundry with dnd5e 5.3.3's real dice classes, its settings
+// to end. The real module, in a stand-in Foundry with dnd5e's real dice classes, its settings
 // window drawn from its real templates in jsdom (fvtt/settings-app.mjs) and used as the Gamemaster
 // would, posts from a browser on the game's page to the production app. Alice runs "Erebor", whose
 // players roll in the app, and plays Thorin in it, his assigned Character in Foundry, with the
@@ -17,23 +17,16 @@
 // owner too: still allowed. The permission taken away: a character.updated saying he may not, and
 // the open cog drops the switch, the stored choice kept; given back, it returns, on. Manual Dice
 // switched off in its own settings: the hello goes again saying no one may, the cog's setting goes,
-// and the window keeps the choice, ticked but disabled. With SKEW=031 and MODULE=module-0.31.0, the
-// module before this: its Players tab's own disabled "Coming soon" switch, a hello that always says
-// Thorin may not, and no switch in the app at any step, Make Manual Rolls given or not. Synthetic
-// characters only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs.
-// Screenshots to SHOTS.
+// and the window keeps the choice, ticked but disabled. Synthetic characters only. Run with
+// --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { mkdirSync, readFileSync } from 'node:fs'
 import { settings, user, users, actors } from './fvtt/stub.mjs'
 import { JSDOM } from 'jsdom'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
-/** Module 0.31.0, from before this round, against this round's app: no gate, no marks. */
-const SKEW031 = process.env.SKEW === '031'
-const NEW = !SKEW031
-const VARIANT = SKEW031 ? '-skew031' : ''
-const DND5E = `${DND5E5}/module/dice`
+const DND5E = `${ROOT}/module/dice`
 const GAME = 'https://lonely-mountain.forge-vtt.com'
 const SECRET = 'erebor-secret-12345'
 const SHOTS = process.env.SHOTS
@@ -52,7 +45,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 const shoot = async (page, name) => {
   if (!SHOTS) return
   await page.waitForTimeout(350)
-  await page.screenshot({ path: `${SHOTS}/${name}${VARIANT}.png` })
+  await page.screenshot({ path: `${SHOTS}/${name}.png` })
 }
 
 // Foundry's hooks: callAll and call run their handlers at once, as Foundry's do.
@@ -231,7 +224,7 @@ async function shootWindow(win, name) {
     document.body.innerHTML = `<style>${styles} body { font: 14px sans-serif; background: #f2efe6; color: #191813; padding: 12px; width: 880px }</style>${html}`
   }, { html: copy.outerHTML, styles })
   await windowTab.waitForTimeout(200)
-  await windowTab.locator('#sending-stone-settings').screenshot({ path: `${SHOTS}/${name}${VARIANT}.png` })
+  await windowTab.locator('#sending-stone-settings').screenshot({ path: `${SHOTS}/${name}.png` })
 }
 /**
  * The Player actions tab's switch, as the window shows it, with the note under it: why it can't be
@@ -353,8 +346,8 @@ win = await openSettings()
 await view(win, 'campaign', { campaignId: 'camp-ere', tab: 'actions' })
 allow = allowIn(win)
 check(allow.label === ALLOW && !allow.disabled && !allow.greyed && !allow.locked && !allow.checked
-  && allow.note === (NEW ? null : lang.Actions.ManualDice.active) && !allow.modules && (NEW || !!find(win, '.sending-stone-dice-note i.fa-check')),
-  `with Manual Dice active, the switch is enabled, ${NEW ? 'with nothing more to say of it' : `saying "${lang.Actions.ManualDice.active}"`} (${JSON.stringify(allow)})`)
+  && allow.note === null && !allow.modules,
+  `with Manual Dice active, the switch is enabled, with nothing more to say of it (${JSON.stringify(allow)})`)
 tick(win, 'campaign.manualDice')
 await shootWindow(win, 'manualdice-window-active')
 await save(win)
@@ -372,18 +365,13 @@ await until(() => hellos() > before && features().includes('manualDice') && hell
 })
 check(same(settings.get('campaigns').map(({ id, manualDice }) => [id, manualDice]), [['camp-ere', true]])
   && same(hello(), { status: 200, manualDice: true, characters: [['thorin', false]] }) && kept() === 'false',
-  `ticked and saved, Erebor keeps it; its hello is sent again saying its players may enter their dice results, and ${NEW ? "Thorin's player not, Alice lacking Make Manual Rolls" : 'Thorin not, as module 0.31.0 says of everyone'}; the app keeps both (${JSON.stringify(hello())}, ${features()}, ${kept()})`)
+  `ticked and saved, Erebor keeps it; its hello is sent again saying its players may enter their dice results, and Thorin's player not, Alice lacking Make Manual Rolls; the app keeps both (${JSON.stringify(hello())}, ${features()}, ${kept()})`)
 win = await openSettings()
 await view(win, 'campaign', { campaignId: 'camp-ere', tab: 'players' })
-if (NEW) {
+{
   const shown = marks(win)
   check(same(shown, markOf('permission', NEEDS)) && !win.element.textContent.includes('Coming soon'),
     `the Players tab marks Thorin "${NEEDS}", a read-only keyboard, no switch and nothing coming soon (${JSON.stringify(shown)})`)
-} else {
-  const own = ownSwitches(win)
-  const OWN = "Enter Thorin's dice results manually"
-  check(same(own, [{ actor: 'thorin', type: 'checkbox', checked: false, disabled: true, name: null, label: OWN, tooltip: OWN, chip: 'Coming soon' }]),
-    `module 0.31.0's Players tab gives Thorin a switch of his own, "${OWN}", off and disabled, Coming soon, nothing stored (${JSON.stringify(own)})`)
 }
 await shootWindow(win, 'manualdice-window-players')
 await win.close()
@@ -391,7 +379,7 @@ await phone.page.reload()
 await phone.page.getByRole('region', { name: 'Character' }).getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
 cog = await cogOf(phone.page)
 check(same(cog, { sends: 1, manual: 0, soon: false }),
-  `at 390, Thorin's cog still offers nothing of it, ${NEW ? 'as Alice may not' : 'as module 0.31.0 says no player may'}, and nothing says it's coming (${JSON.stringify(cog)})`)
+  `at 390, Thorin's cog still offers nothing of it, as Alice may not, and nothing says it's coming (${JSON.stringify(cog)})`)
 
 // ---- The Gamemaster gives Players Make Manual Rolls ----
 /**
@@ -414,7 +402,7 @@ const DEFAULT = [2, 3, 4]
 let updates = updatesNow()
 before = hellos()
 await setPermissions(GRANT)
-if (NEW) {
+{
   await until(() => updatesNow() > updates && kept() === 'true', "Thorin's character.updated saying he may", 15_000)
   // Anything more would come within the settle (250 ms): waited for well past it.
   await wait(1500)
@@ -426,26 +414,16 @@ if (NEW) {
   check(same(shown, markOf('allowed', MAY)), `the Players tab, drawn again, marks him "${MAY}" (${JSON.stringify(shown)})`)
   await shootWindow(win, 'manualdice-window-allowed')
   await win.close()
-} else {
-  await wait(1500)
-  check(updatesSince(updates).length === 0 && hellos() === before && kept() === 'false',
-    `module 0.31.0 sends nothing when the roles' permissions change, and the app keeps "may not" (${JSON.stringify(updatesSince(updates))})`)
 }
 
 // ---- Thorin's cog: Enter dice results manually, enabled and off; never on the Gamemaster's page ----
-if (NEW) {
-  await cogShows(phone.page, 1, 'the switch in the open cog at 390')
-  cog = await cogOf(phone.page)
-  check(offered(cog, false), `at 390, Thorin's open cog now shows "${MANUAL}", enabled and off, said of exactly as "${HINT}", with no chip, after Send to the table and before Roll results (${JSON.stringify(cog)})`)
-  await shoot(phone.page, 'manualdice-cog-phone')
-} else {
-  await wait(4000)
-  cog = await cogOf(phone.page)
-  check(same(cog, { sends: 1, manual: 0, soon: false }), `at 390, a poll later, still nothing of it under module 0.31.0 (${JSON.stringify(cog)})`)
-}
+await cogShows(phone.page, 1, 'the switch in the open cog at 390')
+cog = await cogOf(phone.page)
+check(offered(cog, false), `at 390, Thorin's open cog now shows "${MANUAL}", enabled and off, said of exactly as "${HINT}", with no chip, after Send to the table and before Roll results (${JSON.stringify(cog)})`)
+await shoot(phone.page, 'manualdice-cog-phone')
 const tablet = await browse(768, 1024, '/characters/sheet-thorin')
 cog = await cogOf(tablet.page)
-check(NEW ? offered(cog, false) : same(cog, { sends: 1, manual: 0, soon: false }), `at 768 too (${JSON.stringify(cog)})`)
+check(offered(cog, false), `at 768 too (${JSON.stringify(cog)})`)
 await shoot(tablet.page, 'manualdice-cog-tablet')
 const gmPage = await browse(768, 1024, `/campaigns/${A}/characters/thorin`)
 cog = await cogOf(gmPage.page)
@@ -453,7 +431,7 @@ check(cog.manual === 0 && !cog.soon, `on Alice's Gamemaster page for Thorin, his
 await shoot(gmPage.page, 'manualdice-cog-gm')
 await gmPage.view.close()
 
-if (NEW) {
+{
   // ---- Turned on at 390: stored on her seat, kept through a reload, and followed by the tablet ----
   check(stored() === 'f', `nothing stored yet: off by default (${stored()})`)
   // Tapped as a finger does, on its label: the switch itself is drawn over its box.
@@ -499,35 +477,30 @@ thorin.system.attributes.hp.value -= 5
 await Hooks.callAll('updateActor', thorin, { system: { attributes: { hp: { value: thorin.system.attributes.hp.value } } } })
 await until(() => updatesNow() > updates, "Thorin's update", 15_000)
 const update = posted.findLast(p => p.type === 'character.updated')
-if (NEW) {
+{
   const keys = Object.keys(update.data.character)
   check(update.status < 300 && update.data.character.manualDice === true && keys.indexOf('manualDice') === keys.indexOf('owners') + 1
     && keys.indexOf('manualDice') < keys.indexOf('sheet') && kept() === 'true',
     `Thorin's update carries manualDice true, after owners and before sheet, and the roster says so (${keys.join(',')}, ${kept()})`)
-} else {
-  check(update.status < 300 && !('manualDice' in update.data.character) && kept() === 'false',
-    `module 0.31.0's update says nothing of it, and the roster keeps the hello's word (${kept()})`)
 }
 
-if (NEW) {
-  // ---- The permission taken away: may not, the switch goes, the choice kept; given back, it returns ----
-  updates = updatesNow()
-  await setPermissions(DEFAULT)
-  await until(() => updatesNow() > updates && kept() === 'false', "Thorin's character.updated saying he may not", 15_000)
-  await wait(1000)
-  check(same(updatesSince(updates), [{ status: 200, manualDice: false }]) && kept() === 'false',
-    `Make Manual Rolls back to Trusted and above: one character.updated saying Thorin's player may not (${JSON.stringify(updatesSince(updates))})`)
-  await cogShows(phone.page, 0, "the switch to go from the phone's open cog")
-  cog = await cogOf(phone.page)
-  check(same(cog, { sends: 1, manual: 0, soon: false }) && stored() === 't',
-    `at 390, the open cog drops the switch within a poll, and her stored choice stays on (${JSON.stringify(cog)}, ${stored()})`)
-  updates = updatesNow()
-  await setPermissions(GRANT)
-  await until(() => kept() === 'true', 'the roster saying he may again', 15_000)
-  await cogShows(phone.page, 1, 'the switch to come back')
-  cog = await cogOf(phone.page)
-  check(offered(cog, true), `given back, the switch comes back in the open cog, on as she left it (${JSON.stringify(cog)})`)
-}
+// ---- The permission taken away: may not, the switch goes, the choice kept; given back, it returns ----
+updates = updatesNow()
+await setPermissions(DEFAULT)
+await until(() => updatesNow() > updates && kept() === 'false', "Thorin's character.updated saying he may not", 15_000)
+await wait(1000)
+check(same(updatesSince(updates), [{ status: 200, manualDice: false }]) && kept() === 'false',
+  `Make Manual Rolls back to Trusted and above: one character.updated saying Thorin's player may not (${JSON.stringify(updatesSince(updates))})`)
+await cogShows(phone.page, 0, "the switch to go from the phone's open cog")
+cog = await cogOf(phone.page)
+check(same(cog, { sends: 1, manual: 0, soon: false }) && stored() === 't',
+  `at 390, the open cog drops the switch within a poll, and her stored choice stays on (${JSON.stringify(cog)}, ${stored()})`)
+updates = updatesNow()
+await setPermissions(GRANT)
+await until(() => kept() === 'true', 'the roster saying he may again', 15_000)
+await cogShows(phone.page, 1, 'the switch to come back')
+cog = await cogOf(phone.page)
+check(offered(cog, true), `given back, the switch comes back in the open cog, on as she left it (${JSON.stringify(cog)})`)
 
 // ---- Manual Dice switched off in its own settings: told at once, and the cog's setting goes ----
 before = hellos()
@@ -541,8 +514,8 @@ const phoneCog = phone.page.getByRole('dialog', { name: 'Settings' })
 await until(async () => (await phoneCog.isVisible()) && (await phoneCog.getByRole('switch', { name: MANUAL, exact: true }).count()) === 0,
   "the cog's setting to go", 15_000)
 cog = await cogOf(phone.page)
-check(same(cog, { sends: 1, manual: 0, soon: false }) && kept() === 'false' && (NEW ? stored() === 't' : stored() === 'f'),
-  `at 390, Thorin's cog, open throughout, drops it${NEW ? ', and her stored choice stays on' : ''} (${JSON.stringify(cog)}, ${stored()})`)
+check(same(cog, { sends: 1, manual: 0, soon: false }) && kept() === 'false' && stored() === 't',
+  `at 390, Thorin's cog, open throughout, drops it, and her stored choice stays on (${JSON.stringify(cog)}, ${stored()})`)
 await phone.page.keyboard.press('Escape')
 win = await openSettings()
 await view(win, 'campaign', { campaignId: 'camp-ere', tab: 'actions' })

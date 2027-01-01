@@ -1,32 +1,29 @@
 // The dice tray under the chat (v0.44, ROADMAP item 7, the user's placement D), end to end against
-// module 0.44.0's plain roll, in the world of world-030.mjs with dnd5e 5.3.3's dice, or with
-// DND5E6=1 dnd5e 6.0.5 and its dice. Alice plays Thorin, a Trusted player, whom Make Manual Rolls
-// is given to, in Dice Tray, whose players roll in the app and may type in their dice (Manual Dice
-// active). At 390 × 844, on the Chat tab: the tray's bar under the chat, closed, then opened; a
-// button for each size, d4 to d100, its shape and its size, 44 px at least; d6, d6, d8 and d20
-// added, the d20 taken away; the footer saying the game makes these; Roll 2d6 + 1d8: the request a
-// plain roll of the dice thrown, the module's card in Foundry (Alice's, spoken by Thorin, "Dice
-// roll", "2d6 + 1d8", Foundry's total of the app's dice, flagged with the request, dnd5e 5's
-// generic roll or dnd5e 6's generic message), the tray's "At the table" the card's total, the card
-// in the app's chat above the tray, the dice kept, and one dice renderer on the page. At 1280 ×
-// 800, in the chat column beside the sheet: the seven sizes in one row; 1d100 + 2, one die from 1
-// to 100, its card "1d100 + 2"; 20 dice the most, every way to add one saying so; Clear. At 1024 ×
-// 768, the column beside the sheet narrower: four sizes a row, then three. On a tablet at 768 ×
-// 1024, the rail's Chat: the tray under the chat, left of the rail, its seven sizes in one row,
-// each 44 px at least; a d12, a d4 and −1, rolled smallest first, 1d4 + 1d12 − 1, made in the game.
-// Send to the table off at 1280: rolled on the app's dice alone, nothing sent, the footer saying
-// why; before Manual Dice is on, which Thorin's every device takes up. With Manual Dice on, at 390:
-// Roll asks the tray's own dialog for "2d6" and "+1d8", typed 3, 5 and 7, sent typed, the card
-// flagged typed, its total 15. The Gamemaster's page for Thorin, at 1280: the tray rolls 1d20 as
-// Thorin, the request the Gamemaster's, labelled, the card flagged GM. The campaign's rolls turned
-// off in Foundry: the tray rolls the app's dice alone, asks nothing typed, sends nothing, and says
-// why, on the player's page and the Gamemaster's. SKEW=042 with MODULE=module-0.42.0, before plain
-// rolls: the app keeps no plainRoll; the tray rolls the app's dice alone, sends nothing, and says
-// the module makes these from 0.43.0, on both seats. Synthetic characters only. Run with --import
-// ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// module 0.44.0's plain roll, in the world of world-030.mjs. Alice plays Thorin, a Trusted player,
+// whom Make Manual Rolls is given to, in Dice Tray, whose players roll in the app and may type in
+// their dice (Manual Dice active). At 390 × 844, on the Chat tab: the tray's bar under the chat,
+// closed, then opened; a button for each size, d4 to d100, its shape and its size, 44 px at least;
+// d6, d6, d8 and d20 added, the d20 taken away; the footer saying the game makes these; Roll 2d6 +
+// 1d8: the request a plain roll of the dice thrown, the module's card in Foundry (Alice's, spoken
+// by Thorin, "Dice roll", "2d6 + 1d8", Foundry's total of the app's dice, flagged with the request,
+// dnd5e 6's generic message), the tray's "At the table" the card's total,
+// the card in the app's chat above the tray, the dice kept, and one dice renderer on the page. At
+// 1280 × 800, in the chat column beside the sheet: the seven sizes in one row; 1d100 + 2, one die
+// from 1 to 100, its card "1d100 + 2"; 20 dice the most, every way to add one saying so; Clear. At
+// 1024 × 768, the column beside the sheet narrower: four sizes a row, then three. On a tablet at
+// 768 × 1024, the rail's Chat: the tray under the chat, left of the rail, its seven sizes in one
+// row, each 44 px at least; a d12, a d4 and −1, rolled smallest first, 1d4 + 1d12 − 1, made in the
+// game. Send to the table off at 1280: rolled on the app's dice alone, nothing sent, the footer
+// saying why; before Manual Dice is on, which Thorin's every device takes up. With Manual Dice on,
+// at 390: Roll asks the tray's own dialog for "2d6" and "+1d8", typed 3, 5 and 7, sent typed, the
+// card flagged typed, its total 15. The Gamemaster's page for Thorin, at 1280: the tray rolls 1d20
+// as Thorin, the request the Gamemaster's, labelled, the card flagged GM. The campaign's rolls
+// turned off in Foundry: the tray rolls the app's dice alone, asks nothing typed, sends nothing,
+// and says why, on the player's page and the Gamemaster's. Synthetic characters only. Run with
+// --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  DND5E6, SKEW042, W, browse, character, check, finish, foundryWorld, launch, manualDice, newCampaign, part, same,
-  sameJson, settled, shoot, sideways, sql, startModule, until, wait,
+  W, browse, character, check, finish, foundryWorld, launch, manualDice, newCampaign, part, same, sameJson,
+  settled, shoot, sideways, sql, startModule, until, wait,
 } from './world-030.mjs'
 
 const GAME = 'https://dice-tray.forge-vtt.com'
@@ -34,9 +31,9 @@ const SECRET = 'dice-tray-secret-44'
 const TITLE = 'Dice Tray'
 await launch(GAME)
 const { id: A } = await newCampaign({ title: TITLE, address: 'dice-tray.forge-vtt.com', secret: SECRET })
-await foundryWorld({ dice6: DND5E6 })
+await foundryWorld()
 // A checkout's module.json says 0.1.0: the version the release stamps.
-game.modules.get('sending-stone').version = SKEW042 ? '0.42.0' : '0.44.0'
+game.modules.get('sending-stone').version = '0.44.0'
 manualDice('active')
 // Thorin's player is Trusted, whom Make Manual Rolls is given to out of the box.
 game.users.get('alice').role = 2
@@ -61,17 +58,12 @@ const madeFor = id => W.messages.contents.find(m => m.flags?.['sending-stone']?.
 /** Each of a roll's dice terms' results, in order. */
 const facesOf = roll => (roll?.dice ?? []).map(die => die.results.map(r => r.result))
 const sum = values => values.flat().reduce((total, value) => total + value, 0)
-/** A card's kind of roll: dnd5e 5's in its flags, dnd5e 6's its message's type. */
-const kindOf = message => (DND5E6 ? message?.type : message?.flags?.dnd5e?.roll?.type)
+/** A card's kind of roll: its message's type. */
+const kindOf = message => message?.type
 
 part('0. the game takes plain rolls')
-if (SKEW042) {
-  await until(() => kinds().includes('formula'), 'the app to keep the rolls the game takes', 15_000)
-  check(!kinds().includes('plainRoll'), `with module 0.42.0 the app keeps the rolls the game takes, formulas among them, and no plain rolls (${kinds()})`)
-} else {
-  await until(() => kinds().includes('plainRoll'), 'the app to keep that the game takes plain rolls', 15_000)
-  check(kinds().indexOf('plainRoll') === kinds().indexOf('formula') + 1, `the app keeps that the game takes plain rolls, from module 0.44.0, right after formulas (${kinds()})`)
-}
+await until(() => kinds().includes('plainRoll'), 'the app to keep that the game takes plain rolls', 15_000)
+check(kinds().indexOf('plainRoll') === kinds().indexOf('formula') + 1, `the app keeps that the game takes plain rolls, from module 0.44.0, right after formulas (${kinds()})`)
 
 // ---- The pages and the tray ----
 sql(`insert into "character" (id, name, "gameUrl", "campaignTitle", "campaignId", "actorId", "userId", "updatedAt")
@@ -150,31 +142,6 @@ async function rollHere(who, name, label) {
 /** Whether the tray says anything of the table: made there, or not made there. */
 const saysTable = shown => /at the table/i.test(shown)
 
-if (SKEW042) {
-  // =================================================================================================
-  // Module 0.42.0, before plain rolls: the tray rolls the app's dice alone, and says why
-  // =================================================================================================
-  part('9. module 0.42.0')
-  const OLD = 'Your Gamemaster’s Sending Stone module makes these from version 0.43.0.'
-  const player = await browse({ width: 390, height: 844, path: '/characters/sheet-thorin' })
-  await player.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
-  await openTray(player)
-  for (const size of ['d6', 'd6', 'd8']) await addOf(player, size).click()
-  await until(() => footerSays(player, OLD), 'the tray to say the game makes none of these', 20_000).catch(() => {})
-  check(await footerSays(player, OLD) && !(await footerSays(player, MADE_THERE)), `with module 0.42.0, the tray's footer says "${OLD}"`)
-  const here = await rollHere(player, 'Roll 2d6 + 1d8', 'Dice (2d6 + 1d8)')
-  check(!here.sent && !here.asked && !saysTable(here.shown) && same(await chipsOf(player), ['2d6', '1d8']),
-    `Roll 2d6 + 1d8 throws the app's dice alone: nothing sent, no card in Foundry, nothing to wait for, the dice kept: "${here.shown}" (${here.posted} posted)`)
-  await shoot(player, 'dice-tray-old-module', chatOf(player))
-  const gmSide = await browse({ width: 1280, height: 800, path: `/campaigns/${A}/characters/thorin`, toasts: false })
-  await gmSide.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
-  await openTray(gmSide)
-  const GM_OLD = 'Your Sending Stone module makes these from version 0.43.0.'
-  await until(() => footerSays(gmSide, GM_OLD), 'the Gamemaster’s tray to say why', 20_000).catch(() => {})
-  check(await footerSays(gmSide, GM_OLD), `and the Gamemaster's page for Thorin says "${GM_OLD}"`)
-  await finish()
-}
-
 part('1. the tray under the chat, on a phone')
 const phone = await browse({ width: 390, height: 844, path: '/characters/sheet-thorin' })
 await phone.page.getByRole('tablist', { name: 'Character sheet' }).waitFor({ timeout: 20_000 })
@@ -207,7 +174,7 @@ const card = first.message
 check(card && card.author.id === 'alice' && card.speaker.actor === 'thorin' && card.flavor === 'Dice roll' && card.rolls[0].formula === '2d6 + 1d8'
   && same(facesOf(card.rolls[0]), thrown.map(die => die.results)) && card.rolls[0].total === sum(thrown.map(die => die.results))
   && card.flags['sending-stone'].request === first.made.id && kindOf(card) === 'generic',
-  `the module's card in Foundry: Alice's, spoken by Thorin, "Dice roll", 2d6 + 1d8 of the app's dice, Foundry's total theirs, flagged with the request, ${DND5E6 ? "dnd5e 6's generic message" : "dnd5e 5's generic roll"} (${card?.flavor} ${card?.rolls[0]?.formula} = ${card?.rolls[0]?.total} ${JSON.stringify(facesOf(card?.rolls[0]))})`)
+  `the module's card in Foundry: Alice's, spoken by Thorin, "Dice roll", 2d6 + 1d8 of the app's dice, Foundry's total theirs, flagged with the request, dnd5e 6's generic message (${card?.flavor} ${card?.rolls[0]?.formula} = ${card?.rolls[0]?.total} ${JSON.stringify(facesOf(card?.rolls[0]))})`)
 check(first.shown.includes('Dice (2d6 + 1d8)') && first.shown.includes(`At the table: ${card?.rolls[0].total}`),
   `the tray says the roll, and that the game made it, its total the card's: "${first.shown}"`)
 await phone.log.getByRole('listitem').filter({ hasText: 'Dice roll' }).first().waitFor({ timeout: 20_000 })

@@ -954,7 +954,7 @@ describe('components/campaigns/campaign-card', () => {
       'On in Foundry. Players send dishes from the Magical Recipe Book, and each reaches you as a card only Gamemasters see.'
     const UPDATE =
       'Your Sending Stone module doesn’t take dishes yet. Version 0.38.0 or later does.'
-    const SYSTEM = 'Off. Dishes need dnd5e 5.x in Foundry for now.'
+    const SYSTEM = 'Off. Dishes need D&D Fifth Edition in Foundry.'
     const TICK =
       'Off. To take dishes, tick Dishes from the Magical Recipe Book on the campaign’s Player actions tab in Sending Stone’s settings in Foundry.'
     /** What Foundry said of itself: this module, under this system. */
@@ -1025,11 +1025,6 @@ describe('components/campaigns/campaign-card', () => {
         UPDATE,
       ],
       [
-        'module 0.38.0 under dnd5e 6, its switch ticked or not',
-        { dishes: off, foundry: foundry('0.38.0', dnd5e('6.0.5')) },
-        SYSTEM,
-      ],
-      [
         'module 0.38.0 under another system',
         {
           dishes: off,
@@ -1043,9 +1038,14 @@ describe('components/campaigns/campaign-card', () => {
         TICK,
       ],
       [
-        'a later module under dnd5e 5',
-        { dishes: off, foundry: foundry('1.2.0', dnd5e('5.0.0')) },
+        'module 0.65.0 under dnd5e 6, its switch off',
+        { dishes: off, foundry: foundry('0.65.0', dnd5e('6.1.2')) },
         TICK,
+      ],
+      [
+        'module 0.65.0 under dnd5e 7, which it wasn’t tried on',
+        { dishes: off, foundry: foundry('0.65.0', dnd5e('7.0.0')) },
+        'Off. Dishes need D&D Fifth Edition 6 in Foundry for now.',
       ],
       [
         'a module that doesn’t say its version',

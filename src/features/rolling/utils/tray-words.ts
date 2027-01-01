@@ -244,7 +244,7 @@ export function rolledFromCard({
   return `${damage?.healing ? 'healing' : 'damage'} rolled in the game`
 }
 
-/** What damage on its own spent, in words, as Foundry's card says it (module 0.41.0). */
+/** What damage on its own spent, in words (module 0.41.0). */
 const SPENT_WORDS: Record<AloneSpend, string> = {
   slot: 'spell slot',
   uses: 'use',

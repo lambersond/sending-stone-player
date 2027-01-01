@@ -132,7 +132,7 @@ describe('db/campaign-events, dice asks (module 0.44.0)', () => {
 
   it.each([
     ['module 0.44.0 under dnd5e 5', '0.44.0', '5.3.3', true],
-    ['the same module under dnd5e 6', '0.44.0', '6.0.5', false],
+    ['module 0.65.0 under dnd5e 6', '0.65.0', '6.1.2', true],
     ['module 0.42.0', '0.42.0', '5.3.3', false],
   ])(
     'a hello keeps whether its module, %s, asks for the dice an item rolls later, for Help, whatever its switches',

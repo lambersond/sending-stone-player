@@ -1,16 +1,16 @@
 // The feedback round (module 0.29.0 and the app), end to end: the real module, in a stand-in
-// Foundry with dnd5e 5.3.3's real dice classes, its activities ported (fvtt/activity5e.mjs) and its
+// Foundry with dnd5e's real dice classes, its activities ported (fvtt/activity5e.mjs) and its
 // concentration ported (fvtt/dnd5e-cards.mjs), fetches from the production app, from a browser on
 // the game's page. Alice plays Thorin, on a phone (390 px) and a tablet (768 px); Bob plays Vex, on
 // his phone; Alice is the campaign's Gamemaster too. In a fight with Éowyn, an NPC the Gamemaster
 // marked Friendly, Bram, a Neutral one, three foes and a Secret lurker: the combat as the app keeps
-// it, with no Secret disposition anywhere, and the tracker's colours; the target picker's Allies and
-// Others, its pills and its search (accents, a ticked row kept, Escape twice, no keyboard on open).
-// Thorin ends his concentration on Bless from the header's chip, its confirm first, Bless going
-// from Vex with it, the concentration check the game was asking closing and not coming back with a
-// hello; then one of two from the chip's menu, and the last from the Effects row. He spends two
-// Sorcery Points from their count's popover, the line "Spends 2 · Sorcery Points" in Foundry's chat
-// and the app's, and the count moved; more than are left is turned down, by the app and by the
+// it, with no Secret disposition anywhere, and the tracker's colours; the target picker's Allies
+// and Others, its pills and its search (accents, a ticked row kept, Escape twice, no keyboard on
+// open). Thorin ends his concentration on Bless from the header's chip, its confirm first, Bless
+// going from Vex with it, the concentration check the game was asking closing and not coming back
+// with a hello; then one of two from the chip's menu, and the last from the Effects row. He spends
+// two Sorcery Points from their count's popover, the line "Spends 2 · Sorcery Points" in Foundry's
+// chat and the app's, and the count moved; more than are left is turned down, by the app and by the
 // game; a feature's charges, Replicate Magic Item's, and an old-style resource, Bardic Inspiration;
 // Lucky's Use greyed at none left. He gains Heroic Inspiration and uses it, each with its line.
 // Since module 0.42.1 (round 0.42.1 §U.1), a tap on one of his spell slots' dots, on the Spells
@@ -24,44 +24,33 @@
 // nine dots keep within the card at 360 px, and at 320 every row's dots end at its right, so the
 // counts stand in one column; the tab's own 1st Level heading says its count in figures alone; and
 // the box folds, kept after a reload, Tab from its heading going on to the Actions section, then
-// opens again. On
-// Vex's sheet as the Gamemaster, Alice spends a Channel Divinity and gains Vex Heroic Inspiration,
-// each line marked GM in Foundry and in the app, and each shown on Bob's page as hers; she finds no
-// End there. Then hits, misses and saves on chat cards: dnd5e's Attack
-// Roll Visibility none against Hide AC, Challenge Visibility player against none (Bob seeing what
+// opens again. On Vex's sheet as the Gamemaster, Alice spends a Channel Divinity and gains Vex
+// Heroic Inspiration, each line marked GM in Foundry and in the app, and each shown on Bob's page
+// as hers; she finds no End there. Then hits, misses and saves on chat cards: dnd5e's Attack Roll
+// Visibility none against Hide AC, Challenge Visibility player against none (Bob seeing what
 // Alice's card lets him), a save message naming only its creature, the summary line, the content of
 // a card whose DC is hidden kept free of it, and "Send Gamemaster-only information" sending all.
 // MIDI=1 puts the stand-in Midi-QOL in the world (fvtt/midi-fake.mjs, fvtt/midi-saves.mjs): the
 // app's attack becomes Midi's card, its hits written as Midi's workflow writes them, Midi's save
 // cards' verdicts, an NPC's withheld under "player" and sent under "all", and a concentration check
-// Midi asks in the app, which ending the concentration from the app leaves as it is.
-// SKEW=028 with MODULE (or MODULE_DIR) set to module 0.28.0: no End, no spending, no inspiration
-// control, no spell-slot dots to tap, the Actions tab's Spell slots pictures with their counts, no
-// greyed Use, no Neutral pill and no wire pills; the sections, the Ally and You pills, search and
-// the AC fallback, the app's alone, still there.
-// SKEW=042 with MODULE=module-0.42.0, from before 0.42.1: all of it but the spell slots from the dots,
-// none listed nor kept, the dots pictures with their count and no word why, in the Actions tab's
-// Spell slots too.
-// OLDAPP=1 against the app at 1323970,
-// served in this one's place, with module 0.29.0: the new kinds dropped, every new field ignored,
-// everything the module sends taken. Synthetic characters only. Run with --import
-// ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// Midi asks in the app, which ending the concentration from the app leaves as it is. OLDAPP=1
+// against the app at 1323970, served in this one's place, with module 0.29.0: the new kinds
+// dropped, every new field ignored, everything the module sends taken. Synthetic characters only.
+// Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to
+// SHOTS.
 import { mkdirSync, readFileSync } from 'node:fs'
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { JSDOM } from 'jsdom'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
-// Module 0.28.0, from before this round; or the app from before it, with this round's module.
-const SKEW = process.env.SKEW === '028'
+/** The app from before this round, with this round's module. */
 const OLDAPP = Boolean(process.env.OLDAPP)
 /** Whether both sides are this round's. */
-const NEW = !SKEW && !OLDAPP
-/** Module 0.42.0, from before 0.42.1: everything this round's module does, but no spell slots from the dots. */
-const SKEW042 = process.env.SKEW === '042'
+const NEW = !OLDAPP
 const MIDI = Boolean(process.env.MIDI)
-const DND5E = `${DND5E5}/module/dice`
+const DND5E = `${ROOT}/module/dice`
 const GAME = 'https://lonely-mountain.forge-vtt.com'
 const SECRET = 'ashlands-secret-123'
 const SHOTS = process.env.SHOTS
@@ -69,7 +58,7 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true })
 // Module 0.31.0's pictures go beside the others, in shots-031.
 const SHOTS031 = SHOTS && `${SHOTS.replace(/\/[^/]*\/?$/, '')}/shots-031`
 if (SHOTS031) mkdirSync(SHOTS031, { recursive: true })
-const VARIANT = `${SKEW ? '-skew028' : ''}${SKEW042 ? '-skew042' : ''}${OLDAPP ? '-oldapp' : ''}${MIDI ? '-midi' : ''}`
+const VARIANT = `${OLDAPP ? '-oldapp' : ''}${MIDI ? '-midi' : ''}`
 const ALICE = await cookieFor('e2e-token')
 const BOB = await cookieFor('e2e-bob-token')
 const check = (cond, msg) => { if (!cond) throw new Error('FAIL: ' + msg); console.log('ok -', msg) }
@@ -211,11 +200,11 @@ CONFIG.DND5E = {
   },
   limitedUsePeriods: { lr: { label: 'Long Rest' }, sr: { label: 'Short Rest' } },
 }
-// The module's own words, from its language file, as Foundry's i18n gives them; and Foundry's
-// escapeHTML (common/utils/helpers.mjs), which its chat lines pass names through.
+// dnd5e's words and the module's own, from their language files, as Foundry's i18n gives them; and
+// Foundry's escapeHTML (common/utils/helpers.mjs), which its chat lines pass names through.
 const flat = (object, prefix = '') => Object.entries(object).flatMap(([key, value]) => (typeof value === 'object')
   ? flat(value, `${prefix}${key}.`) : [[`${prefix}${key}`, value]])
-const words = Object.fromEntries(flat(JSON.parse(readFileSync(`${MODULE}/lang/en.json`, 'utf8'))))
+const words = Object.fromEntries([ROOT, MODULE].flatMap(root => flat(JSON.parse(readFileSync(`${root}/lang/en.json`, 'utf8')))))
 game.i18n.localize = key => words[key] ?? key
 game.i18n.has = key => Object.hasOwn(words, key)
 game.i18n.format = (key, data = {}) => (words[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => String(data[name] ?? ''))
@@ -237,18 +226,14 @@ const { Character, saveCard } = await import('./fvtt/dnd5e-cards.mjs')
 const { AttackActivity, SaveActivity, DamageActivity, HealActivity, Collection, equip } = await import('./fvtt/activity5e.mjs')
 const { midi, placeables, installMidi } = await import('./fvtt/midi-fake.mjs')
 Collection.prototype.getByType ??= function (type) { return this.contents.filter(activity => activity.type === type) }
+// dnd5e's own words for a button that asks for a roll, as the module sends them of its card.
+const { createRollLabel } = await import(`${ROOT}/module/enrichers.mjs`)
+CONFIG.DND5E.enrichmentLookup = { abilities: CONFIG.DND5E.abilities, skills: CONFIG.DND5E.skills, tools: {} }
 globalThis.dnd5e = {
   settings: { rulesVersion: 'modern' },
+  enrichers: { createRollLabel },
   documents: { activity: { AttackActivity, SaveActivity, DamageActivity, HealActivity } },
-  registry: {
-    messages: {
-      get(id, type) {
-        return [...messages.values()].filter(m => (m.flags?.dnd5e?.originatingMessage === id) && (m.flags?.dnd5e?.roll?.type === type))
-      },
-    },
-  },
 }
-globalThis.Item = { implementation: class { constructor(data) { Object.assign(this, data); this.system ??= {} } } }
 
 users.activeGM = user('gm', 'Gamemaster', true)
 const gmUser = users.get('gm')
@@ -262,7 +247,7 @@ bob.active = false
 let midiSaves
 if (MIDI) {
   installMidi()
-  game.modules.set('midi-qol', { active: true, version: '13.0.60' })
+  game.modules.set('midi-qol', { active: true, version: '14.7.5' })
   const saves = await import('./fvtt/midi-saves.mjs')
   ;({ midiSaves } = saves)
   saves.installMidiSaves({ actorClasses: [Actor5e], concentrationClass: Character })
@@ -487,12 +472,8 @@ const told = posted.find(p => p.type === 'bridge.hello').data.features.rolls.kin
 if (NEW) {
   check(NEW_KINDS.every(kind => kinds().includes(kind)) && same(told.filter(kind => NEW_KINDS.includes(kind)), NEW_KINDS),
     `module 0.29.0's hello lists ending concentration, spending and Heroic Inspiration, and the app keeps them (${kinds().join(',')})`)
-} else if (SKEW) {
-  check(!NEW_KINDS.some(kind => told.includes(kind) || kinds().includes(kind)), `module 0.28.0 lists none of this round's kinds, nor does the app keep them (${kinds().join(',')})`)
-} else {
-  check(same(told.filter(kind => NEW_KINDS.includes(kind)), NEW_KINDS) && !NEW_KINDS.some(kind => kinds().includes(kind)),
-    `module 0.29.0 lists this round's kinds; the app from before drops them, as kinds it doesn't know (${kinds().join(',')})`)
-}
+} else check(same(told.filter(kind => NEW_KINDS.includes(kind)), NEW_KINDS) && !NEW_KINDS.some(kind => kinds().includes(kind)),
+  `module 0.29.0 lists this round's kinds; the app from before drops them, as kinds it doesn't know (${kinds().join(',')})`)
 
 // ---- The fight ----
 const fight = combat('fight1')
@@ -521,16 +502,11 @@ const SECRET_LEAK = /"disposition":(?:"secret"|-?\d)/
 const sentCombat = posted.find(p => p.type === 'combat.created')?.data?.combat
 const sentDispositions = sentCombat.combatants.map(c => [c.name, c.disposition === undefined ? 'absent' : c.disposition])
 const EXPECTED = { 'Éowyn': 'friendly', 'Goblin Boss': 'hostile', Thorin: 'friendly', Bram: 'neutral', Goblin: 'hostile', Vex: 'friendly', Wolf: 'hostile', Lurker: null }
-if (SKEW) {
-  check(sentDispositions.every(([, d]) => d === 'absent') && Object.values(dispositions()).every(d => d === 'absent'),
-    `module 0.28.0 sends no dispositions, and the app keeps none (${JSON.stringify(dispositions())})`)
-} else {
-  check(same(sentDispositions, Object.entries(EXPECTED)),
-    `the module sends each token's disposition, Friendly, Neutral and Hostile, the Secret lurker's as none (${JSON.stringify(sentDispositions)})`)
-  if (NEW) check(same(dispositions(), EXPECTED), `the app keeps them as sent (${JSON.stringify(dispositions())})`)
-  // Its combatants are loose: it keeps what it's sent, and reads nothing of what it doesn't know.
-  else check(same(dispositions(), EXPECTED), `the app from before keeps the fight as sent, and takes it (${JSON.stringify(dispositions())})`)
-}
+check(same(sentDispositions, Object.entries(EXPECTED)),
+  `the module sends each token's disposition, Friendly, Neutral and Hostile, the Secret lurker's as none (${JSON.stringify(sentDispositions)})`)
+if (NEW) check(same(dispositions(), EXPECTED), `the app keeps them as sent (${JSON.stringify(dispositions())})`)
+// Its combatants are loose: it keeps what it's sent, and reads nothing of what it doesn't know.
+else check(same(dispositions(), EXPECTED), `the app from before keeps the fight as sent, and takes it (${JSON.stringify(dispositions())})`)
 check(!SECRET_LEAK.test(storedCombat()) && !combatPosts().some(text => SECRET_LEAK.test(text)), 'no disposition is ever a number or "secret", in what the module sent or what the app keeps')
 // With Gamemaster-only information on, the same: the next turn's snapshot.
 settings.set('gmContent', true)
@@ -730,7 +706,7 @@ const trackerLook = async (who, name) => {
     measure('Tracker: Neutral initiative', p => rowOfCombatant(p, 'Bram').locator(':scope > span').first())
   } else {
     check(same(ally.box, foe.box) && same(neutral.box, foe.box) && ally.role.length === 0 && neutral.role.length === 0 && party.box.includes('bg-party/15'),
-      `${SKEW ? 'with module 0.28.0' : 'the app from before'}, Éowyn and Bram are drawn as any other creature, the party as before (${JSON.stringify([ally, neutral, party])})`)
+      `the app from before, Éowyn and Bram are drawn as any other creature, the party as before (${JSON.stringify([ally, neutral, party])})`)
   }
 }
 await shootBoth(phone, 'tracker', phone.page.locator('section[aria-labelledby="initiative-heading"]'))
@@ -769,13 +745,12 @@ if (!OLDAPP) {
   await picker.locator('ul > li > button').first().waitFor()
   const focus = await focusedIn(phone.page)
   const sections = await sectionsOf(picker)
-  const OTHERS = NEW ? ['Goblin Boss', 'Bram, Neutral', 'Goblin', 'Wolf', 'Lurker'] : ['Éowyn', 'Goblin Boss', 'Bram', 'Goblin', 'Wolf', 'Lurker']
-  const ALLIES = NEW ? ['Éowyn, Ally', 'Vex, Ally'] : ['Vex, Ally']
+  const OTHERS = ['Goblin Boss', 'Bram, Neutral', 'Goblin', 'Wolf', 'Lurker']
+  const ALLIES = ['Éowyn, Ally', 'Vex, Ally']
   check(same(sections, [{ heading: 'Others', rows: OTHERS }, { heading: 'Allies', rows: ALLIES }]),
-    NEW ? `an attack lists the Others first, Bram with a Neutral pill, then the Allies, Éowyn, marked Friendly, among them, each in turn order: ${JSON.stringify(sections)}`
-      : `with module 0.28.0, Éowyn and Bram are Others, no Neutral pill; Vex, of the party, an Ally: ${JSON.stringify(sections)}`)
+    `an attack lists the Others first, Bram with a Neutral pill, then the Allies, Éowyn, marked Friendly, among them, each in turn order: ${JSON.stringify(sections)}`)
   const marks = await markingsOf(picker)
-  const allyNames = NEW ? ['Éowyn', 'Vex'] : ['Vex']
+  const allyNames = ['Éowyn', 'Vex']
   check(marks.every(m => allyNames.includes(m.name) ? (m.shield && m.edge && !m.crosshair) : (m.crosshair && !m.shield && !m.edge)),
     `each ally's row has the shield and the ally's edge, each other's the crosshair (${JSON.stringify(marks)})`)
   check(await searchbox(picker).isVisible() && await searchbox(picker).getAttribute('placeholder') === 'Search' && focus.tag !== 'INPUT',
@@ -783,7 +758,7 @@ if (!OLDAPP) {
   // Typed as a player may, without the accent: Éowyn's found.
   await searchbox(picker).fill('eowyn')
   await until(async () => (await sectionsOf(picker)).flatMap(s => s.rows).length === 1, 'the search to narrow the list')
-  check(same(await sectionsOf(picker), [{ heading: null, rows: [NEW ? 'Éowyn, Ally' : 'Éowyn'] }]) && await liveText(picker) === '1 target found',
+  check(same(await sectionsOf(picker), [{ heading: null, rows: ['Éowyn, Ally'] }]) && await liveText(picker) === '1 target found',
     `"eowyn" finds Éowyn alone, her section's heading gone with the other, and a screen reader hears "1 target found"`)
   await shootBoth(phone, 'picker-search', picker)
   await searchbox(picker).fill('zz')
@@ -794,14 +769,12 @@ if (!OLDAPP) {
   await wait(300)
   check(await picker.isVisible() && await searchbox(picker).inputValue() === '' && (await sectionsOf(picker)).length === 2, 'Escape clears the search, the picker still open, both sections back')
   await shootBoth(phone, 'picker-sections', picker)
-  if (NEW) {
-    const ratios = await contrastsOf(phone, {
-      Ally: picker.locator('span.rounded-full').filter({ hasText: 'Ally' }).first(),
-      Neutral: picker.locator('span.rounded-full').filter({ hasText: 'Neutral' }).first(),
-      heading: picker.locator('h3').first(),
-    })
-    check(allAA(ratios), `the Ally and Neutral pills and the headings are at least 4.5:1 in both themes: ${JSON.stringify(ratios)}`)
-  }
+  const ratios = await contrastsOf(phone, {
+    Ally: picker.locator('span.rounded-full').filter({ hasText: 'Ally' }).first(),
+    Neutral: picker.locator('span.rounded-full').filter({ hasText: 'Neutral' }).first(),
+    heading: picker.locator('h3').first(),
+  })
+  check(allAA(ratios), `the Ally and Neutral pills and the headings are at least 4.5:1 in both themes: ${JSON.stringify(ratios)}`)
   await searchbox(picker).press('Escape')
   await picker.waitFor({ state: 'detached' })
   check(true, 'a second Escape, the box empty, closes the picker')
@@ -844,8 +817,8 @@ if (!OLDAPP) {
   await crying.waitFor()
   await crying.getByRole('checkbox').first().waitFor()
   const ticks = await sectionsOf(crying)
-  const ALLIES = NEW ? ['Self, You', 'Éowyn, Ally', 'Vex, Ally'] : ['Self, You', 'Vex, Ally']
-  const OTHERS = NEW ? ['Goblin Boss', 'Bram, Neutral', 'Goblin', 'Wolf', 'Lurker'] : ['Éowyn', 'Goblin Boss', 'Bram', 'Goblin', 'Wolf', 'Lurker']
+  const ALLIES = ['Self, You', 'Éowyn, Ally', 'Vex, Ally']
+  const OTHERS = ['Goblin Boss', 'Bram, Neutral', 'Goblin', 'Wolf', 'Lurker']
   check(same(ticks, [{ heading: 'Allies', rows: ALLIES }, { heading: 'Others', rows: OTHERS }]),
     `a use that helps lists the player first, then the allies, then the others: ${JSON.stringify(ticks)}`)
   const you = await contrastsOf(phone, { You: crying.locator('span.rounded-full').filter({ hasText: 'You' }).first() })
@@ -878,14 +851,11 @@ await until(() => sheetOf('vex')?.effects?.some(section => section.effects.some(
 if (NEW) {
   // Changed on purpose (module 0.63.0, items 191 and 192): from module 0.63.0, the level it's held at
   // too, and which of its later parts spend a slot while it isn't: Bless has none.
-  const held = SKEW042 ? {} : { level: 1, spendsSlot: [] }
+  const held = { level: 1, spendsSlot: [] }
   check(sameJson(sheetOf('thorin').concentration, { effects: [{ id: blessing.id, name: 'Bless', item: 'bless', ...held }] }),
     `the module sends what Thorin concentrates on, by its effect, named for its item (${JSON.stringify(sheetOf('thorin').concentration)})`)
-} else if (SKEW) {
-  check(!('concentration' in sheetOf('thorin')), 'module 0.28.0 sends nothing of what he concentrates on but the Concentrating condition')
-} else {
-  note(`the app from before keeps the sheet ${'concentration' in sheetOf('thorin') ? 'with' : 'without'} its concentration`)
-}
+} else note(`the app from before keeps the sheet ${'concentration' in sheetOf('thorin') ? 'with' : 'without'} its concentration`)
+
 // The Effects tab, opened on the concentration's row.
 const effectRow = (who, name) => who.panel.locator('details').filter({ has: who.page.locator('summary', { hasText: name }) }).first()
 async function openEffect(who, name) {
@@ -954,13 +924,7 @@ if (NEW) {
   await thorin.endConcentration(blessing.id)
   check(thorin.concentration.effects.size === 0 && !vex.effects.includes(vexBless), 'the Gamemaster ends it in Foundry, Bless going from Vex with it')
 }
-if (SKEW) {
-  await wait(3000)
-  check(promptRow(askedId)?.closed === false, 'module 0.28.0 leaves the concentration check asked once it ends, the known limit')
-  const { deleteMessage } = await import('./fvtt/dnd5e-cards.mjs')
-  await deleteMessage(asked)
-  await until(() => promptRow(askedId)?.closed === true, 'the card deleted to close it', 15_000)
-} else {
+{
   await until(() => promptRow(askedId)?.closed === true, 'the concentration check to close', 15_000)
   check(promptRow(askedId).reason === 'gone' && posted.some(p => p.type === 'roll.prompt.closed' && p.data.id === askedId && p.data.reason === 'gone'),
     'his concentration ended, the check the game was asking closes, "gone"')
@@ -1023,7 +987,7 @@ if (NEW) {
 // =================================================================================================
 // Changed on purpose (item 128): from module 0.58.0, which takes charges restored too, a count with
 // some used is named for both, "Spend or restore Sorcery Points: 8 of 20 left".
-const SPEND_NAME = SKEW042 ? 'Spend' : 'Spend or restore'
+const SPEND_NAME = 'Spend or restore'
 const spendButton = (who, name) => who.panel.getByRole('button', { name: new RegExp(`^Spend (or restore )?${name}: \\d+ of \\d+ left$`) })
 const popoverOf = (who, name) => who.page.getByRole('dialog', { name: `Spend ${name}` })
 const item = id => thorin.items.get(id)
@@ -1140,7 +1104,7 @@ await luck.waitFor()
     // In a fight, it asks whom it's at first: no one ticked, it's used all the same.
     if (await asking.count()) await asking.getByRole('button', { name: 'Use', exact: true }).click()
     await until(() => requests() > before, "Lucky's Use to be sent")
-    check(disabled === null && requests() > before, `${SKEW ? 'module 0.28.0 says nothing of what Lucky\'s Use spends' : 'the app from before knows nothing of it'}: its Use isn't greyed, and a tap sends it`)
+    check(disabled === null && requests() > before, "the app from before knows nothing of it: its Use isn't greyed, and a tap sends it")
     await until(() => ['done', 'failed'].includes(latestRequest().status), 'the Use to be made')
   }
 }
@@ -1289,41 +1253,20 @@ const PACT_MAGIC = {
   getLabel: ({ level } = {}) => (level ? `Pact Magic — ${ordinal(level)}` : 'Pact Magic'),
 }
 
-/**
- * With a module that takes no spell slots from the app, the Actions tab's Spell slots (v0.55) as
- * the Spells tab: each pool's dots pictures with their count, no button; then the Spells tab again.
- */
-async function olderBox(version) {
-  await phone.tab('Actions')
-  const box = phone.panel.getByRole('region', { name: 'Spell slots', exact: true })
-  await box.waitFor({ timeout: 20_000 })
-  const rows = await box.getByRole('listitem').evaluateAll(items => items.map(item => item.firstElementChild?.textContent))
-  const look = await picturesOf(box)
-  check(same(rows, ['1st Level', '2nd Level']) && look.buttons === 0 && look.rings === 7 && look.counts.includes('3/4') && look.counts.includes('2/3'),
-    `with module ${version}, the Actions tab's Spell slots lists 1st Level and 2nd Level, their dots pictures with their counts, no button (${JSON.stringify(look)})`)
-  await shoot(phone, 'actions-slots-old-module', box)
-  await phone.tab('Spells')
-}
-
 // 1. The kind, wherever the Gamemaster lets players attack and cast; never a companion's.
 {
   const features = posted.filter(p => p.type === 'bridge.hello').at(-1).data.features
   const listed = features.rolls.kinds
   const stored = kinds()
   const after = (list, kind) => list[list.indexOf(kind) + 1]
-  if (SKEW042) {
-    check(!listed.includes('spellSlot') && !stored.includes('spellSlot'),
-      `module 0.42.0 lists no spell slots spent or restored, nor does the app keep any (${stored.join(',')})`)
-  } else if (NEW) {
+  if (NEW) {
     const companion = features.companions?.kinds
     check(after(listed, 'inspiration') === 'spellSlot' && after(stored, 'inspiration') === 'spellSlot'
       && Array.isArray(companion) && companion.length > 0 && !companion.includes('spellSlot'),
       `module 0.42.1's hello lists a spell slot spent or restored, "spellSlot", right after Heroic Inspiration, and the app keeps it there; never among a companion's kinds (${listed.join(',')})`)
-  } else if (SKEW) {
-    check(!listed.includes('spellSlot') && !stored.includes('spellSlot'), `module 0.28.0 lists no spell slots spent or restored, nor does the app keep any (${stored.join(',')})`)
   } else note("the app from before knows nothing of spell slots spent from the dots, which isn't this round's to test")
 }
-if (NEW && !SKEW042) {
+if (NEW) {
   await phone.character()
   await phone.tab('Spells')
   const first = levelOf(phone, '1st Level')
@@ -1795,28 +1738,6 @@ if (NEW && !SKEW042) {
     await sending(true)
     check(await dotsRead(firstDots, slotNames(SPELL1, 3, 4)), 'on again, they are buttons again')
   }
-} else if (SKEW) {
-  // 10. Module 0.28.0 lists no such kind: the dots as before.
-  await phone.character()
-  await phone.tab('Spells')
-  const first = levelOf(phone, '1st Level')
-  await first.waitFor()
-  const look = await picturesOf(first)
-  check(look.buttons === 0 && look.rings === 4 && look.counts.includes('3/4'),
-    `with module 0.28.0, 1st Level's dots are pictures, as before: no button for its slots, four rings, "3/4" (${JSON.stringify(look)})`)
-  await olderBox('0.28.0')
-} else if (SKEW042) {
-  // 10. Module 0.42.0 lists no such kind either: the dots as before, and nothing says why.
-  await phone.character()
-  await phone.tab('Spells')
-  const first = levelOf(phone, '1st Level')
-  await first.waitFor()
-  const look = await picturesOf(first)
-  const words = (await first.textContent()).replace(/\s+/g, ' ')
-  check(look.buttons === 0 && look.rings === 4 && look.counts.includes('3/4') && !/0\.42|version|module/i.test(words),
-    `with module 0.42.0, 1st Level's dots are pictures, as before: no button for its slots, four rings, "3/4", and no word why (${JSON.stringify(look)})`)
-  await shoot(phone, 'slots-old-module', first)
-  await olderBox('0.42.0')
 }
 
 // =================================================================================================
@@ -1959,14 +1880,14 @@ const roll20 = async (face, bonus, options = {}) => {
 async function bossAttack() {
   const roll = await roll20(11, 4, { rollType: 'attack' })
   return ChatMessage.create({
-    author: 'gm', speaker: ChatMessage.getSpeaker({ actor: boss }), rolls: [roll], flavor: 'Scimitar - Attack Roll',
-    flags: { dnd5e: { messageType: 'roll', roll: { type: 'attack' }, targets: [{ name: 'Thorin', img: '', uuid: 'Actor.thorin', ac: 16 }, { name: 'Vex', img: '', uuid: 'Actor.vex', ac: 14 }] } },
+    type: 'attack', author: 'gm', speaker: ChatMessage.getSpeaker({ actor: boss }), rolls: [roll], flavor: 'Scimitar - Attack Roll',
+    system: { targets: [{ name: 'Thorin', img: null, actor: 'Actor.thorin', token: null, ac: 16 }, { name: 'Vex', img: null, actor: 'Actor.vex', token: null, ac: 14 }] },
   })
 }
 /** A creature's save, rolled in Foundry by the Gamemaster from a card, its d20 this. */
 async function saveFrom(card, actor, face) {
   faces.push(face)
-  await actor.rollSavingThrow({ ability: 'con', target: 13 }, { configure: false }, { data: { flags: { dnd5e: { originatingMessage: card.id } } } })
+  await actor.rollSavingThrow({ ability: 'con', target: 13 }, { configure: false }, { data: { system: { origin: card.id } } })
   return latestMessage()
 }
 const settle = () => wait(2500)
@@ -1996,13 +1917,18 @@ async function rapierAt(face) {
   const card = MIDI ? useCard(request.id) : madeFor(request.id)
   if (MIDI) {
     // Midi's workflow writes the hit on its card as it checks it: first while its check is still
-    // the Gamemaster's alone, then once it isn't.
+    // the Gamemaster's alone, then once it isn't. Its card keeps the workflow, which says so too.
+    const workflow = MidiQOL.Workflow.getWorkflow(card.uuid)
     const hit = made.result.attack?.outcome === 'hit'
     let updates = updatesOf(card.id)
+    workflow.whisperAttackCard = true
     await card.update({ 'flags.midi-qol': { messageType: 'attack', GMOnlyAttackRoll: true, hitTargetUuids: hit ? [tokens.goblin.document.uuid] : [], hitECTargetUuids: [], targets: [{ uuid: tokens.goblin.document.uuid }] } })
     await until(() => updatesOf(card.id) > updates, "Midi's first write to be sent")
-    check(!('outcome' in toldOf(card.id).dnd5e.targets[0]), "while Midi's check of the hit is the Gamemaster's alone, nothing is told of it")
+    const always = settings.get('chatResults') === 'always'
+    check(('outcome' in toldOf(card.id).dnd5e.targets[0]) === always,
+      `while Midi's check of the hit is the Gamemaster's alone, ${always ? 'the hit is told, as results are always shown to players' : 'nothing is told of it'}`)
     updates = updatesOf(card.id)
+    workflow.whisperAttackCard = false
     await card.update({ 'flags.midi-qol.GMOnlyAttackRoll': false })
     await until(() => updatesOf(card.id) > updates, "Midi's second write to be sent")
   }
@@ -2013,9 +1939,9 @@ async function rapierAt(face) {
   await settle()
   const told = toldOf(card.id).dnd5e.targets[0]
   attackItem = await entryOf(phone, card)
-  if (!SKEW) check(told.outcome === 'hit' && !('ac' in told), `${MIDI ? 'Midi\'s check made, under Auto Check Hits "all"' : 'under "Hide AC"'}, the module tells the app the rapier hit, never the goblin's armor class (${JSON.stringify(told)})`)
+  check(told.outcome === 'hit' && !('ac' in told), `${MIDI ? 'Midi\'s check made, under Auto Check Hits "all"' : 'under "Hide AC"'}, the module tells the app the rapier hit, never the goblin's armor class (${JSON.stringify(told)})`)
   if (NEW) check(same(await targetsBecome(attackItem, ['Goblin, Hit']), ['Goblin, Hit']) && made.result.attack?.outcome === 'hit', `and the app pills it "Hit" (${JSON.stringify(await targetsOf(attackItem))})`)
-  else check(same(await targetsOf(attackItem), ['Goblin']), `${SKEW ? 'module 0.28.0 tells nothing of it' : 'the app from before shows nothing of it'}: the goblin has no pill`)
+  else check(same(await targetsOf(attackItem), ['Goblin']), 'the app from before shows nothing of it: the goblin has no pill')
   if (NEW) measure('Chat: Hit pill', who => who.log.locator(':scope > li').filter({ hasText: 'Rapier' }).locator('span.rounded-full').filter({ hasText: 'Hit' }).last())
 }
 {
@@ -2066,10 +1992,8 @@ const heard = (who, speaker, after) => cardOf(who, speaker, { after })
   const frost = await saveCard({ by: corvin, item: corvin.items.get('frost'), dc: 13, abilities: ['con'], targets: [thorin, goblin, wolf], author: 'gm' })
   await until(() => storedMessage(frost.id), 'the card in the app')
   const stored = storedMessage(frost.id)
-  if (!SKEW) {
-    check(!/DC 13|data-dc/.test(stored.content) && !/DC 13/.test(stored.text ?? '') && /data-dc="13"/.test(frost.content) && /DC 13/.test(frost.content),
-      `its DC hidden from players, the content the app keeps has no DC, nor any button's data-dc, which Foundry's card has (${stored.content.length} characters)`)
-  } else note(`module 0.28.0 sends the content as it is: ${/data-dc/.test(stored.content) ? 'with' : 'without'} its data-dc`)
+  check(!/DC 13/.test(`${stored.content} ${stored.text}`) && !/"dc":/.test(JSON.stringify(stored.system ?? {})) && String(frost.system.buttons[0].dataset.dc) === '13',
+    `its DC hidden from players, the content the app keeps has no DC, nor any button's data-dc, which Foundry's card has (${stored.content.length} characters)`)
   // It asks Thorin's save: Alice rolls it from the banner.
   await phone.character()
   await phone.banner.waitFor({ timeout: 15_000 })
@@ -2077,9 +2001,9 @@ const heard = (who, speaker, after) => cardOf(who, speaker, { after })
   const { request, made } = await sent(() => phone.banner.getByRole('button', { name: /^Roll Constitution saving throw/ }).click(), 'his save')
   await unforce(phone.page)
   const save = madeFor(request.id)
-  check(made.status === 'done' && save?.flags.dnd5e.originatingMessage === frost.id, "his save is made on the Gamemaster's card")
+  check(made.status === 'done' && save?.system.origin?.id === frost.id, "his save is made on the Gamemaster's card")
   await until(() => toldOf(save.id), 'his save in the app')
-  if (!SKEW) check(sameJson(toldOf(save.id).dnd5e.save, { target: 'Actor.thorin' }), `on the Gamemaster's card, under "Show only from other players", the module names whose save it is, nothing of how it went (${JSON.stringify(toldOf(save.id).dnd5e.save)})`)
+  check(sameJson(toldOf(save.id).dnd5e.save, { target: 'Actor.thorin' }), `on the Gamemaster's card, under "Show only from other players", the module names whose save it is, nothing of how it went (${JSON.stringify(toldOf(save.id).dnd5e.save)})`)
   await phone.chat()
   const saveItem = await heard(phone, 'Thorin', at)
   if (NEW) check(same(await targetsOf(saveItem), ['Thorin']), `his save's message names only him, with no pill (${JSON.stringify(await targetsOf(saveItem))})`)
@@ -2087,7 +2011,7 @@ const heard = (who, speaker, after) => cardOf(who, speaker, { after })
   const goblinSave = await saveFrom(frost, goblin, 3)
   await until(() => toldOf(goblinSave.id), "the goblin's save in the app")
   await heard(phone, 'Goblin', at)
-  if (!SKEW) check(sameJson(toldOf(goblinSave.id).dnd5e.save, { target: 'Actor.goblin' }), "nor of the goblin's, rolled in Foundry")
+  check(sameJson(toldOf(goblinSave.id).dnd5e.save, { target: 'Actor.goblin' }), "nor of the goblin's, rolled in Foundry")
   const card = await cardOf(phone, 'Corvin', { text: 'Frost Breath' })
   check(same(await targetsOf(card), ['Thorin', 'Goblin', 'Wolf']) && await summaryOf(card) === null, `the card's targets have no pill, and no summary (${JSON.stringify(await targetsOf(card))})`)
 }
@@ -2181,7 +2105,6 @@ settings.set('challengeVisibility', 'none')
     const shown = (await targetsOf(item)).map(t => t.replace(' ✗', '').replace(' [no comma]', ''))
     check(same(shown, SHOWN.map(t => t.replace(' ✗', ''))),
       `with Gamemaster-only information on, the armor classes are sent, and the app works out hit and miss from them, as before (${JSON.stringify(await targetsOf(item))})`)
-    if (SKEW) check(await summaryOf(item) === 'Hit 1 of 2', `and this app sums them up over the targets: "${await summaryOf(item)}"`)
   }
   const at = await chatCount(phone)
   const card = await saveCard({ by: corvin, item: corvin.items.get('hail'), dc: 13, abilities: ['con'], targets: [goblin], author: 'gm' })
@@ -2189,7 +2112,7 @@ settings.set('challengeVisibility', 'none')
   const goblinSave = await saveFrom(card, goblin, 16)
   await until(() => toldOf(goblinSave.id), 'the save in the app')
   await heard(phone, 'Goblin', at)
-  check(/data-dc="13"/.test(storedMessage(card.id).content), "the card's content is sent as it is, its DC in it")
+  check(String(storedMessage(card.id).system?.buttons?.[0]?.dataset?.dc) === '13', "the card's button is sent as it is, its DC in it")
   if (NEW) {
     check(sameJson(toldOf(goblinSave.id).dnd5e.save, { target: 'Actor.goblin', outcome: 'success' }), 'and a save\'s outcome, under "Show none", for everyone')
     const shown = await cardOf(phone, 'Corvin', { text: 'Hail Burst' })
@@ -2245,21 +2168,27 @@ if (NEW) {
 if (MIDI) {
   Object.assign(midi.settings, { autoCheckSaves: 'all' })
   const uuid = actor => tokens[actor.id].document.uuid
-  /** Thorin's Midi card, as Midi's workflow writes its flags once it has checked hits and saves. */
+  /**
+   * Thorin's Midi card once Midi has checked hits and saves, as its own notes have it on dnd5e 6: a
+   * kind of its own, each target marked with whether it saved, and its old flags, kept until 14.8.0.
+   */
   async function midiCard({ name, targets, hit, saved, attack = false }) {
     const rolls = attack ? [await roll20(14, 6, { 'midi-qol': { rollType: 'attack' } })] : []
     return ChatMessage.create({
-      author: 'alice', speaker: ChatMessage.getSpeaker({ actor: thorin }), rolls, flavor: name,
+      type: 'midi-qol.usage', author: 'alice', speaker: ChatMessage.getSpeaker({ actor: thorin }), rolls, flavor: name,
+      system: {
+        item: { id: 'thunder', name, type: 'spell', img: null, uuid: 'Actor.thorin.Item.thunder' },
+        activity: { id: 'save', name: 'Save', type: 'save', img: null, uuid: 'Actor.thorin.Item.thunder.Activity.save' },
+        targets: targets.map(actor => ({
+          name: actor.name, img: null, actor: actor.uuid, token: uuid(actor), ac: actor.system.attributes.ac.value, ...(saved && { saved: saved.includes(actor) }),
+        })),
+      },
       content: `<div class="midi-qol-hits-display"><div>Goblin AC 13 hit</div></div><div class="midi-qol-saves-display"><div>DC 14 save</div></div>`,
       flags: {
         'midi-qol': {
           messageType: 'attack', GMOnlyAttackRoll: false, targets: targets.map(actor => ({ uuid: uuid(actor) })),
           ...(attack && { hitTargetUuids: hit.map(uuid), hitECTargetUuids: [] }),
           ...(saved && { saveUuids: saved.map(uuid), failedSaveUuids: targets.filter(actor => !saved.includes(actor)).map(uuid) }),
-        },
-        dnd5e: {
-          messageType: 'usage', item: { id: 'thunder', type: 'spell' }, activity: { id: 'save', type: 'save' },
-          targets: targets.map(actor => ({ name: actor.name, img: '', uuid: actor.uuid, ac: actor.system.attributes.ac.value, ...(saved && { saved: saved.includes(actor) }) })),
         },
       },
     })

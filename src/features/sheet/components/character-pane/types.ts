@@ -236,8 +236,8 @@ export type CharacterPaneProps = {
   targetless?: boolean
   /**
    * At the character's own pane, from module 0.41.0: which of their companions the game asks a
-   * save of, each said under the prompts' heading with a way to its tab (round 0.41.0 §3.1.3),
-   * as `CompanionAskNotice` lists them. Never at a companion's.
+   * save of, each said last in the prompts' banner, after the character's own, with a way to its
+   * tab (round 0.41.0 §3.1.3), as `CompanionAskNotice` lists them. Never at a companion's.
    */
   companionNotice?: ReactNode
 }

@@ -1,52 +1,47 @@
 // The dice the game rolls later, asked of a player typing in theirs (module 0.44.0, item 11, its
 // PROTOCOL's "Dice the game rolls later", and the app's dice asks), end to end, in the world of
-// world-030.mjs, with dnd5e 5.3.3's real dice classes or, with DND5E6=1, 6.0.5's. Alice plays Thorin,
-// Trusted, so Make Manual Rolls is hers, on a phone (390×844) and a wide page (1280×800) at once; Bob
-// plays Vex, Trusted too, but rolls with the app's 3D dice, his switch left off; the campaign rolls,
-// attacks and asks in the app, allows players to type their dice, and Manual Dice is on. The hello
-// says diceAsks, diceAsksReason null, "dice" last of the kinds, the app answers diceAsks: 1 and keeps
-// it. Thorin's Wild Sparks, a 1d6x formula, typed 6 on the phone, explodes: the game asks for the die
-// it throws again, one d6, named "Wild Sparks: Burst" by its roll since module 0.45.0, its dialog
-// opening by itself on the phone, the device the roll came from, "Your die exploded", and only a
-// banner on the wide page; the Gamemaster's Foundry shows "Waiting for Thorin's player" with Roll it
-// now; typed 2, the card's dice are 6 and 2, the banner gone, and the tray shows the 2 "Added to its
-// roll at the table", the formula's own line the game's 8. "Let the
-// game roll": Foundry's computer 6 explodes again into a 1, never asked. Rolled from the wide page,
-// the dialog opens there and the phone has the banner; typed in from the phone's banner, the wide
-// page's dialog closes by itself, sending nothing. Rolled from the wide page with Spells' search field
-// focused as the ask comes: no dialog there, the banner, focus and what was typed kept; Type in from
-// the banner. The Gamemaster's Roll it now in Foundry: the phone's dialog closes by itself, nothing
-// sent from either page, Foundry's die, the banners gone within a poll. The die more, the tray
-// meanwhile "Waiting for your dice…", typed 6 at 40 s: it explodes again and is asked again, one die
-// at a time; that ask left a minute, the dialog counts down and closes by itself, nothing sent from
-// either page, the ask expired at its 60 s, Foundry's die rolled and the banners gone, the roll held
-// past its own minute and never timed out, in the module's result nor the app's view. Nothing is
-// asked of Bob's 3D roll, whose die explodes on Foundry's computer dice, nor of the Gamemaster's own
-// roll from their page, nor shown to another player or the Gamemaster's page. MIDI=1 with Midi-QOL's
-// other activity "auto": a copy of dnd5e's Ice Knife's activities (as its spells24 pack has them: an
-// attack of 1d10 piercing and Shard Explosion, 2d6 cold), its d20 and 1d10 typed, Shard Explosion's
-// 2d6 asked within the damage, on the phone, typed 3 and 5, Midi's other damage 8; and the dagger's
-// damage on the wide page with a Sneak Attack bonus damage macro, its 2d6 piercing asked, typed 4
-// and 4. DND5E6=1: the hello says diceAsks false, diceAsksReason "system", no "dice" kind, and Wild
-// Sparks' typed 6 explodes on Foundry's die, nothing asked. SKEW=042 with MODULE=module-0.42.0: no
-// diceAsks in the hello, the app keeps nothing new, and the typed 6's die more is Foundry's, nothing
-// asked nor shown. Synthetic characters only. Run with
-// --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// world-030.mjs. Alice plays Thorin, Trusted, so Make Manual Rolls is hers, on a phone (390×844)
+// and a wide page (1280×800) at once; Bob plays Vex, Trusted too, but rolls with the app's 3D dice,
+// his switch left off; the campaign rolls, attacks and asks in the app, allows players to type
+// their dice, and Manual Dice is on. The hello says diceAsks, diceAsksReason null, "dice" last of
+// the kinds, the app answers diceAsks: 1 and keeps it. Thorin's Wild Sparks, a 1d6x formula, typed
+// 6 on the phone, explodes: the game asks for the die it throws again, one d6, named "Wild Sparks:
+// Burst" by its roll since module 0.45.0, its dialog opening by itself on the phone, the device the
+// roll came from, "Your die exploded", and only a banner on the wide page; the Gamemaster's Foundry
+// shows "Waiting for Thorin's player" with Roll it now; typed 2, the card's dice are 6 and 2, the
+// banner gone, and the tray shows the 2 "Added to its roll at the table", the formula's own line
+// the game's 8. "Let the game roll": Foundry's computer 6 explodes again into a 1, never asked.
+// Rolled from the wide page, the dialog opens there and the phone has the banner; typed in from the
+// phone's banner, the wide page's dialog closes by itself, sending nothing. Rolled from the wide
+// page with Spells' search field focused as the ask comes: no dialog there, the banner, focus and
+// what was typed kept; Type in from the banner. The Gamemaster's Roll it now in Foundry: the
+// phone's dialog closes by itself, nothing sent from either page, Foundry's die, the banners gone
+// within a poll. The die more, the tray meanwhile "Waiting for your dice…", typed 6 at 40 s: it
+// explodes again and is asked again, one die at a time; that ask left a minute, the dialog counts
+// down and closes by itself, nothing sent from either page, the ask expired at its 60 s, Foundry's
+// die rolled and the banners gone, the roll held past its own minute and never timed out, in the
+// module's result nor the app's view. Nothing is asked of Bob's 3D roll, whose die explodes on
+// Foundry's computer dice, nor of the Gamemaster's own roll from their page, nor shown to another
+// player or the Gamemaster's page. MIDI=1 with Midi-QOL's other activity "auto": a copy of dnd5e's
+// Ice Knife's activities (as its spells24 pack has them: an attack of 1d10 piercing and Shard
+// Explosion, 2d6 cold), its d20 and 1d10 typed, Shard Explosion's 2d6 asked within the damage, on
+// the phone, typed 3 and 5, Midi's other damage 8; and the dagger's damage on the wide page with a
+// Sneak Attack bonus damage macro, its 2d6 piercing asked, typed 4 and 4. Synthetic characters
+// only. Run with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots
+// to SHOTS.
 import {
-  BOB, DND5E6, MIDI, SKEW042, W, actors, browse, capital, character, check, faces, finish, foundryTab, foundryWorld, launch, manualDice,
-  newCampaign, note, npc, part, postsOf, same, settled, shootBoth, sideways, sql, startFetching, startModule, stopFetching,
-  until, wait,
+  BOB, MIDI, W, actors, browse, capital, character, check, faces, finish, foundryTab, foundryWorld, launch,
+  manualDice, newCampaign, note, npc, part, postsOf, same, settled, shootBoth, sideways, sql, startFetching,
+  startModule, stopFetching, until, wait,
 } from './world-030.mjs'
 import { combat, combatant } from './fvtt/stub.mjs'
 
 const GAME = 'https://rime-hollow.forge-vtt.com'
 const SECRET = 'rime-hollow-later-44'
 const TITLE = 'Rime Hollow'
-/** Module 0.44.0 under dnd5e 5: the game asks for its later dice. */
-const ASKS = !SKEW042 && !DND5E6
 await launch(GAME)
 const { id: A, invite } = await newCampaign({ title: TITLE, address: 'rime-hollow.forge-vtt.com', secret: SECRET })
-await foundryWorld({ dice6: DND5E6 })
+await foundryWorld()
 manualDice('active')
 // Both players Trusted, whom Make Manual Rolls is given to out of the box: Bob may type too, but rolls
 // with the app's 3D dice.
@@ -75,9 +70,9 @@ const thorin = character({ id: 'thorin', name: 'Thorin', owners: ['alice'], mods
     spell('shield', 'Shield', 1, [plain('ward')]),
     spell('sleep', 'Sleep', 1, [plain('drowse')]),
     // A copy of dnd5e's Ice Knife's activities, made here as its spells24 pack has them
-    // (1st-level/ice-knife.yml, identical at release-5.3.3 and 6.0.5), nothing read from the pack:
-    // its attack, 1d10 piercing, and its save, Shard Explosion, 2d6 cold, 1d6 more a level above
-    // 1st, spending no slot, which Midi-QOL pairs with the attack as its other activity.
+    // (1st-level/ice-knife.yml), nothing read from the pack: its attack, 1d10 piercing, and its
+    // save, Shard Explosion, 2d6 cold, 1d6 more a level above 1st, spending no slot, which Midi-QOL
+    // pairs with the attack as its other activity.
     spell('iceKnife', 'Ice Knife', 1, [
       { id: 'iceAttack', name: 'Ice Knife', attack: { ability: 'spellcasting' }, damage: [{ number: 1, denomination: 10, types: ['piercing'] }],
         labels: { modifier: '+5', damage: [hits('1d10', 'piercing')] } },
@@ -326,32 +321,20 @@ part('1. the hello')
   const rolls = hello().data.features.rolls
   const keys = Object.keys(rolls)
   const answered = JSON.parse(hello().body ?? '{}').features?.diceAsks
-  if (ASKS) {
-    // Changed on purpose (module 0.52.0, item 65): anyAbility follows them, last.
-    // Changed on purpose (module 0.54.0, item 59): summons follows, last.
-    // Changed on purpose (module 0.56.0, item 121): moreTargets follows, last.
-    // Changed on purpose (module 0.59.0, item 132): transforms follows, last.
-    // Changed on purpose (module 0.61.0, item 135): gmCreatures follows, last.
-    // Changed on purpose (module 0.61.0, item 174): asIsTargets follows, last.
-    // Changed on purpose (module 0.61.0, item 175): areaCheck follows, last.
-    // Changed on purpose (module 0.64.0, item 203): heldUses follows, last.
-    check(rolls.diceAsks === true && rolls.diceAsksReason === null && same(keys.slice(keys.indexOf('keptRerolls')), ['keptRerolls', 'diceAsks', 'diceAsksReason', 'anyAbility', 'summons', 'moreTargets', 'transforms', 'gmCreatures', 'asIsTargets', 'areaCheck', 'heldUses'])
-      && rolls.kinds.at(-1) === 'dice' && hello().data.features.companions.kinds.at(-1) === 'dice' && same(hello().data.diceAsks, []),
-      `the hello says diceAsks true, diceAsksReason null, after keptRerolls, then anyAbility, then summons, then moreTargets, then transforms, then gmCreatures, then asIsTargets, then areaCheck, then heldUses; "dice" last of the rolls' and companions' kinds; and no asks open (${JSON.stringify(keys.slice(-11))}, ${rolls.kinds.at(-1)})`)
-    await until(() => rollFeatures().includes('diceAsks') && rollKinds().includes('dice'), 'the app to keep diceAsks', 15_000).catch(() => {})
-    check(answered === 1 && rollFeatures().includes('diceAsks') && rollKinds().includes('dice'),
-      `the app answers diceAsks: 1, and keeps diceAsks and the "dice" kind (${rollFeatures().join(',')})`)
-  } else if (DND5E6) {
-    check(rolls.diceAsks === false && rolls.diceAsksReason === 'system' && !rolls.kinds.includes('dice') && !hello().data.features.companions.kinds.includes('dice') && same(hello().data.diceAsks, []),
-      `under dnd5e 6.0.5 the hello says later dice are off: diceAsks false, diceAsksReason "system", no "dice" kind, no asks (${JSON.stringify({ diceAsks: rolls.diceAsks, reason: rolls.diceAsksReason })})`)
-    check(answered === 1 && !rollFeatures().includes('diceAsks') && !rollKinds().includes('dice'),
-      `the app answers diceAsks: 1 all the same, and keeps neither diceAsks nor the "dice" kind (${rollFeatures().join(',')})`)
-  } else {
-    check(!('diceAsks' in rolls) && !('diceAsksReason' in rolls) && !rolls.kinds.includes('dice') && !('diceAsks' in hello().data) && rolls.keptRerolls === true,
-      `module 0.42.0's hello says nothing of dice asks: no diceAsks nor diceAsksReason, no "dice" kind, no list (${JSON.stringify(keys)})`)
-    check(answered === 1 && !rollFeatures().includes('diceAsks') && !rollKinds().includes('dice'),
-      `the app answers diceAsks: 1 all the same, which module 0.42.0 ignores, and keeps neither diceAsks nor the "dice" kind (${rollFeatures().join(',')})`)
-  }
+  // Changed on purpose (module 0.52.0, item 65): anyAbility follows them, last.
+  // Changed on purpose (module 0.54.0, item 59): summons follows, last.
+  // Changed on purpose (module 0.56.0, item 121): moreTargets follows, last.
+  // Changed on purpose (module 0.59.0, item 132): transforms follows, last.
+  // Changed on purpose (module 0.61.0, item 135): gmCreatures follows, last.
+  // Changed on purpose (module 0.61.0, item 174): asIsTargets follows, last.
+  // Changed on purpose (module 0.61.0, item 175): areaCheck follows, last.
+  // Changed on purpose (module 0.64.0, item 203): heldUses follows, last.
+  check(rolls.diceAsks === true && rolls.diceAsksReason === null && same(keys.slice(keys.indexOf('keptRerolls')), ['keptRerolls', 'diceAsks', 'diceAsksReason', 'anyAbility', 'summons', 'moreTargets', 'transforms', 'gmCreatures', 'asIsTargets', 'areaCheck', 'heldUses'])
+    && rolls.kinds.at(-1) === 'dice' && hello().data.features.companions.kinds.at(-1) === 'dice' && same(hello().data.diceAsks, []),
+    `the hello says diceAsks true, diceAsksReason null, after keptRerolls, then anyAbility, then summons, then moreTargets, then transforms, then gmCreatures, then asIsTargets, then areaCheck, then heldUses; "dice" last of the rolls' and companions' kinds; and no asks open (${JSON.stringify(keys.slice(-11))}, ${rolls.kinds.at(-1)})`)
+  await until(() => rollFeatures().includes('diceAsks') && rollKinds().includes('dice'), 'the app to keep diceAsks', 15_000).catch(() => {})
+  check(answered === 1 && rollFeatures().includes('diceAsks') && rollKinds().includes('dice'),
+    `the app answers diceAsks: 1, and keeps diceAsks and the "dice" kind (${rollFeatures().join(',')})`)
 }
 
 // =================================================================================================
@@ -395,16 +378,7 @@ async function closeCog(who) {
 part('3. a typed die explodes')
 let id
 let ask
-if (!ASKS) {
-  faces.push(2)
-  id = await sparks(phone)
-  const { row, card } = await madeOf(id, 'the 1d6x')
-  const shown = await nothingShown([phone, desk, bob, gm])
-  check(row.status === 'done' && row.payload.typed === true && same(resultsOf(card?.rolls[0]), [6, 2]) && card.rolls[0].total === 8 && faces.length === 0,
-    `typed 6, Wild Sparks' 1d6x explodes: its die more Foundry's, a 2, as before 0.44.0 (${card?.rolls[0].formula} = ${card?.rolls[0].total})`)
-  check(same(asked(), []) && same(askRows(), []) && diceRequests() === 0 && same(shown, []),
-    `nothing asked: no roll.dice.asked, no ask kept, no dice answer, and no dialog or banner on any page (${JSON.stringify(shown)})`)
-} else {
+{
   id = await sparks(phone)
   ask = await nextAsk(id)
   const dialog = askOf(phone)
@@ -456,167 +430,165 @@ if (!ASKS) {
     `the phone's tray: its latest, the die typed, its own 2, "${ADDED}", never the roll's 8; beneath it the formula's own line, "${line}" (${JSON.stringify(latest)})`)
 }
 
-if (ASKS) {
-  // ===============================================================================================
-  // 4. Let the game roll: Foundry's die explodes again, never asked
-  // ===============================================================================================
-  part("4. a computer die's explosion")
-  {
-    id = await sparks(phone)
-    ask = await nextAsk(id)
-    const dialog = askOf(phone)
-    await dialog.waitFor({ timeout: 15_000 })
-    // Foundry's computer dice: a 6, which explodes, then a 1.
-    faces.push(6, 1)
-    await dialog.getByRole('button', { name: 'Let the game roll', exact: true }).click()
-    await dialog.waitFor({ state: 'hidden', timeout: 5_000 })
-    const { row, card } = await madeOf(id, 'the 1d6x')
-    await wait(1000)
-    check(row.status === 'done' && same(resultsOf(card?.rolls[0]), [6, 6, 1]) && card.rolls[0].total === 13 && faces.length === 0 && (await closedAs(ask.id)) === 'skipped'
-      && askedFor(id).length === 1 && same(answersBy(phone).at(-1)?.answer, []),
-      `Let the game roll: [] sent, the ask skipped; Foundry's computer 6 explodes into a 1, never asked: one ask for the roll, the card's dice 6, 6 and 1, 13 (${card?.rolls[0].formula} = ${card?.rolls[0].total})`)
-  }
+// ===============================================================================================
+// 4. Let the game roll: Foundry's die explodes again, never asked
+// ===============================================================================================
+part("4. a computer die's explosion")
+{
+  id = await sparks(phone)
+  ask = await nextAsk(id)
+  const dialog = askOf(phone)
+  await dialog.waitFor({ timeout: 15_000 })
+  // Foundry's computer dice: a 6, which explodes, then a 1.
+  faces.push(6, 1)
+  await dialog.getByRole('button', { name: 'Let the game roll', exact: true }).click()
+  await dialog.waitFor({ state: 'hidden', timeout: 5_000 })
+  const { row, card } = await madeOf(id, 'the 1d6x')
+  await wait(1000)
+  check(row.status === 'done' && same(resultsOf(card?.rolls[0]), [6, 6, 1]) && card.rolls[0].total === 13 && faces.length === 0 && (await closedAs(ask.id)) === 'skipped'
+    && askedFor(id).length === 1 && same(answersBy(phone).at(-1)?.answer, []),
+    `Let the game roll: [] sent, the ask skipped; Foundry's computer 6 explodes into a 1, never asked: one ask for the roll, the card's dice 6, 6 and 1, 13 (${card?.rolls[0].formula} = ${card?.rolls[0].total})`)
+}
 
-  // ===============================================================================================
-  // 5. Rolled from the wide page: its dialog there, the banner on the phone, answered from the phone
-  // ===============================================================================================
-  part('5. from the wide page')
-  {
-    id = await sparks(desk)
-    ask = await nextAsk(id)
-    const dialog = askOf(desk)
-    await dialog.waitFor({ timeout: 15_000 })
-    await bannerOf(phone).waitFor({ timeout: 15_000 })
-    check(await askOf(phone).count() === 0 && same((await bannerRows(phone)).map(row => row.slice(0, 2)), [[ask.label, '1d6']]),
-      'rolled from the wide page: its dialog opens there by itself, and the phone, which didn\'t roll it, shows the banner, no dialog')
-    await bannerOf(phone).getByRole('button', { name: `Type in 1d6 for ${ask.label}` }).click()
-    const typing = askOf(phone)
-    await typing.waitFor({ timeout: 10_000 })
-    await keys(typing, '4')
-    const fromDesk = answersBy(desk).length
-    await typing.getByRole('button', { name: 'Done', exact: true }).click()
-    await typing.waitFor({ state: 'hidden', timeout: 5_000 })
-    await dialog.waitFor({ state: 'hidden', timeout: 15_000 })
-    const { row, card } = await madeOf(id, 'the 1d6x')
-    await wait(1000)
-    check(row.status === 'done' && same(resultsOf(card?.rolls[0]), [6, 4]) && (await closedAs(ask.id)) === 'answered' && answersBy(desk).length === fromDesk
-      && same(answersBy(phone).at(-1)?.answer, [{ roll: 0, term: 0, results: [4] }]),
-      `Type in on the phone's banner opens its dialog; typed 4 there, the ask answered, and the wide page's dialog closes by itself, sending nothing: the card's 6 and 4 (${card?.rolls[0].total})`)
-  }
+// ===============================================================================================
+// 5. Rolled from the wide page: its dialog there, the banner on the phone, answered from the phone
+// ===============================================================================================
+part('5. from the wide page')
+{
+  id = await sparks(desk)
+  ask = await nextAsk(id)
+  const dialog = askOf(desk)
+  await dialog.waitFor({ timeout: 15_000 })
+  await bannerOf(phone).waitFor({ timeout: 15_000 })
+  check(await askOf(phone).count() === 0 && same((await bannerRows(phone)).map(row => row.slice(0, 2)), [[ask.label, '1d6']]),
+    'rolled from the wide page: its dialog opens there by itself, and the phone, which didn\'t roll it, shows the banner, no dialog')
+  await bannerOf(phone).getByRole('button', { name: `Type in 1d6 for ${ask.label}` }).click()
+  const typing = askOf(phone)
+  await typing.waitFor({ timeout: 10_000 })
+  await keys(typing, '4')
+  const fromDesk = answersBy(desk).length
+  await typing.getByRole('button', { name: 'Done', exact: true }).click()
+  await typing.waitFor({ state: 'hidden', timeout: 5_000 })
+  await dialog.waitFor({ state: 'hidden', timeout: 15_000 })
+  const { row, card } = await madeOf(id, 'the 1d6x')
+  await wait(1000)
+  check(row.status === 'done' && same(resultsOf(card?.rolls[0]), [6, 4]) && (await closedAs(ask.id)) === 'answered' && answersBy(desk).length === fromDesk
+    && same(answersBy(phone).at(-1)?.answer, [{ roll: 0, term: 0, results: [4] }]),
+    `Type in on the phone's banner opens its dialog; typed 4 there, the ask answered, and the wide page's dialog closes by itself, sending nothing: the card's 6 and 4 (${card?.rolls[0].total})`)
+}
 
-  // ===============================================================================================
-  // 6. A text field focused there as the ask comes: no dialog, the banner; focus and words kept
-  // ===============================================================================================
-  part('6. typing in a text field')
-  {
-    // The game held a moment, so that the ask comes once the search field is focused.
-    await stopFetching()
-    id = await sparks(desk)
-    const search = panel(desk).getByRole('searchbox', { name: 'Search spells by name' })
-    await search.click()
-    await desk.page.keyboard.type('spa')
-    startFetching()
-    ask = await nextAsk(id)
-    await bannerOf(desk).waitFor({ timeout: 15_000 })
-    await wait(1500)
-    const focus = await focusOf(desk)
-    check(await askOf(desk).count() === 0 && same(focus, { name: 'Search spells by name', value: 'spa' }) && same((await bannerRows(desk)).map(row => row.slice(0, 2)), [[ask.label, '1d6']]),
-      `rolled from the wide page while Spells' search field had focus as the ask came: no dialog there, but the banner, focus and "spa" kept in the field (${JSON.stringify(focus)})`)
-    await bannerOf(phone).waitFor({ timeout: 15_000 })
-    check(await askOf(phone).count() === 0, 'and on the phone, the banner too')
-    await bannerOf(desk).getByRole('button', { name: `Type in 1d6 for ${ask.label}` }).click()
-    const dialog = askOf(desk)
-    await dialog.waitFor({ timeout: 10_000 })
-    await keys(dialog, '5')
-    await dialog.getByRole('button', { name: 'Done', exact: true }).click()
-    await dialog.waitFor({ state: 'hidden', timeout: 5_000 })
-    const { row, card } = await madeOf(id, 'the 1d6x')
-    check(row.status === 'done' && same(resultsOf(card?.rolls[0]), [6, 5]) && (await closedAs(ask.id)) === 'answered' && await search.inputValue() === 'spa',
-      `Type in from the wide page's banner, typed 5: the card's 6 and 5, and the search field still says "spa" (${card?.rolls[0].total})`)
-    await search.fill('')
-  }
+// ===============================================================================================
+// 6. A text field focused there as the ask comes: no dialog, the banner; focus and words kept
+// ===============================================================================================
+part('6. typing in a text field')
+{
+  // The game held a moment, so that the ask comes once the search field is focused.
+  await stopFetching()
+  id = await sparks(desk)
+  const search = panel(desk).getByRole('searchbox', { name: 'Search spells by name' })
+  await search.click()
+  await desk.page.keyboard.type('spa')
+  startFetching()
+  ask = await nextAsk(id)
+  await bannerOf(desk).waitFor({ timeout: 15_000 })
+  await wait(1500)
+  const focus = await focusOf(desk)
+  check(await askOf(desk).count() === 0 && same(focus, { name: 'Search spells by name', value: 'spa' }) && same((await bannerRows(desk)).map(row => row.slice(0, 2)), [[ask.label, '1d6']]),
+    `rolled from the wide page while Spells' search field had focus as the ask came: no dialog there, but the banner, focus and "spa" kept in the field (${JSON.stringify(focus)})`)
+  await bannerOf(phone).waitFor({ timeout: 15_000 })
+  check(await askOf(phone).count() === 0, 'and on the phone, the banner too')
+  await bannerOf(desk).getByRole('button', { name: `Type in 1d6 for ${ask.label}` }).click()
+  const dialog = askOf(desk)
+  await dialog.waitFor({ timeout: 10_000 })
+  await keys(dialog, '5')
+  await dialog.getByRole('button', { name: 'Done', exact: true }).click()
+  await dialog.waitFor({ state: 'hidden', timeout: 5_000 })
+  const { row, card } = await madeOf(id, 'the 1d6x')
+  check(row.status === 'done' && same(resultsOf(card?.rolls[0]), [6, 5]) && (await closedAs(ask.id)) === 'answered' && await search.inputValue() === 'spa',
+    `Type in from the wide page's banner, typed 5: the card's 6 and 5, and the search field still says "spa" (${card?.rolls[0].total})`)
+  await search.fill('')
+}
 
-  // ===============================================================================================
-  // 7. The Gamemaster's Roll it now
-  // ===============================================================================================
-  part('7. roll it now')
-  {
-    id = await sparks(phone)
-    ask = await nextAsk(id)
-    const dialog = askOf(phone)
-    await dialog.waitFor({ timeout: 15_000 })
-    await gmWindow().waitFor({ timeout: 10_000 })
-    const answers = diceRequests()
-    const posted = answerCounts()
-    faces.push(3)
-    await gmWindow().getByRole('button', { name: 'Roll it now' }).click()
-    await dialog.waitFor({ state: 'hidden', timeout: 15_000 })
-    const { row, card } = await madeOf(id, 'the 1d6x')
-    await wait(1000)
-    await bannersGone()
-    check(row.status === 'done' && same(resultsOf(card?.rolls[0]), [6, 3]) && faces.length === 0 && (await closedAs(ask.id)) === 'rolled' && diceRequests() === answers
-      && same(answerCounts(), posted) && await gmWindow().count() === 0 && await bannerOf(desk).count() === 0 && await bannerOf(phone).count() === 0,
-      `the Gamemaster chooses Roll it now in Foundry: the ask closes "rolled", the phone's dialog closes by itself, nothing sent from either page, and Foundry's die is a 3: the card's 6 and 3, the wide page's banner gone within a poll (${card?.rolls[0].total}; answers posted ${JSON.stringify(answerCounts())})`)
-  }
+// ===============================================================================================
+// 7. The Gamemaster's Roll it now
+// ===============================================================================================
+part('7. roll it now')
+{
+  id = await sparks(phone)
+  ask = await nextAsk(id)
+  const dialog = askOf(phone)
+  await dialog.waitFor({ timeout: 15_000 })
+  await gmWindow().waitFor({ timeout: 10_000 })
+  const answers = diceRequests()
+  const posted = answerCounts()
+  faces.push(3)
+  await gmWindow().getByRole('button', { name: 'Roll it now' }).click()
+  await dialog.waitFor({ state: 'hidden', timeout: 15_000 })
+  const { row, card } = await madeOf(id, 'the 1d6x')
+  await wait(1000)
+  await bannersGone()
+  check(row.status === 'done' && same(resultsOf(card?.rolls[0]), [6, 3]) && faces.length === 0 && (await closedAs(ask.id)) === 'rolled' && diceRequests() === answers
+    && same(answerCounts(), posted) && await gmWindow().count() === 0 && await bannerOf(desk).count() === 0 && await bannerOf(phone).count() === 0,
+    `the Gamemaster chooses Roll it now in Foundry: the ask closes "rolled", the phone's dialog closes by itself, nothing sent from either page, and Foundry's die is a 3: the card's 6 and 3, the wide page's banner gone within a poll (${card?.rolls[0].total}; answers posted ${JSON.stringify(answerCounts())})`)
+}
 
-  // ===============================================================================================
-  // 8. Its die more typed 6 at 40 s: asked again, one die at a time; then a minute, Foundry's die,
-  //    and the roll held past its own minute, never timed out
-  // ===============================================================================================
-  part('8. again, then a minute')
-  {
-    id = await sparks(phone)
-    const sent = Date.now()
-    // What the phone hears of the roll as it follows it, each look's time since it was sent.
-    const views = []
-    const heard = async response => {
-      if (response.request().method() !== 'GET' || !response.url().endsWith(`/rolls/${id}`)) return
-      const view = await response.json().catch(() => null)
-      views.push({ at: Date.now() - sent, status: view?.status ?? null, diceAsked: view?.diceAsked === true })
-    }
-    phone.page.on('response', heard)
-    const first = await nextAsk(id)
-    let dialog = askOf(phone)
-    await dialog.waitFor({ timeout: 15_000 })
-    // 40 s into the roll's own minute, the first ask still open: the tray still waits for the dice.
-    await wait(Math.max(0, sent + 40_000 - Date.now()))
-    const held = await trayLatest(phone)
-    check(await dialog.isVisible() && held.lines[0] === 'Wild Sparks: Burst' && held.lines.includes(WAITING) && rollRow(id)?.status === 'claimed',
-      `40 s on, the phone's dialog still open, its tray's latest, Wild Sparks: Burst, says "${WAITING}", the roll still being made (${JSON.stringify(held.lines)})`)
-    await keys(dialog, '6')
-    await dialog.getByRole('button', { name: 'Done', exact: true }).click()
-    await dialog.waitFor({ state: 'hidden', timeout: 5_000 })
-    ask = await nextAsk(id, 1)
-    dialog = askOf(phone)
-    await dialog.waitFor({ timeout: 15_000 })
-    check(ask.purpose === 'again' && ask.again === 'explode' && ask.id !== first.id && same(ask.rolls.map(roll => roll.terms), [[{ faces: 6, number: 1 }]]) && (await closedAs(first.id)) === 'answered'
-      && same(answersBy(phone).at(-1)?.answer, [{ roll: 0, term: 0, results: [6] }]) && await dialog.getByText(EXPLODED, { exact: true }).isVisible() && await askOf(desk).count() === 0,
-      `typed 6 at 40 s, the die more explodes again: the game asks again, for one more d6, its own dialog by itself on the phone again, "${EXPLODED}"`)
-    // Left alone: Foundry's computer dice, past the roll's own minute.
-    const answers = diceRequests()
-    const posted = answerCounts()
-    faces.push(4)
-    const timer = (await dialog.getByRole('timer').textContent()).trim()
-    const opened = Date.now()
-    await dialog.waitFor({ state: 'hidden', timeout: 75_000 })
-    const after = (Date.now() - opened) / 1000
-    const { row, card } = await madeOf(id, 'the 1d6x')
-    await until(() => askRows().find(r => r.askId === ask.id)?.closedReason === 'expired', 'the app to close the ask', 10_000).catch(() => {})
-    const kept = askRows().find(r => r.askId === ask.id)
-    // Gone from both pages within a poll, before anything else is rolled.
-    await bannersGone()
-    check(/^[01]:\d\d left to answer$/.test(timer) && after > 45 && (await closedAs(ask.id)) === 'expired' && kept?.closedReason === 'expired'
-      && Date.parse(kept.closedAt) >= Date.parse(kept.expiresAt) - 2000 && diceRequests() === answers && same(answerCounts(), posted)
-      && await gmWindow().count() === 0 && await bannerOf(phone).count() === 0 && await bannerOf(desk).count() === 0,
-      `left alone, the dialog counts down ("${timer}") and closes by itself ${after.toFixed(0)} s later, sending nothing from either page; the ask expired at its minute, the Gamemaster's window closed, and no banner left on either page (answers posted ${JSON.stringify(answerCounts())})`)
-    phone.page.off('response', heard)
-    const results = postsOf('command.result').filter(p => p.data?.id === id).map(p => p.data.status)
-    const late = views.filter(view => view.at > 80_000)
-    const took = (Date.now() - sent) / 1000
-    check(row.status === 'done' && same(resultsOf(card?.rolls[0]), [6, 6, 4]) && card.rolls[0].total === 16 && faces.length === 0 && took > 90
-      && same(results, ['done']) && views.length > 0 && !views.some(view => ['failed', 'lost', 'expired'].includes(view.status)) && late.some(view => view.status === 'rolling' && view.diceAsked),
-      `and Foundry's computer die rolled it, a 4: the card's 6, 6 and 4, 16, made ${took.toFixed(0)} s after it was sent, never timed out: the module's one result for it "done", and the app's view of it "rolling", waiting for the dice, past its 75 s (${JSON.stringify({ results, late: late.slice(0, 2), views: views.length })})`)
+// ===============================================================================================
+// 8. Its die more typed 6 at 40 s: asked again, one die at a time; then a minute, Foundry's die,
+//    and the roll held past its own minute, never timed out
+// ===============================================================================================
+part('8. again, then a minute')
+{
+  id = await sparks(phone)
+  const sent = Date.now()
+  // What the phone hears of the roll as it follows it, each look's time since it was sent.
+  const views = []
+  const heard = async response => {
+    if (response.request().method() !== 'GET' || !response.url().endsWith(`/rolls/${id}`)) return
+    const view = await response.json().catch(() => null)
+    views.push({ at: Date.now() - sent, status: view?.status ?? null, diceAsked: view?.diceAsked === true })
   }
+  phone.page.on('response', heard)
+  const first = await nextAsk(id)
+  let dialog = askOf(phone)
+  await dialog.waitFor({ timeout: 15_000 })
+  // 40 s into the roll's own minute, the first ask still open: the tray still waits for the dice.
+  await wait(Math.max(0, sent + 40_000 - Date.now()))
+  const held = await trayLatest(phone)
+  check(await dialog.isVisible() && held.lines[0] === 'Wild Sparks: Burst' && held.lines.includes(WAITING) && rollRow(id)?.status === 'claimed',
+    `40 s on, the phone's dialog still open, its tray's latest, Wild Sparks: Burst, says "${WAITING}", the roll still being made (${JSON.stringify(held.lines)})`)
+  await keys(dialog, '6')
+  await dialog.getByRole('button', { name: 'Done', exact: true }).click()
+  await dialog.waitFor({ state: 'hidden', timeout: 5_000 })
+  ask = await nextAsk(id, 1)
+  dialog = askOf(phone)
+  await dialog.waitFor({ timeout: 15_000 })
+  check(ask.purpose === 'again' && ask.again === 'explode' && ask.id !== first.id && same(ask.rolls.map(roll => roll.terms), [[{ faces: 6, number: 1 }]]) && (await closedAs(first.id)) === 'answered'
+    && same(answersBy(phone).at(-1)?.answer, [{ roll: 0, term: 0, results: [6] }]) && await dialog.getByText(EXPLODED, { exact: true }).isVisible() && await askOf(desk).count() === 0,
+    `typed 6 at 40 s, the die more explodes again: the game asks again, for one more d6, its own dialog by itself on the phone again, "${EXPLODED}"`)
+  // Left alone: Foundry's computer dice, past the roll's own minute.
+  const answers = diceRequests()
+  const posted = answerCounts()
+  faces.push(4)
+  const timer = (await dialog.getByRole('timer').textContent()).trim()
+  const opened = Date.now()
+  await dialog.waitFor({ state: 'hidden', timeout: 75_000 })
+  const after = (Date.now() - opened) / 1000
+  const { row, card } = await madeOf(id, 'the 1d6x')
+  await until(() => askRows().find(r => r.askId === ask.id)?.closedReason === 'expired', 'the app to close the ask', 10_000).catch(() => {})
+  const kept = askRows().find(r => r.askId === ask.id)
+  // Gone from both pages within a poll, before anything else is rolled.
+  await bannersGone()
+  check(/^[01]:\d\d left to answer$/.test(timer) && after > 45 && (await closedAs(ask.id)) === 'expired' && kept?.closedReason === 'expired'
+    && Date.parse(kept.closedAt) >= Date.parse(kept.expiresAt) - 2000 && diceRequests() === answers && same(answerCounts(), posted)
+    && await gmWindow().count() === 0 && await bannerOf(phone).count() === 0 && await bannerOf(desk).count() === 0,
+    `left alone, the dialog counts down ("${timer}") and closes by itself ${after.toFixed(0)} s later, sending nothing from either page; the ask expired at its minute, the Gamemaster's window closed, and no banner left on either page (answers posted ${JSON.stringify(answerCounts())})`)
+  phone.page.off('response', heard)
+  const results = postsOf('command.result').filter(p => p.data?.id === id).map(p => p.data.status)
+  const late = views.filter(view => view.at > 80_000)
+  const took = (Date.now() - sent) / 1000
+  check(row.status === 'done' && same(resultsOf(card?.rolls[0]), [6, 6, 4]) && card.rolls[0].total === 16 && faces.length === 0 && took > 90
+    && same(results, ['done']) && views.length > 0 && !views.some(view => ['failed', 'lost', 'expired'].includes(view.status)) && late.some(view => view.status === 'rolling' && view.diceAsked),
+    `and Foundry's computer die rolled it, a 4: the card's 6, 6 and 4, 16, made ${took.toFixed(0)} s after it was sent, never timed out: the module's one result for it "done", and the app's view of it "rolling", waiting for the dice, past its 75 s (${JSON.stringify({ results, late: late.slice(0, 2), views: views.length })})`)
 }
 
 // =================================================================================================

@@ -1,40 +1,36 @@
 // Coins added to a character, taken away and handed out from the app (module 0.49.0 and the app,
-// ROADMAP items 67 and 68, and since item 89 the Currency row's Add or remove and one Give), end
-// to end, in the world of world-030.mjs, whose coins carry dnd5e's rates. Ashlands, on dnd5e 5.3.3,
-// has one campaign, Erebor, saved without the coins' switches, so both read on, with moves on and
-// its players' rolls off: coins go on their own. Alice plays Thorin and runs the campaign; Bob plays
+// ROADMAP items 67 and 68, and since item 89 the Currency row's Add or remove and one Give), end to
+// end, in the world of world-030.mjs, whose coins carry dnd5e's rates. Ashlands, on dnd5e 6, has
+// one campaign, Erebor, saved without the coins' switches, so both read on, with moves on and its
+// players' rolls off: coins go on their own. Alice plays Thorin and runs the campaign; Bob plays
 // Vex, and Carol's Bram has no page here. The hello and the app's answer, each coin's rate on the
-// sheet; the Currency row's two buttons in their order, Add or remove and Give; 5 gp
-// added, on the sheet, in Foundry's chat and the app's; 5 gp removed of 3 gp and 2 pp, a
-// platinum broken, the dialog saying so first and the tray after; 2 gp of 1 gp and 40 sp, silver
-// paying; more than the coins are worth held back in the dialog; the Gamemaster turning other
-// coins off, the dialog saying so and a crafted request refused short; the Gamemaster adding at
-// Thorin's page, marked as theirs; through Give, 2 gp each to Vex and Bram, each whispered their
-// own, the Gamemasters the whole of it, Thorin's player reading all three and Vex's only his, and
-// 1 gp to Vex alone, whispered the same way; the coins' switch off, Add or remove gone within a poll
-// and Give still there, then moves off and it gone too; the row's label, coins and buttons one below
-// another, and both dialogs, at 320, 360, 390, 560 (near the widest the card gets), 768 and 1280, in
-// both themes; Help's row and lines, and the Gamemaster's campaign card. DND5E6=1: on dnd5e 6.0.5,
-// whose sheet shows whole coins. SKEW=047: module 0.47.0, which says nothing of coins: no button but
-// Give, Help "Not from here", the
-// card naming 0.49.0, and crafted requests refused. Synthetic characters only. Run with --import
-// ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// sheet; the Currency row's two buttons in their order, Add or remove and Give; 5 gp added, on the
+// sheet, in Foundry's chat and the app's; 5 gp removed of 3 gp and 2 pp, a platinum broken, the
+// dialog saying so first and the tray after; 2 gp of 1 gp and 40 sp, silver paying; more than the
+// coins are worth held back in the dialog; the Gamemaster turning other coins off, the dialog
+// saying so and a crafted request refused short; the Gamemaster adding at Thorin's page, marked as
+// theirs; through Give, 2 gp each to Vex and Bram, each whispered their own, the Gamemasters the
+// whole of it, Thorin's player reading all three and Vex's only his, and 1 gp to Vex alone,
+// whispered the same way; the coins' switch off, Add or remove gone within a poll and Give still
+// there, then moves off and it gone too; the row's label, coins and buttons one below another, and
+// both dialogs, at 320, 360, 390, 560 (near the widest the card gets), 768 and 1280, in both
+// themes; Help's row and lines, and the Gamemaster's campaign card. dnd5e 6's sheet shows whole
+// coins. Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
+// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import {
-  BOB, DND5E6, W, browse, call, character, check, coinsInFoundry, embedded, finish, foundryWorld, launch, newCampaign,
+  BOB, W, browse, call, character, check, coinsInFoundry, embedded, finish, foundryWorld, launch, newCampaign,
   note, part, postsOf, same, sameJson, settled, shootBoth, sideways, sql, startModule, until,
 } from './world-030.mjs'
 
-/** Module 0.47.0, before coins were added, taken away or handed out from the app. */
-const OLD = process.env.SKEW === '047'
 const GAME = 'https://ashlands-coins.forge-vtt.com'
 const ADDRESS = 'ashlands-coins.forge-vtt.com'
 const SECRET = 'erebor-coins-49'
 const TITLE = 'Erebor'
 await launch(GAME)
 const { id: A } = await newCampaign({ title: TITLE, address: ADDRESS, secret: SECRET })
-await foundryWorld({ dice6: DND5E6, more: true })
+await foundryWorld({ more: true })
 // A checkout's module.json carries its last release's version: the one this release stamps.
-game.modules.get('sending-stone').version = OLD ? '0.47.0' : '0.49.0'
+game.modules.get('sending-stone').version = '0.49.0'
 
 // ---- The world: Thorin, Alice's; Vex, Bob's; Bram, Carol's ----
 const actor = (id, name, owner) => {
@@ -144,34 +140,6 @@ const trayShows = (who, ...words) => until(async () => {
   const text = await trayText(who).catch(() => '')
   return words.every(word => text.includes(word))
 }, `the tray to say ${JSON.stringify(words)}`, 20_000)
-
-if (OLD) {
-  // ===============================================================================================
-  // Module 0.47.0: nothing of coins but Give
-  // ===============================================================================================
-  part('module 0.47.0: no coins added, taken away or handed out')
-  const features = hello().data.features
-  check(!('coins' in features) && !('handOut' in features.transfers) && kept('"coinsEnabled"') === 'f' && kept('array_to_string("transferFeatures", \',\')') === 'partySends,distribute',
-    `module 0.47.0's hello says nothing of coins nor of handing out, and the app keeps neither (${JSON.stringify({ transfers: features.transfers, kept: kept('array_to_string("transferFeatures", \',\')') })})`)
-  await desk.currency().waitFor({ timeout: 15_000 })
-  // Changed on purpose (item 89): the row's Send to reads Give.
-  check(same(await rowButtons(desk), ['Give']), `Thorin's Currency row has Give alone (${JSON.stringify(await rowButtons(desk))})`)
-  const coins = await crafted(desk, API, { kind: 'coins', coins: { op: 'add', currency: { gp: 5 } } })
-  const each = await crafted(desk, API, { kind: 'transfer', transfer: { from: 'thorin', each: ['vex'], currency: { gp: 1 } } })
-  check(coins.status === 409 && coins.json?.reason === 'unavailable' && each.status === 409 && each.json?.reason === 'unavailable' && commands().length === 0 && same(purse(thorin), { pp: 2, gp: 3 }),
-    `coins and a hand-out posted anyway are answered ${coins.status} ${coins.json?.reason} and ${each.status} ${each.json?.reason}, nothing kept, Thorin as he was`)
-  await desk.page.getByRole('button', { name: 'Help', exact: true }).click()
-  const help = desk.page.getByRole('dialog', { name: 'Help', exact: true })
-  await help.waitFor({ timeout: 10_000 })
-  const rows = await help.getByRole('region', { name: /^In this game, for / }).locator('dl > div').evaluateAll(all => all.map(row => `${row.querySelector('dt').textContent}: ${row.querySelector('dd').textContent}`))
-  check(rows.includes('Adding and removing coins: Not from here') && rows.includes('Moving items and coins: From here'), `Help's box: coins not from here, moves from here (${JSON.stringify(rows)})`)
-  const gm = await browse({ width: 1280, height: 800, path: GM_PAGE })
-  const section = gm.page.getByRole('article', { name: TITLE }).locator('section').filter({ has: gm.page.getByRole('heading', { name: "Players' coins" }) })
-  await section.waitFor({ timeout: 15_000 })
-  const said = (await section.locator('p').allTextContents()).join(' ')
-  check(said === 'Your Sending Stone module doesn’t let players change coins yet. Version 0.49.0 or later does.', `the Gamemaster's campaign card: "${said}"`)
-  await finish()
-}
 
 // =================================================================================================
 // 1. The hello, the answer and the sheet

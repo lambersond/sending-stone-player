@@ -5,7 +5,7 @@
 import { actor, combat, combatant, message, settings, user, users } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
 const GAME = 'https://lonely-mountain.forge-vtt.com'
 const SECRET = 'ashlands-secret-123'
@@ -95,7 +95,7 @@ const serveAssets = ctx => ctx.route(`${GAME}/**`, route => {
   return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Foundry VTT</title>' })
 })
 
-// ---- Foundry, with Thorin as dnd5e 5.3 prepares him: features, conditions and effects ----
+// ---- Foundry, with Thorin as dnd5e prepares him: features, conditions and effects ----
 const translations = {
   'DND5E.FeaturesBackground': 'Background Features', 'DND5E.FeaturesOther': 'Other Features',
   'DND5E.Species.Features': 'Species Features',
@@ -130,9 +130,9 @@ const staticID = id => id.padEnd(16, '0').slice(0, 16)
 globalThis.dnd5e = { utils: { staticID } }
 // Foundry's Roll, which the module checks a description's formulas with, and dnd5e's damage types.
 await import('./fvtt/dice-core.mjs')
-// dnd5e 5.3.3's real DamageRoll, which the module builds a damage link's parts with, to see that a
+// dnd5e's real DamageRoll, which the module builds a damage link's parts with, to see that a
 // player can throw their dice (module 0.21.0).
-const { default: DamageRoll } = await import(`${DND5E5}/module/dice/damage-roll.mjs`)
+const { default: DamageRoll } = await import(`${ROOT}/module/dice/damage-roll.mjs`)
 CONFIG.Dice.DamageRoll = DamageRoll
 Object.assign(CONFIG.DND5E, { damageTypes: { fire: { label: 'Fire' } }, healingTypes: { healing: { label: 'Healing' }, temphp: { label: 'Temporary Hit Points' } } })
 // Foundry's enrichment, as far as these descriptions need it: links and rolls become its markup.
@@ -140,7 +140,7 @@ foundry.applications.ux.TextEditor = { implementation: { async enrichHTML(html) 
   return html
     .replace(/@UUID\[([^\]]+)\]\{([^}]+)\}/g, '<a class="content-link" draggable="true" data-uuid="$1"><i class="fas fa-book-open"></i>$2</a>')
     .replace(/\[\[\/(damage|heal) ([^\]]+)\]\]/g, (_, kind, config) => {
-      // dnd5e 5.3.3's damage and healing links, as its enricher makes them.
+      // dnd5e's damage and healing links, as its enricher makes them.
       const words = config.trim().split(/\s+/)
       const type = /^[a-z]+$/.test(words.at(-1)) ? words.pop() : (kind === 'heal' ? 'healing' : '')
       const formula = words.join(' ')

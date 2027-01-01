@@ -1,50 +1,48 @@
-// Moving items and coins (module 0.31.0 and the app, its contract §9 transfers-e2e.mjs, decisions 1-3),
-// end to end, in the world of world-030.mjs, its actors' items Foundry's embedded documents with
-// dnd5e's own createWithContents (`embedded()`). Alice plays Thorin and runs the campaign; her user
-// owns The Iron Company, the primary party, which holds three Potions of Healing, a Rope, a
+// Moving items and coins (module 0.31.0 and the app, its contract §9 transfers-e2e.mjs, decisions
+// 1-3), end to end, in the world of world-030.mjs, its actors' items Foundry's embedded documents
+// with dnd5e's own createWithContents (`embedded()`). Alice plays Thorin and runs the campaign; her
+// user owns The Iron Company, the primary party, which holds three Potions of Healing, a Rope, a
 // Backpack with a Bedroll in it, an unidentified Strange Vial (a Potion of Giant Strength), five
 // Fire Opals, 120 gp and 7 sp. Bob plays Vex, observes the Company, and can't see The Silent Order.
 // The campaign starts with rolls off, so moves are proven apart from them: off by default, with no
 // Take or Give anywhere and a crafted move turned down; turned on in Manage Campaigns, the controls
 // within a poll, the module's fetching woken by the hello's answer. Alice takes two of the three
-// potions into her own stack, the Backpack with what's in it, 50 gp; gives her equipped Longsword to
-// the party, which gets it unequipped; gives a potion to Vex, and Bob sends Thorin 5 gp; takes the
-// Strange Vial, whose true name goes nowhere. Each with its line in Foundry's chat as the character
-// who moved it, and in the app's, and both sheets sent before the result. Refused: Bob's take (he
-// only observes), a party he can't see, a second identical move on its way, a give of more than is
-// left; the two characters' race for the last Rope, one move made and one "gone". The Gamemaster
-// gives from Thorin's page, its line flagged theirs, and takes into a chosen Vex on the party page.
-// Switched off with a dialog open; with rolls on too. The dialog and the party panel at 360, 390,
-// 768 and 1280 px in both themes. Since module 0.32.0 and PR #44: the party opens from the Inventory
-// tab's party list, the character's coin button reads Give (Send to until item 89) on the Currency
-// row, its coins given to a character as a hand-out, whispered, with module 0.49.0, and the hello
-// says whether a party's Owner may send its things elsewhere and distribute its coin. Since module
-// 0.33.0's feedback, a party row waiting has one spinner, beside its name, its Take without one.
-// Since item 43 (v0.47), Thorin's sheet shows what he took within about a second of the panel's
-// "Took"; since item 46, of the game's answer, at 390, with the panel closed before it. DND5E6=1:
-// dnd5e 6.0.5, whose coin may be fractional. Since item 85, the Longsword given by Enter keeps
-// focus on its Give…, which waits, dimmed, while the give is held, then, given whole, hands focus
-// to the Inventory tab as its row goes. SKEW=030 with MODULE=module 0.30.0: no moves at all.
-// Synthetic characters only. Run with --import ./fvtt/unref-timers.mjs --import
-// ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// potions into her own stack, the Backpack with what's in it, 50 gp; gives her equipped Longsword
+// to the party, which gets it unequipped; gives a potion to Vex, and Bob sends Thorin 5 gp; takes
+// the Strange Vial, whose true name goes nowhere. Each with its line in Foundry's chat as the
+// character who moved it, and in the app's, and both sheets sent before the result. Refused: Bob's
+// take (he only observes), a party he can't see, a second identical move on its way, a give of more
+// than is left; the two characters' race for the last Rope, one move made and one "gone". The
+// Gamemaster gives from Thorin's page, its line flagged theirs, and takes into a chosen Vex on the
+// party page. Switched off with a dialog open; with rolls on too. The dialog and the party panel at
+// 360, 390, 768 and 1280 px in both themes. Since module 0.32.0 and PR #44: the party opens from
+// the Inventory tab's party list, the character's coin button reads Give (Send to until item 89) on
+// the Currency row, its coins given to a character as a hand-out, whispered, with module 0.49.0,
+// and the hello says whether a party's Owner may send its things elsewhere and distribute its coin.
+// Since module 0.33.0's feedback, a party row waiting has one spinner, beside its name, its Take
+// without one. Since item 43 (v0.47), Thorin's sheet shows what he took within about a second of
+// the panel's "Took"; since item 46, of the game's answer, at 390, with the panel closed before it.
+// dnd5e 6's coin may be fractional. Since item 85, the Longsword given by Enter keeps focus
+// on its Give…, which waits, dimmed, while the give is held, then, given whole, hands focus to the
+// Inventory tab as its row goes. Synthetic characters only. Run with --import
+// ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { readFileSync } from 'node:fs'
 import {
-  BASE, BOB, DND5E6, MODULE, SHOTS, SKEW030, VARIANT, W, actors, browse, call, character, check, embedded, finish, foundryWorld,
-  group, holdWrite, launch, newCampaign, note, part, posted, postsOf, same, sameJson, settings, settled, shoot, shootBoth, sideways, sql,
-  startModule, theme, until, wait, writes,
+  BASE, BOB, MODULE, SHOTS, VARIANT, W, actors, browse, call, character, check, embedded, finish, foundryWorld, group,
+  holdWrite, launch, newCampaign, note, part, posted, postsOf, same, sameJson, settings, settled, shoot, shootBoth,
+  sideways, sql, startModule, theme, until, wait, writes,
 } from './world-030.mjs'
 import { pageNow, readAgain, watchReads } from './table-reads.mjs'
 
 const GAME = 'https://iron-hills.forge-vtt.com'
 const SECRET = 'iron-hills-transfers-31'
 const TITLE = 'Iron Hills'
-const NEW = !SKEW030
 await launch(GAME)
 const { id: A, invite } = await newCampaign({ title: TITLE, address: 'iron-hills.forge-vtt.com', secret: SECRET })
 await foundryWorld()
 // The version its release reports, not a dev checkout's module.json (0.1.0): the campaign card
 // tells a module before 0.31.0, which has no switch, from one whose switch is off.
-game.modules.get('sending-stone').version = SKEW030 ? '0.30.0' : '0.31.0'
+game.modules.get('sending-stone').version = '0.31.0'
 
 // When the module's fetches for commands begin, and when its hellos are answered: the wake.
 const fetchStarts = []
@@ -60,7 +58,7 @@ const helloAnswers = []
 }
 // Manage Campaigns, drawn from the module's own templates in jsdom, as the Gamemaster uses it.
 process.env.MODULE_DIR ??= MODULE
-const windowApp = NEW ? await import('./fvtt/settings-app.mjs') : null
+const windowApp = await import('./fvtt/settings-app.mjs')
 
 // ---- The world ----
 const POTION = 'Compendium.dnd5e.items.Item.phb-potion'
@@ -139,14 +137,10 @@ async function answered(count, what) {
   return made
 }
 
-if (NEW) {
-  // Changed on purpose (item 68): a character's coins handed out, and paid with other coins (module 0.49.0).
-  // Changed on purpose (item 91): and a hand-out to parties (module 0.51.0).
-  check(same(firstHello.data.features.transfers, { enabled: false, kinds: [], reason: 'off', partySends: false, distribute: false, handOut: false, change: false, handOutParties: false }),
-    `1. off by default: the hello says ${JSON.stringify(firstHello.data.features.transfers)}`)
-} else {
-  check(!('transfers' in (firstHello.data.features ?? {})), `module 0.30.0's hello says nothing of moves (${JSON.stringify(Object.keys(firstHello.data.features ?? {}))})`)
-}
+// Changed on purpose (item 68): a character's coins handed out, and paid with other coins (module 0.49.0).
+// Changed on purpose (item 91): and a hand-out to parties (module 0.51.0).
+check(same(firstHello.data.features.transfers, { enabled: false, kinds: [], reason: 'off', partySends: false, distribute: false, handOut: false, change: false, handOutParties: false }),
+  `1. off by default: the hello says ${JSON.stringify(firstHello.data.features.transfers)}`)
 
 // ---- Alice plays Thorin; Bob follows the invite and chooses Vex ----
 sql(`insert into "character" (id, name, "gameUrl", "campaignTitle", "campaignId", "actorId", "userId", "updatedAt")
@@ -198,7 +192,6 @@ const card = async who => {
   return article
 }
 const MOVES_OFF = 'Players can’t move items and coins from here. To let them, tick Players move items and coins on the campaign’s Player actions tab in Sending Stone’s settings in Foundry.'
-const MOVES_OLD = 'Players can’t move items and coins from here. Sending Stone 0.31.0 or later in Foundry lets them.'
 // Changed on purpose (item 68): the card says coins are handed out too, where the module hands them out (0.49.0);
 // and (item 89) that coins given to characters are whispered.
 const MOVES_ON = 'Your players take from and give to the parties they own in Foundry, and give to each other, from here; coins can go to several characters at once. Each move is made in your game at once and posts a line in its chat, but coins given to characters are whispered to each, and you are told.'
@@ -224,34 +217,8 @@ const gm = await browse({ width: 390, height: 844, toasts: false })
 {
   const article = await card(gm)
   const text = await movesSection(article).locator('p').textContent()
-  check(text === (SKEW030 ? MOVES_OLD : MOVES_OFF), `the campaign card's "Items and coins": "${text}"`)
-  if (NEW) await shootBoth(gm, 'campaign-moves-off', movesSection(article))
-}
-
-if (SKEW030) {
-  part('16. module 0.30.0')
-  await wait(4000)
-  panel = await openParty(alice)
-  await panel.getByText('Potion of Healing').first().waitFor({ timeout: 15_000 })
-  check(await takes(panel).count() === 0 && !enabled(), 'with module 0.30.0, no Take on the party panel, and the app keeps moves off')
-  await panel.getByRole('button', { name: 'Close' }).click()
-  const refused = await crafted(alice, ALICE_API, { from: 'company', to: 'thorin', currency: { gp: 1 } })
-  check(refused.status === 409 && refused.json?.reason === 'unavailable', `a crafted move: ${refused.status} ${refused.json?.reason}`)
-  const article = await card(gm)
-  await article.locator('summary', { hasText: 'Foundry settings' }).click()
-  await article.getByRole('heading', { name: 'Versions' }).waitFor()
-  const rows = await article.locator('details dt').allTextContents()
-  check(!rows.includes('Hit/miss and save results in the app') && !rows.includes('Players move items and coins'),
-    `and its Foundry settings have no row of the results setting or of moves (${JSON.stringify(rows)})`)
-  // A campaign switched on under 0.31.0, the module then rolled back: 0.30.0 says nothing of it.
-  const hellos = postsOf('bridge.hello').length
-  await game.settings.set('sending-stone', 'campaigns', [campaign({ transfers: true })])
-  await until(() => postsOf('bridge.hello').length > hellos, 'the hello again', 15_000)
-  await settled()
-  const refusedAgain = await crafted(alice, ALICE_API, { from: 'company', to: 'thorin', currency: { gp: 1 } })
-  check(!('transfers' in (postsOf('bridge.hello').at(-1).data.features ?? {})) && !enabled() && refusedAgain.status === 409 && refusedAgain.json?.reason === 'unavailable',
-    `with the campaign's switch on as 0.31.0 stores it, module 0.30.0's hello still says nothing of moves, and a crafted move is still ${refusedAgain.status} ${refusedAgain.json?.reason}`)
-  await finish()
+  check(text === MOVES_OFF, `the campaign card's "Items and coins": "${text}"`)
+  await shootBoth(gm, 'campaign-moves-off', movesSection(article))
 }
 
 // =================================================================================================
@@ -897,10 +864,10 @@ await theme(alice, 'light')
 }
 
 // =================================================================================================
-// 15. dnd5e 6.0.5's fractional coin
+// 15. dnd5e's fractional coin
 // =================================================================================================
-if (DND5E6) {
-  part('15. dnd5e 6.0.5')
+{
+  part('15. dnd5e\'s fractional coin')
   await company.update({ 'system.currency.gp': 10.5 })
   await until(async () => (await call(alice.page, `${ALICE_API}/party/company`)).json?.sheet?.inventory?.currency?.find(c => c.id === 'gp')?.value === 10, 'the party sheet with 10 gp', 15_000)
   panel = await openParty(alice)

@@ -1,27 +1,27 @@
-// Big parties and smaller sheets (module 0.22.0), end to end: the real module, in a stand-in Foundry
-// with dnd5e 5.3.3's real dice classes and its activities ported (fvtt/activity5e.mjs), tells the
-// production app, from a browser on the game's page, of a party of nine synthetic wizards, each with
-// a spellbook of 150 spells, whose sheets in the full shape come to more than a megabyte between
-// them, as a pre-0.22.0 hello would have carried them (never the Ashlands data: every character,
-// spell and description here is made up). The hello is small and lists the party without sheets;
-// each sheet follows in a post of its own, slim; every character is on the roster, and each sheet
-// renders on Alice's phone and rolls, its checks made in the game. Then the Gamemaster gives Garrick
-// a hoard of 14,000 gems, which makes his sheet larger than the app takes: it's withheld, the
-// Gamemaster is warned, and the player's page says it was too large to send, the other eight
+// Big parties and smaller sheets (module 0.22.0), end to end: the real module, in a stand-in
+// Foundry with dnd5e's real dice classes and its activities ported (fvtt/activity5e.mjs), tells the
+// production app, from a browser on the game's page, of a party of nine synthetic wizards, each
+// with a spellbook of 150 spells, whose sheets in the full shape come to more than a megabyte
+// between them, as a pre-0.22.0 hello would have carried them (never the Ashlands data: every
+// character, spell and description here is made up). The hello is small and lists the party without
+// sheets; each sheet follows in a post of its own, slim; every character is on the roster, and each
+// sheet renders on Alice's phone and rolls, its checks made in the game. Then the Gamemaster gives
+// Garrick a hoard of 14,000 gems, which makes his sheet larger than the app takes: it's withheld,
+// the Gamemaster is warned, and the player's page says it was too large to send, the other eight
 // untouched; once the hoard is gone it goes again. A later hello, one sheet after it lost, removes
-// no character and keeps the sheet the app held. The app's answers stop saying slimSheets, as an app
-// rolled back would: the module sends every sheet full, which the app takes and keeps as it kept
-// them slim. Last (item 206), Aldric is renamed in Foundry: Alice's list of characters and his own
-// page have his new name once loaded again; and Brina, whose name here is an old one, as of someone
-// renamed before the app kept up, has hers from the next hello. Run with
+// no character and keeps the sheet the app held. The app's answers stop saying slimSheets, as an
+// app rolled back would: the module sends every sheet full, which the app takes and keeps as it
+// kept them slim. Last (item 206), Aldric is renamed in Foundry: Alice's list of characters and his
+// own page have his new name once loaded again; and Brina, whose name here is an old one, as of
+// someone renamed before the app kept up, has hers from the next hello. Run with
 // --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { readFileSync } from 'node:fs'
 import { settings, user, users, actors } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
-const DND5E = `${DND5E5}/module/dice`
+const DND5E = `${ROOT}/module/dice`
 const GAME = 'https://greyhawk-party.forge-vtt.com'
 const SECRET = 'big-party-secret-123'
 const TITLE = 'The Nine'
@@ -212,9 +212,7 @@ Collection.prototype.getByType ??= function (type) { return this.contents.filter
 globalThis.dnd5e = {
   settings: { rulesVersion: 'modern' },
   documents: { activity: { AttackActivity, SaveActivity, DamageActivity, HealActivity } },
-  registry: { messages: { get: () => [] } },
 }
-globalThis.Item = { implementation: class { constructor(data) { Object.assign(this, data); this.system ??= {} } } }
 
 users.activeGM = user('gm', 'Gamemaster', true)
 users.get('gm').targets = new Set()

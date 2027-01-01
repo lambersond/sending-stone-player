@@ -1,24 +1,23 @@
-// Players' attacks from the app, end to end: the real module, in a stand-in Foundry with dnd5e
-// 5.3.3's real dice classes (D20Roll, DamageRoll) and its attack activities ported
-// (fvtt/activity5e.mjs), fetches from the production app, from a browser on the game's page. Alice
-// attacks from Thorin's sheet on her phone, picks her target, sees whether she hit, and rolls the
-// damage, all made in the game with her dice; a natural 20 with his greataxe throws its critical
-// damage and his Savage Attacks' die more too, as the game's preview says, and changed in the tray,
-// more of its own die and never of its critical damage's; his unarmed strike's, a number and its
-// critical damage's die, has no die of its own to throw more of, which the app won't take either.
-// Under Reduce's - 1d4, damage's die it takes away is never the one changed, nor is such damage
-// rolled at its highest. MIDI=1 puts the stand-in
-// Midi-QOL workflow in the world (fvtt/midi-fake.mjs), with Midi's rules for a critical hit's damage
-// (fvtt/midi-critical.mjs), the Gamemaster's "Double Rolled Damage" and the players' dnd5e's: since
-// module 0.32.0 (decision 5) an app roll's critical is dnd5e's whatever Midi's say, so the longsword's
-// natural 20 shows and rolls 2d8 + 3, never 1d8mx2 + 3. Run with --import ./fvtt/unref-timers.mjs
-// --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// Players' attacks from the app, end to end: the real module, in a stand-in Foundry with dnd5e's
+// real dice classes (D20Roll, DamageRoll) and its attack activities ported (fvtt/activity5e.mjs),
+// fetches from the production app, from a browser on the game's page. Alice attacks from Thorin's
+// sheet on her phone, picks her target, sees whether she hit, and rolls the damage, all made in the
+// game with her dice; a natural 20 with his greataxe throws its critical damage and his Savage
+// Attacks' die more too, as the game's preview says, and changed in the tray, more of its own die
+// and never of its critical damage's; his unarmed strike's, a number and its critical damage's die,
+// has no die of its own to throw more of, which the app won't take either. Under Reduce's - 1d4,
+// damage's die it takes away is never the one changed, nor is such damage rolled at its highest.
+// MIDI=1 puts the stand-in Midi-QOL workflow in the world (fvtt/midi-fake.mjs), with Midi's rules
+// for a critical hit's damage (fvtt/midi-critical.mjs), the Gamemaster's "Double Rolled Damage" and
+// the players' dnd5e's: since module 0.32.0 (decision 5) an app roll's critical is dnd5e's whatever
+// Midi's say, so the longsword's natural 20 shows and rolls 2d8 + 3, never 1d8mx2 + 3. Run with
+// --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
-const DND5E = `${DND5E5}/module/dice`
+const DND5E = `${ROOT}/module/dice`
 const GAME = 'https://lonely-mountain.forge-vtt.com'
 const SECRET = 'ashlands-secret-123'
 const SHOTS = process.env.SHOTS
@@ -123,7 +122,7 @@ await modal.getByRole('button', { name: 'Done' }).click()
 // ---- Foundry, with dnd5e's dice, items and attacks ----
 // The Gamemaster's tab is in view, so Dice So Nice would show Midi's rolls.
 globalThis.document = { hidden: false }
-const { messages } = await import('./fvtt/dice-core.mjs')
+await import('./fvtt/dice-core.mjs')
 const { default: BasicDie } = await import(`${DND5E}/basic-die.mjs`)
 const { default: BasicRoll } = await import(`${DND5E}/basic-roll.mjs`)
 const { default: D20Die } = await import(`${DND5E}/d20-die.mjs`)
@@ -156,15 +155,7 @@ globalThis.dnd5e = {
   // As dnd5e publishes its dice when its script loads (dnd5e.mjs:38-43), before any module's init.
   dice: { DamageRoll },
   documents: { activity: { AttackActivity } },
-  registry: {
-    messages: {
-      get(id, type) {
-        return [...messages.values()].filter(m => (m.flags?.dnd5e?.originatingMessage === id) && (m.flags?.dnd5e?.roll?.type === type))
-      },
-    },
-  },
 }
-globalThis.Item = { implementation: class { constructor(data) { Object.assign(this, data); this.system ??= {} } } }
 
 users.activeGM = user('gm', 'Gamemaster', true)
 users.get('gm').targets = new Set()
@@ -264,7 +255,7 @@ await until(() => stored().includes('attack'), 'the app to hear the game takes a
 // Changed on purpose (item 128): from module 0.58.0, charges restored, right after a spell slot.
 // Changed on purpose (item 130): from module 0.58.0, a summoning's creatures listed, right after
 // ending an enchantment.
-check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,hitDice,formula,plainRoll,endConcentration,endTurn,undoEndTurn,attack,use,damage,endEnchantment,summonCreatures,spend,inspiration,spellSlot,restore,prepare,textRoll,textDamage,itemDamage,recharge|t', `the app keeps that the game takes players' attacks, spells and features, and their damage (${stored()})`)
+check(stored() === 't|skill,tool,ability,save,death,initiative,hitDie,hitDice,formula,plainRoll,endConcentration,endTurn,undoEndTurn,attack,use,damage,endEnchantment,summonCreatures,spend,inspiration,spellSlot,restore,prepare,ask,textRoll,textDamage,itemDamage,recharge|t', `the app keeps that the game takes players' attacks, spells and features, and their damage (${stored()})`)
 check(sql(`select array_to_string("rollFeatures", ',') from campaign where title = 'Ashlands'`).split(',').includes('areaAttacks'), 'and that it makes area attacks at the targets players pick')
 // From module 0.21.0, changing only a die damage adds, never one it takes away.
 check(sql(`select array_to_string("rollFeatures", ',') from campaign where title = 'Ashlands'`).split(',').includes('signedDice'), 'and that it changes only a die damage adds, never one it takes away')
@@ -362,8 +353,8 @@ if (MIDI) {
   check(midi.made.at(-1).targets.has(goblin.token.object) && midi.made.at(-1).hitTargets.has(goblin.token.object), "Midi's workflow is at the goblin, and hits it")
   check([...users.get('gm').targets].length === 1 && users.get('gm').targets.has(ogre.token.object), "the Gamemaster's own target is theirs again")
 } else {
-  check(use.author.id === 'alice' && attackMessage.author.id === 'alice' && attackMessage.flags.dnd5e.originatingMessage === use.id, 'dnd5e posts both as Alice, the attack linked to the card')
-  check(attackMessage.flags.dnd5e.targets?.[0]?.name === 'Goblin', 'at the goblin, as dnd5e marks its target')
+  check(use.author.id === 'alice' && attackMessage.author.id === 'alice' && attackMessage.system.origin?.id === use.id, 'dnd5e posts both as Alice, the attack linked to the card')
+  check(attackMessage.system.targets[0]?.name === 'Goblin', 'at the goblin, as dnd5e marks its target')
 }
 await status.getByText('At the table: 21 · Hit').waitFor({ timeout: 30_000 })
 const rollDamage = tray.getByRole('button', { name: 'Roll damage' })
@@ -385,7 +376,7 @@ if (MIDI) {
   check(goblin.actor.system.attributes.hp.value === 30 - (d8 + 3) && midi.applied.at(-1).amount === d8 + 3, `and applies it to the goblin: ${d8 + 3}`)
 } else {
   const damageMessage = madeFor(damage.id)
-  check(damageMessage && damageMessage.flags.dnd5e.originatingMessage === use.id && damageMessage.rolls[0].dice[0].results[0].result === d8,
+  check(damageMessage && damageMessage.system.origin?.id === use.id && damageMessage.rolls[0].dice[0].results[0].result === d8,
     `dnd5e rolls it on the card, with Alice's d8: ${d8}`)
 }
 await status.getByText(`At the table: ${d8 + 3}`).waitFor({ timeout: 30_000 })
@@ -481,7 +472,7 @@ const blast = MIDI ? midi.made.at(-1) : madeFor(request.id)
 if (MIDI) {
   check([...blast.targets].map(t => t.id).join() === 'tokgoblin,tokogre' && blast.hitTargets.has(goblin.token.object) && !blast.hitTargets.has(ogre.token.object), "Midi's workflow is at both, and hits the goblin alone")
 } else {
-  check(blast.flags.dnd5e.targets.map(t => t.name).join() === 'Goblin,Ogre' && blast.rolls[0].options.target == null, "dnd5e's attack names both, against no one armor class")
+  check(blast.system.targets.map(t => t.name).join() === 'Goblin,Ogre' && blast.rolls[0].options.target == null, "dnd5e's attack names both, against no one armor class")
 }
 await status.getByText('At the table: 21 · Hit 1 of 2').waitFor({ timeout: 30_000 })
 const outcomes = await status.getByRole('list', { name: 'Targets' }).getByRole('listitem').allTextContents()
@@ -660,8 +651,8 @@ delete thorin.flags.dnd5e.meleeCriticalDamageDice
 const lastMinute = () => Number(sql(`select count(*) from roll_request where "createdAt" > now() - interval '1 minute'`))
 const paced = () => until(() => lastMinute() < 18, 'room under the rate limit', 70_000)
 const thrownAs = dice => dice.map(({ faces, results }) => [faces, results.length])
-const reduced = thorin.system.bonuses.mwak
-thorin.system.bonuses.mwak = { damage: '- 1d4' }
+const reduced = thorin.system.rolls.damage.mwak
+thorin.system.rolls.damage.mwak = { bonus: '- 1d4' }
 await paced()
 await forceD20(15)
 await axeSwing.click()
@@ -750,7 +741,7 @@ check(damage.kind === 'damage' && damage.useId === punchHit && !('modifiers' in 
 const punchReducedTray = await trayShows('Unarmed Strike damage', punchReducedTotal)
 check(punchReducedTray.startsWith(`${punchReducedTotal}Unarmed Strike damage1 +3 −1d4 (${reducedFour.join(', ')}) Bludgeoning`),
   `the tray shows the d4 taken away, and the game's total, ${punchReducedTotal}: "${punchReducedTray}"`)
-thorin.system.bonuses.mwak = reduced
+thorin.system.rolls.damage.mwak = reduced
 
 // ---- In Toasts mode: the hit's toast waits, and its damage rolls from it (toasts2) ----
 // Toasts are the default; the rest of this suite has the banner, as chosen. On another phone, with
@@ -835,7 +826,7 @@ thorin.system.bonuses.mwak = reduced
       `Midi's workflow goes on with Alice's d8, to its end, and applies ${toastD8 + 3} to the goblin`)
   } else {
     const damageMessage = madeFor(damage.id)
-    check(damageMessage && damageMessage.flags.dnd5e.originatingMessage === useCard(toastAttack).id && damageMessage.rolls[0].dice[0].results[0].result === toastD8,
+    check(damageMessage && damageMessage.system.origin?.id === useCard(toastAttack).id && damageMessage.rolls[0].dice[0].results[0].result === toastD8,
       `dnd5e rolls it on the card, with Alice's d8: ${toastD8}`)
   }
   await log.locator(`[data-roll-toast="${waitingId}"]`).waitFor({ state: 'detached', timeout: 2_000 })
@@ -887,7 +878,7 @@ thorin.system.bonuses.mwak = reduced
   if (!MIDI) {
     await paced()
     ;({ request: damage, made } = await sent(() => latest.getByRole('button', { name: 'Roll damage' }).click(), "the miss's damage from the popover"))
-    check(damage.kind === 'damage' && damage.useId === toastMiss && made.status === 'done' && madeFor(damage.id)?.flags.dnd5e.originatingMessage === useCard(toastMiss).id,
+    check(damage.kind === 'damage' && damage.useId === toastMiss && made.status === 'done' && madeFor(damage.id)?.system.origin?.id === useCard(toastMiss).id,
       "which rolls the miss's damage on dnd5e's card")
   }
   await toasting.close()

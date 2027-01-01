@@ -12,7 +12,6 @@ new_secret
 free_port $SERIAL_PORT || exit 1
 build_app "$(db_url $SERIAL_DB)" "http://localhost:$SERIAL_PORT" "$O/build-serial.out" || exit 1
 heads
-sh "$E/skew.sh" || exit 1
 serial_up || { serial_down; exit 1; }
 export E2E_DB_URL=$(db_url $SERIAL_DB)
 sh "$E/regress.sh"

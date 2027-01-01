@@ -1,34 +1,34 @@
-// Roll results as toasts, end to end (#153, and toasts2: toasts replace the bottom banner): the real
-// module, in a stand-in Foundry with dnd5e 5.3.3's real dice classes, sends Thorin's sheet in a fight
-// on his turn with a goblin and an ogre, and takes his player's rolls. On a phone (390×844) and a
-// tablet (768×1024), in the default Toasts mode: no banner on any tab, but a "Your rolls" button left
-// of the cog; each roll Alice makes pops up as a bold card centred near the top of the screen, edged and
-// tinted by how it came out (primary, gold, ruby, damage, warning), says what the game made of it, and
-// goes four seconds after its way to the game ends, or at once when tapped; three at most, the newest
-// on top. The toasts start 8 pixels below the sheet's row of tabs, or the table's header where the row
-// isn't shown, so that every tab, the Rolls button and the cog stay tappable, under a plain toast and a
-// waiting one (toasts3). An attack that hits stays, with its Roll damage, the damage menu and a ×, until
-// its damage is rolled, then goes at once; one that misses goes after four seconds like any other, its
-// damage offered by the popover's latest roll and the row's chip, not the dot; so does a use whose kind
-// of damage is to choose stay, and an area attack's toast says whom it hit, staying only if it hit
-// anyone. A row's own menu and the hit points popover are drawn over the waiting toast where they
-// reach under it, and it still waits once they're closed (item 148). Stepped below a control with
-// keyboard focus, the toasts stay where they stepped while the mouse presses a waiting one's × or
-// Roll damage, until it's let go, so that the click lands (item 178). Closed with ×, the damage
-// rolls from the row's chip and from the Rolls
-// popover, whose dot says so; the popover holds the banner's own: the latest in full, Earlier rolls,
-// the reach line, and scrolls inside on a short phone. Roll results, in the cog, switches to the
-// banner and back, kept across a reload. The dark theme and reduced motion; the Gamemaster's page.
-// Last, the game gone quiet: a roll's toast goes, and pops up again, in the warning's colours, when
-// the app gives the roll up. Run with --import ./fvtt/unref-timers.mjs
+// Roll results as toasts, end to end (#153, and toasts2: toasts replace the bottom banner): the
+// real module, in a stand-in Foundry with dnd5e's real dice classes, sends Thorin's sheet in a
+// fight on his turn with a goblin and an ogre, and takes his player's rolls. On a phone (390×844)
+// and a tablet (768×1024), in the default Toasts mode: no banner on any tab, but a "Your rolls"
+// button left of the cog; each roll Alice makes pops up as a bold card centred near the top of the
+// screen, edged and tinted by how it came out (primary, gold, ruby, damage, warning), says what the
+// game made of it, and goes four seconds after its way to the game ends, or at once when tapped;
+// three at most, the newest on top. The toasts start 8 pixels below the sheet's row of tabs, or the
+// table's header where the row isn't shown, so that every tab, the Rolls button and the cog stay
+// tappable, under a plain toast and a waiting one (toasts3). An attack that hits stays, with its
+// Roll damage, the damage menu and a ×, until its damage is rolled, then goes at once; one that
+// misses goes after four seconds like any other, its damage offered by the popover's latest roll
+// and the row's chip, not the dot; so does a use whose kind of damage is to choose stay, and an
+// area attack's toast says whom it hit, staying only if it hit anyone. A row's own menu and the hit
+// points popover are drawn over the waiting toast where they reach under it, and it still waits
+// once they're closed (item 148). Stepped below a control with keyboard focus, the toasts stay
+// where they stepped while the mouse presses a waiting one's × or Roll damage, until it's let go,
+// so that the click lands (item 178). Closed with ×, the damage rolls from the row's chip and from
+// the Rolls popover, whose dot says so; the popover holds the banner's own: the latest in full,
+// Earlier rolls, the reach line, and scrolls inside on a short phone. Roll results, in the cog,
+// switches to the banner and back, kept across a reload. The dark theme and reduced motion; the
+// Gamemaster's page. Last, the game gone quiet: a roll's toast goes, and pops up again, in the
+// warning's colours, when the app gives the roll up. Run with --import ./fvtt/unref-timers.mjs
 // --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { mkdirSync } from 'node:fs'
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
-const DND5E = `${DND5E5}/module/dice`
+const DND5E = `${ROOT}/module/dice`
 const GAME = 'https://lonely-mountain.forge-vtt.com'
 const SECRET = 'ashlands-secret-123'
 const SHOTS = process.env.SHOTS
@@ -124,7 +124,7 @@ const CAMPAIGN = sql(`select id from campaign where title = 'Ashlands'`)
 
 // ---- Foundry, with dnd5e's dice, items and attacks ----
 globalThis.document = { hidden: false }
-const { messages } = await import('./fvtt/dice-core.mjs')
+await import('./fvtt/dice-core.mjs')
 const { default: BasicDie } = await import(`${DND5E}/basic-die.mjs`)
 const { default: BasicRoll } = await import(`${DND5E}/basic-roll.mjs`)
 const { default: D20Die } = await import(`${DND5E}/d20-die.mjs`)
@@ -153,8 +153,8 @@ CONFIG.DND5E = {
   healingTypes: { healing: { label: 'Healing' } },
   activityActivationTypes: { action: { label: 'Action', header: 'Actions' }, bonus: { label: 'Bonus Action', header: 'Bonus Actions' } },
 }
-// A condition, as dnd5e 5 lists the statuses it names.
-CONFIG.statusEffects = [{ id: 'poisoned', name: 'Poisoned', img: 'systems/dnd5e/icons/svg/statuses/poisoned.svg' }]
+// A condition, as dnd5e lists the statuses it names, by id.
+CONFIG.statusEffects = { poisoned: { id: 'poisoned', name: 'Poisoned', img: 'systems/dnd5e/icons/svg/statuses/poisoned.svg' } }
 settings.set('messageMode', 'public')
 settings.set('criticalDamageModifiers', false)
 settings.set('criticalDamageMaxDice', false)
@@ -168,15 +168,7 @@ const { placeables } = await import('./fvtt/midi-fake.mjs')
 globalThis.dnd5e = {
   settings: { rulesVersion: 'modern' },
   documents: { activity: { AttackActivity } },
-  registry: {
-    messages: {
-      get(id, type) {
-        return [...messages.values()].filter(m => (m.flags?.dnd5e?.originatingMessage === id) && (m.flags?.dnd5e?.roll?.type === type))
-      },
-    },
-  },
 }
-globalThis.Item = { implementation: class { constructor(data) { Object.assign(this, data); this.system ??= {} } } }
 
 users.activeGM = user('gm', 'Gamemaster', true)
 users.get('gm').targets = new Set()

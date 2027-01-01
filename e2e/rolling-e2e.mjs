@@ -1,25 +1,25 @@
 // Formulas with dice modifiers (#149) and Self among a use's targets (#150), end to end (module
-// 0.22.0): the real module, in a stand-in Foundry with dnd5e 5.3.3's real dice classes, Foundry's
-// Die modifiers (fvtt/dice-core.mjs) and its activities ported (fvtt/activity5e.mjs), fetches from
-// the production app, from a browser on the game's page. Garrus, a Great Weapon Fighter, swings a
+// 0.22.0): the real module, in a stand-in Foundry with dnd5e's real dice classes, Foundry's Die
+// modifiers (fvtt/dice-core.mjs) and its activities ported (fvtt/activity5e.mjs), fetches from the
+// production app, from a browser on the game's page. Garrus, a Great Weapon Fighter, swings a
 // greatsword whose damage is 2d6r<=2 + 7 + 1d8, which the app couldn't read before: its damage chip
 // is a button, and enabled, on his Actions row, its other activity's row, his favorites and his
-// Inventory row; an attack, then its damage, sends Alice's first throw, the game rerolls her 1s with
-// its own dice, and the tray shows the game's total; its description's [[/damage 2d6r<=2 + 7]] rolls
-// the same way; at its highest it may be, but a maul whose die explodes may not. Then his Potion of
-// Healing and Shared Shape, whose range is Self: in his fight, Self is first and the default, ticked
-// where it takes more, made at his own combatant; in a fight he isn't in, and out of combat, the use
-// is sent with self, and the game's card targets him all the same; an attack never offers Self; and
-// the app offers Self beyond his own combatant only while the hello says selfTargets. MIDI=1 puts
-// the stand-in Midi-QOL workflow in the world (fvtt/midi-fake.mjs). Run with --import
-// ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
+// Inventory row; an attack, then its damage, sends Alice's first throw, the game rerolls her 1s
+// with its own dice, and the tray shows the game's total; its description's [[/damage 2d6r<=2 + 7]]
+// rolls the same way; at its highest it may be, but a maul whose die explodes may not. Then his
+// Potion of Healing and Shared Shape, whose range is Self: in his fight, Self is first and the
+// default, ticked where it takes more, made at his own combatant; in a fight he isn't in, and out
+// of combat, the use is sent with self, and the game's card targets him all the same; an attack
+// never offers Self; and the app offers Self beyond his own combatant only while the hello says
+// selfTargets. MIDI=1 puts the stand-in Midi-QOL workflow in the world (fvtt/midi-fake.mjs). Run
+// with --import ./fvtt/unref-timers.mjs --import ./fvtt/dnd5e-register.mjs. Screenshots to SHOTS.
 import { combat, combatant, settings, user, users, actors } from './fvtt/stub.mjs'
 import { expandSheet } from './fvtt/slim-expand.mjs'
 import { chromium } from 'playwright'
 import { BASE, MODULE, cookieFor, sql } from './env.mjs'
-import { DND5E5 } from './fvtt/paths.mjs'
+import { DND5E as ROOT } from './fvtt/paths.mjs'
 
-const DND5E = `${DND5E5}/module/dice`
+const DND5E = `${ROOT}/module/dice`
 const GAME = 'https://lonely-mountain.forge-vtt.com'
 const SECRET = 'ashlands-secret-123'
 const SHOTS = process.env.SHOTS
@@ -134,7 +134,7 @@ await modal.getByRole('button', { name: 'Done' }).click()
 // ---- Foundry, with dnd5e's dice, items and activities ----
 // The Gamemaster's tab is in view, so Dice So Nice would show Midi's rolls.
 globalThis.document = { hidden: false }
-const { messages } = await import('./fvtt/dice-core.mjs')
+await import('./fvtt/dice-core.mjs')
 const { default: BasicDie } = await import(`${DND5E}/basic-die.mjs`)
 const { default: BasicRoll } = await import(`${DND5E}/basic-roll.mjs`)
 const { default: D20Die } = await import(`${DND5E}/d20-die.mjs`)
@@ -182,15 +182,8 @@ Object.defineProperty(Item5e.prototype, 'documentName', { value: 'Item', configu
 globalThis.dnd5e = {
   settings: { rulesVersion: 'modern' },
   documents: { activity: { AttackActivity, SaveActivity, DamageActivity, HealActivity } },
-  registry: {
-    messages: {
-      get(id, type) {
-        return [...messages.values()].filter(m => (m.flags?.dnd5e?.originatingMessage === id) && (m.flags?.dnd5e?.roll?.type === type))
-      },
-    },
-  },
 }
-globalThis.Item = { implementation: class { constructor(data) { Object.assign(this, data); this.system ??= {} } } }
+
 globalThis.fromUuidSync = uuid => {
   const [type, id, embedded, embeddedId] = String(uuid).split('.')
   if (type !== 'Actor') return null
@@ -206,7 +199,7 @@ if (MIDI) installMidi()
 
 // What dnd5e labels a part of damage or healing with, for the sheet.
 const hits = (formula, type) => ({ formula, damageType: type, label: `${formula} ${capital(type)}` })
-// enrichDamage's link, [[/damage 2d6r<=2 + 7 fire]], as dnd5e 5.3.3 writes it: its formula's < as
+// enrichDamage's link, [[/damage 2d6r<=2 + 7 fire]], as dnd5e writes it: its formula's < as
 // &lt; in the attribute, as Foundry escapes it.
 const ICON = '<i class="fa-solid fa-dice-d20" inert=""></i>'
 const DAMAGE_LINK = (formula, type, label) => `<a class="roll-link-group" data-action="roll" data-type="damage" data-formulas="${formula.replaceAll('<', '&lt;')}" data-damage-types="${type}" data-roll-type="damage"><span class="roll-link">${ICON}${formula.replaceAll('<', '&lt;')}</span> ${label}</a>`
@@ -587,7 +580,7 @@ check(request.kind === 'use' && request.payload.item === 'potion' && request.pay
 /** Whom the game made a use at: as its card names them, or with Midi, its workflow's targets. */
 const targetsOf = request => (MIDI
   ? [...(midi.made.findLast(workflow => workflow.activity?.item?.id === request.payload.item)?.targets ?? [])].map(t => t.name ?? t.document?.name)
-  : useCard(request.id)?.flags.dnd5e.targets?.map(t => t.name))
+  : useCard(request.id)?.system.targets.map(t => t.name))
 check(same(targetsOf(request), ['Garrus']), `the game's card targets him: ${JSON.stringify(targetsOf(request))}`)
 let healing = await followed(request.id, 'its healing')
 check(healing.status === 'done' && healing.payload.dice[0].faces === 4, 'its healing follows, made in the game')
